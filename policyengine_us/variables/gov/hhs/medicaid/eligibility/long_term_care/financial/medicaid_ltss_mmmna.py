@@ -41,8 +41,13 @@ class medicaid_ltss_mmmna(Variable):
         "formerly (l)3), South Dakota (S.D. Admin. R. 67:46:07:12; "
         "federal 42 USC 1396r-5(d)(3)(C) cap of $4,066.50 governs from "
         "January 1, 2026 and is codified in 52 SDR 125 effective July 1, "
-        "2026), and Maryland (COMAR 10.09.24.10D(2)(d) & .10-1C(5)-(7), "
-        "following exact federal shelter-formula arithmetic) "
+        "2026), Maryland (COMAR 10.09.24.10D(2)(d) & .10-1C(5)-(7), "
+        "following exact federal shelter-formula arithmetic), North Carolina "
+        "(10A NCAC 23E .0203 & MA-2270, following exact federal arithmetic "
+        "per us-nc:medicaid-ltss-mmmna-rounding), Kansas (K.A.R. 129-6-106 "
+        "& 129-6-107), and Nebraska (477 NAC ch. 25 § 003.02(A), following "
+        "exact federal arithmetic & federal cap per "
+        "us-ne:medicaid-ltss-mmmna-rounding-and-cap) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
         "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
         "federal statutory minimum on actual qualifying shelter expenses "
@@ -106,6 +111,9 @@ class medicaid_ltss_mmmna(Variable):
         "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
         "https://bms.wv.gov/media/34766/download?inline=#page=3",
+        "https://www.law.cornell.edu/regulations/north-carolina/10A-N-C-Admin-Code-23E-0203",
+        "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-106",
+        "https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-26-SS-004",
     )
 
     def formula_2026_01_01(person, period, parameters):

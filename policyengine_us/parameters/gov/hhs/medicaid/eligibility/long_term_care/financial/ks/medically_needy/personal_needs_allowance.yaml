@@ -1,0 +1,11 @@
+description: Kansas institutional Medicaid monthly personal needs allowance used for client obligation (K.A.R. 129-6-103(b)).
+values:
+  2025-01-01: 62
+  2026-01-01: 62
+metadata:
+  unit: currency-USD
+  period: month
+  label: Kansas Medicaid LTSS institutional personal needs allowance
+  reference:
+    - title: K.A.R. 129-6-103(b) (Institutional living arrangements income standard)
+      href: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-103

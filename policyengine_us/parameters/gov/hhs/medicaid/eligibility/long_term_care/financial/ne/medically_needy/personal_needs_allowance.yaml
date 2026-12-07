@@ -1,0 +1,11 @@
+description: Nebraska nursing facility monthly personal needs allowance (NE DHHS 477-000-012, eff. Jan. 1, 2026).
+values:
+  2025-01-01: 75
+  2026-01-01: 75
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska Medicaid LTSS institutional personal needs allowance
+  reference:
+    - title: NE DHHS Appendix 477-000-012 (Facility Standard of Need, rev. Oct. 29, 2026)
+      href: https://dhhs.ne.gov/Documents/477-000-012.pdf

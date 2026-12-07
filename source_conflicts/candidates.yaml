@@ -23797,3 +23797,225 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11805
   state: ruled
   note: Federal statute 42 U.S.C. section 1382a(b)(4)(A) (via 42 U.S.C. section 1396a(a)(10)(C)(i)(III)) governs over the age-65 cutoff in COMAR 10.09.24.07K(4) under the statute-first rule; PolicyEngine US extends the post-65 prior-SSI BWE continuation rule to Maryland institutional ABD determinations.
+- id: us-nc:medicaid-ltss-home-equity-grandfathering-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does North Carolina's substantial home-equity grandfathering cutoff follow DRA 2005 section 6014(b) (applications filed before January 1, 2006) or NC DHHS Medicaid Manual MA-2242 section I.A (applications determined eligible before November 1, 2007)?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005 section 6014(b), Pub. L. 109-171 (42 U.S.C. section 1396p(f) note)
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf
+  - kind: manual
+    citation: NC DHHS Aged, Blind, and Disabled Medicaid Manual MA-2242, Home Equity Value For Evaluating Institutional Services, section I.A (rev. Dec. 8, 2025)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/ma-2242-Home-Equity-Value-For-Evaluating-Instititional-Services.pdf
+  readings:
+    statute: DRA 2005 section 6014(b) makes the 42 U.S.C. section 1396p(f) substantial home-equity disqualification effective for individuals who apply for medical assistance for long-term care services on or after January 1, 2006.
+    other: NC DHHS Manual MA-2242 section I.A states that the home-equity provision does not apply to individuals who applied and were determined eligible before November 1, 2007 with no break in institutional eligibility.
+  example: A North Carolina nursing-facility applicant with $900,000 in home equity who applied continuously before January 1, 2006 passes via medicaid_ltss_grandfathered_pre_2006_home_equity under DRA 2005 section 6014(b), whereas a post-January 1, 2006 applicant (even before November 1, 2007) is subject to the $752,000 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Federal statutory effective date (DRA 2005 section 6014(b), January 1, 2006) governs over state manual effective-date phrasing (November 1, 2007).
+- id: us-nc:medicaid-ltss-mcca-effective-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do MCCA spousal impoverishment resource-protection rules apply in North Carolina to continuous periods of institutionalization beginning on or after September 30, 1989 under 42 U.S.C. section 1396r-5(c)(1)(A), or October 1, 1989 under NC DHHS Manual MA-2231 section I.1.c?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A) (Medicare Catastrophic Coverage Act of 1988)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: manual
+    citation: NC DHHS Aged, Blind, and Disabled Medicaid Manual MA-2231, Community Spouse Resource Protection, section I.1.c
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-2231-CSRP-1.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) applies MCCA community-spouse resource assessment and CSRA rules to continuous periods of institutionalization beginning on or after September 30, 1989.
+    other: NC DHHS Manual MA-2231 section I.1.c states the individual must have begun the first continuous period of institutionalization on or after October 1, 1989.
+  example: A North Carolina married nursing-facility applicant whose continuous institutionalization began on September 30, 1989 (nc_medicaid_ltss_first_institutionalized_before_sept_30_1989 = false) receives MCCA CSRA protection under federal statute rather than pre-MCCA individual-only resource counting.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/nc_medicaid_ltss_first_institutionalized_before_sept_30_1989.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1396r-5(c)(1)(A), September 30, 1989) governs over state manual October 1, 1989 phrasing.
+- id: us-nc:medicaid-ltss-mmmna-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does North Carolina's community spouse Minimum Monthly Maintenance Needs Allowance (MMMNA) use exact federal statutory arithmetic ($2,643.75 basic / $793.125 shelter Jan-Jun 2026; $2,705.00 basic / $811.50 shelter eff. July 1, 2026; $4,066.50 max cap) under 42 U.S.C. section 1396r-5(d)(3), or whole-dollar rounded figures ($2,644 / $794, $2,705 / $812, and $4,067 maximum cap) published in NC DHHS Change Notice 08-26 and MA-2270 p. 15?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: CMS 2026 Spousal Impoverishment CIB (Jan. 1, 2026 standards, Dec. 9, 2025)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf
+  - kind: guidance
+    citation: CMS 2026 Spousal Impoverishment CIB (July 1, 2026 update, Apr. 27, 2026)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: manual
+    citation: NC DHHS Medicaid Change Notice 08-26 (June 16, 2026, eff. July 1, 2026) updating MA-2270 sections VI.B.2 & VI.C.2
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Change-Notice-08-2026-Spousal-Impoverishment.docx.pdf
+  - kind: manual
+    citation: NC DHHS Aged, Blind, and Disabled Medicaid Manual MA-2270 (p. 15, $4,067 rounded maximum spousal allowance cap)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-2270-LTC-Need-and-Budgeting-ADA-Tested.pdf#page=15
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3) sets the basic MMMNA at 150% of the two-person FPL ($2,643.75 Jan-Jun 2026; $2,705.00 eff. July 1, 2026) and the excess-shelter threshold at 30% of that basic amount ($793.125 Jan-Jun; $811.50 Jul-Dec), capped at $4,066.50.
+    other: NC DHHS Change Notice 08-26 and MA-2270 p. 15 round the basic spousal allowance to $2,644 (Jan-Jun) / $2,705 (Jul-Dec), the monthly shelter standard to $794 (Jan-Jun) / $812 (Jul-Dec), and the maximum allowance cap to $4,067.
+  example: At $1,000 in community-spouse shelter expenses, exact federal arithmetic produces $2,850.625 in June 2026 and $2,893.50 in July 2026 (capped at $4,066.50 at $3,000 shelter), versus $2,850, $2,893, and $4,067 under NC Change Notice 08-26 and MA-2270 p. 15.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Exact federal statutory shelter-formula arithmetic governs over manual whole-dollar rounding.
+- id: us-ks:medicaid-ltss-dependent-allowance-300-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Kansas, does a dependent family member allowance reduce gross countable income before testing the 300% SSI special income eligibility cap as stated in K.A.R. 129-6-106(k)(3), or does it apply only in post-eligibility patient-liability budgeting under 42 U.S.C. section 1396b(f)(4)(C) and section 1396r-5(d)(1)(C)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C)
+    url: https://uscode.house.gov/us/usc/t42/s1396b/
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(1)(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: K.A.R. 129-6-106(k)(3) and K.A.R. 129-6-54(d)(1)-(3)
+    url: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-106
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) sets the special income level at 300% of the SSI federal benefit rate without dependent-family deductions, and section 1396r-5(d)(1)(C) applies family member allowances only after institutional eligibility has been established (post-eligibility patient liability).
+    other: K.A.R. 129-6-106(k)(3) states that a monthly income allowance for each dependent family member shall be deducted in determining both the 300% income limit under K.A.R. 129-6-54(d)(1) and the client obligation.
+  example: A Kansas nursing-facility applicant with $2,982.01 gross unearned income exceeds the $2,982 300% special income cap without deducting a dependent allowance and routes to Kansas's 1-month medically needy spenddown under K.A.R. 129-6-54(d)(2)(B) (effective $994 PIL = 100% SSI FBR via Approved SPA KS-25-0019 p. 46) followed by the final client-obligation test under K.A.R. 129-6-54(d)(2)(A) and (d)(3).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Federal statutory 300% gross cap (42 U.S.C. section 1396b(f)(4)(C) and section 1396r-5(d)(1)(C)) governs; over-cap Kansas applicants fall through to K.A.R. 129-6-54(d)(2)(B) medically needy spenddown.
+- id: us-ne:medicaid-ltss-csra-assessment-date-minmax
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Nebraska, are the CSRA minimum and maximum ($32,532 and $162,660 in 2026) indexed to the year of eligibility determination/application under 42 U.S.C. section 1396r-5(c)(2)(B) and (f)(2)(A), or frozen at the year of the earlier resource assessment date under 477 Neb. Admin. Code ch. 26 section 003.01(E)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2)(B), (f)(2)(A), and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: 477 Neb. Admin. Code ch. 26 section 003.01(E)
+    url: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-26-SS-003
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2)(B), (f)(2)(A), and (g) apply the CPI-U-indexed federal CSRA minimum and maximum in effect for the year of eligibility determination/application ($32,532 to $162,660 in 2026).
+    other: 477 Neb. Admin. Code ch. 26 section 003.01(E) states that the minimum and maximum amounts used on an assessment of resources are the minimum and maximum amounts in effect for the date used to assess the resources.
+  example: A Nebraska married nursing-facility applicant applying in 2026 with a $40,000 first-institutionalization snapshot receives the 2026 federal minimum CSRA of $32,532 (plus Nebraska's $4,000 individual limit = $36,532 combined initial threshold) under federal statute rather than an earlier assessment year's lower floor.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Federal statutory eligibility-year CSRA min/max indexing (42 U.S.C. section 1396r-5(f)(2)(A), (g)) governs over assessment-date min/max phrasing.
+- id: us-ne:medicaid-ltss-mmmna-rounding-and-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Nebraska's community spouse MMMNA use exact federal statutory figures ($2,643.75 basic / $793.125 shelter Jan-Jun 2026; $2,705.00 basic / $811.50 shelter Jul-Dec 2026; $4,066.50 max cap) under 42 U.S.C. section 1396r-5(d)(3)(A)-(C), or whole-dollar rounded figures ($2,644 / $794, $2,705 / $812, and $4,066 max cap) published in NE DHHS Appendix 477-000-012?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: CMS 2026 Spousal Impoverishment CIB (Jan. 1, 2026 standards, Dec. 9, 2025)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf
+  - kind: guidance
+    citation: CMS 2026 Spousal Impoverishment CIB (July 1, 2026 update, Apr. 27, 2026)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: guidance
+    citation: NE DHHS Appendix 477-000-012, Program Standards (rev. October 29, 2026, eff. Jan. 1, 2026)
+    url: https://dhhs.ne.gov/Documents/477-000-012.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(A)-(C) sets exact federal MMMNA basic, excess-shelter, and maximum cap standards ($2,643.75 / $793.125 Jan-Jun 2026, $2,705.00 / $811.50 Jul-Dec 2026, and $4,066.50 maximum cap).
+    other: NE DHHS Appendix 477-000-012 publishes whole-dollar rounded standards ($2,644 / $794 Jan-Jun, $2,705 / $812 Jul-Dec) and truncates the maximum maintenance allowance to $4,066.
+  example: A Nebraska married institutional applicant with $3,000 in community-spouse shelter expenses receives the exact $4,066.50 federal maximum MMMNA under 42 U.S.C. section 1396r-5(d)(3)(C) rather than $4,066, and at $1,000 shelter receives $2,850.625 in June and $2,893.50 in July 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Exact federal statutory MMMNA formula and $4,066.50 maximum cap govern over NE DHHS Appendix 477-000-012 whole-dollar rounding and cap truncation.
+- id: us-ne:medicaid-ltss-cola-disregard-window
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Nebraska's ABD/OMB 100%-FPL Title II Social Security COLA disregard continue through the month following federal poverty guideline publication (January and February) under 42 U.S.C. section 1396d(p)(2)(D)(ii), or begin counting the COLA in the month after federal publication under 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396d(p)(2)(D)(ii) (incorporated via 42 U.S.C. section 1396a(m)(2)(C))
+    url: https://uscode.house.gov/us/usc/t42/s1396d/
+  - kind: regulation
+    citation: 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii)
+    url: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-005
+  readings:
+    statute: 42 U.S.C. section 1396d(p)(2)(D)(ii) excludes annual Title II OASDI COLA increases through the month following the month in which the annual revision of the official federal poverty line is published (continuing the exclusion through February when HHS publishes in January).
+    other: 477 Neb. Admin. Code ch. 22 section 005.02(K)(iii) states that the RSDI COLA "is not counted until the month after the month in which the annual revision to the federal poverty line (FPL) is published", starting to count the COLA in February when HHS publishes in January.
+  example: A Nebraska ABD/OMB applicant in February 2026 with $1,387 monthly Social Security ($37 payable 2026 COLA from $1,350 prior benefit) has $1,330 countable income ($1,387 - $37 - $20) and passes the $1,330 100%-FPL categorical threshold under 42 U.S.C. section 1396d(p)(2)(D)(ii), whereas counting the COLA in February yields $1,367 and denies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Federal statutory COLA exclusion window (42 U.S.C. section 1396d(p)(2)(D)(ii)) governs over Nebraska's narrower regulatory cutoff.
+- id: us-ks:medicaid-ltss-client-obligation-vs-keesm-approval
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Kansas institutional LTSS applicant whose gross income is at or below 300% of the SSI FBR ($2,982 in 2026), must allowable medical expenses (including facility care) at least equal the monthly client obligation (K.A.R. 129-6-54(d)(3)), or is the applicant approved on the 300% tier regardless of whether care costs meet the client obligation (Medical KEESM section 8172.2)?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 129-6-54(d)(1), (d)(2)(A), and (d)(3)
+    url: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-54
+  - kind: manual
+    citation: KDHE Medical KEESM section 8172.2
+    url: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/8000/8100/8170-Financial-Eligibility.htm
+  readings:
+    statute: Binding Kansas Administrative Regulation K.A.R. 129-6-54(d)(2)(A) and (d)(3) require each institutional applicant or recipient—including those at or below the 300% SSI cap under (d)(1)—to incur allowable medical expenses at least equal to the client obligation before becoming eligible for assistance.
+    other: Agency guidance in KDHE Medical KEESM section 8172.2 instructs caseworkers to approve institutional applicants at or below the 300% cap without testing whether allowable medical expenses meet the client obligation.
+  example: A Kansas institutional applicant in July 2026 with $2,982 gross unearned income, $62 PNA ($2,920 client obligation), and $2,900 allowable facility care is ineligible under K.A.R. 129-6-54(d)(3) ($2,900 < $2,920), and becomes eligible at $2,920 care, whereas KEESM section 8172.2 would approve at $2,900 care.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11806
+  state: ruled
+  note: Binding Kansas Administrative Regulation K.A.R. 129-6-54(d)(3) governs over agency manual guidance in Medical KEESM section 8172.2.

@@ -1,0 +1,13 @@
+description: North Carolina institutional Medicaid countable resource (reserve) limit for a single individual (10A NCAC 23E .0202, NC DHHS MA-2252).
+values:
+  2025-01-01: 2000
+  2026-01-01: 2000
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Carolina Medicaid LTSS individual countable resource limit
+  reference:
+    - title: 10A N.C. Admin. Code 23E .0202 (Reserve)
+      href: https://www.law.cornell.edu/regulations/north-carolina/10A-N-C-Admin-Code-23E-0202
+    - title: NC DHHS ABD Medicaid Manual MA-2252 (Non-MAGI Income/Reserve Limits, eff. Apr. 1, 2026)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income-1.pdf

@@ -1309,3 +1309,79 @@
       h_md: {members: [md_mn_2200_eligible, md_mn_2501_fail], state_code: {2026: MD}}
   output:
     is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false]
+
+- name: Case 23, Batch 11 North Carolina, Kansas, and Nebraska composite institutional financial-threshold screens (NC Step I $242 MNIL & Step II PML < Medicaid rate, KS 300% cap and two-stage effective $994 PIL + client-obligation spenddown, and NE blind $85 earned disregard + $4,000 resource limit pass vs $4,000.01 fail).
+  period: 2026-07
+  input:
+    people:
+      nc_eligible:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_069
+        medicaid_ltss_cost_of_care: 3_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ks_300_eligible:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_cost_of_care: 6_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ks_mn_eligible:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 2_705
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_cost_of_care: 2_200
+        medicaid_ltss_countable_resources: 1_000
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ne_blind_4000_eligible:
+        age: {2026: 50}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_765
+        medicaid_ltss_countable_resources: 4_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ne_4000_01_fail:
+        age: {2026: 50}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_765
+        medicaid_ltss_countable_resources: 4_000.01
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [nc_eligible]}
+      m2: {members: [ks_300_eligible]}
+      m3: {members: [ks_mn_eligible]}
+      m4: {members: [ne_blind_4000_eligible]}
+      m5: {members: [ne_4000_01_fail]}
+    households:
+      h_nc: {members: [nc_eligible], state_code: {2026: NC}}
+      h_ks: {members: [ks_300_eligible, ks_mn_eligible], state_code: {2026: KS}}
+      h_ne: {members: [ne_blind_4000_eligible, ne_4000_01_fail], state_code: {2026: NE}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, true, false]

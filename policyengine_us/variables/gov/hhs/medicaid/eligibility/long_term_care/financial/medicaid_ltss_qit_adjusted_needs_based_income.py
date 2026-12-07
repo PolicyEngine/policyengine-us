@@ -191,6 +191,9 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         return where(
             invalid_qit,

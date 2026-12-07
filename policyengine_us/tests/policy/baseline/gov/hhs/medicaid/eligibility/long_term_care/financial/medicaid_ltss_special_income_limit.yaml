@@ -158,3 +158,23 @@
       h_md: {members: [md_1, md_2], state_code: {2026: MD}}
   output:
     medicaid_ltss_special_income_limit: [2_982, 0, 2_982, 0, 2_982, 0]
+
+- name: Case 6, Kansas sets a 300% individual special income limit (zero for couples) while pure medically needy North Carolina and Nebraska set zero.
+  period: 2026-07
+  input:
+    people:
+      ks_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      ks_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+      nc_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      ne_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+    marital_units:
+      m1: {members: [ks_1]}
+      m2: {members: [ks_2]}
+      m3: {members: [nc_1]}
+      m4: {members: [ne_1]}
+    households:
+      h_ks: {members: [ks_1, ks_2], state_code: {2026: KS}}
+      h_nc: {members: [nc_1], state_code: {2026: NC}}
+      h_ne: {members: [ne_1], state_code: {2026: NE}}
+  output:
+    medicaid_ltss_special_income_limit: [2_982, 0, 0, 0]

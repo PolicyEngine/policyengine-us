@@ -7025,3 +7025,129 @@
       h_la: {members: [la_r37_explicit_csra_ov_fail], state_code: {2026: LA}}
   output:
     medicaid_ltss_csra_resource_eligible: [false]
+- name: Case 60, Batch 11 North Carolina ($2,000), Kansas ($2,000), and Nebraska ($4,000 individual and dual-institutional) CSRA and resource eligibility screens (including Sept. 30, 1989 pre-MCCA cutoff per us-nc:medicaid-ltss-mcca-effective-date, eligibility-year min/max per us-ne:medicaid-ltss-csra-assessment-date-minmax, month-scoped refusal, and continuing transfer windows).
+  input:
+    people:
+      nc_csra_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 100_000, 2026-07: 100_000}
+        medicaid_ltss_countable_resources: {2026-06: 2_000, 2026-07: 52_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 50_000, 2026-07: 0}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-06: 0, 2026-07: 50_000}
+      nc_pre_sept30_1989:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        nc_medicaid_ltss_first_institutionalized_before_sept_30_1989: {2026-06: true, 2026-07: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 40_000, 2026-07: 40_000}
+        medicaid_ltss_countable_resources: {2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 200_000, 2026-07: 200_000}
+      ks_refusal_month_scoped:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-06: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 50_000, 2026-07: 50_000}
+        medicaid_ltss_countable_resources: {2026-06: 2_000, 2026-07: 2_000}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 200_000, 2026-07: 200_000}
+      ne_ind_4000_vs_4000_01:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-06: 4_000, 2026-07: 4_000.01}
+      ne_csra_2026_floor_and_4k:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 40_000, 2026-07: 40_000}
+        medicaid_ltss_countable_resources: {2026-06: 4_000, 2026-07: 4_000.01}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 32_534.22, 2026-07: 32_534.22}
+      ne_dual_sp_a:
+        # 477 NAC ch. 24 § 001.02B4: living-apart dual-institutional spouses require each <= $4,000 AND combined < $8,000 ($3,999.99 + $4,000 passes; $4,000 + $4,000 fails).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-06: 3_999.99, 2026-07: 4_000}
+      ne_dual_sp_b:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_countable_resources: {2026-06: 4_000, 2026-07: 4_000}
+      ne_dual_exit_sp_a:
+        # 477 NAC ch. 26 § 003.03(D): couple exiting spousal impoverishment passes [$4,000, $4,000] in June and fails [$4,000, $4,001] in July.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        ne_medicaid_ltss_exiting_spousal_impoverishment: {2026-06: true, 2026-07: true}
+        medicaid_ltss_countable_resources: {2026-06: 4_000, 2026-07: 4_000}
+      ne_dual_exit_sp_b:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        ne_medicaid_ltss_exiting_spousal_impoverishment: {2026-06: true, 2026-07: true}
+        medicaid_ltss_countable_resources: {2026-06: 4_000, 2026-07: 4_001}
+      ne_dual_asym_sp_a:
+        # 477 NAC ch. 24 § 001.02B4 vs ch. 26 § 003.03(D): [$4,001, $3,998] combined $7,999 < $8,000 returns [false, true] default (June) and [false, false] exiting spousal impoverishment (July).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        ne_medicaid_ltss_exiting_spousal_impoverishment: {2026-06: false, 2026-07: true}
+        medicaid_ltss_countable_resources: {2026-06: 4_001, 2026-07: 4_001}
+      ne_dual_asym_sp_b:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        ne_medicaid_ltss_exiting_spousal_impoverishment: {2026-06: false, 2026-07: true}
+        medicaid_ltss_countable_resources: {2026-06: 3_998, 2026-07: 3_998}
+    marital_units:
+      m1: {members: [nc_csra_pass]}
+      m2: {members: [nc_pre_sept30_1989]}
+      m3: {members: [ks_refusal_month_scoped]}
+      m4: {members: [ne_ind_4000_vs_4000_01]}
+      m5: {members: [ne_csra_2026_floor_and_4k]}
+      m6: {members: [ne_dual_sp_a, ne_dual_sp_b]}
+      m7: {members: [ne_dual_exit_sp_a, ne_dual_exit_sp_b]}
+      m8: {members: [ne_dual_asym_sp_a, ne_dual_asym_sp_b]}
+    households:
+      h_nc: {members: [nc_csra_pass, nc_pre_sept30_1989], state_code: {2026: NC}}
+      h_ks: {members: [ks_refusal_month_scoped], state_code: {2026: KS}}
+      h_ne: {members: [ne_ind_4000_vs_4000_01, ne_csra_2026_floor_and_4k, ne_dual_sp_a, ne_dual_sp_b, ne_dual_exit_sp_a, ne_dual_exit_sp_b, ne_dual_asym_sp_a, ne_dual_asym_sp_b], state_code: {2026: NE}}
+  output:
+    medicaid_ltss_csra:
+      2026-06: [50_000, 0, 32_534.22, 0, 32_534.22, 0, 0, 0, 0, 0, 0]
+      2026-07: [50_000, 32_534.22, 32_534.22, 0, 32_534.22, 0, 0, 0, 0, 0, 0]
+    medicaid_ltss_csra_resource_eligible:
+      2026-06: [true, true, true, true, true, true, true, true, true, false, true]
+      2026-07: [true, false, false, false, false, false, false, false, false, false, false]

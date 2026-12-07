@@ -32,7 +32,11 @@ class medicaid_ltss_is_initial_eligibility_determination(Variable):
         "COMAR 10.09.24.04-1C, 10.09.24.07J(14)-(15) infrequent/irregular "
         "income exclusions, and 10.09.24.10D(8) spend-down budgeting; "
         "subsequent continuing institutional months (false) measure elapsed "
-        "months modulo 6 from that explicit application anchor."
+        "months modulo 6 from that explicit application anchor. In North "
+        "Carolina, setting false for continuing Medicaid beneficiaries "
+        "retains the Title II Social Security COLA disregard in April and "
+        "subsequent months under NC DHHS Change Notice 03-26 until "
+        "eligibility ends or the beneficiary qualifies without the disregard."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm",

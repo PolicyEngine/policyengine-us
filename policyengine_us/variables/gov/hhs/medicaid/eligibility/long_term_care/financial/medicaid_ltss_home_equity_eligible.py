@@ -147,6 +147,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/025/",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=188",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://policies.ncdhhs.gov/wp-content/uploads/ma-2242-Home-Equity-Value-For-Evaluating-Instititional-Services.pdf",
+        "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-108",
+        "https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-24-SS-001",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -1154,6 +1157,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.LA) & raw_hosp)
             | ((state == states.WV) & raw_hosp)
             | ((state == states.MD) & raw_hosp)
+            | ((state == states.NC) & raw_hosp)
+            | ((state == states.KS) & (~is_temp_hosp_from_ltss_facility) & raw_hosp)
+            | ((state == states.NE) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(

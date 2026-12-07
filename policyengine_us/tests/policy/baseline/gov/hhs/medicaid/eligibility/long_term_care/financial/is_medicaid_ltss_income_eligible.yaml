@@ -14640,3 +14640,1589 @@
         state_code: {2026: MD}
   output:
     is_medicaid_ltss_income_eligible: [false, true, false, true]
+
+- name: Case 88, Batch 11 North Carolina and Nebraska pure institutional medically needy / categorical ABD income screens (NC MAABD-N $1,305 Mar -> $1,330 Apr 2026 with Feb Title II COLA disregard & post-halving BWE, Step I $242 MNIL & Step II PML < Medicaid rate per 10A NCAC 23E .0209-.0210 & MA-2270 V.C.9; NE $1,330 ABD CN with 477 NAC ch. 22 § 005.03(B) private health insurance premium disregard & $85 blind vs $65 non-blind earned disregard, & $392 MNIL; 42 CFR § 435.831(g)(1) acute-hospital non-projection).
+  input:
+    people:
+      nc_cn_1305:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_325, 2026-03: 1_325, 2026-04: 1_350}
+      nc_cn_over_1c:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_325.01, 2026-03: 1_325.01, 2026-04: 1_350.01}
+      nc_mn_step1_pass_step2_fail:
+        # 10A NCAC 23E .0209-.0210 & MA-2270 V.C.9: single $3,262 clears Step I ($242 <= $242), fails Step II PML ($3,262 - $70 = $3,192 >= $3,000 Medicaid rate).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 3_262, 2026-03: 3_262, 2026-04: 3_262}
+        medicaid_ltss_cost_of_care: {2026-02: 3_000, 2026-03: 3_000, 2026-04: 3_000}
+      nc_mn_csma_step2_pass:
+        # With zero-income community spouse ($2,643.75 MMMNA Jan-Jun), Step II PML = $3,262 - $70 - $2,643.75 = $548.25 < $3,000 -> PASS; at $3,262.01 Step I fails -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true, 2026-04: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-02: 0, 2026-03: 0, 2026-04: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-02: 2_643.75, 2026-03: 2_643.75, 2026-04: 2_643.75}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 3_262, 2026-03: 3_262, 2026-04: 3_262.01}
+        medicaid_ltss_cost_of_care: {2026-02: 3_000, 2026-03: 3_000, 2026-04: 3_000}
+      nc_feb_cola_and_bwe_pass:
+        # Feb: Title II COLA ($1,320 -> $1,356) disregards $36 -> $1,300 <= $1,305 -> PASS; Apr: blind $2,900 wages + $100 BWE -> $1,307.50 <= $1,330 -> PASS.
+        age: {2025: 49, 2026: 50}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security: {2025: 15_840, 2026: 16_272}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_356, 2026-03: 1_356, 2026-04: 0}
+        medicaid_ltss_reported_gross_earned_income: {2026-02: 0, 2026-03: 0, 2026-04: 2_900}
+        medicaid_ltss_blind_work_expenses: {2026-04: 100}
+      nc_hosp_proj_fail_vs_inc_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-02: true, 2026-03: true, 2026-04: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 3_262, 2026-03: 3_262, 2026-04: 3_262}
+        medicaid_ltss_cost_of_care: {2026-02: 3_000, 2026-03: 3_000, 2026-04: 3_000}
+        nc_medicaid_ltss_unmet_medical_needs: {2026-02: 0, 2026-03: 0, 2026-04: 3_200}
+      ne_blind_85_pass:
+        age: {2026: 50}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-02: 2_765, 2026-03: 2_765, 2026-04: 2_765}
+      ne_nonblind_65_fail:
+        age: {2026: 75}
+        is_blind: {2026: false}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-02: 2_765, 2026-03: 2_765, 2026-04: 2_765}
+      ne_priv_prem_cn_pass:
+        # 477 NAC ch. 22 § 005.03(B) & SPA NE-19-0005 p. 56: $1,400 - $20 - $50 private health insurance premium = $1,330 -> PASS; $50 non-premium MN expense -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_400, 2026-03: 1_400, 2026-04: 1_400}
+        ne_medicaid_ltss_private_health_insurance_premiums: {2026-03: 50}
+        medicaid_ltss_medically_needy_expenses: {2026-04: 50}
+      ne_mn_392_pass_and_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 3_412, 2026-03: 3_412, 2026-04: 3_412.01}
+        medicaid_ltss_cost_of_care: {2026-02: 3_000, 2026-03: 3_000, 2026-04: 3_000}
+      ne_hosp_proj_fail_vs_inc_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1, 2026-04: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-02: true, 2026-03: true, 2026-04: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 3_412, 2026-03: 3_412, 2026-04: 3_412}
+        medicaid_ltss_cost_of_care: {2026-02: 3_000, 2026-03: 3_000, 2026-04: 3_000}
+        medicaid_ltss_medically_needy_expenses: {2026-02: 0, 2026-03: 0, 2026-04: 3_000}
+    marital_units:
+      m1: {members: [nc_cn_1305]}
+      m2: {members: [nc_cn_over_1c]}
+      m3: {members: [nc_mn_step1_pass_step2_fail]}
+      m4: {members: [nc_mn_csma_step2_pass]}
+      m4b: {members: [nc_feb_cola_and_bwe_pass]}
+      m5: {members: [nc_hosp_proj_fail_vs_inc_pass]}
+      m6: {members: [ne_blind_85_pass]}
+      m7: {members: [ne_nonblind_65_fail]}
+      m7b: {members: [ne_priv_prem_cn_pass]}
+      m8: {members: [ne_mn_392_pass_and_fail]}
+      m9: {members: [ne_hosp_proj_fail_vs_inc_pass]}
+    households:
+      h_nc:
+        members: [nc_cn_1305, nc_cn_over_1c, nc_mn_step1_pass_step2_fail, nc_mn_csma_step2_pass, nc_feb_cola_and_bwe_pass, nc_hosp_proj_fail_vs_inc_pass]
+        state_code: {2025: NC, 2026: NC}
+      h_ne:
+        members: [ne_blind_85_pass, ne_nonblind_65_fail, ne_priv_prem_cn_pass, ne_mn_392_pass_and_fail, ne_hosp_proj_fail_vs_inc_pass]
+        state_code: {2025: NE, 2026: NE}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-02: [true, false, false, true, true, false, true, false, false, true, false]
+      2026-03: [true, false, false, true, true, false, true, false, true, true, false]
+      2026-04: [true, false, false, false, true, true, true, false, false, false, true]
+
+- name: Case 89, Batch 11 Kansas two-tier income screen ($2,982 300% cap with no QIT or dependent-allowance deduction per us-ks:medicaid-ltss-dependent-allowance-300-cap, 1-month effective $994 PIL = 100% SSI FBR per Approved SPA KS-25-0019 p. 46 plus K.A.R. 129-6-54(d)(2)-(3) final institutional client-obligation test, and 42 CFR § 435.831(g)(1) acute-hospital non-projection).
+  input:
+    people:
+      ks_300_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_982, 2026-07: 2_982}
+        medicaid_ltss_cost_of_care: {2026-06: 6_000, 2026-07: 6_000}
+      ks_over_300_qit_ignored_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_982.01, 2026-07: 2_982.01}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 500, 2026-07: 500}
+      ks_cs_pil_994_pass_then_no_carry:
+        # Approved SPA KS-25-0019 p. 46: $3,000 - $20 - $2,200 = $780 <= $994 effective PIL, and CSMA brings client obligation ($3,000 - $62 - $2,643.75 = $294.25) <= $2,200 -> PASS in June; no carry -> FAIL in July.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 0, 2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-06: 2_643.75, 2026-07: 2_643.75}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-06: 2_200}
+      ks_single_stage1_pass_stage2_fail:
+        # K.A.R. 129-6-54(d)(2)-(3): $3,000 - $20 - $2,600 = $380 <= $994 Stage 1, but $62 PNA leaves $2,938 client obligation > $2,600 care -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-06: 2_600, 2026-07: 2_600}
+      ks_cs_pil_994_exact_and_1c_fail:
+        # Exact $994 PIL tie ($3,214 - $20 - $2,200 = $994.00) passes in June; $3,214.01 ($994.01 > $994) fails in July.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 0, 2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-06: 2_643.75, 2026-07: 2_643.75}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_214, 2026-07: 3_214.01}
+        medicaid_ltss_cost_of_care: {2026-06: 2_200, 2026-07: 2_200}
+      ks_hosp_proj_fail_vs_inc_pass:
+        # KDHE § 8112.3(3): ordinary general-hospital stay uses Stage 1 spenddown ($994 PIL) without facility patient liability ($3,000 - $20 - $2,200 = $780 <= $994 -> PASS; $0 bills -> FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_cost_of_care: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 0, 2026-07: 2_200}
+    marital_units:
+      m1: {members: [ks_300_pass]}
+      m2: {members: [ks_over_300_qit_ignored_fail]}
+      m3: {members: [ks_cs_pil_994_pass_then_no_carry]}
+      m4: {members: [ks_single_stage1_pass_stage2_fail]}
+      m4b: {members: [ks_cs_pil_994_exact_and_1c_fail]}
+      m5: {members: [ks_hosp_proj_fail_vs_inc_pass]}
+    households:
+      h_ks:
+        members: [ks_300_pass, ks_over_300_qit_ignored_fail, ks_cs_pil_994_pass_then_no_carry, ks_single_stage1_pass_stage2_fail, ks_cs_pil_994_exact_and_1c_fail, ks_hosp_proj_fail_vs_inc_pass]
+        state_code: {2026: KS}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, false, true, false, true, false]
+      2026-07: [true, false, false, false, false, true]
+
+- name: Case 91, Batch 11 Round-3 & migrated static policy regressions (KS Stage 2 $65+1/2 earned deduction, NC Step I private-pay rate test, NC Step II continuing acute hospital & ICF/IID capped work-incentive deduction, NC/KS unverified spouse income fail-closed & made-available CSMA cap, NE birthday-month age 65, NE SSI student exclusion, high-magnitude >$131k spenddown & exclusion cent precision + August residual non-carryover, and migrated room/minor/age guards).
+  period: 2026-07
+  input:
+    people:
+      ks_stage2_earned_4000_pass:
+        # K.A.R. 129-6-111 & KDHE § 8151: $4,000 wages -> ($4,000 - $65)/2 = $1,967.50 - $62 PNA = $1,905.50 <= $2,000 care -> PASS.
+        age: {2026: 50}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_000
+        medicaid_ltss_cost_of_care: 2_000
+      nc_step1_private_rate_pass:
+        # DHB-5008B p. 1 Step I C: $3,500 gross, $4,000 private rate, $3,000 Medicaid rate, verified $0 spouse income / $2,705 CSMA -> Step I ($3,238 <= $4,000) & Step II ($725 < $3,000) PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 2_705
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        nc_medicaid_ltss_private_pay_rate: 4_000
+        medicaid_ltss_cost_of_care: 3_000
+      nc_acute_hosp_cont_pass:
+        # MA-2270 p. 30 XI.A.4.a: continuing acute hospital inpatient (>30 days) with $1,000 income ($980 <= $1,330 Step I) and $930 PML < $930.01 Medicaid rate passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_cost_of_care: 930.01
+      nc_icf_iid_work_inc_pass:
+        # MA-2270 pp. 6-7 V.C.3: ICF/IID $1,200 wages + $10,995 unearned = $12,195 minus capped $242 PNA+work incentive = $11,953 < $12,014 rate -> PASS.
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        nc_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_earned_income: 1_200
+        medicaid_ltss_reported_gross_unearned_income: 10_995
+        medicaid_ltss_cost_of_care: 12_014
+      nc_unverified_cs_inc_fail:
+        # MA-2270 p. 13 VI.B.1: omitted community-spouse income (-1 sentinel) awards $0 CSMA even when made-available amount is supplied -> $3,262 - $70 = $3,192 >= $3,000 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_income_made_available_to_spouse: 2_000
+        medicaid_ltss_reported_gross_unearned_income: 3_262
+        medicaid_ltss_cost_of_care: 3_000
+      nc_made_avail_100_fail:
+        # 42 U.S.C. § 1396r-5(d)(1)(B): verified $0 spouse income but only $100 made available -> $3,262 - $70 - $100 = $3,092 >= $3,000 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 100
+        medicaid_ltss_reported_gross_unearned_income: 3_262
+        medicaid_ltss_cost_of_care: 3_000
+      ne_bday_jul15_pass:
+        # 477 NAC 25 § 002.02 p. 1: turning 65 on July 15 grants full-month July eligibility.
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      ne_blind_student_21_pass:
+        # SPA NE-19-0005 p. 56 & 20 CFR § 416.1112(c)(3): 21yo blind student $2,850 wages -> ($2,850 - $2,410 - $20 - $85)/2 = $167.50 <= $1,330 -> PASS.
+        age: {2026: 21}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_850
+      nc_prec_150k_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 2_705
+        medicaid_ltss_reported_gross_unearned_income: 150_262.01
+        medicaid_ltss_cost_of_care: 150_000.01
+      nc_prec_150k_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 2_705
+        medicaid_ltss_reported_gross_unearned_income: 150_262.02
+        medicaid_ltss_cost_of_care: 150_000.01
+      ks_big_excl_jul_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 300_000.01
+        medicaid_ltss_excluded_non_income: 297_018.01
+        medicaid_ltss_cost_of_care: 6_000
+      ne_big_excl_jul_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 300_000.01
+        medicaid_ltss_state_local_needs_based_assistance: 298_650.01
+      nc_sparse_room_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nc_sparse_room_b:
+        age: {2026: 74}
+    marital_units:
+      m1: {members: [ks_stage2_earned_4000_pass]}
+      m2: {members: [nc_step1_private_rate_pass]}
+      m3: {members: [nc_acute_hosp_cont_pass]}
+      m4: {members: [nc_icf_iid_work_inc_pass]}
+      m5: {members: [nc_unverified_cs_inc_fail]}
+      m6: {members: [nc_made_avail_100_fail]}
+      m7: {members: [ne_bday_jul15_pass]}
+      m8: {members: [ne_blind_student_21_pass]}
+      m9: {members: [nc_prec_150k_pass]}
+      m10: {members: [nc_prec_150k_fail]}
+      m11: {members: [ks_big_excl_jul_pass]}
+      m12: {members: [ne_big_excl_jul_pass]}
+      m13:
+        members: [nc_sparse_room_a, nc_sparse_room_b]
+        nc_medicaid_ltss_spouses_share_same_room: {2026-07: true}
+    households:
+      h_ks: {members: [ks_stage2_earned_4000_pass, ks_big_excl_jul_pass], state_code: {2026: KS}}
+      h_nc:
+        members:
+          - nc_step1_private_rate_pass
+          - nc_acute_hosp_cont_pass
+          - nc_icf_iid_work_inc_pass
+          - nc_unverified_cs_inc_fail
+          - nc_made_avail_100_fail
+          - nc_prec_150k_pass
+          - nc_prec_150k_fail
+          - nc_sparse_room_a
+          - nc_sparse_room_b
+        state_code: {2026: NC}
+      h_ne: {members: [ne_bday_jul15_pass, ne_blind_student_21_pass, ne_big_excl_jul_pass], state_code: {2026: NE}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - UNMODELED
+    is_medicaid_ltss_income_eligible: [true, true, true, true, false, false, true, true, true, false, true, true, false, false]
+
+- name: Case 92, Batch 11 Round-3 Feb 2026 Title II COLA rules (NC explicit-zero 2025 first-time beneficiary fails without invented COLA; NE Feb 2026 COLA disregard passes 100%-FPL ABD) and August exclusion residual non-carryover.
+  period: 2026-02
+  input:
+    people:
+      nc_first_time_ss_2026_fail:
+        # First-time 2026 beneficiary with explicit social_security 2025=0 -> no COLA invented -> $1,356 - $20 = $1,336 > $1,305 -> FAIL.
+        age: {2025: 49, 2026: 50}
+        is_blind: {2025: true, 2026: true}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 0, 2026: 16_272}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ne_feb_cola_disregard_pass:
+        # 42 U.S.C. §§ 1396a(m)(2)(C), 1396d(p)(2)(D)(ii): Feb SS rises $1,333 -> $1,370 ($37 COLA) -> $1,370 - $37 - $20 = $1,313 <= $1,330 -> PASS.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 15_996, 2026: 16_440}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [nc_first_time_ss_2026_fail]}
+      m2: {members: [ne_feb_cola_disregard_pass]}
+    households:
+      h_nc: {members: [nc_first_time_ss_2026_fail], state_code: {2025: NC, 2026: NC}}
+      h_ne: {members: [ne_feb_cola_disregard_pass], state_code: {2025: NE, 2026: NE}}
+  output:
+    is_medicaid_ltss_income_eligible: [false, true]
+
+- name: Case 93, Batch 11 Round-3 August exclusion residual non-carryover (July $297,018.01 residual does not carry into August $2,982.01 in KS) and migrated KS pre-birthday age-64 guard (April 2026).
+  period: 2026-08
+  input:
+    people:
+      ks_excl_res_no_carry_aug_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 300_000.01, 2026-08: 2_982.01}
+        medicaid_ltss_excluded_non_income: {2026-07: 297_018.01}
+      ks_age65_yr_64_mo_unmodeled:
+        age: {2026: 65}
+        monthly_age: {2026-08: 64}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_000}
+    marital_units:
+      m1: {members: [ks_excl_res_no_carry_aug_fail]}
+      m2: {members: [ks_age65_yr_64_mo_unmodeled]}
+    households:
+      h_ks: {members: [ks_excl_res_no_carry_aug_fail, ks_age65_yr_64_mo_unmodeled], state_code: {2026: KS}}
+  output:
+    medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, UNMODELED]
+    is_medicaid_ltss_income_eligible: [false, false]
+
+- name: Case 94, Batch 11 Round-3 Kansas January 2027 100% SSI FBR effective PIL ($1,029 per Approved SPA KS-25-0019 & SSA 2027 COLA).
+  period: 2027-01
+  input:
+    people:
+      ks_2027_pil_1029_pass:
+        # $3,249 - $20 - $2,200 = $1,029 <= $1,029 Stage 1, and zero-income CS with $2,705 made available clears Stage 2 -> PASS.
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 2_705
+        medicaid_ltss_reported_gross_unearned_income: 3_249
+        medicaid_ltss_cost_of_care: 2_200
+      ks_2027_pil_1029_01_fail:
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 2_705
+        medicaid_ltss_reported_gross_unearned_income: 3_249.01
+        medicaid_ltss_cost_of_care: 2_200
+    marital_units:
+      m1: {members: [ks_2027_pil_1029_pass]}
+      m2: {members: [ks_2027_pil_1029_01_fail]}
+    households:
+      h_ks: {members: [ks_2027_pil_1029_pass, ks_2027_pil_1029_01_fail], state_code: {2027: KS}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false]
+
+- name: Case 95, Batch 11 Round-4 NC/KS/NE regressions (fail-closed omitted CSMA made-available in NC & KS, KS Stage 2 institutional $300 BWE / $100 IRWE standards without SSI age-65 bar, KS Stage 1 exempt interest, KS birthday-month age 65, NC ICF/IID net wages after mandatory withholding & $242 combined PNA cap, NC Step I predictable expense excluded from Step II vs Step II unmet medical needs, NC acute hospital tie fail, NE July COLA override blocked, NE SSDI student routing, and restored high-dollar KS/NE spenddown & mixed WA prior-birth minor guard).
+  period: 2026-07
+  input:
+    people:
+      nc_omitted_made_avail_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_reported_gross_unearned_income: 3_262
+        medicaid_ltss_cost_of_care: 3_000
+      ks_omitted_made_avail_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_reported_gross_unearned_income: 3_214
+        medicaid_ltss_cost_of_care: 2_200
+      ks_stage2_blind_70_bwe_300_pass:
+        # KDHE § 8151: blind 70yo $4,000 wages + $300 BWE -> ($4,000 - $300 - $65)/2 - $62 = $1,755.50 <= $1,800 -> PASS.
+        age: {2026: 70}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_000
+        medicaid_ltss_blind_work_expenses: 300
+        medicaid_ltss_cost_of_care: 1_800
+      ks_stage2_blind_70_bwe_50_std_pass:
+        # KDHE § 8151: $50 reported BWE triggers $300 standard -> $1,755.50 <= $1,800 -> PASS.
+        age: {2026: 70}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_000
+        medicaid_ltss_blind_work_expenses: 50
+        medicaid_ltss_cost_of_care: 1_800
+      ks_stage2_irwe_25_std_100_pass:
+        # KDHE § 8151: $25 reported IRWE triggers $100 standard -> ($4,000 - $100 - $65)/2 - $62 = $1,855.50 <= $1,856 -> PASS.
+        age: {2026: 50}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_000
+        medicaid_ltss_impairment_related_work_expenses: 25
+        medicaid_ltss_cost_of_care: 1_856
+      ks_stage1_exempt_interest_pass:
+        # SPA KS-25-0019 p. 46: $3,230 gross incl. $30 interest -> Stage 1 $980 <= $994; Stage 2 $3,230 - $62 - $1,000 = $2,168 <= $2,200 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 3_230
+        medicaid_ltss_reported_interest_income: 30
+        medicaid_ltss_cost_of_care: 2_200
+      ks_bday_jul15_pass:
+        # K.A.R. 129-6-85(a): age 65 attained July 15 qualifies in July -> SPECIAL_INCOME PASS.
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_cost_of_care: 6_000
+      nc_icf_iid_mand_wh_cap_fail:
+        # MA-2270 V.C.3 pp. 6-7: $12,195 gross ($1,200 wages + $10,995 unearned), $50 mandatory withholding -> capped at $242 -> $11,953 >= $11,925 -> FAIL.
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        nc_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_earned_income: 1_200
+        medicaid_ltss_reported_gross_unearned_income: 10_995
+        nc_medicaid_ltss_mandatory_withholdings: 50
+        medicaid_ltss_cost_of_care: 11_925
+      nc_icf_iid_net_wage_tier_fail:
+        # MA-2270 V.C.3.d: $120 wages - $50 mandatory withholding = $70 net wages -> $50 incentive (not $80) -> PNA $170 -> PML $9,950 >= $9,940 -> FAIL.
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        nc_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_earned_income: 120
+        medicaid_ltss_reported_gross_unearned_income: 10_000
+        nc_medicaid_ltss_mandatory_withholdings: 50
+        medicaid_ltss_cost_of_care: 9_940
+      nc_step1_pred_exp_not_step2_fail:
+        # DHB-5008B Step I.D vs MA-2270 VIII: $50 predictable Medicaid-covered charge clears Step I, excluded in Step II ($3,600 - $70 - $500 = $3,030 >= $3,000) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 500
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        nc_medicaid_ltss_private_pay_rate: 3_300
+        medicaid_ltss_cost_of_care: 3_000
+        medicaid_ltss_medically_needy_expenses: 50
+      nc_step2_unmet_med_pass:
+        # MA-2270 VIII: same profile with $50 Step II unmet medical need -> PML $2,980 < $3,000 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 500
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        nc_medicaid_ltss_private_pay_rate: 3_300
+        medicaid_ltss_cost_of_care: 3_000
+        nc_medicaid_ltss_unmet_medical_needs: 50
+      nc_acute_hosp_tie_fail:
+        # MA-2270 p. 30 XI.A.4.a: acute hospital PML $930 == Medicaid rate $930 (not strictly <) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_cost_of_care: 930
+      ne_july_cola_override_ignored_fail:
+        # 42 U.S.C. § 1396d(p)(2)(D)(ii): July is outside 2026 statutory Jan-Feb COLA window, so $37 override is ignored -> $1,350 > $1,330 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_370
+        ne_medicaid_ltss_social_security_cola_disregard: 37
+      ne_ssdi_student_21_pass:
+        # 42 CFR § 435.541(b) & SPA NE-19-0005 p. 56: 21yo FT student with $500/mo SSDI & $1,000 wages (ABD omitted) -> MN & PASS ($480 <= $1,330).
+        age: {2026: 21}
+        is_full_time_student: {2026: true}
+        social_security_disability: {2026: 6_000}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 500
+      ks_prec_151k_fail:
+        # High-dollar float64 spenddown boundary: $151,014.02 - $20 - $150,000.01 = $994.01 > $994 -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 2_705
+        medicaid_ltss_reported_gross_unearned_income: 151_014.02
+        medicaid_ltss_cost_of_care: 150_000.01
+      ne_prec_150k_pass:
+        # High-dollar float64 spenddown boundary: $150,412.01 - $20 - $150,000.01 = $392.00 <= $392 -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 150_412.01
+        medicaid_ltss_cost_of_care: 150_000.01
+      nc_minor_wa_guard:
+        monthly_age: 17
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        nc_medicaid_ltss_is_month_of_separation_from_parents: true
+      ks_minor_wa_guard:
+        monthly_age: 17
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ks_medicaid_ltss_is_month_of_institutional_entry: true
+      ne_minor_wa_guard:
+        monthly_age: 17
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ne_medicaid_ltss_is_month_of_separation_from_parents: true
+      wa_prior_birth_2025:
+        birth_year: {2025: 1950}
+    marital_units:
+      m1: {members: [nc_omitted_made_avail_fail]}
+      m2: {members: [ks_omitted_made_avail_fail]}
+      m3: {members: [ks_stage2_blind_70_bwe_300_pass]}
+      m4: {members: [ks_stage2_blind_70_bwe_50_std_pass]}
+      m5: {members: [ks_stage2_irwe_25_std_100_pass]}
+      m6: {members: [ks_stage1_exempt_interest_pass]}
+      m7: {members: [ks_bday_jul15_pass]}
+      m8: {members: [nc_icf_iid_mand_wh_cap_fail]}
+      m9: {members: [nc_icf_iid_net_wage_tier_fail]}
+      m10: {members: [nc_step1_pred_exp_not_step2_fail]}
+      m11: {members: [nc_step2_unmet_med_pass]}
+      m12: {members: [nc_acute_hosp_tie_fail]}
+      m13: {members: [ne_july_cola_override_ignored_fail]}
+      m14: {members: [ne_ssdi_student_21_pass]}
+      m15: {members: [ks_prec_151k_fail]}
+      m16: {members: [ne_prec_150k_pass]}
+      m17: {members: [nc_minor_wa_guard]}
+      m18: {members: [ks_minor_wa_guard]}
+      m19: {members: [ne_minor_wa_guard]}
+      m20: {members: [wa_prior_birth_2025]}
+    households:
+      h_nc:
+        members:
+          - nc_omitted_made_avail_fail
+          - nc_icf_iid_mand_wh_cap_fail
+          - nc_icf_iid_net_wage_tier_fail
+          - nc_step1_pred_exp_not_step2_fail
+          - nc_step2_unmet_med_pass
+          - nc_acute_hosp_tie_fail
+          - nc_minor_wa_guard
+        state_code: {2026: NC}
+      h_ks:
+        members:
+          - ks_omitted_made_avail_fail
+          - ks_stage2_blind_70_bwe_300_pass
+          - ks_stage2_blind_70_bwe_50_std_pass
+          - ks_stage2_irwe_25_std_100_pass
+          - ks_stage1_exempt_interest_pass
+          - ks_bday_jul15_pass
+          - ks_prec_151k_fail
+          - ks_minor_wa_guard
+        state_code: {2026: KS}
+      h_ne:
+        members:
+          - ne_july_cola_override_ignored_fail
+          - ne_ssdi_student_21_pass
+          - ne_prec_150k_pass
+          - ne_minor_wa_guard
+        state_code: {2026: NE}
+      h_wa:
+        members: [wa_prior_birth_2025]
+        state_code: {2025: WA, 2026: WA}
+  output:
+    medicaid_ltss_financial_pathway:
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - SPECIAL_INCOME
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - INSTITUTIONAL_MEDICALLY_NEEDY
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+    is_medicaid_ltss_income_eligible: [false, false, true, true, true, true, true, false, false, false, true, false, false, true, false, true, false, false, false, false]
+
+- name: Case 96, Batch 11 Round-4 Title II COLA rules (NC Change Notice 03-26 continuing beneficiary retains COLA disregard in April vs initial applicant; NE Feb COLA deducted before $20 general disregard spilling $1 to wages -> $1,330.25 > $1,330 fail).
+  input:
+    people:
+      nc_cont_apr_cola_pass:
+        # NC CN-03-26: continuing recipient $1,318 -> $1,354 retains $36 COLA disregard in April ($1,298 <= $1,330) -> PASS Feb & Apr.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 15_816, 2026: 16_248}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-04: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-02: false, 2026-04: false}
+      nc_init_apr_no_cola_fail:
+        # Initial applicant $1,318 -> $1,354 passes Feb transition window, fails April ($1,334 > $1,330).
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 15_816, 2026: 16_248}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-04: 1}
+      ne_feb_cola_pre20_order_fail:
+        # 42 U.S.C. § 1396d(p)(2)(D) & 477 NAC ch. 22 § 005: $19 -> $20 SS ($1 COLA) excluded BEFORE $20 general -> $1 unused general spills to $2,726.50 wages -> ($2,726.50 - $1 - $65)/2 = $1,330.25 > $1,330 -> FAIL.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 228, 2026: 240}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-04: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-02: 2_726.50, 2026-04: 2_726.50}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 20, 2026-04: 20}
+    marital_units:
+      m1: {members: [nc_cont_apr_cola_pass]}
+      m2: {members: [nc_init_apr_no_cola_fail]}
+      m3: {members: [ne_feb_cola_pre20_order_fail]}
+    households:
+      h_nc:
+        members: [nc_cont_apr_cola_pass, nc_init_apr_no_cola_fail]
+        state_code: {2025: NC, 2026: NC}
+      h_ne:
+        members: [ne_feb_cola_pre20_order_fail]
+        state_code: {2025: NE, 2026: NE}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-02: [true, true, false]
+      2026-04: [true, false, false]
+
+- name: Case 97, Batch 11 Round-4 explicit-zero 2025 Title II component (social_security_retirement=0 in 2025) never invents a COLA in NC or NE February transition months.
+  input:
+    people:
+      nc_comp_zero_2025_fail:
+        # Explicit 2025=0 via social_security_retirement never invents a COLA in Feb -> $1,336 > $1,305 -> FAIL Feb & Apr.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security_retirement: {2025: 0, 2026: 16_272}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-04: 1}
+      ne_comp_zero_2025_fail:
+        # Explicit 2025=0 via social_security_retirement never invents a COLA in Feb -> $1,350 > $1,330 -> FAIL Feb & Apr.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security_retirement: {2025: 0, 2026: 16_440}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-04: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-04: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-04: 1}
+    marital_units:
+      m1: {members: [nc_comp_zero_2025_fail]}
+      m2: {members: [ne_comp_zero_2025_fail]}
+    households:
+      h_nc:
+        members: [nc_comp_zero_2025_fail]
+        state_code: {2025: NC, 2026: NC}
+      h_ne:
+        members: [ne_comp_zero_2025_fail]
+        state_code: {2025: NE, 2026: NE}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-02: [false, false]
+      2026-04: [false, false]
+
+- name: Case 98, Batch 11 Round-5 policy boundaries (KS Stage 2 includes countable-resource interest per KDHE § 8150, KS Stage 1 blind 75yo $300 BWE standard per KDHE § 7241, NC Step I mandatory withholding per DHB-5008B Step I.C.1.b, NC ICF/IID pension withholding preserving wage tier per MA-2270 V.C.3.c-d, NC large unmet medical needs float64 cent precision per MA-2270 V.C.9, NC & KS SSDI disability routing per 42 CFR § 435.541(b), NC $60 irregular & NE $5 bank interest/$5 irregular disregards, and NC blind student SEIE per MA-2250 IX.D).
+  period: 2026-07
+  input:
+    people:
+      ks_stage2_incl_int_fail:
+        # KDHE § 8150: $3,230 gross incl. $30 interest, $2,200 care, $950 made-avail CSMA -> Stage 1 $980 PASS, Stage 2 $3,230 - $62 - $950 = $2,218 > $2,200 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 950
+        medicaid_ltss_reported_gross_unearned_income: 3_230
+        medicaid_ltss_reported_interest_income: 30
+        medicaid_ltss_cost_of_care: 2_200
+      ks_stage2_incl_int_pass:
+        # Same profile at $2,218 care -> Stage 2 $2,218 <= $2,218 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 950
+        medicaid_ltss_reported_gross_unearned_income: 3_230
+        medicaid_ltss_reported_interest_income: 30
+        medicaid_ltss_cost_of_care: 2_218
+      ks_stage1_blind75_bwe10_pass:
+        # KDHE § 7241 & § 8151: blind 75yo, $2,000 unearned, $1,500 wages, $10 BWE -> $300 std -> Stage 1 $937.50 <= $994 & Stage 2 $1,505.50 <= $1,610 PASS.
+        age: {2026: 75}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_reported_gross_earned_income: 1_500
+        medicaid_ltss_blind_work_expenses: 10
+        medicaid_ltss_cost_of_care: 1_610
+      nc_step1_mand_wh_pass:
+        # DHB-5008B Step I.C.1.b: $10,500 gross, $100 unearned wh, $10,200 priv, $10,145 Medicaid, $200 CSMA -> Step I $180 <= $242 & Step II $10,130 < $10,145 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_income_made_available_to_spouse: 200
+        medicaid_ltss_reported_gross_unearned_income: 10_500
+        nc_medicaid_ltss_unearned_mandatory_withholdings: 100
+        nc_medicaid_ltss_private_pay_rate: 10_200
+        medicaid_ltss_cost_of_care: 10_145
+      nc_icf_pension_wh_tier80_pass:
+        # MA-2270 V.C.3.c-d: $120 wages + $10,020 pension, $50 withheld from pension -> wage tier stays $80, PNA $200, PML $9,940 < $9,950 PASS.
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        nc_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_earned_income: 120
+        medicaid_ltss_reported_gross_unearned_income: 10_020
+        nc_medicaid_ltss_unearned_mandatory_withholdings: 50
+        medicaid_ltss_cost_of_care: 9_950
+      nc_unmet_200k_tie_fail:
+        # MA-2270 V.C.9 float64 cent precision: $201,000.01 - $70 - $200,000.01 = exact $930.00 (not < $930) -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 201_000.01
+        nc_medicaid_ltss_unmet_medical_needs: 200_000.01
+        medicaid_ltss_cost_of_care: 930
+      nc_ssdi_55_pass:
+        # 42 CFR § 435.541(b) & NC MA-2525: 55yo with $1,000/mo SSDI (ABD omitted) -> MN PASS ($980 <= $1,330).
+        age: {2026: 55}
+        social_security_disability: {2026: 12_000}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ks_ssdi_55_pass:
+        # 42 CFR § 435.541(b) & KDHE § 2662: 55yo with $1,000/mo SSDI (ABD omitted) -> SPECIAL_INCOME PASS.
+        age: {2026: 55}
+        social_security_disability: {2026: 12_000}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_cost_of_care: 6_000
+      nc_infreq_60_pass:
+        # NC MA-2250 IX.B: $1,400 gross incl. $60 infrequent unearned -> $1,400 - $60 - $20 = $1,320 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_400
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 60
+      ne_bank_int_5_pass:
+        # 477 NAC ch. 22 § 005 & 42 U.S.C. § 1382a(b)(23): $1,355 gross incl. $5 interest -> $1,355 - $5 - $20 = $1,330 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_355
+        medicaid_ltss_reported_interest_income: 5
+      ne_infreq_5_pass:
+        # 477 NAC ch. 22 § 005 & 42 U.S.C. § 1382a(b)(3): $1,355 gross incl. $5 irregular -> $1,355 - $5 - $20 = $1,330 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_355
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 5
+      nc_blind_stu21_seie_pass:
+        # NC MA-2250 IX.D: blind 21yo student with $3,000 wages -> $3,000 - $2,410 SEIE - $20 - $65 = $505 / 2 = $252.50 <= $1,330 PASS.
+        age: {2026: 21}
+        is_blind: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_000
+    marital_units:
+      m1: {members: [ks_stage2_incl_int_fail]}
+      m2: {members: [ks_stage2_incl_int_pass]}
+      m3: {members: [ks_stage1_blind75_bwe10_pass]}
+      m4: {members: [nc_step1_mand_wh_pass]}
+      m5: {members: [nc_icf_pension_wh_tier80_pass]}
+      m6: {members: [nc_unmet_200k_tie_fail]}
+      m7: {members: [nc_ssdi_55_pass]}
+      m8: {members: [ks_ssdi_55_pass]}
+      m9: {members: [nc_infreq_60_pass]}
+      m10: {members: [ne_bank_int_5_pass]}
+      m11: {members: [ne_infreq_5_pass]}
+      m12: {members: [nc_blind_stu21_seie_pass]}
+    households:
+      h_ks:
+        members: [ks_stage2_incl_int_fail, ks_stage2_incl_int_pass, ks_stage1_blind75_bwe10_pass, ks_ssdi_55_pass]
+        state_code: {2026: KS}
+      h_nc:
+        members: [nc_step1_mand_wh_pass, nc_icf_pension_wh_tier80_pass, nc_unmet_200k_tie_fail, nc_ssdi_55_pass, nc_infreq_60_pass, nc_blind_stu21_seie_pass]
+        state_code: {2026: NC}
+      h_ne:
+        members: [ne_bank_int_5_pass, ne_infreq_5_pass]
+        state_code: {2026: NE}
+  output:
+    is_medicaid_ltss_income_eligible: [false, true, true, true, true, false, true, true, true, true, true, true]
+
+- name: Case 99, Batch 11 Round-5 NC continuing-COLA expiration after April independent eligibility (CN-03-26) and NE SSA whole-dollar payable COLA rounding ($1,387 SS -> $37 COLA, not $37.78).
+  input:
+    people:
+      nc_cola_expires_apr_fail_may:
+        # CN-03-26: $1,336/mo SS qualifies in April WITHOUT COLA ($1,316 <= $1,330), ending protection permanently; adding $20 pension in May ($1,336 > $1,330) fails.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 15_600, 2026: 16_032}
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-04: NONE, 2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-04: 1, 2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-04: false, 2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-04: 1_336, 2026-05: 1_356}
+      ne_whole_dollar_cola_37_fail:
+        # SSA whole-dollar rounding: $1,387/mo SS has $37 payable COLA ($1,350 -> $1,387), NOT $37.778; + $0.25 pension -> $1,387.25 - $37 - $20 = $1,330.25 > $1,330 -> FAIL Feb.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security: {2026: 16_644}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_387.25}
+    marital_units:
+      m1: {members: [nc_cola_expires_apr_fail_may]}
+      m2: {members: [ne_whole_dollar_cola_37_fail]}
+    households:
+      h_nc:
+        members: [nc_cola_expires_apr_fail_may]
+        state_code: {2025: NC, 2026: NC}
+      h_ne:
+        members: [ne_whole_dollar_cola_37_fail]
+        state_code: {2026: NE}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-02: [false, false]
+      2026-04: [true, false]
+      2026-05: [false, false]
+
+- name: Case 100, Batch 11 Round-6 policy boundaries (KS Stage 1 $50 interest exemption per KS-25-0019 p. 46; KS Stage 2 restoring Stage 1 irregular unearned & earned exclusions per KDHE §§ 8150-8151; KS covered NF/ICF-IID reserve-day temporary hospitalization continuing Stage 2 per K.A.R. 129-10-18/30-10-217; NC Step II raw wages after mandatory wage withholding & ICF/IID-only earned withholding per MA-2270 V.C.3; NC May-only continuing COLA with omitted April history per CN-03-26; NE dual-entitlement $1,348->$1,387 ($39) COLA per POMS RS 00601.020; NC/KS/NE future-month SSDI entitlement start guard; NE $10/mo per-source countable dividend disregard per 477 NAC ch. 22 § 005.02(M)).
+  input:
+    people:
+      ks_stage1_int_30_pass:
+        # KS-25-0019 p. 46: $3,230 gross incl. $30 otherwise-countable interest <= $50 -> exempt -> Stage 1 $3,230 - $30 - $20 - $2,200 = $980 <= $994 & Stage 2 $2,168 <= $2,200 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 1_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_230}
+        medicaid_ltss_reported_interest_income: {2026-07: 30}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 30}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 1_200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ks_stage1_int_51_fail:
+        # KS-25-0019 p. 46 / KEESM § 6410: $51 otherwise-countable interest > $50 -> full $51 counted -> Stage 1 $3,251 - $20 - $2,200 = $1,031 > $994 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 1_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_251}
+        medicaid_ltss_reported_interest_income: {2026-07: 51}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 51}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 1_200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ks_stage2_irreg_unearned_fail:
+        # KDHE § 8150: $3,000 gross incl. $60 irregular unearned -> Stage 1 PASS, Stage 2 $3,000 - $62 = $2,938 > $2,910 care FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_000}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-07: 60}
+        medicaid_ltss_cost_of_care: {2026-07: 2_910}
+      ks_temp_hosp_nf_fail:
+        # K.A.R. 129-10-18 / KEESM § 8112.3(3): covered NF reserve-day hospital stay continues Stage 2 -> $3,500 - $62 = $3,438 > $3,000 care FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 3_000}
+      ks_temp_hosp_nf_pass:
+        # Same covered NF reserve-day hospital stay with $3,438 care -> Stage 1 ($42 <= $994) & Stage 2 ($3,438 <= $3,438) PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500}
+        medicaid_ltss_cost_of_care: {2026-07: 3_438}
+      nc_icf_irreg_wages_tier80_pass:
+        # MA-2270 V.C.3.d: $120 wages (with $30 irregular) + $10,020 pension + $50 pension wh -> wage tier stays $80 (net wages $120), PNA $200, PML $9,940 < $9,950 PASS.
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nc_medicaid_ltss_is_icf_iid: {2026-07: true}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 120}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 10_020}
+        nc_medicaid_ltss_unearned_mandatory_withholdings: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 9_950}
+      nc_nf_earned_wh_disallowed_fail:
+        # MA-2270 V.C.3.c: ordinary NF row cannot deduct earned mandatory withholding ($50) in Step II -> PNA $70 (not $120), PML $10,050 >= $10,030 care FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 120}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 10_000}
+        nc_medicaid_ltss_mandatory_withholdings: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 10_030}
+      nc_may_only_continuing_cola_pass:
+        # CN-03-26: May-only continuing beneficiary (April omitted) with $1,356 SS & $36 COLA keeps protection -> $1,356 - $36 - $20 = $1,300 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security: {2026: 16_272}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      ne_dual_cola_39_feb_pass:
+        # SSA POMS RS 00601.020: dual-entitlement $1,348 -> $1,387 ($39 increase) + $1.25 pension -> $1,388.25 - $39 - $20 = $1,329.25 <= $1,330 PASS Feb.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 16_176, 2026: 16_644}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_388.25}
+      ne_div_10_disregard_pass:
+        # 477 NAC ch. 22 § 005.02(M): $1,345 pension + $10 otherwise-countable dividends -> $10 disregarded -> $1,345 - $20 = $1,325 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_355}
+        medicaid_ltss_reported_dividend_income: {2026-07: 10}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 10}
+      nc_ssdi_dec_only_jan_fail:
+        # 42 CFR § 435.541(b) & NC MA-2525: SSDI entitlement starting Dec 2026 does NOT establish disability in Jan 2026 (FAIL), but passes in Dec 2026 (PASS).
+        age: {2026: 55}
+        social_security_disability: {2026: 1_000}
+        social_security_disability_entitlement_year: {2026: 2026}
+        social_security_disability_entitlement_month: {2026: 12}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-12: 1}
+      ks_ssdi_dec_only_jan_fail:
+        age: {2026: 55}
+        social_security_disability: {2026: 1_000}
+        social_security_disability_entitlement_year: {2026: 2026}
+        social_security_disability_entitlement_month: {2026: 12}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-12: 1}
+      ne_ssdi_dec_only_jan_fail:
+        age: {2026: 55}
+        social_security_disability: {2026: 1_000}
+        social_security_disability_entitlement_year: {2026: 2026}
+        social_security_disability_entitlement_month: {2026: 12}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-12: 1}
+    marital_units:
+      m1: {members: [ks_stage1_int_30_pass]}
+      m2: {members: [ks_stage1_int_51_fail]}
+      m3: {members: [ks_stage2_irreg_unearned_fail]}
+      m4: {members: [ks_temp_hosp_nf_fail]}
+      m5: {members: [ks_temp_hosp_nf_pass]}
+      m6: {members: [nc_icf_irreg_wages_tier80_pass]}
+      m7: {members: [nc_nf_earned_wh_disallowed_fail]}
+      m8: {members: [nc_may_only_continuing_cola_pass]}
+      m9: {members: [ne_dual_cola_39_feb_pass]}
+      m10: {members: [ne_div_10_disregard_pass]}
+      m11: {members: [nc_ssdi_dec_only_jan_fail]}
+      m12: {members: [ks_ssdi_dec_only_jan_fail]}
+      m13: {members: [ne_ssdi_dec_only_jan_fail]}
+    households:
+      h1: {members: [ks_stage1_int_30_pass], state_code: {2026: KS}}
+      h2: {members: [ks_stage1_int_51_fail], state_code: {2026: KS}}
+      h3: {members: [ks_stage2_irreg_unearned_fail], state_code: {2026: KS}}
+      h4: {members: [ks_temp_hosp_nf_fail], state_code: {2026: KS}}
+      h5: {members: [ks_temp_hosp_nf_pass], state_code: {2026: KS}}
+      h6: {members: [nc_icf_irreg_wages_tier80_pass], state_code: {2026: NC}}
+      h7: {members: [nc_nf_earned_wh_disallowed_fail], state_code: {2026: NC}}
+      h8: {members: [nc_may_only_continuing_cola_pass], state_code: {2026: NC}}
+      h9: {members: [ne_dual_cola_39_feb_pass], state_code: {2025: NE, 2026: NE}}
+      h10: {members: [ne_div_10_disregard_pass], state_code: {2026: NE}}
+      h11: {members: [nc_ssdi_dec_only_jan_fail], state_code: {2026: NC}}
+      h12: {members: [ks_ssdi_dec_only_jan_fail], state_code: {2026: KS}}
+      h13: {members: [ne_ssdi_dec_only_jan_fail], state_code: {2026: NE}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-02: [false, false, false, false, false, false, false, false, true, false, false, false, false]
+      2026-05: [false, false, false, false, false, false, false, true, false, false, false, false, false]
+      2026-07: [true, false, false, false, true, true, false, false, false, true, false, false, false]
+      2026-12: [false, false, false, false, false, false, false, false, false, false, true, true, true]
+
+- name: Case 101, Batch 11 Round-7 policy regressions (KS Stage 1 $50 exemption covering dividends per K.A.R. 129-6-113(r); KS reserve-day temporary hospitalization flags non-carryover into August and non-exempt from $752,000 home equity per K.A.R. 129-6-108 & KEESM § 8112.3; NC continuing COLA preserved in May when April history is omitted even with annual Social Security per CN-03-26; NE/NC automatic COLA capped by prior-benefit ceiling per POMS RS 00601.020; NE $10 per-source dividend disregard not double-counted against exempt interest per 477 NAC ch. 22 § 005.02).
+  input:
+    people:
+      ks_stage1_div_30_pass:
+        # K.A.R. 129-6-113(r): $30 otherwise-countable dividends <= $50 -> exempt -> Stage 1 $3,230 - $30 - $20 - $2,200 = $980 <= $994 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 1_000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_230}
+        medicaid_ltss_reported_dividend_income: {2026-07: 30}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 30}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 1_200}
+        medicaid_ltss_cost_of_care: {2026-07: 1_000}
+      ks_temp_hosp_nf_jul_aug_no_carry_pass:
+        # July NF reserve-day flag must NOT carry into August standalone acute hospital ($3,500 - $20 - $3,000 = $480 <= $994 PASS in Aug), AND July covered bed hold is NOT home-equity exempt ($752,000.01 -> false in Jul, true in Aug).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_home_market_value_cents: {2026-07: 75_200_001, 2026-08: 75_200_001}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0, 2026-08: 1.0}
+      ks_temp_hosp_icf_jul_aug_no_carry_pass:
+        # Same non-carryover & home-equity rule for ICF/IID reserve-day flag.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 3_500, 2026-08: 3_500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 3_000, 2026-08: 3_000}
+        medicaid_ltss_home_market_value_cents: {2026-07: 75_200_001, 2026-08: 75_200_001}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0, 2026-08: 1.0}
+      nc_annual_ss_omitted_apr_may_pass:
+        # CN-03-26: Annual $16,200 ($1,350/mo) SS with omitted April must NOT falsely expire May continuing COLA ($1,361 - $36 - $20 = $1,305 <= $1,330 PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security: {2026: 16_200}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_ind_ci_1350_may_fail:
+        # CN-03-26: Explicit April medicaid_ltss_individual_countable_income ($1,350 -> $1,330 <= $1,330) expires May continuing COLA ($1,361 - $20 = $1,341 > $1,330 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_individual_countable_income: {2026-04: 1_350}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_mar_1350_omitted_apr_may_pass:
+        # CN-03-26: March $1,350 gross report with omitted April must NOT be carried into April as an April observation -> May continuing COLA preserved ($1,305 <= $1,330 PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-03: INSTITUTIONAL, 2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-03: NONE, 2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-03: 1, 2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-03: 1_350, 2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      ne_cola_prior_ceiling_35_fail:
+        # POMS RS 00601.020: $1,200 (2025) -> $1,386 (2026) SS + $1 pension -> prior-benefit ceiling $35 (not current-benefit $38) -> $1,387 - $35 - $20 = $1,332 > $1,330 FAIL.
+        age: {2025: 74, 2026: 75}
+        is_ssi_aged_blind_disabled: {2025: true, 2026: true}
+        social_security: {2025: 14_400, 2026: 16_632}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-02: 1_387}
+      ne_single_source_div_15_fail:
+        # 477 NAC ch. 22 § 005.02: $1,349 pension + $10 exempt interest + $15 countable dividends -> only $10 single-source disregard -> $1,349 + $15 - $10 - $20 = $1,334 > $1,330 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_374}
+        medicaid_ltss_reported_interest_income: {2026-07: 10}
+        medicaid_ltss_reported_dividend_income: {2026-07: 15}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 15}
+    marital_units:
+      m1: {members: [ks_stage1_div_30_pass]}
+      m2: {members: [ks_temp_hosp_nf_jul_aug_no_carry_pass]}
+      m3: {members: [ks_temp_hosp_icf_jul_aug_no_carry_pass]}
+      m4: {members: [nc_annual_ss_omitted_apr_may_pass]}
+      m4b: {members: [nc_apr_ind_ci_1350_may_fail]}
+      m4c: {members: [nc_mar_1350_omitted_apr_may_pass]}
+      m5: {members: [ne_cola_prior_ceiling_35_fail]}
+      m6: {members: [ne_single_source_div_15_fail]}
+    households:
+      h1: {members: [ks_stage1_div_30_pass], state_code: {2026: KS}}
+      h2: {members: [ks_temp_hosp_nf_jul_aug_no_carry_pass], state_code: {2026: KS}}
+      h3: {members: [ks_temp_hosp_icf_jul_aug_no_carry_pass], state_code: {2026: KS}}
+      h4: {members: [nc_annual_ss_omitted_apr_may_pass], state_code: {2026: NC}}
+      h4b: {members: [nc_apr_ind_ci_1350_may_fail], state_code: {2026: NC}}
+      h4c: {members: [nc_mar_1350_omitted_apr_may_pass], state_code: {2026: NC}}
+      h5: {members: [ne_cola_prior_ceiling_35_fail], state_code: {2025: NE, 2026: NE}}
+      h6: {members: [ne_single_source_div_15_fail], state_code: {2026: NE}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-02: [false, false, false, false, false, false, false, false]
+      2026-05: [false, false, false, true, false, true, false, false]
+      2026-07: [true, false, false, false, false, false, false, false]
+      2026-08: [false, true, true, false, false, false, false, false]
+    medicaid_ltss_home_equity_eligible:
+      2026-07: [true, false, false, true, true, true, true, true]
+      2026-08: [true, true, true, true, true, true, true, true]
+
+- name: Case 102, Batch 11 Round-8 regressions (NC April -1 sentinel & April null alongside sibling April report preserve May continuing COLA while confirmed April $0 expires May COLA; NE two $12 countable interest sources receive $20 per-source disregard via ne_medicaid_ltss_interest_dividend_per_source_disregard; KS K.A.R. 129-6-54(d)(3) client obligation requires allowable expenses >= $2,920 even at $2,982 gross income per us-ks:medicaid-ltss-client-obligation-vs-keesm-approval).
+  input:
+    people:
+      nc_apr_neg1_sentinel_may_pass:
+        # Documented -1 sentinel on April override is NOT an April observation -> May COLA preserved ($1,305 <= $1,330 PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security: {2026: 16_200}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_individual_countable_income: {2026-04: -1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_null_sibling_may_pass:
+        # April null alongside another row's real April value must NOT expire May COLA (PASS).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security: {2026: 16_200}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-04: null, 2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_real_sibling_may_fail:
+        # Sibling with real April $1,350 expires May COLA ($1,341 > $1,330 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-04: 1_350, 2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_confirmed_zero_may_fail:
+        # Confirmed April $0 income qualified without COLA disregard in April -> expires May COLA ($1,341 > $1,330 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-04: 0, 2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      ne_two_interest_sources_20_pass:
+        # 477 NAC ch. 22 § 005.02(F): $1,365 gross incl. two $12 countable interest sources ($24 total, $20 per-source disregard) -> $1,365 - $20 - $20 = $1,325 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_365}
+        medicaid_ltss_reported_interest_income: {2026-07: 24}
+        medicaid_ltss_countable_interest_and_dividend_income: {2026-07: 24}
+        ne_medicaid_ltss_interest_dividend_per_source_disregard: {2026-07: 20}
+      ks_300_client_oblig_2900_fail:
+        # Conflict us-ks:medicaid-ltss-client-obligation-vs-keesm-approval: K.A.R. 129-6-54(d)(3) requires care >= $2,920 client obligation ($2,982 - $62) -> $2,900 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_982}
+        medicaid_ltss_cost_of_care: {2026-07: 2_900}
+      ks_300_client_oblig_2920_pass:
+        # Exact K.A.R. 129-6-54(d)(3) boundary: $2,920 care >= $2,920 client obligation -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_982}
+        medicaid_ltss_cost_of_care: {2026-07: 2_920}
+    marital_units:
+      m1: {members: [nc_apr_neg1_sentinel_may_pass]}
+      m2: {members: [nc_apr_null_sibling_may_pass]}
+      m3: {members: [nc_apr_real_sibling_may_fail]}
+      m4: {members: [nc_apr_confirmed_zero_may_fail]}
+      m5: {members: [ne_two_interest_sources_20_pass]}
+      m6: {members: [ks_300_client_oblig_2900_fail]}
+      m7: {members: [ks_300_client_oblig_2920_pass]}
+    households:
+      h1: {members: [nc_apr_neg1_sentinel_may_pass], state_code: {2026: NC}}
+      h2: {members: [nc_apr_null_sibling_may_pass], state_code: {2026: NC}}
+      h3: {members: [nc_apr_real_sibling_may_fail], state_code: {2026: NC}}
+      h4: {members: [nc_apr_confirmed_zero_may_fail], state_code: {2026: NC}}
+      h5: {members: [ne_two_interest_sources_20_pass], state_code: {2026: NE}}
+      h6: {members: [ks_300_client_oblig_2900_fail], state_code: {2026: KS}}
+      h7: {members: [ks_300_client_oblig_2920_pass], state_code: {2026: KS}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-05: [true, true, false, false, false, false, false]
+      2026-07: [false, false, false, false, true, false, true]
+
+- name: Case 103, Batch 11 Round-10 NC April continuing-COLA regressions (April setting alone, April is_initial=false alone, and April gross_unearned_income=-1 sentinel preserve May COLA; explicit April gross_unearned_income_override=0 expires May COLA).
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      nc_apr_setting_only_may_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_init_false_only_may_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-04: false, 2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_gross_u_neg1_may_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_gross_unearned_income: {2026-04: -1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_apr_gross_u_ov_zero_may_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_gross_unearned_income_override: {2026-04: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+    marital_units:
+      m1: {members: [nc_apr_setting_only_may_pass]}
+      m2: {members: [nc_apr_init_false_only_may_pass]}
+      m3: {members: [nc_apr_gross_u_neg1_may_pass]}
+      m4: {members: [nc_apr_gross_u_ov_zero_may_fail]}
+    households:
+      h1: {members: [nc_apr_setting_only_may_pass], state_code: {2026: NC}}
+      h2: {members: [nc_apr_init_false_only_may_pass], state_code: {2026: NC}}
+      h3: {members: [nc_apr_gross_u_neg1_may_pass], state_code: {2026: NC}}
+      h4: {members: [nc_apr_gross_u_ov_zero_may_fail], state_code: {2026: NC}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+      - true
+      - true
+      - false
+
+- name: Batch 11 Round 11 — NC May COLA preserved with annual Social Security + April status alone (CN-03-26 / MA-2250), KS general-hospital spenddown at 300% ceiling (K.A.R. 129-6-54 / KDHE 8112.3(3)), and NE $10 per-source gaming winnings disregard (477 NAC ch. 22 § 005.02(M)).
+  period: 2026-05
+  input:
+    people:
+      nc_ann_ss_apr_setting_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security_retirement: {2026: 16_200}
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      nc_ann_ss_apr_init_false_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        social_security_retirement: {2026: 16_200}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-04: false, 2026-05: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_361}
+        nc_medicaid_ltss_social_security_cola_disregard: {2026-05: 36}
+      ks_gen_hosp_2982_no_exp_fail:
+        # KS ordinary general-hospital stay at $2,982 gross with $0 expenses must still meet $1,968 spenddown -> False.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-05: true}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 2_982}
+      ks_gen_hosp_2982_with_exp_pass:
+        # Same ordinary general-hospital stay with $1,968 allowable medical expenses meets $2,982 - $20 - $994 = $1,968 spenddown -> True.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_is_hospital_inpatient: {2026-05: true}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 2_982}
+        medicaid_ltss_medically_needy_expenses: {2026-05: 1_968}
+      ne_winnings_override_pass:
+        # $1,280 pension + $80 recurring gaming winnings ($1,360 gross) - $10 per-source disregard - $20 general = $1,330 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_360}
+        ne_medicaid_ltss_interest_dividend_per_source_disregard: {2026-05: 10}
+      ne_winnings_auto_pass:
+        # Same scenario supplying $960/yr ($80/mo) gambling_winnings -> automatic $10 disregard -> $1,330 <= $1,330 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-05: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-05: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-05: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-05: 1_360}
+        gambling_winnings: {2026: 960}
+    marital_units:
+      m1: {members: [nc_ann_ss_apr_setting_pass]}
+      m2: {members: [nc_ann_ss_apr_init_false_pass]}
+      m3: {members: [ks_gen_hosp_2982_no_exp_fail]}
+      m4: {members: [ks_gen_hosp_2982_with_exp_pass]}
+      m5: {members: [ne_winnings_override_pass]}
+      m6: {members: [ne_winnings_auto_pass]}
+    households:
+      h1: {members: [nc_ann_ss_apr_setting_pass], state_code: {2026: NC}}
+      h2: {members: [nc_ann_ss_apr_init_false_pass], state_code: {2026: NC}}
+      h3: {members: [ks_gen_hosp_2982_no_exp_fail], state_code: {2026: KS}}
+      h4: {members: [ks_gen_hosp_2982_with_exp_pass], state_code: {2026: KS}}
+      h5: {members: [ne_winnings_override_pass], state_code: {2026: NE}}
+      h6: {members: [ne_winnings_auto_pass], state_code: {2026: NE}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
