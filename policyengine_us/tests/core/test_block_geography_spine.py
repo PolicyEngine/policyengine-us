@@ -4194,3 +4194,117 @@ def test_us_round33_regressions():
         assert float(
             reloaded_mil.calculate("state_income_tax", 2026)[0]
         ) == pytest.approx(0.0)
+
+
+def test_us_round34_regressions():
+    """Round-34 regressions:
+    1. Symmetric territory validation (NY + 96910, GU + 36061, zip_code=96799.0, county_fips='60010.0').
+    2. block_geoid='UNKNOWN' does not suppress a valid 2026 zip_code='75201' move.
+    3. Ambiguous three_digit_zip_code='969' move raises GeographyConflictError in datasets.
+    4. Historical 2025 block edit does not erase 2027 Dallas geography when 2027 cache is warm.
+    5. Null block_geoid=[None, '48113...'] preserves NYC county fallback ($1,715.49 NYC tax).
+    """
+    import numpy as np
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y: int, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=[1.0], **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    nyc_bg = resolve_block_geoid({"zip_code": "10001"}).block_geoid
+    la_bg = "060372392021007"
+    dallas_bg = "481130005021008"
+
+    # 1. Symmetric territory conflicts + float ZIP / string-float county
+    for bad in (
+        {"state_code": ["NY"], "zip_code": ["96910"]},
+        {"state_code": ["GU"], "county_fips": ["36061"]},
+        {"zip_code": [96799.0]},
+        {"county_fips": ["60010.0"]},
+    ):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(dataset=_year(2026, **bad))
+
+    # 2. block_geoid='UNKNOWN' + zip_code='75201' resolves Dallas ($0)
+    ms_unk_bg = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, block_geoid=[nyc_bg]),
+                _year(2026, block_geoid=["UNKNOWN"], zip_code=["75201"]),
+            ]
+        )
+    )
+    assert ms_unk_bg.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(
+        ms_unk_bg.calculate("state_income_tax", 2026).iloc[0]
+    ) == pytest.approx(0.0)
+
+    # 3. Ambiguous three_digit_zip_code='969' move raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _year(2025, block_geoid=[nyc_bg]),
+                    _year(2026, three_digit_zip_code=["969"]),
+                ]
+            )
+        )
+
+    # 4. Warm 2027 cache does not get erased when editing 2025 block to LA
+    ms_warm = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, zip_code=["10001"]),
+                _year(2026, zip_code=["75201"]),
+                _year(2027),
+            ]
+        )
+    )
+    assert float(ms_warm.calculate("state_income_tax", 2027).iloc[0]) == pytest.approx(
+        0.0
+    )
+    ms_warm.set_input("block_geoid", 2025, np.array([la_bg]))
+    assert ms_warm.calculate("state_code_str", 2027).tolist() == ["TX"]
+    assert float(ms_warm.calculate("state_income_tax", 2027).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # 5. Mixed [None, dallas_bg] activates NYC county fallback ($1,715.49 NYC tax)
+    units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+    frames = {u: pd.DataFrame({f"{u}_id": [1, 2]}) for u in units}
+    frames["household"] = pd.DataFrame(
+        {
+            "household_id": [1, 2],
+            "household_weight": [1.0, 1.0],
+            "block_geoid": pd.Series([None, dallas_bg], dtype=object),
+            "county_fips": ["36061", "48113"],
+            "state_fips": [36, 48],
+        }
+    )
+    person = pd.DataFrame(
+        {
+            "person_id": [1, 2],
+            "age": [35.0, 35.0],
+            "employment_income": [60_000.0, 60_000.0],
+            **{f"person_{u}_id": [1, 2] for u in units},
+        }
+    )
+    ms_null_bg = Microsimulation(
+        dataset=USSingleYearDataset(time_period=2026, person=person, **frames)
+    )
+    assert bool(ms_null_bg.calculate("in_nyc", 2026).iloc[0]) is True
+    assert float(ms_null_bg.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )

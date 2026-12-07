@@ -26,7 +26,17 @@ class in_nyc(Variable):
         in_nyc_place = (state == StateCode.NY) & (place == "51000")
         # Legacy datasets that store county_fips without block_geoid/place_fips
         # still identify NYC by its five coterminous borough counties.
-        block = np.asarray(household("block_geoid", period)).astype(str)
+        raw_block = np.asarray(household("block_geoid", period)).astype(str)
+        norm_blocks = [
+            ""
+            if (
+                not (bs := b.strip())
+                or bs.lower() in ("nan", "none", "<na>", "unknown")
+            )
+            else bs
+            for b in raw_block.tolist()
+        ]
+        block = np.array(norm_blocks, dtype=object)
         no_block_or_place = (block == "") & (place == "")
         if not no_block_or_place.any():
             return in_nyc_place
