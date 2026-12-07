@@ -17,7 +17,7 @@ class md_flat_rate_county_tax(Variable):
         # Guard against non-MD counties in microsimulation:
         # defined_for masks results but doesn't prevent formula execution.
         in_md = tax_unit.household("state_code_str", period) == "MD"
-        safe_county = where(in_md, county, "ALLEGANY_COUNTY_MD")
+        safe_county = where(in_md & (county != "UNKNOWN"), county, "ALLEGANY_COUNTY_MD")
 
         p = parameters(period).gov.local.md.flat_rate
         flat_rate = p[safe_county]

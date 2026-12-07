@@ -1104,6 +1104,14 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             except Exception:
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
+        if getattr(self, "_ltss_init_done", False):
+            from policyengine_us.tools.geography.block_resolver import (
+                sync_post_init_geography_input,
+            )
+
+            sync_post_init_geography_input(
+                self, super().set_input, variable_name, period, value
+            )
 
 
 def _download_or_explain(dataset_str, download):

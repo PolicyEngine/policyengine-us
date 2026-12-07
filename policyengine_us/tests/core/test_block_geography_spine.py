@@ -295,3 +295,99 @@ def test_mixed_outlying_territory_and_state_simulation_preserves_territory():
     assert sim.calculate("county_fips", 2024).tolist() == ["", "06001"]
     assert sim.calculate("block_geoid", 2024).tolist()[0] == ""
     assert sim.calculate("block_geoid", 2024).tolist()[1].startswith("06001")
+
+
+def test_legacy_cps_three_digit_county_fips_and_in_md_taxes():
+    """Legacy CPS datasets storing 1-3 digit county components must resolve cleanly."""
+    ids = np.array([1, 2, 3])
+    dataset = USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_household_id": ids,
+                "person_tax_unit_id": ids,
+                "person_spm_unit_id": ids,
+                "person_family_id": ids,
+                "person_marital_unit_id": ids,
+                "age": np.full(3, 40.0),
+                "employment_income": np.full(3, 60_000.0),
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "state_fips": np.array([18, 24, 36], dtype=np.int32),  # IN, MD, NY
+                "county_fips": np.array([97, 31, 61], dtype=np.int32),  # Marion IN, Montgomery MD, Manhattan NY
+                "household_weight": np.ones(3),
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+        spm_unit=pd.DataFrame({"spm_unit_id": ids}),
+        family=pd.DataFrame({"family_id": ids}),
+        marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+        time_period=2024,
+    )
+    sim = Microsimulation(dataset=dataset)
+    counties = sim.calculate("county_str", 2024).tolist()
+    assert counties == [
+        "MARION_COUNTY_IN",
+        "MONTGOMERY_COUNTY_MD",
+        "NEW_YORK_COUNTY_NY",
+    ]
+    assert sim.calculate("in_nyc", 2024).tolist() == [False, False, True]
+    assert float(sim.calculate("in_county_tax", 2024)[0]) > 0
+    assert float(sim.calculate("md_flat_rate_county_tax", 2024)[1]) > 0
+
+
+def test_multi_year_ca_gu_ny_does_not_leak_california_into_guam():
+    sim = Simulation(
+        situation={
+            "people": {"p": {"age": {2024: 40, 2025: 41, 2026: 42}}},
+            "households": {
+                "hh": {
+                    "members": ["p"],
+                    "state_code": {2024: "CA", 2025: "GU", 2026: "NY"},
+                }
+            },
+        }
+    )
+    assert sim.calculate("state_code_str", 2024)[0] == "CA"
+    assert sim.calculate("state_code_str", 2025)[0] == "GU"
+    assert sim.calculate("block_geoid", 2025)[0] == ""
+    assert sim.calculate("state_code_str", 2026)[0] == "NY"
+    assert sim.calculate("block_geoid", 2026)[0].startswith("36")
+
+
+def test_conflicting_monthly_geography_inputs_within_same_year_raise():
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {2025: 35}}},
+                "households": {
+                    "hh": {
+                        "members": ["p"],
+                        "state_code": {"2025-01": "CA", "2025-06": "NY"},
+                    }
+                },
+            }
+        )
+
+
+def test_post_init_set_input_synchronizes_block_geoid():
+    sim = Simulation(situation=_single_household(2025, state_code="CA"))
+    assert sim.calculate("state_code_str", 2025)[0] == "CA"
+    assert sim.calculate("block_geoid", 2025)[0].startswith("06")
+
+    sim.set_input("state_code", 2025, "NY")
+    assert sim.calculate("state_code_str", 2025)[0] == "NY"
+    assert sim.calculate("block_geoid", 2025)[0].startswith("36")
+    assert sim.calculate("county_str", 2025)[0] == "ALBANY_COUNTY_NY"
+
+
+def test_nonexistent_gap_block_rejected_and_ct_planning_region_supported():
+    with pytest.raises(GeographyConflictError):
+        Simulation(situation=_single_household(2025, block_geoid="100010401003015"))
+
+    sim_ct = Simulation(situation=_single_household(2025, county_fips="09110"))
+    assert sim_ct.calculate("state_code_str", 2025)[0] == "CT"
+    assert sim_ct.calculate("county_fips", 2025)[0] == "09003"

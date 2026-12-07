@@ -58,19 +58,30 @@ class county(Variable):
             if stored_county is not None:
                 return stored_county
 
-        county_fips_arr = np.asarray(household("county_fips", period)).astype(str)
-        county_fips_arr = np.array(
-            [
-                val.strip().zfill(5) if val.strip().isdigit() else val.strip()
-                for val in county_fips_arr.tolist()
-            ],
-            dtype=object,
-        )
+        raw_fips_arr = np.asarray(household("county_fips", period)).astype(str)
+        state_fips_arr = np.asarray(household("state_fips", period), dtype=np.int64)
+        normalized_fips = []
+        for raw_val, sf in zip(raw_fips_arr.tolist(), state_fips_arr.tolist()):
+            val = raw_val.strip()
+            if not val or val in ("0", "000", "00000", "nan", "None"):
+                normalized_fips.append("")
+            elif val.isdigit():
+                iv = int(val)
+                if iv <= 0:
+                    normalized_fips.append("")
+                elif len(val) <= 3 and sf > 0:
+                    # Legacy CPS datasets store 1-3 digit county components
+                    # (e.g. 97 in Indiana -> 18097, 31 in Maryland -> 24031).
+                    normalized_fips.append(f"{int(sf):02d}{iv:03d}")
+                else:
+                    normalized_fips.append(val.zfill(5))
+            else:
+                normalized_fips.append(val)
+        county_fips_arr = np.array(normalized_fips, dtype=object)
         known_fips = county_fips_arr != ""
         if not known_fips.all():
             # Legacy datasets that store empty county_fips alongside state_fips
             # resolve missing rows to each state's first populated block county.
-            state_fips_arr = np.asarray(household("state_fips", period), dtype=np.int64)
             for sf in np.unique(state_fips_arr[~known_fips]).tolist():
                 if sf in OUTLYING_TERRITORY_STATE_FIPS or sf <= 0:
                     continue

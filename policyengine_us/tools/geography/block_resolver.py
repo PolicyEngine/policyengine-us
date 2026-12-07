@@ -237,7 +237,13 @@ def resolve_situation_geography(
                         and not isinstance(p_val, (str, bytes))
                     ):
                         non_text_county_fips_periods.add(y_str)
-                    period_constraints.setdefault(y_str, {})[key] = p_val
+                    year_dict = period_constraints.setdefault(y_str, {})
+                    if key in year_dict and year_dict[key] != p_val:
+                        raise GeographyConflictError(
+                            f"Conflicting {key} values within year {y_str}: "
+                            f"{year_dict[key]!r} vs {p_val!r}."
+                        )
+                    year_dict[key] = p_val
             else:
                 if (
                     key == "county_fips"
@@ -261,23 +267,31 @@ def resolve_situation_geography(
             continue
 
         resolved_blocks: dict[str, str] = {}
-        territory_state_fips: dict[str, int] = {}
+        resolved_state_fips: dict[str, int] = {}
+        resolved_county_fips: dict[str, str] = {}
+        any_territory = False
+        any_territory_county = False
         all_outlying = True
         for p_str, p_constraints in period_constraints.items():
             resolved = resolve_block_geoid(p_constraints)
+            if resolved.state_fips is not None:
+                resolved_state_fips[p_str] = resolved.state_fips
+            resolved_county_fips[p_str] = resolved.county_fips
             if resolved.is_outlying_territory:
-                if resolved.state_fips is not None:
-                    territory_state_fips[p_str] = resolved.state_fips
+                any_territory = True
+                if resolved.county_fips:
+                    any_territory_county = True
+                resolved_blocks[p_str] = ""
             else:
                 all_outlying = False
                 resolved_blocks[p_str] = resolved.block_geoid
 
         if all_outlying:
-            if territory_state_fips and "state_fips" not in hh_data:
-                if "__scalar__" in territory_state_fips:
-                    hh_data["state_fips"] = territory_state_fips["__scalar__"]
+            if resolved_state_fips and "state_fips" not in hh_data:
+                if "__scalar__" in resolved_state_fips:
+                    hh_data["state_fips"] = resolved_state_fips["__scalar__"]
                 else:
-                    hh_data["state_fips"] = territory_state_fips
+                    hh_data["state_fips"] = resolved_state_fips
             for alias_key in ("state_code", "state_name", "state_code_str"):
                 hh_data.pop(alias_key, None)
             continue
@@ -296,11 +310,29 @@ def resolve_situation_geography(
             else:
                 hh_data["block_geoid"] = resolved_blocks
 
+        if any_territory:
+            # Mixed 50-state/PR + outlying territory years (e.g. CA -> GU -> NY):
+            # write explicit state_fips for every year alongside empty block_geoid
+            # on territory years so territory years never inherit prior state blocks.
+            hh_data["state_fips"] = (
+                resolved_state_fips["__scalar__"]
+                if "__scalar__" in resolved_state_fips
+                else resolved_state_fips
+            )
+            if any_territory_county and not non_text_county_fips_periods:
+                hh_data["county_fips"] = (
+                    resolved_county_fips["__scalar__"]
+                    if "__scalar__" in resolved_county_fips
+                    else resolved_county_fips
+                )
+
         for key in supplied_geo_keys:
             if key == "block_geoid":
                 continue
+            if key == "state_fips" and any_territory:
+                continue
             if key == "county_fips":
-                if not non_text_county_fips_periods:
+                if not non_text_county_fips_periods and not any_territory_county:
                     hh_data.pop(key, None)
                 continue
             if key in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS:
@@ -352,6 +384,11 @@ def resolve_simulation_geography(simulation) -> None:
                 y_str, [{} for _ in range(n_households)]
             )
             for idx in range(min(n_households, len(vals))):
+                if var_name in rows[idx] and rows[idx][var_name] != vals[idx]:
+                    raise GeographyConflictError(
+                        f"Conflicting {var_name} values within year {y_str}: "
+                        f"{rows[idx][var_name]!r} vs {vals[idx]!r}."
+                    )
                 rows[idx][var_name] = vals[idx]
 
     for y_str, rows in row_constraints_by_year.items():
@@ -414,6 +451,62 @@ def resolve_simulation_geography(simulation) -> None:
                 for p in periods:
                     if _period_to_year_str(p) == y_str:
                         delete_input_values(holder, p)
+
+
+def sync_post_init_geography_input(
+    simulation,
+    super_set_input,
+    variable_name: str,
+    period: Any,
+    value: Any,
+) -> None:
+    """Keep ``block_geoid`` synchronized when a caller mutates geography via ``set_input``."""
+    if getattr(simulation, "is_over_dataset", False):
+        return
+    if getattr(simulation, "_syncing_geo_input", False):
+        return
+    if variable_name not in GEOGRAPHY_CONSTRAINT_VARIABLES:
+        return
+
+    from policyengine_core import periods as pe_periods
+    from policyengine_us.tools.period_branch import delete_input_values
+
+    y_str = _period_to_year_str(period)
+    if y_str is None:
+        return
+    p_obj = pe_periods.period(y_str)
+    n_hh = simulation.household.count
+    arr = np.asarray(value)
+    vals = [arr.item()] * n_hh if arr.ndim == 0 else arr.tolist()
+    if len(vals) < n_hh:
+        vals = vals + [vals[-1]] * (n_hh - len(vals)) if vals else [""] * n_hh
+
+    resolved_list = [resolve_block_geoid({variable_name: v}) for v in vals[:n_hh]]
+
+    simulation._syncing_geo_input = True
+    try:
+        blocks = np.array([r.block_geoid for r in resolved_list], dtype=str)
+        super_set_input("block_geoid", y_str, blocks)
+        any_territory = any(r.is_outlying_territory for r in resolved_list)
+        if any_territory:
+            sf_vals = np.array(
+                [r.state_fips if r.state_fips is not None else 6 for r in resolved_list],
+                dtype=np.int32,
+            )
+            super_set_input("state_fips", y_str, sf_vals)
+        # Clear stale derived geography inputs & cached calculations so
+        # block_geoid (and territory state_fips) govern cleanly.
+        keep = {"block_geoid"} | ({"state_fips"} if any_territory else set())
+        for var_to_clear in GEOGRAPHY_CONSTRAINT_VARIABLES:
+            if var_to_clear in keep:
+                continue
+            if var_to_clear not in simulation.tax_benefit_system.variables:
+                continue
+            holder = simulation.get_holder(var_to_clear)
+            delete_input_values(holder, p_obj)
+            holder.delete_arrays(p_obj)
+    finally:
+        simulation._syncing_geo_input = False
 
 
 _GEOGRAPHY_SYNC_INSTALLED = False

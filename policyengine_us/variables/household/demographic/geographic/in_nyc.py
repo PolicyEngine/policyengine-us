@@ -18,7 +18,19 @@ class in_nyc(Variable):
         no_block_or_place = (block == "") & (place == "")
         if not no_block_or_place.any():
             return in_nyc_place
-        county_fips = np.asarray(household("county_fips", period)).astype(str)
+        raw_fips = np.asarray(household("county_fips", period)).astype(str)
+        state_fips = np.asarray(household("state_fips", period), dtype=np.int64)
+        county_fips = np.array(
+            [
+                (
+                    f"{int(sf):02d}{int(v.strip()):03d}"
+                    if v.strip().isdigit() and 0 < len(v.strip()) <= 3 and int(v.strip()) > 0 and sf > 0
+                    else (v.strip().zfill(5) if v.strip().isdigit() else v.strip())
+                )
+                for v, sf in zip(raw_fips.tolist(), state_fips.tolist())
+            ],
+            dtype=object,
+        )
         in_nyc_county = np.isin(
             county_fips,
             ["36005", "36047", "36061", "36081", "36085"],
