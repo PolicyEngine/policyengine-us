@@ -1,7 +1,9 @@
 description: California pays this monthly pregnancy special need amount to each pregnant person eligible for aid under the California Work Opportunity and Responsibility to Kids program.
 
 values:
-  # $47 is the earliest documented amount (All County Letter No. 00-45, July 13, 2000).
+  # $47 was already set in WIC 11450(c) when All County Letter No. 00-45 was
+  # issued on July 13, 2000. The cited sources do not give the date it first
+  # took effect, so the entry uses the letter's date.
   2000-07-13: 47
   2022-05-01: 100
 

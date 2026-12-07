@@ -9,7 +9,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1]
@@ -31,7 +30,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -54,7 +52,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -75,7 +72,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -83,7 +79,7 @@
   output:
     ca_tanf_pregnancy_special_need: 0
 
-- name: Case 5, pregnant person in an ineligible unit receives nothing.
+- name: Case 5, pregnant person in an ineligible unit gets no CalWORKs grant.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -100,7 +96,10 @@
         members: [person1]
         state_code: CA
   output:
-    ca_tanf_pregnancy_special_need: 0
+    # The payment amount feeds the recipient financial test, so it is computed
+    # for any California unit; ca_tanf applies CalWORKs eligibility.
+    ca_tanf_pregnancy_special_need: 1_200
+    ca_tanf: 0
 
 - name: Case 6, pregnant person without an eligible immigration status receives nothing.
   period: 2024
@@ -117,7 +116,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -136,7 +134,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1]
@@ -157,7 +154,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1]
@@ -177,7 +173,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        ca_tanf_eligible: true
     households:
       household:
         members: [person1]
@@ -185,3 +180,26 @@
   output:
     # $47 x 12 months
     ca_tanf_pregnancy_special_need: 564
+
+- name: Case 10, pregnant SSI recipient outside the assistance unit receives nothing.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        is_pregnant: true
+        receives_ssi: true
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)).
+    ca_tanf_is_assistance_unit_member: [false, true]
+    ca_tanf_pregnancy_special_need: 0
