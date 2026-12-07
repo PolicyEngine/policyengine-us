@@ -24,7 +24,10 @@ class in_nyc(Variable):
             [
                 (
                     f"{int(sf):02d}{int(v.strip()):03d}"
-                    if v.strip().isdigit() and 0 < len(v.strip()) <= 3 and int(v.strip()) > 0 and sf > 0
+                    if v.strip().isdigit()
+                    and 0 < len(v.strip()) <= 3
+                    and int(v.strip()) > 0
+                    and sf > 0
                     else (v.strip().zfill(5) if v.strip().isdigit() else v.strip())
                 )
                 for v, sf in zip(raw_fips.tolist(), state_fips.tolist())

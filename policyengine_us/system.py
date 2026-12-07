@@ -1088,6 +1088,15 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
+        prepared_geo = None
+        if getattr(self, "_ltss_init_done", False):
+            from policyengine_us.tools.geography.block_resolver import (
+                prepare_post_init_geography_input,
+            )
+
+            prepared_geo = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
         super().set_input(variable_name, period, value)
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
@@ -1104,14 +1113,12 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             except Exception:
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
-        if getattr(self, "_ltss_init_done", False):
+        if prepared_geo is not None:
             from policyengine_us.tools.geography.block_resolver import (
-                sync_post_init_geography_input,
+                apply_post_init_geography_input,
             )
 
-            sync_post_init_geography_input(
-                self, super().set_input, variable_name, period, value
-            )
+            apply_post_init_geography_input(self, super().set_input, prepared_geo)
 
 
 def _download_or_explain(dataset_str, download):

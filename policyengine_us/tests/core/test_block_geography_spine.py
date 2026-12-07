@@ -317,7 +317,9 @@ def test_legacy_cps_three_digit_county_fips_and_in_md_taxes():
             {
                 "household_id": ids,
                 "state_fips": np.array([18, 24, 36], dtype=np.int32),  # IN, MD, NY
-                "county_fips": np.array([97, 31, 61], dtype=np.int32),  # Marion IN, Montgomery MD, Manhattan NY
+                "county_fips": np.array(
+                    [97, 31, 61], dtype=np.int32
+                ),  # Marion IN, Montgomery MD, Manhattan NY
                 "household_weight": np.ones(3),
             }
         ),
@@ -374,20 +376,97 @@ def test_conflicting_monthly_geography_inputs_within_same_year_raise():
 
 
 def test_post_init_set_input_synchronizes_block_geoid():
-    sim = Simulation(situation=_single_household(2025, state_code="CA"))
+    sim = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 40}, "employment_income": {2025: 60_000}}},
+            "households": {
+                "hh": {
+                    "members": ["p"],
+                    "state_code": {2025: "CA"},
+                    "bedrooms": {2025: 2},
+                }
+            },
+        }
+    )
+    # Warm 2025 tax + FMR + 2026 carried-over state
     assert sim.calculate("state_code_str", 2025)[0] == "CA"
-    assert sim.calculate("block_geoid", 2025)[0].startswith("06")
+    assert float(sim.calculate("state_income_tax", 2025)[0]) > 0
+    ca_fmr = float(sim.calculate("hud_fair_market_rent", 2025)[0])
+    assert sim.calculate("state_code_str", 2026)[0] == "CA"
 
-    sim.set_input("state_code", 2025, "NY")
-    assert sim.calculate("state_code_str", 2025)[0] == "NY"
-    assert sim.calculate("block_geoid", 2025)[0].startswith("36")
-    assert sim.calculate("county_str", 2025)[0] == "ALBANY_COUNTY_NY"
+    # Mutate 2025 state to TX using "year:2025" format; warmed caches must clear!
+    sim.set_input("state_code", "year:2025", "TX")
+    assert sim.calculate("state_code_str", 2025)[0] == "TX"
+    assert sim.calculate("block_geoid", 2025)[0].startswith("48")
+    assert float(sim.calculate("state_income_tax", 2025)[0]) == 0.0
+    assert float(sim.calculate("hud_fair_market_rent", 2025)[0]) < ca_fmr
+    assert sim.calculate("state_code_str", 2026)[0] == "TX"
+
+    # Invalid post-init block_geoid must raise WITHOUT corrupting state
+    prev_block = sim.calculate("block_geoid", 2025)[0]
+    with pytest.raises(GeographyConflictError):
+        sim.set_input("block_geoid", 2025, "100010401003015")
+    assert sim.calculate("block_geoid", 2025)[0] == prev_block
 
 
 def test_nonexistent_gap_block_rejected_and_ct_planning_region_supported():
     with pytest.raises(GeographyConflictError):
         Simulation(situation=_single_household(2025, block_geoid="100010401003015"))
 
-    sim_ct = Simulation(situation=_single_household(2025, county_fips="09110"))
+    # Flat constructor also rejects nonexistent gap block
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us.system import system
+
+    with pytest.raises(GeographyConflictError):
+        SimulationBuilder().build_from_variables(
+            system,
+            {
+                "age": {2025: 40},
+                "block_geoid": {2025: "100010401003015"},
+            },
+        )
+
+    # All-territory situation mixing state_fips and state_code across years
+    sim_terr = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 40, 2026: 41}}},
+            "households": {
+                "hh": {
+                    "members": ["p"],
+                    "state_fips": {2025: 66},
+                    "state_code": {2026: "VI"},
+                }
+            },
+        }
+    )
+    assert sim_terr.calculate("state_code_str", 2025)[0] == "GU"
+    assert sim_terr.calculate("state_code_str", 2026)[0] == "VI"
+
+    # Equivalent same-year spellings (CA == California) must NOT raise
+    sim_eq = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 40}}},
+            "households": {
+                "hh": {
+                    "members": ["p"],
+                    "state_code": {"2025-01": "CA", "2025-06": "California"},
+                }
+            },
+        }
+    )
+    assert sim_eq.calculate("state_code_str", 2025)[0] == "CA"
+
+    # CT 2022 planning region (09110 Capitol) + Coventry ZIP 06238
+    sim_ct = Simulation(
+        situation=_single_household(2025, county_fips="09110", zip_code="06238")
+    )
     assert sim_ct.calculate("state_code_str", 2025)[0] == "CT"
-    assert sim_ct.calculate("county_fips", 2025)[0] == "09003"
+    assert sim_ct.calculate("zip_code", 2025)[0] == "06238"
+
+    # Chugach (02063) in 2022 uses FY2022 Valdez-Cordova (02261) FMR ($13,800), not FY2023 ($15,384)
+    sim_chugach = Simulation(
+        situation=_single_household(
+            2022, state_code="AK", county_fips="02063", bedrooms=2
+        )
+    )
+    assert float(sim_chugach.calculate("hud_fair_market_rent", 2022)[0]) == 13_800.0
