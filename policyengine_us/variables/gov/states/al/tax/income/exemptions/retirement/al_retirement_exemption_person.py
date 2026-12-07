@@ -21,7 +21,9 @@ class al_retirement_exemption_person(Variable):
         # contribution / IRA retirement distributions for individuals age 65+.
         # Defined benefit pensions (public and private, IRC § 414(j)) are fully
         # exempt under § 40-18-19(a)(6) via agi/deductions.yaml (Schedule RS
-        # Part I) and do not consume this cap.
+        # Part I) and do not consume this cap. Note: taxable_private_pension_income
+        # does not separate IRC § 414(j) DB plans from non-qualified annuities,
+        # so it is treated as defined-benefit pension income here.
         retirement_income = add(
             person,
             period,
