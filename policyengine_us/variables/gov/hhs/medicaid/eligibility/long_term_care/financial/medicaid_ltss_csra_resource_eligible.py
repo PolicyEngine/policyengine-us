@@ -218,6 +218,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -229,6 +232,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.NC)
             & (state != states.KS)
             & (state != states.NE)
+            & (state != states.UT)
+            & (state != states.MT)
+            & (state != states.ND)
         )
         # Virginia Families & Children institutional group (DMAS M1460.200,
         # M1460.500, M0330.501, & M0310.105): children under age 18 (including
@@ -364,6 +370,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.NC) & (assistance_unit_size == 1),
                 (state == states.KS) & (assistance_unit_size == 1),
                 (state == states.NE) & (assistance_unit_size == 1),
+                (state == states.UT) & (assistance_unit_size == 1),
+                (state == states.MT) & (assistance_unit_size == 1),
+                (state == states.ND) & (assistance_unit_size == 1),
             ],
             [
                 p.va.resources.families_and_children_18_to_20_unmarried,
@@ -381,6 +390,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.nc.resources.individual,
                 p.ks.resources.individual,
                 p.ne.resources.individual,
+                p.ut.resources.individual,
+                p.mt.resources.individual,
+                p.nd.resources.individual,
             ],
             default=0,
         )
@@ -901,6 +913,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         csra_floor64 = select(
             [state == states.DE, state == states.SC, state == states.WI],
@@ -979,6 +994,22 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         ne_pre_1989 = (state == states.NE) & person(
             "ne_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ut_pre_1989 = (state == states.UT) & person(
+            "ut_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        # Candidate: us-mt:medicaid-ltss-pre-mcca-cutoff
+        # Candidate: us-mt:medicaid-ltss-csra-snapshot-date
+        # Federal 42 U.S.C. § 1396r-5(c)(1)(A) sets the MCCA spousal-impoverishment
+        # cutoff at continuous stays beginning on or after September 30, 1989 and
+        # computes the resource snapshot as of the beginning of that period (governing
+        # over Montana ARM 37.82.1331(1)'s October 1 phrasing and CMA 803-1's
+        # first-of-month phrasing).
+        mt_pre_1989 = (state == states.MT) & person(
+            "mt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        nd_pre_1989 = (state == states.ND) & person(
+            "nd_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
@@ -1002,6 +1033,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~nc_pre_1989
             & ~ks_pre_1989
             & ~ne_pre_1989
+            & ~ut_pre_1989
+            & ~mt_pre_1989
+            & ~nd_pre_1989
             & ~has_csra_cents
             & ~direct_csra_override_mask
             & (not csra_reformed)
@@ -2041,6 +2075,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -2062,6 +2099,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.NC)
             | (state == states.KS)
             | (state == states.NE)
+            | (state == states.UT)
+            | (state == states.MT)
+            | (state == states.ND)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -2250,6 +2290,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             where(is_batch4_state | b4_csra_exact_mask, csra_u64, csra64),
         )
         initial_limit64 = csra_initial64 + ak_additional_csra64 + resource_limit64
+        # Candidate: us-nd:medicaid-ltss-csra-strict-less-than
+        # Federal 42 U.S.C. § 1396r-5(c)(2)(B) makes the initial resource boundary
+        # inclusive (combined <= CSRA + individual limit), governing over North
+        # Dakota N.D. Admin. Code § 75-02-02.1-24(5)'s strict "<" wording.
         ordinary_initial_eligible = np.where(
             nm_pre_mcca,
             np.round(continuing_applicant_resources, 6) < np.round(resource_limit64, 6),
@@ -2368,7 +2412,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | md_pre_1989
             | nc_pre_1989
             | ks_pre_1989
-            | ne_pre_1989,
+            | ne_pre_1989
+            | ut_pre_1989
+            | mt_pre_1989
+            | nd_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )

@@ -45,9 +45,19 @@ class medicaid_ltss_mmmna(Variable):
         "following exact federal shelter-formula arithmetic), North Carolina "
         "(10A NCAC 23E .0203 & MA-2270, following exact federal arithmetic "
         "per us-nc:medicaid-ltss-mmmna-rounding), Kansas (K.A.R. 129-6-106 "
-        "& 129-6-107), and Nebraska (477 NAC ch. 25 § 003.02(A), following "
+        "& 129-6-107), Nebraska (477 NAC ch. 25 § 003.02(A), following "
         "exact federal arithmetic & federal cap per "
-        "us-ne:medicaid-ltss-mmmna-rounding-and-cap) "
+        "us-ne:medicaid-ltss-mmmna-rounding-and-cap), Utah (Utah Admin. "
+        "Code R414-304-11(12) & Medicaid Policy Manual 463-1 & Table II-A, "
+        "following exact federal statutory shelter standard $811.50 per "
+        "us-ut:medicaid-ltss-mmmna-shelter-standard-rounding), Montana "
+        "(ARM 37.82.1320(9) & ABD 013, following exact federal statutory "
+        "unrounded arithmetic $811.50/$4,066.50 per "
+        "us-mt:medicaid-ltss-mmmna-rounding), and North Dakota (N.D. "
+        "Admin. Code § 75-02-02.1-40(1)(b)(3) & 510-05-85-40, following "
+        "controlling federal excess-shelter formula up to $4,066.50 under "
+        "42 U.S.C. § 1396r-5(d)(3)-(4) per "
+        "us-nd:medicaid-ltss-mmmna-excess-shelter-omission) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
         "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
         "federal statutory minimum on actual qualifying shelter expenses "
@@ -114,6 +124,9 @@ class medicaid_ltss_mmmna(Variable):
         "https://www.law.cornell.edu/regulations/north-carolina/10A-N-C-Admin-Code-23E-0203",
         "https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-106",
         "https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-26-SS-004",
+        "https://adminrules.utah.gov/public/rule/R414-304/Current%20Rules",
+        "https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5dbc92d/sections/51412279-a69f-4dc7-b844-04f3c867bc56",
+        "https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -128,6 +141,9 @@ class medicaid_ltss_mmmna(Variable):
             period,
         )
 
+        # Candidate: us-ut:medicaid-ltss-mmmna-shelter-standard-rounding
+        # Candidate: us-mt:medicaid-ltss-mmmna-rounding
+        # Candidate: us-nd:medicaid-ltss-mmmna-excess-shelter-omission
         minimum = select(
             [state == states.WA, state == states.WI],
             [p.wa.mmmna.minimum, p.wi.mmmna.base],

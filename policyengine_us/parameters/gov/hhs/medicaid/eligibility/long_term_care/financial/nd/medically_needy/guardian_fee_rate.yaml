@@ -1,0 +1,11 @@
+description: North Dakota maximum percentage of countable gross monthly income deductible for guardian or conservator fees (5%; N.D. Admin. Code § 75-02-02.1-38.1(3)(f)).
+values:
+  2025-01-01: 0.05
+  2026-01-01: 0.05
+metadata:
+  unit: /1
+  period: month
+  label: North Dakota Medicaid LTSS guardian/conservator fee deduction cap rate
+  reference:
+    - title: N.D. Admin. Code § 75-02-02.1-38.1(3)(f)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf

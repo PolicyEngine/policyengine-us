@@ -24019,3 +24019,267 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11806
   state: ruled
   note: Binding Kansas Administrative Regulation K.A.R. 129-6-54(d)(3) governs over agency manual guidance in Medical KEESM section 8172.2.
+- id: us-ut:medicaid-ltss-cost-of-care-equality
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is a Utah institutional applicant whose monthly cost-of-care contribution equals the facility private-pay rate eligible under Utah Admin. Code R414-304-11(15) and Manual section 463-1(C)(2) ("equal to or less than"), or ineligible under Manual section 463(A)(1)'s summary ("must be less than")?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R414-304-11(15)
+    url: https://adminrules.utah.gov/public/rule/R414-304/Current%20Rules
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual section 463-1(C)(2)
+    url: https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/463-1_Determine_Total_Income_and_Cost-of-Care_Contribution.htm
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual section 463(A)(1)
+    url: https://oepmanuals.dhhs.utah.gov/400/463_Payments_for_Long-Term_Care.htm
+  readings:
+    statute: Utah Admin. Code R414-304-11(15) and Manual section 463-1(C)(2) make the resident eligible when countable income after deductions is less than or equal to (<=) the facility private-pay rate.
+    other: Summary text in Manual section 463(A)(1) says the contribution "must be less than" the private-pay rate.
+  example: A Utah nursing facility applicant with $7,045 gross income, $45 PNA ($7,000 contribution), and a $7,000 private-pay rate is eligible under R414-304-11(15) ($7,000 <= $7,000).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Operative regulation Utah Admin. Code R414-304-11(15) and Manual section 463-1(C)(2) (<=) govern over loose summary phrasing in section 463(A)(1).
+- id: us-ut:medicaid-ltss-mmmna-shelter-standard-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Utah's community spouse MMMNA excess-shelter threshold in July 2026 — exact federal 30% * $2,705.00 = $811.50 under 42 U.S.C. section 1396r-5(d)(4)(A), or rounded whole-dollar $812 in Utah DHHS Table II-A?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)(i), (d)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual Table II-A
+    url: https://oepmanuals.dhhs.utah.gov/Tables/Table_II-A_Spousal_Impoverishment_Standards.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4)(A) sets the excess shelter standard at 30% of the basic MMMNA ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026).
+    other: Utah DHHS Table II-A rounds the excess shelter standard to whole dollars ($794 / $812).
+  example: A Utah married institutional applicant in July 2026 with $1,000 community-spouse shelter costs receives $2,893.50 MMMNA under federal statute ($2,705.00 + $188.50), whereas rounded $812 yields $2,893.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Exact federal 30% excess-shelter threshold ($811.50) governs over Table II-A whole-dollar rounding ($812).
+- id: us-ut:medicaid-ltss-csra-after-sept-30-guidance
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Utah married institutional applicant whose first continuous period of institutionalization began on September 30, 1989 qualify for MCCA spousal resource assessment under 42 U.S.C. section 1396r-5(c)(1)(A) ("on or after September 30, 1989"), or fall outside MCCA under Utah DHHS Manual section 573-1 ("after September 30, 1989")?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: Utah DHHS Medicaid Policy Manual section 573-1
+    url: https://oepmanuals.dhhs.utah.gov/500/573-1_Assessment_of_Assets_and_Spousal_Share.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) applies MCCA spousal impoverishment resource assessment to any continuous period of institutionalization beginning on or after September 30, 1989.
+    other: Utah DHHS Medicaid Policy Manual section 573-1 states that section 573-1 applies when "the individual's entry into a medical institution was after September 30, 1989."
+  example: A Utah married institutional applicant who entered continuous institutionalization on September 30, 1989 with $100,000 combined countable resources receives MCCA spousal CSRA protection under 42 U.S.C. section 1396r-5(c)(1)(A), whereas excluding September 30, 1989 under section 573-1 leaves the couple unmodeled/pre-MCCA.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory effective date (on or after September 30, 1989, 42 U.S.C. section 1396r-5(c)(1)(A)) governs over Utah Manual section 573-1's "after September 30, 1989" phrasing.
+- id: us-mt:medicaid-ltss-mmmna-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What MMMNA shelter threshold and maximum cap govern Montana in July 2026 — exact federal $811.50 and $4,066.50 under 42 U.S.C. section 1396r-5(d)(3)-(4) and ARM 37.82.1320(9), or whole-dollar rounded figures ($811 / $4,067) in Montana DPHHS ABD 013?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(A)-(C), (d)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: Montana DPHHS Manual ABD 013
+    url: https://dphhs.mt.gov/assets/hcsd/mamanual/ABD013.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) sets exact 2026 federal MMMNA standards ($2,705.00 basic, $811.50 shelter threshold, $4,066.50 maximum cap).
+    other: Montana Manual ABD 013 rounds figures to whole dollars ($811 shelter / $4,067 cap).
+  example: A Montana community spouse with $1,000 shelter costs in July 2026 has $2,893.50 MMMNA under federal statute rather than $2,894.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Exact federal statutory MMMNA and ARM 37.82.1320(9) formula govern over Montana ABD 013 whole-dollar rounding.
+- id: us-mt:medicaid-ltss-pre-mcca-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Montana's MCCA spousal-impoverishment resource assessment apply to continuous periods of institutionalization beginning on or after September 30, 1989 under 42 U.S.C. section 1396r-5(c)(1)(A), or October 1, 1989 under Mont. Admin. R. 37.82.1331(1)(a)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: Mont. Admin. R. 37.82.1331(1)-(2)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1331
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) establishes MCCA spousal-impoverishment resource assessments for continuous periods of institutionalization beginning on or after September 30, 1989.
+    other: Mont. Admin. R. 37.82.1331(1)(a) states "entered a medical institution on or after October 1, 1989" (and subsection (2) states "after September 30, 1989"), omitting September 30, 1989 itself.
+  example: A Montana married applicant whose first continuous stay began on September 30, 1989 (mt_medicaid_ltss_first_institutionalized_before_sept_30_1989 = false) receives federal MCCA CSRA protection under 42 U.S.C. section 1396r-5(c)(1)(A).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory September 30, 1989 effective date governs over Montana ARM 37.82.1331(1)-(2)'s October 1 / after-September-30 phrasing.
+- id: us-mt:medicaid-ltss-csra-snapshot-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Montana's couple resource assessment snapshot taken as of the beginning of the first continuous period of institutionalization (42 U.S.C. section 1396r-5(c)(1)(A)), or on the 1st day of the month of admission (Montana Manual CMA 803-1 p. 1)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: Montana DPHHS Combined Medicaid Manual CMA 803-1 p. 1
+    url: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA803.1.pdf
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) computes combined spousal resources as of the beginning of the first continuous period of institutionalization.
+    other: Montana CMA 803-1 p. 1 states the CSRMA is determined based on resources owned "On the 1st day of the month one spouse is admitted to a residential medical institution for a continuous period."
+  example: A Montana married applicant admitted mid-month on July 15 with $160,000 couple resources on July 15 (vs $200,000 on July 1) receives an $80,000 CSRA under federal statute rather than $100,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory beginning-of-continuous-institutionalization snapshot governs over CMA 803-1's first-of-month phrasing.
+- id: us-mt:medicaid-ltss-home-equity-child-age
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Montana's substantial home-equity resident-child exception cover a child under age 21 (42 U.S.C. section 1396p(f)(2)(B)), or only a "minor" child under 18 (Montana Manual CMA 402-1 p. 8)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p
+  - kind: guidance
+    citation: Montana DPHHS Combined Medicaid Manual CMA 402-1 p. 8
+    url: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA402.1.pdf
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(2)(B) exempts the home from the substantial home-equity payment bar whenever a child of the individual under age 21 lawfully resides in the home.
+    other: Montana CMA 402-1 p. 8 states the limit does not apply if "a community spouse or a minor or disabled child lawfully resides in the home."
+  example: A Montana institutional applicant with $900,000 home equity whose non-disabled 19-year-old child resides in the home (medicaid_ltss_home_occupied_by_child_under_21 = true) is exempt under 42 U.S.C. section 1396p(f)(2)(B).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory under-age-21 resident-child exception (42 U.S.C. section 1396p(f)(2)(B)) governs over CMA 402-1's narrower "minor" child phrasing.
+- id: us-nd:medicaid-ltss-mmmna-excess-shelter-omission
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does North Dakota's community spouse MMMNA include the federal excess-shelter allowance up to $4,066.50 under 42 U.S.C. section 1396r-5(d)(3)-(4) and N.D. Admin. Code section 75-02-02.1-24(1)(e), or stop at the flat $2,705 basic standard shown in ND HHS Manual section 510-05-85-40?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)-(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: N.D. Admin. Code sections 75-02-02.1-24(1)(e) and 75-02-02.1-40(1)(b)(3)
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-85-40 (Rev. 7/1/2026)
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_40.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)-(4) mandates that the community spouse MMMNA equal 150% of 1/12 of the 2-person FPL plus excess shelter expenses above 30% of that amount, capped at the indexed federal maximum ($4,066.50 in 2026).
+    other: ND HHS Manual section 510-05-85-40 lists a flat $2,705 community spouse income level without applying the federal excess-shelter allowance.
+  example: A North Dakota married institutional applicant in July 2026 with $1,000 community-spouse shelter expenses receives $2,893.50 MMMNA ($2,705.00 + $188.50) under 42 U.S.C. section 1396r-5(d)(3)-(4), rather than a flat $2,705.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Mandatory federal excess-shelter MMMNA formula governs over ND Manual 510-05-85-40's flat basic-standard summary.
+- id: us-nd:medicaid-ltss-csra-strict-less-than
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is a North Dakota married institutional applicant whose initial combined countable resources equal exactly CSRA + $3,000 eligible under 42 U.S.C. section 1396r-5(c)(2)(B) (inclusive <=), or ineligible under N.D. Admin. Code section 75-02-02.1-24(2)(h) and Manual section 510-05-65-15 ("less than")?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: regulation
+    citation: N.D. Admin. Code section 75-02-02.1-24(2)(h)
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=31
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-65-15
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_65_15.htm
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2)(B) attributes to the institutionalized spouse only resources to the extent combined resources EXCEED the CSRA, making combined resources <= CSRA + $3,000 asset-eligible.
+    other: N.D. Admin. Code section 75-02-02.1-24(2)(h) and Manual section 510-05-65-15 state an institutionalized spouse is asset-eligible if total countable assets owned by both spouses are "less than" the total of the CSRA and the $3,000 asset limit.
+  example: A North Dakota married institutional applicant with a $200,000 snapshot ($100,000 CSRA) and exactly $103,000 combined countable resources ($3,000 applicant + $100,000 community spouse) is resource-eligible under 42 U.S.C. section 1396r-5(c)(2)(B) ($103,000 <= $103,000), whereas section 75-02-02.1-24(2)(h)'s strict "<" wording would deny.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Federal statutory inclusive "<=" initial resource threshold (42 U.S.C. section 1396r-5(c)(2)(B)) governs over N.D. Admin. Code section 75-02-02.1-24(2)(h) and Manual 510-05-65-15's strict "<" wording.
+- id: us-nd:medicaid-ltss-pna-manual-stale
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is North Dakota's institutional nursing care personal needs allowance in 2026 — $115 Jan-Jun / $118 eff. July 1, 2026 under N.D.C.C. section 50-24.1-02.6(6), 2025 HB 1485 section 2, and Manual section 510-05-85-40 (Rev. 7/1/2026), or the stale $100 cited in Manual section 510-05-85-45 (Rev. 8/1/2024)?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. section 50-24.1-02.6(6) and 2025 N.D. Sess. Laws HB 1485 section 2
+    url: https://ndlegis.gov/cencode/t50c24-1.pdf
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-85-40 (Rev. 7/1/2026)
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_40.htm
+  - kind: guidance
+    citation: ND HHS Non-ACA Medicaid Policy Manual section 510-05-85-45 (Rev. 8/1/2024)
+    url: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_45.htm
+  readings:
+    statute: N.D.C.C. section 50-24.1-02.6(6) mandates annual inflation indexing and 2025 HB 1485 section 2 added $15/mo for the 2025-2027 biennium, setting the nursing care income level to $115 (Jan-Jun 2026) and $118 (eff. July 1, 2026) as published in Manual section 510-05-85-40 (Rev. 7/1/2026).
+    other: Unrevised ND HHS Manual section 510-05-85-45 (Rev. 8/1/2024) still refers to "the $100 income level" for an institutionalized spouse with an ineligible community spouse.
+  example: A North Dakota nursing facility resident in July 2026 with $5,118 monthly pension and $5,001 cost of care has $5,000 recipient liability ($5,118 - $118 < $5,001, eligible), whereas using the stale $100 PNA from section 510-05-85-45 yields $5,018 >= $5,001 (ineligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11807
+  state: ruled
+  note: Enacted N.D.C.C. section 50-24.1-02.6(6), 2025 HB 1485 section 2, and current Manual section 510-05-85-40 ($118 eff. July 1, 2026 / $115 prior) govern over stale $100 text in Manual section 510-05-85-45.

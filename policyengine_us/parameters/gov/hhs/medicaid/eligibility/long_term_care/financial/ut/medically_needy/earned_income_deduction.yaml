@@ -1,0 +1,13 @@
+description: Utah institutional Medicaid monthly earned-income deduction cap ($125; Utah Admin. Code R414-304-11, DHHS Manual § 431-4 & Table II-A).
+values:
+  2025-01-01: 125
+  2026-01-01: 125
+metadata:
+  unit: currency-USD
+  period: month
+  label: Utah Medicaid LTSS institutional earned income deduction
+  reference:
+    - title: Utah Admin. Code R414-304-11
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11
+    - title: Utah DHHS Medicaid Policy Manual § 431-4 & Table II-A
+      href: https://oepmanuals.dhhs.utah.gov/Medicaid/Table_II_A.htm

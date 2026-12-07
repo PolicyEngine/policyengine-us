@@ -29,6 +29,9 @@ PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_reported_gross_earned_income": (
         "medicaid_ltss_reported_gross_earned_income_precision_residual"
     ),
+    "ut_medicaid_ltss_private_pay_rate": (
+        "ut_medicaid_ltss_private_pay_rate_precision_residual"
+    ),
     "medicaid_ltss_gross_earned_income": (
         "medicaid_ltss_gross_earned_income_precision_residual"
     ),

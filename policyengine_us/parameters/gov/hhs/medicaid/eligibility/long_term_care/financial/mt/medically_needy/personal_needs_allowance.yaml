@@ -1,0 +1,11 @@
+description: Montana institutional monthly personal needs allowance ($50; ARM 37.82.1320(2)(b) & DPHHS ABD 013).
+values:
+  2025-01-01: 50
+  2026-01-01: 50
+metadata:
+  unit: currency-USD
+  period: month
+  label: Montana Medicaid LTSS institutional personal needs allowance
+  reference:
+    - title: Montana DPHHS ABD 013 (eff. 07/01/2026)
+      href: https://dphhs.mt.gov/assets/hcsd/PolicyManuals/ABD/ABD013.pdf

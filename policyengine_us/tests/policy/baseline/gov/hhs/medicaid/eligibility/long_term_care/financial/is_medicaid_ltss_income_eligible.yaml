@@ -16226,3 +16226,741 @@
       - true
       - true
       - true
+
+- name: Case 100, Batch 12 Utah institutional cost-of-care contribution screen (inclusive <= private-pay rate per us-ut:medicaid-ltss-cost-of-care-equality, no $20 disregard, $125 earned-only deduction, $45 long-term PNA vs $382 single-only short-term BMS, verified/made-available CSMA, family allowance, and medical expenses).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ut_eq_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7045}
+        ut_medicaid_ltss_private_pay_rate: {2026-07: 7000}
+      ut_eq_over_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7045.01}
+        ut_medicaid_ltss_private_pay_rate: {2026-07: 7000}
+      ut_no_20_disregard_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7065}
+        ut_medicaid_ltss_private_pay_rate: {2026-07: 7000}
+      ut_earned_125_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 2000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5170}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_earned_cap_no_unearned_spill_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 50}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7120}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_short_term_single_bms_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        ut_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7382}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_short_term_married_pna_45_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        ut_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7382}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_csma_fam_exp_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-07: 1000}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 893.50}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 2500}
+        ut_medicaid_ltss_family_allowance: {2026-07: 500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 1000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 10545}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+    marital_units:
+      m1: {members: [ut_eq_pass]}
+      m2: {members: [ut_eq_over_fail]}
+      m3: {members: [ut_no_20_disregard_fail]}
+      m4: {members: [ut_earned_125_pass]}
+      m5: {members: [ut_earned_cap_no_unearned_spill_fail]}
+      m6: {members: [ut_short_term_single_bms_pass]}
+      m7: {members: [ut_short_term_married_pna_45_fail]}
+      m8: {members: [ut_csma_fam_exp_pass]}
+    households:
+      h1: {members: [ut_eq_pass], state_code: {2026: UT}}
+      h2: {members: [ut_eq_over_fail], state_code: {2026: UT}}
+      h3: {members: [ut_no_20_disregard_fail], state_code: {2026: UT}}
+      h4: {members: [ut_earned_125_pass], state_code: {2026: UT}}
+      h5: {members: [ut_earned_cap_no_unearned_spill_fail], state_code: {2026: UT}}
+      h6: {members: [ut_short_term_single_bms_pass], state_code: {2026: UT}}
+      h7: {members: [ut_short_term_married_pna_45_fail], state_code: {2026: UT}}
+      h8: {members: [ut_csma_fam_exp_pass], state_code: {2026: UT}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+
+- name: Case 101, Batch 12 Montana institutional CN/MN Step 1 ($525 MNIL without $391 community deduction) and Step 2 patient liability ($65 earned, $50 PNA, single-only $525 home maintenance, married court-ordered CSMA floor & family allowance, and cost-of-care equality).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mt_step1_mnil_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 545}
+        medicaid_ltss_cost_of_care: {2026-07: 495}
+      mt_step1_no_391_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 546}
+      mt_step2_earned_65_pna_50_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 1000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6115}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_step2_single_hma_525_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mt_medicaid_ltss_home_maintenance_allowance_eligible: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7545}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_step2_married_no_hma_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        mt_medicaid_ltss_home_maintenance_allowance_eligible: {2026-07: true}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 0}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7545}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_step2_court_csma_fam_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 2500}
+        mt_medicaid_ltss_court_ordered_spousal_support: {2026-07: 300}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 300}
+        mt_medicaid_ltss_family_allowance: {2026-07: 195}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 2500}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7545}
+        medicaid_ltss_cost_of_care: {2026-07: 4500}
+      mt_step2_over_by_cent_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7050.01}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+    marital_units:
+      m1: {members: [mt_step1_mnil_pass]}
+      m2: {members: [mt_step1_no_391_fail]}
+      m3: {members: [mt_step2_earned_65_pna_50_pass]}
+      m4: {members: [mt_step2_single_hma_525_pass]}
+      m5: {members: [mt_step2_married_no_hma_fail]}
+      m6: {members: [mt_step2_court_csma_fam_pass]}
+      m7: {members: [mt_step2_over_by_cent_fail]}
+    households:
+      h1: {members: [mt_step1_mnil_pass], state_code: {2026: MT}}
+      h2: {members: [mt_step1_no_391_fail], state_code: {2026: MT}}
+      h3: {members: [mt_step2_earned_65_pna_50_pass], state_code: {2026: MT}}
+      h4: {members: [mt_step2_single_hma_525_pass], state_code: {2026: MT}}
+      h5: {members: [mt_step2_married_no_hma_fail], state_code: {2026: MT}}
+      h6: {members: [mt_step2_court_csma_fam_pass], state_code: {2026: MT}}
+      h7: {members: [mt_step2_over_by_cent_fail], state_code: {2026: MT}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+
+- name: Case 102, Batch 12 North Dakota 209(b) institutional recipient-liability screen ($118 July 2026 PNA per us-nd:medicaid-ltss-pna-manual-stale, $153 ICF-ID PNA, $1,197 short-term MNIL, 7.65% FICA/Medicare, 5% guardian-fee cap, liquid-asset interest exclusion, $15 prior-unpaid cap applied before LTCI/VA A&A additions, and strict < cost-of-care test).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      nd_pna_118_strict_lt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5118}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+      nd_strict_lt_eq_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5118}
+        medicaid_ltss_cost_of_care: {2026-07: 5000}
+      nd_zero_liab_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 100}
+      nd_icf_iid_pna_153_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nd_medicaid_ltss_is_icf_iid: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5153}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+      nd_short_term_mnil_1197_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nd_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6197}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+      nd_fica_guard_interest_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 1000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4500}
+        medicaid_ltss_reported_interest_income: {2026-07: 100}
+        nd_medicaid_ltss_guardian_conservator_fees: {2026-07: 400}
+        nd_medicaid_ltss_prior_unpaid_medical_expenses: {2026-07: 20}
+        medicaid_ltss_cost_of_care: {2026-07: 4921}
+      nd_prior_15_not_against_ltci_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 500}
+        nd_medicaid_ltss_prior_unpaid_medical_expenses: {2026-07: 15}
+        medicaid_ltss_long_term_care_insurance_income: {2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-07: 500}
+    marital_units:
+      m1: {members: [nd_pna_118_strict_lt_pass]}
+      m2: {members: [nd_strict_lt_eq_fail]}
+      m3: {members: [nd_zero_liab_pass]}
+      m4: {members: [nd_icf_iid_pna_153_pass]}
+      m5: {members: [nd_short_term_mnil_1197_pass]}
+      m6: {members: [nd_fica_guard_interest_pass]}
+      m7: {members: [nd_prior_15_not_against_ltci_fail]}
+    households:
+      h1: {members: [nd_pna_118_strict_lt_pass], state_code: {2026: ND}}
+      h2: {members: [nd_strict_lt_eq_fail], state_code: {2026: ND}}
+      h3: {members: [nd_zero_liab_pass], state_code: {2026: ND}}
+      h4: {members: [nd_icf_iid_pna_153_pass], state_code: {2026: ND}}
+      h5: {members: [nd_short_term_mnil_1197_pass], state_code: {2026: ND}}
+      h6: {members: [nd_fica_guard_interest_pass], state_code: {2026: ND}}
+      h7: {members: [nd_prior_15_not_against_ltci_fail], state_code: {2026: ND}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+
+- name: Case 103, Batch 12 Round-2 regressions (UT/MT/ND non-QIT exclusion, UT/MT post-elig interest inclusion, UT/ND court-ordered CSMA floor, UT hospital explicit private-pay rate & float64 cent precision, MT Step 1 medical-need pre-CSMA gate & dual-inst unmarried HMA bar, ND 75-02-02.1-24(5)(b) pre-CSMA ceiling, ND non-double-counted LTCI, ND married short-stay MNIL, ND lump-sum exclusion from 5% guardian base, and ND monthly-age birthday pass).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ut_interest_counted_post_elig_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7095}
+        medicaid_ltss_reported_interest_income: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_qit_not_deducted_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7100}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 100}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_court_csma_floor_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 3000}
+        ut_medicaid_ltss_court_ordered_spousal_support: {2026-07: 100}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 100}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7145}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_hospital_explicit_private_pay_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        ut_medicaid_ltss_private_pay_rate: {2026-07: 7000}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7045}
+      ut_private_pay_cent_precision_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 140045.02}
+        ut_medicaid_ltss_private_pay_rate: {2026-07: 140000.02}
+      mt_step1_pre_csma_gate_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 2705}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7100}
+        medicaid_ltss_cost_of_care: {2026-07: 4500}
+      mt_dual_inst_spouse_a_no_hma_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mt_medicaid_ltss_home_maintenance_allowance_eligible: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7545}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_dual_inst_spouse_b_no_hma_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        mt_medicaid_ltss_home_maintenance_allowance_eligible: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7545}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      nd_pre_csma_ceiling_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 2705}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 8000}
+        medicaid_ltss_cost_of_care: {2026-07: 5500}
+      nd_ltci_not_double_counted_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5118}
+        medicaid_ltss_long_term_care_insurance_income: {2026-07: 500}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+      nd_married_short_stay_mnil_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 0}
+        nd_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6197}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+      nd_lump_sum_excluded_guard_cap_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5000}
+        nd_medicaid_ltss_nonrecurring_lump_sum_income: {2026-07: 4000}
+        nd_medicaid_ltss_guardian_conservator_fees: {2026-07: 250}
+        medicaid_ltss_cost_of_care: {2026-07: 4832}
+      nd_monthly_age_birthday_pass:
+        age: {2026: 64}
+        monthly_age: {2026-07: 65}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5118}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+    marital_units:
+      m1: {members: [ut_interest_counted_post_elig_fail]}
+      m2: {members: [ut_qit_not_deducted_fail]}
+      m3: {members: [ut_court_csma_floor_pass]}
+      m4: {members: [ut_hospital_explicit_private_pay_pass]}
+      m5: {members: [ut_private_pay_cent_precision_pass]}
+      m6: {members: [mt_step1_pre_csma_gate_fail]}
+      m7: {members: [mt_dual_inst_spouse_a_no_hma_fail, mt_dual_inst_spouse_b_no_hma_fail]}
+      m8: {members: [nd_pre_csma_ceiling_fail]}
+      m9: {members: [nd_ltci_not_double_counted_pass]}
+      m10: {members: [nd_married_short_stay_mnil_pass]}
+      m11: {members: [nd_lump_sum_excluded_guard_cap_fail]}
+      m12: {members: [nd_monthly_age_birthday_pass]}
+    households:
+      h1: {members: [ut_interest_counted_post_elig_fail], state_code: {2026: UT}}
+      h2: {members: [ut_qit_not_deducted_fail], state_code: {2026: UT}}
+      h3: {members: [ut_court_csma_floor_pass], state_code: {2026: UT}}
+      h4: {members: [ut_hospital_explicit_private_pay_pass], state_code: {2026: UT}}
+      h5: {members: [ut_private_pay_cent_precision_pass], state_code: {2026: UT}}
+      h6: {members: [mt_step1_pre_csma_gate_fail], state_code: {2026: MT}}
+      h7: {members: [mt_dual_inst_spouse_a_no_hma_fail, mt_dual_inst_spouse_b_no_hma_fail], state_code: {2026: MT}}
+      h8: {members: [nd_pre_csma_ceiling_fail], state_code: {2026: ND}}
+      h9: {members: [nd_ltci_not_double_counted_pass], state_code: {2026: ND}}
+      h10: {members: [nd_married_short_stay_mnil_pass], state_code: {2026: ND}}
+      h11: {members: [nd_lump_sum_excluded_guard_cap_fail], state_code: {2026: ND}}
+      h12: {members: [nd_monthly_age_birthday_pass], state_code: {2026: ND}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - false
+      - false
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - true
+      - false
+      - true
+
+- name: Case 104, Batch 12 Round-3 regressions (UT/MT post-elig interest/irregular/state-local cash & irregular-wage earned ded, UT continued SSI/SSP exclusion, MT $545/$400 medical-need denial, ND court-order CSMA floor, ND LTCI excluded from pre-CSMA ceiling and 5% guardian base, ND ICF/IID & dual-NF short-stay MNIL restrictions, UT/ND birthday-month 65, and UT/MT/ND SSDI).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mt_interest_counted_post_elig_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7051}
+        medicaid_ltss_reported_interest_income: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_irregular_unearned_counted_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7051}
+        medicaid_ltss_infrequent_or_irregular_unearned_income: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_545_vs_400_medical_need_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 545}
+        medicaid_ltss_cost_of_care: {2026-07: 400}
+      ut_irregular_wages_earned_ded_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 125}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7040}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_irregular_wages_earned_ded_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-07: 65}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-07: 30}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7040}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_state_local_cash_counted_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7095}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      ut_continued_ssi_ssp_excluded_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7095}
+        ut_medicaid_ltss_continued_ssi_ssp_income: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      mt_state_local_cash_counted_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7051}
+        medicaid_ltss_state_local_needs_based_assistance: {2026-07: 50}
+        medicaid_ltss_cost_of_care: {2026-07: 7000}
+      nd_court_csma_floor_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 3000}
+        nd_medicaid_ltss_court_ordered_spousal_support: {2026-07: 100}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 100}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5218}
+        medicaid_ltss_cost_of_care: {2026-07: 5001}
+      nd_ltci_excl_ceiling_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 0}
+        medicaid_ltss_income_made_available_to_spouse: {2026-07: 2705}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 7000}
+        medicaid_ltss_long_term_care_insurance_income: {2026-07: 1000}
+        medicaid_ltss_cost_of_care: {2026-07: 5500}
+      nd_ltci_excl_guard_cap_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5500}
+        medicaid_ltss_long_term_care_insurance_income: {2026-07: 500}
+        nd_medicaid_ltss_guardian_conservator_fees: {2026-07: 275}
+        medicaid_ltss_cost_of_care: {2026-07: 5120}
+      nd_icf_iid_no_short_stay_mnil_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nd_medicaid_ltss_is_icf_iid: {2026-07: true}
+        nd_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6100}
+        medicaid_ltss_cost_of_care: {2026-07: 5000}
+      nd_dual_nf_short_stay_a_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nd_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6100}
+        medicaid_ltss_cost_of_care: {2026-07: 5000}
+      nd_dual_nf_short_stay_b_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nd_medicaid_ltss_is_short_term_return_home: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 6100}
+        medicaid_ltss_cost_of_care: {2026-07: 5000}
+      ut_bday_jul15_pass:
+        age: {2026: 64}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5000}
+        medicaid_ltss_cost_of_care: {2026-07: 6000}
+      nd_bday_jul15_pass:
+        age: {2026: 64}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5000}
+        medicaid_ltss_cost_of_care: {2026-07: 6000}
+      ut_ssdi_49_pass:
+        age: {2026: 49}
+        social_security_disability: {2026: 12000}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_cost_of_care: {2026-07: 5000}
+    marital_units:
+      m1: {members: [mt_interest_counted_post_elig_fail]}
+      m2: {members: [mt_irregular_unearned_counted_fail]}
+      m3: {members: [mt_545_vs_400_medical_need_fail]}
+      m4: {members: [ut_irregular_wages_earned_ded_pass]}
+      m5: {members: [mt_irregular_wages_earned_ded_pass]}
+      m6: {members: [ut_state_local_cash_counted_fail]}
+      m7: {members: [ut_continued_ssi_ssp_excluded_pass]}
+      m8: {members: [mt_state_local_cash_counted_fail]}
+      m9: {members: [nd_court_csma_floor_pass]}
+      m10: {members: [nd_ltci_excl_ceiling_pass]}
+      m11: {members: [nd_ltci_excl_guard_cap_fail]}
+      m12: {members: [nd_icf_iid_no_short_stay_mnil_fail]}
+      m13: {members: [nd_dual_nf_short_stay_a_pass, nd_dual_nf_short_stay_b_fail]}
+      m14: {members: [ut_bday_jul15_pass]}
+      m15: {members: [nd_bday_jul15_pass]}
+      m16: {members: [ut_ssdi_49_pass]}
+    households:
+      h1: {members: [mt_interest_counted_post_elig_fail], state_code: {2026: MT}}
+      h2: {members: [mt_irregular_unearned_counted_fail], state_code: {2026: MT}}
+      h3: {members: [mt_545_vs_400_medical_need_fail], state_code: {2026: MT}}
+      h4: {members: [ut_irregular_wages_earned_ded_pass], state_code: {2026: UT}}
+      h5: {members: [mt_irregular_wages_earned_ded_pass], state_code: {2026: MT}}
+      h6: {members: [ut_state_local_cash_counted_fail], state_code: {2026: UT}}
+      h7: {members: [ut_continued_ssi_ssp_excluded_pass], state_code: {2026: UT}}
+      h8: {members: [mt_state_local_cash_counted_fail], state_code: {2026: MT}}
+      h9: {members: [nd_court_csma_floor_pass], state_code: {2026: ND}}
+      h10: {members: [nd_ltci_excl_ceiling_pass], state_code: {2026: ND}}
+      h11: {members: [nd_ltci_excl_guard_cap_fail], state_code: {2026: ND}}
+      h12: {members: [nd_icf_iid_no_short_stay_mnil_fail], state_code: {2026: ND}}
+      h13: {members: [nd_dual_nf_short_stay_a_pass, nd_dual_nf_short_stay_b_fail], state_code: {2026: ND}}
+      h14: {members: [ut_bday_jul15_pass], state_code: {2026: UT}}
+      h15: {members: [nd_bday_jul15_pass], state_code: {2026: ND}}
+      h16: {members: [ut_ssdi_49_pass], state_code: {2026: UT}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - false
+      - false
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+
+- name: Case 105, ND Jan 2026 ICF/IID PNA $150 (ND Release 26.3 p. 8) and August non-carryover of July nonrecurring lump sum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      nd_jan_icf_iid_150_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1}
+        nd_medicaid_ltss_is_icf_iid: {2026-01: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 5150}
+        medicaid_ltss_cost_of_care: {2026-01: 5001}
+    marital_units:
+      m1: {members: [nd_jan_icf_iid_150_pass]}
+    households:
+      h1: {members: [nd_jan_icf_iid_150_pass], state_code: {2026: ND}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true
+
+- name: Case 106, ND July nonrecurring lump sum does not carry over into August 5% guardian-fee cap.
+  period: 2026-08
+  absolute_error_margin: 0.001
+  input:
+    people:
+      nd_aug_lump_sum_no_carryover_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 5000, 2026-08: 5000}
+        nd_medicaid_ltss_nonrecurring_lump_sum_income: {2026-07: 4000}
+        nd_medicaid_ltss_guardian_conservator_fees: {2026-08: 250}
+        medicaid_ltss_cost_of_care: {2026-08: 4700}
+    marital_units:
+      m1: {members: [nd_aug_lump_sum_no_carryover_pass]}
+    households:
+      h1: {members: [nd_aug_lump_sum_no_carryover_pass], state_code: {2026: ND}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      - true

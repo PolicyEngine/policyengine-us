@@ -1,0 +1,11 @@
+description: Montana aged, blind, and disabled institutional Medicaid two-person countable resource limit (ARM 37.82.1110).
+values:
+  2025-01-01: 3000
+  2026-01-01: 3000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Montana Medicaid LTSS couple resource limit
+  reference:
+    - title: ARM 37.82.1110 (Medically Needy Resource Standards)
+      href: https://rules.mt.gov/gateway/RuleNo.asp?RN=37%2E82%2E1110

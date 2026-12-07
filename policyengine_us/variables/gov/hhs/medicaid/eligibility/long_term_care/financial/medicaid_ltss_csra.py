@@ -2706,6 +2706,9 @@ class medicaid_ltss_csra(Variable):
         north_carolina = state == states.NC
         kansas = state == states.KS
         nebraska = state == states.NE
+        utah = state == states.UT
+        montana = state == states.MT
+        north_dakota = state == states.ND
         floor = select(
             [
                 (state == states.TX)
@@ -2731,7 +2734,10 @@ class medicaid_ltss_csra(Variable):
                 | maryland
                 | north_carolina
                 | kansas
-                | nebraska,
+                | nebraska
+                | utah
+                | montana
+                | north_dakota,
                 state == states.DE,
                 washington,
                 south_carolina,
@@ -2814,6 +2820,17 @@ class medicaid_ltss_csra(Variable):
         ne_pre_1989 = nebraska & person(
             "ne_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ut_pre_1989 = utah & person(
+            "ut_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        # Candidate: us-mt:medicaid-ltss-pre-mcca-cutoff
+        # Candidate: us-mt:medicaid-ltss-csra-snapshot-date
+        mt_pre_1989 = montana & person(
+            "mt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        nd_pre_1989 = north_dakota & person(
+            "nd_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
         # persists across calendar-year boundaries on continuing cases absent a
@@ -2857,6 +2874,9 @@ class medicaid_ltss_csra(Variable):
             | nc_pre_1989
             | ks_pre_1989
             | ne_pre_1989
+            | ut_pre_1989
+            | mt_pre_1989
+            | nd_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -3133,7 +3153,10 @@ class medicaid_ltss_csra(Variable):
                 | md_pre_1989
                 | nc_pre_1989
                 | ks_pre_1989
-                | ne_pre_1989,
+                | ne_pre_1989
+                | ut_pre_1989
+                | mt_pre_1989
+                | nd_pre_1989,
                 florida | georgia | alaska | mississippi | wyoming,
                 louisiana,
                 nevada,
@@ -3193,6 +3216,9 @@ class medicaid_ltss_csra(Variable):
             | north_carolina
             | kansas
             | nebraska
+            | utah
+            | montana
+            | north_dakota
         )
         valid_onset = (
             (start_year >= 1)

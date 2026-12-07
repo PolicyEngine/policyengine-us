@@ -1,0 +1,68 @@
+Source: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1107 ; https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1110 ; https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1313 ; https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1320 ; https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1331 ; https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37-82-1336 ; https://rules.mt.gov/gateway/RuleNo.asp?RN=37%2E82%2E1320 ; https://dphhs.mt.gov/assets/hcsd/PolicyManuals/ABD/ABD008.pdf ; https://dphhs.mt.gov/assets/hcsd/PolicyManuals/ABD/ABD013.pdf ; https://dphhs.mt.gov/assets/hcsd/PolicyManuals/CMA/CMA002.pdf ; https://dphhs.mt.gov/assets/hcsd/PolicyManuals/CMA/CMA402.pdf
+Extracted: Verbatim Montana Administrative Rules ARM 37.82.1107, .1110, .1313, .1320, .1331, .1336 and Montana DPHHS Policy Manuals ABD 008 (eff. 01/01/2026), ABD 013 (eff. 07/01/2026), CMA 002 (eff. 01/01/2026), and CMA 402 on 2026-12-05
+
+=== ARM 37.82.1313 (Financial Requirements, SSI-Related Institutionalized Individuals) ===
+ARM 37.82.1313(1)-(3):
+"(1) Individuals receiving SSI on the basis of the SSI income standard for institutionalized individuals are presumed to have met the financial requirements for medicaid eligibility.
+(2) For individuals in medical institutions and intermediate care facilities who are ineligible for SSI because the SSI income standard for institutionalized individuals is lower than the SSI income standards for noninstitutionalized individuals, the financial requirements for medicaid under this subchapter as categorically needy are the categorically needy financial requirements for noninstitutionalized SSI-related individuals and couples which are set forth in subchapter 9.
+(3) For individuals in medical institutions and intermediate care facilities who are ineligible under (2) because of excess income, the financial requirements for medicaid under this subchapter as medically needy are the medically needy financial requirements for noninstitutionalized SSI-related individuals and couples which are set forth in subchapter 11."
+
+=== ARM 37.82.1320 (Post-Eligibility Application of Patient Income to Cost of Care) ===
+ARM 37.82.1320(2), (4), (6)-(9):
+"(2) Amounts will be deducted from a single individual's gross income in the following order to determine the amount applicable toward his cost of care:
+(a) up to $65 of gross earned income;
+(b) a personal needs allowance of $50;
+(c) a home maintenance allowance, when applicable, determined in accordance with (7); and
+(d) medical or remedial care expenses of the institutionalized individual as defined in (8).
+(4) The following amounts will be deducted monthly in the following order from the gross income of an institutionalized spouse to determine the amount applicable toward the cost of care:
+(a) up to $65 of gross earned income;
+(b) $50 personal needs allowance for the institutionalized spouse;
+(c) a monthly income allowance for the community spouse determined in accordance with (9);
+(d) a family allowance for each family member equal to one-third of the difference between the basic needs standard, as determined under (9)(b)(i)(A) through (C) of this rule, and the family member's gross monthly income;
+(e) incurred medical or remedial care expenses of the institutionalized spouse as defined in (8); and
+(f) Regardless of any other provision of this section, the community spouse's monthly income allowance as defined in (9) of this rule shall not be less than the amount of any monthly support which an institutionalized spouse has been ordered by a court to pay to the community spouse.
+(6) Unless the institutionalized spouse specifically objects, a community spouse monthly income allowance will be deducted from the institutionalized spouse's monthly income and must be provided to the community spouse.
+(7) The home maintenance allowance for purposes of (2)(c) of this rule shall consist of:
+(a) the medically needy income level for one as defined in ARM 37.82.1106 if the client: (i) entered the facility from a community living arrangement after the first day of the month; or (ii) leaves the facility into a community living arrangement on or before the last day of the month; and
+(b) for a maximum of six months, the medically needy income level for one as defined in ARM 37.82.1106 when a physician certifies that the individual is likely to return to the home within six months.
+(8) Medical or remedial care expenses of the institutionalized individual for purposes of (2)(d) and (4)(e) of this rule include: (a) Medicare and other health insurance premiums, deductibles or coinsurance; (b) for three months or until paid in full, whichever comes first, medical or remedial care expenses which: (i) were incurred during the three months immediately prior to application for Medicaid coverage of institutional care or were incurred more than three months immediately prior to application for Medicaid coverage of institutional care if actual payments are currently being made on the expenses, and only in the amount of the payment currently being made; (ii) were unpaid at the time of application for Medicaid coverage of institutional care; (iii) are recognized and regulated by state law as medical services, supplies, or equipment; (iv) are not payable by Medicaid or a third party; and (v) are expenses that have not been applied to another month's incurment or post-eligibility treatment of income. (c) no deduction is allowed for medical and remedial care expenses that were incurred during a penalty period imposed due to an uncompensated transfer of assets.
+(9) A monthly income allowance for the community spouse for purposes of (4)(c) of this rule shall consist of the lesser of:
+(a) $1,500 minus the community spouse's own gross monthly income. Effective January 1 of each calendar year after 1989 the $1,500 limit will increase by a percentage equal to the increase in the consumer price index for all urban consumers...; or
+(b) the total of: (i)(C) 1/12 of 150% of the federal poverty level for a family unit of two persons beginning July 1, 1992; plus (ii) shelter expenses as defined in ARM 37.82.1330 which exceed 30% of the amount determined under (9)(b)(i); minus (iii) the amount of gross monthly income otherwise available to the community spouse, without regard to the community spouse's monthly income allowance."
+
+=== Montana DPHHS ABD 013 (Nursing Home Residents - Income, Effective 07/01/2026) & CMA 002 (Effective 01/01/2026) ===
+ABD 013:
+"Otherwise eligible institutionalized individuals and spouses are income-eligible for nursing home coverage so long as their monthly nursing home costs equal or exceed their monthly income.
+CATEGORICALLY NEEDY INCOME STANDARD: The monthly categorically needy income standard for an institutionalized individual is $30.
+MEDICALLY NEEDY INCOME LEVEL: The monthly medically needy income level (MNIL) is $525.
+COMMUNITY SPOUSE INCOME MAINTENANCE ALLOWANCE: When computing the amount of monthly income the nursing home spouse must apply toward the cost of care (STEP II), the community spouse's income maintenance allowance is the lesser of:
+1. $4067 (effective 01-01-2026) less the community spouse's own gross monthly income; or
+2. A combination of: a. Shelter expenses for the community spouse's principal residence which exceed the basic shelter allowance of $811 (effective 07-01-2026); plus b. The basic needs standard of $2705 (effective 07-01-2026); less c. The community spouse's own gross income."
+
+CMA 002:
+"ABD: Effective January 1, 2026, an additional $391 is deducted from a medically needy filing unit's total countable net income when calculating the spend down amount.
+ABD Only: This deduction does not apply to institutional eligibility. Step 1 only determines if the applicant is categorically needy or medically needy. Step 2 budgeting of liability toward cost of care also does not include this deduction.
+ABD MEDICALLY NEEDY INCOME LEVELS (MNIL): Effective July 1, 2001 Individual...$525 Couple...$525"
+
+=== ARM 37.82.1110, ARM 37.82.1331, ARM 37.82.1336 & CMA 402 (Resources, CSRA, Pre-MCCA Cutoff, and Home Equity) ===
+ARM 37.82.1110(1):
+"the medically needy resource limitations are: Family Size 1: $2,000; 2: $3,000."
+
+ARM 37.82.1331(1)-(2):
+"(1) A resource assessment is available to any married individual who: (a) entered a medical institution on or after October 1, 1989; (b) is likely to remain in the institution for at least 30 consecutive days; and (c) has a spouse who continues to reside in the community.
+(2) Only one resource assessment per lifetime is available to each institutionalized spouse. The resource assessment is based on the couple's countable resources at the beginning of the first period of continuous institutionalization beginning after September 30, 1989."
+
+ARM 37.82.1336(1)-(2):
+"(1) The institutionalized spouse is resource eligible when the institutionalized spouse and community spouse's combined countable resources are less than or equal to the community spouse's resource allowance in (2) plus the supplemental security income (SSI) resource limitation for one person as defined in ARM 37.82.1110.
+(2) The community spouse resource allowance is the greatest of the following: (a) one-half, but no more than $60,000 [CPI-U indexed], of the couple's combined countable resources; (b) Montana's standard community spouse resource allowance of $12,000 [CPI-U indexed]; (c) an amount established under a court order; or (d) an amount designated by a department hearings officer."
+
+CMA 402 (Home Equity):
+"Nursing home and waiver benefits cannot be covered/paid for an applicant who has home equity greater than $752,000 (effective 01/01/2026), regardless of whether or not they intend to return home or are still living in the home (waiver). This limit does not apply if a community spouse or a minor or disabled child lawfully resides in the home."
+
+=== Montana DPHHS Combined Medicaid Manual CMA 803-1 p. 1 (CSRA Snapshot Date Conflict) ===
+"The Community Spouse Resource Maintenance Allowance (CSRMA) is determined based on resources a married couple owns individually or jointly: On the 1st day of the month one spouse is admitted to a residential medical institution for a continuous period."
+(Conflicts with 42 U.S.C. § 1396r-5(c)(1)(A), which computes spousal resources as of the beginning of the first continuous period of institutionalization -> us-mt:medicaid-ltss-csra-snapshot-date.)
+
+=== Montana DPHHS Combined Medicaid Manual CMA 402-1 p. 8 (Home Equity Resident-Child Age Conflict) ===
+"Nursing home and waiver benefits cannot be covered/paid for an applicant who has home equity greater than $752,000(effective 01/01/2026), regardless of whether or not they intend to return home or are still living in the home (waiver). This limit does not apply if a community spouse or a minor or disabled child lawfully resides in the home."
+(Conflicts with 42 U.S.C. § 1396p(f)(2)(B), which exempts a resident child under age 21 -> us-mt:medicaid-ltss-home-equity-child-age.)

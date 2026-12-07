@@ -1,0 +1,80 @@
+Source: https://ndlegis.gov/cencode/t50c24-1.pdf ; https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf ; https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_65_15.htm ; https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_65_20.htm ; https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_70_27.htm ; https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_25.htm ; https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_40.htm ; https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_45.htm
+Extracted: Verbatim N.D.C.C. § 50-24.1-02.6, 2025 N.D. Sess. Laws HB 1485 § 2, N.D. Admin. Code §§ 75-02-02.1-24, -26, -38.1, -40, -41, -41.1, and ND HHS Non-ACA Medicaid Policy Manual §§ 510-05-65-15, -65-20, -70-27, -85-25, -85-40 (Rev. 7/1/2026), and -85-45 on 2026-12-05
+
+=== N.D.C.C. § 50-24.1-02.6(6) & 2025 N.D. Sess. Laws HB 1485 § 2 (Personal Needs Allowance) ===
+N.D.C.C. § 50-24.1-02.6(6):
+"6. The department shall provide a personal monthly needs allowance, to be reviewed and adjusted annually based on inflation."
+
+2025 N.D. Sess. Laws HB 1485 § 2 (69th Legislative Assembly):
+"The department of health and human services shall increase the personal monthly needs allowance by fifteen dollars for an individual covered under section 50-24.1-02.6, for the biennium beginning July 1, 2025, and ending June 30, 2027."
+
+=== N.D. Admin. Code § 75-02-02.1-26 (Asset Limits) & § 75-02-02.1-24 (Spousal Impoverishment) ===
+N.D. Admin. Code § 75-02-02.1-26(1):
+"No one subject to an asset limit may be found eligible for Medicaid unless the combined equity value of the Medicaid unit's assets of whatever nature, not excluded pursuant to section 75-02-02.1-28 or section 75-02-02.1-28.1, do not exceed:
+1. For individuals who seek benefits as members of the categorically needy or medically needy aged, blind, and disabled groups:
+a. Three thousand dollars for a one-person unit;
+b. Six thousand dollars for a two-person unit; and
+c. An additional amount of twenty-five dollars for each member of the unit in excess of two;"
+
+N.D. Admin. Code § 75-02-02.1-24(1)(e), (2)(b)(2), (2)(c):
+"(1)(e) 'Monthly maintenance needs allowance' means for a community spouse, the minimum amount permitted under section 1924(d)(3) of the Act [42 U.S.C. 1396r-5(d)(3)], as adjusted pursuant to section 1924(g) of the Act [42 U.S.C. 1396r-5(g)].
+(2)(b)(2) A spousal share, which is equal to one-half of all countable assets, but not less than the minimum amount permitted under section 1924(f)(2)(A)(i) of the Act [42 U.S.C. 1396r-5(f)(2)(A)(i)]... and not more than the maximum amount permitted under section 1924(f)(2)(A)(ii)(II) of the Act [42 U.S.C. 1396r-5(f)(2)(A)(ii)(II)]...
+(2)(c) In determining the assets of the institutionalized spouse at the time of application, all countable assets held by the institutionalized spouse, the community spouse, or both, must be considered available to the institutionalized spouse to the extent they exceed the community spouse countable asset allowance."
+
+ND Manual 510-05-65-15:
+"An institutionalized or HCBS spouse is asset eligible if the total value of all countable assets owned by both spouses, is less than the total of the community spouse asset allowance and the institutionalized or HCBS spouse asset limit."
+
+ND Manual 510-05-65-20 (Rev. 1/1/2026):
+"From the spousal share, the community spouse asset allowance is established, and is an amount that is equal to the community spouse share, but not less than $32,532 and not more than $162,660, effective January 2026 ($31,584 and $157,792 effective January 2025)."
+
+ND Manual 510-05-70-27 (Home Equity Limit, Rev. 1/1/2026):
+"Applicants or recipients who apply for Medicaid coverage on or after January 1, 2026 are not eligible for coverage of nursing care services (which include HCBS) if the individual's equity interest in the individual's home exceeds $752,000 ($730,000 in 2025)... This provision does not apply if one of the following individuals lives in the home: A spouse; A son or daughter who is under age twenty-one; or A son or daughter of any age who is blind or disabled."
+
+=== N.D. Admin. Code §§ 75-02-02.1-38.1, -40, -41, -41.1 (Post-Eligibility Treatment & Recipient Liability) ===
+N.D. Admin. Code § 75-02-02.1-38.1(1)-(3):
+"1. The following types of income may be disregarded in determining Medicaid eligibility: ... b. For so long as 38 U.S.C. 5503 remains effective, ninety dollars of veterans administration improved pensions paid to a veteran, or a surviving spouse of a veteran, who has neither spouse nor child, and who resides in a Medicaid-approved nursing facility; ... h. Interest or dividend income from liquid assets; ...
+2. The mandatory payroll deductions under the Federal Insurance Contributions Act [26 U.S.C. 3101 et seq.] and Medicare are allowed from earned income.
+3. In establishing the application of income to the cost of care, the following deductions are allowed in the following order:
+a. The nursing care income level;
+b. Amounts provided to a spouse or family member for maintenance needs;
+c. The cost of premiums for health insurance...;
+d. The cost of premiums for long-term care insurance carried by an individual or the individual's spouse...;
+e. Medical expenses for necessary medical or remedial care...; and
+f. The cost of services of an applicant's or recipient's guardian or conservator, up to a maximum equal to five percent of countable gross monthly income excluding nonrecurring lump sum payments."
+
+N.D. Admin. Code § 75-02-02.1-40(1)(b)(3):
+"The level for an ineligible community spouse is the minimum amount permitted under section 1924(d)(3)(c) of the Act [42 U.S.C. 1396r-5(d)(3)(C)], as adjusted pursuant to section 1924(g) of the Act [42 U.S.C. 1396r-5(g)]."
+
+N.D. Admin. Code § 75-02-02.1-41(3)(b)(1):
+"Income of the institutionalized or home and community-based spouse may be deemed to an ineligible community spouse only to the extent that income is made available to the community spouse."
+
+N.D. Admin. Code § 75-02-02.1-41.1(1)-(2):
+"1. Up to fifteen dollars per month of expenses for necessary medical or remedial care, incurred by a member of the Medicaid unit or spouse or child for whom that member is legally responsible, in a month prior to the month for which eligibility is being determined, may be subtracted from recipient liability other than recipient liability created as a result of medical care payments, to determine remaining recipient liability...
+2. The Medicaid unit must apply the remaining recipient liability to expenses of necessary medical care incurred by a member of the Medicaid unit in the month for which eligibility is being determined. The Medicaid unit is eligible for Medicaid benefits to the extent the expenses of necessary medical care incurred in the month for which eligibility is being determined exceed remaining recipient liability in that month."
+
+=== ND Manual 510-05-85-25, 510-05-85-40 (Rev. 7/1/2026), and 510-05-85-45 ===
+510-05-85-25:
+"Payments from any source, which are or may be received as a result of a medical expense or increased medical need, such as health or long-term care insurance payments, VA Aid and Attendance, VA homebound benefits intended for medical expenses, or VA reimbursements for unusual medical expenses, must be added to the remaining income to determine client share."
+
+510-05-85-40 (Rev. 7/1/2026):
+"Medically Needy Income Levels (90% of poverty level, Effective April 1, 2026): 1 -> $1,197; 2 -> $1,623.
+Nursing care income level. The nursing care income level is $118 per month...
+ICF-ID income level. The income level for a resident of an Intermediate Care Facility for the intellectually disabled (ICF-ID), is $153 effective July 1, 2026.
+Community spouse income level... The level for an ineligible community spouse is $2705, or a higher amount if ordered by a court or hearing officer.
+Family member income level. The income level for each ineligible family member in a spousal impoverishment case is $902 effective July 2026 ($881 effective July 2025, $852 effective July 2024)."
+
+510-05-85-45 (Rev. 8/1/2024):
+"For an institutionalized spouse with an ineligible community spouse the $100 income level is effective in the month of entry, during full calendar months, and in the month of discharge.
+An individual who enters a nursing facility may receive the medically needy income level for one if a physician certifies that the individual is likely to return to the individual's home within six months."
+
+=== N.D. Admin. Code § 75-02-02.1-24(5)(b) (Pre-CSMA Spousal Income Ceiling, p. 32) ===
+"b. No institutionalized spouse may be income eligible for Medicaid in any month in which that spouse's income, after all income disregards and deductions other than the deduction of amounts provided to a spouse or family member, exceed an amount equal to that individual's current monthly medical expenses, not covered by a third party, plus the medically needy income level for one."
+
+=== N.D. Admin. Code § 75-02-02.1-40(2)(e) (Short-Term Nursing-Facility Return-Home MNIL, p. 91) & Manual Letter 3851 ===
+"e. An individual who enters a nursing facility may receive the medically needy income level for one if a physician certifies that the individual is likely to return to the individual's home within six months. The six-month period begins with the first full calendar month the individual is in the nursing facility. If, at any time during the six-month period, the individual's status changes and the stay in the nursing facility is expected to exceed the six months, the individual may have only the nursing care income level beginning in the month following the month of the status change."
+Manual Letter 3851 (8/1/2024, Manual § 510-05-85-45 #7):
+"For a married couple, budget one spouse at the medically needy income level and the other as permanent long-term care when: a. Both spouses are admitted to a nursing facility for temporary stays, or b. One spouse is permanently in a nursing facility and the other spouse requires temporary nursing care level services."
+
+=== N.D. Admin. Code § 75-02-02.1-24(2)(h) (p. 31, Strict Less-Than CSRA Conflict) ===
+"h. An institutionalized spouse or a home and community-based services spouse is asset eligible if the total value of all countable assets owned by both spouses is less than the total of the community spouse countable asset allowance and the institutionalized spouse asset limit or home and community-based services asset limit, as applicable."
+(Conflicts with 42 U.S.C. § 1396r-5(c)(2)(B), which attributes only resources EXCEEDING the CSRA -> inclusive <= CSRA + $3,000 -> us-nd:medicaid-ltss-csra-strict-less-than.)
