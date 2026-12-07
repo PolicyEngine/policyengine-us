@@ -1594,3 +1594,117 @@ def test_us_round9_entity_blank_carry_flat_no_geo_and_direct_spm_isolation():
     )
     assert sb_flat.calculate("block_geoid", 2025)[0] == "060014001001009"
     assert sb_flat.calculate("zcta", 2025)[0] == "94704"
+
+
+def test_us_round10_guam_blank_carry_block_blank_prealloc_spm_and_flat_empty_block():
+    from policyengine_core.simulations.simulation import Simulation as CoreSimulation
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import CountryTaxBenefitSystem
+    from spm_calculator.errors import SPMInputError
+
+    # 1a. Guam state_code={2025:"GU", 2026:""} stays Guam in 2026 ($0 state tax, $0 FMR)
+    sit_gu = {
+        "people": {
+            "p": {"age": {2025: 35, 2026: 35}, "employment_income": {2026: 60_000}}
+        },
+        "tax_units": {"t": {"members": ["p"]}},
+        "families": {"f": {"members": ["p"]}},
+        "spm_units": {"s": {"members": ["p"]}},
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {
+            "h": {
+                "members": ["p"],
+                "bedrooms": {2026: 2},
+                "state_code": {2025: "GU", 2026: ""},
+            }
+        },
+    }
+    for sim_g in (
+        Simulation(situation=sit_gu),
+        SimulationBuilder().build_from_entities(CountryTaxBenefitSystem(), sit_gu),
+    ):
+        assert int(sim_g.calculate("state_fips", 2026)[0]) == 66
+        assert float(sim_g.calculate("state_income_tax", 2026)[0]) == 0.0
+        assert float(sim_g.calculate("hud_fair_market_rent", 2026)[0]) == 0.0
+
+    # 1b. Guam county_fips={2025:"66010", 2026:None} keeps 66010 and $19,068 FMR in 2026
+    sit_gu_cf = {
+        "people": {"p": {"age": {2025: 35, 2026: 35}}},
+        "tax_units": {"t": {"members": ["p"]}},
+        "families": {"f": {"members": ["p"]}},
+        "spm_units": {"s": {"members": ["p"]}},
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {
+            "h": {
+                "members": ["p"],
+                "bedrooms": {2026: 2},
+                "county_fips": {2025: "66010", 2026: None},
+            }
+        },
+    }
+    for sim_cf in (
+        Simulation(situation=sit_gu_cf),
+        SimulationBuilder().build_from_entities(CountryTaxBenefitSystem(), sit_gu_cf),
+    ):
+        assert sim_cf.calculate("county_fips", 2026)[0] == "66010"
+        assert float(
+            sim_cf.calculate("hud_fair_market_rent", 2026)[0]
+        ) == pytest.approx(19_068.0, abs=10.0)
+
+    # 2. Blank later-year block_geoid={2025:"480019501001000", 2026:""} carries TX on direct builder
+    sit_blk = {
+        "people": {
+            "p": {"age": {2025: 35, 2026: 35}, "employment_income": {2026: 60_000}}
+        },
+        "tax_units": {"t": {"members": ["p"]}},
+        "families": {"f": {"members": ["p"]}},
+        "spm_units": {"s": {"members": ["p"]}},
+        "marital_units": {"m": {"members": ["p"]}},
+        "households": {
+            "h": {
+                "members": ["p"],
+                "bedrooms": {2026: 2},
+                "block_geoid": {2025: "480019501001000", 2026: ""},
+            }
+        },
+    }
+    sb_blk = SimulationBuilder().build_from_entities(CountryTaxBenefitSystem(), sit_blk)
+    assert sb_blk.calculate("county_fips", 2026)[0] == "48001"
+    assert float(sb_blk.calculate("state_income_tax", 2026)[0]) == 0.0
+    assert float(sb_blk.calculate("hud_fair_market_rent", 2026)[0]) == pytest.approx(
+        13_404.0, abs=10.0
+    )
+
+    # 3. Preallocated CoreSimulation with non-text county_fips does NOT contaminate shared_tbs
+    shared_tbs = CountryTaxBenefitSystem()
+    good_in = {
+        "age": {2025: [35, 35]},
+        "state_code": {2025: ["NY", "TX"]},
+        "county_fips": {2025: ["36061", "48113"]},
+    }
+    bad_in = {
+        "age": {2025: [35, 35]},
+        "state_code": {2025: ["NY", "TX"]},
+        "county_fips": {2025: [36061, "48113"]},
+    }
+    prealloc = CoreSimulation(
+        tax_benefit_system=shared_tbs, populations=shared_tbs.instantiate_entities()
+    )
+    sim_bad = SimulationBuilder().build_from_variables(
+        shared_tbs, bad_in, simulation=prealloc
+    )
+    with pytest.raises(SPMInputError) as bad_err:
+        sim_bad.calculate("spm_unit_spm_threshold", 2025)
+    assert bad_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+    sim_good = SimulationBuilder().build_from_variables(shared_tbs, good_in)
+    good_vals = sim_good.calculate("spm_unit_spm_threshold", 2025)
+    assert float(good_vals[0]) == pytest.approx(22_090.94, abs=5.0)
+    assert float(good_vals[1]) == pytest.approx(20_728.90, abs=5.0)
+
+    # 4. Flat empty/None block_geoid anchors to default CA block 060014001001009
+    for blk_val in ("", None):
+        s_emp = Simulation(
+            situation={"age": {2025: 35}, "block_geoid": {2025: blk_val}}
+        )
+        assert s_emp.calculate("block_geoid", 2025)[0] == "060014001001009"

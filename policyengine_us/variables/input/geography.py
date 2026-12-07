@@ -168,9 +168,52 @@ class county_fips(Variable):
         # without preprocess_situation or a legacy dataset storing county),
         # reverse-map it to county_fips so #10931 stays closed without cycles
         # and without treating calculated caches as inputs.
+        from policyengine_us.tools.geography.block_resolver import (
+            OUTLYING_TERRITORY_STATE_FIPS,
+        )
         from policyengine_us.tools.period_branch import _input_keys
 
         simulation = household.simulation
+        # If block_geoid is empty for an outlying territory (GU/MP/PR/VI), carry
+        # forward prior-period explicit county_fips matching this period's state_fips.
+        cf_holder = simulation.get_holder("county_fips")
+        prior_cf_periods = sorted(
+            (kp for kp in cf_holder.get_known_periods() if kp.start < period.start),
+            key=lambda kp: kp.start,
+            reverse=True,
+        )
+        if prior_cf_periods:
+            cur_sf = np.asarray(household("state_fips", period), dtype=np.int64)
+            for kp in prior_cf_periods:
+                cf_arr = cf_holder.get_array(kp, simulation.branch_name)
+                if cf_arr is None:
+                    continue
+                cf_list = np.asarray(cf_arr).tolist()
+                updated = from_block.tolist()
+                any_set = False
+                for idx in np.flatnonzero(missing).tolist():
+                    if idx >= len(cf_list) or cf_list[idx] is None:
+                        continue
+                    sf_i = int(cur_sf[idx])
+                    if sf_i not in OUTLYING_TERRITORY_STATE_FIPS:
+                        continue
+                    raw = cf_list[idx]
+                    text = (
+                        raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+                    ).strip()
+                    if (
+                        len(text) == 5
+                        and text.isascii()
+                        and text.isdigit()
+                        and int(text[:2]) == sf_i
+                    ):
+                        updated[idx] = text
+                        any_set = True
+                if any_set:
+                    from_block = np.array(updated, dtype=str)
+                    missing = from_block == ""
+                    if not missing.any():
+                        return from_block
         county_holder = simulation.get_holder("county")
         input_keys = _input_keys(simulation)
         known_periods = county_holder.get_known_periods()
@@ -237,10 +280,37 @@ class state_fips(Variable):
         )
         missing = out == 0
         if missing.any():
-            # If block_geoid is absent (e.g. county-only territory dataset such
-            # as Guam 66010, PR 72xxx, MP 69xxx, VI 78xxx), derive state_fips
-            # from an explicit 5-digit county_fips input before defaulting to CA.
+            # If block_geoid is absent (e.g. outlying territory such as Guam 66,
+            # MP 69, PR 72, VI 78), carry forward prior-period territory state_fips
+            # or derive state_fips from an explicit 5-digit county_fips input
+            # before defaulting to CA.
             simulation = household.simulation
+            from policyengine_us.tools.geography.block_resolver import (
+                OUTLYING_TERRITORY_STATE_FIPS,
+                STATE_FIPS_TO_CODE,
+            )
+
+            sf_holder = simulation.get_holder("state_fips")
+            prior_sf_periods = sorted(
+                (kp for kp in sf_holder.get_known_periods() if kp.start < period.start),
+                key=lambda kp: kp.start,
+                reverse=True,
+            )
+            for kp in prior_sf_periods:
+                sf_arr = sf_holder.get_array(kp, simulation.branch_name)
+                if sf_arr is None:
+                    continue
+                sf_list = np.asarray(sf_arr).tolist()
+                for idx in np.flatnonzero(missing).tolist():
+                    if (
+                        idx < len(sf_list)
+                        and int(sf_list[idx]) in OUTLYING_TERRITORY_STATE_FIPS
+                    ):
+                        out[idx] = int(sf_list[idx])
+                missing = out == 0
+                if not missing.any():
+                    break
+        if missing.any():
             cf_holder = simulation.get_holder("county_fips")
             cf_arr = cf_holder.get_array(period, simulation.branch_name)
             if cf_arr is None:
@@ -258,10 +328,6 @@ class state_fips(Variable):
                     if cf_arr is not None:
                         break
             if cf_arr is not None:
-                from policyengine_us.tools.geography.block_resolver import (
-                    STATE_FIPS_TO_CODE,
-                )
-
                 cf_list = np.asarray(cf_arr).tolist()
                 for idx in np.flatnonzero(missing).tolist():
                     if idx >= len(cf_list) or cf_list[idx] is None:

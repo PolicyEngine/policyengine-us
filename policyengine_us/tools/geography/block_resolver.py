@@ -602,6 +602,7 @@ def resolve_situation_geography(
                 merged_blocks = {
                     (_period_to_year_str(k) or str(k)): v
                     for k, v in existing_blocks.items()
+                    if not _is_blank_us_geo_val(v)
                 }
                 merged_blocks.update(resolved_blocks)
                 hh_data["block_geoid"] = merged_blocks
@@ -1215,9 +1216,13 @@ def _resolve_simulation_geography_impl(
                         slots.setdefault(y_p, set()).add(idx)
                     changed = True
                 else:
-                    normalized.append("")
+                    default_bg = default_ca_block_geoid()
+                    normalized.append(default_bg)
+                    if idx < n_hh:
+                        prev_bg_by_row[idx] = default_bg
                     if y_p is not None:
                         slots.setdefault(y_p, set()).add(idx)
+                    changed = True
             if changed:
                 simulation.set_input("block_geoid", p, np.array(normalized, dtype=str))
         simulation._inferred_geo_slots = slots
@@ -1879,6 +1884,25 @@ def install_geography_spine_sync() -> None:
                         for v in vals:
                             if v is not None:
                                 resolve_block_geoid({key: v})
+                        if key != "state_fips" and (
+                            p_val is None
+                            or (
+                                isinstance(p_val, (list, tuple, np.ndarray))
+                                and any(v is None for v in p_val)
+                            )
+                        ):
+                            if p_val is None:
+                                new_map[p_k] = ""
+                                changed_map = True
+                            elif not (
+                                key == "county_fips"
+                                and any(
+                                    v is not None and not isinstance(v, (str, bytes))
+                                    for v in p_val
+                                )
+                            ):
+                                new_map[p_k] = ["" if v is None else v for v in p_val]
+                                changed_map = True
                         if (
                             key == "county_fips"
                             and isinstance(p_val, (list, tuple))
@@ -1887,7 +1911,9 @@ def install_geography_spine_sync() -> None:
                                 for v in p_val
                             )
                         ):
-                            new_map[p_k] = np.array(p_val, dtype=object)
+                            new_map[p_k] = np.array(
+                                ["" if v is None else v for v in p_val], dtype=object
+                            )
                             changed_map = True
                     if changed_map:
                         normalized_input[key] = new_map
@@ -1900,7 +1926,9 @@ def install_geography_spine_sync() -> None:
                     for v in vals:
                         if v is not None:
                             resolve_block_geoid({key: v})
-                    if (
+                    if key != "state_fips" and raw_val is None:
+                        normalized_input[key] = ""
+                    elif (
                         key == "county_fips"
                         and isinstance(raw_val, (list, tuple))
                         and any(
@@ -1908,7 +1936,17 @@ def install_geography_spine_sync() -> None:
                             for v in raw_val
                         )
                     ):
-                        normalized_input[key] = np.array(raw_val, dtype=object)
+                        normalized_input[key] = np.array(
+                            ["" if v is None else v for v in raw_val], dtype=object
+                        )
+                    elif (
+                        key != "state_fips"
+                        and isinstance(raw_val, (list, tuple, np.ndarray))
+                        and any(v is None for v in raw_val)
+                    ):
+                        normalized_input[key] = [
+                            "" if v is None else v for v in raw_val
+                        ]
             call_input = normalized_input
         sim = original_build_from_variables(
             self, tax_benefit_system, call_input, simulation
@@ -1932,7 +1970,11 @@ def install_geography_spine_sync() -> None:
                     if cf_arr is not None and cf_arr.dtype.kind not in "SU":
                         non_text_entries.append((kp, cf_arr))
                 if non_text_entries:
-                    if simulation is None and hasattr(provider, "snapshot"):
+                    from policyengine_us.spm import SPMSimulationMixin
+
+                    if not isinstance(sim, SPMSimulationMixin) and hasattr(
+                        provider, "snapshot"
+                    ):
                         from copy import copy as shallow_copy
 
                         isolated_tbs = shallow_copy(tax_benefit_system)
