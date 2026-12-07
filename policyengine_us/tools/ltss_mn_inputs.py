@@ -41,6 +41,21 @@ PRECISION_RESIDUAL_MAP = {
     "medicaid_ltss_medically_needy_expenses": (
         "medicaid_ltss_medically_needy_expenses_precision_residual"
     ),
+    "me_medicaid_ltss_private_pay_facility_rate": (
+        "me_medicaid_ltss_private_pay_facility_rate_precision_residual"
+    ),
+    "il_medicaid_ltss_prior_csra_award": (
+        "il_medicaid_ltss_prior_csra_award_precision_residual"
+    ),
+    "il_medicaid_ltss_private_pay_facility_rate": (
+        "il_medicaid_ltss_private_pay_facility_rate_precision_residual"
+    ),
+    "ct_medicaid_ltss_private_pay_facility_rate": (
+        "ct_medicaid_ltss_private_pay_facility_rate_precision_residual"
+    ),
+    "medicaid_ltss_incurred_facility_care_expenses": (
+        "medicaid_ltss_incurred_facility_care_expenses_precision_residual"
+    ),
     "medicaid_ltss_excluded_non_income": (
         "medicaid_ltss_excluded_non_income_precision_residual"
     ),
@@ -8330,3 +8345,1732 @@ def ma_verified_ssi_and_eaedc_flags(person, period, branch_name="default"):
                     )
                 )
     return ma_ssi, ma_eaedc_p
+
+
+def _b14_recover_cents(values):
+    arr32 = np.asarray(values, dtype=np.float32)
+    arr64 = arr32.astype(np.float64)
+    rounded = np.round(arr64, 2)
+    half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+    return np.where(
+        (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+        rounded,
+        arr64,
+    )
+
+
+def resolve_b14_ssdi_monthly_override(person, period, year, sim, bn):
+    """Resolve per-row explicit non-calendar/monthly SSDI overrides at ``period``.
+
+    Distinguishes an explicit monthly ``0`` (e.g. ``{"2026-07": 0}`` or
+    ``{"2026-08": 0, ...}``) from Core's zero-fill for an unrelated person in
+    the same simulation who only supplied annual ``social_security_disability``.
+    """
+    n_p = person.count
+    cov = np.zeros(n_p, dtype=bool)
+    mo_val = np.zeros(n_p, dtype=np.float64)
+    if sim is None:
+        return cov, mo_val
+    ssdi_h = person.get_holder("social_security_disability")
+    if ssdi_h is None:
+        return cov, mo_val
+    from policyengine_us.tools.social_security_inputs import (
+        _physical_periods,
+        _physical_value,
+        _source_branches,
+    )
+
+    try:
+        src_branches = _source_branches(sim, bn)
+    except Exception:
+        src_branches = (bn,)
+    phys_ps = set(_physical_periods(ssdi_h)) | set(
+        ssdi_h.get_input_periods(branch_name=bn)
+    )
+    cand_ps = [
+        p_in
+        for p_in in phys_ps
+        if not (p_in.unit == pe_periods.YEAR and p_in.start == year.start)
+        and p_in.start <= period.start
+        and p_in.stop >= period.stop
+    ]
+    if not cand_ps:
+        return cov, mo_val
+    # Apply broader spans first, then more specific (shorter / later-start) spans.
+    cand_ps.sort(
+        key=lambda p_in: (
+            -(
+                (p_in.stop.date - p_in.start.date).days
+                if hasattr(p_in.stop, "date") and hasattr(p_in.start, "date")
+                else 0
+            ),
+            p_in.start,
+            str(p_in),
+        )
+    )
+    sit = getattr(sim, "situation_input", None)
+    if not isinstance(sit, dict):
+        sit = getattr(sim, "_ltss_builder_input", None)
+    sit_ppl = sit.get("people", {}) if isinstance(sit, dict) else {}
+    pids = list(getattr(person, "ids", ()))
+    nb = int(getattr(sim, "_ltss_base_person_count", 0) or 0)
+    sit_vals = list(sit_ppl.values())
+    use_mod = nb > 0 and nb == len(sit_vals) and n_p % nb == 0
+
+    def _row_explicit_ssdi_for(p_in):
+        if not sit_ppl or len(pids) != n_p:
+            return np.ones(n_p, dtype=bool)
+        rmask = np.zeros(n_p, dtype=bool)
+        any_key = False
+        for idx, pid in enumerate(pids):
+            pdata = sit_ppl.get(pid)
+            if pdata is None and use_mod:
+                pdata = sit_vals[idx % nb]
+            if not isinstance(pdata, dict) or "social_security_disability" not in pdata:
+                continue
+            raw_v = pdata.get("social_security_disability")
+            if not isinstance(raw_v, dict):
+                continue
+            for rk, rv in raw_v.items():
+                if rv is None:
+                    continue
+                try:
+                    pk = pe_periods.period(str(rk))
+                except Exception:
+                    continue
+                if pk.unit == pe_periods.YEAR and pk.start == year.start:
+                    continue
+                if pk == p_in or (
+                    pk.start == p_in.start
+                    and pk.start <= period.start
+                    and pk.stop >= period.stop
+                ):
+                    rmask[idx] = True
+                    any_key = True
+                    break
+        ss_rt = getattr(sim, "_ltss_ss_set_inputs", None)
+        if isinstance(ss_rt, set) and any(
+            v == "social_security_disability"
+            and (
+                rp == p_in
+                or (
+                    rp.start <= period.start
+                    and rp.stop >= period.stop
+                    and not (rp.unit == pe_periods.YEAR and rp.start == year.start)
+                )
+            )
+            for _b, v, rp in ss_rt
+        ):
+            return np.ones(n_p, dtype=bool)
+        if any_key:
+            return rmask
+        return rmask
+
+    for p_in in cand_ps:
+        val_obj = _physical_value(ssdi_h, p_in, src_branches)
+        arr = val_obj.array if val_obj is not None else None
+        if arr is None:
+            arr = ssdi_h.get_array(p_in, branch_name=bn)
+        if arr is None:
+            continue
+        arr64 = _b14_recover_cents(arr)
+        row_m = _row_explicit_ssdi_for(p_in) | (arr64 > 0.0)
+        if np.any(row_m):
+            mo_val = np.where(row_m, np.maximum(arr64, 0.0), mo_val)
+            cov |= row_m
+    return cov, mo_val
+
+
+def _b14_ind_res_row64(person, period, sim, bn):
+    """Select per-row individual countable resources without letting a separate
+    aggregate ``medicaid_ltss_countable_resources`` overwrite an explicitly
+    supplied ``$0`` in ``medicaid_ltss_individual_countable_resources``.
+    """
+    ind_r = _b14_with_res64_helper(
+        np.maximum(person("medicaid_ltss_individual_countable_resources", period), 0.0),
+        person(
+            "medicaid_ltss_individual_countable_resources_precision_residual", period
+        ),
+    )
+    dir_r = _b14_with_res64_helper(
+        np.maximum(person("medicaid_ltss_countable_resources", period), 0.0),
+        person("medicaid_ltss_countable_resources_precision_residual", period),
+    )
+    n_p = person.count
+    ind_row_exp = ind_r > 0.0
+    if sim is not None:
+        ir_rt = getattr(sim, "_ltss_ind_res_set_inputs", None)
+        has_rt_ind = isinstance(ir_rt, set) and any(
+            rp == period or (rp.start <= period.start and rp.stop >= period.stop)
+            for _b, rp in ir_rt
+        )
+        ind_h = person.get_holder("medicaid_ltss_individual_countable_resources")
+        ind_in_ps = (
+            set(ind_h.get_input_periods(branch_name=bn)) if ind_h is not None else set()
+        )
+        if has_rt_ind:
+            ind_row_exp[:] = True
+        elif any(
+            pp == period or (pp.start <= period.start and pp.stop >= period.stop)
+            for pp in ind_in_ps
+        ):
+            sit = getattr(sim, "situation_input", None)
+            if not isinstance(sit, dict):
+                sit = getattr(sim, "_ltss_builder_input", None)
+            sit_ppl = sit.get("people", {}) if isinstance(sit, dict) else {}
+            pids = list(getattr(person, "ids", ()))
+            nb = int(getattr(sim, "_ltss_base_person_count", 0) or 0)
+            sit_vals = list(sit_ppl.values())
+            use_mod = nb > 0 and nb == len(sit_vals) and n_p % nb == 0
+            raw_def = (
+                getattr(sim, "default_input_period", None)
+                or getattr(sim, "_ltss_builder_default_period", None)
+                or getattr(sim, "default_calculation_period", None)
+            )
+            try:
+                def_p = pe_periods.period(str(raw_def)) if raw_def is not None else None
+            except Exception:
+                def_p = None
+            if len(pids) == n_p and sit_ppl:
+                any_k = False
+                for idx, pid in enumerate(pids):
+                    pdata = sit_ppl.get(pid)
+                    if pdata is None and use_mod:
+                        pdata = sit_vals[idx % nb]
+                    if (
+                        not isinstance(pdata, dict)
+                        or "medicaid_ltss_individual_countable_resources" not in pdata
+                    ):
+                        continue
+                    rv = pdata.get("medicaid_ltss_individual_countable_resources")
+                    if rv is None:
+                        continue
+                    if isinstance(rv, dict):
+                        for rk, rval in rv.items():
+                            if rval is None:
+                                continue
+                            try:
+                                pk = pe_periods.period(str(rk))
+                            except Exception:
+                                continue
+                            if pk == period or (
+                                pk.start <= period.start and pk.stop >= period.stop
+                            ):
+                                ind_row_exp[idx] = True
+                                any_k = True
+                                break
+                    elif def_p is None or (
+                        def_p == period
+                        or (def_p.start <= period.start and def_p.stop >= period.stop)
+                    ):
+                        ind_row_exp[idx] = True
+                        any_k = True
+                if not any_k:
+                    ind_row_exp[:] = True
+            else:
+                ind_row_exp[:] = True
+    cr_h = (
+        person.get_holder("medicaid_ltss_countable_resources")
+        if sim is not None
+        else None
+    )
+    cr_direct = cr_h is not None and (
+        period in set(cr_h.get_input_periods(branch_name=bn))
+    )
+    if cr_direct:
+        cr_mk_h = (
+            person.get_holder("medicaid_ltss_countable_resources_explicit_marker")
+            if "medicaid_ltss_countable_resources_explicit_marker"
+            in sim.tax_benefit_system.variables
+            else None
+        )
+        if cr_mk_h is not None and (
+            period in set(cr_mk_h.get_input_periods(branch_name=bn))
+        ):
+            cr_row_exp = np.asarray(
+                person("medicaid_ltss_countable_resources_explicit_marker", period),
+                dtype=bool,
+            )
+        else:
+            cr_row_exp = np.ones_like(ind_r, dtype=bool)
+    else:
+        cr_row_exp = np.zeros_like(ind_r, dtype=bool)
+    return np.where(ind_row_exp, ind_r, np.where(cr_row_exp, dir_r, ind_r))
+
+
+def _b14_direct_or_reformed_ci64(person, period, sim, bn):
+    """Return ``(has_direct_or_reformed, eff_ci64)`` for CT/IL/ME countable income."""
+
+    def _with_r(v_a, r_a):
+        v32 = np.asarray(v_a, dtype=np.float32)
+        r32 = np.asarray(r_a, dtype=np.float32)
+        return np.where(
+            r32 != 0.0,
+            np.maximum(v32.astype(np.float64) + r32.astype(np.float64), 0.0),
+            _b14_recover_cents(np.maximum(v32, 0.0)),
+        )
+
+    ci_ov_raw = np.asarray(
+        person("medicaid_ltss_countable_income_override", period), dtype=np.float32
+    )
+    ci_ov = _with_r(
+        np.maximum(ci_ov_raw, 0.0),
+        person("medicaid_ltss_countable_income_override_precision_residual", period),
+    )
+    ci_dir_mk = np.asarray(
+        person("medicaid_ltss_countable_income_explicit_marker", period), dtype=bool
+    )
+    ci_reformed = sim is not None and _is_reformed_in_tbs(
+        getattr(sim, "tax_benefit_system", None),
+        "medicaid_ltss_countable_income",
+        period,
+    )
+    ci_val = _with_r(
+        person("medicaid_ltss_countable_income", period),
+        person("medicaid_ltss_countable_income_precision_residual", period),
+    )
+    has_direct = (ci_ov_raw >= 0.0) | ci_dir_mk | ci_reformed
+    eff_ci = np.where(ci_ov_raw >= 0.0, np.maximum(ci_ov, 0.0), ci_val)
+    return has_direct, eff_ci
+
+
+def _b14_with_res64_helper(val_arr, res_arr):
+    v32 = np.asarray(val_arr, dtype=np.float32)
+    r32 = np.asarray(res_arr, dtype=np.float32)
+    return np.where(
+        r32 != 0.0,
+        np.maximum(v32.astype(np.float64) + r32.astype(np.float64), 0.0),
+        _b14_recover_cents(np.maximum(v32, 0.0)),
+    )
+
+
+def compute_il_spenddown_excess64(person, period, parameters):
+    """Compute Illinois MANG(AABD) 1-month income spenddown excess in float64."""
+    res = compute_il_same_room_budgets64(person, period, parameters)
+    use_cpl = res["il_is_couple"] & ~res["il_choose_ind"]
+    return np.where(use_cpl, res["il_cpl_ex64"], res["il_ind_ex64"]), use_cpl
+
+
+def compute_il_same_room_budgets64(person, period, parameters, prior_used_res64=None):
+    """Compute coherent Illinois individual and same-room couple LTSS budgets.
+
+    Per 89 Ill. Adm. Code §§ 120.61, 120.330(c), 120.360(e), 120.362,
+    120.370(a), 120.382, 120.384(c), IDHS PM 15-04-04, and 42 C.F.R.
+    § 435.602(a)(2)(iv):
+    - Drops cents per payment stream (honoring explicit monthly SSDI zeros).
+    - Recognizes ``is_ssi_disabled`` for IRWE and deducts
+      ``il_medicaid_ltss_recognized_employment_expenses`` (§ 120.370(a)).
+    - Does NOT re-subtract the $25 AABD exemption when countable income is
+      supplied directly or reformed via ``medicaid_ltss_countable_income``.
+    - Allows same-room institutional spouses to select ONE coherent living
+      arrangement (individual vs couple) across BOTH income and resources,
+      preferring individual budgeting when it coherently passes both screens.
+    """
+    p_il = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial.il
+    year = period.this_year
+    sim = getattr(person, "simulation", None)
+    bn = getattr(sim, "branch_name", "default") if sim is not None else "default"
+    tbs_vars = sim.tax_benefit_system.variables if sim is not None else {}
+
+    def _sum_truncated_leaves(var_name, depth=0):
+        if depth > 6 or var_name not in tbs_vars:
+            return np.zeros(person.count, dtype=np.float64)
+        var_obj = tbs_vars[var_name]
+        adds = getattr(var_obj, "adds", None)
+        subs = getattr(var_obj, "subtracts", None)
+        if (
+            adds
+            and isinstance(adds, (list, tuple))
+            and not subs
+            and var_obj.get_formula(year) is None
+        ):
+            vh = person.get_holder(var_name) if sim is not None else None
+            if vh is None or year not in vh.get_input_periods(branch_name=bn):
+                tot = np.zeros(person.count, dtype=np.float64)
+                for child in adds:
+                    tot = tot + _sum_truncated_leaves(child, depth + 1)
+                return tot
+        val_yr = _b14_recover_cents(person(var_name, year))
+        if var_name == "social_security_disability" and sim is not None:
+            noncal_cov, noncal_mo = resolve_b14_ssdi_monthly_override(
+                person, period, year, sim, bn
+            )
+            if np.any(noncal_cov):
+                val_yr = np.where(noncal_cov, noncal_mo * 12.0, val_yr)
+        return np.floor(np.maximum(val_yr, 0.0) / 12.0 + 1e-9)
+
+    u_ov = _b14_recover_cents(
+        person("medicaid_ltss_gross_unearned_income_override", period)
+    )
+    u_rep = _b14_recover_cents(
+        person("medicaid_ltss_reported_gross_unearned_income", period)
+    )
+    u_direct = np.where(u_ov >= 0.0, u_ov, u_rep)
+    u_use_annual = (u_ov < 0.0) & (u_rep == -1)
+
+    u_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+    u_ann_trunc = np.zeros(person.count, dtype=np.float64)
+    if np.any(u_use_annual):
+        uh = person.get_holder("ssi_unearned_income") if sim is not None else None
+        u_overridden = uh is not None and year in uh.get_input_periods(branch_name=bn)
+        if u_overridden or not all(s in tbs_vars for s in u_sources):
+            u_ann_trunc = np.floor(
+                np.maximum(
+                    _b14_recover_cents(
+                        person("medicaid_ltss_gross_unearned_income", period)
+                    ),
+                    0.0,
+                )
+                + 1e-9
+            )
+        else:
+            for src in u_sources:
+                u_ann_trunc = u_ann_trunc + _sum_truncated_leaves(src)
+    il_fed_excl64 = _b14_with_res64_helper(
+        np.maximum(person("medicaid_ltss_excluded_non_income", period), 0.0),
+        person("medicaid_ltss_excluded_non_income_precision_residual", period),
+    )
+    il_u64 = np.maximum(
+        np.where(
+            u_use_annual,
+            u_ann_trunc,
+            np.floor(np.maximum(u_direct, 0.0) + 1e-9),
+        )
+        - np.floor(il_fed_excl64 + 1e-9),
+        0.0,
+    )
+
+    e_ov = _b14_recover_cents(
+        person("medicaid_ltss_gross_earned_income_override", period)
+    )
+    e_rep = _b14_recover_cents(
+        person("medicaid_ltss_reported_gross_earned_income", period)
+    )
+    e_direct = np.where(e_ov >= 0.0, e_ov, e_rep)
+    e_use_annual = (e_ov < 0.0) & (e_rep == -1)
+    e_sources = parameters(year).gov.ssa.ssi.income.sources.earned
+    e_ann_trunc = np.zeros(person.count, dtype=np.float64)
+    if np.any(e_use_annual):
+        eh = person.get_holder("ssi_earned_income") if sim is not None else None
+        e_overridden = eh is not None and year in eh.get_input_periods(branch_name=bn)
+        if e_overridden or not all(s in tbs_vars for s in e_sources):
+            e_ann_trunc = np.floor(
+                np.maximum(
+                    _b14_recover_cents(
+                        person("medicaid_ltss_gross_earned_income", period)
+                    ),
+                    0.0,
+                )
+                + 1e-9
+            )
+        else:
+            for src in e_sources:
+                e_ann_trunc = e_ann_trunc + _sum_truncated_leaves(src)
+    il_e64 = np.where(
+        e_use_annual,
+        e_ann_trunc,
+        np.floor(np.maximum(e_direct, 0.0) + 1e-9),
+    )
+
+    # Respect explicit or reformed countable-income totals directly WITHOUT
+    # re-subtracting Illinois's $25 exemption (IDHS PM 15-04-04 Step 1).
+    il_has_ci_direct, il_ci_direct64 = _b14_direct_or_reformed_ci64(
+        person, period, sim, bn
+    )
+
+    il_is_blind = np.asarray(person("is_blind", year), dtype=bool)
+    il_e_ex_ad = np.minimum(il_e64, 20.0) + 0.5 * np.minimum(
+        np.maximum(il_e64 - 20.0, 0.0), 60.0
+    )
+    il_e_ex_bl = np.minimum(il_e64, 85.0) + 0.5 * np.maximum(il_e64 - 85.0, 0.0)
+    # 89 Ill. Adm. Code § 120.370(a) & IDHS PM 15-04-04 Step 1: deduct
+    # recognized employment expenses (il_medicaid_ltss_recognized_employment_expenses)
+    # and disability/blindness work expenses (IRWE / BWE, recognizing is_ssi_disabled).
+    il_ssdi_ended = np.asarray(
+        person("medicaid_ltss_ssdi_entitlement_ended", period), dtype=bool
+    )
+    il_ssdi_cur = _b14_recover_cents(
+        np.maximum(person("social_security_disability", year), 0.0)
+    )
+    _il_nc_cov, _il_nc_val = resolve_b14_ssdi_monthly_override(
+        person, period, year, sim, bn
+    )
+    if np.any(_il_nc_cov):
+        il_ssdi_cur = np.where(_il_nc_cov, _il_nc_val, il_ssdi_cur)
+    il_disabled = (
+        np.asarray(person("is_disabled", year), dtype=bool)
+        | np.asarray(person("is_ssi_disabled", year), dtype=bool)
+        | np.asarray(person("meets_ssi_disability_criteria", year), dtype=bool)
+        | ((~il_ssdi_ended) & (il_ssdi_cur > 0.0))
+    )
+    il_raw_irwe64 = _b14_recover_cents(
+        np.maximum(
+            person("medicaid_ltss_impairment_related_work_expenses", period), 0.0
+        )
+    )
+    il_excl_irwe64 = _b14_recover_cents(
+        np.maximum(
+            person("medicaid_ltss_excluded_impairment_related_work_expenses", period),
+            0.0,
+        )
+    )
+    il_irwe64 = np.where(
+        il_disabled & ~il_is_blind,
+        np.minimum(np.maximum(il_raw_irwe64, il_excl_irwe64), il_e64),
+        il_excl_irwe64,
+    )
+    il_bwe64 = _b14_recover_cents(
+        np.maximum(person("medicaid_ltss_blind_work_expenses", period), 0.0)
+    )
+    il_recog_emp64 = _b14_recover_cents(
+        np.maximum(
+            person("il_medicaid_ltss_recognized_employment_expenses", period), 0.0
+        )
+    )
+    il_net_e64 = np.maximum(
+        il_e64
+        - np.where(il_is_blind, il_e_ex_bl, il_e_ex_ad)
+        - il_recog_emp64
+        - il_irwe64
+        - il_bwe64,
+        0.0,
+    )
+
+    au_size = person("medicaid_ltss_assistance_unit_size", period)
+    setting = person("medicaid_ltss_setting", period)
+    settings = setting.possible_values
+    has_cs = np.asarray(
+        person("medicaid_ltss_has_community_spouse", period), dtype=bool
+    )
+    il_is_couple = (
+        (au_size == 2)
+        & (person.marital_unit.nb_persons() == 2)
+        & (person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2)
+        & (~has_cs)
+    )
+
+    il_raw_ind_cnt64 = np.maximum(il_u64 + il_net_e64 - 25.0, 0.0)
+    il_ind_cnt64 = np.where(
+        il_has_ci_direct,
+        np.maximum(il_ci_direct64, 0.0),
+        il_raw_ind_cnt64,
+    )
+    il_ind_ex64 = np.maximum(
+        il_ind_cnt64 - float(p_il.medically_needy.income_level), 0.0
+    )
+    il_cpl_gross_part = np.where(il_has_ci_direct, 0.0, il_u64 + il_net_e64)
+    il_cpl_dir_part = np.where(il_has_ci_direct, np.maximum(il_ci_direct64, 0.0), 0.0)
+    il_cpl_any_gross = person.marital_unit.any(~il_has_ci_direct)
+    il_cpl_cnt64 = np.maximum(
+        person.marital_unit.sum(il_cpl_gross_part)
+        - np.where(il_cpl_any_gross, 25.0, 0.0),
+        0.0,
+    ) + person.marital_unit.sum(il_cpl_dir_part)
+    il_cpl_ex64 = np.maximum(
+        il_cpl_cnt64 - float(p_il.medically_needy.income_level_couple), 0.0
+    )
+
+    # Coherent individual vs couple selection for same-room IL spouses
+    # (42 C.F.R. § 435.602(a)(2)(iv) & IDHS PM 15-04-04).
+    is_hosp = np.asarray(
+        person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+    )
+    coc_exp = np.asarray(
+        person("medicaid_ltss_cost_of_care_explicit_marker", period), dtype=bool
+    )
+    coc64 = np.where(
+        coc_exp,
+        _b14_with_res64_helper(
+            person("medicaid_ltss_cost_of_care", period),
+            person("medicaid_ltss_cost_of_care_precision_residual", period),
+        ),
+        0.0,
+    )
+    il_priv64 = _b14_with_res64_helper(
+        person("il_medicaid_ltss_private_pay_facility_rate", period),
+        person("il_medicaid_ltss_private_pay_facility_rate_precision_residual", period),
+    )
+    proj64 = np.where(is_hosp, 0.0, coc64)
+    res_proj64 = np.where(is_hosp, 0.0, np.maximum(coc64, il_priv64))
+    inc_fac64 = _b14_with_res64_helper(
+        person("medicaid_ltss_incurred_facility_care_expenses", period),
+        person(
+            "medicaid_ltss_incurred_facility_care_expenses_precision_residual", period
+        ),
+    )
+    fac64 = np.where(inc_fac64 > 0.0, inc_fac64, proj64)
+    res_fac64 = np.where(inc_fac64 > 0.0, inc_fac64, res_proj64)
+    mn_exp64 = _b14_with_res64_helper(
+        person("medicaid_ltss_medically_needy_expenses", period),
+        person("medicaid_ltss_medically_needy_expenses_precision_residual", period),
+    )
+    ind_off64 = fac64 + mn_exp64
+    res_ind_off64 = res_fac64 + mn_exp64
+    cpl_off64 = person.marital_unit.sum(fac64) + person.marital_unit.sum(mn_exp64)
+    il_ind_inc_ok = np.round(il_ind_ex64, 6) <= np.round(ind_off64, 6)
+    il_ind_rem64 = np.maximum(res_ind_off64 - il_ind_ex64, 0.0)
+    ind_res64 = _b14_ind_res_row64(person, period, sim, bn)
+    il_ind_res_lim = float(p_il.resources.individual)
+    if prior_used_res64 is not None:
+        prior_used64 = np.asarray(prior_used_res64, dtype=np.float64)
+    elif sim is not None and np.any(il_is_couple):
+        # Carry prior-month individual used-resource exclusions into same-room
+        # budget selection (89 Ill. Adm. Code § 120.384(c)) so income and
+        # resource screens choose the same individual vs couple living
+        # arrangement in subsequent months before redetermination.
+        prior_used64 = np.zeros(person.count, dtype=np.float64)
+        il_redet_c = np.asarray(
+            person("il_medicaid_ltss_is_redetermination_or_reapplication", period),
+            dtype=bool,
+        )
+        act_c = il_is_couple & ~il_redet_c
+        if np.any(act_c):
+            prior_ms = []
+            for k_b in range(1, 12):
+                p_p = period.offset(-k_b, "month")
+                if p_p.start.year < 2025:
+                    break
+                if not np.any(
+                    act_c
+                    & (person("medicaid_ltss_setting", p_p) == settings.INSTITUTIONAL)
+                ):
+                    break
+                prior_ms.append(p_p)
+                if np.all(
+                    np.asarray(
+                        person(
+                            "il_medicaid_ltss_is_redetermination_or_reapplication", p_p
+                        ),
+                        dtype=bool,
+                    )[act_c]
+                ):
+                    break
+            prior_ms.reverse()
+            u_acc = np.zeros(person.count, dtype=np.float64)
+            for p_p in prior_ms:
+                p_red = np.asarray(
+                    person("il_medicaid_ltss_is_redetermination_or_reapplication", p_p),
+                    dtype=bool,
+                )
+                u_acc = np.where(p_red, 0.0, u_acc)
+                p_b = compute_il_same_room_budgets64(
+                    person, p_p, parameters, prior_used_res64=u_acc
+                )
+                p_lim = float(
+                    parameters(
+                        p_p
+                    ).gov.hhs.medicaid.eligibility.long_term_care.financial.il.resources.individual
+                )
+                p_ind_ex_r = np.maximum(p_b["il_ind_res64"] - u_acc - p_lim, 0.0)
+                p_ind_rem_r = np.maximum(
+                    p_b["il_ind_res_off64"] - p_b["il_ind_ex64"], 0.0
+                )
+                p_met = (
+                    act_c
+                    & p_b["il_choose_ind"]
+                    & (p_ind_ex_r > 0.0)
+                    & (np.round(p_ind_ex_r, 6) <= np.round(p_ind_rem_r, 6))
+                )
+                u_acc = np.where(p_met, u_acc + p_ind_ex_r, u_acc)
+            prior_used64 = np.where(act_c, u_acc, 0.0)
+    else:
+        prior_used64 = np.zeros(person.count, dtype=np.float64)
+    il_ind_res_ok = np.round(
+        np.maximum(ind_res64 - prior_used64 - il_ind_res_lim, 0.0), 6
+    ) <= np.round(il_ind_rem64, 6)
+    il_choose_ind = il_is_couple & il_ind_inc_ok & il_ind_res_ok
+    return {
+        "il_is_couple": il_is_couple,
+        "il_choose_ind": il_choose_ind,
+        "il_ind_ex64": il_ind_ex64,
+        "il_cpl_ex64": il_cpl_ex64,
+        "il_ind_off64": ind_off64,
+        "il_ind_res_off64": res_ind_off64,
+        "il_cpl_off64": cpl_off64,
+        "il_ind_res64": ind_res64,
+    }
+
+
+def compute_ct_same_room_budgets64(person, period, parameters):
+    """Compute coherent Connecticut individual and same-room couple LTSS budgets.
+
+    Per Approved SPA CT-20-0003 pp. 12, 23-24, 37, UPM §§ 5030.10, 5030.15,
+    5045.10, and 5520.20(B):
+    - Anchors the 6-month prospective budget period to the continuous
+      institutional spell start (mod 6) so subsequent months inside the same
+      6-month block retain bills incurred earlier in that block.
+    - Loops month-by-month across the 6-month block for mid-period MNIL updates
+      ($835/$1,128 Jan-Feb -> $851/$1,153 Mar+), per-month Medicaid-rate
+      projected care (respecting explicit $0 months), incurred facility care
+      (medicaid_ltss_incurred_facility_care_expenses), and non-facility bills.
+    - Applies the $562 unearned disregard per member before summing couple net
+      unearned income, deducts qualifying IRWE before halving earned income,
+      honors explicit/reformed medicaid_ltss_countable_income and explicit
+      monthly SSDI zeros, and selects ONE coherent living-arrangement budget.
+    """
+    p_cur = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
+    fbr_cur = parameters(period).gov.ssa.ssi.amount
+    state = person.household("state_code", period)
+    states = state.possible_values
+    setting = person("medicaid_ltss_setting", period)
+    settings = setting.possible_values
+    au_size = person("medicaid_ltss_assistance_unit_size", period)
+    has_cs = np.asarray(
+        person("medicaid_ltss_has_community_spouse", period), dtype=bool
+    )
+    ct_is_couple = (
+        (state == states.CT)
+        & (au_size == 2)
+        & (person.marital_unit.nb_persons() == 2)
+        & (person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2)
+        & (~has_cs)
+    )
+    ct_sim = getattr(person, "simulation", None)
+    ct_bn = (
+        getattr(ct_sim, "branch_name", "default") if ct_sim is not None else "default"
+    )
+
+    def _b14_with_res64(val_arr, res_arr):
+        return _b14_with_res64_helper(val_arr, res_arr)
+
+    def _ct_month_income_irwe64(p_m):
+        u_res_m = person(
+            "medicaid_ltss_reported_gross_unearned_income_precision_residual", p_m
+        )
+        e_res_m = person(
+            "medicaid_ltss_reported_gross_earned_income_precision_residual", p_m
+        )
+        ci_raw_m = person("medicaid_ltss_individual_countable_income", p_m)
+        e_raw_m = person("medicaid_ltss_qit_adjusted_earned_income", p_m)
+        e_m_val = _b14_with_res64(e_raw_m, e_res_m)
+        u_raw_diff_m = np.maximum(
+            np.asarray(ci_raw_m, dtype=np.float32)
+            - np.asarray(e_raw_m, dtype=np.float32),
+            0.0,
+        )
+        u_gross_m64 = _b14_with_res64(
+            person("medicaid_ltss_gross_unearned_income", p_m), u_res_m
+        )
+        ci_ulp = 2.0 * np.spacing(
+            np.maximum(np.abs(np.asarray(ci_raw_m, dtype=np.float32)), 1.0)
+        ).astype(np.float64)
+        u_m_val = np.where(
+            np.abs(u_raw_diff_m.astype(np.float64) - u_gross_m64) <= ci_ulp,
+            u_gross_m64,
+            _b14_recover_cents(u_raw_diff_m),
+        )
+        # Respect explicit or reformed medicaid_ltss_countable_income as the
+        # authoritative total (without retaining raw earnings above it).
+        has_ci_direct_m, eff_ci_m = _b14_direct_or_reformed_ci64(
+            person, p_m, ct_sim, ct_bn
+        )
+        if np.any(has_ci_direct_m):
+            u_m_val = np.where(has_ci_direct_m, eff_ci_m, u_m_val)
+            e_m_val = np.where(has_ci_direct_m, 0.0, e_m_val)
+        irwe_m_val = _b14_recover_cents(
+            np.maximum(
+                person("medicaid_ltss_excluded_impairment_related_work_expenses", p_m),
+                0.0,
+            )
+        )
+        return u_m_val, e_m_val, irwe_m_val
+
+    u_cur, e_cur, irwe_cur = _ct_month_income_irwe64(period)
+    ci_cur = u_cur + e_cur
+    ct_is_blind = np.asarray(person("is_blind", period.this_year), dtype=bool)
+    ct_e_base = np.where(ct_is_blind, 85.0, 65.0)
+    ct_months_int = int(round(float(p_cur.ct.medically_needy.spenddown_months)))
+
+    # Anchor CT's 6-month prospective budget period to the continuous
+    # institutional spell start (mod 6) so evaluating month 2..6 retains
+    # bills incurred earlier in the same 6-month block.
+    ct_start_off = np.zeros(person.count, dtype=np.int64)
+    ct_active = (state == states.CT) & (setting == settings.INSTITUTIONAL)
+    if np.any(ct_active):
+        spell_len = np.zeros(person.count, dtype=np.int64)
+        still_ct = ct_active.copy()
+        for k_step in range(1, 61):
+            if not np.any(still_ct):
+                break
+            p_chk = period.offset(-k_step, "month")
+            s_chk = person("medicaid_ltss_setting", p_chk)
+            in_s = still_ct & (s_chk == settings.INSTITUTIONAL)
+            spell_len = np.where(in_s, k_step, spell_len)
+            still_ct = in_s
+        ct_start_off = np.where(ct_active, spell_len % ct_months_int, 0)
+
+    ct_inc_vars = (
+        "medicaid_ltss_reported_gross_unearned_income",
+        "medicaid_ltss_gross_unearned_income_override",
+        "medicaid_ltss_reported_gross_earned_income",
+        "medicaid_ltss_gross_earned_income_override",
+        "medicaid_ltss_countable_income",
+        "medicaid_ltss_countable_income_override",
+        "medicaid_ltss_individual_countable_income_override",
+        "medicaid_ltss_impairment_related_work_expenses",
+    )
+    ct_inc_input_ps = {}
+    coc_in_ps_ct = set()
+    set_in_ps_ct = set()
+    if ct_sim is not None:
+        for vn in ct_inc_vars:
+            vh = person.get_holder(vn)
+            if vh is not None:
+                ct_inc_input_ps[vn] = set(vh.get_input_periods(branch_name=ct_bn))
+        coc_h_ct = person.get_holder("medicaid_ltss_cost_of_care")
+        if coc_h_ct is not None:
+            coc_in_ps_ct = set(coc_h_ct.get_input_periods(branch_name=ct_bn))
+        set_h_ct = person.get_holder("medicaid_ltss_setting")
+        if set_h_ct is not None:
+            set_in_ps_ct = set(set_h_ct.get_input_periods(branch_name=ct_bn))
+
+    def _ct_has_explicit_m(p_m):
+        if ct_sim is None:
+            return np.zeros(person.count, dtype=bool)
+        if _is_reformed_in_tbs(
+            getattr(ct_sim, "tax_benefit_system", None),
+            "medicaid_ltss_countable_income",
+            p_m,
+        ):
+            return np.ones(person.count, dtype=bool)
+        mask = np.zeros(person.count, dtype=bool)
+        for vn, ps_set in ct_inc_input_ps.items():
+            if p_m in ps_set:
+                arr_v = person.get_holder(vn).get_array(p_m, branch_name=ct_bn)
+                if arr_v is not None:
+                    a = np.asarray(arr_v, dtype=np.float64)
+                    if vn.endswith("_override") or "reported_gross_" in vn:
+                        mask |= a >= 0.0
+                    elif vn == "medicaid_ltss_countable_income":
+                        mask |= np.asarray(
+                            person(
+                                "medicaid_ltss_countable_income_explicit_marker", p_m
+                            ),
+                            dtype=bool,
+                        )
+                    else:
+                        mask |= a > 0.0
+        ssdi_cov_m, _ = resolve_b14_ssdi_monthly_override(
+            person, p_m, p_m.this_year, ct_sim, ct_bn
+        )
+        mask |= ssdi_cov_m
+        return mask
+
+    # Evaluate each anchored 6-month block (income, MNIL, per-month Medicaid
+    # rate projection, incurred facility care, and non-facility bills).
+    ind_6mo_ex64 = np.zeros(person.count, dtype=np.float64)
+    cpl_6mo_ex64 = np.zeros(person.count, dtype=np.float64)
+    ind_6mo_off64 = np.zeros(person.count, dtype=np.float64)
+    cpl_6mo_off64 = np.zeros(person.count, dtype=np.float64)
+    unique_ct_offs = (
+        {int(ct_start_off[i]) for i in np.flatnonzero(ct_active)}
+        if np.any(ct_active)
+        else {0}
+    )
+    for off_v in unique_ct_offs:
+        row_m = (
+            ct_active & (ct_start_off == off_v)
+            if np.any(ct_active)
+            else np.ones(person.count, dtype=bool)
+        )
+        b_start = period.offset(-off_v, "month") if off_v > 0 else period
+        u_0, e_0, irwe_0 = _ct_month_income_irwe64(b_start)
+        coc_exp_0 = np.asarray(
+            person("medicaid_ltss_cost_of_care_explicit_marker", b_start), dtype=bool
+        )
+        coc_0 = np.where(
+            coc_exp_0,
+            _b14_with_res64(
+                person("medicaid_ltss_cost_of_care", b_start),
+                person("medicaid_ltss_cost_of_care_precision_residual", b_start),
+            ),
+            0.0,
+        )
+        b_ind_app = np.zeros(person.count, dtype=np.float64)
+        b_ind_mnil = 0.0
+        b_cpl_app = np.zeros(person.count, dtype=np.float64)
+        b_cpl_mnil = 0.0
+        b_ind_fac = np.zeros(person.count, dtype=np.float64)
+        b_ind_exp = np.zeros(person.count, dtype=np.float64)
+        for m_off in range(ct_months_int):
+            p_m = b_start.offset(m_off, "month") if m_off > 0 else b_start
+            p_m_ct = parameters(
+                p_m
+            ).gov.hhs.medicaid.eligibility.long_term_care.financial.ct.medically_needy
+            u_dis_m = float(p_m_ct.unearned_income_disregard)
+            mnil_ind_m = float(p_m_ct.income_level)
+            mnil_cpl_m = float(p_m_ct.income_level_couple)
+            if m_off == 0:
+                u_m, e_m, irwe_m = u_0, e_0, irwe_0
+            else:
+                has_exp_m = _ct_has_explicit_m(p_m)
+                if np.any(has_exp_m) or p_m.this_year != b_start.this_year:
+                    u_m_raw, e_m_raw, irwe_m_raw = _ct_month_income_irwe64(p_m)
+                    use_m = has_exp_m | (p_m.this_year != b_start.this_year)
+                    u_m = np.where(use_m, u_m_raw, u_0)
+                    e_m = np.where(use_m, e_m_raw, e_0)
+                    irwe_m = np.where(use_m, irwe_m_raw, irwe_0)
+                else:
+                    u_m, e_m, irwe_m = u_0, e_0, irwe_0
+            net_u_m = np.maximum(u_m - u_dis_m, 0.0)
+            net_e_m = 0.5 * np.maximum(e_m - ct_e_base - irwe_m, 0.0)
+            b_ind_app = b_ind_app + (net_u_m + net_e_m)
+            b_ind_mnil += mnil_ind_m
+            b_cpl_app = b_cpl_app + (
+                person.marital_unit.sum(net_u_m) + person.marital_unit.sum(net_e_m)
+            )
+            b_cpl_mnil += mnil_cpl_m
+
+            is_h_m = np.asarray(
+                person("medicaid_ltss_is_hospital_inpatient", p_m), dtype=bool
+            )
+            is_discharged_m = np.zeros(person.count, dtype=bool)
+            if p_m.start > period.start and p_m in set_in_ps_ct:
+                is_discharged_m = (
+                    person("medicaid_ltss_setting", p_m) != settings.INSTITUTIONAL
+                )
+            inc_fac_m = (
+                _b14_with_res64(
+                    person("medicaid_ltss_incurred_facility_care_expenses", p_m),
+                    person(
+                        "medicaid_ltss_incurred_facility_care_expenses_precision_residual",
+                        p_m,
+                    ),
+                )
+                if p_m.start <= period.start
+                else np.zeros(person.count, dtype=np.float64)
+            )
+            if m_off == 0:
+                proj_m = np.where(is_h_m | is_discharged_m, 0.0, coc_0)
+            elif p_m in coc_in_ps_ct:
+                coc_exp_m = np.asarray(
+                    person("medicaid_ltss_cost_of_care_explicit_marker", p_m),
+                    dtype=bool,
+                )
+                coc_m_val = _b14_with_res64(
+                    person("medicaid_ltss_cost_of_care", p_m),
+                    person("medicaid_ltss_cost_of_care_precision_residual", p_m),
+                )
+                proj_m = np.where(
+                    is_h_m | is_discharged_m,
+                    0.0,
+                    np.where(coc_exp_m, coc_m_val, coc_0),
+                )
+            else:
+                proj_m = np.where(is_h_m | is_discharged_m, 0.0, coc_0)
+            b_ind_fac = b_ind_fac + np.where(inc_fac_m > 0.0, inc_fac_m, proj_m)
+            if p_m.start <= period.start:
+                b_ind_exp = b_ind_exp + _b14_with_res64(
+                    person("medicaid_ltss_medically_needy_expenses", p_m),
+                    person(
+                        "medicaid_ltss_medically_needy_expenses_precision_residual", p_m
+                    ),
+                )
+        # 42 C.F.R. § 435.831(f)(6) & CT-20-0003 p. 25 § C.2-3: carry unpaid
+        # qualifying medical bills remaining above the immediately preceding
+        # 6-month block's satisfied liability into the current block.
+        ct_prior_carry_ind = np.zeros(person.count, dtype=np.float64)
+        ct_prior_carry_cpl = np.zeros(person.count, dtype=np.float64)
+        if ct_sim is not None:
+            exp_h_ct_pr = person.get_holder("medicaid_ltss_medically_needy_expenses")
+            exp_ps_ct_pr = (
+                set(exp_h_ct_pr.get_input_periods(branch_name=ct_bn))
+                if exp_h_ct_pr is not None
+                else set()
+            )
+            p_pr_ct_start = b_start.offset(-ct_months_int, "month")
+            pr_has_exp = any(
+                p_pr_ct_start.offset(m_pr, "month") in exp_ps_ct_pr
+                for m_pr in range(ct_months_int)
+            )
+            if pr_has_exp:
+                pr_ind_app = np.zeros(person.count, dtype=np.float64)
+                pr_ind_mnil = 0.0
+                pr_cpl_app = np.zeros(person.count, dtype=np.float64)
+                pr_cpl_mnil = 0.0
+                pr_bills = np.zeros(person.count, dtype=np.float64)
+                pr_any_inst = np.zeros(person.count, dtype=bool)
+                for m_pr in range(ct_months_int):
+                    p_pr = (
+                        p_pr_ct_start.offset(m_pr, "month")
+                        if m_pr > 0
+                        else p_pr_ct_start
+                    )
+                    pr_any_inst |= (
+                        person("medicaid_ltss_setting", p_pr) == settings.INSTITUTIONAL
+                    )
+                    try:
+                        p_pr_ct = parameters(
+                            p_pr
+                        ).gov.hhs.medicaid.eligibility.long_term_care.financial.ct.medically_needy
+                        pr_ud = float(p_pr_ct.unearned_income_disregard)
+                        pr_mi = float(p_pr_ct.income_level)
+                        pr_mc = float(p_pr_ct.income_level_couple)
+                    except Exception:
+                        pr_ud = float(
+                            p_cur.ct.medically_needy.unearned_income_disregard
+                        )
+                        pr_mi = float(p_cur.ct.medically_needy.income_level)
+                        pr_mc = float(p_cur.ct.medically_needy.income_level_couple)
+                    u_pr, e_pr, irwe_pr = _ct_month_income_irwe64(p_pr)
+                    net_u_pr = np.maximum(u_pr - pr_ud, 0.0)
+                    net_e_pr = 0.5 * np.maximum(e_pr - ct_e_base - irwe_pr, 0.0)
+                    pr_ind_app = pr_ind_app + (net_u_pr + net_e_pr)
+                    pr_ind_mnil += pr_mi
+                    pr_cpl_app = pr_cpl_app + (
+                        person.marital_unit.sum(net_u_pr)
+                        + person.marital_unit.sum(net_e_pr)
+                    )
+                    pr_cpl_mnil += pr_mc
+                    pr_bills = pr_bills + _b14_with_res64(
+                        person("medicaid_ltss_medically_needy_expenses", p_pr),
+                        person(
+                            "medicaid_ltss_medically_needy_expenses_precision_residual",
+                            p_pr,
+                        ),
+                    )
+                pr_ind_ex = np.maximum(pr_ind_app - pr_ind_mnil, 0.0)
+                pr_cpl_ex = np.maximum(pr_cpl_app - pr_cpl_mnil, 0.0)
+                pr_cpl_bills = person.marital_unit.sum(pr_bills)
+                ct_prior_carry_ind = np.where(
+                    pr_any_inst & (np.round(pr_bills, 6) >= np.round(pr_ind_ex, 6)),
+                    np.maximum(pr_bills - pr_ind_ex, 0.0),
+                    0.0,
+                )
+                ct_prior_carry_cpl = np.where(
+                    pr_any_inst & (np.round(pr_cpl_bills, 6) >= np.round(pr_cpl_ex, 6)),
+                    np.maximum(pr_cpl_bills - pr_cpl_ex, 0.0),
+                    0.0,
+                )
+        ind_6mo_ex64 = np.where(
+            row_m, np.maximum(b_ind_app - b_ind_mnil, 0.0), ind_6mo_ex64
+        )
+        cpl_6mo_ex64 = np.where(
+            row_m, np.maximum(b_cpl_app - b_cpl_mnil, 0.0), cpl_6mo_ex64
+        )
+        ind_6mo_off64 = np.where(
+            row_m, b_ind_fac + b_ind_exp + ct_prior_carry_ind, ind_6mo_off64
+        )
+        cpl_6mo_off64 = np.where(
+            row_m,
+            person.marital_unit.sum(b_ind_fac)
+            + person.marital_unit.sum(b_ind_exp)
+            + ct_prior_carry_cpl,
+            cpl_6mo_off64,
+        )
+
+    ct_ind_mn_ok = np.round(ind_6mo_ex64, 6) <= np.round(ind_6mo_off64, 6)
+    ct_cpl_mn_ok = np.round(cpl_6mo_ex64, 6) <= np.round(cpl_6mo_off64, 6)
+
+    # DSS P-5520.15 & 42 CFR § 435.236 / CMS MACPro IG p. 3: CT compares the
+    # assistance unit's gross income against the single institutional cap
+    # ($2,982 in 2026), never a doubled $5,964 cap.
+    ind_special_lim = float(p_cur.ct.special_income_limit.rate * fbr_cur.individual)
+    cpl_special_lim = ind_special_lim
+    ct_ind_special = np.round(ci_cur, 9) < np.round(ind_special_lim, 9)
+    ct_cpl_special = np.round(person.marital_unit.sum(ci_cur), 9) < np.round(
+        cpl_special_lim, 9
+    )
+    ct_ind_inc_ok = ct_ind_special | ct_ind_mn_ok
+    ct_cpl_inc_ok = ct_cpl_special | ct_cpl_mn_ok
+
+    ind_res64 = _b14_ind_res_row64(person, period, ct_sim, ct_bn)
+    ct_ind_res_ok = np.round(ind_res64, 6) <= np.round(
+        float(p_cur.ct.resources.individual), 6
+    )
+    ct_cpl_res_ok = np.round(person.marital_unit.sum(ind_res64), 6) <= np.round(
+        float(p_cur.ct.resources.couple), 6
+    )
+    ct_ind_both = ct_ind_inc_ok & ct_ind_res_ok
+    ct_cpl_both = ct_cpl_inc_ok & ct_cpl_res_ok
+    ct_ind_count = person.marital_unit.sum(ct_ind_both.astype(np.int64))
+    ct_cpl_count = np.where(ct_cpl_both, 2, 0)
+    # Approved CT-20-0003 p. 12 § C.1(a)(i)(1): same-room institutional spouses
+    # share ONE coherent living-arrangement election (individual vs couple)
+    # favoring whichever qualifies more spouses (ties break to individual).
+    ct_choose_ind = ct_is_couple & (ct_ind_count >= ct_cpl_count)
+    return {
+        "ct_is_couple": ct_is_couple,
+        "ct_choose_ind": ct_choose_ind,
+        "ct_ind_special": ct_ind_special,
+        "ct_cpl_special": ct_cpl_special,
+        "ct_ind_mn_ok": ct_ind_mn_ok,
+        "ct_cpl_mn_ok": ct_cpl_mn_ok,
+        "ct_ind_res_ok": ct_ind_res_ok,
+        "ct_cpl_res_ok": ct_cpl_res_ok,
+    }
+
+
+def compute_me_same_room_budgets64(person, period, parameters):
+    """Compute coherent Maine individual and same-room couple LTSS budgets.
+
+    Per Approved SPA ME-20-0005 pp. 11, 19-21, 10-144 C.M.R. ch. 332 Parts 7,
+    10, 14, 16, 17, 20 C.F.R. § 416.1124(c)(12), and 42 C.F.R. § 435.831:
+    - Applies Part 17 exclusions and single-month state/local GA ONCE in exact
+      float64 (keeping earned & unearned separate so mixed streams never pick
+      up float32 sum rounding error) and honors explicit/reformed countable
+      income totals.
+    - Excludes countable medicaid_ltss_needs_based_income from the federal $20
+      general disregard (20 C.F.R. § 416.1124(c)(12)).
+    - Anchors BOTH nursing-facility and acute-hospital 6-month deductible
+      blocks to me_medicaid_ltss_deductible_budget_start_offset (or spell-start
+      mod 6), accumulating bills across the block and carrying over unused or
+      remaining unpaid prior-block medical expenses above the prior block's OWN
+      deductible (ME-20-0005 p. 21 § C.2.c).
+    - Selects ONE coherent living arrangement (individual vs couple) across
+      pathway, income, and resource tests for same-room institutional spouses.
+    """
+    p_cur = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
+    fbr_cur = parameters(period).gov.ssa.ssi.amount
+    state = person.household("state_code", period)
+    states = state.possible_values
+    setting = person("medicaid_ltss_setting", period)
+    settings = setting.possible_values
+    au_size = person("medicaid_ltss_assistance_unit_size", period)
+    has_cs = np.asarray(
+        person("medicaid_ltss_has_community_spouse", period), dtype=bool
+    )
+    me_is_couple = (
+        (state == states.ME)
+        & (au_size == 2)
+        & (person.marital_unit.nb_persons() == 2)
+        & (person.marital_unit.sum(setting == settings.INSTITUTIONAL) == 2)
+        & (~has_cs)
+    )
+    is_hosp = np.asarray(
+        person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+    )
+
+    def _b14_with_res64(val_arr, res_arr):
+        return _b14_with_res64_helper(val_arr, res_arr)
+
+    sim_me = getattr(person, "simulation", None)
+    bn_me = (
+        getattr(sim_me, "branch_name", "default") if sim_me is not None else "default"
+    )
+    me_priv64 = _b14_with_res64(
+        person("me_medicaid_ltss_private_pay_facility_rate", period),
+        person("me_medicaid_ltss_private_pay_facility_rate_precision_residual", period),
+    )
+
+    def _me_month_income_parts64(p_m):
+        # Keep earned and unearned streams separate in float64 (avoiding
+        # float32 subtraction from combined ci_raw) and honor explicit/reformed
+        # medicaid_ltss_countable_income.
+        e_raw_m = person("medicaid_ltss_qit_adjusted_earned_income", p_m)
+        u_raw_m = person("medicaid_ltss_qit_adjusted_unearned_income", p_m)
+        e_res_m = person(
+            "medicaid_ltss_reported_gross_earned_income_precision_residual", p_m
+        )
+        u_res_m = person(
+            "medicaid_ltss_reported_gross_unearned_income_precision_residual", p_m
+        )
+        me_e_m = _b14_with_res64(e_raw_m, e_res_m)
+        # Reconstruct unearned after VA A&A / federal non-income exclusions in float64.
+        va_aa_m = _b14_recover_cents(
+            np.maximum(person("medicaid_ltss_va_aid_and_attendance_income", p_m), 0.0)
+        )
+        non_inc_m = _b14_recover_cents(
+            np.maximum(person("medicaid_ltss_excluded_non_income", p_m), 0.0)
+        )
+        u_gross_m = _b14_with_res64(u_raw_m, u_res_m)
+        u_after_fed_m = np.maximum(u_gross_m - va_aa_m - non_inc_m, 0.0)
+        ci_raw_m = person("medicaid_ltss_individual_countable_income", p_m)
+        ci_diff_m = np.maximum(
+            np.asarray(ci_raw_m, dtype=np.float32)
+            - np.asarray(e_raw_m, dtype=np.float32),
+            0.0,
+        )
+        # Use exact float64 u_after_fed_m whenever consistent with ci_raw_m
+        # (within float32 tolerance); otherwise fall back to ci_diff_m.
+        tol_m = np.maximum(
+            2.0
+            * np.spacing(np.abs(np.asarray(ci_raw_m, dtype=np.float32))).astype(
+                np.float64
+            ),
+            1e-4,
+        )
+        me_u_m = np.where(
+            np.abs(u_after_fed_m - ci_diff_m.astype(np.float64)) <= tol_m,
+            u_after_fed_m,
+            _b14_with_res64(ci_diff_m, u_res_m),
+        )
+        has_ci_dir_m, eff_ci_m = _b14_direct_or_reformed_ci64(
+            person, p_m, sim_me, bn_me
+        )
+        if np.any(has_ci_dir_m):
+            me_u_m = np.where(has_ci_dir_m, eff_ci_m, me_u_m)
+            me_e_m = np.where(has_ci_dir_m, 0.0, me_e_m)
+        me_extra_m = _b14_recover_cents(
+            np.maximum(person("me_medicaid_ltss_excluded_income", p_m), 0.0)
+        )
+        sl_exp_m = np.asarray(
+            person(
+                "medicaid_ltss_state_local_needs_based_assistance_explicit_marker", p_m
+            ),
+            dtype=bool,
+        )
+        sl_v_m = (
+            sim_me.tax_benefit_system.variables.get(
+                "medicaid_ltss_state_local_needs_based_assistance"
+            )
+            if sim_me is not None
+            else None
+        )
+        sl_calc_m = sl_v_m is not None and (
+            bool(getattr(sl_v_m, "adds", None))
+            or bool(getattr(sl_v_m, "subtracts", None))
+            or sl_v_m.get_formula(p_m) is not None
+        )
+        sl_val_m = _b14_with_res64(
+            person("medicaid_ltss_state_local_needs_based_assistance", p_m),
+            person(
+                "medicaid_ltss_state_local_needs_based_assistance_precision_residual",
+                p_m,
+            ),
+        )
+        me_sl_m = np.where(~sl_exp_m & (not sl_calc_m), 0.0, sl_val_m)
+        tot_excl_m = me_extra_m + me_sl_m
+        u_post_m = np.maximum(me_u_m - tot_excl_m, 0.0)
+        excl_rem_m = np.maximum(tot_excl_m - me_u_m, 0.0)
+        e_post_m = np.maximum(me_e_m - excl_rem_m, 0.0)
+        # 20 C.F.R. § 416.1124(c)(12) & Maine Rule Part 7 § 2.1.1: federal $20
+        # general exclusion does NOT apply to countable needs-based income.
+        nb_u_m = np.minimum(
+            _b14_recover_cents(
+                np.maximum(person("medicaid_ltss_needs_based_income", p_m), 0.0)
+            ),
+            u_post_m,
+        )
+        irwe_m = _b14_recover_cents(
+            np.maximum(
+                person("medicaid_ltss_excluded_impairment_related_work_expenses", p_m),
+                0.0,
+            )
+        )
+        bwe_m = _b14_recover_cents(
+            np.maximum(person("medicaid_ltss_blind_work_expenses", p_m), 0.0)
+        )
+        return u_post_m, e_post_m, nb_u_m, irwe_m, bwe_m
+
+    def _me_abd_ci_from_parts(u_post_m, e_post_m, nb_u_m, irwe_m, bwe_m):
+        non_nb_u = np.maximum(u_post_m - nb_u_m, 0.0)
+        gen_u = np.minimum(non_nb_u, 20.0)
+        gen_rem = np.maximum(20.0 - gen_u, 0.0)
+        net_u_ind = np.maximum(u_post_m - gen_u, 0.0)
+        net_e_ind = np.maximum(
+            0.5 * np.maximum(e_post_m - gen_rem - 65.0 - irwe_m, 0.0) - bwe_m,
+            0.0,
+        )
+        ind_ci = net_u_ind + net_e_ind
+
+        cpl_u = person.marital_unit.sum(u_post_m)
+        cpl_nb_u = person.marital_unit.sum(nb_u_m)
+        cpl_e = person.marital_unit.sum(e_post_m)
+        cpl_irwe = person.marital_unit.sum(irwe_m)
+        cpl_bwe = person.marital_unit.sum(bwe_m)
+        cpl_non_nb_u = np.maximum(cpl_u - cpl_nb_u, 0.0)
+        cpl_gen_u = np.minimum(cpl_non_nb_u, 20.0)
+        cpl_gen_rem = np.maximum(20.0 - cpl_gen_u, 0.0)
+        cpl_net_u = np.maximum(cpl_u - cpl_gen_u, 0.0)
+        cpl_net_e = np.maximum(
+            0.5 * np.maximum(cpl_e - cpl_gen_rem - 65.0 - cpl_irwe, 0.0) - cpl_bwe,
+            0.0,
+        )
+        cpl_ci = cpl_net_u + cpl_net_e
+        return ind_ci, cpl_ci
+
+    me_u_post64, me_e_post64, me_nb_u64, me_irwe64, me_bwe64 = _me_month_income_parts64(
+        period
+    )
+    me_gross64 = me_u_post64 + me_e_post64
+    me_cpl_gross64 = person.marital_unit.sum(me_gross64)
+
+    me_under_priv_cap = is_hosp | (
+        (me_priv64 > 0.0) & (np.round(me_gross64, 6) < np.round(me_priv64, 6))
+    )
+    me_cpl_priv_ok = person.marital_unit.all(me_under_priv_cap)
+    me_sil = float(p_cur.me.special_income_limit.rate * fbr_cur.individual)
+    me_ind_special_ok = me_under_priv_cap & np.where(
+        is_hosp,
+        np.round(me_gross64, 9) <= np.round(me_sil, 9),
+        np.round(me_gross64, 9) < np.round(me_sil, 9),
+    )
+    me_cpl_special_ok = me_cpl_priv_ok & np.where(
+        is_hosp,
+        np.round(me_cpl_gross64, 9) <= np.round(me_sil, 9),
+        np.round(me_cpl_gross64, 9) < np.round(me_sil, 9),
+    )
+
+    me_abd_ind_ci64, me_abd_cpl_ci64 = _me_abd_ci_from_parts(
+        me_u_post64, me_e_post64, me_nb_u64, me_irwe64, me_bwe64
+    )
+
+    me_pil_ind = float(p_cur.me.medically_needy.income_level)
+    me_pil_cpl = float(p_cur.me.medically_needy.income_level_couple)
+    me_st_dis_ind = float(p_cur.me.medically_needy.state_disregard_individual)
+    me_st_dis_cpl = float(p_cur.me.medically_needy.state_disregard_couple)
+    me_months_int = int(round(float(p_cur.me.medically_needy.deductible_months)))
+    me_months = float(me_months_int)
+
+    # Anchor fixed 6-month deductible blocks for BOTH nursing-facility and
+    # acute-hospital MaineCare stays (ME-20-0005 pp. 19-21, Maine Rule § 14-5.2.2).
+    me_active = (state == states.ME) & (setting == settings.INSTITUTIONAL)
+    eff_off = np.zeros(person.count, dtype=np.int64)
+    if np.any(me_active):
+        raw_off = np.asarray(
+            person("me_medicaid_ltss_deductible_budget_start_offset", period),
+            dtype=np.int64,
+        )
+        eff_off = np.where(raw_off >= 0, np.clip(raw_off, 0, me_months_int - 1), -1)
+        need_auto = me_active & (eff_off < 0)
+        if np.any(need_auto):
+            # Honor the most recent explicit budget-start reset within the
+            # continuous institutional spell before falling back to spell start
+            # so e.g. a July offset=0 reset anchors August at offset=1.
+            found_explicit_anchor = np.zeros(person.count, dtype=bool)
+            spell_len = np.zeros(person.count, dtype=np.int64)
+            still_auto = need_auto.copy()
+            for k_step in range(1, 61):
+                if not np.any(still_auto):
+                    break
+                p_chk = period.offset(-k_step, "month")
+                s_chk = person("medicaid_ltss_setting", p_chk)
+                in_s = still_auto & (s_chk == settings.INSTITUTIONAL)
+                prev_raw_off = np.asarray(
+                    person("me_medicaid_ltss_deductible_budget_start_offset", p_chk),
+                    dtype=np.int64,
+                )
+                hit_anchor = in_s & (~found_explicit_anchor) & (prev_raw_off >= 0)
+                if np.any(hit_anchor):
+                    eff_off = np.where(
+                        hit_anchor,
+                        (prev_raw_off + k_step) % me_months_int,
+                        eff_off,
+                    )
+                    found_explicit_anchor |= hit_anchor
+                spell_len = np.where(in_s & (~found_explicit_anchor), k_step, spell_len)
+                still_auto = in_s & (~found_explicit_anchor)
+            eff_off = np.where(
+                need_auto & (~found_explicit_anchor),
+                spell_len % me_months_int,
+                eff_off,
+            )
+        eff_off = np.where(me_active, np.maximum(eff_off, 0), 0)
+
+    cur_mn_exp64 = _b14_with_res64(
+        person("medicaid_ltss_medically_needy_expenses", period),
+        person("medicaid_ltss_medically_needy_expenses_precision_residual", period),
+    )
+    cur_inc_fac64 = _b14_with_res64(
+        person("medicaid_ltss_incurred_facility_care_expenses", period),
+        person(
+            "medicaid_ltss_incurred_facility_care_expenses_precision_residual", period
+        ),
+    )
+    me_nf_fac_total64 = np.zeros(person.count, dtype=np.float64)
+    me_nf_nonfac_exp64 = cur_mn_exp64.copy()
+    me_cum_mn_exp64 = cur_mn_exp64 + cur_inc_fac64
+    me_cpl_cum_mn_exp64 = person.marital_unit.sum(me_cum_mn_exp64)
+    me_cpl_nf_nonfac64 = person.marital_unit.sum(cur_mn_exp64)
+
+    if sim_me is not None and np.any(me_active):
+        exp_h_me = person.get_holder("medicaid_ltss_medically_needy_expenses")
+        exp_res_h_me = person.get_holder(
+            "medicaid_ltss_medically_needy_expenses_precision_residual"
+        )
+        fac_h_me = person.get_holder("medicaid_ltss_incurred_facility_care_expenses")
+        fac_res_h_me = person.get_holder(
+            "medicaid_ltss_incurred_facility_care_expenses_precision_residual"
+        )
+        coc_h_me = person.get_holder("medicaid_ltss_cost_of_care")
+        set_h_me = person.get_holder("medicaid_ltss_setting")
+        exp_in_ps = (
+            set(exp_h_me.get_input_periods(branch_name=bn_me))
+            if exp_h_me is not None
+            else set()
+        )
+        fac_in_ps = (
+            set(fac_h_me.get_input_periods(branch_name=bn_me))
+            if fac_h_me is not None
+            else set()
+        )
+        coc_in_ps = (
+            set(coc_h_me.get_input_periods(branch_name=bn_me))
+            if coc_h_me is not None
+            else set()
+        )
+        set_in_ps_me = (
+            set(set_h_me.get_input_periods(branch_name=bn_me))
+            if set_h_me is not None
+            else set()
+        )
+
+        def _me_month_exp_pair64(p_chk):
+            nf_m = np.zeros(person.count, dtype=np.float64)
+            fac_m = np.zeros(person.count, dtype=np.float64)
+            if exp_h_me is not None and p_chk in exp_in_ps:
+                arr_a = exp_h_me.get_array(p_chk, branch_name=bn_me)
+                if arr_a is not None:
+                    res_a = (
+                        exp_res_h_me.get_array(p_chk, branch_name=bn_me)
+                        if exp_res_h_me is not None
+                        else None
+                    )
+                    nf_m = (
+                        _b14_with_res64(arr_a, res_a)
+                        if res_a is not None
+                        else _b14_recover_cents(
+                            np.maximum(np.asarray(arr_a, dtype=np.float32), 0.0)
+                        )
+                    )
+            if fac_h_me is not None and p_chk in fac_in_ps:
+                arr_f = fac_h_me.get_array(p_chk, branch_name=bn_me)
+                if arr_f is not None:
+                    res_f = (
+                        fac_res_h_me.get_array(p_chk, branch_name=bn_me)
+                        if fac_res_h_me is not None
+                        else None
+                    )
+                    fac_m = (
+                        _b14_with_res64(arr_f, res_f)
+                        if res_f is not None
+                        else _b14_recover_cents(
+                            np.maximum(np.asarray(arr_f, dtype=np.float32), 0.0)
+                        )
+                    )
+            return nf_m, fac_m
+
+        # 1. Anchored 6-month nursing-facility projection & in-block non-facility bills.
+        nf_active = me_active & ~is_hosp
+        if np.any(nf_active):
+            for off_v in {int(eff_off[i]) for i in np.flatnonzero(nf_active)}:
+                row_nf = nf_active & (eff_off == off_v)
+                b_start = period.offset(-off_v, "month") if off_v > 0 else period
+                coc_exp_0 = np.asarray(
+                    person("medicaid_ltss_cost_of_care_explicit_marker", b_start),
+                    dtype=bool,
+                )
+                coc_0 = np.where(
+                    coc_exp_0,
+                    _b14_with_res64(
+                        person("medicaid_ltss_cost_of_care", b_start),
+                        person(
+                            "medicaid_ltss_cost_of_care_precision_residual", b_start
+                        ),
+                    ),
+                    0.0,
+                )
+                blk_fac = np.zeros(person.count, dtype=np.float64)
+                blk_nf_exp = np.zeros(person.count, dtype=np.float64)
+                for m_off in range(me_months_int):
+                    p_m = b_start.offset(m_off, "month") if m_off > 0 else b_start
+                    inc_fac_m = (
+                        _b14_with_res64(
+                            person(
+                                "medicaid_ltss_incurred_facility_care_expenses", p_m
+                            ),
+                            person(
+                                "medicaid_ltss_incurred_facility_care_expenses_precision_residual",
+                                p_m,
+                            ),
+                        )
+                        if p_m.start <= period.start
+                        else np.zeros(person.count, dtype=np.float64)
+                    )
+                    is_h_m = np.asarray(
+                        person("medicaid_ltss_is_hospital_inpatient", p_m), dtype=bool
+                    )
+                    is_discharged_me = np.zeros(person.count, dtype=bool)
+                    if p_m.start > period.start and p_m in set_in_ps_me:
+                        is_discharged_me = (
+                            person("medicaid_ltss_setting", p_m)
+                            != settings.INSTITUTIONAL
+                        )
+                    if m_off == 0:
+                        proj_m = np.where(is_h_m | is_discharged_me, 0.0, coc_0)
+                    elif p_m in coc_in_ps:
+                        coc_exp_m = np.asarray(
+                            person("medicaid_ltss_cost_of_care_explicit_marker", p_m),
+                            dtype=bool,
+                        )
+                        coc_m_val = _b14_with_res64(
+                            person("medicaid_ltss_cost_of_care", p_m),
+                            person(
+                                "medicaid_ltss_cost_of_care_precision_residual", p_m
+                            ),
+                        )
+                        proj_m = np.where(
+                            is_h_m | is_discharged_me,
+                            0.0,
+                            np.where(coc_exp_m, coc_m_val, coc_0),
+                        )
+                    else:
+                        proj_m = np.where(is_h_m | is_discharged_me, 0.0, coc_0)
+                    blk_fac = blk_fac + np.where(inc_fac_m > 0.0, inc_fac_m, proj_m)
+                    if p_m.start <= period.start:
+                        nf_m_e, _ = _me_month_exp_pair64(p_m)
+                        blk_nf_exp = blk_nf_exp + nf_m_e
+                # 42 C.F.R. § 435.831(f)(6) & ME-20-0005 p. 21 § C.2.c: carry
+                # unpaid qualifying medical bills remaining above a satisfied
+                # prior 6-month NF block deductible into the current NF block.
+                if exp_in_ps or fac_in_ps:
+                    pr_end_nf = off_v + 1
+                    pr_start_nf = pr_end_nf + me_months_int - 1
+                    pr_sum_nf = np.zeros(person.count, dtype=np.float64)
+                    for pb in range(pr_end_nf, pr_end_nf + me_months_int):
+                        p_old = period.offset(-pb, "month")
+                        if p_old in exp_in_ps or p_old in fac_in_ps:
+                            nf_o, fac_o = _me_month_exp_pair64(p_old)
+                            pr_sum_nf = pr_sum_nf + nf_o + fac_o
+                    cpl_pr_sum_nf = person.marital_unit.sum(pr_sum_nf)
+                    if np.any(row_nf & ((pr_sum_nf > 0.0) | (cpl_pr_sum_nf > 0.0))):
+                        p_pr_nf_s = period.offset(-pr_start_nf, "month")
+                        pr_ded_nf_i = np.zeros(person.count, dtype=np.float64)
+                        pr_ded_nf_c = np.zeros(person.count, dtype=np.float64)
+                        for m_pr in range(me_months_int):
+                            p_pr = (
+                                p_pr_nf_s.offset(m_pr, "month")
+                                if m_pr > 0
+                                else p_pr_nf_s
+                            )
+                            try:
+                                p_pr_me = parameters(
+                                    p_pr
+                                ).gov.hhs.medicaid.eligibility.long_term_care.financial.me.medically_needy
+                                pr_pil_i = float(p_pr_me.income_level)
+                                pr_pil_c = float(p_pr_me.income_level_couple)
+                            except Exception:
+                                pr_pil_i = me_pil_ind
+                                pr_pil_c = me_pil_cpl
+                            pr_parts = _me_month_income_parts64(p_pr)
+                            pr_ci_i, pr_ci_c = _me_abd_ci_from_parts(*pr_parts)
+                            pr_ded_nf_i = pr_ded_nf_i + np.maximum(
+                                pr_ci_i - pr_pil_i, 0.0
+                            )
+                            pr_ded_nf_c = pr_ded_nf_c + np.maximum(
+                                pr_ci_c - pr_pil_c, 0.0
+                            )
+                        nf_ind_carry = np.where(
+                            np.round(pr_sum_nf, 6) >= np.round(pr_ded_nf_i, 6),
+                            np.maximum(pr_sum_nf - pr_ded_nf_i, 0.0),
+                            0.0,
+                        )
+                        blk_nf_exp = blk_nf_exp + nf_ind_carry
+                me_nf_fac_total64 = np.where(row_nf, blk_fac, me_nf_fac_total64)
+                me_nf_nonfac_exp64 = np.where(row_nf, blk_nf_exp, me_nf_nonfac_exp64)
+            me_cpl_nf_nonfac64 = person.marital_unit.sum(me_nf_nonfac_exp64)
+
+        # 2. Acute hospital in-block bill accumulation + ME-20-0005 p. 21 § C.2.c
+        #    prior-block carryover against the PRIOR block's OWN deductible
+        #    (carrying full unused prior bills if prior_sum < prior_ded, or the
+        #    unpaid remainder max(prior_sum - prior_ded, 0) if prior_sum >= prior_ded).
+        hosp_active = me_active & is_hosp
+        if np.any(hosp_active) and (exp_in_ps or fac_in_ps):
+            still_cont = hosp_active.copy()
+            for k_back in range(1, me_months_int):
+                in_win = still_cont & (eff_off >= k_back)
+                if not np.any(in_win):
+                    break
+                p_prev = period.offset(-k_back, "month")
+                prev_set = person("medicaid_ltss_setting", p_prev)
+                in_win = in_win & (prev_set == settings.INSTITUTIONAL)
+                still_cont = np.where(eff_off >= k_back, in_win, still_cont)
+                if np.any(in_win) and (p_prev in exp_in_ps or p_prev in fac_in_ps):
+                    nf_p, fac_p = _me_month_exp_pair64(p_prev)
+                    me_cum_mn_exp64 = np.where(
+                        in_win,
+                        me_cum_mn_exp64 + nf_p + fac_p,
+                        me_cum_mn_exp64,
+                    )
+            me_cpl_cum_mn_exp64 = person.marital_unit.sum(me_cum_mn_exp64)
+            for off_v in {int(eff_off[i]) for i in np.flatnonzero(hosp_active)}:
+                row_m = hosp_active & (eff_off == off_v)
+                prior_block_end_off = off_v + 1
+                prior_start_off = prior_block_end_off + me_months_int - 1
+                prior_sum = np.zeros(person.count, dtype=np.float64)
+                for pb in range(
+                    prior_block_end_off, prior_block_end_off + me_months_int
+                ):
+                    p_old = period.offset(-pb, "month")
+                    if p_old in exp_in_ps or p_old in fac_in_ps:
+                        nf_o, fac_o = _me_month_exp_pair64(p_old)
+                        prior_sum = prior_sum + nf_o + fac_o
+                cpl_prior_sum = person.marital_unit.sum(prior_sum)
+                if not np.any(row_m & ((prior_sum > 0.0) | (cpl_prior_sum > 0.0))):
+                    continue
+                # Compute the PRIOR 6-month block's own deductible month-by-month.
+                # If a prior stay only has inputs starting mid-block (e.g., June
+                # only before an explicit July block reset), project the first
+                # institutional month's monthly deductible across the earlier
+                # unpopulated months of that 6-month block (matching ME's 6-month
+                # prospective deductible calculation).
+                prior_ded_ind = np.zeros(person.count, dtype=np.float64)
+                prior_ded_cpl = np.zeros(person.count, dtype=np.float64)
+                p_pr_start = period.offset(-prior_start_off, "month")
+                pr_m_ded_ind_list = []
+                pr_m_ded_cpl_list = []
+                pr_m_inst_list = []
+                for m_pr in range(me_months_int):
+                    p_pr = p_pr_start.offset(m_pr, "month") if m_pr > 0 else p_pr_start
+                    try:
+                        p_pr_me = parameters(
+                            p_pr
+                        ).gov.hhs.medicaid.eligibility.long_term_care.financial.me.medically_needy
+                        pr_pil_i = float(p_pr_me.income_level)
+                        pr_pil_c = float(p_pr_me.income_level_couple)
+                        pr_sd_i = float(p_pr_me.state_disregard_individual)
+                        pr_sd_c = float(p_pr_me.state_disregard_couple)
+                    except Exception:
+                        pr_pil_i = me_pil_ind
+                        pr_pil_c = me_pil_cpl
+                        pr_sd_i = me_st_dis_ind
+                        pr_sd_c = me_st_dis_cpl
+                    pr_parts = _me_month_income_parts64(p_pr)
+                    pr_ci_i, pr_ci_c = _me_abd_ci_from_parts(*pr_parts)
+                    pr_m_ded_ind_list.append(
+                        np.maximum(np.maximum(pr_ci_i - pr_sd_i, 0.0) - pr_pil_i, 0.0)
+                    )
+                    pr_m_ded_cpl_list.append(
+                        np.maximum(np.maximum(pr_ci_c - pr_sd_c, 0.0) - pr_pil_c, 0.0)
+                    )
+                    pr_m_inst_list.append(
+                        person("medicaid_ltss_setting", p_pr) == settings.INSTITUTIONAL
+                    )
+                anchor_ind = np.zeros(person.count, dtype=np.float64)
+                anchor_cpl = np.zeros(person.count, dtype=np.float64)
+                has_anchor = np.zeros(person.count, dtype=bool)
+                for m_pr in range(me_months_int):
+                    newly = (~has_anchor) & pr_m_inst_list[m_pr]
+                    if np.any(newly):
+                        anchor_ind = np.where(
+                            newly, pr_m_ded_ind_list[m_pr], anchor_ind
+                        )
+                        anchor_cpl = np.where(
+                            newly, pr_m_ded_cpl_list[m_pr], anchor_cpl
+                        )
+                        has_anchor |= newly
+                for m_pr in range(me_months_int):
+                    prior_ded_ind = prior_ded_ind + np.where(
+                        pr_m_inst_list[m_pr],
+                        pr_m_ded_ind_list[m_pr],
+                        anchor_ind,
+                    )
+                    prior_ded_cpl = prior_ded_cpl + np.where(
+                        pr_m_inst_list[m_pr],
+                        pr_m_ded_cpl_list[m_pr],
+                        anchor_cpl,
+                    )
+                # 42 C.F.R. § 435.831(f)(6) & Maine Part 10 § 5(V): for a
+                # recurring prior 6-month block, only unpaid bills remaining
+                # above a SATISFIED preceding-period deductible carry over
+                # (never unmet prior blocks where eligibility was not
+                # established). For a first-application lookback (not a full
+                # recurring prior 6-month institutional block), unused unpaid
+                # bills incurred within the 3-month pre-application window
+                # (§ 435.831(f)(3),(5)) may carry into the new block.
+                pr_all_inst = np.ones(person.count, dtype=bool)
+                for m_pr in range(me_months_int):
+                    pr_all_inst &= pr_m_inst_list[m_pr]
+                lookback_3mo_sum = np.zeros(person.count, dtype=np.float64)
+                for pb_lb in range(
+                    prior_block_end_off,
+                    min(prior_block_end_off + 3, prior_block_end_off + me_months_int),
+                ):
+                    p_lb = period.offset(-pb_lb, "month")
+                    if p_lb in exp_in_ps or p_lb in fac_in_ps:
+                        nf_lb, fac_lb = _me_month_exp_pair64(p_lb)
+                        lookback_3mo_sum = lookback_3mo_sum + nf_lb + fac_lb
+                cpl_lb_sum = person.marital_unit.sum(lookback_3mo_sum)
+                ind_carry = np.where(
+                    np.round(prior_sum, 6) >= np.round(prior_ded_ind, 6),
+                    np.maximum(prior_sum - prior_ded_ind, 0.0),
+                    np.where(~pr_all_inst, lookback_3mo_sum, 0.0),
+                )
+                cpl_carry = np.where(
+                    np.round(cpl_prior_sum, 6) >= np.round(prior_ded_cpl, 6),
+                    np.maximum(cpl_prior_sum - prior_ded_cpl, 0.0),
+                    np.where(~pr_all_inst, cpl_lb_sum, 0.0),
+                )
+                me_cum_mn_exp64 = np.where(
+                    row_m & (ind_carry > 0.0),
+                    me_cum_mn_exp64 + ind_carry,
+                    me_cum_mn_exp64,
+                )
+                me_cpl_cum_mn_exp64 = np.where(
+                    row_m & (cpl_carry > 0.0),
+                    me_cpl_cum_mn_exp64 + cpl_carry,
+                    me_cpl_cum_mn_exp64,
+                )
+
+    me_net_ind64 = np.where(
+        is_hosp,
+        np.maximum(me_abd_ind_ci64 - me_st_dis_ind, 0.0),
+        me_abd_ind_ci64,
+    )
+    me_ded_ind64 = me_months * np.maximum(me_net_ind64 - me_pil_ind, 0.0)
+    me_offset_ind64 = np.where(
+        is_hosp,
+        me_cum_mn_exp64,
+        me_nf_fac_total64 + me_nf_nonfac_exp64,
+    )
+    me_ind_mn_ok = me_under_priv_cap & (
+        np.round(me_ded_ind64, 6) <= np.round(me_offset_ind64, 6)
+    )
+
+    me_cpl_net64 = np.where(
+        is_hosp,
+        np.maximum(me_abd_cpl_ci64 - me_st_dis_cpl, 0.0),
+        me_abd_cpl_ci64,
+    )
+    me_ded_cpl64 = me_months * np.maximum(me_cpl_net64 - me_pil_cpl, 0.0)
+    me_offset_cpl64 = np.where(
+        is_hosp,
+        me_cpl_cum_mn_exp64,
+        person.marital_unit.sum(me_nf_fac_total64) + me_cpl_nf_nonfac64,
+    )
+    me_cpl_mn_ok = me_cpl_priv_ok & (
+        np.round(me_ded_cpl64, 6) <= np.round(me_offset_cpl64, 6)
+    )
+
+    ind_res64 = _b14_ind_res_row64(person, period, sim_me, bn_me)
+    me_ind_sav = np.minimum(
+        np.maximum(
+            _b14_recover_cents(person("me_medicaid_ltss_excluded_savings", period)),
+            0.0,
+        ),
+        float(p_cur.me.resources.savings_exclusion_individual),
+    )
+    me_cpl_sav = np.minimum(
+        person.marital_unit.sum(
+            np.maximum(
+                _b14_recover_cents(person("me_medicaid_ltss_excluded_savings", period)),
+                0.0,
+            )
+        ),
+        float(p_cur.me.resources.savings_exclusion_couple),
+    )
+    me_ind_res_ok = np.round(ind_res64, 6) <= np.round(
+        float(p_cur.me.resources.individual) + me_ind_sav, 6
+    )
+    me_cpl_res_ok = np.round(person.marital_unit.sum(ind_res64), 6) <= np.round(
+        float(p_cur.me.resources.couple) + me_cpl_sav, 6
+    )
+    me_ind_inc_ok = me_ind_special_ok | me_ind_mn_ok
+    me_ind_both = me_ind_inc_ok & me_ind_res_ok
+    # Approved ME-20-0005 p. 11: same-room spouses choose ONE coherent living
+    # arrangement (individual vs couple) across pathway, income, and resources.
+    me_choose_ind = me_is_couple & me_ind_both
+    return {
+        "me_is_couple": me_is_couple,
+        "me_choose_ind": me_choose_ind,
+        "me_gross64": me_gross64,
+        "me_cpl_gross64": me_cpl_gross64,
+        "me_under_priv_cap": me_under_priv_cap,
+        "me_ind_special_ok": me_ind_special_ok,
+        "me_cpl_special_ok": me_cpl_special_ok,
+        "me_ind_mn_ok": me_ind_mn_ok,
+        "me_cpl_mn_ok": me_cpl_mn_ok,
+        "me_ind_res_ok": me_ind_res_ok,
+        "me_cpl_res_ok": me_cpl_res_ok,
+    }

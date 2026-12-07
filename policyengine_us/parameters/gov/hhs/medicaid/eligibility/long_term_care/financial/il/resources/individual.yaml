@@ -1,0 +1,11 @@
+description: Illinois MANG(AABD) institutional individual countable resource disregard limit (89 Ill. Adm. Code § 120.382; $17,500 effective May 12, 2023 under CMS SPA IL-23-0021 and adopted into state rule effective September 21, 2023).
+values:
+  2023-05-12: 17500
+  2026-01-01: 17500
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois Medicaid LTSS individual resource limit
+  reference:
+    - title: 89 Ill. Adm. Code § 120.382 — Resource Disregard
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.382

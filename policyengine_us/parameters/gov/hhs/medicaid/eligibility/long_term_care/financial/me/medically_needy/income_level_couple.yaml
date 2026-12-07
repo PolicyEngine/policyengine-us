@@ -1,0 +1,10 @@
+description: MaineCare Chart 5 Protected Income Level (PIL) for a 2-person couple ($341/month per 10-144 C.M.R. ch. 332 Chart 5).
+values:
+  2026-01-01: 341
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicaid LTSS couple protected income level
+  reference:
+    - title: 10-144 C.M.R. ch. 332 Chart 5 — Protected Income Levels
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-Chart-5

@@ -1,0 +1,13 @@
+description: Illinois MANG(AABD) 100% FPL monthly countable income standard for a single individual (89 Ill. Adm. Code § 120.20; $1,304 in 2025; $1,330 effective for January 2026 and later budget months under IDHS MR #26.11 following 91 FR 1797).
+values:
+  2025-01-01: 1304
+  2026-01-01: 1330
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois Medicaid LTSS medically needy income standard
+  reference:
+    - title: 89 Ill. Adm. Code § 120.20 — MANG(AABD) Income Standard
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.20
+    - title: IDHS MR #26.11 — 2026 Revised Medical Program Standards (applicable to January 2026 budget months)
+      href: https://www.dhs.state.il.us/page.aspx?item=177031

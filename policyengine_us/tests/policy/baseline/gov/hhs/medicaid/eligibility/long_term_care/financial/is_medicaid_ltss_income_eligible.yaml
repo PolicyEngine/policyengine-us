@@ -19761,3 +19761,162 @@
       2026-08: [true, false]
       2026-09: [true, false]
       2026-10: [false, false]
+
+- name: Batch 14 — Connecticut Medicaid-rate projection & one-time bills once (strict < $2,982), Illinois $25 disregard / aged-disabled earned rule / Jan $1,330, and Maine distinct private ceiling, GA exclusion, & Parts 7/10 acute-hospital deductible.
+  period: 2026-07
+  input:
+    people:
+      ct_under_300_pass:
+        # DSS L01 § 2540.88: $2,981.99 < $2,982 -> SPECIAL_INCOME pass.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_981.99
+      ct_at_300_no_cost_fail:
+        # DSS L01 § 2540.88: exact $2,982 routes to MN and fails with $0 cost of care.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ct_medicaid_rate_fail:
+        # Approved CT-20-0003 § B.2: $11,413 gross -> $60,000 6-mo excess; Medicaid rate $8,000 -> $48,000 < $60,000 FAIL (private $10k ignored).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_413
+        medicaid_ltss_cost_of_care: 8_000
+        ct_medicaid_ltss_private_pay_facility_rate: 10_000
+      ct_onetime_bill_once_fail:
+        # $11,513 gross -> 6-mo excess $60,600; 6 * $10,000 Medicaid rate + $100 one-time bill (counted ONCE) = $60,100 < $60,600 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_513
+        medicaid_ltss_cost_of_care: 10_000
+        medicaid_ltss_medically_needy_expenses: 100
+      ct_exact_cent_precision_fail:
+        # Exact float64 precision above $131,072: $301,413.01 gross -> $300,000.01/mo excess > $300,000/mo Medicaid rate -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 301_413.01
+        medicaid_ltss_cost_of_care: 300_000
+      il_25_disregard_pass:
+        # IDHS Step 1 ($25 disregard): $9,351 - $25 = $9,326 - $1,330 = $7,996 <= $8,000 Medicaid rate PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_351
+        medicaid_ltss_cost_of_care: 8_000
+      il_earned_rule_fail:
+        # 89 Ill. Adm. Code § 120.362: $9,330 unearned + $95 wages -> $9,330 + ($95-$20-$30) - $25 = $9,350 - $1,330 = $8,020 > $8,000 FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_330
+        medicaid_ltss_reported_gross_earned_income: 95
+        medicaid_ltss_cost_of_care: 8_000
+      me_under_300_no_priv_fail:
+        # Missing private rate fails closed for ME NF even under $2,982 cap.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      me_mn_ga_excl_pass:
+        # Part 17 § 4.26: $9,000 gross incl. $5 municipal GA -> $8,995 < $9,000 private ceiling,
+        # and ($8,995 - $20 - $315) = $8,660 <= $8,660 Medicaid rate -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_000
+        medicaid_ltss_state_local_needs_based_assistance: 5
+        medicaid_ltss_cost_of_care: 8_660
+        me_medicaid_ltss_private_pay_facility_rate: 9_000
+      me_mn_exact_priv_tie_fail:
+        # Exact float64 precision: $300,000.01 gross == $300,000.01 private rate -> strictly < fails!
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 300_000.01
+        me_medicaid_ltss_private_pay_facility_rate: 300_000.01
+      me_hosp_parts7_10_fail:
+        # ME acute hospital over cap: $3,000 - $20 - $55 - $315 = $2,610 * 6 = $15,660 deductible > $2,700 one-time bill -> FAIL.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_medically_needy_expenses: 2_700
+      me_hosp_parts7_10_pass:
+        # Exact $15,660 one-time bill satisfies 6-month Parts 7/10 hospital deductible -> PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_medically_needy_expenses: 15_660
+    marital_units:
+      m1: {members: [ct_under_300_pass]}
+      m2: {members: [ct_at_300_no_cost_fail]}
+      m3: {members: [ct_medicaid_rate_fail]}
+      m4: {members: [ct_onetime_bill_once_fail]}
+      m5: {members: [ct_exact_cent_precision_fail]}
+      m6: {members: [il_25_disregard_pass]}
+      m7: {members: [il_earned_rule_fail]}
+      m8: {members: [me_under_300_no_priv_fail]}
+      m9: {members: [me_mn_ga_excl_pass]}
+      m10: {members: [me_mn_exact_priv_tie_fail]}
+      m11: {members: [me_hosp_parts7_10_fail]}
+      m12: {members: [me_hosp_parts7_10_pass]}
+    households:
+      h1: {members: [ct_under_300_pass, ct_at_300_no_cost_fail, ct_medicaid_rate_fail, ct_onetime_bill_once_fail, ct_exact_cent_precision_fail], state_code: {2026: CT}}
+      h2: {members: [il_25_disregard_pass, il_earned_rule_fail], state_code: {2026: IL}}
+      h3: {members: [me_under_300_no_priv_fail, me_mn_ga_excl_pass, me_mn_exact_priv_tie_fail, me_hosp_parts7_10_fail, me_hosp_parts7_10_pass], state_code: {2026: ME}}
+  output:
+    is_medicaid_ltss_income_eligible: [true, false, false, false, false, true, false, false, true, false, false, true]
+
+- name: Batch 14 Round-2 — Illinois January 2026 $1,330 standard and non-carryover cost of care across adjacent months.
+  period: 2026-01
+  input:
+    people:
+      il_jan_pass:
+        # IDHS MR #26.11: $9,340 - $25 - $1,330 = $7,985 <= $8,000 PASS in January 2026.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 9_340, 2026-02: 9_340}
+        medicaid_ltss_cost_of_care: {2026-01: 8_000}
+    marital_units:
+      m1: {members: [il_jan_pass]}
+    households:
+      h1: {members: [il_jan_pass], state_code: {2026: IL}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-01: [true]
+      2026-02: [false]

@@ -1,0 +1,10 @@
+description: Connecticut prospective LTCF medically needy spend-down period length in months (CT DSS UPM 5520.35(B)).
+values:
+  2026-01-01: 6
+metadata:
+  unit: month
+  period: year
+  label: Connecticut Medicaid LTSS spend-down period months
+  reference:
+    - title: CT DSS Uniform Policy Manual § 5520.35(B) — LTCF Spend-down Methodology
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/552035doc.doc

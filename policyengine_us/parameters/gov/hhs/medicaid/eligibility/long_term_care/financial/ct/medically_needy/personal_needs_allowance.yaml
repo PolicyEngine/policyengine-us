@@ -1,0 +1,10 @@
+description: Connecticut statutory monthly personal fund allowance for nursing facility residents (Conn. Gen. Stat. § 17b-272).
+values:
+  2026-01-01: 75
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut Medicaid LTSS personal needs allowance
+  reference:
+    - title: Conn. Gen. Stat. § 17b-272 — Personal fund allowance
+      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-272

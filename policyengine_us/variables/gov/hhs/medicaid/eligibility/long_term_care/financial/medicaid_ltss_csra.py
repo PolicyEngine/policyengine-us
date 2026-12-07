@@ -2712,6 +2712,9 @@ class medicaid_ltss_csra(Variable):
         massachusetts = state == states.MA
         minnesota = state == states.MN
         missouri = state == states.MO
+        connecticut = state == states.CT
+        illinois = state == states.IL
+        maine = state == states.ME
         floor = select(
             [
                 (state == states.TX)
@@ -2746,6 +2749,7 @@ class medicaid_ltss_csra(Variable):
                 washington,
                 south_carolina,
                 wisconsin,
+                connecticut,
             ],
             [
                 p.federal.csra.minimum,
@@ -2753,6 +2757,7 @@ class medicaid_ltss_csra(Variable):
                 max_(p.wa.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wi.csra.minimum, p.federal.csra.minimum),
+                max_(p.ct.csra.minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -2845,6 +2850,15 @@ class medicaid_ltss_csra(Variable):
         mo_pre_1989 = missouri & person(
             "mo_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ct_pre_1989 = connecticut & person(
+            "ct_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        il_pre_1989 = illinois & person(
+            "il_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        me_pre_1989 = maine & person(
+            "me_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
         # persists across calendar-year boundaries on continuing cases absent a
@@ -2894,6 +2908,9 @@ class medicaid_ltss_csra(Variable):
             | ma_pre_1989
             | mn_pre_1989
             | mo_pre_1989
+            | ct_pre_1989
+            | il_pre_1989
+            | me_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -3140,6 +3157,123 @@ class medicaid_ltss_csra(Variable):
         # boundaries are the first day of the month, so year/month suffices.
         nv_prior_award = person("nv_medicaid_ltss_prior_csra_award", period)
         la_prior_award = person("la_medicaid_ltss_prior_csra_award", period)
+        il_prior_award = person("il_medicaid_ltss_prior_csra_award", period)
+        # Illinois HFS PRN260122A / 89 Ill. Adm. Code § 120.379: continuing
+        # cases retain the established intake-year CSRA award (e.g., $135,648
+        # established in Dec. 2025) rather than re-indexing to the current
+        # year's amount ($143,172 in 2026). Check explicit prior award (raw
+        # input without cross-year uprating) first, then any earlier explicitly
+        # True initial-determination month (explicit marker == 1) in the sim.
+        il_prior_award_exact = np.asarray(il_prior_award, dtype=np.float64)
+        il_established_award = np.full(
+            person.count, float(p.il.csra.maximum), dtype=np.float64
+        )
+        if np.any(illinois & ~is_initial):
+            sim_il = getattr(person, "simulation", None)
+            if sim_il is not None:
+                bn_il = getattr(sim_il, "branch_name", "default")
+                il_pa_h = person.get_holder("il_medicaid_ltss_prior_csra_award")
+                if il_pa_h is not None:
+                    pa_ps = sorted(
+                        (
+                            ip
+                            for ip in il_pa_h.get_input_periods(branch_name=bn_il)
+                            if ip.start <= period.start
+                        ),
+                        key=lambda ip: ip.start,
+                        reverse=True,
+                    )
+                    resolved_pa = np.zeros(person.count, dtype=bool)
+                    il_pa_raw = np.full(person.count, -1.0, dtype=np.float64)
+                    for ip in pa_ps:
+                        if np.all(resolved_pa):
+                            break
+                        arr_pa = il_pa_h.get_array(ip, branch_name=bn_il)
+                        if arr_pa is None:
+                            continue
+                        vals_pa = np.asarray(arr_pa, dtype=np.float64)
+                        has_pa = (vals_pa >= 0.0) & ~resolved_pa
+                        il_pa_raw = np.where(has_pa, vals_pa, il_pa_raw)
+                        resolved_pa = resolved_pa | has_pa
+                    il_prior_award_exact = np.where(
+                        resolved_pa, il_pa_raw, il_prior_award_exact
+                    )
+                init_mk_h = person.get_holder(
+                    "medicaid_ltss_is_initial_eligibility_determination_explicit_marker"
+                )
+                init_h = person.get_holder(
+                    "medicaid_ltss_is_initial_eligibility_determination"
+                )
+                if init_h is not None:
+                    earlier_init_ps = sorted(
+                        (
+                            ip
+                            for ip in init_h.get_input_periods(branch_name=bn_il)
+                            if ip.start < period.start
+                        ),
+                        key=lambda ip: ip.start,
+                        reverse=True,
+                    )
+                    resolved_il = np.zeros(person.count, dtype=bool)
+                    for ip in earlier_init_ps:
+                        if np.all(resolved_il):
+                            break
+                        ip_arr = init_h.get_array(ip, branch_name=bn_il)
+                        if ip_arr is None:
+                            continue
+                        ip_bool = np.asarray(ip_arr, dtype=bool)
+                        mk_arr = (
+                            init_mk_h.get_array(ip, branch_name=bn_il)
+                            if init_mk_h is not None
+                            else None
+                        )
+                        if mk_arr is not None:
+                            # Marker == 1 means explicitly supplied in ip; check
+                            # ip_bool too so explicit False in June/July never
+                            # overwrites an earlier intake-year CSRA.
+                            ip_true = (
+                                (np.asarray(mk_arr, dtype=np.int32) == 1)
+                                & ip_bool
+                                & ~resolved_il
+                            )
+                        else:
+                            ip_true = ip_bool & ~resolved_il
+                        if np.any(ip_true):
+                            try:
+                                p_ip = parameters(
+                                    ip
+                                ).gov.hhs.medicaid.eligibility.long_term_care.financial
+                                ip_std = float(p_ip.il.csra.maximum)
+                                ip_fed_max = float(p_ip.federal.csra.maximum)
+                            except Exception:
+                                ip_std = float(p.il.csra.maximum)
+                                ip_fed_max = float(p.federal.csra.maximum)
+                            ip_val = np.minimum(
+                                np.maximum(
+                                    snapshot * float(p.federal.csra.snapshot_share),
+                                    ip_std,
+                                ),
+                                ip_fed_max,
+                            )
+                            il_established_award = np.where(
+                                ip_true, ip_val, il_established_award
+                            )
+                            resolved_il = resolved_il | ip_true
+        # 42 U.S.C. § 1396r-5(c), (f) & Approved SPA IL-23-0009 p. 6: Illinois's
+        # statutory CSRA standard ($143,172 in 2026) is the state floor; initial
+        # CSRA is max(state standard, min(50% onset snapshot, federal maximum)).
+        il_initial_csra = np.minimum(
+            np.maximum(
+                snapshot * float(p.federal.csra.snapshot_share),
+                float(p.il.csra.maximum),
+            ),
+            float(p.federal.csra.maximum),
+        )
+        il_allowance = where(
+            ~is_initial & (il_prior_award_exact >= 0),
+            il_prior_award_exact,
+            where(~is_initial, il_established_award, il_initial_csra),
+        )
         nv_allowance = where(
             ~is_initial & (nv_prior_award >= 0),
             nv_prior_award,
@@ -3176,14 +3310,18 @@ class medicaid_ltss_csra(Variable):
                 | nd_pre_1989
                 | ma_pre_1989
                 | mn_pre_1989
-                | mo_pre_1989,
-                # Minn. Stat. § 256B.059 subd. 3: flat federal maximum CSRA
-                florida | georgia | alaska | mississippi | wyoming | minnesota,
+                | mo_pre_1989
+                | ct_pre_1989
+                | il_pre_1989
+                | me_pre_1989,
+                # Minn. Stat. § 256B.059 subd. 3; 10-144 C.M.R. ch. 332 § 14-4.3: flat federal maximum CSRA
+                florida | georgia | alaska | mississippi | wyoming | minnesota | maine,
                 # Candidate: us-ma:medicaid-ltss-csra-unindexed-regulation
                 # Massachusetts (130 CMR 520.016(B)(2)(a) & 42 U.S.C.
                 # § 1396r-5(f)(2)(A)(i)): 100% of combined snapshot assets
                 # clamped between federal statutory minimum and maximum.
                 massachusetts,
+                illinois,
                 louisiana,
                 nevada,
                 colorado,
@@ -3199,6 +3337,7 @@ class medicaid_ltss_csra(Variable):
                     float(p.federal.csra.minimum),
                     float(p.federal.csra.maximum),
                 ),
+                il_allowance,
                 where(
                     ~is_initial & (la_prior_award >= 0),
                     la_prior_award,
@@ -3253,6 +3392,9 @@ class medicaid_ltss_csra(Variable):
             | massachusetts
             | minnesota
             | missouri
+            | connecticut
+            | illinois
+            | maine
         )
         valid_onset = (
             (start_year >= 1)
