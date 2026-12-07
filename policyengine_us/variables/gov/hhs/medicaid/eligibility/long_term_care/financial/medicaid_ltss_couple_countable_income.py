@@ -206,6 +206,9 @@ class medicaid_ltss_couple_countable_income(Variable):
             | (state == states.AZ)
             | (state == states.TN)
             | (state == states.NM)
+            | (state == states.SD)
+            | (state == states.AK)
+            | (state == states.MS)
         )
 
         def _month_scoped_batch3(var_name, raw_values):
@@ -524,15 +527,25 @@ class medicaid_ltss_couple_countable_income(Variable):
                 person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
-                    (state == states.TN)
-                    & (
-                        _month_scoped_batch3(
-                            "medicaid_ltss_is_hospital_inpatient",
-                            person("medicaid_ltss_is_hospital_inpatient", period),
+                    (
+                        (state == states.TN)
+                        & (
+                            _month_scoped_batch3(
+                                "medicaid_ltss_is_hospital_inpatient",
+                                person("medicaid_ltss_is_hospital_inpatient", period),
+                            )
+                            > 0
                         )
-                        > 0
+                        & (~is_temp_hosp_from_ltss_facility)
                     )
-                    & (~is_temp_hosp_from_ltss_facility)
+                    | (
+                        (state == states.MS)
+                        & person(
+                            "ms_medicaid_ltss_is_acute_care_only_hospital_stay",
+                            period,
+                        )
+                        & person("medicaid_ltss_is_hospital_inpatient", period)
+                    )
                 )
                 | (state == states.WA)
                 | (state == states.CO)
@@ -791,15 +804,25 @@ class medicaid_ltss_couple_countable_income(Variable):
                 | person("co_medicaid_ltss_income_trust_invalid", period)
                 | person("or_medicaid_ltss_income_trust_invalid", period)
                 | (
-                    (state == states.TN)
-                    & (
-                        _month_scoped_batch3(
-                            "medicaid_ltss_is_hospital_inpatient",
-                            person("medicaid_ltss_is_hospital_inpatient", period),
+                    (
+                        (state == states.TN)
+                        & (
+                            _month_scoped_batch3(
+                                "medicaid_ltss_is_hospital_inpatient",
+                                person("medicaid_ltss_is_hospital_inpatient", period),
+                            )
+                            > 0
                         )
-                        > 0
+                        & (~is_temp_hosp_from_ltss_u)
                     )
-                    & (~is_temp_hosp_from_ltss_u)
+                    | (
+                        (state == states.MS)
+                        & person(
+                            "ms_medicaid_ltss_is_acute_care_only_hospital_stay",
+                            period,
+                        )
+                        & person("medicaid_ltss_is_hospital_inpatient", period)
+                    )
                 )
                 | (state == states.WA)
             )

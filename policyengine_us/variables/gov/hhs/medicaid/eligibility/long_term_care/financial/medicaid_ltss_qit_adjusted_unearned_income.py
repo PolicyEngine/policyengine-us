@@ -58,11 +58,30 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "and neither medicaid_ltss_is_temporary_hospitalization_from_nursing_facility "
         "nor medicaid_ltss_is_temporary_hospitalization_from_icf_iid is true "
         "per TennCare Institutional Medicaid Policy 115.015 p. 3 and MCO "
-        "Contract p. 91), and New Mexico "
+        "Contract p. 91), New Mexico "
         "(N.M. Admin. Code § 8.281.510.11(C); callers must include any "
         "countable trust food/shelter disbursements paid to or for the "
-        "beneficiary outside trust deposits) exclude valid QIT/Miller "
-        "Trust deposits."
+        "beneficiary outside trust deposits), South Dakota (S.D. Admin. "
+        "R. 67:46:05:33.01, Medicaid income trust; callers report gross "
+        "monthly deposits in medicaid_ltss_unearned_income_deposited_to_qit "
+        "and separately report countable monthly distributions returned to "
+        "the beneficiary in medicaid_ltss_qit_countable_distributions), "
+        "Alaska (7 AAC 100.606 and 100.610, qualifying income trust; "
+        "callers report gross monthly deposits in "
+        "medicaid_ltss_unearned_income_deposited_to_qit and separately "
+        "report countable direct beneficiary distributions and countable "
+        "third-party vendor payments in "
+        "medicaid_ltss_qit_countable_distributions), and Mississippi "
+        "(23 Miss. Admin. Code Pt. 103, R. 5.17 and Pt. 105, R. "
+        "6.3(A)(2): disallowed for acute-care-only long-term hospitalization "
+        "when both medicaid_ltss_is_hospital_inpatient and "
+        "ms_medicaid_ltss_is_acute_care_only_hospital_stay are true, while "
+        "hospital swing-bed LTSS stays under MS DOM Eligibility Manual "
+        "Ch. 500 § 500.12 (Revised July 2025, p. 101) remain eligible for "
+        "Income Trusts, and callers "
+        "must only report deposits when pre-trust income is below the "
+        "facility's private-pay rate) exclude valid QIT/Miller Trust "
+        "deposits."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -85,6 +104,10 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06",
         "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
         "https://www.srca.nm.gov/parts/title08/08.281.0510.html",
+        "https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-05-33.01",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.610",
+        "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-5.17",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
     )
 
     def formula(person, period, parameters):
@@ -108,6 +131,9 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | (state == states.AZ)
             | (state == states.TN)
             | (state == states.NM)
+            | (state == states.SD)
+            | (state == states.AK)
+            | (state == states.MS)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -216,7 +242,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
-        tn_hospital_no_qit = (
+        hospital_no_qit = (
             (state == state.possible_values.TN)
             & (
                 _month_scoped_batch3(
@@ -226,12 +252,16 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
                 > 0
             )
             & (~is_temp_hosp_from_ltss_facility)
+        ) | (
+            (state == state.possible_values.MS)
+            & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+            & person("medicaid_ltss_is_hospital_inpatient", period)
         )
         return where(
             invalid_opening_deposit
             | co_invalid_trust
             | or_invalid_trust
-            | tn_hospital_no_qit
+            | hospital_no_qit
             | (state == state.possible_values.WA),
             income,
             np.maximum(base_net - additional_exclusion, 0.0),

@@ -20986,3 +20986,313 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Federal statute-first rule applies for 2027+. extend_medicaid_home_equity_limits applies one common cumulative Decimal CPI-U ratio from September 2009 (215.969) to the statutory $500,000 and $750,000 bases and rounds once to the nearest $1,000 ($780,000 / $1,170,000 in 2027, $792,000 / $1,188,000 in 2028, $810,000 / $1,215,000 in 2029), matching 42 U.S.C. section 1396p(f)(1)(C) and RuleSpec while preserving already-encoded 2020-2026 historical YAML entries.
+- id: us-sd:medicaid-ltss-irregular-income-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can South Dakota's $20-per-month irregular unearned income exclusion (S.D. Admin. R. 67:46:04:03(5)) pass an institutional applicant whose gross income exceeds the 300% SSI federal statutory ceiling under 42 U.S.C. section 1396b(f)(4)(C)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V) and 1396b(f)(4)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: regulation
+    citation: S.D. Admin. R. 67:46:04:03(5) and 67:46:04:14
+    url: https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-04-03
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) sets the special-income-level FFP gross income ceiling at 300% of the individual SSI FBR without section 1382a(b) income disregards (including section 1382a(b)(3) irregular or infrequent income exclusions).
+    other: S.D. Admin. R. 67:46:04:03(5) excludes up to $20 per month of unearned irregular income when determining eligibility for long-term care assistance.
+  example: In 2026, a South Dakota nursing-facility applicant with $2,995 in gross unearned income including $15 of irregular interest fails the 300% federal gross cap ($2,982) under 42 U.S.C. section 1396b(f)(4)(C) versus passing at $2,980 under S.D. Admin. R. 67:46:04:03(5).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Statute-first rule applies. South Dakota's institutional special-income screen follows the federal 42 U.S.C. section 1396b(f)(4)(C) gross income ceiling without section 1382a(b) irregular-income disregards.
+- id: us-ak:medicaid-ltss-apa-disregards-and-rounding-above-federal-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Can Alaska Adult Public Assistance (APA) income exclusions (7 AAC 40.320) or nearest-dollar rounding (7 AAC 40.350(3)) pass an institutional Medicaid applicant whose gross monthly income exceeds the 300% SSI federal statutory ceiling under 42 U.S.C. section 1396b(f)(4)(C)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(A)(ii)(V) and 1396b(f)(4)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: regulation
+    citation: 7 AAC 100.500, 7 AAC 100.502(a)(4), 7 AAC 40.320, and 7 AAC 40.350(3)
+    url: https://www.law.cornell.edu/regulations/alaska/7-AAC-40.350
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) fixes the special-income-level FFP gross income ceiling at exact 300% of the individual SSI FBR ($2,982.00 in 2026) without section 1382a(b) disregards or downward dollar rounding.
+    other: 7 AAC 100.500 incorporates APA income rules (7 AAC 40.320 and 7 AAC 40.350(3)), which apply SSI-derived exclusions and round total monthly income to the nearest dollar ($2,982.49 -> $2,982).
+  example: In 2026, an Alaska nursing-facility applicant with $2,982.40 in gross unearned income and no QIT fails the exact $2,982.00 federal statutory cap under 42 U.S.C. section 1396b(f)(4)(C) versus passing after rounding down to $2,982 under 7 AAC 40.350(3).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Statute-first rule applies. Alaska's institutional special-income screen tests exact cent gross income against the 300% SSI federal ceiling under 42 U.S.C. section 1396b(f)(4)(C) without section 1382a(b) disregards or nearest-dollar rounding.
+- id: us-ak:medicaid-ltss-unindexed-home-equity-limit
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does the CPI-indexed federal minimum home-equity floor ($752,000 in 2026 under 42 U.S.C. section 1396p(f)(1)(B)-(C)) govern in Alaska over the unindexed $500,000 figure printed in 7 AAC 100.502(a)(3)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: guidance
+    citation: CMS CIB December 9, 2025, page 3 (2026 Home Equity Limits)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: regulation
+    citation: 7 AAC 100.502(a)(3)
+    url: https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) mandates annual CPI-U indexing of the $500,000 statutory minimum beginning in 2011 ($752,000 in 2026), below which no state may bar Medicaid LTSS payment based on home equity.
+    other: 7 AAC 100.502(a)(3) (last amended Register 183, 2007) still prints the original unindexed $500,000 statutory base.
+  example: In 2026, an Alaska nursing-facility applicant with $752,000 in home equity passes under 42 U.S.C. section 1396p(f)(1)(B)-(C) versus being disqualified above $500,000 under the unamended text of 7 AAC 100.502(a)(3).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Statute-first rule applies. The CPI-indexed federal minimum floor ($752,000 in 2026) governs over the unamended $500,000 text in 7 AAC 100.502(a)(3).
+- id: us-sd:medicaid-ltss-first-half-2026-home-equity-floor
+  program: medicaid-ltss
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For January through June 2026, does South Dakota's home-equity limit follow the federal CPI-indexed $752,000 minimum under 42 U.S.C. section 1396p(f)(1)(B)-(C) and CMS CIB (Dec. 9, 2025) or the archived $730,000 figure in S.D. Admin. R. 67:46:05:15 before 52 SDR 125 took effect July 1, 2026?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p#f
+  - kind: guidance
+    citation: CMS Center for Medicaid and CHIP Services Informational Bulletin (Dec. 9, 2025), p. 3
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: regulation
+    citation: Archived S.D. Admin. R. 67:46:05:15 (prior to 52 SDR 125 eff. July 1, 2026)
+    url: https://sdlegislature.gov/api/Rules/Archived/15109.pdf#page=1
+  - kind: regulation
+    citation: 52 SDR 125 (amending S.D. Admin. R. 67:46:05:15 eff. July 1, 2026)
+    url: https://mylrc.sdlegislature.gov/api/Documents/Register/306924.pdf#page=1
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) sets the mandatory CPI-indexed federal home-equity minimum ($752,000 effective Jan. 1, 2026 per CMS CIB Dec. 9, 2025); no state may disqualify an applicant with equity at or below the federal minimum.
+    other: Archived S.D. Admin. R. 67:46:05:15 printed $730,000 until 52 SDR 125 amended it to $752,000 effective July 1, 2026.
+  example: In June 2026, a South Dakota nursing-facility applicant with $752,000 of home equity passes under the federal statutory minimum ($752,000) versus failing under archived S.D. Admin. R. 67:46:05:15 ($730,000).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Federal statute-first rule applies. The 2026 CPI-indexed federal minimum ($752,000) governs from January 1, 2026.
+- id: us-sd:medicaid-ltss-first-half-2026-mmmna-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For January through June 2026, does South Dakota's community spouse MMMNA cap follow the federal CPI-indexed $4,066.50 maximum under 42 U.S.C. section 1396r-5(d)(3)(C) and (g) or the archived $3,948 figure in S.D. Admin. R. 67:46:07:12 before 52 SDR 125 took effect July 1, 2026?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d
+  - kind: guidance
+    citation: CMS Center for Medicaid and CHIP Services Informational Bulletin (Dec. 9, 2025), p. 3
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: regulation
+    citation: Archived S.D. Admin. R. 67:46:07:12 (prior to 52 SDR 125 eff. July 1, 2026)
+    url: https://sdlegislature.gov/api/Rules/Archived/15110.pdf#page=1
+  - kind: regulation
+    citation: 52 SDR 125 (amending S.D. Admin. R. 67:46:07:12 eff. July 1, 2026)
+    url: https://mylrc.sdlegislature.gov/api/Documents/Register/306924.pdf#page=1
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(C) and (g) index the maximum MMMNA each January 1 ($4,066.50 effective Jan. 1, 2026 per CMS CIB Dec. 9, 2025).
+    other: Archived S.D. Admin. R. 67:46:07:12 printed $3,948 until 52 SDR 125 amended it to $4,066.50 effective July 1, 2026.
+  example: In June 2026, a South Dakota community spouse with $3,000 in shelter expenses receives the $4,066.50 federal maximum MMMNA versus $3,948 under archived S.D. Admin. R. 67:46:07:12.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Federal statute-first rule applies. The 2026 CPI-indexed federal maximum MMMNA ($4,066.50) governs from January 1, 2026.
+- id: us-ms:medicaid-ltss-onset-month-csra-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Mississippi applicant whose institutionalization began in a prior calendar year, does the community spouse resource allowance use the service/application-year indexed federal maximum ($162,660 in Jan. 2026 under 42 U.S.C. section 1396r-5(f)(2)(A) and (g)) or the onset-month maximum ($157,920 for a Dec. 2025 onset under 23 Miss. Admin. Code Pt. 105, R. 7.2(D)(2))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A) and (g)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+  - kind: regulation
+    citation: 23 Miss. Admin. Code Pt. 105, R. 7.2(D)(2)
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=24
+  - kind: manual
+    citation: Mississippi Division of Medicaid Eligibility Policy and Procedures Manual, Chapter 500 (Revised July 2025), p. 31
+    url: https://medicaid.ms.gov/wp-content/uploads/2025/07/Chapter-500-Institutional-Eligibility-and-Budgeting.-Revised-July-2025.pdf#page=31
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A) and (g) index the federal CSRA maximum annually as of January 1 for eligibility determinations in that calendar year ($162,660 plus $4,000 individual limit = $166,660 in Jan. 2026).
+    other: 23 Miss. Admin. Code Pt. 105, R. 7.2(D)(2) and Chapter 500 p. 31 freeze the maximum to the month of institutionalization ($157,920 plus $4,000 = $161,920 for a Dec. 2025 admission).
+  example: For a December 2025 institutionalization onset with $162,000 in combined countable resources at a January 2026 initial determination, the couple passes under the 2026 federal maximum ($166,660) versus failing under Mississippi's 2025-onset cap ($161,920).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Federal statute-first rule applies. Service/application-year indexed federal CSRA maximum governs under 42 U.S.C. section 1396r-5(f)(2)(A) and (g).
+- id: us-ms:medicaid-ltss-hospital-pre-determination-transfer
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a completed 30-day Mississippi long-term hospitalization stay with a community spouse, does initial resource eligibility follow the federal combined-resource deduction and post-eligibility transfer rule under 42 U.S.C. section 1396r-5(c)(2) and (f)(1) or require legal transfer of the spousal share before eligibility can be determined under 23 Miss. Admin. Code Pt. 105, R. 7.2(D)(3)(a)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2) and (f)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2
+  - kind: regulation
+    citation: 23 Miss. Admin. Code Pt. 105, R. 7.2(D)(3)(a)
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=24
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2) deducts the CSRA from combined countable resources at initial determination regardless of title, and section 1396r-5(f)(1) permits transfer to the community spouse as soon as practicable after initial eligibility is established.
+    other: 23 Miss. Admin. Code Pt. 105, R. 7.2(D)(3)(a) requires the spousal share to be transferred to the community spouse before eligibility can be determined for a completed 30-day hospital admission.
+  example: For a married Mississippi hospital inpatient whose 30-day stay ended with $100,000 titled solely to the applicant and $0 to the spouse, the couple passes initial resource eligibility under 42 U.S.C. section 1396r-5(c)(2) ($100,000 <= $166,660) versus failing pre-transfer under R. 7.2(D)(3)(a).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Federal statute-first rule applies. The screen applies the federal combined-resource initial test under 42 U.S.C. section 1396r-5(c)(2) and post-eligibility transfer window under section 1396r-5(f)(1).
+- id: us-ak:medicaid-ltss-resource-measurement-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Alaska institutional Medicaid applicant with a community spouse, does initial resource eligibility test combined countable resources as of the time of application (42 U.S.C. section 1396r-5(c)(2) and Approved Alaska Medicaid State Plan Supplement 13 to Attachment 2.6-A) or as of the date the applicant entered a medical institution (7 AAC 100.506(b))?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2
+  - kind: guidance
+    citation: Approved Alaska Medicaid State Plan, Supplement 13 to Attachment 2.6-A (TN No. 90-1), Page 1
+    url: https://health.alaska.gov/media/ublbkvki/msp-section-206-attachment-a-supplement-13.pdf#page=1
+  - kind: regulation
+    citation: 7 AAC 100.506(b)
+    url: https://www.law.cornell.edu/regulations/alaska/7-AAC-100.506
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2) and Approved Alaska State Plan Supplement 13 (consistent with Section 1924) compute the couple's combined countable resources at the time of application for initial eligibility, allowing spend-down between entry and application.
+    other: 7 AAC 100.506(b) states that to determine eligibility under 7 AAC 100.502, all countable resources owned by one or both spouses are combined as of the date the applicant entered a medical institution.
+  example: In 2026, an Alaska married couple with $200,000 in countable resources at institutional entry who spend down to $164,660 ($2,000 applicant + $162,660 spouse) by application passes under 42 U.S.C. section 1396r-5(c)(2) ($164,660 <= $164,660) versus failing under literal entry-date combining in 7 AAC 100.506(b) ($200,000 > $164,660).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Federal statute-first rule applies. Initial eligibility tests combined resources as of the time of application under 42 U.S.C. section 1396r-5(c)(2) and Approved Alaska State Plan Supplement 13.
+- id: us-ms:medicaid-ltss-income-trust-private-pay-rate-strict-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Mississippi Medicaid Income Trust, must the applicant's countable monthly income be strictly less than the facility's private-pay rate under codified 23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e), or may it equal the private-pay rate under Mississippi DOM Eligibility Manual Chapter 500 (p. 20)?
+  sources:
+  - kind: regulation
+    citation: 23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e)
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=21
+  - kind: manual
+    citation: Mississippi DOM Eligibility Policy and Procedures Manual, Chapter 500 (Revised July 2025), p. 20
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20500%20Institutional%20Eligibility%20and%20Budgeting.%20Revised%20July%202025.pdf#page=20
+  readings:
+    statute: 23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e) restricts Income Trusts to individuals "whose income exceeds the three hundred percent (300%) need standard but whose income is less than the private pay rate for the facility in which the individual resides."
+    other: MS DOM Eligibility Manual Chapter 500 (p. 20) states that an Income Trust is available for individuals whose income "does not exceed the private pay rate for a 31-day month in the facility in which the individual resides."
+  example: A Mississippi nursing-facility resident with $6,200 in countable monthly income at a facility with a $6,200 monthly private-pay rate is ineligible for an Income Trust under codified R. 6.3(B)(2)(e) ($6,200 is not less than $6,200) versus eligible under Manual Chapter 500 ($6,200 <= $6,200).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ms_medicaid_ltss_has_valid_income_trust.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Codified administrative rule governs over agency manual text. The caller-validated ms_medicaid_ltss_has_valid_income_trust contract specifies that income must be strictly less than the facility private-pay rate under 23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e).
+- id: us-ak:medicaid-ltss-qit-post-receipt-deposit
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Alaska Medicaid Qualifying Income Trust, does the exclusion cover qualifying income deposits made after receipt under AS 47.07.020(f) and Alaska OAH Decision rec=7312 despite 7 AAC 100.606(a)'s narrower "deposited directly" phrasing?
+  sources:
+  - kind: statute
+    citation: Alaska Statutes section 47.07.020(f) (SLA 2006 ch. 96, section 6)
+    url: https://www.akleg.gov/pdf/billfiles/SLAs/sl06pdfs/CH096.pdf#page=7
+  - kind: regulation
+    citation: 7 AAC 100.606(a)
+    url: https://www.law.cornell.edu/regulations/alaska/7-AAC-100.606
+  - kind: agency-practice
+    citation: Alaska Office of Administrative Hearings Decision OAH No. 23-0711-MDE (rec=7312, pp. 1-2)
+    url: https://aws.state.ak.us/OAH/Decision/Display?rec=7312#page=2
+  readings:
+    statute: AS 47.07.020(f) prohibits denying medical assistance eligibility on the basis of a diversion of income into a qualifying trust "whether by assignment or after receipt of the income," and Alaska OAH Decision rec=7312 applied 7 AAC 100.606(a) to subtract deposits made by the applicant's representative after receipt.
+    other: Read strictly in isolation without AS 47.07.020(f) and OAH Decision rec=7312, 7 AAC 100.606(a)'s phrase "deposited directly into a recognized Medicaid trust account" omits the statutory post-receipt deposit language.
+  example: In 2026, an Alaska institutional applicant with $3,500 monthly pension whose representative deposits $600 into a qualifying income trust after receipt has $2,900 countable income and passes under AS 47.07.020(f) and OAH Decision rec=7312 (whereas a literal isolation reading of "deposited directly" in 7 AAC 100.606(a) would omit post-receipt deposits).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_unearned_income_deposited_to_qit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: State statute (AS 47.07.020(f)) and Alaska OAH Decision rec=7312 align in excluding qualifying trust deposits made either by direct assignment or after receipt via medicaid_ltss_unearned_income_deposited_to_qit.
+- id: us-ms:medicaid-ltss-strict-300-percent-cap-comparator
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a Mississippi institutional Medicaid applicant without an Income Trust, does income equal to exactly 300% of the SSI federal benefit rate ($2,982 in 2026) fail under Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 105, R. 7.4 / Pt. 105, R. 6.3(A)(3), given that the federal ceiling in 42 U.S.C. section 1396b(f)(4)(C) is inclusive and Mississippi SPA Attachment 2.6-A does not state a comparator?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. section 43-13-115(7) (enacted 2023 SB 2212)
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2200-2299/SB2212SG.htm
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: regulation
+    citation: 23 Miss. Admin. Code Pt. 105, R. 7.4 and Pt. 105, R. 6.3(A)(3)
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26
+  - kind: plan
+    citation: Approved Mississippi Medicaid State Plan Attachment 2.6-A, p. 64
+    url: https://medicaid.ms.gov/wp-content/uploads/2015/08/Attachment_2.6-A.pdf#page=64
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) establishes 300% of the SSI FBR as an upper federal funding ceiling permitting stricter state thresholds; enacted Miss. Code Ann. section 43-13-115(7) ("below the maximum standard"), 23 Miss. Admin. Code Pt. 105, R. 7.4 (requiring an Income Trust when income equals or exceeds the 300% institutional limit), and Pt. 105, R. 6.3(A)(3) ("less than three hundred percent") require strictly less than 300% without a valid Income Trust.
+    other: Approved Mississippi SPA Attachment 2.6-A page 64 states the 300% SSI benefit rate without explicitly specifying strict versus inclusive inequality, leaving the boundary ambiguous if read without Miss. Code Ann. section 43-13-115(7) and Part 105 Rule 7.4.
+  example: In 2026, a Mississippi nursing-facility resident with exactly $2,982.00 in monthly gross income and no Income Trust fails under Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 105, R. 7.4 ($2,982.00 is not strictly less than $2,982.00), while a resident whose Income Trust is confirmed active and unterminated for the current month by the Division of Medicaid (ms_medicaid_ltss_has_valid_income_trust=true under Pt. 105, R. 7.4) passes.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ms_medicaid_ltss_has_valid_income_trust.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11760
+  state: ruled
+  note: Mississippi's statutory strict less-than standard (enacted Miss. Code Ann. section 43-13-115(7) and 23 Miss. Admin. Code Pt. 105, R. 7.4) is permitted within the federal 300% FFP ceiling under 42 U.S.C. section 1396b(f)(4)(C) and controls without an Income Trust. Note an internal state regulatory tension at exact $2,982.00 — Pt. 105, R. 7.4 requires an Income Trust at "equal to or exceeds" 300%, whereas Pt. 105, R. 6.3(B)(2)(e) and Pt. 103, R. 5.17(C)(6) (and DOM's model trust p. 2) refer to income that "exceeds" / "no longer exceeds" the cap — so ms_medicaid_ltss_has_valid_income_trust=true explicitly represents a caller-verified active, unterminated DOM-accepted trust for the current month.
