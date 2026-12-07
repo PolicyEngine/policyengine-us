@@ -3099,3 +3099,195 @@ def test_us_round26_same_state_preserves_zip_county_only_move_barrier_and_county
     )
     assert ms3b.calculate("county_str", 2026).tolist() == ["ADAMS_COUNTY_IN"]
     assert float(ms3b.calculate("in_county_tax", 2026).iloc[0]) > 0.0
+
+
+def test_us_round27_regressions():
+    """Round 27 regression suite covering all 7 US + territory ZIP findings."""
+    import pandas as pd
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+        County,
+    )
+    from policyengine_us.variables.household.demographic.geographic.state_code import (
+        StateCode,
+    )
+    from policyengine_us.variables.household.demographic.geographic.state_name import (
+        StateName,
+    )
+
+    units = ("household", "family", "tax_unit", "spm_unit", "marital_unit")
+
+    def _year(y: int, **hh_cols):
+        frames = {
+            u: pd.DataFrame({f"{u}_id": [1], **(hh_cols if u == "household" else {})})
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1a. Editing 2025 twice (36061 -> 36047 -> 36061) never erases 2026 Dallas move
+    ms1a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, county_fips=["36061"]),
+                _year(2026, county_fips=["48113"]),
+            ]
+        )
+    )
+    ms1a.set_input("county_fips", 2025, "36047")
+    assert ms1a.calculate("county_fips", 2026).tolist() == ["48113"]
+    ms1a.set_input("county_fips", 2025, "36061")
+    assert ms1a.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms1a.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms1a.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # 1b. Warming county_fips cache for 2026 (no 2026 geo) does not invent a barrier
+    ms1b = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, county_fips=["36061"]),
+                _year(2026),
+            ]
+        )
+    )
+    assert ms1b.calculate("county_fips", 2026).tolist() == ["36061"]
+    ms1b.set_input("county_fips", 2025, "36047")
+    assert ms1b.calculate("county_fips", 2026).tolist() == ["36047"]
+    assert int(ms1b.calculate("state_fips", 2026).iloc[0]) == 36
+
+    # 2. Same-state edit on unanchored Marion County 18097 dataset keeps Marion County
+    ms2 = Microsimulation(dataset=_year(2026, county_fips=["18097"]))
+    tax_before = float(ms2.calculate("in_county_tax", 2026).iloc[0])
+    ms2.set_input("state_code", 2026, "IN")
+    assert ms2.calculate("county_fips", 2026).tolist() == ["18097"]
+    assert float(ms2.calculate("in_county_tax", 2026).iloc[0]) == pytest.approx(
+        tax_before
+    )
+
+    # 3. County-only USMultiYearDataset (NY 2025 -> Dallas TX 2026) sets state_fips=48
+    ms3 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, county=[County.NEW_YORK_COUNTY_NY.index]),
+                _year(2026, county=[County.DALLAS_COUNTY_TX.index]),
+            ]
+        )
+    )
+    assert int(ms3.calculate("state_fips", 2026).iloc[0]) == 48
+    assert ms3.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms3.calculate("ca_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    ms3.set_input("county", 2025, "KINGS_COUNTY_NY")
+    assert int(ms3.calculate("state_fips", 2026).iloc[0]) == 48
+    assert ms3.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms3.calculate("ca_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # 4. StateCode.TX.index == 42 resolves TX (48), NOT PA (42)
+    sim4 = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {"members": ["p"], "state_code": {"2026": StateCode.TX.index}}
+            },
+        }
+    )
+    assert int(sim4.calculate("state_fips", 2026)[0]) == 48
+    sim4.set_input("state_code", 2026, StateCode.NY.index)
+    assert int(sim4.calculate("state_fips", 2026)[0]) == 36
+    sim4.set_input("state_code", 2026, 42)
+    assert int(sim4.calculate("state_fips", 2026)[0]) == 48
+    sim4b = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {"members": ["p"], "state_name": {"2026": StateName.TX.index}}
+            },
+        }
+    )
+    assert int(sim4b.calculate("state_fips", 2026)[0]) == 48
+
+    # 5. Same-state edit does not resurrect older postal ZIP 66036 onto 2026 66002
+    sim5 = Simulation(
+        situation={
+            "people": {"p": {"age": {"2025": 35, "2026": 36}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "zip_code": {"2025": "66036", "2026": "66002"},
+                    "bedrooms": {"2025": 2, "2026": 2},
+                }
+            },
+        }
+    )
+    fmr_before = float(sim5.calculate("small_area_fair_market_rent", 2026)[0])
+    sim5.set_input("state_code", 2026, "KS")
+    assert sim5.calculate("zip_code", 2026)[0] == "66002"
+    assert float(
+        sim5.calculate("small_area_fair_market_rent", 2026)[0]
+    ) == pytest.approx(fmr_before)
+
+    # 6a. Dataset loading preserves compatible postal ZIP 66036 alongside block
+    ms6a = Microsimulation(
+        dataset=_year(
+            2026,
+            block_geoid=["200019526001001"],
+            zip_code=["66036"],
+            bedrooms=[2],
+        )
+    )
+    assert ms6a.calculate("zip_code", 2026).tolist() == ["66036"]
+    assert float(
+        ms6a.calculate("small_area_fair_market_rent", 2026).iloc[0]
+    ) == pytest.approx(15_120.0)
+
+    # 6b. Two-household situation future propagation keeps KS postal ZIP 66036
+    sim6b = Simulation(
+        situation={
+            "people": {
+                "p1": {"age": {"2025": 35, "2026": 36}},
+                "p2": {"age": {"2025": 35, "2026": 36}},
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "zip_code": {"2025": "66036"},
+                    "bedrooms": {"2025": 2, "2026": 2},
+                },
+                "h2": {
+                    "members": ["p2"],
+                    "zip_code": {"2025": "10001", "2026": "10001"},
+                    "bedrooms": {"2025": 2, "2026": 2},
+                },
+            },
+        }
+    )
+    sim6b.set_input("state_code", 2025, ["KS", None])
+    assert sim6b.calculate("zip_code", 2026).tolist() == ["66036", "10001"]
+
+    # 7. Guam with valid Hagatna ZIP 96910 calculates cleanly
+    sim7 = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {"2026": "GU"},
+                    "zip_code": {"2026": "96910"},
+                }
+            },
+        }
+    )
+    assert sim7.calculate("state_code", 2026).decode_to_str()[0] == "GU"
+    assert sim7.calculate("zip_code", 2026)[0] == "96910"
+    assert sim7.calculate("three_digit_zip_code", 2026)[0] == "969"

@@ -397,17 +397,31 @@ class state_fips(Variable):
         if missing.any():
             # If block_geoid is absent (e.g. outlying territory such as Guam 66,
             # MP 69, PR 72, VI 78, or a legacy dataset without block_geoid),
-            # resolve each missing row from the most recent explicit county_fips
-            # or state_fips at or before this period before defaulting to CA.
+            # resolve each missing row from the most recent explicit state or
+            # county input (state_fips, state aliases, county_fips, county,
+            # county_str) at or before this period before defaulting to CA.
             simulation = household.simulation
+            from microcosm.geo.countries.us import STATE_FULL_NAME_TO_FIPS
             from policyengine_us.tools.geography.block_resolver import (
                 STATE_CODE_TO_FIPS,
                 STATE_FIPS_TO_CODE,
+                _county_lookup_tables,
+                county_enum_to_fips,
             )
             from policyengine_us.tools.period_branch import _input_keys
 
             sf_holder = simulation.get_holder("state_fips")
             cf_holder = simulation.get_holder("county_fips")
+            c_holder = (
+                simulation.get_holder("county")
+                if "county" in simulation.tax_benefit_system.variables
+                else None
+            )
+            cs_holder = (
+                simulation.get_holder("county_str")
+                if "county_str" in simulation.tax_benefit_system.variables
+                else None
+            )
             alias_holders = [
                 (alias, simulation.get_holder(alias))
                 for alias in ("state_code", "state_name", "state_code_str")
@@ -415,9 +429,29 @@ class state_fips(Variable):
             ]
             sf_input_keys = _input_keys(simulation)
             visible_branches = simulation._get_visible_branch_names()
+
+            def _stored_explicit_input(holder, var_name: str, kp):
+                if holder is None:
+                    return None
+                h_is_input = getattr(holder, "_is_input", None)
+                for vb in visible_branches:
+                    cand = holder._get_array_from_storage(kp, vb)
+                    if cand is None:
+                        continue
+                    if (var_name, vb, kp) in sf_input_keys and (
+                        h_is_input is None or h_is_input(kp, vb)
+                    ):
+                        return cand
+                    break
+                return None
+
             all_kp_sources = list(sf_holder.get_known_periods()) + list(
                 cf_holder.get_known_periods()
             )
+            if c_holder is not None:
+                all_kp_sources.extend(c_holder.get_known_periods())
+            if cs_holder is not None:
+                all_kp_sources.extend(cs_holder.get_known_periods())
             for _, ah in alias_holders:
                 all_kp_sources.extend(ah.get_known_periods())
             candidate_periods = sorted(
@@ -425,9 +459,11 @@ class state_fips(Variable):
                 key=lambda kp: kp.start,
                 reverse=True,
             )
+            name_to_fips_sf: dict[str, str] | None = None
+            value_to_fips_sf: dict[str, str] | None = None
             for kp in candidate_periods:
                 if kp.start < period.start:
-                    sf_arr = sf_holder.get_array(kp, simulation.branch_name)
+                    sf_arr = _stored_explicit_input(sf_holder, "state_fips", kp)
                     if sf_arr is not None:
                         sf_list = np.asarray(sf_arr).tolist()
                         for idx in np.flatnonzero(missing).tolist():
@@ -439,17 +475,7 @@ class state_fips(Variable):
                         if not missing.any():
                             break
                 for alias_name, ah in alias_holders:
-                    ah_is_input = getattr(ah, "_is_input", None)
-                    sa_arr = None
-                    for vb in visible_branches:
-                        cand = ah._get_array_from_storage(kp, vb)
-                        if cand is None:
-                            continue
-                        if (alias_name, vb, kp) in sf_input_keys and (
-                            ah_is_input is None or ah_is_input(kp, vb)
-                        ):
-                            sa_arr = cand
-                        break
+                    sa_arr = _stored_explicit_input(ah, alias_name, kp)
                     if sa_arr is None:
                         continue
                     sa_vals = (
@@ -470,7 +496,9 @@ class state_fips(Variable):
                             .strip()
                             .upper()
                         )
-                        sf_val = STATE_CODE_TO_FIPS.get(code_s)
+                        sf_val = STATE_CODE_TO_FIPS.get(
+                            code_s
+                        ) or STATE_FULL_NAME_TO_FIPS.get(code_s)
                         if sf_val is not None:
                             out[idx] = sf_val
                     missing = out == 0
@@ -478,7 +506,7 @@ class state_fips(Variable):
                         break
                 if not missing.any():
                     break
-                cf_arr = cf_holder.get_array(kp, simulation.branch_name)
+                cf_arr = _stored_explicit_input(cf_holder, "county_fips", kp)
                 if cf_arr is not None:
                     cf_list = np.asarray(cf_arr).tolist()
                     for idx in np.flatnonzero(missing).tolist():
@@ -490,6 +518,51 @@ class state_fips(Variable):
                         ).strip()
                         if len(text) == 5 and text.isascii() and text.isdigit():
                             sf_val = int(text[:2])
+                            if sf_val in STATE_FIPS_TO_CODE:
+                                out[idx] = sf_val
+                    missing = out == 0
+                    if not missing.any():
+                        break
+                c_arr = _stored_explicit_input(c_holder, "county", kp)
+                if c_arr is not None:
+                    c_fips = county_enum_to_fips(np.asarray(c_arr)).tolist()
+                    for idx in np.flatnonzero(missing).tolist():
+                        if idx >= len(c_fips):
+                            continue
+                        cf_s = str(c_fips[idx])
+                        if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit():
+                            sf_val = int(cf_s[:2])
+                            if sf_val in STATE_FIPS_TO_CODE:
+                                out[idx] = sf_val
+                    missing = out == 0
+                    if not missing.any():
+                        break
+                cs_arr = _stored_explicit_input(cs_holder, "county_str", kp)
+                if cs_arr is not None:
+                    if name_to_fips_sf is None or value_to_fips_sf is None:
+                        name_to_fips_sf, value_to_fips_sf, _ = _county_lookup_tables()
+                    cs_list = np.asarray(cs_arr).tolist()
+                    for idx in np.flatnonzero(missing).tolist():
+                        if idx >= len(cs_list) or cs_list[idx] is None:
+                            continue
+                        raw_cs = cs_list[idx]
+                        cs_s = (
+                            (
+                                raw_cs.decode("utf-8")
+                                if isinstance(raw_cs, bytes)
+                                else str(raw_cs)
+                            )
+                            .strip()
+                            .upper()
+                        )
+                        cf_s = name_to_fips_sf.get(cs_s) or value_to_fips_sf.get(cs_s)
+                        if (
+                            cf_s
+                            and len(cf_s) == 5
+                            and cf_s.isascii()
+                            and cf_s.isdigit()
+                        ):
+                            sf_val = int(cf_s[:2])
                             if sf_val in STATE_FIPS_TO_CODE:
                                 out[idx] = sf_val
                     missing = out == 0
