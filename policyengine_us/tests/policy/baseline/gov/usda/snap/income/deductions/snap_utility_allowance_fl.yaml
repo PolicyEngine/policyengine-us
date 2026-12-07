@@ -1,0 +1,217 @@
+# Florida SNAP utility allowances for FY2016 through FY2021, checked against
+# Florida Administrative Code rule 65A-1.603:
+# - FY2016 amounts (SUA $345, BUA $274, telephone $37): final rule text,
+#   notice 17051938, https://www.flrules.org/Gateway/View_notice.asp?id=17051938
+# - FY2017 amounts (SUA $338, BUA $270, telephone $39): final rule text,
+#   notice 19006003, https://www.flrules.org/Gateway/View_notice.asp?id=19006003
+# The model dates each fiscal year's amounts October 1. Florida's basic
+# utility allowance (BUA) is the model's limited utility allowance (LUA).
+
+- name: Florida household paying for cooling receives the FY2016 heating and cooling standard from October 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_200
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type:
+      2015-10: SUA
+    # 65A-1.603(2), notice 17051938: SUA of $345.
+    snap_utility_allowance:
+      2015-10: 345
+
+- name: Florida household paying for cooling receives the FY2016 then FY2017 heating and cooling standard in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_200
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type:
+      2016-01: SUA
+      2016-10: SUA
+    # 65A-1.603(2): $345 (notice 17051938) through September 2016,
+    # then $338 (notice 19006003) from October 2016.
+    snap_utility_allowance:
+      2016-01: 345
+      2016-09: 345
+      2016-10: 338
+      2016-12: 338
+
+- name: Florida FY2017 heating and cooling standard runs through September 2017 and the stored FY2018 amount follows
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_200
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    # 65A-1.603(2), notice 19006003: $338; the FY2018 amount of $347 is
+    # already stored.
+    snap_utility_allowance:
+      2017-01: 338
+      2017-09: 338
+      2017-10: 347
+
+- name: Florida household with electricity and water bills but no heating or cooling receives the FY2016 then FY2017 basic utility allowance
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        pre_subsidy_electricity_expense: 1_200
+        water_expense: 480
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    count_distinct_utility_expenses: 2
+    snap_utility_allowance_type:
+      2016-01: LUA
+      2016-10: LUA
+    # 65A-1.603(3): BUA of $274 (notice 17051938), then $270 (notice
+    # 19006003) from October 2016.
+    snap_utility_allowance:
+      2016-01: 274
+      2016-09: 274
+      2016-10: 270
+
+- name: Florida household with electricity and phone bills receives the FY2016 basic utility allowance without the telephone standard
+  period: 2016-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        pre_subsidy_electricity_expense: 1_200
+        phone_expense: 600
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type: LUA
+    # 65A-1.603(3), notice 17051938: the BUA of $274 applies, and "any
+    # additional utility expenses, including the telephone standard, are
+    # not used".
+    snap_utility_allowance: 274
+
+- name: Florida household with electricity and water bills but no heating or cooling receives the FY2019 then FY2020 basic utility allowance
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        pre_subsidy_electricity_expense: 1_200
+        water_expense: 480
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type:
+      2019-01: LUA
+      2019-10: LUA
+    # Stored FY2019 ($290) and FY2020 ($291) BUA amounts, which apply once
+    # the BUA is active for Florida before October 2021.
+    snap_utility_allowance:
+      2019-01: 290
+      2019-10: 291
+
+- name: Florida household with electricity and water bills receives the FY2021 basic utility allowance in September 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        pre_subsidy_electricity_expense: 1_200
+        water_expense: 480
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type:
+      2021-09: LUA
+    # Stored FY2021 BUA amount.
+    snap_utility_allowance:
+      2021-09: 293
+
+- name: Florida household with only a phone bill receives the FY2016 then FY2017 telephone standard
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        phone_expense: 600
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type:
+      2016-01: IUA
+      2016-10: IUA
+    # 65A-1.603(4): telephone standard of $37 (notice 17051938), then $39
+    # (notice 19006003) from October 2016.
+    snap_utility_allowance:
+      2016-01: 37
+      2016-09: 37
+      2016-10: 39
