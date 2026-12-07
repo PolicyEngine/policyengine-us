@@ -5159,21 +5159,55 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 arr = _read_exact_branch_raw(inp_p)
                 if arr is not None:
                     saved_raw_caches[inp_p] = arr.copy()
-        anc_branches = [branch]
+        anc_branches = []
         _pb_del = getattr(simulation, "parent_branch", None)
         while _pb_del is not None:
             _pbn_del = getattr(_pb_del, "branch_name", None)
-            if _pbn_del and _pbn_del not in anc_branches:
+            if _pbn_del and _pbn_del != branch and _pbn_del not in anc_branches:
                 anc_branches.append(_pbn_del)
             _pb_del = getattr(_pb_del, "parent_branch", None)
-        if "default" not in anc_branches:
+        if branch != "default" and "default" not in anc_branches:
             anc_branches.append("default")
+        from policyengine_core import periods as _pe_del
+
         for kp in to_del:
+            holder_obj.delete_arrays(kp, branch_name=branch)
             for _abn in anc_branches:
-                if _abn == branch or (
-                    kp not in holder_obj.get_input_periods(branch_name=_abn)
-                ):
-                    holder_obj.delete_arrays(kp, branch_name=_abn)
+                if kp in holder_obj.get_input_periods(branch_name=_abn):
+                    continue
+                if mem_st is not None and mem_st.has(kp, _abn):
+                    _p_ex = (
+                        _pe_del.period(_pe_del.ETERNITY)
+                        if getattr(mem_st, "is_eternal", False)
+                        else _pe_del.period(kp)
+                    )
+                    _is_ui_m = callable(stores_ui) and stores_ui(
+                        kp, _abn, storage_name="memory"
+                    )
+                    if not _is_ui_m and mem_st.is_derived(kp, _abn):
+                        mem_st._arrays.pop(f"{_abn}:{_p_ex}", None)
+                        for _fn_n in (
+                            "_stop_sharing_dropped_keys",
+                            "_unmark_dropped_keys",
+                            "_forget_dropped_numbers",
+                        ):
+                            _fn = getattr(mem_st, _fn_n, None)
+                            if callable(_fn):
+                                _fn()
+                if disk_st is not None and disk_st.has(kp, _abn):
+                    _p_ex = (
+                        _pe_del.period(_pe_del.ETERNITY)
+                        if getattr(disk_st, "is_eternal", False)
+                        else _pe_del.period(kp)
+                    )
+                    _is_ui_d = callable(stores_ui) and stores_ui(
+                        kp, _abn, storage_name="disk"
+                    )
+                    if not _is_ui_d and disk_st.is_derived(kp, _abn):
+                        disk_st._files.pop(f"{_abn}_{_p_ex}", None)
+                        _fn_d = getattr(disk_st, "_forget_dropped_keys", None)
+                        if callable(_fn_d):
+                            _fn_d()
             if _fast_cache is not None:
                 _fast_cache.pop((var_key, kp), None)
         for inp_p, inp_arr in saved_inputs.items():
