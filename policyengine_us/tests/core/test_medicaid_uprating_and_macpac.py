@@ -582,9 +582,22 @@ def test_dataset_mode_allocates_projected_state_total_when_enrollment_changes():
     )
     sim.is_over_dataset = True
 
-    cost_2024 = float(sim.calculate("medicaid_cost_if_enrolled", 2024)[0])
-    cost_2025 = float(sim.calculate("medicaid_cost_if_enrolled", 2025)[0])
-    assert cost_2025 / cost_2024 == pytest.approx(
+    cost_2024 = sim.calculate("medicaid_cost", 2024)
+    cost_2025 = sim.calculate("medicaid_cost", 2025)
+    weights_2024 = sim.calculate("person_weight", 2024)
+    weights_2025 = sim.calculate("person_weight", 2025)
+
+    # Realized state spending matches projected TX totals in both years, the
+    # departing enrollee's cost drops to zero, and the remaining enrollee's
+    # cost grows by 2 x bridged factor.
+    assert np.sum(weights_2024 * cost_2024) == pytest.approx(
+        MEDICAID.totals.spending.TX("2024-01-01"), rel=1e-5
+    )
+    assert np.sum(weights_2025 * cost_2025) == pytest.approx(
+        MEDICAID.totals.spending.TX("2025-01-01"), rel=1e-5
+    )
+    assert float(cost_2025[1]) == 0.0
+    assert float(cost_2025[0]) / float(cost_2024[0]) == pytest.approx(
         2.0 * _independent_bridged_factor(2025), rel=1e-5
     )
 
@@ -729,6 +742,43 @@ def test_extend_medicaid_totals_preserves_future_entry_and_re_extension():
         2_000.0 * (13_230.0 / 12_600.0) * (103.0 / 102.0), rel=1e-12
     )
 
+    # Sequential extension with a distant future override (2028) must not insert
+    # a 2027 rollback that corrupts a later extension through 2027.
+    t_staged = _minimal_medicaid_tree(
+        spending_nj={"2024-01-01": 1_000.0, "2028-01-01": 2_000.0}
+    )
+    extend_medicaid_totals(t_staged, end_year=2026)
+    extend_medicaid_totals(t_staged, end_year=2027)
+    t_direct = _minimal_medicaid_tree(
+        spending_nj={"2024-01-01": 1_000.0, "2028-01-01": 2_000.0}
+    )
+    extend_medicaid_totals(t_direct, end_year=2027)
+    assert t_staged.calibration.gov.hhs.medicaid.totals.spending.NJ(
+        "2027-01-01"
+    ) == pytest.approx(
+        t_direct.calibration.gov.hhs.medicaid.totals.spending.NJ("2027-01-01"),
+        rel=1e-12,
+    )
+    assert t_staged.calibration.gov.hhs.medicaid.totals.spending.NJ("2028-01-01") == (
+        2_000.0
+    )
+
+    # Filling a gap (2025) preserves an existing 2026-01-01 entry and its metadata.
+    t_meta = _minimal_medicaid_tree(
+        spending_nj={
+            "2024-01-01": 1_000.0,
+            "2026-01-01": {"value": 2_000.0, "metadata": {"reference": "custom-ref"}},
+        }
+    )
+    extend_medicaid_totals(t_meta, end_year=2026)
+    entry_2026 = next(
+        v
+        for v in t_meta.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list
+        if v.instant_str == "2026-01-01"
+    )
+    assert entry_2026.value == 2_000.0
+    assert entry_2026.metadata.get("reference") == "custom-ref"
+
     # Sequential extension (2026 then 2027) matches single-pass extension to 2027.
     t1 = _minimal_medicaid_tree()
     extend_medicaid_totals(t1, end_year=2026)
@@ -795,6 +845,22 @@ def test_extend_medicaid_totals_validates_atomically():
     )
     assert (
         len(zero_en_tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list)
+        == 1
+    )
+
+    # Temporary mid-year zero enrollment (e.g. Jul-Sep = 0, Oct = 100) must be rejected.
+    mid_zero_tree = _minimal_medicaid_tree(
+        enrollment_nj={
+            "2024-01-01": 100.0,
+            "2025-01-01": 100.0,
+            "2025-07-01": 0.0,
+            "2025-10-01": 100.0,
+        }
+    )
+    with pytest.raises(ValueError, match="zero enrollment"):
+        extend_medicaid_totals(mid_zero_tree, end_year=2025)
+    assert (
+        len(mid_zero_tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list)
         == 1
     )
 

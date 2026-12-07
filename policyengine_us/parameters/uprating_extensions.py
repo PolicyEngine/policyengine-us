@@ -1,5 +1,6 @@
 """Unified script to extend all uprating factors through 2100."""
 
+import bisect
 import datetime
 import math
 from decimal import ROUND_HALF_UP, Decimal
@@ -2157,8 +2158,10 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
     ``calibration.gov.census.populations.total``. Under the same projection
     rule, dataset per-enrollee costs grow at the identical per-enrollee
     medical-cost path whenever baseline enrollment shares and relative SLCSP
-    cost indices stay fixed, while any change in simulated enrollment or SLCSP
-    composition continues to allocate the projected state spending total.
+    cost indices stay fixed; on baseline runs with a positive weighted state
+    denominator, realized state spending still matches the projected state
+    spending total when simulated enrollment or SLCSP composition changes
+    (reform runs reuse the baseline denominator).
 
     Per-enrollee medical-cost growth uses:
 
@@ -2269,37 +2272,25 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
     enrollment_missing = {
         s: missing_january_years(enrollment_entries[s]) for s in state_names
     }
-    spending_needs_hold = {
-        s: spending_entries[s][-1][0] <= f"{end_year}-01-01"
-        and int(spending_entries[s][0][0][:4]) <= end_year
-        for s in state_names
-    }
-    enrollment_needs_hold = {
-        s: enrollment_entries[s][-1][0] <= f"{end_year}-01-01"
-        and int(enrollment_entries[s][0][0][:4]) <= end_year
-        for s in state_names
-    }
 
     any_spending_missing = any(spending_missing.values())
     any_enrollment_missing = any(enrollment_missing.values())
-    if not any_spending_missing and not any_enrollment_missing:
-        return
-
-    needed_years = [
-        min(missing) - 1
-        for missing in (*spending_missing.values(), *enrollment_missing.values())
-        if missing
-    ]
-    min_year = min(needed_years)
 
     pop_by_year: Dict[int, float] = {}
-    for year in range(min_year, end_year + 1):
-        period = f"{year}-01-01"
-        pop_by_year[year] = validate_positive(
-            population.name, period, population(period)
-        )
-
     per_enrollee_index: Dict[int, float] = {}
+    if any_spending_missing or any_enrollment_missing:
+        needed_years = [
+            min(missing) - 1
+            for missing in (*spending_missing.values(), *enrollment_missing.values())
+            if missing
+        ]
+        min_year = min(needed_years)
+        for year in range(min_year, end_year + 1):
+            period = f"{year}-01-01"
+            pop_by_year[year] = validate_positive(
+                population.name, period, population(period)
+            )
+
     if any_spending_missing:
         min_sp_year = min(
             min(missing) - 1 for missing in spending_missing.values() if missing
@@ -2344,16 +2335,11 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
             by_year.setdefault(int(d_str[:4]), []).append((d_str, val))
 
         missing_set = set(missing_years)
+        future_entries = [d for d, _ in entries if d > f"{end_year}-12-31"]
         writes = []
-        jan_vals: Dict[int, float] = {}
-        end_vals: Dict[int, float] = {}
+        timeline: list[tuple[str, float]] = list(entries)
         anchor_year = first_year
         anchor_val = by_year[first_year][-1][1]
-        if any(d.endswith("-01-01") for d, _ in by_year[first_year]):
-            jan_vals[first_year] = next(
-                v for d, v in by_year[first_year] if d.endswith("-01-01")
-            )
-        end_vals[first_year] = anchor_val
 
         for year in range(first_year + 1, end_year + 1):
             year_entries = by_year.get(year, [])
@@ -2372,66 +2358,74 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
                     )
                 if mid_year_entries:
                     first_mid = datetime.date.fromisoformat(mid_year_entries[0][0])
-                    stop_str = (first_mid - datetime.timedelta(days=1)).isoformat()
+                    stop_str: Optional[str] = (
+                        first_mid - datetime.timedelta(days=1)
+                    ).isoformat()
+                elif year == end_year:
+                    if future_entries:
+                        next_future = datetime.date.fromisoformat(future_entries[0])
+                        stop_str = (
+                            next_future - datetime.timedelta(days=1)
+                        ).isoformat()
+                    else:
+                        stop_str = None
                 else:
                     stop_str = f"{year}-12-31"
                 writes.append((param, jan_str, stop_str, projected))
-                jan_val = projected
+                timeline.append((jan_str, projected))
             else:
                 jan_val = next(v for d, v in year_entries if d == jan_str)
                 anchor_year = year
                 anchor_val = jan_val
 
-            jan_vals[year] = jan_val
             if mid_year_entries:
                 anchor_year = year
                 anchor_val = mid_year_entries[-1][1]
-                end_vals[year] = anchor_val
-            else:
-                end_vals[year] = jan_val
 
-        return writes, jan_vals, end_vals
+        timeline.sort(key=lambda item: item[0])
+        return writes, timeline
+
+    def value_at(timeline: list[tuple[str, float]], date_str: str) -> Optional[float]:
+        dates = [d for d, _ in timeline]
+        idx = bisect.bisect_right(dates, date_str) - 1
+        return timeline[idx][1] if idx >= 0 else None
 
     planned_writes = []
-    planned_holds = []
+    end_cutoff = f"{end_year}-12-31"
 
     for state in state_names:
         sp_param = spending_states[state]
         en_param = enrollment_states[state]
-        sp_writes, sp_jan, sp_end = plan_state_series(
+        sp_writes, sp_timeline = plan_state_series(
             sp_param, spending_entries[state], spending_missing[state], True
         )
-        en_writes, en_jan, en_end = plan_state_series(
+        en_writes, en_timeline = plan_state_series(
             en_param, enrollment_entries[state], enrollment_missing[state], False
         )
 
-        # Validate spending/enrollment pairing across all active years before mutating.
-        for year in sorted(set(sp_jan) & set(en_jan)):
-            if sp_jan[year] > 0 and en_jan[year] == 0:
+        # Validate effective spending/enrollment pair at every change date
+        # through end_year (including temporary mid-year zero enrollment).
+        check_dates = sorted(
+            {d for d, _ in (*sp_timeline, *en_timeline) if d <= end_cutoff}
+        )
+        for d_str in check_dates:
+            sp_val = value_at(sp_timeline, d_str)
+            en_val = value_at(en_timeline, d_str)
+            if sp_val is not None and en_val is not None and sp_val > 0 and en_val == 0:
                 raise ValueError(
                     f"Positive Medicaid spending cannot pair with zero enrollment "
-                    f"for {state} in {year}."
-                )
-        for year in sorted(set(sp_end) & set(en_end)):
-            if sp_end[year] > 0 and en_end[year] == 0:
-                raise ValueError(
-                    f"Positive Medicaid spending cannot pair with zero enrollment "
-                    f"for {state} in {year}."
+                    f"for {state} on {d_str}."
                 )
 
         planned_writes.extend(en_writes)
         planned_writes.extend(sp_writes)
 
-        if enrollment_missing[state] and enrollment_needs_hold[state]:
-            planned_holds.append((en_param, f"{end_year}-01-01", en_jan[end_year]))
-        if spending_missing[state] and spending_needs_hold[state]:
-            planned_holds.append((sp_param, f"{end_year}-01-01", sp_jan[end_year]))
-
-    # All states and years validated; commit writes atomically.
+    # All states and change dates validated; commit writes atomically.
     for param, start_str, stop_str, val in planned_writes:
-        param.update(start=instant(start_str), stop=instant(stop_str), value=val)
-    for param, hold_start, hold_val in planned_holds:
-        param.update(start=instant(hold_start), value=hold_val)
+        if stop_str is None:
+            param.update(start=instant(start_str), value=val)
+        else:
+            param.update(start=instant(start_str), stop=instant(stop_str), value=val)
 
 
 def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
