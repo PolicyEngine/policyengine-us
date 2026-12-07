@@ -1,0 +1,146 @@
+Source: https://www.legis.iowa.gov/docs/code/2026/633C.1.pdf ; https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf ; https://www.legis.iowa.gov/docs/iac/rule/11-26-2025.441.75.80.pdf ; https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf ; https://hhs.iowa.gov/media/18990/download#page=1 ; https://hhs.iowa.gov/media/4015/download#page=20 ; https://hhs.iowa.gov/media/4015/download#page=26 ; https://hhs.iowa.gov/media/4011/download#page=35 ; https://secure.ssa.gov/poms.nsf/lnx/0500815050
+Extracted: Complete verbatim Iowa Code 2026 § 633C.1(1),(12), § 633C.3(1)-(3), Iowa Admin. Code r. 441-75.80(1), 441-75.82(3)(d) & 441-75.82(4)(d), SSA POMS SI 00815.050 D.2.c.1, and Iowa HHS Employees' Manual Title 8 Ch. I (pp. 17, 23, 46-48) & Ch. E (pp. 30, 44) on 2026-12-04
+
+=== Iowa Code 2026, Section 633C.1(1), (12) (Definitions) ===
+1. “Available monthly income” means in reference to a medical assistance income trust beneficiary, any income received directly by the beneficiary, not from the trust, that counts as income in determining eligibility for medical assistance and any amounts paid to or otherwise made available to the beneficiary by the trustee pursuant to section 633C.3, subsection 1, paragraph “b”, or section 633C.3, subsection 2, paragraph “b”.
+12. “Total monthly income” means in reference to a medical assistance income trust beneficiary, income received directly by the beneficiary, not from the trust, that counts as income in determining eligibility for medical assistance, income of the beneficiary received by the trust that would otherwise count as income in determining the beneficiary’s eligibility for medical assistance, and income or earnings of the trust received by the trust.
+
+=== Iowa Code 2026, Section 633C.3 (Disposition of medical assistance income trusts) ===
+633C.3 Disposition of medical assistance income trusts.
+1. Regardless of the terms of a medical assistance income trust, if the beneficiary’s total monthly income is less than one hundred twenty-five percent of the average statewide charge for nursing facility services to a private-pay resident of a nursing facility, then, during the life of the beneficiary, any property received or held by the trust shall be expended only as follows, as applicable, and in the following order of priority:
+a. A reasonable amount may be paid or set aside each month for necessary expenses of the trust, not to exceed ten dollars per month without court approval.
+b. From the remaining principal or income of the trust, amounts may be paid for expenses that qualify as required deductions from income pursuant to 42 C.F.R. §435.725(c) or 435.726(c) for purposes of determining the amount by which medical assistance payments under chapter 249A for institutional services or for home and community-based services provided under a federal waiver will be reduced based on the beneficiary’s income.
+c. If the beneficiary is an institutionalized individual or receiving home and community-based services provided under a federal waiver, the remaining principal or income of the trust shall be paid directly to the provider of institutional care or home and community-based services, on a monthly basis, for any cost not paid under paragraph “b”, to reduce any amount paid as medical assistance under chapter 249A.
+d. Any remaining principal or income of the trust may, at the trustee’s discretion or as directed by the terms of the trust, be paid directly to providers of other medical care or services that would otherwise be covered by medical assistance, paid to the state as reimbursement for medical assistance paid on behalf of the beneficiary, or retained by the trust.
+2. Regardless of the terms of a medical assistance income trust, if the beneficiary’s total monthly income is at or above one hundred twenty-five percent of the average statewide charge for nursing facility services to a private-pay resident, then, during the life of the beneficiary, any property received or held by the trust shall be expended only as follows, as applicable, in the following order of priority:
+a. A reasonable amount may be paid or set aside each month for necessary expenses of the trust, not to exceed ten dollars per month without court approval.
+b. All remaining property received or held by the trust shall be paid to or otherwise made available to the beneficiary on a monthly basis, to be counted as income or a resource in determining eligibility for medical assistance under chapter 249A.
+3. Subsections 1 and 2 shall apply to the following beneficiaries; however, the following amounts indicated shall be applied in lieu of the statewide average charge for nursing facility services:
+a. For a beneficiary who meets the medical assistance level of care requirements for services in an intermediate care facility for persons with an intellectual disability and who either resides in an intermediate care facility for persons with an intellectual disability or is eligible for services under the medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the maximum monthly medical assistance payment rate for services in an intermediate care facility for persons with an intellectual disability.
+b. For a beneficiary who meets the medical assistance level of care requirements for services in a psychiatric medical institution for children and who resides in a psychiatric medical institution for children, the applicable rate is the statewide average charge to private-pay patients for psychiatric medical institution for children care.
+c. For a beneficiary who meets the medical assistance level of care requirements for services in a state mental health institute and who either resides in a state mental health institute or is eligible for services under a medical assistance home and community-based services waiver except that the beneficiary’s income exceeds the allowable maximum, the applicable rate is the statewide average charge for state mental health institute care.
+d. For a beneficiary who meets the medical assistance level of care requirements for services in a nursing facility and is receiving care or is receiving specialized care such as an adult receiving Alzheimer’s care, a child receiving skilled nursing facility care, or an adult or child receiving skilled nursing facility care for neurological disorders, the applicable rate is the statewide average charge for nursing facility services for the services or specialized services provided.
+
+=== Iowa Admin. Code r. 441-75.82(3)(d) (First-of-Month CSRA Snapshot vs Federal Beginning-of-Stay Snapshot) ===
+d. Method of attribution. The resources attributed to the institutionalized spouse shall be one-half of the documented resources of both the institutionalized spouse and the community spouse as of the first moment of the first day of the month of the spouse’s first entry to a medical facility. However, if one-half of the resources is less than the minimum set by the federal spousal impoverishment provisions, then the greater of $24,000 or the federally established minimum will be protected for the community spouse. Also, when one-half of the resources attributed to the community spouse exceeds the maximum amount allowed as a community spouse resource allowance under the federal spousal impoverishment provisions, the amount over the maximum will be attributed to the institutionalized spouse. (The minimum and maximum limits are indexed annually according to the consumer price index.) The federal spousal impoverishment provisions are defined in Section 1924(f)(2)(A)(i) of the Act (42 U.S.C. §1396r-5(f)(2)(A)(i)). If the institutionalized spouse has transferred resources to the community spouse under a court order for the support of the community spouse, the amount transferred will be the amount attributed to the community spouse if it exceeds the specified limits above.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I (General Letter No. 8-I-90, July 10, 2026 — PDF Page 1) ===
+321 E. 12th Street, Des Moines, IA 50319-0114
+
+July 10, 2026
+GENERAL LETTER NO. 8-I-90
+ISSUED BY: Bureau of Economic Assistance
+Division of Community Access and Eligibility
+SUBJECT: Employees’ Manual, Title 8, Chapter I, Medicaid Institutions, 24, 26, 28, 29, 30-33, 38-44, 46-59, 61 and 62, 66-68, 73, 75-78, 82 and 83, revised.
+Summary
+This chapter is revised to update the amounts that represent 125 percent of the statewide average charges for care in facilities. Use these amounts to determine if a person with a medical assistance income trust (MAIT) qualifies for facility payment.
+Effective Date
+July 1, 2026.
+Material Superseded
+Remove the following pages from Employees’ Manual, Title 8, Chapter I, and destroy them:
+Page | Date
+24, 26, 28, 29, 30-33, 38-44, 46-59, 61 and 62, 66-68, 73, 75-78, 82 and 83 | May 22, 2026
+Additional Information
+Refer questions about this general letter to your area income maintenance administrator.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 46 (Revised July 10, 2026, PDF Page 17) ===
+Members With a Medical Assistance Income Trust (MAIT)
+Legal reference: 441 IAC 75.24(249A)
+People with income in excess of 300 percent of the SSI benefit for one person may qualify for Medicaid payment for institutional care using a medical assistance income trust. A person with such a trust qualifies for facility payment only if the person’s total gross monthly income does not exceed 125 percent of the statewide average charge for the type of facility or level of care the person meets.
+If the person’s total income is less than 125 percent of the statewide average charge for care, the trust makes payments to raise the person’s countable income up to but not above the 300% limit. This allows the person to be income-eligible for Medicaid payment for facility care. See 125 Percent of the Statewide Average Charge for Care.
+Unless the trust document provides otherwise, the trust is effective as of the date the document is executed and the trust is funded. If the trust document is signed but not funded, the trust becomes effective the first month that income is assigned to the trust. For example, if the trust document is signed after the first of the month, and the income for the month is assigned to that trust, then only income that the trustee makes available to the member is counted for eligibility during that month.
+See 8-D, Trusts for more information about requirements for medical assistance income trusts. Iowa law requires certain deductions be allowed from the trust beneficiary’s gross income when determining client participation.
+The following sections explain:
+- 125 Percent of the statewide average charges for care
+- Trust payments
+- Determination of client participation
+
+125 Percent of the Statewide Average Charge for Care
+Legal reference: 441 IAC 75.24(3)“b”
+Charge for care figures are:
+Type of Care | July 1, 2025 June 30, 2026 | July 1, 2026 – June 30, 2027
+Nursing facility | $11,713.75 | $12,002.50
+PMIC | $26,477.50 | $25,275.00
+MHI | $37,795.00 | $37,795.00
+ICF/ID | $55,721.25 | $61,526.25
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 47 (Revised July 10, 2026, PDF Page 18) ===
+Substitute a higher amount for 125 percent of the average statewide charge for nursing facility care in the following situations:
+If the trust beneficiary meets the level of care requirements for… | Then use this amount in the income comparison:
+Nursing facility care and receives some type of specialized care (e.g., care in a Medicare-certified hospital-based nursing facility or a nursing facility providing care to special populations such as an Alzheimer’s unit, pediatric skilled care, or skilled care for brain injury) | The cost of the type of specialized care being received. In general, use the rate charged by the facility.
+Skilled nursing care and is eligible for HCBS waiver or programs for all-inclusive care for the elderly (PACE) services except for income | The costs in a facility providing the type of care being received
+Services in a PMIC and resides in a PMIC | The 125 percent of the statewide average charge to private-pay patients for PMIC care
+Services in an MHI and resides in a state MHI | The 125 percent of the statewide average charge for state MHI care
+Services in an MHI and is eligible for HCBS waiver or PACE services except for income | The 125 percent of the statewide average charge for state MHI care
+Services in an ICF/ID and resides in an ICF/ID | The 125 percent of the maximum monthly Medicaid payment rate for services in an ICF/ID
+
+Trust Payments
+Legal reference: Iowa Code Section 633C.3
+If the total income received by the beneficiary of a medical assistance income trust, including income received or generated by the trust, is less than 125 percent of the applicable statewide average charge for care, Iowa law allows the following deductions (trust payments) from gross income to determine client participation:
+1. A reasonable amount may be paid or set aside for trust administration fee not to exceed $10 per month without court approval. This payment is not considered income to the client.
+2. An amount for the needs of the beneficiary:
+- A personal needs allowance of $55 for a medical facility resident plus additional amounts for personal needs in the month of entry or discharge, as appropriate. NOTE: Exclude $90 of VA pension income per Income Exempt from Client Participation.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 48 (Revised July 10, 2026, PDF Page 19) ===
+- A maintenance allowance of 300% of the current SSI income limit for a waiver member or a PACE enrollee.
+3. An amount for the needs of dependents:
+- An amount diverted to the community spouse to raise the spouse’s income to the minimum monthly maintenance needs allowance.
+- A deduction for minor or dependent children, dependent parents, or the dependent siblings of either spouse living at home.
+Determine the deduction according to Deduction for the Maintenance Needs of Spouse and Dependents.
+4. An amount for unmet medical needs, determined according to Deduction for Unmet Medical Needs.
+5. Any amount of income remaining, up to the Medicaid rate, is paid directly to the medical facility, a waiver service provider, or the PACE provider. This payment is not considered income to the client.
+6. At the trustee’s option, payment may be paid directly to other medical providers that would otherwise be covered by Medicaid or may be paid to reimburse Medicaid. This payment is not considered income to the client.
+7. Any remaining income must be retained in the trust until the beneficiary’s death, or, if the trust is abolished, must be paid to the state of Iowa.
+
+1. Mrs. S is in a nursing facility at nursing facility level of care. She has social security benefits of $974 and a pension of $780, for total gross monthly income of $1,754. Mrs. S did not really need a medical assistance income trust but is paying all of her income to the trust.
+Mrs. S’s total income is less than 125 percent of the average charge for nursing facility level of care. The trust will pay her all of the available income. Count the payment from the trust to Mrs. S as income. She is income-eligible for Medicaid payment of nursing facility care using the medical assistance income trust.
+
+2. Mr. T is in a nursing facility at the nursing facility level of care. He has social security benefits of $1,500 and a monthly pension of $1,138 per month. Only his social security check is deposited into his medical assistance income trust.
+Mr. T’s total income is less than 125 percent of the average charge for nursing facility care. The trust may set aside $10 per month for administration. The trust will pay Mr. T the $55 personal needs allowance each month Mr. T is income-eligible for Medicaid payment of nursing facility care using the medical assistance income trust.
+
+=== Iowa Admin. Code r. 441-75.80(1) (SSI Policy Reference) ===
+75.80(1) SSI policy reference. The statutes, regulations, and policy governing eligibility for SSI (collectively, “SSI policies”) are found in Title XVI of the Act (42 U.S.C. Sections 1381 through 1383f), in the federal regulations promulgated pursuant to Title XVI of the Act (20 CFR 416.101 to 416.2227), and in Part 5 of the program operations manual system published by the SSA.
+
+=== SSA POMS SI 00815.050 D.2.c.1 (Cash Received in Conjunction With Medical or Social Services) ===
+Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income.
+
+=== Iowa Admin. Code r. 441-75.82(4)(d) (Spouses Institutionalized and Living Apart — Entry-Month Resource Combination) ===
+d. Spouses institutionalized and living apart. Partners in a marriage who are both institutionalized, although not residing in the same room of the institution, will be treated as individuals effective the month after the month the partners cease living together. If they live in the same facility after six months of continuous residence, they may be considered as a couple for Medicaid effective the first day of the seventh calendar month of continuous residency if one partner would be ineligible for Medicaid or would receive reduced benefits by considering them separately or if they choose to be considered together. In the month of entry into a medical institution, all resources of both spouses will be combined and will be subject to the resource limit for a married couple.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 17 (PDF Page 20) — When Both Spouses Are in an Institution ===
+When both spouses are institutionalized and living in different facilities, treat each as a single individual. Do not count the income and resources of one spouse to determine the eligibility of the other spouse.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter I, Printed Page 23 (PDF Page 26) & Chapter E, Printed Page 30 (PDF Page 35) — Flat-Rate Insurance Benefits ===
+Benefits insurance policies that are paid to the policyholder are considered available to pay for facility care. Add them to the client participation for the benefit calculation. These payments are not considered income for eligibility as long as they are applied to the member’s cost of care. Any insurance payment retained by the member is considered income in the month of receipt and must be included in the eligibility determination.
+
+NOTE: Benefits from insurance policies that pay a flat rate to an individual are not considered income if:
+• The policy was purchased to pay for medical care and with regard to anticipated charges,
+• The benefit is payable only if the policy holder actually receives the type of medical care for which the policy was purchased, and
+• The benefit is actually used to pay for medical care for which the policy was purchased.
+
+=== Iowa HHS Employees' Manual, Title 8, Chapter E, Printed Page 44 (PDF Page 49, Revised April 11, 2025, citing Youngberg vs. Iowa DHS, Polk Co. District Court No. AA3294, June 12, 2000) ===
+Third-Party Payments
+Direct payment of a person’s bills by a third party is not considered income, unless the bills are for food or shelter.
+Third-party payments include medical services payments, such as:
+• Benefits from insurance policies that pay a flat rate to an individual if:
+  • The policy was purchased to pay for medical care and with regard to anticipated charges,
+  • The benefit is payable only if the policy holder actually receives the type of medical care of which the policy was purchased, and
+  • The benefit is actually used to pay for medical care for which the policy was purchased.
+
+
+=== Approved Iowa Medicaid State Plan Amendment IA-25-0031 (Non-MAGI Methodologies, Approved Nov. 24, 2025, Effective Jan. 1, 2026, p. 8) ===
+C. Financial Responsibility of Relatives
+1. In determining financial eligibility for an individual, the state does not include income and resources from anyone other than the individual's spouse, and for individuals under age 21 or who have blindness or disability, the individual's parent.
+a. The state includes the income and resources of a spouse or parent only when they are living with the individual in the same household, except as follows:
+i. In the case of spouses who are age 65 or older or who have blindness or disability and who share the same room in a Medicaid institution, the state:
+[SELECTED] (1) Considers these couples either as living together or as living separately for the purpose of counting income and resources, whichever is more advantageous to the couple.
+[UNSELECTED] (2) Considers these couples as living separately for the purpose of counting income and resources.
+
+=== Iowa Admin. Code r. 441-75.82(2)(b) & 75.82(4)(c) (Spouses Institutionalized and Living Together — Six-Month Rule) ===
+75.82(2)(b) Spouses institutionalized and living together. Partners in a marriage who are residing in the same room in a medical institution will be treated as a couple until the first day of the seventh calendar month that they continuously reside in the facility. The couple may continue to be considered as a couple for Medicaid effective the first day of the seventh calendar month of continuous residency if one partner would be ineligible for Medicaid or receive reduced benefits by considering them separate individuals or if they choose to be considered together. When spouses are treated as a couple, the combined income of the couple shall not exceed twice the amount of the income limit established in subrule 75.6(4). Persons treated together as a couple for income must be treated together for resources, and persons treated individually for income must be treated individually for resources. Spouses residing in the same room in a medical institution may be treated as individuals effective the first day of the seventh calendar month. The income of each spouse shall not exceed the income limit established in subrule 75.6(4).
+75.82(4)(c) Spouses institutionalized and living together. The combined resources of both partners in a marriage who are residing in the same room in a medical institution will be subject to the resource limit for a married couple until the first of the seventh calendar month that they continuously reside in the facility. The couple may continue to be considered as a couple for Medicaid effective with the seventh month if one partner would be ineligible for Medicaid or would receive reduced benefits by considering them separately or if they choose to be considered together. Persons treated together as a couple for resources must be treated together for income, and persons treated individually for resources must be treated individually for income. Effective the first of the seventh calendar month of continuous residence, they may be treated as individuals, with the resource limit for each spouse the limit for a single person.
+
+=== Iowa Admin. Code r. 441-75.82(2)(c) (Spouses Institutionalized and Living Apart — Month-Seven Income Election) ===
+75.82(2)(c) Spouses institutionalized and living apart. Partners in a marriage who are both institutionalized, although not residing in the same room of the institution, will be treated as individuals effective the month after the month the partners cease living together. Their income will be treated separately for eligibility. If they live in the same facility after six months of continuous residence, they may be considered as a couple for Medicaid effective the first day of the seventh calendar month of continuous residency if one partner would be ineligible for Medicaid or receive reduced benefits by considering them separate individuals or if they choose to be considered together.
+In the month of entry into a medical institution, income shall not exceed the amount of the income limit established in subrule 75.6(4).
+Contrast 42 C.F.R. § 435.602(a)(2)(iii)-(iv) and Approved Iowa State Plan Amendment IA-25-0031 section C.1.a (eff. Jan. 1, 2026), which restrict institutional couple budgeting to spouses sharing the same room.

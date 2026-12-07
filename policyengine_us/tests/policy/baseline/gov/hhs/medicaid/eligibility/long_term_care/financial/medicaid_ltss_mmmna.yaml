@@ -719,3 +719,39 @@
       h_ky: {members: [ky_jan_mmmna], state_code: {2026: KY}}
   output:
     medicaid_ltss_mmmna: [2_850.625]
+
+- name: Case 18, Iowa, Nevada, and South Carolina flat federal-maximum MMMNA ($4,066.50 in 2026).
+  period: 2026-07
+  input:
+    people:
+      ia_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      nv_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      sc_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+    marital_units:
+      m1: {members: [ia_flat_max]}
+      m2: {members: [nv_flat_max]}
+      m3: {members: [sc_flat_max]}
+    households:
+      h_ia: {members: [ia_flat_max], state_code: {2026: IA}}
+      h_nv: {members: [nv_flat_max], state_code: {2026: NV}}
+      h_sc: {members: [sc_flat_max], state_code: {2026: SC}}
+  output:
+    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 4_066.78]

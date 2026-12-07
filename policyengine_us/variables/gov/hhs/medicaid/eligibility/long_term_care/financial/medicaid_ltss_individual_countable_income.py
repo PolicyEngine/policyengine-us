@@ -1168,6 +1168,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | (state == states.OK)
             | (state == states.KY)
             | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
         )
         return where(
             batch3_state | batch4_state | batch5_state,
@@ -1340,11 +1343,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         se_sum = np.zeros_like(earned, dtype=np.float64)
         tn_nm_non_se_sum = np.zeros_like(earned, dtype=np.float64)
         tn_nm_se_sum = np.zeros_like(earned, dtype=np.float64)
+        unique_cent_e_state = (
+            (state == states.TN)
+            | (state == states.NM)
+            | (state == states.AK)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
+        )
         has_tn_nm_earned = False
-        if np.any(
-            in_used_annual_earned
-            & ((state == states.TN) | (state == states.NM) | (state == states.AK))
-        ):
+        if np.any(in_used_annual_earned & unique_cent_e_state):
             has_tn_nm_earned = True
         for source in earned_sources:
             if source in tbs_vars:
@@ -1427,7 +1435,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             batch3_state,
             batch3_earned_sum,
             where(
-                (state == states.TN) | (state == states.NM) | (state == states.AK),
+                unique_cent_e_state,
                 tn_nm_earned_sum,
                 raw_earned_sum,
             ),
@@ -1437,7 +1445,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             try:
                 raw_ssi_e = person("ssi_earned_income", year)
                 ssi_e_val = where(
-                    (state == states.TN) | (state == states.NM) | (state == states.AK),
+                    unique_cent_e_state,
                     _recover_cents_az(raw_ssi_e),
                     _recover_cents(raw_ssi_e),
                 )
@@ -1523,21 +1531,30 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             period,
         )
         hospital_no_qit = (
-            (state == states.TN)
-            & _month_scoped_batch3(
-                "medicaid_ltss_is_hospital_inpatient",
-                person("medicaid_ltss_is_hospital_inpatient", period),
+            (
+                (state == states.TN)
+                & _month_scoped_batch3(
+                    "medicaid_ltss_is_hospital_inpatient",
+                    person("medicaid_ltss_is_hospital_inpatient", period),
+                )
+                & (~is_temp_hosp_from_ltss_facility)
             )
-            & (~is_temp_hosp_from_ltss_facility)
-        ) | (
-            (state == states.MS)
-            & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
-            & person("medicaid_ltss_is_hospital_inpatient", period)
+            | (
+                (state == states.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            | (
+                (state == states.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
         )
         e_no_qit = (
             person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
             | person("ok_medicaid_ltss_income_trust_invalid", period)
+            | person("ia_medicaid_ltss_mait_invalid", period)
             | hospital_no_qit
             | (state == states.WA)
             | (state == states.CO)
@@ -1554,11 +1571,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     if np.any(in_used_annual_unearned):
         in_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
         tn_nm_unearned_sum = np.zeros_like(unearned, dtype=np.float64)
+        unique_cent_u_state = (
+            (state == states.TN)
+            | (state == states.NM)
+            | (state == states.AK)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
+        )
         has_tn_nm = False
-        if np.any(
-            in_used_annual_unearned
-            & ((state == states.TN) | (state == states.NM) | (state == states.AK))
-        ):
+        if np.any(in_used_annual_unearned & unique_cent_u_state):
             has_tn_nm = True
         ssi_u_override_mask = _ssi_direct_override_mask("ssi_unearned_income", year)
         if np.any(in_used_annual_unearned & (~ssi_u_override_mask)):
@@ -1586,7 +1608,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                             np.full_like(unearned, param_val, dtype=np.float64), 0.0
                         )
         selected_unearned_sum = where(
-            (state == states.TN) | (state == states.NM) | (state == states.AK),
+            unique_cent_u_state,
             tn_nm_unearned_sum,
             in_unearned_sum,
         )
@@ -1605,13 +1627,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                     _mo_sum_az = _mo_sum_az + _recover_cents_az(_mv)
                     _mo_sum_std = _mo_sum_std + _recover_cents(_mv)
                 ssi_u_val = where(
-                    (state == states.TN) | (state == states.NM) | (state == states.AK),
+                    unique_cent_u_state,
                     _mo_sum_az,
                     _mo_sum_std,
                 )
             else:
                 ssi_u_val = where(
-                    (state == states.TN) | (state == states.NM) | (state == states.AK),
+                    unique_cent_u_state,
                     _recover_cents_az(person("ssi_unearned_income", year)),
                     _recover_cents(person("ssi_unearned_income", year)),
                 )
@@ -1704,6 +1726,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | person("co_medicaid_ltss_income_trust_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
             | person("ok_medicaid_ltss_income_trust_invalid", period)
+            | person("ia_medicaid_ltss_mait_invalid", period)
             | (
                 (
                     (state == states.TN)
@@ -1717,6 +1740,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                     (state == states.MS)
                     & person(
                         "ms_medicaid_ltss_is_acute_care_only_hospital_stay", period
+                    )
+                    & person("medicaid_ltss_is_hospital_inpatient", period)
+                )
+                | (
+                    (state == states.SC)
+                    & person(
+                        "sc_medicaid_ltss_is_acute_care_only_hospital_stay", period
                     )
                     & person("medicaid_ltss_is_hospital_inpatient", period)
                 )
@@ -2203,14 +2233,37 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.OK)
         | (state == states.KY)
         | (state == states.AR)
+        | (state == states.IA)
+        | (state == states.NV)
+        | (state == states.SC)
+    )
+    sc_avg_raw = _recover_cents(
+        person("sc_medicaid_ltss_continuing_averaged_monthly_income", period)
+    )
+    sc_use_avg = (
+        (state == states.SC)
+        & ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+        & (sc_avg_raw >= 0.0)
+    )
+    sc_avg_va_aa_raw = _recover_cents(
+        max_(
+            person(
+                "sc_medicaid_ltss_continuing_averaged_va_aid_and_attendance", period
+            ),
+            0,
+        )
     )
     va_aa_excluded = where(
-        va_aa_state,
-        np.minimum(
-            va_aa_raw,
-            np.maximum(unearned - oregon_excluded, 0.0),
+        sc_use_avg,
+        np.minimum(sc_avg_va_aa_raw, sc_avg_raw),
+        where(
+            va_aa_state,
+            np.minimum(
+                va_aa_raw,
+                np.maximum(unearned - oregon_excluded, 0.0),
+            ),
+            0.0,
         ),
-        0.0,
     )
     in_ssi_raw = _recover_cents(
         max_(
@@ -2462,13 +2515,68 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     ar_other_excluded_raw = _recover_cents(
         max_(person("ar_medicaid_ltss_excluded_income", period), 0)
     )
+    ia_ltci_reimb_raw = _recover_cents(
+        max_(
+            person("ia_medicaid_ltss_qualifying_ltci_reimbursements", period),
+            0,
+        )
+    )
+    ia_ltci_gross_raw = _recover_cents(
+        max_(person("medicaid_ltss_long_term_care_insurance_income", period), 0)
+    )
+    ia_bn = getattr(person.simulation, "branch_name", "default")
+    ia_gross_u_h = (
+        person.get_holder("medicaid_ltss_gross_unearned_income")
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    ia_direct_gross_u = ia_gross_u_h is not None and period in set(
+        ia_gross_u_h.get_input_periods(branch_name=ia_bn)
+    )
+    ia_gross_u_reformed = not _is_unmodified_baseline(
+        "medicaid_ltss_gross_unearned_income", period
+    )
+    ia_qit_u_h = (
+        person.get_holder("medicaid_ltss_qit_adjusted_unearned_income")
+        if getattr(person, "simulation", None) is not None
+        else None
+    )
+    ia_direct_qit_u = ia_qit_u_h is not None and period in set(
+        ia_qit_u_h.get_input_periods(branch_name=ia_bn)
+    )
+    ia_qit_u_reformed = not _is_unmodified_baseline(
+        "medicaid_ltss_qit_adjusted_unearned_income", period
+    )
+    ia_has_monthly_unearned = (
+        (not ia_qit_u_reformed)
+        & (not ia_direct_qit_u)
+        & (
+            ia_direct_gross_u
+            | (
+                (not ia_gross_u_reformed)
+                & (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+            )
+        )
+    )
+    ia_ltci_reimb_eligible = where(
+        ia_has_monthly_unearned,
+        np.minimum(ia_ltci_reimb_raw, ia_ltci_gross_raw),
+        0.0,
+    )
     ar_ltci_excluded = where(
         state == states.AR,
         np.minimum(
             ar_ltci_raw + ar_other_excluded_raw,
             np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
         ),
-        0.0,
+        where(
+            state == states.IA,
+            np.minimum(
+                ia_ltci_reimb_eligible,
+                np.maximum(unearned - va_aa_excluded - in_ssi_excluded, 0.0),
+            ),
+            0.0,
+        ),
     )
     federal_non_income_raw = _recover_cents(
         max_(person("medicaid_ltss_excluded_non_income", period), 0)
@@ -2486,17 +2594,33 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.OK)
         | (state == states.KY)
         | (state == states.AR)
+        | (state == states.IA)
+        | (state == states.NV)
+        | (state == states.SC)
+    )
+    sc_avg_fed_non_inc_raw = _recover_cents(
+        max_(
+            person("sc_medicaid_ltss_continuing_averaged_excluded_non_income", period),
+            0,
+        )
     )
     federal_non_income_excluded = where(
-        federal_non_income_state,
+        sc_use_avg,
         np.minimum(
-            federal_non_income_raw,
-            np.maximum(
-                unearned - va_aa_excluded - in_ssi_excluded - ar_ltci_excluded,
-                0.0,
-            ),
+            sc_avg_fed_non_inc_raw,
+            np.maximum(sc_avg_raw - va_aa_excluded, 0.0),
         ),
-        0.0,
+        where(
+            federal_non_income_state,
+            np.minimum(
+                federal_non_income_raw,
+                np.maximum(
+                    unearned - va_aa_excluded - in_ssi_excluded - ar_ltci_excluded,
+                    0.0,
+                ),
+            ),
+            0.0,
+        ),
     )
     in_ltci_raw = _recover_cents(
         max_(
@@ -2788,11 +2912,17 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         np.minimum(ak_collection_raw, ak_collection_cap),
         0.0,
     )
-    # South Dakota (ARSD 67:46:05:33.01) and Alaska (7 AAC 100.606(c))
-    # count monthly QIT/Miller Trust distributions paid to or for the
-    # beneficiary as income independently of that month's trust deposits.
+    # South Dakota (ARSD 67:46:05:33.01), Alaska (7 AAC 100.606(c)),
+    # Iowa (441 IAC 75.24(3)(b)), Nevada (NV MAM F-530), and South Carolina
+    # (42 USC 1396p(d)(4)(B); SC MPPM 304.19.10) count monthly non-exempt
+    # QIT/Miller Trust distributions paid to or for the beneficiary as income
+    # independently of that month's trust deposits.
     sd_ak_qit_distributions = where(
-        (state == states.SD) | (state == states.AK),
+        (state == states.SD)
+        | (state == states.AK)
+        | (state == states.IA)
+        | (state == states.NV)
+        | (state == states.SC),
         _recover_cents(
             max_(
                 person("medicaid_ltss_qit_countable_distributions", period),
@@ -2801,21 +2931,228 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         ),
         0.0,
     )
+    sc_qit_dep = np.minimum(
+        np.maximum(
+            _recover_cents(
+                max_(
+                    person("medicaid_ltss_unearned_income_deposited_to_qit", period),
+                    0,
+                )
+            )
+            - _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                        period,
+                    ),
+                    0,
+                )
+            ),
+            0.0,
+        )
+        + np.maximum(
+            _recover_cents(
+                max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0)
+            )
+            - _recover_cents(
+                max_(
+                    person(
+                        "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                        period,
+                    ),
+                    0,
+                )
+            ),
+            0.0,
+        ),
+        sc_avg_raw,
+    )
+    sc_hosp_no_qit = (
+        (state == states.SC)
+        & person("medicaid_ltss_is_hospital_inpatient", period)
+        & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+    )
+    effective_gross = where(
+        sc_use_avg,
+        where(sc_hosp_no_qit, sc_avg_raw, np.maximum(sc_avg_raw - sc_qit_dep, 0.0)),
+        gross,
+    )
+    ia_mait_invalid = (state == states.IA) & person(
+        "ia_medicaid_ltss_mait_invalid", period
+    )
+    ia_retained_earnings = where(
+        state == states.IA,
+        _recover_cents(
+            max_(person("ia_medicaid_ltss_mait_retained_trust_earnings", period), 0)
+        ),
+        0.0,
+    )
+    ia_current_dist_earnings = where(
+        state == states.IA,
+        _recover_cents(
+            max_(
+                person(
+                    "ia_medicaid_ltss_mait_current_month_distributed_earnings",
+                    period,
+                ),
+                0,
+            )
+        ),
+        0.0,
+    )
+    ia_total_qit_dep = np.maximum(
+        _recover_cents(
+            max_(person("medicaid_ltss_unearned_income_deposited_to_qit", period), 0)
+        )
+        - _recover_cents(
+            max_(
+                person("medicaid_ltss_exempt_unearned_income_deposited_to_qit", period),
+                0,
+            )
+        ),
+        0.0,
+    ) + np.maximum(
+        _recover_cents(
+            max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0)
+        )
+        - _recover_cents(
+            max_(
+                person("medicaid_ltss_exempt_earned_income_deposited_to_qit", period),
+                0,
+            )
+        ),
+        0.0,
+    )
+    ia_direct_medical_earnings = where(
+        state == states.IA,
+        _recover_cents(
+            max_(
+                person("ia_medicaid_ltss_mait_direct_medical_earnings", period),
+                0,
+            )
+        ),
+        0.0,
+    )
+    ia_invalid_retained = where(
+        ia_mait_invalid, ia_retained_earnings + ia_direct_medical_earnings, 0.0
+    )
+    ia_current_trust_receipts = (
+        ia_total_qit_dep
+        + ia_retained_earnings
+        + ia_direct_medical_earnings
+        + ia_current_dist_earnings
+    )
+    ia_trustee_fee_raw = where(
+        ia_mait_invalid,
+        _recover_cents(
+            max_(person("ia_medicaid_ltss_mait_trustee_expense", period), 0)
+        ),
+        0.0,
+    )
+    ia_court_auth_fee = where(
+        ia_mait_invalid,
+        _recover_cents(
+            max_(
+                person(
+                    "ia_medicaid_ltss_mait_court_authorized_trustee_expense",
+                    period,
+                ),
+                0,
+            )
+        ),
+        0.0,
+    )
+    ia_trustee_expense_cap = float(
+        parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.long_term_care.financial.ia.mait.trustee_expense_limit
+    )
+    ia_authorized_fee_reduction = where(
+        ia_mait_invalid,
+        np.minimum(
+            np.maximum(
+                np.minimum(ia_trustee_fee_raw, ia_trustee_expense_cap),
+                ia_court_auth_fee,
+            ),
+            ia_current_trust_receipts,
+        ),
+        0.0,
+    )
+    nv_svh_va_pension_raw = _recover_cents(
+        max_(
+            person("nv_medicaid_ltss_state_veterans_home_va_pension", period),
+            0,
+        )
+    )
+    nv_svh_overlap_raw = np.asarray(
+        person(
+            "nv_medicaid_ltss_state_veterans_home_va_pension_overlapping_exclusions",
+            period,
+        ),
+        dtype=np.float64,
+    )
+    nv_svh_other_federal_exclusions = va_aa_excluded + federal_non_income_excluded
+    nv_svh_overlap = where(
+        nv_svh_overlap_raw >= 0.0,
+        np.minimum(
+            _recover_cents(np.maximum(nv_svh_overlap_raw, 0.0)),
+            nv_svh_other_federal_exclusions,
+        ),
+        nv_svh_other_federal_exclusions,
+    )
+    nv_svh_eligible = (
+        (state == states.NV)
+        & (person.marital_unit.nb_persons() == 1)
+        & ~person("medicaid_ltss_has_community_spouse", period)
+        & (
+            ~person("medicaid_ltss_is_initial_eligibility_determination", period)
+            | person("medicaid_ltss_has_prior_state_plan_medicaid_eligibility", period)
+        )
+    )
+    svh_va_floor = float(
+        parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.long_term_care.financial.federal.state_veterans_home_va_pension_floor
+    )
+    nv_svh_excess_over_floor = np.maximum(nv_svh_va_pension_raw - svh_va_floor, 0.0)
+    nv_svh_va_pension_excluded = where(
+        nv_svh_eligible,
+        np.minimum(
+            np.maximum(nv_svh_excess_over_floor - nv_svh_overlap, 0.0),
+            np.maximum(
+                unearned
+                - va_aa_excluded
+                - in_ssi_excluded
+                - ar_ltci_excluded
+                - federal_non_income_excluded,
+                0.0,
+            ),
+        ),
+        0.0,
+    )
+    base_after_exclusions = np.maximum(
+        effective_gross
+        - washington_excluded
+        - texas_excluded
+        - florida_excluded
+        - colorado_excluded
+        - oregon_excluded
+        - va_aa_excluded
+        - in_ssi_excluded
+        - ar_ltci_excluded
+        - federal_non_income_excluded
+        - in_ltci_excluded
+        - nv_svh_va_pension_excluded
+        - az_interest_div_excluded
+        - ak_collection_excluded,
+        0.0,
+    )
     non_de_budget = (
         np.maximum(
-            gross
-            - washington_excluded
-            - texas_excluded
-            - florida_excluded
-            - colorado_excluded
-            - oregon_excluded
-            - va_aa_excluded
-            - in_ssi_excluded
-            - ar_ltci_excluded
-            - federal_non_income_excluded
-            - in_ltci_excluded
-            - az_interest_div_excluded
-            - ak_collection_excluded,
+            base_after_exclusions
+            + ia_invalid_retained
+            + ia_current_dist_earnings
+            - ia_authorized_fee_reduction,
             0.0,
         )
         + az_trust_distributions
@@ -2844,6 +3181,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     ssi_fbr = parameters(period).gov.ssa.ssi.amount.individual
     id_sil_default = round(float(ssi_fbr * p_fin.id.special_income_limit.rate), 2)
     az_sil_default = round(float(ssi_fbr * p_fin.az.special_income_limit.rate), 2)
+    nv_sil_default = round(float(ssi_fbr * p_fin.nv.special_income_limit.rate), 2)
     id_sil_direct = _has_direct_input("medicaid_ltss_special_income_limit", period)
     # Check whether medicaid_ltss_special_income_limit has an actual formula or
     # structural reform (not merely default_value/defined_for metadata) so
@@ -2898,7 +3236,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     if (
         (not sil_overridden)
         and id_sil_defined_for is not None
-        and np.any((state == states.ID) | (state == states.AZ))
+        and np.any((state == states.ID) | (state == states.AZ) | (state == states.NV))
     ):
         _df_var = tbs_vars.get(id_sil_defined_for)
         _df_entity_key = getattr(getattr(_df_var, "entity", None), "key", "person")
@@ -2918,10 +3256,14 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         az_sil_effective_default = np.where(
             _df_mask, az_sil_default, max(id_sil_default_meta, 0.0)
         )
+        nv_sil_effective_default = np.where(
+            _df_mask, nv_sil_default, max(id_sil_default_meta, 0.0)
+        )
     else:
         id_sil_effective_default = id_sil_default
         az_sil_effective_default = az_sil_default
-    if np.any((state == states.ID) | (state == states.AZ)) and (
+        nv_sil_effective_default = nv_sil_default
+    if np.any((state == states.ID) | (state == states.AZ) | (state == states.NV)) and (
         not np.any(state == states.DE) or sil_overridden
     ):
         sil_var = _recover_cents(person("medicaid_ltss_special_income_limit", period))
@@ -2935,10 +3277,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             if sil_overridden
             else where(sil_var > 0.0, sil_var, az_sil_effective_default)
         )
+        nv_sil = (
+            np.maximum(sil_var, 0.0)
+            if sil_overridden
+            else where(sil_var > 0.0, sil_var, nv_sil_effective_default)
+        )
     else:
         id_sil = id_sil_effective_default
         az_sil = az_sil_effective_default
-        if np.any((state == states.ID) | (state == states.AZ)):
+        nv_sil = nv_sil_effective_default
+        if np.any((state == states.ID) | (state == states.AZ) | (state == states.NV)):
             _sh = getattr(person.simulation, "_store_history", None)
             if _sh is not None:
                 from policyengine_core.data_storage.store_history import (
@@ -3235,6 +3583,157 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     non_de_budget = where(
         (state == states.NM) & nm_married_individual & has_cs_income,
         np.minimum(non_de_budget, cp_post_qit),
+        non_de_budget,
+    )
+    nv_living_apart = married_individual & (
+        has_cs
+        | person.marital_unit(
+            "nv_medicaid_ltss_spouses_living_apart_due_to_institutionalization",
+            period,
+        )
+    )
+    nv_spouse_made_available = where(
+        state == states.NV,
+        _recover_cents(
+            max_(person("nv_medicaid_ltss_spouse_income_made_available", period), 0)
+        ),
+        0.0,
+    )
+    nv_raw_separate = where(
+        state == states.NV,
+        _recover_cents(
+            max_(person("medicaid_ltss_applicant_separate_income", period), 0)
+        ),
+        0.0,
+    )
+    nv_unearned_qit_dep = where(
+        state == states.NV,
+        np.minimum(
+            np.maximum(
+                _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_unearned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
+                    )
+                )
+                - _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_exempt_unearned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
+                    )
+                ),
+                0.0,
+            ),
+            _recover_cents(
+                max_(person("medicaid_ltss_gross_unearned_income", period), 0)
+            ),
+        ),
+        0.0,
+    )
+    nv_earned_qit_dep = where(
+        state == states.NV,
+        np.minimum(
+            np.maximum(
+                _recover_cents(
+                    max_(
+                        person("medicaid_ltss_earned_income_deposited_to_qit", period),
+                        0,
+                    )
+                )
+                - _recover_cents(
+                    max_(
+                        person(
+                            "medicaid_ltss_exempt_earned_income_deposited_to_qit",
+                            period,
+                        ),
+                        0,
+                    )
+                ),
+                0.0,
+            ),
+            _recover_cents(
+                max_(person("medicaid_ltss_gross_earned_income", period), 0)
+            ),
+        ),
+        0.0,
+    )
+    nv_valid_qit_dep = nv_unearned_qit_dep + nv_earned_qit_dep
+    nv_sep_qit_dist_raw = _recover_cents(
+        person(
+            "nv_medicaid_ltss_separate_qit_countable_distributions",
+            period,
+        )
+    )
+    nv_sep_qit_dist = where(
+        nv_sep_qit_dist_raw >= 0,
+        np.minimum(
+            nv_sep_qit_dist_raw,
+            np.minimum(nv_raw_separate, sd_ak_qit_distributions),
+        ),
+        np.minimum(nv_raw_separate, sd_ak_qit_distributions),
+    )
+    nv_non_withdrawal_separate = np.maximum(nv_raw_separate - nv_sep_qit_dist, 0.0)
+    nv_explicit_sep_qit_raw = _recover_cents(
+        person("nv_medicaid_ltss_separate_income_deposited_to_qit", period)
+    )
+    has_nv_explicit_sep_qit = nv_explicit_sep_qit_raw >= 0
+    nv_explicit_sep_qit = where(
+        (state == states.NV) & has_nv_explicit_sep_qit,
+        np.minimum(
+            np.maximum(nv_explicit_sep_qit_raw, 0.0),
+            np.minimum(nv_valid_qit_dep, nv_non_withdrawal_separate),
+        ),
+        0.0,
+    )
+    nv_pre_qit_total = (
+        np.maximum(non_de_budget - sd_ak_qit_distributions, 0.0) + nv_valid_qit_dep
+    )
+    nv_pre_qit_unearned_countable = (
+        np.maximum(non_de_budget - sd_ak_qit_distributions - earned, 0.0)
+        + nv_unearned_qit_dep
+    )
+    nv_pre_qit_earned_countable = earned + nv_earned_qit_dep
+    nv_pre_qit_comm_total = np.maximum(
+        nv_pre_qit_total - nv_non_withdrawal_separate, 0.0
+    )
+    nv_inferred_comm_unearned_qit = np.minimum(
+        nv_unearned_qit_dep,
+        np.minimum(nv_pre_qit_unearned_countable, nv_pre_qit_comm_total),
+    )
+    nv_inferred_comm_earned_qit = np.minimum(
+        nv_earned_qit_dep,
+        np.minimum(
+            nv_pre_qit_earned_countable,
+            np.maximum(nv_pre_qit_comm_total - nv_inferred_comm_unearned_qit, 0.0),
+        ),
+    )
+    nv_inferred_comm_qit = nv_inferred_comm_unearned_qit + nv_inferred_comm_earned_qit
+    nv_inferred_sep_qit = np.maximum(nv_valid_qit_dep - nv_inferred_comm_qit, 0.0)
+    nv_sep_qit = where(
+        has_nv_explicit_sep_qit, nv_explicit_sep_qit, nv_inferred_sep_qit
+    )
+    nv_separate = np.minimum(
+        np.maximum(nv_raw_separate - nv_sep_qit, 0.0),
+        non_de_budget,
+    )
+    nv_community = np.maximum(non_de_budget - nv_separate, 0.0)
+    nv_name_on_check = non_de_budget + nv_spouse_made_available
+    nv_equal_division = (
+        nv_separate + (nv_community + cs_income) / 2.0 + nv_spouse_made_available
+    )
+    non_de_budget = where(
+        state == states.NV,
+        where(
+            nv_living_apart & has_cs_income & (np.round(nv_name_on_check, 6) > nv_sil),
+            np.minimum(nv_name_on_check, nv_equal_division),
+            nv_name_on_check,
+        ),
         non_de_budget,
     )
     return (

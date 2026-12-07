@@ -131,7 +131,10 @@ class medicaid_ltss_mmmna(Variable):
             | (state == states.NM)
             | (state == states.AK)
             | (state == states.MS)
-            | (state == states.OK),
+            | (state == states.OK)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )

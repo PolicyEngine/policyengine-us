@@ -26,9 +26,11 @@ class medicaid_ltss_special_income_limit(Variable):
         "(N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152), "
         "South Dakota (S.D. Admin. R. 67:46:04:14), Alaska (Alaska Stat. "
         "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), Mississippi (23 "
-        "Miss. Admin. Code Pt. 105, R. 7.4), Oklahoma (Okla. Admin. Code "
-        "§ 317:35-19-20), Kentucky (907 KAR 20:005 § 1(3)), and Arkansas "
-        "(Arkansas Medicaid State Plan § D; MS E-502) "
+        "Miss. Admin. Code Pt. 105, R. 7.4), Oklahoma (OAC 317:35-19-21), "
+        "Kentucky (907 KAR 20:005 § 1(3)(c)1), Arkansas (Arkansas Medicaid "
+        "State Plan § D; MS E-502 / H-111), Iowa (441 IAC 75.6(4)(b)), "
+        "Nevada (NV MAM F-110.1), and South Carolina (S.C. Code Regs. "
+        "126-365(H); SC MPPM 304.19) "
         "apply 300% of the individual rate; couples in those states and "
         "all other states are unmodeled and receive zero."
     )
@@ -55,6 +57,10 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
         "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-005",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=12",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf",
+        "https://msp.scdhhs.gov/mppm/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -90,6 +96,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.OK) & (assistance_unit_size == 1),
                 (state == states.KY) & (assistance_unit_size == 1),
                 (state == states.AR) & (assistance_unit_size == 1),
+                (state == states.IA) & (assistance_unit_size == 1),
+                (state == states.NV) & (assistance_unit_size == 1),
+                (state == states.SC) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -115,6 +124,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.ok.special_income_limit.rate * fbr.individual,
                 p.ky.special_income_limit.rate * fbr.individual,
                 p.ar.special_income_limit.rate * fbr.individual,
+                p.ia.special_income_limit.rate * fbr.individual,
+                p.nv.special_income_limit.rate * fbr.individual,
+                p.sc.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

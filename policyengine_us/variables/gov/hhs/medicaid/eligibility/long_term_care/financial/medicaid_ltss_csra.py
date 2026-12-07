@@ -2688,6 +2688,9 @@ class medicaid_ltss_csra(Variable):
         oklahoma = state == states.OK
         kentucky = state == states.KY
         arkansas = state == states.AR
+        iowa = state == states.IA
+        nevada = state == states.NV
+        south_carolina = state == states.SC
         floor = select(
             [
                 (state == states.TX)
@@ -2703,14 +2706,17 @@ class medicaid_ltss_csra(Variable):
                 | south_dakota
                 | oklahoma
                 | kentucky
-                | arkansas,
+                | arkansas
+                | iowa,
                 state == states.DE,
                 washington,
+                south_carolina,
             ],
             [
                 p.federal.csra.minimum,
                 max_(p.de.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wa.csra.state_minimum, p.federal.csra.minimum),
+                max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -2736,6 +2742,15 @@ class medicaid_ltss_csra(Variable):
         )
         ar_pre_1989 = (state == states.AR) & person(
             "ar_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ia_pre_1989 = iowa & person(
+            "ia_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        nv_pre_1989 = nevada & person(
+            "nv_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        sc_pre_1989 = south_carolina & person(
+            "sc_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
@@ -2765,6 +2780,9 @@ class medicaid_ltss_csra(Variable):
             | ok_pre_1989
             | ky_pre_1989
             | ar_pre_1989
+            | ia_pre_1989
+            | nv_pre_1989
+            | sc_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -3010,6 +3028,12 @@ class medicaid_ltss_csra(Variable):
         onset = start_year * 100 + start_month
         # WAC 182-513-1355(2)(a), (3)(a), and (3)(b). Both statutory
         # boundaries are the first day of the month, so year/month suffices.
+        nv_prior_award = person("nv_medicaid_ltss_prior_csra_award", period)
+        nv_allowance = where(
+            ~is_initial & (nv_prior_award >= 0),
+            nv_prior_award,
+            p.federal.csra.maximum,
+        )
         allowance = select(
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
@@ -3020,8 +3044,12 @@ class medicaid_ltss_csra(Variable):
                 | sd_pre_1989
                 | ok_pre_1989
                 | ky_pre_1989
-                | ar_pre_1989,
+                | ar_pre_1989
+                | ia_pre_1989
+                | nv_pre_1989
+                | sc_pre_1989,
                 florida | georgia | alaska | mississippi,
+                nevada,
                 colorado,
                 batch4_preserve,
             ],
@@ -3030,6 +3058,7 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
+                nv_allowance,
                 colorado_allowance,
                 batch4_allowance,
             ],
@@ -3057,6 +3086,9 @@ class medicaid_ltss_csra(Variable):
             | oklahoma
             | kentucky
             | arkansas
+            | iowa
+            | nevada
+            | south_carolina
         )
         valid_onset = (
             (start_year >= 1)
