@@ -62,6 +62,10 @@ from .tools.ltss_inputs import (
     install_ltss_input_sync,
 )
 from .tools.unemployment_compensation_inputs import install_start_month_validation
+from .tools.ltss_mn_inputs import (
+    install_ltss_mn_input_hooks,
+    preprocess_ltss_mn_situation,
+)
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
@@ -95,6 +99,7 @@ install_social_security_input_compatibility()
 install_start_month_validation()
 install_ltss_home_share_sync()
 install_ltss_input_sync()
+install_ltss_mn_input_hooks()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -3069,7 +3074,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_data[marker_key] = m_dict
             if axes_changed and axes_list is not None:
                 situation["axes"] = axes_list
-        return _mark_ltss_explicit_marital_separation_inputs(situation, default_period)
+        situation = _mark_ltss_explicit_marital_separation_inputs(
+            situation, default_period
+        )
+        return preprocess_ltss_mn_situation(
+            situation, default_period, tax_benefit_system=self
+        )
 
     def __init__(
         self,
@@ -4908,22 +4918,58 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     should_invalidate = True
                     break
     if should_invalidate:
+        branch_cur = simulation.branch_name
         touched_deps = set(all_ltss_deps)
-        for pop in getattr(simulation, "populations", {}).values():
-            for h_name in getattr(pop, "_holders", {}):
-                if h_name != variable_name and not h_name.endswith("_explicit_marker"):
-                    touched_deps.add(h_name)
+        branch_has_computed_ltss = False
         fc = getattr(simulation, "_fast_cache", None)
         if isinstance(fc, dict):
-            for ck in list(fc.keys()):
+            for ck in fc:
                 if (
                     isinstance(ck, tuple)
                     and len(ck) >= 2
                     and isinstance(ck[0], str)
-                    and ck[0] != variable_name
-                    and not ck[0].endswith("_explicit_marker")
+                    and "medicaid_ltss" in ck[0]
                 ):
-                    touched_deps.add(ck[0])
+                    branch_has_computed_ltss = True
+                    break
+        if not branch_has_computed_ltss:
+            for dep_v in all_ltss_deps:
+                dh = simulation.get_holder(dep_v)
+                if dh is None:
+                    continue
+                mem_st = getattr(dh, "_memory_storage", None)
+                disk_st = getattr(dh, "_disk_storage", None)
+                for kp in dh.get_known_periods(branch_name=branch_cur):
+                    if (
+                        mem_st is not None
+                        and mem_st.has(kp, branch_cur)
+                        and mem_st.is_derived(kp, branch_cur)
+                    ) or (
+                        disk_st is not None
+                        and disk_st.has(kp, branch_cur)
+                        and disk_st.is_derived(kp, branch_cur)
+                    ):
+                        branch_has_computed_ltss = True
+                        break
+                if branch_has_computed_ltss:
+                    break
+        if branch_has_computed_ltss:
+            for pop in getattr(simulation, "populations", {}).values():
+                for h_name in getattr(pop, "_holders", {}):
+                    if h_name != variable_name and not h_name.endswith(
+                        "_explicit_marker"
+                    ):
+                        touched_deps.add(h_name)
+            if isinstance(fc, dict):
+                for ck in list(fc.keys()):
+                    if (
+                        isinstance(ck, tuple)
+                        and len(ck) >= 2
+                        and isinstance(ck[0], str)
+                        and ck[0] != variable_name
+                        and not ck[0].endswith("_explicit_marker")
+                    ):
+                        touched_deps.add(ck[0])
         _invalidate_ltss_computed_dependents(
             simulation, variable_name, p_obj, list(touched_deps)
         )

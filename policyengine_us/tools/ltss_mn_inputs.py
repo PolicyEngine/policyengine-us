@@ -1,0 +1,3485 @@
+"""Precision residual capture and sparse override preprocessing for LTSS MN inputs."""
+
+from contextvars import ContextVar
+from copy import deepcopy
+from functools import wraps
+
+import numpy as np
+from policyengine_core import periods as pe_periods
+from policyengine_core.holders import Holder
+from policyengine_core.simulations.simulation_builder import SimulationBuilder
+from policyengine_core.tools import eval_expression
+
+_IN_BUILDER_LOAD = ContextVar("_ltss_mn_in_builder_load", default=False)
+_IN_INVALIDATION = ContextVar("_ltss_mn_in_invalidation", default=False)
+_CURRENT_BUILD_META = ContextVar("_ltss_mn_build_meta", default=None)
+
+PRECISION_RESIDUAL_MAP = {
+    "medicaid_ltss_reported_gross_unearned_income": (
+        "medicaid_ltss_reported_gross_unearned_income_precision_residual"
+    ),
+    "medicaid_ltss_gross_unearned_income": (
+        "medicaid_ltss_gross_unearned_income_precision_residual"
+    ),
+    "medicaid_ltss_gross_unearned_income_override": (
+        "medicaid_ltss_gross_unearned_income_override_precision_residual"
+    ),
+    "medicaid_ltss_reported_gross_earned_income": (
+        "medicaid_ltss_reported_gross_earned_income_precision_residual"
+    ),
+    "medicaid_ltss_gross_earned_income": (
+        "medicaid_ltss_gross_earned_income_precision_residual"
+    ),
+    "medicaid_ltss_gross_earned_income_override": (
+        "medicaid_ltss_gross_earned_income_override_precision_residual"
+    ),
+    "medicaid_ltss_medically_needy_expenses": (
+        "medicaid_ltss_medically_needy_expenses_precision_residual"
+    ),
+    "medicaid_ltss_cost_of_care": "medicaid_ltss_cost_of_care_precision_residual",
+    "medicaid_ltss_countable_income_override": (
+        "medicaid_ltss_countable_income_override_precision_residual"
+    ),
+    "medicaid_ltss_countable_income": (
+        "medicaid_ltss_countable_income_precision_residual"
+    ),
+    "va_medicaid_ltss_home_tax_assessed_value": (
+        "va_medicaid_ltss_home_tax_assessed_value_precision_residual"
+    ),
+    "medicaid_ltss_home_market_value": (
+        "medicaid_ltss_home_market_value_precision_residual"
+    ),
+    "medicaid_ltss_home_encumbrances": (
+        "medicaid_ltss_home_encumbrances_precision_residual"
+    ),
+    "medicaid_ltss_unearned_income_deposited_to_qit": (
+        "medicaid_ltss_unearned_income_deposited_to_qit_precision_residual"
+    ),
+    "medicaid_ltss_earned_income_deposited_to_qit": (
+        "medicaid_ltss_earned_income_deposited_to_qit_precision_residual"
+    ),
+    "va_medicaid_ltss_prior_period_unpaid_medical_bills": (
+        "va_medicaid_ltss_prior_period_unpaid_medical_bills_precision_residual"
+    ),
+    "va_medicaid_ltss_incurred_institutional_expenses": (
+        "va_medicaid_ltss_incurred_institutional_expenses_precision_residual"
+    ),
+}
+
+DIRECT_GROSS_OVERRIDE_MAP = {
+    "medicaid_ltss_gross_unearned_income": "medicaid_ltss_gross_unearned_income_override",
+    "medicaid_ltss_gross_earned_income": "medicaid_ltss_gross_earned_income_override",
+}
+
+SPARSE_ALWAYS_FORMULA_VARS = (
+    "medicaid_ltss_qit_adjusted_unearned_income",
+    "medicaid_ltss_qit_adjusted_earned_income",
+    "medicaid_ltss_qit_adjusted_needs_based_income",
+    "medicaid_ltss_interest_income",
+    "medicaid_ltss_dividend_income",
+)
+
+SPARSE_EXPLICIT_MARKER_MAP = {
+    "medicaid_ltss_countable_income": (
+        "medicaid_ltss_countable_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_gross_unearned_income": (
+        "medicaid_ltss_gross_unearned_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_gross_earned_income": (
+        "medicaid_ltss_gross_earned_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_qit_adjusted_unearned_income": (
+        "medicaid_ltss_qit_adjusted_unearned_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_qit_adjusted_earned_income": (
+        "medicaid_ltss_qit_adjusted_earned_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_qit_adjusted_needs_based_income": (
+        "medicaid_ltss_qit_adjusted_needs_based_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_interest_income": (
+        "medicaid_ltss_interest_income_sparse_explicit_marker"
+    ),
+    "medicaid_ltss_dividend_income": (
+        "medicaid_ltss_dividend_income_sparse_explicit_marker"
+    ),
+}
+
+CARRY_FORWARD_MONTHLY_VARS = (
+    "medicaid_ltss_reported_gross_unearned_income",
+    "medicaid_ltss_reported_gross_earned_income",
+    "medicaid_ltss_cost_of_care",
+    "medicaid_ltss_state_local_needs_based_assistance",
+    "medicaid_ltss_needs_based_income",
+    "medicaid_ltss_countable_interest_and_dividend_income",
+    "va_medicaid_ltss_home_tax_assessed_value",
+    "medicaid_ltss_home_market_value",
+    "medicaid_ltss_home_encumbrances",
+    "medicaid_ltss_home_ownership_share",
+    "va_medicaid_ltss_locality_group",
+)
+MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
+CARRY_SYNTH_BITMASK_VAR = "medicaid_ltss_carry_forward_synth_bitmask"
+SETTING_EXPLICIT_BIT = 1 << 28
+HOSP_EXPLICIT_BIT = 1 << 29
+CARRY_FORWARD_VAR_BITS = {
+    v_name: (1 << idx)
+    for idx, v_name in enumerate(CARRY_FORWARD_MONTHLY_VARS + (MN_EXPENSES_VAR,))
+}
+
+INVALIDATION_TRIGGER_VARS = (
+    set(PRECISION_RESIDUAL_MAP)
+    | set(CARRY_FORWARD_MONTHLY_VARS)
+    | {
+        "medicaid_ltss_countable_income",
+        "medicaid_ltss_countable_interest_and_dividend_income",
+        "va_medicaid_ltss_incurred_institutional_expenses",
+        "medicaid_ltss_medically_needy_expenses",
+        "medicaid_ltss_va_aid_and_attendance_income",
+        "medicaid_ltss_excluded_non_income",
+        "medicaid_ltss_impairment_related_work_expenses",
+        "medicaid_ltss_excluded_impairment_related_work_expenses",
+        "medicaid_ltss_is_ssi_regularly_attending_student",
+        "medicaid_ltss_prior_month_student_exclusion_eligible",
+        "medicaid_ltss_blind_work_expenses",
+        "medicaid_ltss_received_blind_payments_before_age_65",
+        "va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65",
+        "pa_medicaid_ltss_prior_blind_ma_within_12m_before_age_65",
+        "pa_medicaid_ltss_erroneously_denied_blind_ma_within_24m_before_age_65",
+        "pa_medicaid_ltss_prior_disability_medicaid_before_age_65",
+        "va_medicaid_ltss_is_qualifying_foster_care_18_to_20",
+        "medicaid_ltss_home_market_value",
+        "medicaid_ltss_home_market_value_cents",
+        "medicaid_ltss_home_encumbrances",
+        "medicaid_ltss_home_encumbrances_cents",
+        "medicaid_ltss_home_ownership_share",
+        "medicaid_ltss_home_occupied_by_spouse",
+        "medicaid_ltss_home_occupied_by_child_under_21",
+        "medicaid_ltss_home_occupied_by_blind_or_disabled_child",
+        "medicaid_ltss_grandfathered_pre_2006_home_equity",
+        "medicaid_ltss_is_hospital_inpatient",
+        "medicaid_ltss_is_initial_eligibility_determination",
+        "pa_medicaid_ltss_mno_budget_months",
+        "pa_medicaid_ltss_mno_budget_start_offset",
+        "pa_medicaid_ltss_mno_shortened_budget_permitted",
+        "pa_medicaid_ltss_mno_health_insurance_premiums",
+    }
+)
+
+INVALIDATED_DEPENDENT_VARS = (
+    "medicaid_ltss_va_aid_and_attendance_income",
+    "medicaid_ltss_excluded_impairment_related_work_expenses",
+    "medicaid_ltss_gross_unearned_income",
+    "medicaid_ltss_gross_earned_income",
+    "medicaid_ltss_qit_adjusted_unearned_income",
+    "medicaid_ltss_qit_adjusted_earned_income",
+    "medicaid_ltss_qit_adjusted_needs_based_income",
+    "medicaid_ltss_qit_adjusted_income",
+    "medicaid_ltss_individual_countable_income",
+    "medicaid_ltss_countable_income",
+    "medicaid_ltss_financial_pathway",
+    "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_csra_resource_eligible",
+    "medicaid_ltss_home_equity_eligible",
+    "is_medicaid_ltss_financial_threshold_eligible",
+)
+
+UPSTREAM_INVALIDATION_VARS = {
+    "ssi",
+    "ssi_earned_income",
+    "ssi_unearned_income",
+    "ssi_countable_earned_income",
+    "ssi_countable_unearned_income",
+    "age",
+    "monthly_age",
+    "birth_year",
+    "social_security_birth_month",
+    "social_security_birth_day",
+    "is_blind",
+    "meets_ssi_disability_criteria",
+    "is_ssi_aged_blind_disabled",
+    "is_full_time_student",
+    "state_code",
+    "state_fips",
+    "county_fips",
+    "county",
+    "county_str",
+    "employment_income",
+    "self_employment_income",
+    "pension_income",
+    "social_security",
+    "interest_income",
+    "dividend_income",
+    "ordinary_dividend_income",
+}
+
+
+def _root_sim(sim):
+    cur = sim
+    seen = set()
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        parent = getattr(cur, "parent_branch", None)
+        if parent is None:
+            return cur
+        cur = parent
+    return sim
+
+
+def _has_cached_ltss(sim):
+    if sim is None:
+        return False
+    return bool(getattr(sim, "_ltss_ever_computed", False))
+
+
+def _should_invalidate_ltss(var_name, sim=None):
+    if var_name.endswith("_precision_residual") or var_name.endswith(
+        "_explicit_marker"
+    ):
+        return False
+    if sim is None or not _has_cached_ltss(sim):
+        return False
+    if getattr(sim, "_calculations_in_flight", 0) > 0:
+        return False
+    return True
+
+
+COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
+COUNTABLE_INCOME_OVERRIDE_VAR = "medicaid_ltss_countable_income_override"
+MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
+MN_EXPENSES_MARKER_VAR = "medicaid_ltss_medically_needy_expenses_explicit_marker"
+VA_OLD_BILLS_VAR = "va_medicaid_ltss_prior_period_unpaid_medical_bills"
+VA_OLD_BILLS_MARKER_VAR = (
+    "va_medicaid_ltss_prior_period_unpaid_medical_bills_explicit_marker"
+)
+STUDENT_REG_VAR = "medicaid_ltss_is_ssi_regularly_attending_student"
+STUDENT_REG_MARKER_VAR = (
+    "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker"
+)
+PRIOR_ELIG_VAR = "medicaid_ltss_prior_month_student_exclusion_eligible"
+PRIOR_ELIG_MARKER_VAR = (
+    "medicaid_ltss_prior_month_student_exclusion_eligible_explicit_marker"
+)
+AGE_VAR = "age"
+AGE_MARKER_VAR = "medicaid_ltss_age_explicit_marker"
+BIRTH_YEAR_VAR = "birth_year"
+BIRTH_YEAR_MARKER_VAR = "medicaid_ltss_birth_year_explicit_marker"
+ABD_VAR = "is_ssi_aged_blind_disabled"
+ABD_MARKER_VAR = "medicaid_ltss_abd_explicit_marker"
+
+
+def _canon_period_str(p_val):
+    try:
+        return str(pe_periods.period(str(p_val)))
+    except Exception:
+        return str(p_val)
+
+
+def _is_2026_or_later(period_str):
+    try:
+        return str(pe_periods.period(str(period_str)).start) >= "2026-01-01"
+    except Exception:
+        return False
+
+
+def _scalar_residual(val):
+    if val is None or isinstance(val, bool):
+        return 0.0
+    try:
+        if isinstance(val, str):
+            val = eval_expression(val)
+        v64 = float(val)
+        if not np.isfinite(v64):
+            return 0.0
+        v32_64 = float(np.float32(v64))
+        diff = v64 - v32_64
+        return float(np.float32(diff)) if np.isfinite(diff) else 0.0
+    except (TypeError, ValueError, OverflowError, SyntaxError):
+        return 0.0
+
+
+def _to_float64_array(raw):
+    if isinstance(raw, str):
+        raw = eval_expression(raw)
+    arr = np.asarray(raw)
+    if arr.dtype.kind in "OSU":
+        evaluated = [
+            float(eval_expression(x)) if isinstance(x, str) else float(x)
+            for x in arr.flat
+        ]
+        return np.array(evaluated, dtype=np.float64).reshape(arr.shape)
+    return arr.astype(np.float64)
+
+
+def _period_dict(raw_val, default_period):
+    if isinstance(raw_val, dict):
+        return {str(k): v for k, v in raw_val.items() if v is not None}
+    if raw_val is not None and default_period is not None:
+        return {str(default_period): raw_val}
+    return {}
+
+
+def _is_var_reformed(tax_benefit_system, var_name, period_obj=None):
+    if tax_benefit_system is None:
+        return False
+    try:
+        from policyengine_us.system import system as _baseline_system
+
+        if tax_benefit_system is _baseline_system:
+            return False
+        v_obj = tax_benefit_system.variables.get(var_name)
+        b_obj = _baseline_system.variables.get(var_name)
+        if v_obj is None or b_obj is None:
+            return True
+        if (
+            getattr(v_obj, "is_neutralized", False)
+            or getattr(v_obj, "is_deleted", False)
+            or getattr(v_obj, "adds", None) != getattr(b_obj, "adds", None)
+            or getattr(v_obj, "subtracts", None) != getattr(b_obj, "subtracts", None)
+            or getattr(v_obj, "defined_for", None)
+            != getattr(b_obj, "defined_for", None)
+            or getattr(v_obj, "default_value", None)
+            != getattr(b_obj, "default_value", None)
+        ):
+            return True
+        v_end = getattr(v_obj, "end", None)
+        b_end = getattr(b_obj, "end", None)
+        if v_end != b_end:
+            if period_obj is None:
+                return True
+            ps = str(period_obj.start)
+            if (v_end is not None and str(v_end) < ps) != (
+                b_end is not None and str(b_end) < ps
+            ):
+                return True
+        if period_obj is not None:
+            try:
+                ab = tax_benefit_system.parameters(period_obj).gov.abolitions
+                if var_name in ab and bool(ab[var_name]):
+                    return True
+            except Exception:
+                pass
+            v_fn = v_obj.get_formula(period_obj)
+            b_fn = b_obj.get_formula(period_obj)
+            if v_fn is not b_fn and (
+                v_fn is None
+                or b_fn is None
+                or getattr(v_fn, "__code__", None) != getattr(b_fn, "__code__", None)
+            ):
+                return True
+            return False
+        v_forms = getattr(v_obj, "formulas", {}) or {}
+        b_forms = getattr(b_obj, "formulas", {}) or {}
+        if set(v_forms.keys()) != set(b_forms.keys()):
+            return True
+        for fk, v_fn in v_forms.items():
+            b_fn = b_forms.get(fk)
+            if v_fn is not b_fn and (
+                getattr(v_fn, "__code__", None) != getattr(b_fn, "__code__", None)
+            ):
+                return True
+        try:
+            ab_node = tax_benefit_system.parameters.gov.abolitions
+            if var_name in ab_node.children:
+                child = ab_node.children[var_name]
+                if any(bool(v.value) for v in getattr(child, "values_list", ())):
+                    return True
+        except Exception:
+            pass
+    except Exception:
+        return False
+    return False
+
+
+def preprocess_ltss_mn_situation(
+    situation, default_period=None, tax_benefit_system=None
+):
+    """Preprocess LTSS MN inputs before SimulationBuilder casts floats to float32.
+
+    1. Redirect explicit 2026+ per-person medicaid_ltss_countable_income inputs
+       and sparse direct medicaid_ltss_gross_{unearned,earned}_income inputs
+       into per-person override variables so Core does not skip the derived
+       formula for non-overridden rows in mixed-person simulations.
+    2. Preserve per-person carry-forward across multi-period monthly LTSS
+       inputs when another household supplies a later month (recording
+       synthesized carry-forward slots for post-build set_input propagation).
+    3. Record explicit input months for medicaid_ltss_medically_needy_expenses
+       so VA/PA do not carry one-time expenses across months while WA retains
+       recurring-expense carry-forward.
+    4. Compute float64-minus-float32 precision residuals for currency inputs
+       (exact axis residuals for any count >= 1 are computed in expand_axes).
+    """
+    if not isinstance(situation, dict):
+        return situation
+    people = situation.get("people")
+    if not isinstance(people, dict):
+        return situation
+    axes = situation.get("axes")
+    ci_axis_periods = set()
+    has_relevant_axis = False
+    if isinstance(axes, (list, tuple)):
+        for dim in axes:
+            if not isinstance(dim, (list, tuple)):
+                continue
+            for ax in dim:
+                if not isinstance(ax, dict):
+                    continue
+                ax_name = ax.get("name")
+                if ax_name == COUNTABLE_INCOME_VAR:
+                    ax_p_c = ax.get("period") or default_period
+                    if ax_p_c is not None:
+                        ci_axis_periods.add(_canon_period_str(ax_p_c))
+                if (
+                    ax_name in PRECISION_RESIDUAL_MAP
+                    or ax_name
+                    in (
+                        MN_EXPENSES_VAR,
+                        STUDENT_REG_VAR,
+                        PRIOR_ELIG_VAR,
+                        AGE_VAR,
+                        BIRTH_YEAR_VAR,
+                        ABD_VAR,
+                    )
+                    or (isinstance(ax_name, str) and "medicaid_ltss" in ax_name)
+                ):
+                    has_relevant_axis = True
+    relevant_keys = (
+        set(PRECISION_RESIDUAL_MAP)
+        | set(CARRY_FORWARD_MONTHLY_VARS)
+        | set(DIRECT_GROSS_OVERRIDE_MAP)
+        | {
+            COUNTABLE_INCOME_VAR,
+            MN_EXPENSES_VAR,
+            STUDENT_REG_VAR,
+            PRIOR_ELIG_VAR,
+            AGE_VAR,
+            BIRTH_YEAR_VAR,
+            ABD_VAR,
+        }
+    )
+    needs_copy = has_relevant_axis
+    if not needs_copy:
+        for p_data in people.values():
+            if isinstance(p_data, dict) and any(
+                k in relevant_keys or (isinstance(k, str) and "medicaid_ltss" in k)
+                for k in p_data
+            ):
+                needs_copy = True
+                break
+    if not needs_copy:
+        return situation
+    out = deepcopy(situation)
+    # Break any aliased person-dict references (e.g., people={"a": p, "b": p})
+    # so per-person marker writes never mutate another person's dictionary.
+    out["people"] = {k: deepcopy(v) for k, v in people.items()}
+    out_people = out["people"]
+    person_keys = list(out_people.keys())
+    out_axes = out.get("axes")
+    axes_list = None
+    if isinstance(out_axes, (list, tuple)):
+        axes_list = [
+            [dict(ax) if isinstance(ax, dict) else ax for ax in dim]
+            if isinstance(dim, (list, tuple))
+            else dim
+            for dim in out_axes
+        ]
+
+    # 1. Record explicit input months for medicaid_ltss_medically_needy_expenses
+    #    BEFORE carry-forward expansion so VA/PA only deduct explicit months
+    #    while WA preserves recurring-expense carry-forward even in mixed batches.
+    exp_all_periods = set()
+    exp_person_periods = {}
+    for pid, p_data in out_people.items():
+        if not isinstance(p_data, dict) or MN_EXPENSES_VAR not in p_data:
+            continue
+        supplied = set()
+        for raw_p in _period_dict(p_data[MN_EXPENSES_VAR], default_period):
+            supplied.add(_canon_period_str(raw_p))
+        exp_person_periods[pid] = supplied
+        exp_all_periods.update(supplied)
+    if axes_list is not None:
+        import operator as _op_exp_ax
+
+        _exp_total_cells = 1
+        for _dim_c in axes_list:
+            if isinstance(_dim_c, (list, tuple)) and _dim_c:
+                _first_ax = _dim_c[0]
+                if isinstance(_first_ax, dict):
+                    try:
+                        _cnt_c = int(_first_ax.get("count", 1))
+                        if _cnt_c > 0:
+                            _exp_total_cells *= _cnt_c
+                    except Exception:
+                        pass
+        _exp_n_base = len(person_keys)
+        _exp_n_tot = _exp_n_base * _exp_total_cells
+        for dim in axes_list:
+            if not isinstance(dim, (list, tuple)):
+                continue
+            for ax in dim:
+                if isinstance(ax, dict) and ax.get("name") == MN_EXPENSES_VAR:
+                    ax_p = ax.get("period") or default_period
+                    ax_idx = ax.get("index", 0)
+                    if ax_p is not None:
+                        try:
+                            _idx_i = _op_exp_ax.index(ax_idx)
+                        except TypeError:
+                            continue
+                        if _exp_n_base > 0:
+                            # Batch 15/8 R57 P2 #3: Only mark base people here
+                            # when the axis index hits every expanded copy of
+                            # that base person (0 <= idx < n_base); partial
+                            # slices such as negative index=-2 on a 1-point
+                            # multidimensional axis are stamped onto the exact
+                            # expanded rows in wrapped_expand_axes so unswept
+                            # copies never suppress reformed expenses.
+                            if 0 <= _idx_i < _exp_n_base:
+                                cp = _canon_period_str(ax_p)
+                                exp_all_periods.add(cp)
+                                exp_person_periods.setdefault(
+                                    person_keys[_idx_i], set()
+                                ).add(cp)
+    if exp_all_periods:
+        for pid, p_data in out_people.items():
+            if not isinstance(p_data, dict):
+                continue
+            supplied = exp_person_periods.get(pid, set())
+            m_dict = (
+                dict(p_data[MN_EXPENSES_MARKER_VAR])
+                if isinstance(p_data.get(MN_EXPENSES_MARKER_VAR), dict)
+                else {}
+            )
+            for cp in exp_all_periods:
+                m_dict[cp] = cp in supplied
+            p_data[MN_EXPENSES_MARKER_VAR] = m_dict
+
+    # Record explicit input months for va_medicaid_ltss_prior_period_unpaid_medical_bills
+    # so Virginia's 12VAC30-110-1080(2) prior-period unpaid bills never carry forward.
+    va_ob_all_periods = set()
+    va_ob_person_periods = {}
+    for pid, p_data in out_people.items():
+        if not isinstance(p_data, dict) or VA_OLD_BILLS_VAR not in p_data:
+            continue
+        supplied = set()
+        for raw_p in _period_dict(p_data[VA_OLD_BILLS_VAR], default_period):
+            supplied.add(_canon_period_str(raw_p))
+        va_ob_person_periods[pid] = supplied
+        va_ob_all_periods.update(supplied)
+    if axes_list is not None:
+        for dim in axes_list:
+            if not isinstance(dim, list):
+                continue
+            for ax in dim:
+                if isinstance(ax, dict) and ax.get("name") == VA_OLD_BILLS_VAR:
+                    ax_p = ax.get("period") or default_period
+                    ax_idx = ax.get("index", 0)
+                    if (
+                        ax_p is not None
+                        and isinstance(ax_idx, (int, np.integer))
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= int(ax_idx) < len(person_keys)
+                    ):
+                        cp = _canon_period_str(ax_p)
+                        va_ob_all_periods.add(cp)
+                        va_ob_person_periods.setdefault(
+                            person_keys[int(ax_idx)], set()
+                        ).add(cp)
+    if va_ob_all_periods:
+        for pid, p_data in out_people.items():
+            if not isinstance(p_data, dict):
+                continue
+            supplied = va_ob_person_periods.get(pid, set())
+            ob_dict = (
+                dict(p_data[VA_OLD_BILLS_MARKER_VAR])
+                if isinstance(p_data.get(VA_OLD_BILLS_MARKER_VAR), dict)
+                else {}
+            )
+            for cp in va_ob_all_periods:
+                ob_dict[cp] = cp in supplied
+            p_data[VA_OLD_BILLS_MARKER_VAR] = ob_dict
+
+    # Record explicit input months for medicaid_ltss_is_ssi_regularly_attending_student
+    # so explicit monthly False overrides the annual is_full_time_student fallback.
+    stu_all_periods = set()
+    stu_person_periods = {}
+    for pid, p_data in out_people.items():
+        if not isinstance(p_data, dict) or STUDENT_REG_VAR not in p_data:
+            continue
+        supplied = set()
+        for raw_p in _period_dict(p_data[STUDENT_REG_VAR], default_period):
+            supplied.add(_canon_period_str(raw_p))
+        stu_person_periods[pid] = supplied
+        stu_all_periods.update(supplied)
+    if axes_list is not None:
+        for dim in axes_list:
+            if not isinstance(dim, list):
+                continue
+            for ax in dim:
+                if isinstance(ax, dict) and ax.get("name") == STUDENT_REG_VAR:
+                    ax_p = ax.get("period") or default_period
+                    ax_idx = ax.get("index", 0)
+                    if (
+                        ax_p is not None
+                        and isinstance(ax_idx, (int, np.integer))
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= int(ax_idx) < len(person_keys)
+                    ):
+                        cp = _canon_period_str(ax_p)
+                        stu_all_periods.add(cp)
+                        stu_person_periods.setdefault(
+                            person_keys[int(ax_idx)], set()
+                        ).add(cp)
+    if stu_all_periods:
+        for pid, p_data in out_people.items():
+            if not isinstance(p_data, dict):
+                continue
+            supplied = stu_person_periods.get(pid, set())
+            sm_dict = (
+                dict(p_data[STUDENT_REG_MARKER_VAR])
+                if isinstance(p_data.get(STUDENT_REG_MARKER_VAR), dict)
+                else {}
+            )
+            for cp in stu_all_periods:
+                sm_dict[cp] = cp in supplied
+            p_data[STUDENT_REG_MARKER_VAR] = sm_dict
+
+    # Record per-person explicit monthly input markers for
+    # medicaid_ltss_prior_month_student_exclusion_eligible so one applicant's
+    # explicit False never suppresses another applicant's prior-month cap history.
+    def _expand_month_periods(raw_p_str):
+        cp = _canon_period_str(raw_p_str)
+        try:
+            po = pe_periods.period(cp)
+            if po.unit == pe_periods.YEAR:
+                yr = po.start.year
+                return [f"{yr}-{m:02d}" for m in range(1, 13)]
+        except Exception:
+            pass
+        return [cp]
+
+    pe_all_periods = set()
+    pe_person_periods = {}
+    for pid, p_data in out_people.items():
+        if not isinstance(p_data, dict) or PRIOR_ELIG_VAR not in p_data:
+            continue
+        supplied = set()
+        for raw_p in _period_dict(p_data[PRIOR_ELIG_VAR], default_period):
+            supplied.update(_expand_month_periods(raw_p))
+        pe_person_periods[pid] = supplied
+        pe_all_periods.update(supplied)
+    if axes_list is not None:
+        for dim in axes_list:
+            if not isinstance(dim, list):
+                continue
+            for ax in dim:
+                if isinstance(ax, dict) and ax.get("name") == PRIOR_ELIG_VAR:
+                    ax_p = ax.get("period") or default_period
+                    ax_idx = ax.get("index", 0)
+                    if (
+                        ax_p is not None
+                        and isinstance(ax_idx, (int, np.integer))
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= int(ax_idx) < len(person_keys)
+                    ):
+                        exp_ps = _expand_month_periods(ax_p)
+                        pe_all_periods.update(exp_ps)
+                        pe_person_periods.setdefault(
+                            person_keys[int(ax_idx)], set()
+                        ).update(exp_ps)
+    if pe_all_periods:
+        for pid, p_data in out_people.items():
+            if not isinstance(p_data, dict):
+                continue
+            supplied = pe_person_periods.get(pid, set())
+            pm_dict = (
+                dict(p_data[PRIOR_ELIG_MARKER_VAR])
+                if isinstance(p_data.get(PRIOR_ELIG_MARKER_VAR), dict)
+                else {}
+            )
+            for cp in pe_all_periods:
+                pm_dict[cp] = cp in supplied
+            p_data[PRIOR_ELIG_MARKER_VAR] = pm_dict
+
+    # Record per-person annual explicit input markers for age and birth_year so
+    # one applicant's explicit age never disables another applicant's birth_year.
+    def _to_year_str(raw_p_str):
+        try:
+            return str(pe_periods.period(_canon_period_str(raw_p_str)).this_year)
+        except Exception:
+            return _canon_period_str(raw_p_str)
+
+    for src_yr_var, mk_yr_var in (
+        (AGE_VAR, AGE_MARKER_VAR),
+        (BIRTH_YEAR_VAR, BIRTH_YEAR_MARKER_VAR),
+        (ABD_VAR, ABD_MARKER_VAR),
+    ):
+        yr_all_periods = set()
+        yr_person_periods = {}
+        for pid, p_data in out_people.items():
+            if not isinstance(p_data, dict) or src_yr_var not in p_data:
+                continue
+            supplied = set()
+            for raw_p in _period_dict(p_data[src_yr_var], default_period):
+                supplied.add(_to_year_str(raw_p))
+            yr_person_periods[pid] = supplied
+            yr_all_periods.update(supplied)
+        if axes_list is not None:
+            for dim in axes_list:
+                if not isinstance(dim, list):
+                    continue
+                for ax in dim:
+                    if isinstance(ax, dict) and ax.get("name") == src_yr_var:
+                        ax_p = ax.get("period") or default_period
+                        ax_idx = ax.get("index", 0)
+                        if (
+                            ax_p is not None
+                            and isinstance(ax_idx, (int, np.integer))
+                            and not isinstance(ax_idx, bool)
+                            and 0 <= int(ax_idx) < len(person_keys)
+                        ):
+                            ys = _to_year_str(ax_p)
+                            yr_all_periods.add(ys)
+                            yr_person_periods.setdefault(
+                                person_keys[int(ax_idx)], set()
+                            ).add(ys)
+        if yr_all_periods:
+            for pid, p_data in out_people.items():
+                if not isinstance(p_data, dict):
+                    continue
+                supplied = yr_person_periods.get(pid, set())
+                ym_dict = (
+                    dict(p_data[mk_yr_var])
+                    if isinstance(p_data.get(mk_yr_var), dict)
+                    else {}
+                )
+                for ys in yr_all_periods:
+                    ym_dict[ys] = ys in supplied
+                p_data[mk_yr_var] = ym_dict
+
+    # 2. Preserve per-person carry-forward for monthly LTSS inputs when >= 2
+    #    periods exist across people so an unrelated household's later-month
+    #    entry does not pad another person with default_value.
+    synth_carry = []
+    swept_carry_targets = []
+    for var_key in CARRY_FORWARD_MONTHLY_VARS + (MN_EXPENSES_VAR,):
+        all_p_objs = set()
+        per_person_maps = {}
+        for pid, p_data in out_people.items():
+            if not isinstance(p_data, dict) or var_key not in p_data:
+                continue
+            p_map = {}
+            for raw_p, v in _period_dict(p_data[var_key], default_period).items():
+                try:
+                    p_obj = pe_periods.period(raw_p)
+                    p_map[p_obj] = (raw_p, v)
+                    all_p_objs.add(p_obj)
+                except Exception:
+                    pass
+            if p_map:
+                per_person_maps[pid] = p_map
+        swept_targets = set()
+        swept_by_pid = {}
+        if axes_list is not None:
+            for dim in axes_list:
+                if not isinstance(dim, list):
+                    continue
+                for ax in dim:
+                    if isinstance(ax, dict) and ax.get("name") == var_key:
+                        ax_p = ax.get("period") or default_period
+                        ax_idx = ax.get("index", 0)
+                        if (
+                            ax_p is not None
+                            and isinstance(ax_idx, (int, np.integer))
+                            and not isinstance(ax_idx, bool)
+                            and 0 <= int(ax_idx) < len(person_keys)
+                        ):
+                            try:
+                                p_obj = pe_periods.period(str(ax_p))
+                                all_p_objs.add(p_obj)
+                                pid_sw = person_keys[int(ax_idx)]
+                                swept_targets.add((pid_sw, p_obj))
+                                swept_by_pid.setdefault(pid_sw, set()).add(p_obj)
+                            except Exception:
+                                pass
+        if len(all_p_objs) >= 2:
+            sorted_ps = sorted(all_p_objs, key=lambda p: p.start)
+            all_pids_for_var = set(per_person_maps.keys()) | set(swept_by_pid.keys())
+            for pid in all_pids_for_var:
+                p_idx = person_keys.index(pid)
+                p_map = per_person_maps.get(pid, {})
+                p_swept = swept_by_pid.get(pid, set())
+                p_data = out_people[pid]
+                raw_v = p_data.get(var_key)
+                out_d = _period_dict(raw_v, default_period) if raw_v is not None else {}
+                explicit_ps = set(p_map.keys()) | p_swept
+                changed = False
+                for target_p in sorted_ps:
+                    if target_p in p_map or (pid, target_p) in swept_targets:
+                        continue
+                    earlier = [ep for ep in explicit_ps if ep.start < target_p.start]
+                    if earlier:
+                        latest_ep = max(earlier, key=lambda ep: ep.start)
+                        if latest_ep in p_swept:
+                            # Record swept carry-forward target; expand_axes
+                            # populates all axis cells for target_p from latest_ep.
+                            swept_carry_targets.append(
+                                (var_key, p_idx, target_p, latest_ep)
+                            )
+                            synth_carry.append((var_key, p_idx, target_p, latest_ep))
+                        else:
+                            _, carry_val = p_map[latest_ep]
+                            out_d[str(target_p)] = carry_val
+                            p_map[target_p] = (str(target_p), carry_val)
+                            synth_carry.append((var_key, p_idx, target_p, latest_ep))
+                            changed = True
+                if changed:
+                    p_data[var_key] = out_d
+
+    # Record synthesized carry-forward positions AND exact-month hospital
+    # explicitness into a Holder-backed int bitmask so branch forks, deletions,
+    # axes, and dump/restore preserve row provenance without shared side-state.
+    synth_bits_by_pid_p = {}
+    all_synth_target_ps = set()
+    if synth_carry:
+        for v_k, p_idx_s, tgt_p, _ in synth_carry:
+            bit_v = CARRY_FORWARD_VAR_BITS.get(v_k, 0)
+            if bit_v == 0:
+                continue
+            pid_s = person_keys[p_idx_s]
+            p_str_s = str(tgt_p)
+            all_synth_target_ps.add(p_str_s)
+            synth_bits_by_pid_p.setdefault(pid_s, {})[p_str_s] = (
+                synth_bits_by_pid_p.get(pid_s, {}).get(p_str_s, 0) | bit_v
+            )
+    # Record exact single-month medicaid_ltss_is_hospital_inpatient inputs
+    # (including axes) with HOSP_EXPLICIT_BIT so multi-month spans never mask
+    # explicit single-month cells across forks, axes, or dump/restore.
+    _hosp_exact_ps = set()
+    for pid_h, p_data_h in out_people.items():
+        if not isinstance(p_data_h, dict):
+            continue
+        raw_h = p_data_h.get("medicaid_ltss_is_hospital_inpatient")
+        if raw_h is None:
+            continue
+        h_dict = _period_dict(raw_h, default_period)
+        for hk_str, h_val in h_dict.items():
+            if h_val is None:
+                continue
+            try:
+                hp_obj = pe_periods.period(str(hk_str))
+            except Exception:
+                continue
+            if hp_obj.unit == pe_periods.MONTH and hp_obj.size == 1:
+                ps_h = str(hp_obj)
+                _hosp_exact_ps.add(ps_h)
+                all_synth_target_ps.add(ps_h)
+                synth_bits_by_pid_p.setdefault(pid_h, {})[ps_h] = (
+                    synth_bits_by_pid_p.get(pid_h, {}).get(ps_h, 0) | HOSP_EXPLICIT_BIT
+                )
+    # Record medicaid_ltss_setting inputs (single-month AND multi-month spans,
+    # including explicit UNKNOWN and axes) with SETTING_EXPLICIT_BIT so
+    # dump/restore preserves explicit UNKNOWN overrides against broader spans.
+    for pid_st, p_data_st in out_people.items():
+        if not isinstance(p_data_st, dict):
+            continue
+        raw_st = p_data_st.get("medicaid_ltss_setting")
+        if raw_st is None:
+            continue
+        st_dict = _period_dict(raw_st, default_period)
+        for sk_str, s_val in st_dict.items():
+            if s_val is None:
+                continue
+            try:
+                sp_obj = pe_periods.period(str(sk_str))
+            except Exception:
+                continue
+            ps_st = str(sp_obj)
+            _hosp_exact_ps.add(ps_st)
+            all_synth_target_ps.add(ps_st)
+            synth_bits_by_pid_p.setdefault(pid_st, {})[ps_st] = (
+                synth_bits_by_pid_p.get(pid_st, {}).get(ps_st, 0) | SETTING_EXPLICIT_BIT
+            )
+    if isinstance(axes, (list, tuple)):
+        for ax_group_h in axes:
+            if not isinstance(ax_group_h, (list, tuple)):
+                continue
+            for ax_h in ax_group_h:
+                if isinstance(ax_h, dict) and ax_h.get("name") in (
+                    "medicaid_ltss_is_hospital_inpatient",
+                    "medicaid_ltss_setting",
+                ):
+                    _ax_bit = (
+                        HOSP_EXPLICIT_BIT
+                        if ax_h.get("name") == "medicaid_ltss_is_hospital_inpatient"
+                        else SETTING_EXPLICIT_BIT
+                    )
+                    try:
+                        ax_p_h = pe_periods.period(
+                            str(ax_h.get("period") or default_period)
+                        )
+                    except Exception:
+                        ax_p_h = None
+                    if ax_p_h is not None and (
+                        ax_h.get("name") == "medicaid_ltss_setting"
+                        or (ax_p_h.unit == pe_periods.MONTH and ax_p_h.size == 1)
+                    ):
+                        ax_i_h = int(ax_h.get("index", 0))
+                        if 0 <= ax_i_h < len(person_keys):
+                            pid_ax = person_keys[ax_i_h]
+                            ps_ax = str(ax_p_h)
+                            _hosp_exact_ps.add(ps_ax)
+                            all_synth_target_ps.add(ps_ax)
+                            synth_bits_by_pid_p.setdefault(pid_ax, {})[ps_ax] = (
+                                synth_bits_by_pid_p.get(pid_ax, {}).get(ps_ax, 0)
+                                | _ax_bit
+                            )
+    if all_synth_target_ps:
+        for pid_s, p_data_s in out_people.items():
+            if not isinstance(p_data_s, dict):
+                continue
+            p_bits = synth_bits_by_pid_p.get(pid_s, {})
+            if p_bits or _hosp_exact_ps:
+                bm_d = (
+                    dict(p_data_s[CARRY_SYNTH_BITMASK_VAR])
+                    if isinstance(p_data_s.get(CARRY_SYNTH_BITMASK_VAR), dict)
+                    else {}
+                )
+                for ps_k in all_synth_target_ps:
+                    bm_d[ps_k] = int(bm_d.get(ps_k, 0)) | int(p_bits.get(ps_k, 0))
+                p_data_s[CARRY_SYNTH_BITMASK_VAR] = bm_d
+
+    meta = _CURRENT_BUILD_META.get()
+    if meta is not None:
+        meta["base_person_count"] = len(person_keys)
+        if synth_carry:
+            meta["synth_carry"] = synth_carry
+        if swept_carry_targets:
+            meta["swept_carry_targets"] = swept_carry_targets
+
+    # 3. Redirect 2026+ per-person medicaid_ltss_countable_income inputs and
+    #    direct gross inputs (including direct-gross axes!) into per-person
+    #    override variables unless the target variable is reformed AT THAT
+    #    PERIOD, then capture float64-minus-float32 precision residuals.
+    def _is_reformed_at(var_name, p_str):
+        p_obj = None
+        if p_str is not None:
+            try:
+                p_obj = pe_periods.period(_canon_period_str(p_str))
+            except Exception:
+                p_obj = None
+        return _is_var_reformed(tax_benefit_system, var_name, period_obj=p_obj)
+
+    if axes_list is not None:
+        axes_rewritten = False
+        for dim in axes_list:
+            if not isinstance(dim, list):
+                continue
+            for ax in dim:
+                if not isinstance(ax, dict):
+                    continue
+                if ax.get("period") is not None:
+                    canon_p = _canon_period_str(ax["period"])
+                    if canon_p != ax["period"]:
+                        ax["period"] = canon_p
+                        axes_rewritten = True
+                ax_name = ax.get("name")
+                ax_p_str = ax.get("period") or default_period
+                if ax_name in DIRECT_GROSS_OVERRIDE_MAP and not _is_reformed_at(
+                    ax_name, ax_p_str
+                ):
+                    ax["name"] = DIRECT_GROSS_OVERRIDE_MAP[ax_name]
+                    axes_rewritten = True
+                elif (
+                    ax_name == COUNTABLE_INCOME_VAR
+                    and (ax_p_str is None or _is_2026_or_later(ax_p_str))
+                    and not _is_reformed_at(ax_name, ax_p_str)
+                ):
+                    ax["name"] = COUNTABLE_INCOME_OVERRIDE_VAR
+                    axes_rewritten = True
+        if axes_rewritten:
+            out["axes"] = axes_list
+
+    sparse_reformed_supplied = {}
+    for p_idx, (pid, p_data) in enumerate(out_people.items()):
+        if not isinstance(p_data, dict):
+            continue
+        if COUNTABLE_INCOME_VAR in p_data:
+            raw_val = p_data[COUNTABLE_INCOME_VAR]
+            if isinstance(raw_val, dict):
+                kept = {}
+                redirected = {}
+                for k, v in raw_val.items():
+                    ck = _canon_period_str(k)
+                    if _is_2026_or_later(k) and not _is_reformed_at(
+                        COUNTABLE_INCOME_VAR, k
+                    ):
+                        redirected[ck] = v
+                    else:
+                        kept[k] = v
+                        if v is not None and _is_reformed_at(COUNTABLE_INCOME_VAR, k):
+                            sparse_reformed_supplied.setdefault(
+                                (COUNTABLE_INCOME_VAR, ck), set()
+                            ).add(p_idx)
+                if redirected:
+                    if kept:
+                        p_data[COUNTABLE_INCOME_VAR] = kept
+                    else:
+                        p_data.pop(COUNTABLE_INCOME_VAR)
+                    if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
+                        p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = redirected
+                    elif isinstance(p_data[COUNTABLE_INCOME_OVERRIDE_VAR], dict):
+                        for k, v in redirected.items():
+                            p_data[COUNTABLE_INCOME_OVERRIDE_VAR].setdefault(k, v)
+            elif (
+                default_period is None or _is_2026_or_later(default_period)
+            ) and not _is_reformed_at(COUNTABLE_INCOME_VAR, default_period):
+                p_data.pop(COUNTABLE_INCOME_VAR)
+                if COUNTABLE_INCOME_OVERRIDE_VAR not in p_data:
+                    p_data[COUNTABLE_INCOME_OVERRIDE_VAR] = raw_val
+            elif (
+                raw_val is not None
+                and default_period is not None
+                and _is_reformed_at(COUNTABLE_INCOME_VAR, default_period)
+            ):
+                sparse_reformed_supplied.setdefault(
+                    (COUNTABLE_INCOME_VAR, _canon_period_str(default_period)), set()
+                ).add(p_idx)
+
+        for gross_var, gross_ov_var in DIRECT_GROSS_OVERRIDE_MAP.items():
+            if gross_var not in p_data:
+                continue
+            raw_val = p_data[gross_var]
+            if isinstance(raw_val, dict):
+                kept_g = {}
+                redir_g = {}
+                for k, v in raw_val.items():
+                    if v is None:
+                        continue
+                    ck = _canon_period_str(k)
+                    if _is_reformed_at(gross_var, k):
+                        kept_g[k] = v
+                        sparse_reformed_supplied.setdefault((gross_var, ck), set()).add(
+                            p_idx
+                        )
+                    else:
+                        redir_g[ck] = v
+                if redir_g:
+                    if kept_g:
+                        p_data[gross_var] = kept_g
+                    else:
+                        p_data.pop(gross_var)
+                    if gross_ov_var not in p_data:
+                        p_data[gross_ov_var] = redir_g
+                    elif isinstance(p_data[gross_ov_var], dict):
+                        for k, v in redir_g.items():
+                            p_data[gross_ov_var].setdefault(k, v)
+            elif raw_val is not None and not _is_reformed_at(gross_var, default_period):
+                p_data.pop(gross_var)
+                if gross_ov_var not in p_data:
+                    p_data[gross_ov_var] = raw_val
+            elif (
+                raw_val is not None
+                and default_period is not None
+                and _is_reformed_at(gross_var, default_period)
+            ):
+                sparse_reformed_supplied.setdefault(
+                    (gross_var, _canon_period_str(default_period)), set()
+                ).add(p_idx)
+
+        for qit_var in SPARSE_ALWAYS_FORMULA_VARS:
+            if qit_var not in p_data:
+                continue
+            raw_q = p_data[qit_var]
+            if isinstance(raw_q, dict):
+                for k, v in raw_q.items():
+                    if v is not None:
+                        sparse_reformed_supplied.setdefault(
+                            (qit_var, _canon_period_str(k)), set()
+                        ).add(p_idx)
+            elif raw_q is not None and default_period is not None:
+                sparse_reformed_supplied.setdefault(
+                    (qit_var, _canon_period_str(default_period)), set()
+                ).add(p_idx)
+
+        for var_name, res_name in PRECISION_RESIDUAL_MAP.items():
+            if var_name not in p_data:
+                continue
+            raw_val = p_data[var_name]
+            if isinstance(raw_val, dict):
+                res_dict = (
+                    dict(p_data.get(res_name, {}))
+                    if isinstance(p_data.get(res_name), dict)
+                    else {}
+                )
+                for k, v in raw_val.items():
+                    if v is None:
+                        continue
+                    ck = _canon_period_str(k)
+                    r = _scalar_residual(v)
+                    if r != 0.0 or ck not in res_dict:
+                        res_dict[ck] = r
+                if res_dict:
+                    p_data[res_name] = res_dict
+            elif raw_val is not None:
+                r = _scalar_residual(raw_val)
+                if r != 0.0:
+                    p_data[res_name] = r
+
+    n_base_p = len(person_keys)
+    if axes_list is not None:
+        for dim in axes_list:
+            if not isinstance(dim, list):
+                continue
+            for ax in dim:
+                if isinstance(ax, dict):
+                    ax_n = ax.get("name")
+                    ax_p = ax.get("period") or default_period
+                    ax_i = ax.get("index", 0)
+                    if (
+                        ax_n
+                        in (
+                            COUNTABLE_INCOME_VAR,
+                            *DIRECT_GROSS_OVERRIDE_MAP,
+                            *SPARSE_ALWAYS_FORMULA_VARS,
+                        )
+                        and ax_p is not None
+                        and isinstance(ax_i, int)
+                        and 0 <= ax_i < n_base_p
+                        and (
+                            ax_n in SPARSE_ALWAYS_FORMULA_VARS
+                            or _is_reformed_at(ax_n, ax_p)
+                        )
+                    ):
+                        sparse_reformed_supplied.setdefault(
+                            (ax_n, _canon_period_str(ax_p)), set()
+                        ).add(ax_i)
+    if sparse_reformed_supplied:
+        for (v_k, p_k), idxs in sparse_reformed_supplied.items():
+            if 0 < len(idxs) < n_base_p:
+                mk_var = SPARSE_EXPLICIT_MARKER_MAP.get(v_k)
+                if mk_var is not None:
+                    for p_i, pid in enumerate(person_keys):
+                        p_data = out_people.get(pid)
+                        if not isinstance(p_data, dict):
+                            continue
+                        existing_mk = p_data.get(mk_var)
+                        mk_dict = (
+                            dict(existing_mk) if isinstance(existing_mk, dict) else {}
+                        )
+                        mk_dict[p_k] = p_i in idxs
+                        p_data[mk_var] = mk_dict
+    return out
+
+
+def _evict_fast_cache(sim, dep_name, period_obj=None):
+    fc = getattr(sim, "_fast_cache", None)
+    if not isinstance(fc, dict) or not fc:
+        return
+    to_del = []
+    for k in fc:
+        if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep_name:
+            if period_obj is None or k[1] == period_obj:
+                to_del.append(k)
+    for k in to_del:
+        fc.pop(k, None)
+
+
+def _holder_known_periods(dep_h, branch_name="default"):
+    if hasattr(dep_h, "get_known_periods"):
+        try:
+            return list(dep_h.get_known_periods(branch_name=branch_name))
+        except TypeError:
+            try:
+                return list(dep_h.get_known_periods())
+            except Exception:
+                pass
+        except Exception:
+            pass
+    arrays_dict = getattr(dep_h, "_array_by_period", None)
+    if isinstance(arrays_dict, dict):
+        return list(arrays_dict.keys())
+    return []
+
+
+def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
+    min_start = None
+    explicit_periods = set()
+    if period_obj is not None:
+        if getattr(period_obj, "unit", None) == pe_periods.MONTH:
+            for rel in range(-5, 6):
+                explicit_periods.add(period_obj.offset(rel, "month"))
+            min_start = min(
+                period_obj.offset(-5, "month").start,
+                period_obj.this_year.start,
+            )
+        elif getattr(period_obj, "unit", None) == pe_periods.YEAR:
+            yr = period_obj.start.year
+            for m in range(1, 13):
+                explicit_periods.add(pe_periods.period(f"{yr}-{m:02d}"))
+            min_start = pe_periods.period(f"{yr - 1}-08").start
+        else:
+            explicit_periods.add(period_obj)
+
+    inv_tok = _IN_INVALIDATION.set(True)
+    try:
+        get_vis = getattr(sim, "_get_visible_branch_names", None)
+        vis_branches = list(get_vis()) if callable(get_vis) else [branch_name]
+        dep_holders = []
+        for pop in getattr(sim, "populations", {}).values():
+            holders = getattr(pop, "_holders", None)
+            if not isinstance(holders, dict):
+                continue
+            for v_name, dep_h in list(holders.items()):
+                if (
+                    v_name.endswith("_precision_residual")
+                    or v_name.endswith("_explicit_marker")
+                    or v_name.endswith("_override")
+                ):
+                    continue
+                dep_holders.append((v_name, dep_h))
+
+        def _delete_exact_period_only(dep_h_obj, p_del_obj, vb_name, dep_inputs_set):
+            # Never call Holder.delete_arrays or Storage.delete on a containing
+            # period (e.g. a cached annual sum) that encloses genuine sub-period
+            # user inputs (monthly reports), because Core's delete() uses
+            # period.contains(...) and sweeps all contained periods.
+            contains_input = any(
+                getattr(p_del_obj, "start", None) is not None
+                and getattr(p_del_obj, "stop", None) is not None
+                and getattr(inp_p, "start", None) is not None
+                and getattr(inp_p, "stop", None) is not None
+                and p_del_obj.start <= inp_p.start
+                and inp_p.stop <= p_del_obj.stop
+                for inp_p in dep_inputs_set
+            )
+            disk_st = getattr(dep_h_obj, "_disk_storage", None)
+            if not contains_input and (disk_st is None or hasattr(disk_st, "delete")):
+                dep_h_obj.delete_arrays(p_del_obj, branch_name=vb_name)
+                return
+            exact_key = f"{vb_name}:{p_del_obj}"
+            mem = getattr(dep_h_obj, "_memory_storage", None)
+            if mem is not None and isinstance(getattr(mem, "_arrays", None), dict):
+                if exact_key in mem._arrays:
+                    mem._arrays.pop(exact_key, None)
+                    for fn_name in (
+                        "_stop_sharing_dropped_keys",
+                        "_unmark_dropped_keys",
+                        "_forget_dropped_numbers",
+                    ):
+                        fn = getattr(mem, fn_name, None)
+                        if callable(fn):
+                            try:
+                                fn()
+                            except Exception:
+                                pass
+            disk = getattr(dep_h_obj, "_disk_storage", None)
+            if disk is not None and hasattr(disk, "has"):
+                if disk.has(p_del_obj, vb_name):
+                    # Pop ONLY the exact containing period from OnDiskStorage._files
+                    # without calling disk.delete() (which sweeps contained monthly
+                    # inputs and would risk data loss on ENOSPC during rewrite).
+                    disk_files = getattr(disk, "_files", None)
+                    exact_disk_key = f"{vb_name}_{p_del_obj}"
+                    if isinstance(disk_files, dict) and exact_disk_key in disk_files:
+                        disk_files.pop(exact_disk_key, None)
+                        fn_forget = getattr(disk, "_forget_dropped_keys", None)
+                        if callable(fn_forget):
+                            fn_forget()
+                    elif hasattr(disk, "delete"):
+                        saved = {}
+                        for inp_p in dep_inputs_set:
+                            if (
+                                p_del_obj.start <= inp_p.start
+                                and inp_p.stop <= p_del_obj.stop
+                                and disk.has(inp_p, vb_name)
+                            ):
+                                arr_d = disk.get(inp_p, vb_name)
+                                if arr_d is not None:
+                                    saved[inp_p] = arr_d.copy()
+                        disk.delete(p_del_obj, vb_name)
+                        for inp_p, arr_d in saved.items():
+                            disk.put(arr_d, inp_p, vb_name, derived=False)
+
+        for dep, dep_h in dep_holders:
+            for vb in vis_branches:
+                dep_inputs = set(dep_h.get_input_periods(branch_name=vb))
+                if period_obj is None:
+                    if not dep_inputs:
+                        dep_h.delete_arrays(None, branch_name=vb)
+                        _evict_fast_cache(sim, dep)
+                        continue
+                    periods_to_clear = set(_holder_known_periods(dep_h, vb))
+                    fc = getattr(sim, "_fast_cache", None)
+                    if isinstance(fc, dict):
+                        for k in list(fc.keys()):
+                            if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
+                                if k[1] not in dep_inputs:
+                                    fc.pop(k, None)
+                    for p_del in periods_to_clear:
+                        if p_del not in dep_inputs:
+                            _delete_exact_period_only(dep_h, p_del, vb, dep_inputs)
+                            _evict_fast_cache(sim, dep, p_del)
+                    continue
+                periods_to_clear = set(explicit_periods)
+                for stored_p in _holder_known_periods(dep_h, vb):
+                    if min_start is None or getattr(stored_p, "start", None) is None:
+                        periods_to_clear.add(stored_p)
+                    elif stored_p.start >= min_start:
+                        periods_to_clear.add(stored_p)
+                fc = getattr(sim, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    for k in list(fc.keys()):
+                        if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
+                            kp = k[1]
+                            if (
+                                kp in periods_to_clear
+                                or min_start is None
+                                or (
+                                    getattr(kp, "start", None) is not None
+                                    and kp.start >= min_start
+                                )
+                            ):
+                                if kp not in dep_inputs:
+                                    fc.pop(k, None)
+                for p_del in periods_to_clear:
+                    if p_del not in dep_inputs:
+                        _delete_exact_period_only(dep_h, p_del, vb, dep_inputs)
+                        _evict_fast_cache(sim, dep, p_del)
+    finally:
+        _IN_INVALIDATION.reset(inv_tok)
+
+
+def install_ltss_mn_input_hooks():
+    """Capture exact float64 residuals (inputs & N-point axes) and invalidate caches."""
+    build_from_entities = SimulationBuilder.build_from_entities
+    if not getattr(build_from_entities, "_tracks_ltss_mn_builder_load", False):
+
+        @wraps(build_from_entities)
+        def wrapped_build_from_entities(self, *args, **kwargs):
+            load_tok = _IN_BUILDER_LOAD.set(True)
+            meta = {}
+            meta_tok = _CURRENT_BUILD_META.set(meta)
+            try:
+                sim = build_from_entities(self, *args, **kwargs)
+                raw_ent_in = (
+                    args[1]
+                    if len(args) >= 2 and isinstance(args[1], dict)
+                    else kwargs.get("input_dict")
+                )
+                if isinstance(raw_ent_in, dict):
+                    sim._ltss_builder_input = raw_ent_in
+                if getattr(self, "default_period", None) is not None:
+                    sim._ltss_builder_default_period = self.default_period
+                if meta.get("base_person_count") is not None:
+                    sim._ltss_base_person_count = int(meta["base_person_count"])
+                if meta.get("synth_carry"):
+                    sim._ltss_synth_local = list(meta["synth_carry"])
+                if meta.get("sparse_reformed_masks"):
+                    sim._ltss_sparse_reformed_masks = dict(
+                        meta["sparse_reformed_masks"]
+                    )
+                return sim
+            finally:
+                _IN_BUILDER_LOAD.reset(load_tok)
+                _CURRENT_BUILD_META.reset(meta_tok)
+
+        wrapped_build_from_entities._tracks_ltss_mn_builder_load = True
+        SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    expand_axes = SimulationBuilder.expand_axes
+    if not getattr(expand_axes, "_captures_ltss_mn_axis_precision", False):
+
+        @wraps(expand_axes)
+        def wrapped_expand_axes(self, *args, **kwargs):
+            result = expand_axes(self, *args, **kwargs)
+            if not getattr(self, "axes", None):
+                return result
+            axes_counts = [
+                parallel_axes[0]["count"]
+                for parallel_axes in self.axes
+                if parallel_axes
+            ]
+            if not axes_counts:
+                return result
+            cell_count = int(np.prod(axes_counts))
+            meta = _CURRENT_BUILD_META.get() or {}
+            swept_targets = meta.get("swept_carry_targets", ())
+
+            def _apply_axis_precision_and_carry(
+                ax_name, res_name, ax_idx, ax_p, step, vals64, total_cells
+            ):
+                import operator as _op_ap
+
+                try:
+                    ax_idx = _op_ap.index(ax_idx)
+                except TypeError:
+                    pass
+                if np.ndim(vals64) == 0:
+                    _v64_s = float(vals64)
+                    _v32_s = np.float32(_v64_s)
+                    res_vals = np.float32(_v64_s - float(_v32_s))
+                    vals32_s = _v32_s
+                else:
+                    res_vals = (
+                        vals64 - vals64.astype(np.float32).astype(np.float64)
+                    ).astype(np.float32)
+                    vals32_s = vals64.astype(np.float32)
+                if res_name is not None and res_name in self.variable_entities:
+                    res_arr = self.get_input(res_name, ax_p)
+                    if res_arr is None:
+                        res_arr = np.zeros(total_cells * step, dtype=np.float32)
+                    elif res_arr.size == step:
+                        res_arr = np.tile(res_arr, total_cells).astype(np.float32)
+                    else:
+                        res_arr = np.array(res_arr, dtype=np.float32, copy=True)
+                    res_arr[ax_idx::step] = res_vals
+                    self.input_buffer[res_name][ax_p] = res_arr
+                if (
+                    ax_name == MN_EXPENSES_VAR
+                    and MN_EXPENSES_MARKER_VAR in self.variable_entities
+                ):
+                    mk_arr = self.get_input(MN_EXPENSES_MARKER_VAR, ax_p)
+                    if mk_arr is None:
+                        mk_arr = np.zeros(total_cells * step, dtype=bool)
+                    elif mk_arr.size == step:
+                        mk_arr = np.tile(mk_arr, total_cells).astype(bool)
+                    else:
+                        mk_arr = np.array(mk_arr, dtype=bool, copy=True)
+                    mk_arr[ax_idx::step] = True
+                    self.input_buffer[MN_EXPENSES_MARKER_VAR][ax_p] = mk_arr
+                if swept_targets:
+                    try:
+                        ax_p_obj = pe_periods.period(ax_p)
+                    except Exception:
+                        ax_p_obj = None
+                    if ax_p_obj is not None:
+                        vals32 = vals32_s
+                        for t_var, t_idx, t_target, t_src in swept_targets:
+                            if (
+                                t_var == ax_name
+                                and t_idx == ax_idx
+                                and t_src == ax_p_obj
+                            ):
+                                tp_str = str(t_target)
+                                cur_v = self.get_input(ax_name, tp_str)
+                                if cur_v is None:
+                                    v_arr = np.zeros(
+                                        total_cells * step, dtype=np.float32
+                                    )
+                                elif cur_v.size == step:
+                                    v_arr = np.tile(cur_v, total_cells).astype(
+                                        np.float32
+                                    )
+                                else:
+                                    v_arr = np.array(cur_v, dtype=np.float32, copy=True)
+                                v_arr[ax_idx::step] = vals32
+                                self.input_buffer[ax_name][tp_str] = v_arr
+                                if (
+                                    res_name is not None
+                                    and res_name in self.variable_entities
+                                ):
+                                    cur_r = self.get_input(res_name, tp_str)
+                                    if cur_r is None:
+                                        r_arr = np.zeros(
+                                            total_cells * step, dtype=np.float32
+                                        )
+                                    elif cur_r.size == step:
+                                        r_arr = np.tile(cur_r, total_cells).astype(
+                                            np.float32
+                                        )
+                                    else:
+                                        r_arr = np.array(
+                                            cur_r, dtype=np.float32, copy=True
+                                        )
+                                    r_arr[ax_idx::step] = res_vals
+                                    self.input_buffer[res_name][tp_str] = r_arr
+
+            if len(self.axes) == 1 and len(self.axes[0]):
+                parallel_axes = self.axes[0]
+                axis_count = parallel_axes[0]["count"]
+                for axis in parallel_axes:
+                    ax_name = axis.get("name")
+                    res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
+                    if res_name is None and ax_name not in CARRY_FORWARD_MONTHLY_VARS:
+                        continue
+                    ax_entity = self.get_variable_entity(ax_name)
+                    step = self.entity_counts[ax_entity.plural]
+                    ax_idx = axis.get("index", 0)
+                    ax_p = _canon_period_str(axis.get("period") or self.default_period)
+                    if axis_count == 1:
+                        vals64 = np.float64(float(axis["min"]))
+                    else:
+                        vals64 = np.linspace(
+                            float(axis["min"]),
+                            float(axis["max"]),
+                            num=axis_count,
+                            dtype=np.float64,
+                        )
+                    _apply_axis_precision_and_carry(
+                        ax_name, res_name, ax_idx, ax_p, step, vals64, axis_count
+                    )
+            elif any(
+                axis.get("name") in PRECISION_RESIDUAL_MAP
+                or axis.get("name") in CARRY_FORWARD_MONTHLY_VARS
+                for parallel_axes in self.axes
+                if parallel_axes
+                for axis in parallel_axes
+            ):
+                axes_linspaces = [
+                    np.linspace(0, c - 1, num=c, dtype=np.float64) for c in axes_counts
+                ]
+                axes_meshes = np.meshgrid(*axes_linspaces)
+                for parallel_axes, mesh in zip(self.axes, axes_meshes):
+                    if not parallel_axes:
+                        continue
+                    axis_count = parallel_axes[0]["count"]
+                    for axis in parallel_axes:
+                        ax_name = axis.get("name")
+                        res_name = PRECISION_RESIDUAL_MAP.get(ax_name)
+                        if (
+                            res_name is None
+                            and ax_name not in CARRY_FORWARD_MONTHLY_VARS
+                        ):
+                            continue
+                        ax_entity = self.get_variable_entity(ax_name)
+                        step = self.entity_counts[ax_entity.plural]
+                        ax_idx = axis.get("index", 0)
+                        ax_p = _canon_period_str(
+                            axis.get("period") or self.default_period
+                        )
+                        if axis_count == 1:
+                            vals64 = np.float64(float(axis["min"]))
+                        else:
+                            vals64 = float(axis["min"]) + mesh.reshape(cell_count) * (
+                                float(axis["max"]) - float(axis["min"])
+                            ) / float(axis_count - 1)
+                        _apply_axis_precision_and_carry(
+                            ax_name, res_name, ax_idx, ax_p, step, vals64, cell_count
+                        )
+            return result
+
+        wrapped_expand_axes._captures_ltss_mn_axis_precision = True
+        SimulationBuilder.expand_axes = wrapped_expand_axes
+
+    set_input = Holder.set_input
+    if getattr(set_input, "_captures_ltss_mn_precision", False):
+        return
+
+    def _get_holder_array(h, p_obj, b_name):
+        try:
+            return h.get_array(p_obj, branch_name=b_name)
+        except TypeError:
+            return h.get_array(p_obj)
+
+    def _resolve_root_sim(sim_obj):
+        cur = sim_obj
+        seen = set()
+        while cur is not None and id(cur) not in seen:
+            seen.add(id(cur))
+            if hasattr(cur, "_ltss_synthesized_carry_forward"):
+                return cur
+            parent = getattr(cur, "parent_branch", None)
+            if parent is None:
+                parent = getattr(cur, "default_branch", None)
+            if parent is None:
+                break
+            cur = parent
+        return sim_obj
+
+    @wraps(set_input)
+    def set_input_with_ltss_precision(holder, period, array, branch_name="default"):
+        var_name = holder.variable.name
+        res_name = PRECISION_RESIDUAL_MAP.get(var_name)
+        residual = None
+        arr64 = None
+        post_build = not _IN_BUILDER_LOAD.get() and not holder.variable.is_neutralized
+        if res_name is not None and post_build:
+            try:
+                arr64 = _to_float64_array(array)
+                arr32_64 = arr64.astype(np.float32).astype(np.float64)
+                diff = arr64 - arr32_64
+                diff = np.where(np.isfinite(diff), diff, 0.0)
+                residual = diff.astype(np.float32)
+            except (TypeError, ValueError, OverflowError, SyntaxError):
+                residual = None
+        result = set_input(holder, period, array, branch_name)
+        sim = getattr(holder, "simulation", None)
+        if sim is not None and post_build:
+            try:
+                period_obj = pe_periods.period(period)
+            except Exception:
+                period_obj = period
+            if var_name == "receives_ssi":
+                pb_rec = getattr(sim, "_ltss_post_build_rec_ssi", None)
+                if pb_rec is None:
+                    pb_rec = set()
+                    sim._ltss_post_build_rec_ssi = pb_rec
+                pb_rec.add((branch_name, str(period_obj)))
+                if getattr(period_obj, "unit", None) == "year":
+                    yr_i = period_obj.start.year
+                    for m_i in range(1, 13):
+                        pb_rec.add((branch_name, f"{yr_i}-{m_i:02d}"))
+
+            def _sync_descendant_bitmask_bit(
+                src_sim, src_holder, bm_holder, p_tgt, src_bn, bit_flag
+            ):
+                """Propagate SETTING_EXPLICIT_BIT / HOSP_EXPLICIT_BIT to descendant
+                branches (including src_sim itself when writing an ancestor tag
+                through a child holder) that already store their own bitmask array
+                at ``p_tgt`` without owning ``src_holder`` at ``p_tgt``, while
+                never mutating branches that hold an isolated pre-fork snapshot."""
+                if src_sim is None or bm_holder is None:
+                    return
+                src_var_nm = getattr(
+                    getattr(src_holder, "variable", None), "name", None
+                )
+                src_ref_arr = (
+                    src_holder._get_array_from_storage(p_tgt, src_bn)
+                    if src_holder is not None
+                    else None
+                )
+                desc_q_b = [src_sim]
+                seen_b = set()
+                while desc_q_b:
+                    d_sim = desc_q_b.pop(0)
+                    if id(d_sim) in seen_b:
+                        continue
+                    seen_b.add(id(d_sim))
+                    d_bn = getattr(d_sim, "branch_name", "default")
+                    d_brs = getattr(d_sim, "branches", None)
+                    if isinstance(d_brs, dict):
+                        desc_q_b.extend(d_brs.values())
+                    if d_bn == src_bn:
+                        continue
+                    d_src_h = (
+                        d_sim.get_holder(src_var_nm)
+                        if (d_sim is not src_sim and src_var_nm is not None)
+                        else src_holder
+                    )
+                    d_bm_h = (
+                        d_sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                        if d_sim is not src_sim
+                        else bm_holder
+                    )
+                    if d_src_h is None or d_bm_h is None:
+                        continue
+                    # Do not leak post-fork parent edits into a child that holds
+                    # an isolated pre-fork copy of src_holder's ancestor array.
+                    if d_sim is not src_sim and src_ref_arr is not None:
+                        d_anc_arr = d_src_h._get_array_from_storage(p_tgt, src_bn)
+                        if d_anc_arr is not src_ref_arr:
+                            continue
+                    if _branch_owns_stored_array(d_src_h, p_tgt, d_bn):
+                        continue
+                    if not _branch_owns_stored_array(d_bm_h, p_tgt, d_bn):
+                        continue
+                    d_cur = d_bm_h._get_array_from_storage(p_tgt, d_bn)
+                    if d_cur is None:
+                        continue
+                    d_arr = np.asarray(d_cur, dtype=np.int64)
+                    if np.all((d_arr & bit_flag) != 0):
+                        continue
+                    set_input(
+                        d_bm_h,
+                        p_tgt,
+                        (d_arr | bit_flag).astype(d_bm_h.variable.dtype),
+                        d_bn,
+                    )
+
+            if var_name == "is_ssi_aged_blind_disabled":
+                pb_s = getattr(holder, "_ltss_post_build_inputs", None)
+                if not isinstance(pb_s, set):
+                    pb_s = set()
+                    holder._ltss_post_build_inputs = pb_s
+                pb_s.add((branch_name, period_obj))
+
+            if (
+                var_name == "medicaid_ltss_is_hospital_inpatient"
+                and getattr(period_obj, "unit", None) == pe_periods.MONTH
+                and getattr(period_obj, "size", None) == 1
+                and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+            ):
+                mask_h_hp = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                if mask_h_hp is not None and not mask_h_hp.variable.is_neutralized:
+                    n_p_hp = sim.populations["person"].count
+                    cur_m_hp = _get_holder_array(mask_h_hp, period_obj, branch_name)
+                    base_m_hp = (
+                        np.asarray(cur_m_hp, dtype=np.int64)
+                        if cur_m_hp is not None
+                        else np.zeros(n_p_hp, dtype=np.int64)
+                    )
+                    set_input(
+                        mask_h_hp,
+                        period_obj,
+                        (base_m_hp | HOSP_EXPLICIT_BIT).astype(
+                            mask_h_hp.variable.dtype
+                        ),
+                        branch_name,
+                    )
+                    _sync_descendant_bitmask_bit(
+                        sim,
+                        holder,
+                        mask_h_hp,
+                        period_obj,
+                        branch_name,
+                        HOSP_EXPLICIT_BIT,
+                    )
+            if var_name == "wy_medicaid_ltss_imd_has_pre_age_21_service_days":
+                rec_wy = getattr(holder, "_ltss_set_inputs", None)
+                if not isinstance(rec_wy, set):
+                    rec_wy = set()
+                    holder._ltss_set_inputs = rec_wy
+                rec_wy.add((branch_name, period_obj))
+            if var_name == "medicaid_ltss_setting":
+                rec_s = getattr(holder, "_ltss_set_inputs", None)
+                if not isinstance(rec_s, set):
+                    rec_s = set()
+                    holder._ltss_set_inputs = rec_s
+                rec_s.add((branch_name, period_obj))
+                if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
+                    mask_h_st = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                    if mask_h_st is not None and not mask_h_st.variable.is_neutralized:
+                        n_p_st = sim.populations["person"].count
+                        cur_m_st = _get_holder_array(mask_h_st, period_obj, branch_name)
+                        base_m_st = (
+                            np.asarray(cur_m_st, dtype=np.int64)
+                            if cur_m_st is not None
+                            else np.zeros(n_p_st, dtype=np.int64)
+                        )
+                        set_input(
+                            mask_h_st,
+                            period_obj,
+                            (base_m_st | SETTING_EXPLICIT_BIT).astype(
+                                mask_h_st.variable.dtype
+                            ),
+                            branch_name,
+                        )
+                        _sync_descendant_bitmask_bit(
+                            sim,
+                            holder,
+                            mask_h_st,
+                            period_obj,
+                            branch_name,
+                            SETTING_EXPLICIT_BIT,
+                        )
+
+            # Propagate post-build updates from a source month to any Holder-
+            # marked synthetically carried months (survives branches & dump/restore).
+            var_bit = CARRY_FORWARD_VAR_BITS.get(var_name, 0)
+            if (
+                var_bit
+                and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+                and getattr(period_obj, "start", None) is not None
+            ):
+                mask_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                if mask_h is not None:
+                    mask_ps = sorted(
+                        mask_h.get_input_periods(branch_name=branch_name),
+                        key=lambda rp: rp.start,
+                    )
+                    if period_obj in mask_ps:
+                        cur_m_self = _get_holder_array(mask_h, period_obj, branch_name)
+                        if cur_m_self is not None:
+                            m_self_arr = np.asarray(cur_m_self, dtype=np.int64)
+                            if np.any((m_self_arr & var_bit) != 0):
+                                set_input(
+                                    mask_h,
+                                    period_obj,
+                                    (m_self_arr & ~var_bit).astype(
+                                        mask_h.variable.dtype
+                                    ),
+                                    branch_name,
+                                )
+                    later_mask_ps = [
+                        mp for mp in mask_ps if mp.start > period_obj.start
+                    ]
+                    if later_mask_ps:
+                        inv_t = _IN_INVALIDATION.set(True)
+                        try:
+                            all_in_ps = sorted(
+                                holder.get_input_periods(branch_name=branch_name),
+                                key=lambda rp: rp.start,
+                            )
+                            res_h_s = (
+                                sim.get_holder(res_name)
+                                if res_name is not None
+                                and res_name in sim.tax_benefit_system.variables
+                                else None
+                            )
+                            for tgt_p in later_mask_ps:
+                                m_arr_t = _get_holder_array(mask_h, tgt_p, branch_name)
+                                if m_arr_t is None:
+                                    continue
+                                is_synth_t = (
+                                    np.asarray(m_arr_t, dtype=np.int64) & var_bit
+                                ) != 0
+                                if not np.any(is_synth_t):
+                                    continue
+                                cur_t = _get_holder_array(holder, tgt_p, branch_name)
+                                if cur_t is None:
+                                    continue
+                                upd_t = np.array(cur_t, copy=True)
+                                cur_r = (
+                                    _get_holder_array(res_h_s, tgt_p, branch_name)
+                                    if res_h_s is not None
+                                    else None
+                                )
+                                upd_r = (
+                                    np.array(cur_r, copy=True)
+                                    if cur_r is not None
+                                    else None
+                                )
+                                changed_t = False
+                                for i_p in np.flatnonzero(is_synth_t):
+                                    src_p = None
+                                    for rp in reversed(all_in_ps):
+                                        if rp.start >= tgt_p.start:
+                                            continue
+                                        rm_a = _get_holder_array(
+                                            mask_h, rp, branch_name
+                                        )
+                                        if (
+                                            rm_a is not None
+                                            and i_p < len(rm_a)
+                                            and (int(rm_a[i_p]) & var_bit) != 0
+                                        ):
+                                            continue
+                                        src_p = rp
+                                        break
+                                    if src_p == period_obj:
+                                        src_arr = _get_holder_array(
+                                            holder, src_p, branch_name
+                                        )
+                                        if src_arr is not None and i_p < len(src_arr):
+                                            upd_t[i_p] = src_arr[i_p]
+                                            changed_t = True
+                                            if (
+                                                upd_r is not None
+                                                and res_h_s is not None
+                                            ):
+                                                upd_r[i_p] = (
+                                                    residual[i_p]
+                                                    if residual is not None
+                                                    and i_p < len(residual)
+                                                    else 0.0
+                                                )
+                                if changed_t:
+                                    set_input(holder, tgt_p, upd_t, branch_name)
+                                    if upd_r is not None and res_h_s is not None:
+                                        set_input(res_h_s, tgt_p, upd_r, branch_name)
+                                    _invalidate_ltss_dependents(sim, tgt_p, branch_name)
+                        finally:
+                            _IN_INVALIDATION.reset(inv_t)
+
+            # Dense post-build set_input overwrites all rows, marking all rows explicit.
+            sparse_mk_var = SPARSE_EXPLICIT_MARKER_MAP.get(var_name)
+            if (
+                sparse_mk_var is not None
+                and sparse_mk_var in sim.tax_benefit_system.variables
+            ):
+                sp_mk_h = sim.get_holder(sparse_mk_var)
+                if not sp_mk_h.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    set_input(sp_mk_h, period, np.ones(n_p, dtype=bool), branch_name)
+
+            if residual is not None and res_name in sim.tax_benefit_system.variables:
+                res_holder = sim.get_holder(res_name)
+                if not res_holder.variable.is_neutralized:
+                    set_input(res_holder, period, residual, branch_name)
+            if (
+                var_name == MN_EXPENSES_VAR
+                and MN_EXPENSES_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                mk_holder = sim.get_holder(MN_EXPENSES_MARKER_VAR)
+                if not mk_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    set_input(mk_holder, period, np.ones(n_p, dtype=bool), branch_name)
+            if (
+                var_name == VA_OLD_BILLS_VAR
+                and VA_OLD_BILLS_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                ob_holder = sim.get_holder(VA_OLD_BILLS_MARKER_VAR)
+                if not ob_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    set_input(ob_holder, period, np.ones(n_p, dtype=bool), branch_name)
+            if (
+                var_name == STUDENT_REG_VAR
+                and STUDENT_REG_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                smk_holder = sim.get_holder(STUDENT_REG_MARKER_VAR)
+                if not smk_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    set_input(smk_holder, period, np.ones(n_p, dtype=bool), branch_name)
+            if (
+                var_name == PRIOR_ELIG_VAR
+                and PRIOR_ELIG_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                pmk_holder = sim.get_holder(PRIOR_ELIG_MARKER_VAR)
+                if not pmk_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    if getattr(period_obj, "unit", None) == pe_periods.YEAR:
+                        yr_pe = period_obj.start.year
+                        for m_pe in range(1, 13):
+                            set_input(
+                                pmk_holder,
+                                f"{yr_pe}-{m_pe:02d}",
+                                np.ones(n_p, dtype=bool),
+                                branch_name,
+                            )
+                    else:
+                        set_input(
+                            pmk_holder, period, np.ones(n_p, dtype=bool), branch_name
+                        )
+            if (
+                var_name == AGE_VAR
+                and AGE_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                amk_holder = sim.get_holder(AGE_MARKER_VAR)
+                if not amk_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    yr_age = (
+                        period_obj.this_year
+                        if hasattr(period_obj, "this_year")
+                        else period
+                    )
+                    set_input(amk_holder, yr_age, np.ones(n_p, dtype=bool), branch_name)
+            if (
+                var_name == BIRTH_YEAR_VAR
+                and BIRTH_YEAR_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                bmk_holder = sim.get_holder(BIRTH_YEAR_MARKER_VAR)
+                if not bmk_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    yr_by = (
+                        period_obj.this_year
+                        if hasattr(period_obj, "this_year")
+                        else period
+                    )
+                    set_input(bmk_holder, yr_by, np.ones(n_p, dtype=bool), branch_name)
+            if (
+                var_name == ABD_VAR
+                and ABD_MARKER_VAR in sim.tax_benefit_system.variables
+            ):
+                abmk_holder = sim.get_holder(ABD_MARKER_VAR)
+                if not abmk_holder.variable.is_neutralized:
+                    n_p = sim.populations["person"].count
+                    yr_abd = (
+                        period_obj.this_year
+                        if hasattr(period_obj, "this_year")
+                        else period
+                    )
+                    set_input(
+                        abmk_holder, yr_abd, np.ones(n_p, dtype=bool), branch_name
+                    )
+            if (
+                var_name == COUNTABLE_INCOME_VAR
+                and arr64 is not None
+                and _is_2026_or_later(str(period_obj))
+                and not _is_var_reformed(
+                    sim.tax_benefit_system, COUNTABLE_INCOME_VAR, period_obj=period_obj
+                )
+                and COUNTABLE_INCOME_OVERRIDE_VAR in sim.tax_benefit_system.variables
+            ):
+                ov_holder = sim.get_holder(COUNTABLE_INCOME_OVERRIDE_VAR)
+                if not ov_holder.variable.is_neutralized:
+                    set_input(
+                        ov_holder,
+                        period,
+                        arr64.astype(np.float32),
+                        branch_name,
+                    )
+                    ov_res_name = PRECISION_RESIDUAL_MAP.get(
+                        COUNTABLE_INCOME_OVERRIDE_VAR
+                    )
+                    if (
+                        residual is not None
+                        and ov_res_name in sim.tax_benefit_system.variables
+                    ):
+                        ov_res_h = sim.get_holder(ov_res_name)
+                        if not ov_res_h.variable.is_neutralized:
+                            set_input(ov_res_h, period, residual, branch_name)
+            if (
+                var_name in DIRECT_GROSS_OVERRIDE_MAP
+                and arr64 is not None
+                and not _is_var_reformed(
+                    sim.tax_benefit_system, var_name, period_obj=period_obj
+                )
+            ):
+                gross_ov_var = DIRECT_GROSS_OVERRIDE_MAP[var_name]
+                if gross_ov_var in sim.tax_benefit_system.variables:
+                    gov_holder = sim.get_holder(gross_ov_var)
+                    if not gov_holder.variable.is_neutralized:
+                        set_input(
+                            gov_holder,
+                            period,
+                            arr64.astype(np.float32),
+                            branch_name,
+                        )
+                        gov_res_name = PRECISION_RESIDUAL_MAP.get(gross_ov_var)
+                        if (
+                            residual is not None
+                            and gov_res_name in sim.tax_benefit_system.variables
+                        ):
+                            gov_res_h = sim.get_holder(gov_res_name)
+                            if not gov_res_h.variable.is_neutralized:
+                                set_input(gov_res_h, period, residual, branch_name)
+            if _should_invalidate_ltss(var_name, sim):
+                _invalidate_ltss_dependents(sim, period_obj, branch_name=branch_name)
+        return result
+
+    set_input_with_ltss_precision._captures_ltss_mn_precision = True
+    Holder.set_input = set_input_with_ltss_precision
+
+    orig_put_in_cache = Holder.put_in_cache
+    if not getattr(orig_put_in_cache, "_tracks_ltss_derived_cache", False):
+
+        @wraps(orig_put_in_cache)
+        def put_in_cache_tracking_ltss(
+            holder, value, period, branch_name="default", derived=False
+        ):
+            if derived and "medicaid_ltss" in holder.variable.name:
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    sim._ltss_ever_computed = True
+            return orig_put_in_cache(
+                holder, value, period, branch_name=branch_name, derived=derived
+            )
+
+        put_in_cache_tracking_ltss._tracks_ltss_derived_cache = True
+        Holder.put_in_cache = put_in_cache_tracking_ltss
+
+    orig_holder_set = Holder._set
+    if not getattr(orig_holder_set, "_tracks_ltss_derived_cache", False):
+
+        @wraps(orig_holder_set)
+        def holder_set_tracking_ltss(holder, *args, **kwargs):
+            derived = kwargs.get("derived", False)
+            if not derived and len(args) >= 4:
+                derived = bool(args[3])
+            if derived and "medicaid_ltss" in holder.variable.name:
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    sim._ltss_ever_computed = True
+            return orig_holder_set(holder, *args, **kwargs)
+
+        holder_set_tracking_ltss._tracks_ltss_derived_cache = True
+        Holder._set = holder_set_tracking_ltss
+
+    orig_delete_arrays = Holder.delete_arrays
+    if not getattr(orig_delete_arrays, "_cleans_ltss_mn_companion", False):
+
+        def _period_matches_delete(cand_p, del_p):
+            if del_p is None:
+                return True
+            try:
+                return cand_p == del_p or (
+                    del_p.start <= cand_p.start and cand_p.stop <= del_p.stop
+                )
+            except Exception:
+                return cand_p == del_p
+
+        def _branch_owns_stored_array(holder_obj, p_check, bn_check):
+            try:
+                return holder_obj._get_array_from_storage(p_check, bn_check) is not None
+            except Exception:
+                return False
+
+        @wraps(orig_delete_arrays)
+        def delete_arrays_with_ltss_cleanup(holder, period=None, *args, **kwargs):
+            var_name = holder.variable.name
+            res = orig_delete_arrays(holder, period, *args, **kwargs)
+            sim = getattr(holder, "simulation", None)
+            if (
+                sim is not None
+                and not _IN_BUILDER_LOAD.get()
+                and not _IN_INVALIDATION.get()
+            ):
+                p_obj = None
+                if period is not None:
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                target_bn = args[0] if args else kwargs.get("branch_name", "default")
+                companions = []
+                res_name = PRECISION_RESIDUAL_MAP.get(var_name)
+                if res_name is not None:
+                    companions.append(res_name)
+                if var_name == COUNTABLE_INCOME_VAR:
+                    companions.append(COUNTABLE_INCOME_OVERRIDE_VAR)
+                    ov_rn = PRECISION_RESIDUAL_MAP.get(COUNTABLE_INCOME_OVERRIDE_VAR)
+                    if ov_rn is not None:
+                        companions.append(ov_rn)
+                elif var_name in DIRECT_GROSS_OVERRIDE_MAP:
+                    ov_gv = DIRECT_GROSS_OVERRIDE_MAP[var_name]
+                    companions.append(ov_gv)
+                    ov_grn = PRECISION_RESIDUAL_MAP.get(ov_gv)
+                    if ov_grn is not None:
+                        companions.append(ov_grn)
+                elif var_name == MN_EXPENSES_VAR:
+                    companions.append(MN_EXPENSES_MARKER_VAR)
+                elif var_name == VA_OLD_BILLS_VAR:
+                    companions.append(VA_OLD_BILLS_MARKER_VAR)
+                elif var_name == STUDENT_REG_VAR:
+                    companions.append(STUDENT_REG_MARKER_VAR)
+                elif var_name == PRIOR_ELIG_VAR:
+                    companions.append(PRIOR_ELIG_MARKER_VAR)
+                elif var_name == AGE_VAR:
+                    companions.append(AGE_MARKER_VAR)
+                elif var_name == BIRTH_YEAR_VAR:
+                    companions.append(BIRTH_YEAR_MARKER_VAR)
+                elif var_name == ABD_VAR:
+                    companions.append(ABD_MARKER_VAR)
+                sparse_comp = SPARSE_EXPLICIT_MARKER_MAP.get(var_name)
+                if sparse_comp is not None:
+                    companions.append(sparse_comp)
+                inv_tok = _IN_INVALIDATION.set(True)
+                try:
+                    sim_bn = getattr(sim, "branch_name", "default")
+                    eff_bn = target_bn if target_bn is not None else sim_bn
+                    # Delete companions on the exact target branch FIRST so
+                    # any precision residuals rebuilt by carry-forward below
+                    # are never discarded immediately after being restored.
+                    for comp in companions:
+                        if comp in sim.tax_benefit_system.variables:
+                            comp_h = sim.get_holder(comp)
+                            if comp_h is not None:
+                                orig_delete_arrays(
+                                    comp_h, period, branch_name=target_bn
+                                )
+                                _evict_fast_cache(sim, comp, p_obj)
+                    # Reconcile HOSP_EXPLICIT_BIT in CARRY_SYNTH_BITMASK_VAR when
+                    # deleting a branch or default override on
+                    # medicaid_ltss_is_hospital_inpatient so inherited multi-month
+                    # hospital spans are never masked by stale child provenance.
+                    if (
+                        var_name == "medicaid_ltss_is_hospital_inpatient"
+                        and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+                    ):
+                        mask_h_hosp = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                        if mask_h_hosp is not None:
+                            all_hm_ps = list(
+                                mask_h_hosp.get_input_periods(branch_name=eff_bn)
+                            )
+                            if p_obj is None:
+                                check_hm_ps = all_hm_ps
+                            else:
+                                check_hm_ps = [
+                                    mp
+                                    for mp in all_hm_ps
+                                    if p_obj.start <= mp.start and mp.stop <= p_obj.stop
+                                ]
+                                if (
+                                    getattr(p_obj, "unit", None) == "month"
+                                    and p_obj not in check_hm_ps
+                                ):
+                                    check_hm_ps.append(p_obj)
+                            eff_sim_h = sim if eff_bn == sim_bn else None
+                            cur_rh = sim
+                            seen_up_h = set()
+                            while cur_rh is not None and id(cur_rh) not in seen_up_h:
+                                seen_up_h.add(id(cur_rh))
+                                if (
+                                    eff_sim_h is None
+                                    and getattr(cur_rh, "branch_name", "default")
+                                    == eff_bn
+                                ):
+                                    eff_sim_h = cur_rh
+                                p_rh = getattr(
+                                    cur_rh, "parent_branch", None
+                                ) or getattr(cur_rh, "parent", None)
+                                if p_rh is None:
+                                    break
+                                cur_rh = p_rh
+                            if eff_sim_h is None:
+                                st_h = [cur_rh]
+                                seen_h = set()
+                                while st_h:
+                                    nd_h = st_h.pop()
+                                    if id(nd_h) in seen_h:
+                                        continue
+                                    seen_h.add(id(nd_h))
+                                    if (
+                                        getattr(nd_h, "branch_name", "default")
+                                        == eff_bn
+                                    ):
+                                        eff_sim_h = nd_h
+                                        break
+                                    brs_h = getattr(nd_h, "branches", None)
+                                    if isinstance(brs_h, dict):
+                                        st_h.extend(brs_h.values())
+
+                            def _reconcile_hosp_branch(br_sim_r, br_nm_r):
+                                # Never mutate or evict caches on a read-only
+                                # descendant branch during parent-deletion
+                                # propagation (still reconcile the caller's own
+                                # explicitly targeted eff_bn, and continue BFS
+                                # to mutable grandchildren below).
+                                if br_nm_r != eff_bn and getattr(
+                                    br_sim_r, "read_only", False
+                                ):
+                                    return
+                                if br_nm_r == "default":
+                                    par_sim_r = None
+                                else:
+                                    par_sim_r = (
+                                        getattr(br_sim_r, "parent_branch", None)
+                                        or getattr(br_sim_r, "parent", None)
+                                        if br_sim_r is not None
+                                        else None
+                                    )
+                                for cp_h in check_hm_ps:
+                                    if (
+                                        cp_h is None
+                                        or not _branch_owns_stored_array(
+                                            mask_h_hosp, cp_h, br_nm_r
+                                        )
+                                        or _branch_owns_stored_array(
+                                            holder, cp_h, br_nm_r
+                                        )
+                                    ):
+                                        continue
+                                    ch_hm = _get_holder_array(
+                                        mask_h_hosp, cp_h, br_nm_r
+                                    )
+                                    if ch_hm is None:
+                                        continue
+                                    ch_hi = np.asarray(ch_hm, dtype=np.int64)
+                                    par_hm = None
+                                    if br_nm_r != "default":
+                                        anc_h = par_sim_r
+                                        seen_ah = set()
+                                        while (
+                                            anc_h is not None
+                                            and id(anc_h) not in seen_ah
+                                        ):
+                                            seen_ah.add(id(anc_h))
+                                            anc_bn_h = getattr(
+                                                anc_h, "branch_name", "default"
+                                            )
+                                            if _branch_owns_stored_array(
+                                                mask_h_hosp, cp_h, anc_bn_h
+                                            ):
+                                                par_hm = _get_holder_array(
+                                                    mask_h_hosp, cp_h, anc_bn_h
+                                                )
+                                                break
+                                            anc_h = getattr(
+                                                anc_h, "parent_branch", None
+                                            ) or getattr(anc_h, "parent", None)
+                                        if par_hm is None and _branch_owns_stored_array(
+                                            mask_h_hosp, cp_h, "default"
+                                        ):
+                                            par_hm = _get_holder_array(
+                                                mask_h_hosp, cp_h, "default"
+                                            )
+                                    par_hbits = (
+                                        np.asarray(par_hm, dtype=np.int64)
+                                        & HOSP_EXPLICIT_BIT
+                                        if par_hm is not None
+                                        else 0
+                                    )
+                                    br_set_h_chk = (
+                                        br_sim_r.get_holder("medicaid_ltss_setting")
+                                        if br_sim_r is not None
+                                        else None
+                                    )
+                                    br_owns_set_h = bool(
+                                        br_set_h_chk is not None
+                                        and _branch_owns_stored_array(
+                                            br_set_h_chk, cp_h, br_nm_r
+                                        )
+                                    )
+                                    rest_hm = (ch_hi & ~HOSP_EXPLICIT_BIT) | par_hbits
+                                    is_redundant_child = (
+                                        br_nm_r != "default"
+                                        and not br_owns_set_h
+                                        and (
+                                            (
+                                                par_hm is not None
+                                                and np.array_equal(
+                                                    rest_hm,
+                                                    np.asarray(par_hm, dtype=np.int64),
+                                                )
+                                            )
+                                            or (par_hm is None and np.all(rest_hm == 0))
+                                        )
+                                    )
+                                    if is_redundant_child:
+                                        orig_delete_arrays(
+                                            mask_h_hosp, cp_h, branch_name=br_nm_r
+                                        )
+                                        if br_sim_r is not None and not getattr(
+                                            br_sim_r, "read_only", False
+                                        ):
+                                            _evict_fast_cache(
+                                                br_sim_r, CARRY_SYNTH_BITMASK_VAR, cp_h
+                                            )
+                                    elif not np.array_equal(ch_hi, rest_hm):
+                                        set_input(
+                                            mask_h_hosp,
+                                            cp_h,
+                                            rest_hm.astype(mask_h_hosp.variable.dtype),
+                                            br_nm_r,
+                                        )
+                                        if br_sim_r is not None and not getattr(
+                                            br_sim_r, "read_only", False
+                                        ):
+                                            _evict_fast_cache(
+                                                br_sim_r, CARRY_SYNTH_BITMASK_VAR, cp_h
+                                            )
+
+                            _reconcile_hosp_branch(eff_sim_h, eff_bn)
+                            # Propagate reconciliation to descendant branches that do
+                            # not own a local hospital override at cp_h so nested
+                            # parent deletions never leave stale child HOSP_EXPLICIT_BIT.
+                            if eff_sim_h is not None:
+                                desc_q = list(
+                                    (
+                                        getattr(eff_sim_h, "branches", None) or {}
+                                    ).values()
+                                )
+                                # Core omits branches forked from a read-only
+                                # simulation from eff_sim_h.branches; walk the
+                                # calling holder's simulation chain back to
+                                # eff_sim_h so unregistered grandchildren also
+                                # reconcile their HOSP_EXPLICIT_BIT cleanly.
+                                chain_to_eff = []
+                                cur_c = sim
+                                seen_c = set()
+                                while cur_c is not None and id(cur_c) not in seen_c:
+                                    seen_c.add(id(cur_c))
+                                    if cur_c is eff_sim_h:
+                                        desc_q.extend(reversed(chain_to_eff))
+                                        break
+                                    chain_to_eff.append(cur_c)
+                                    cur_c = getattr(
+                                        cur_c, "parent_branch", None
+                                    ) or getattr(cur_c, "parent_simulation", None)
+                                seen_desc = {id(eff_sim_h)}
+                                while desc_q:
+                                    d_sim = desc_q.pop(0)
+                                    if id(d_sim) in seen_desc:
+                                        continue
+                                    seen_desc.add(id(d_sim))
+                                    d_bn = getattr(d_sim, "branch_name", "default")
+                                    _reconcile_hosp_branch(d_sim, d_bn)
+                                    d_brs = getattr(d_sim, "branches", None)
+                                    if isinstance(d_brs, dict):
+                                        desc_q.extend(d_brs.values())
+                    # Reconcile synthesized per-person carry-forward rows from
+                    # the Holder-backed bitmask on eff_bn only (never touching
+                    # a child branch when deleting from branch_name="default").
+                    var_bit_del = CARRY_FORWARD_VAR_BITS.get(var_name, 0)
+                    if (
+                        var_bit_del
+                        and CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+                    ):
+                        mask_h_d = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                        if mask_h_d is not None:
+                            # If a child branch previously overrode a synthesized
+                            # month (clearing var_bit_del on its branch) and now
+                            # deletes that exact branch override, restore the
+                            # inherited parent synth bit ONLY for periods wholly
+                            # contained in p_obj whose branch-local array was
+                            # actually removed (never on sub-month deletes like
+                            # day:2026-08-15).
+                            if eff_bn != "default":
+                                # Resolve the true parent branch of `eff_bn`
+                                # (even when a grandchild deletes on its parent
+                                # branch so `eff_bn != sim_bn`).
+                                def _find_branch_sim(root_sim, target_name):
+                                    cur_r = root_sim
+                                    while True:
+                                        p_r = getattr(
+                                            cur_r, "parent_branch", None
+                                        ) or getattr(cur_r, "parent", None)
+                                        if p_r is None:
+                                            break
+                                        cur_r = p_r
+                                    stack = [cur_r]
+                                    seen_ids = set()
+                                    while stack:
+                                        node = stack.pop()
+                                        if id(node) in seen_ids:
+                                            continue
+                                        seen_ids.add(id(node))
+                                        if (
+                                            getattr(node, "branch_name", "default")
+                                            == target_name
+                                        ):
+                                            return node
+                                        brs = getattr(node, "branches", None)
+                                        if isinstance(brs, dict):
+                                            stack.extend(brs.values())
+                                    return None
+
+                                eff_sim = (
+                                    sim
+                                    if eff_bn == sim_bn
+                                    else _find_branch_sim(sim, eff_bn)
+                                )
+                                parent_sim = (
+                                    getattr(eff_sim, "parent_branch", None)
+                                    or getattr(eff_sim, "parent", None)
+                                    if eff_sim is not None
+                                    else None
+                                )
+                                parent_bn = (
+                                    getattr(parent_sim, "branch_name", "default")
+                                    if parent_sim is not None
+                                    else "default"
+                                )
+                                all_mask_ps = list(
+                                    mask_h_d.get_input_periods(branch_name=eff_bn)
+                                )
+                                if p_obj is None:
+                                    check_ps = all_mask_ps
+                                else:
+                                    check_ps = [
+                                        mp
+                                        for mp in all_mask_ps
+                                        if p_obj.start <= mp.start
+                                        and mp.stop <= p_obj.stop
+                                    ]
+                                    if (
+                                        getattr(p_obj, "unit", None) == "month"
+                                        and p_obj not in check_ps
+                                    ):
+                                        check_ps.append(p_obj)
+                                for cp in check_ps:
+                                    if (
+                                        cp is None
+                                        or not _branch_owns_stored_array(
+                                            mask_h_d, cp, eff_bn
+                                        )
+                                        or _branch_owns_stored_array(holder, cp, eff_bn)
+                                    ):
+                                        continue
+                                    ch_m = _get_holder_array(mask_h_d, cp, eff_bn)
+                                    # Walk the true ancestor chain starting at
+                                    # parent_sim (never falling back through a
+                                    # descendant caller's branch) to find the
+                                    # nearest owning ancestor's mask at `cp`.
+                                    par_m = None
+                                    anc_sim = parent_sim
+                                    seen_anc = set()
+                                    while (
+                                        anc_sim is not None
+                                        and id(anc_sim) not in seen_anc
+                                    ):
+                                        seen_anc.add(id(anc_sim))
+                                        anc_bn = getattr(
+                                            anc_sim, "branch_name", "default"
+                                        )
+                                        if _branch_owns_stored_array(
+                                            mask_h_d, cp, anc_bn
+                                        ):
+                                            par_m = _get_holder_array(
+                                                mask_h_d, cp, anc_bn
+                                            )
+                                            break
+                                        anc_sim = getattr(
+                                            anc_sim, "parent_branch", None
+                                        ) or getattr(anc_sim, "parent", None)
+                                    if par_m is None and _branch_owns_stored_array(
+                                        mask_h_d, cp, "default"
+                                    ):
+                                        par_m = _get_holder_array(
+                                            mask_h_d, cp, "default"
+                                        )
+                                    if ch_m is not None:
+                                        ch_i = np.asarray(ch_m, dtype=np.int64)
+                                        par_bits = (
+                                            np.asarray(par_m, dtype=np.int64)
+                                            & var_bit_del
+                                            if par_m is not None
+                                            else 0
+                                        )
+                                        restored_m = (ch_i & ~var_bit_del) | par_bits
+                                        if not np.array_equal(ch_i, restored_m):
+                                            set_input(
+                                                mask_h_d,
+                                                cp,
+                                                restored_m.astype(
+                                                    mask_h_d.variable.dtype
+                                                ),
+                                                eff_bn,
+                                            )
+                            mask_ps_d = sorted(
+                                mask_h_d.get_input_periods(branch_name=eff_bn),
+                                key=lambda rp: rp.start,
+                            )
+                            rem_in_ps = sorted(
+                                holder.get_input_periods(branch_name=eff_bn),
+                                key=lambda rp: rp.start,
+                            )
+                            def_val = holder.variable.default_value
+                            res_h = (
+                                sim.get_holder(res_name)
+                                if res_name is not None
+                                and res_name in sim.tax_benefit_system.variables
+                                else None
+                            )
+                            for e_target in mask_ps_d:
+                                if (
+                                    p_obj is not None
+                                    and getattr(p_obj, "start", None) is not None
+                                    and e_target.start < p_obj.start
+                                ):
+                                    continue
+                                m_arr_d = _get_holder_array(mask_h_d, e_target, eff_bn)
+                                if m_arr_d is None:
+                                    continue
+                                m_int_d = np.asarray(m_arr_d, dtype=np.int64)
+                                is_synth_d = (m_int_d & var_bit_del) != 0
+                                if not np.any(is_synth_d):
+                                    continue
+                                cur_t = _get_holder_array(holder, e_target, eff_bn)
+                                if cur_t is None:
+                                    # When `e_target` was completely deleted from
+                                    # `holder` (no stored or inherited array
+                                    # remains), NEVER manufacture a dense array
+                                    # that would block normal carry-forward;
+                                    # simply clear `var_bit_del` in the mask.
+                                    cleared_m = m_int_d & ~var_bit_del
+                                    if np.any(cleared_m != 0):
+                                        set_input(
+                                            mask_h_d,
+                                            e_target,
+                                            cleared_m.astype(mask_h_d.variable.dtype),
+                                            eff_bn,
+                                        )
+                                    else:
+                                        orig_delete_arrays(
+                                            mask_h_d, e_target, branch_name=eff_bn
+                                        )
+                                    if _should_invalidate_ltss(var_name, sim):
+                                        _invalidate_ltss_dependents(
+                                            sim, e_target, branch_name=eff_bn
+                                        )
+                                    continue
+                                upd_t = np.array(cur_t, copy=True)
+                                cur_r = (
+                                    _get_holder_array(res_h, e_target, eff_bn)
+                                    if res_h is not None
+                                    else None
+                                )
+                                upd_r = (
+                                    np.array(cur_r, copy=True)
+                                    if cur_r is not None
+                                    else (
+                                        np.zeros(len(upd_t), dtype=res_h.variable.dtype)
+                                        if res_h is not None
+                                        else None
+                                    )
+                                )
+                                new_m_int = m_int_d.copy()
+                                mask_changed = False
+                                for i_p in np.flatnonzero(is_synth_d):
+                                    src_p = None
+                                    for rp in reversed(rem_in_ps):
+                                        if rp.start >= e_target.start:
+                                            continue
+                                        rm_a = _get_holder_array(mask_h_d, rp, eff_bn)
+                                        if (
+                                            rm_a is not None
+                                            and i_p < len(rm_a)
+                                            and (int(rm_a[i_p]) & var_bit_del) != 0
+                                        ):
+                                            continue
+                                        src_p = rp
+                                        break
+                                    if src_p is not None:
+                                        src_arr = _get_holder_array(
+                                            holder, src_p, eff_bn
+                                        )
+                                        if src_arr is not None and i_p < len(src_arr):
+                                            upd_t[i_p] = src_arr[i_p]
+                                            if upd_r is not None and res_h is not None:
+                                                sr_arr = _get_holder_array(
+                                                    res_h, src_p, eff_bn
+                                                )
+                                                upd_r[i_p] = (
+                                                    sr_arr[i_p]
+                                                    if sr_arr is not None
+                                                    and i_p < len(sr_arr)
+                                                    else 0.0
+                                                )
+                                            continue
+                                    upd_t[i_p] = (
+                                        def_val.index
+                                        if hasattr(def_val, "index")
+                                        else def_val
+                                    )
+                                    if upd_r is not None:
+                                        upd_r[i_p] = 0.0
+                                    new_m_int[i_p] = new_m_int[i_p] & ~var_bit_del
+                                    mask_changed = True
+                                if hasattr(cur_t, "possible_values"):
+                                    from policyengine_core.enums import EnumArray
+
+                                    set_input(
+                                        holder,
+                                        e_target,
+                                        EnumArray(upd_t, cur_t.possible_values),
+                                        eff_bn,
+                                    )
+                                else:
+                                    set_input(holder, e_target, upd_t, eff_bn)
+                                if (
+                                    upd_r is not None
+                                    and res_h is not None
+                                    and (cur_r is not None or np.any(upd_r != 0))
+                                ):
+                                    set_input(res_h, e_target, upd_r, eff_bn)
+                                if mask_changed:
+                                    set_input(
+                                        mask_h_d,
+                                        e_target,
+                                        new_m_int.astype(mask_h_d.variable.dtype),
+                                        eff_bn,
+                                    )
+                                if _should_invalidate_ltss(var_name, sim):
+                                    _invalidate_ltss_dependents(
+                                        sim, e_target, branch_name=eff_bn
+                                    )
+                    if var_name == "is_ssi_aged_blind_disabled":
+                        pb_del = getattr(holder, "_ltss_post_build_inputs", None)
+                        if isinstance(pb_del, set):
+                            for k_pb in list(pb_del):
+                                if k_pb[0] == eff_bn and _period_matches_delete(
+                                    k_pb[1], p_obj
+                                ):
+                                    pb_del.discard(k_pb)
+                    if var_name == "wy_medicaid_ltss_imd_has_pre_age_21_service_days":
+                        rec_wy_del = getattr(holder, "_ltss_set_inputs", None)
+                        if isinstance(rec_wy_del, set):
+                            for k_rec in list(rec_wy_del):
+                                if k_rec[0] == eff_bn and _period_matches_delete(
+                                    k_rec[1], p_obj
+                                ):
+                                    rec_wy_del.discard(k_rec)
+                    if var_name == "medicaid_ltss_setting":
+                        rec_del = getattr(holder, "_ltss_set_inputs", None)
+                        if isinstance(rec_del, set):
+                            for k_rec in list(rec_del):
+                                if k_rec[0] == eff_bn and _period_matches_delete(
+                                    k_rec[1], p_obj
+                                ):
+                                    rec_del.discard(k_rec)
+                        if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
+                            bm_del_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                            if bm_del_h is not None:
+
+                                def _delete_exact_bm_period(h_bm, exact_p, bn_bm):
+                                    """Delete ONLY exact_p from h_bm on bn_bm without
+                                    wiping narrower stored periods (such as an exact
+                                    month holding HOSP_EXPLICIT_BIT inside a deleted
+                                    multi-month setting span)."""
+                                    preserved = []
+                                    for op in list(
+                                        h_bm.get_input_periods(branch_name=bn_bm)
+                                    ):
+                                        if op == exact_p:
+                                            continue
+                                        if _period_matches_delete(
+                                            op, exact_p
+                                        ) and _branch_owns_stored_array(
+                                            h_bm, op, bn_bm
+                                        ):
+                                            o_arr = h_bm._get_array_from_storage(
+                                                op, bn_bm
+                                            )
+                                            if o_arr is not None:
+                                                preserved.append(
+                                                    (op, np.array(o_arr, copy=True))
+                                                )
+                                    orig_delete_arrays(h_bm, exact_p, branch_name=bn_bm)
+                                    for op, o_arr in preserved:
+                                        set_input(h_bm, op, o_arr, bn_bm)
+
+                                def _reconcile_setting_bit_branch(
+                                    br_sim_s, br_bn_s, bm_p_s
+                                ):
+                                    br_own_set_h = (
+                                        br_sim_s.get_holder("medicaid_ltss_setting")
+                                        if br_sim_s is not None
+                                        else holder
+                                    )
+                                    br_own_bm_h = (
+                                        br_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                                        if br_sim_s is not None
+                                        else bm_del_h
+                                    )
+                                    if getattr(
+                                        getattr(br_own_bm_h, "simulation", None),
+                                        "read_only",
+                                        False,
+                                    ):
+                                        return
+                                    if br_own_set_h is None:
+                                        br_own_set_h = holder
+                                    if br_own_bm_h is None:
+                                        br_own_bm_h = bm_del_h
+                                    owns_bm = _branch_owns_stored_array(
+                                        br_own_bm_h, bm_p_s, br_bn_s
+                                    )
+                                    owns_set = _branch_owns_stored_array(
+                                        br_own_set_h, bm_p_s, br_bn_s
+                                    )
+                                    if not owns_bm:
+                                        # Batch 8 R45 P2 #9: if a descendant branch
+                                        # owns its own setting array at bm_p_s but
+                                        # previously relied on an inherited bitmap
+                                        # from eff_bn, materialize SETTING_EXPLICIT_BIT
+                                        # on (bm_p_s, br_bn_s) before eff_bn is cleared.
+                                        if owns_set and br_bn_s != eff_bn:
+                                            inh_bm = br_own_bm_h.get_array(
+                                                bm_p_s, branch_name=br_bn_s
+                                            )
+                                            if inh_bm is not None:
+                                                mat_bm = (
+                                                    np.asarray(inh_bm, dtype=np.int64)
+                                                    | SETTING_EXPLICIT_BIT
+                                                )
+                                            else:
+                                                own_st_arr = br_own_set_h._get_array_from_storage(
+                                                    bm_p_s, br_bn_s
+                                                )
+                                                n_st = (
+                                                    len(own_st_arr)
+                                                    if own_st_arr is not None
+                                                    else 0
+                                                )
+                                                if n_st == 0:
+                                                    return
+                                                mat_bm = np.full(
+                                                    n_st,
+                                                    SETTING_EXPLICIT_BIT,
+                                                    dtype=np.int64,
+                                                )
+                                            set_input(
+                                                br_own_bm_h,
+                                                bm_p_s,
+                                                mat_bm.astype(
+                                                    br_own_bm_h.variable.dtype
+                                                ),
+                                                br_bn_s,
+                                            )
+                                        return
+                                    bm_cur_s = br_own_bm_h._get_array_from_storage(
+                                        bm_p_s, br_bn_s
+                                    )
+                                    if bm_cur_s is None:
+                                        return
+                                    # Preserve the exact per-row SETTING_EXPLICIT_BIT
+                                    # from the nearest remaining ancestor (or self)
+                                    # that still owns medicaid_ltss_setting at bm_p_s,
+                                    # so deleting a child's setting override while
+                                    # keeping a child hospital flag never drops the
+                                    # parent's SETTING_EXPLICIT_BIT on dump/restore.
+                                    cur_as = br_sim_s
+                                    seen_as = set()
+                                    anc_as = []
+                                    while (
+                                        cur_as is not None and id(cur_as) not in seen_as
+                                    ):
+                                        seen_as.add(id(cur_as))
+                                        anc_as.append(
+                                            (
+                                                cur_as,
+                                                getattr(
+                                                    cur_as, "branch_name", "default"
+                                                ),
+                                            )
+                                        )
+                                        cur_as = getattr(
+                                            cur_as, "parent_branch", None
+                                        ) or getattr(cur_as, "parent_simulation", None)
+                                    if not anc_as:
+                                        anc_as = [(br_sim_s, br_bn_s)]
+                                    if all(bn_x != "default" for _, bn_x in anc_as):
+                                        anc_as.append((br_sim_s, "default"))
+                                    # When reconciling an ancestor tag `eff_bn != sim_bn`
+                                    # on `sim`'s private holder, start the ancestor walk
+                                    # at `br_bn_s` so descendant tags (like `sim_bn`) are
+                                    # never mistaken for ancestors of `br_bn_s`.
+                                    for _idx_a, (_, _bn_a) in enumerate(anc_as):
+                                        if _bn_a == br_bn_s:
+                                            anc_as = anc_as[_idx_a:]
+                                            break
+                                    anc_set_bits = np.zeros(
+                                        np.asarray(bm_cur_s).shape, dtype=np.int64
+                                    )
+                                    # Pass 1 (Batch 8 R43 P2 #9): exhaust br_sim_s's own
+                                    # snapshotted holders across ALL ancestor tags ab_s
+                                    # before consulting any live parent/middle branch, so
+                                    # nested branches always honor their own pre-fork
+                                    # snapshot rather than post-fork live edits.
+                                    _found_own_snap = False
+                                    for _a_sim_s, ab_s in anc_as:
+                                        if _branch_owns_stored_array(
+                                            br_own_set_h, bm_p_s, ab_s
+                                        ):
+                                            ab_bm = br_own_bm_h._get_array_from_storage(
+                                                bm_p_s, ab_s
+                                            )
+                                            if ab_bm is None:
+                                                ab_bm = (
+                                                    bm_del_h._get_array_from_storage(
+                                                        bm_p_s, ab_s
+                                                    )
+                                                )
+                                            if ab_bm is not None:
+                                                anc_set_bits = (
+                                                    np.asarray(ab_bm, dtype=np.int64)
+                                                    & SETTING_EXPLICIT_BIT
+                                                )
+                                            else:
+                                                anc_set_bits = np.full(
+                                                    np.asarray(bm_cur_s).shape,
+                                                    SETTING_EXPLICIT_BIT,
+                                                    dtype=np.int64,
+                                                )
+                                            _found_own_snap = True
+                                            break
+                                    if not _found_own_snap:
+                                        for a_sim_s, ab_s in anc_as:
+                                            if (
+                                                eff_bn != sim_bn
+                                                and br_sim_s is sim
+                                                and ab_s == eff_bn
+                                            ):
+                                                # This branch's own private holder just
+                                                # deleted `eff_bn`; never reload the
+                                                # untouched ancestor simulation's holder
+                                                # for `eff_bn`.
+                                                continue
+                                            a_set_h = (
+                                                a_sim_s.get_holder(
+                                                    "medicaid_ltss_setting"
+                                                )
+                                                if a_sim_s is not None
+                                                else holder
+                                            )
+                                            a_bm_h = (
+                                                a_sim_s.get_holder(
+                                                    CARRY_SYNTH_BITMASK_VAR
+                                                )
+                                                if a_sim_s is not None
+                                                else bm_del_h
+                                            )
+                                            if a_set_h is None:
+                                                a_set_h = holder
+                                            if a_bm_h is None:
+                                                a_bm_h = bm_del_h
+                                            if _branch_owns_stored_array(
+                                                a_set_h, bm_p_s, ab_s
+                                            ) or _branch_owns_stored_array(
+                                                holder, bm_p_s, ab_s
+                                            ):
+                                                ab_bm = a_bm_h._get_array_from_storage(
+                                                    bm_p_s, ab_s
+                                                )
+                                                if ab_bm is None:
+                                                    ab_bm = bm_del_h._get_array_from_storage(
+                                                        bm_p_s, ab_s
+                                                    )
+                                                if ab_bm is not None:
+                                                    anc_set_bits = (
+                                                        np.asarray(
+                                                            ab_bm, dtype=np.int64
+                                                        )
+                                                        & SETTING_EXPLICIT_BIT
+                                                    )
+                                                else:
+                                                    anc_set_bits = np.full(
+                                                        np.asarray(bm_cur_s).shape,
+                                                        SETTING_EXPLICIT_BIT,
+                                                        dtype=np.int64,
+                                                    )
+                                                break
+                                    bm_new_s = (
+                                        np.asarray(bm_cur_s, dtype=np.int64)
+                                        & ~SETTING_EXPLICIT_BIT
+                                    ) | anc_set_bits
+                                    if np.any(bm_new_s != 0):
+                                        set_input(
+                                            br_own_bm_h,
+                                            bm_p_s,
+                                            bm_new_s.astype(br_own_bm_h.variable.dtype),
+                                            br_bn_s,
+                                        )
+                                    else:
+                                        _delete_exact_bm_period(
+                                            br_own_bm_h, bm_p_s, br_bn_s
+                                        )
+
+                                # Reconcile descendants/child BEFORE clearing
+                                # `(sim, eff_bn)` so any descendant owning its
+                                # own setting array can preserve/materialize its
+                                # SETTING_EXPLICIT_BIT before eff_bn is removed.
+                                eff_sim_s = sim
+                                desc_targets_s = []
+                                if eff_bn != sim_bn:
+                                    desc_targets_s.append((sim, sim_bn))
+                                q_s = list(
+                                    (
+                                        getattr(eff_sim_s, "branches", None) or {}
+                                    ).values()
+                                )
+                                seen_ts = {id(eff_sim_s)}
+                                while q_s:
+                                    ds = q_s.pop(0)
+                                    if id(ds) in seen_ts:
+                                        continue
+                                    seen_ts.add(id(ds))
+                                    desc_targets_s.append(
+                                        (ds, getattr(ds, "branch_name", "default"))
+                                    )
+                                    dbrs = getattr(ds, "branches", None)
+                                    if isinstance(dbrs, dict):
+                                        q_s.extend(dbrs.values())
+                                targets_s = desc_targets_s + [(eff_sim_s, eff_bn)]
+                                for t_sim_s, t_bn_s in targets_s:
+                                    t_bm_h = (
+                                        t_sim_s.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                                        if t_sim_s is not None
+                                        else bm_del_h
+                                    ) or bm_del_h
+                                    t_set_h = (
+                                        t_sim_s.get_holder("medicaid_ltss_setting")
+                                        if t_sim_s is not None
+                                        else holder
+                                    ) or holder
+                                    cand_bm_ps = set(
+                                        t_bm_h.get_input_periods(branch_name=t_bn_s)
+                                    )
+                                    if t_bn_s != eff_bn:
+                                        cand_bm_ps |= set(
+                                            t_set_h.get_input_periods(
+                                                branch_name=t_bn_s
+                                            )
+                                        )
+                                    for bm_p in list(cand_bm_ps):
+                                        if not _period_matches_delete(bm_p, p_obj):
+                                            continue
+                                        _reconcile_setting_bit_branch(
+                                            t_sim_s, t_bn_s, bm_p
+                                        )
+                    if _should_invalidate_ltss(var_name, sim):
+                        _invalidate_ltss_dependents(sim, p_obj, branch_name=eff_bn)
+                finally:
+                    _IN_INVALIDATION.reset(inv_tok)
+            return res
+
+        delete_arrays_with_ltss_cleanup._cleans_ltss_mn_companion = True
+        Holder.delete_arrays = delete_arrays_with_ltss_cleanup
+
+    from policyengine_core.simulations.simulation import Simulation as CoreSimulation
+
+    def _copy_ltss_sim_metadata(src_sim, dst_sim, force=False):
+        if dst_sim is src_sim:
+            return
+        if not force and getattr(dst_sim, "_ltss_meta_initialized", False):
+            return
+        src_synth = getattr(src_sim, "_ltss_synth_local", None)
+        if src_synth is None:
+            cur_anc = getattr(src_sim, "parent_branch", None)
+            seen_anc = {id(src_sim)}
+            while cur_anc is not None and id(cur_anc) not in seen_anc:
+                seen_anc.add(id(cur_anc))
+                anc_s = getattr(cur_anc, "_ltss_synth_local", None)
+                if anc_s is not None:
+                    src_synth = anc_s
+                    break
+                cur_anc = getattr(cur_anc, "parent_branch", None)
+        if src_synth is not None:
+            dst_sim._ltss_synth_local = list(src_synth)
+        base_n = getattr(src_sim, "_ltss_base_person_count", None)
+        if base_n is not None:
+            dst_sim._ltss_base_person_count = base_n
+        if getattr(src_sim, "_ltss_ever_computed", False):
+            dst_sim._ltss_ever_computed = True
+        for _si_v in (
+            "medicaid_ltss_setting",
+            "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+        ):
+            if _si_v in src_sim.tax_benefit_system.variables:
+                try:
+                    src_sh = src_sim.get_holder(_si_v)
+                    dst_sh = dst_sim.get_holder(_si_v)
+                    src_rec = getattr(src_sh, "_ltss_set_inputs", None)
+                    if isinstance(src_rec, (set, frozenset)) and dst_sh is not None:
+                        dst_sh._ltss_set_inputs = set(src_rec)
+                except Exception:
+                    pass
+        if (
+            force
+            and "is_ssi_aged_blind_disabled" in src_sim.tax_benefit_system.variables
+        ):
+            try:
+                src_ah = src_sim.get_holder("is_ssi_aged_blind_disabled")
+                dst_ah = dst_sim.get_holder("is_ssi_aged_blind_disabled")
+                src_pb = getattr(src_ah, "_ltss_post_build_inputs", None)
+                if isinstance(src_pb, set) and dst_ah is not None:
+                    dst_ah._ltss_post_build_inputs = set(src_pb)
+            except Exception:
+                pass
+        dst_sim._ltss_meta_initialized = True
+
+    orig_get_branch = CoreSimulation.get_branch
+    if not getattr(orig_get_branch, "_snapshots_ltss_carry_metadata", False):
+
+        @wraps(orig_get_branch)
+        def get_branch_with_ltss_snapshot(self, *args, **kwargs):
+            branch = orig_get_branch(self, *args, **kwargs)
+            _copy_ltss_sim_metadata(self, branch, force=False)
+            return branch
+
+        get_branch_with_ltss_snapshot._snapshots_ltss_carry_metadata = True
+        CoreSimulation.get_branch = get_branch_with_ltss_snapshot
+
+    orig_clone = getattr(CoreSimulation, "clone", None)
+    if orig_clone is not None and not getattr(
+        orig_clone, "_snapshots_ltss_carry_metadata", False
+    ):
+
+        @wraps(orig_clone)
+        def clone_with_ltss_snapshot(self, *args, **kwargs):
+            cloned = orig_clone(self, *args, **kwargs)
+            _copy_ltss_sim_metadata(self, cloned, force=True)
+            return cloned
+
+        clone_with_ltss_snapshot._snapshots_ltss_carry_metadata = True
+        CoreSimulation.clone = clone_with_ltss_snapshot
+
+    orig_core_calc = CoreSimulation._calculate
+    if not getattr(orig_core_calc, "_resolves_ltss_sparse_reformed_income", False):
+
+        @wraps(orig_core_calc)
+        def _calculate_with_sparse_reformed_income(self, variable_name, period=None):
+            result = orig_core_calc(self, variable_name, period)
+            if period is None:
+                return result
+            mk_var = SPARSE_EXPLICIT_MARKER_MAP.get(variable_name)
+            if mk_var is None or mk_var not in self.tax_benefit_system.variables:
+                return result
+            bn = getattr(self, "branch_name", "default")
+            mk_h = self.get_holder(mk_var)
+            if mk_h is None:
+                return result
+            try:
+                p_obj = pe_periods.period(period)
+            except Exception:
+                p_obj = period
+            if p_obj not in set(mk_h.get_input_periods(branch_name=bn)):
+                return result
+            mk_arr = mk_h.get_array(p_obj, branch_name=bn)
+            if mk_arr is None:
+                return result
+            exp_mask = np.asarray(mk_arr, dtype=bool)
+            if np.all(exp_mask):
+                return result
+            key = (variable_name, _canon_period_str(period))
+            in_flight = getattr(self, "_ltss_sparse_reformed_in_flight", None)
+            if in_flight is None:
+                in_flight = set()
+                self._ltss_sparse_reformed_in_flight = in_flight
+            if key in in_flight:
+                return result
+            variable = self.tax_benefit_system.variables.get(variable_name)
+            if variable is None or (
+                variable_name not in SPARSE_ALWAYS_FORMULA_VARS
+                and not _is_var_reformed(
+                    self.tax_benefit_system, variable_name, period_obj=period
+                )
+            ):
+                return result
+            in_flight.add(key)
+            try:
+                res_arr = np.asarray(result)
+                n_total = res_arr.shape[0]
+                if exp_mask.shape[0] != n_total:
+                    if exp_mask.shape[0] > 0 and n_total % exp_mask.shape[0] == 0:
+                        exp_mask = np.tile(exp_mask, n_total // exp_mask.shape[0])
+                    else:
+                        return result
+                try:
+                    if variable.is_neutralized or bool(
+                        self.tax_benefit_system.parameters(period).gov.abolitions[
+                            variable.name
+                        ]
+                    ):
+                        return result
+                except Exception:
+                    pass
+                from policyengine_core.simulations.simulation import _formula_simulation
+
+                population = self.get_variable_population(variable_name)
+                holder_sr = population.get_holder(variable_name)
+                defined_mask = None
+                if variable.defined_for is not None:
+                    defined_for_variable = self.tax_benefit_system.get_variable(
+                        variable.defined_for
+                    )
+                    if defined_for_variable is not None:
+                        variable.check_defined_for_variable(defined_for_variable)
+                    defined_mask = (
+                        self.calculate(
+                            variable.defined_for, period, map_to=variable.entity.key
+                        )
+                        > 0
+                    )
+                    if np.all(~defined_mask):
+                        fb_cast = self._cast_formula_result(
+                            holder_sr.default_array(), variable
+                        )
+                        return np.where(exp_mask, res_arr, fb_cast)
+                tok = _formula_simulation.set(self)
+                try:
+                    fb_raw = self._run_formula(variable, population, period)
+                finally:
+                    _formula_simulation.reset(tok)
+                if fb_raw is None:
+                    return result
+                if defined_mask is not None:
+                    fb_raw = np.where(defined_mask, fb_raw, variable.default_value)
+                fb_cast = self._cast_formula_result(fb_raw, variable)
+                return np.where(exp_mask, res_arr, fb_cast)
+            finally:
+                in_flight.discard(key)
+
+        _calculate_with_sparse_reformed_income._resolves_ltss_sparse_reformed_income = (
+            True
+        )
+        CoreSimulation._calculate = _calculate_with_sparse_reformed_income
+
+
+def ltss_is_hospital_inpatient_at(person, period, parameters):
+    """Return effective acute-hospital inpatient flags for ``period``.
+
+    Honors variable abolition/neutralization/deletion/expiration (returning
+    ``False`` even if Core carries a prior input past ``end``) and overlays
+    multi-month hospital spans onto rows without an explicit single-month value,
+    using Holder-backed ``CARRY_SYNTH_BITMASK_VAR`` (``HOSP_EXPLICIT_BIT``) so
+    branch forks, axes, and dump/restore preserve row-level provenance.
+    """
+    sim = getattr(person, "simulation", None)
+    if sim is None:
+        return np.asarray(
+            person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+        )
+    bn = getattr(sim, "branch_name", "default")
+    hv = sim.tax_benefit_system.variables.get("medicaid_ltss_is_hospital_inpatient")
+    h_ab = False
+    try:
+        ab_p = parameters(period).gov.abolitions
+        h_ab = "medicaid_ltss_is_hospital_inpatient" in ab_p and bool(
+            ab_p["medicaid_ltss_is_hospital_inpatient"]
+        )
+    except Exception:
+        pass
+    h_end = getattr(hv, "end", None) if hv is not None else None
+    if (
+        hv is None
+        or h_ab
+        or getattr(hv, "is_neutralized", False)
+        or getattr(hv, "is_deleted", False)
+        or (h_end is not None and str(h_end) < str(period.start))
+    ):
+        return np.zeros(person.count, dtype=bool)
+    res = np.asarray(person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool)
+    hh = sim.get_holder("medicaid_ltss_is_hospital_inpatient")
+    if hh is None:
+        return res
+    h_in = set(hh.get_input_periods(branch_name=bn)) & set(
+        hh.get_known_periods(branch_name=bn)
+    )
+    hv_has_calc = (
+        hv.get_formula(period) is not None
+        or bool(getattr(hv, "adds", None))
+        or bool(getattr(hv, "subtracts", None))
+    )
+    if not hv_has_calc and period not in h_in and period.this_year not in h_in:
+        _h_state = person.household("state_code", period)
+        _h_states = _h_state.possible_values
+        _h_carry_state = (_h_state == _h_states.NJ) | (_h_state == _h_states.CO)
+        res = np.where(_h_carry_state, res, False)
+    spans = [
+        hp
+        for hp in h_in
+        if (hp.unit != pe_periods.MONTH or hp.size != 1) and hp.contains(period)
+    ]
+    if not spans:
+        return res
+    n_p = person.count
+    # Check Holder-backed exact-month bitmask first (survives forks, axes, restore).
+    exact_mask = None
+    if period in h_in:
+        if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
+            mask_h = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+            if mask_h is not None and period in set(
+                mask_h.get_known_periods(branch_name=bn)
+            ):
+                m_arr = mask_h.get_array(period, branch_name=bn)
+                if m_arr is not None:
+                    exact_mask = (
+                        np.asarray(m_arr, dtype=np.int64) & HOSP_EXPLICIT_BIT
+                    ) != 0
+        if exact_mask is None:
+            # Fallback for callers that bypassed preprocess_ltss_mn_inputs.
+            sit = getattr(sim, "situation_input", None)
+            sit_p = sit.get("people", {}) if isinstance(sit, dict) else {}
+            pids = list(getattr(person, "ids", ()))
+            if len(pids) == n_p and sit_p:
+                raw_def = getattr(sim, "default_input_period", None)
+                def_p = None
+                if raw_def is not None:
+                    try:
+                        def_p = pe_periods.period(str(raw_def))
+                    except Exception:
+                        def_p = None
+                bkeys = list(sit_p.keys())
+                nb = len(bkeys)
+                is_ax = (
+                    nb > 0
+                    and n_p >= nb
+                    and n_p % nb == 0
+                    and all(pids[i] == f"{bkeys[i % nb]}{i // nb}" for i in range(n_p))
+                )
+                rmask = np.zeros(n_p, dtype=bool)
+                any_found = False
+                for idx, pid in enumerate(pids):
+                    opid = bkeys[idx % nb] if is_ax else pid
+                    pd = sit_p.get(opid)
+                    if (
+                        isinstance(pd, dict)
+                        and "medicaid_ltss_is_hospital_inpatient" in pd
+                    ):
+                        vin = pd.get("medicaid_ltss_is_hospital_inpatient")
+                        if isinstance(vin, dict):
+                            for k_str, val in vin.items():
+                                if val is None:
+                                    continue
+                                try:
+                                    if pe_periods.period(str(k_str)) == period:
+                                        rmask[idx] = True
+                                        any_found = True
+                                        break
+                                except Exception:
+                                    continue
+                        elif vin is not None and def_p is not None and def_p == period:
+                            rmask[idx] = True
+                            any_found = True
+                axes_in = sit.get("axes") if isinstance(sit, dict) else None
+                if isinstance(axes_in, (list, tuple)) and nb > 0:
+                    for ax_g in axes_in:
+                        if not isinstance(ax_g, (list, tuple)):
+                            continue
+                        for ax in ax_g:
+                            if (
+                                isinstance(ax, dict)
+                                and ax.get("name")
+                                == "medicaid_ltss_is_hospital_inpatient"
+                            ):
+                                try:
+                                    ap = pe_periods.period(
+                                        str(ax.get("period") or raw_def)
+                                    )
+                                except Exception:
+                                    ap = None
+                                if ap == period:
+                                    ai = int(ax.get("index", 0))
+                                    if 0 <= ai < nb:
+                                        rmask[ai::nb] = True
+                                        any_found = True
+                exact_mask = rmask if any_found else np.ones(n_p, dtype=bool)
+            else:
+                exact_mask = np.ones(n_p, dtype=bool)
+    else:
+        exact_mask = np.zeros(n_p, dtype=bool)
+    for hp in spans:
+        h_arr = hh.get_array(hp, branch_name=bn)
+        if h_arr is not None:
+            res = np.where(~exact_mask, res | np.asarray(h_arr, dtype=bool), res)
+    return res
+
+
+def ltss_setting_at(person, period):
+    """Return medicaid_ltss_setting at `period` with row-aware covering-span overlay.
+
+    When one person has an exact-month input (e.g. peer's `2026-06: HCBS`) while
+    another person has a multi-month covering span (`month:2026-06:2: INSTITUTIONAL`),
+    Core's `person("medicaid_ltss_setting", period)` reads only the exact-month
+    array and drops the covering-span resident to UNKNOWN. Overlay covering spans
+    from longest to shortest (exact month last) using per-row explicitness (including
+    `SETTING_EXPLICIT_BIT` across dump/restore) while leaving reformed/declarative
+    settings untouched.
+    """
+    from policyengine_core.enums import EnumArray
+
+    setting = person("medicaid_ltss_setting", period)
+    settings = setting.possible_values
+    sim = getattr(person, "simulation", None)
+    if sim is None:
+        return setting
+    bn = getattr(sim, "branch_name", "default")
+    set_v = sim.tax_benefit_system.variables.get("medicaid_ltss_setting")
+    set_h = person.get_holder("medicaid_ltss_setting")
+    set_abol = False
+    try:
+        ab_node = sim.tax_benefit_system.parameters(period).gov.abolitions
+        set_abol = "medicaid_ltss_setting" in ab_node and bool(
+            ab_node["medicaid_ltss_setting"]
+        )
+    except Exception:
+        pass
+    set_end = getattr(set_v, "end", None) if set_v is not None else None
+    if (
+        set_h is None
+        or set_v is None
+        or set_abol
+        or getattr(set_v, "is_neutralized", False)
+        or getattr(set_v, "is_deleted", False)
+        or (set_end is not None and str(set_end) < str(period.start))
+        or getattr(set_v, "adds", None)
+        or getattr(set_v, "subtracts", None)
+        or set_v.get_formula(period) is not None
+    ):
+        return setting
+    set_in_ps = [
+        pp
+        for pp in (
+            set(set_h.get_input_periods(branch_name=bn))
+            & set(set_h.get_known_periods(branch_name=bn))
+        )
+        if pp.contains(period)
+    ]
+    if len(set_in_ps) <= 1 and (not set_in_ps or set_in_ps[0] == period):
+        return setting
+    set_in_ps.sort(
+        key=lambda pp: (
+            pp.start,
+            -(
+                (pp.stop.date - pp.start.date).days
+                if hasattr(pp.stop, "date") and hasattr(pp.start, "date")
+                else 0
+            ),
+            str(pp),
+        ),
+    )
+    out_sc = np.array(setting, copy=True)
+    n_p = person.count
+    sit = getattr(sim, "situation_input", None)
+    if not isinstance(sit, dict):
+        sit = getattr(sim, "_ltss_builder_input", None)
+    sit_ppl = sit.get("people", {}) if isinstance(sit, dict) else {}
+    pids = list(getattr(person, "ids", ()))
+    bm_h = (
+        person.get_holder(CARRY_SYNTH_BITMASK_VAR)
+        if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables
+        else None
+    )
+    raw_def = (
+        getattr(sim, "default_input_period", None)
+        or getattr(sim, "_ltss_builder_default_period", None)
+        or getattr(sim, "default_calculation_period", None)
+    )
+    def_p = None
+    if raw_def is not None:
+        try:
+            def_p = pe_periods.period(str(raw_def))
+        except Exception:
+            def_p = None
+    rec_set = getattr(set_h, "_ltss_set_inputs", None)
+    anc_b = list(set_h._readable_branches(bn))
+    for pp in set_in_ps:
+        arr_pp = set_h.get_array(pp, branch_name=bn)
+        if arr_pp is None:
+            continue
+        exp_pp = None
+        if any(
+            ab != "default" and set_h._get_array_from_storage(pp, ab) is not None
+            for ab in anc_b
+        ) or (rec_set and any((ab, pp) in rec_set for ab in anc_b)):
+            exp_pp = np.ones(n_p, dtype=bool)
+        elif len(pids) == n_p and sit_ppl:
+            bkeys = list(sit_ppl.keys())
+            nb = len(bkeys)
+            is_ax = (
+                nb > 0
+                and n_p >= nb
+                and n_p % nb == 0
+                and all(pids[i] == f"{bkeys[i % nb]}{i // nb}" for i in range(n_p))
+            )
+            rm = np.zeros(n_p, dtype=bool)
+            af = False
+            for idx, pid in enumerate(pids):
+                opid = bkeys[idx % nb] if is_ax else pid
+                pd = sit_ppl.get(opid)
+                if not isinstance(pd, dict) or "medicaid_ltss_setting" not in pd:
+                    continue
+                vin = pd.get("medicaid_ltss_setting")
+                if vin is None:
+                    continue
+                if isinstance(vin, dict):
+                    for ks, vv in vin.items():
+                        if vv is None:
+                            continue
+                        try:
+                            if pe_periods.period(str(ks)) == pp:
+                                rm[idx] = True
+                                af = True
+                                break
+                        except Exception:
+                            continue
+                elif def_p is not None and def_p == pp:
+                    rm[idx] = True
+                    af = True
+            axes_in = sit.get("axes") if isinstance(sit, dict) else None
+            if isinstance(axes_in, (list, tuple)) and nb > 0:
+                for ax_g in axes_in:
+                    if not isinstance(ax_g, (list, tuple)):
+                        continue
+                    for ax in ax_g:
+                        if (
+                            isinstance(ax, dict)
+                            and ax.get("name") == "medicaid_ltss_setting"
+                        ):
+                            try:
+                                ap = pe_periods.period(str(ax.get("period") or raw_def))
+                            except Exception:
+                                ap = None
+                            if ap == pp:
+                                ai = int(ax.get("index", 0))
+                                if 0 <= ai < nb:
+                                    rm[ai::nb] = True
+                                    af = True
+            exp_pp = rm if af else np.ones(n_p, dtype=bool)
+        else:
+            non_unk = np.asarray(arr_pp) != settings.UNKNOWN.index
+            if bm_h is not None:
+                owner_ab = next(
+                    (
+                        ab
+                        for ab in anc_b
+                        if set_h._get_array_from_storage(pp, ab) is not None
+                    ),
+                    None,
+                )
+                bm_arr = (
+                    bm_h._get_array_from_storage(pp, owner_ab)
+                    if owner_ab is not None
+                    else bm_h.get_array(pp, branch_name=bn)
+                )
+                if bm_arr is not None:
+                    exp_pp = non_unk | (
+                        (np.asarray(bm_arr, dtype=np.int64) & SETTING_EXPLICIT_BIT) != 0
+                    )
+            if exp_pp is None:
+                exp_pp = non_unk
+        out_sc = np.where(exp_pp, np.asarray(arr_pp), out_sc)
+    return EnumArray(out_sc, settings)

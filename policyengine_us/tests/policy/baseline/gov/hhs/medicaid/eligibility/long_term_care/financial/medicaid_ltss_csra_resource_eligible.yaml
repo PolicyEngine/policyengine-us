@@ -6161,3 +6161,303 @@
   output:
     medicaid_ltss_csra: [162_671.12]
     medicaid_ltss_csra_resource_eligible: [true]
+
+- name: Case 51, Wyoming flat federal-max CSRA ($162,671.12), Virginia 50%-snapshot CSRA + federal spousal refusal without 36-month separation, Pennsylvania $8,000 NMP vs $2,400 MNO resource cliff & couple CSRA, and pre-October 1989 institutionalization across WY, VA, and PA.
+  period: 2026-07
+  input:
+    people:
+      wy_flat_max_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 40_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 162_660
+      wy_transfer_window_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 40_000
+        medicaid_ltss_countable_resources: 50_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 48_000
+      va_snapshot_mid_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      va_refusal_no_36mo_passes:
+        # Conflict us-va:medicaid-ltss-spousal-refusal-36-month-separation: federal 42 USC 1396r-5(c)(3) refusal exception applies without VA M1480.225's 36-month separation prerequisite.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_community_spouse_refusal_exception: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 1_500
+        medicaid_ltss_community_spouse_countable_resources: 200_000
+      pa_nmp_8000_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_countable_resources: 8_000
+      pa_nmp_8001_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_countable_resources: 8_001
+      pa_mno_2400_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_983
+        medicaid_ltss_countable_resources: 2_400
+      pa_mno_2401_cliff_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_983
+        medicaid_ltss_countable_resources: 2_401
+      pa_nmp_couple_8000_plus_csra_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 8_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      pa_mno_couple_2401_plus_csra_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_983
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 2_401
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      wy_pre_1989_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        wy_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 500_000
+      va_pre_1989_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        va_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 500_000
+      pa_pre_1989_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        pa_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_countable_resources: 8_000
+        medicaid_ltss_community_spouse_countable_resources: 500_000
+    marital_units:
+      m1: {members: [wy_flat_max_passes]}
+      m2: {members: [wy_transfer_window_passes]}
+      m3: {members: [va_snapshot_mid_passes]}
+      m4: {members: [va_refusal_no_36mo_passes]}
+      m5: {members: [pa_nmp_8000_passes]}
+      m6: {members: [pa_nmp_8001_fails]}
+      m7: {members: [pa_mno_2400_passes]}
+      m8: {members: [pa_mno_2401_cliff_fails]}
+      m9: {members: [pa_nmp_couple_8000_plus_csra_passes]}
+      m10: {members: [pa_mno_couple_2401_plus_csra_fails]}
+      m11: {members: [wy_pre_1989_passes]}
+      m12: {members: [va_pre_1989_passes]}
+      m13: {members: [pa_pre_1989_passes]}
+    households:
+      h_wy:
+        members: [wy_flat_max_passes, wy_transfer_window_passes, wy_pre_1989_passes]
+        state_code: {2026: WY}
+      h_va:
+        members: [va_snapshot_mid_passes, va_refusal_no_36mo_passes, va_pre_1989_passes]
+        state_code: {2026: VA}
+      h_pa:
+        members:
+          [
+            pa_nmp_8000_passes,
+            pa_nmp_8001_fails,
+            pa_mno_2400_passes,
+            pa_mno_2401_cliff_fails,
+            pa_nmp_couple_8000_plus_csra_passes,
+            pa_mno_couple_2401_plus_csra_fails,
+            pa_pre_1989_passes,
+          ]
+        state_code: {2026: PA}
+  output:
+    medicaid_ltss_csra:
+      [
+        162_671.12,
+        162_671.12,
+        100_000,
+        100_000,
+        0,
+        0,
+        0,
+        0,
+        100_000,
+        100_000,
+        0,
+        0,
+        0,
+      ]
+    medicaid_ltss_csra_resource_eligible:
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+      ]
+
+- name: Case 52, Multi-month non-carryover for spousal refusal exception across WY, VA, and PA.
+  period: 2026-07
+  input:
+    people:
+      wy_ref_no_carry:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-06: true}
+        medicaid_ltss_countable_resources: {2026-06: 1_500, 2026-07: 1_500}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 250_000, 2026-07: 250_000}
+      va_ref_no_carry:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-06: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 200_000, 2026-07: 200_000}
+        medicaid_ltss_countable_resources: {2026-06: 1_500, 2026-07: 1_500}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 250_000, 2026-07: 250_000}
+      pa_ref_no_carry:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_refusal_exception: {2026-06: true}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-06: 200_000, 2026-07: 200_000}
+        medicaid_ltss_countable_resources: {2026-06: 1_500, 2026-07: 1_500}
+        medicaid_ltss_community_spouse_countable_resources: {2026-06: 250_000, 2026-07: 250_000}
+    marital_units:
+      m1: {members: [wy_ref_no_carry]}
+      m2: {members: [va_ref_no_carry]}
+      m3: {members: [pa_ref_no_carry]}
+    households:
+      h_wy: {members: [wy_ref_no_carry], state_code: {2026: WY}}
+      h_va: {members: [va_ref_no_carry], state_code: {2026: VA}}
+      h_pa: {members: [pa_ref_no_carry], state_code: {2026: PA}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-06: [true, true, true]
+      2026-07: [false, false, false]
+
+- name: "Case 57, Round-5 Virginia Families & Children institutional resource rules (DMAS M0330.501 & M1460.200: non-ABD under-18 has NO resource test in NF or ICF/IID; unmarried non-ABD ages 18-20 have a $1,000 resource limit)."
+  period: 2026-07
+  input:
+    people:
+      va_u18_icf_no_res_test_pass:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 2_001
+      va_u18_nf_no_res_test_pass:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 50_000
+      va_age20_1000_pass:
+        age: {2026: 20}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 1_000
+      va_age20_1000_01_fail:
+        age: {2026: 20}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_countable_resources: 1_000.01
+    marital_units:
+      m1: {members: [va_u18_icf_no_res_test_pass]}
+      m2: {members: [va_u18_nf_no_res_test_pass]}
+      m3: {members: [va_age20_1000_pass]}
+      m4: {members: [va_age20_1000_01_fail]}
+    households:
+      h_va:
+        members:
+          [
+            va_u18_icf_no_res_test_pass,
+            va_u18_nf_no_res_test_pass,
+            va_age20_1000_pass,
+            va_age20_1000_01_fail,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, true, true, false]
