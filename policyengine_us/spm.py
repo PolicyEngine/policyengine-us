@@ -1125,32 +1125,44 @@ class SPMSimulationMixin:
     def subsample(self, *args, **kwargs):
         pre_slots = getattr(self, "_inferred_geo_slots", None)
         pre_barriers = getattr(self, "_geo_barrier_slots", None)
+        pre_explicit_moves = getattr(self, "_explicit_move_slots", None)
         saved_inferred_blocks = {}
         barrier_hh_ids = {}
+        explicit_move_hh_ids = {}
         hh_id_holder = (
             self.get_holder("household_id")
-            if pre_barriers and "household_id" in self.tax_benefit_system.variables
+            if (pre_barriers or pre_explicit_moves)
+            and "household_id" in self.tax_benefit_system.variables
             else None
         )
-        if pre_barriers and hh_id_holder is not None:
+        if (pre_barriers or pre_explicit_moves) and hh_id_holder is not None:
             import numpy as np
 
             known_hh_ps = sorted(
                 hh_id_holder.get_known_periods(), key=lambda p: p.start
             )
-            for y_str, old_idxs in pre_barriers.items():
-                if not old_idxs:
-                    continue
-                p_obj = periods_.period(y_str)
-                hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
-                if hh_arr is None and known_hh_ps:
-                    hh_arr = hh_id_holder.get_array(known_hh_ps[0], self.branch_name)
-                if hh_arr is None:
-                    continue
-                hh_list = np.asarray(hh_arr).tolist()
-                ids_at_y = {hh_list[i] for i in old_idxs if 0 <= i < len(hh_list)}
-                if ids_at_y:
-                    barrier_hh_ids[y_str] = ids_at_y
+
+            def _capture_slot_hh_ids(slot_map):
+                captured = {}
+                for y_str, old_idxs in (slot_map or {}).items():
+                    if not old_idxs:
+                        continue
+                    p_obj = periods_.period(y_str)
+                    hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
+                    if hh_arr is None and known_hh_ps:
+                        hh_arr = hh_id_holder.get_array(
+                            known_hh_ps[0], self.branch_name
+                        )
+                    if hh_arr is None:
+                        continue
+                    hh_list = np.asarray(hh_arr).tolist()
+                    ids_at_y = {hh_list[i] for i in old_idxs if 0 <= i < len(hh_list)}
+                    if ids_at_y:
+                        captured[y_str] = ids_at_y
+                return captured
+
+            barrier_hh_ids = _capture_slot_hh_ids(pre_barriers)
+            explicit_move_hh_ids = _capture_slot_hh_ids(pre_explicit_moves)
         bg_holder = (
             self.get_holder("block_geoid")
             if pre_slots and "block_geoid" in self.tax_benefit_system.variables
@@ -1158,6 +1170,7 @@ class SPMSimulationMixin:
         )
         prev_loading = getattr(self, "_loading_dataset", False)
         self._loading_dataset = True
+        reconciled_geo = False
         try:
             # Temporarily revert inferred carry-forward block_geoid slots to ""
             # so Core's subsample exports the true underlying blank slots, then
@@ -1192,53 +1205,94 @@ class SPMSimulationMixin:
                     self._inferred_geo_slots = pre_slots
                 if pre_barriers is not None:
                     self._geo_barrier_slots = pre_barriers
+                if pre_explicit_moves is not None:
+                    self._explicit_move_slots = pre_explicit_moves
                 raise
             remapped_barriers = {}
-            if barrier_hh_ids and "household_id" in self.tax_benefit_system.variables:
+            remapped_explicit_moves = {}
+            if (
+                barrier_hh_ids or explicit_move_hh_ids
+            ) and "household_id" in self.tax_benefit_system.variables:
                 import numpy as np
 
                 new_hh_holder = self.get_holder("household_id")
                 new_hh_ps = sorted(
                     new_hh_holder.get_known_periods(), key=lambda p: p.start
                 )
-                for y_str, ids_at_y in barrier_hh_ids.items():
-                    p_obj = periods_.period(y_str)
-                    new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
-                    if new_arr is None and new_hh_ps:
-                        new_arr = new_hh_holder.get_array(
-                            new_hh_ps[0], self.branch_name
-                        )
-                    if new_arr is None:
-                        continue
-                    new_idxs = {
-                        i
-                        for i, hid in enumerate(np.asarray(new_arr).tolist())
-                        if hid in ids_at_y
-                    }
-                    if new_idxs:
-                        remapped_barriers[y_str] = new_idxs
-            if saved_inferred_blocks or remapped_barriers:
+
+                def _remap_slot_hh_ids(captured):
+                    remapped = {}
+                    for y_str, ids_at_y in captured.items():
+                        p_obj = periods_.period(y_str)
+                        new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
+                        if new_arr is None and new_hh_ps:
+                            new_arr = new_hh_holder.get_array(
+                                new_hh_ps[0], self.branch_name
+                            )
+                        if new_arr is None:
+                            continue
+                        new_idxs = {
+                            i
+                            for i, hid in enumerate(np.asarray(new_arr).tolist())
+                            if hid in ids_at_y
+                        }
+                        if new_idxs:
+                            remapped[y_str] = new_idxs
+                    return remapped
+
+                remapped_barriers = _remap_slot_hh_ids(barrier_hh_ids)
+                remapped_explicit_moves = _remap_slot_hh_ids(explicit_move_hh_ids)
+            self._geo_barrier_slots = remapped_barriers
+            self._explicit_move_slots = remapped_explicit_moves
+            if saved_inferred_blocks or remapped_barriers or remapped_explicit_moves:
                 from policyengine_us.tools.geography.block_resolver import (
                     reconcile_dataset_geography,
                 )
 
-                reconcile_dataset_geography(self, preserve_barriers=remapped_barriers)
+                reconcile_dataset_geography(
+                    self,
+                    preserve_barriers=remapped_barriers,
+                    preserve_explicit_moves=remapped_explicit_moves,
+                )
+                reconciled_geo = True
         finally:
             self._loading_dataset = prev_loading
         baseline = self.branches.get("baseline")
         if baseline is not None:
-            # Core rebuilds the baseline arm by branching this simulation, so
-            # the new arm starts out as a copy of this one: its holders hold
-            # this simulation's variables, a reform's neutralized or replaced
-            # ones included, and its own ``baseline`` is the arm it replaces,
-            # on the population from before subsampling. Core then hands it
-            # the replaced arm's policy; before 3.32.21 it does not rebind the
-            # holders to that policy, and it never claims the policy for the
-            # new arm or primes the policy's private parameter-tracing root,
-            # which are this package's state. Give it what construction gives
-            # a baseline arm: no baseline of its own, so it computes no
-            # behavioural responses, holders bound to its own policy, and that
-            # policy's tracing primed for this arm.
+            # Core rebuilds the baseline arm by branching this simulation before
+            # post-subsample geography reconciliation runs. When geography was
+            # reconciled (or barrier/move slots were remapped), rebuild baseline
+            # from the reconciled simulation using its original baseline policy
+            # so baseline shares the exact reconciled anchors and barriers.
+            if reconciled_geo or pre_barriers or pre_explicit_moves:
+                baseline_tbs = baseline.tax_benefit_system
+                del self.branches["baseline"]
+                baseline = self.get_branch("baseline")
+                baseline.trace = self.trace
+                baseline.tracer = self.tracer
+                baseline.tax_benefit_system = baseline_tbs
+                baseline._bind_to_tax_benefit_system()
+                baseline.input_variables = list(self.input_variables)
+                baseline._inferred_geo_slots = {
+                    k: set(v)
+                    for k, v in (
+                        getattr(self, "_inferred_geo_slots", None) or {}
+                    ).items()
+                }
+                baseline._geo_barrier_slots = {
+                    k: set(v)
+                    for k, v in (
+                        getattr(self, "_geo_barrier_slots", None) or {}
+                    ).items()
+                }
+                baseline._explicit_move_slots = {
+                    k: set(v)
+                    for k, v in (
+                        getattr(self, "_explicit_move_slots", None) or {}
+                    ).items()
+                }
+                if getattr(self, "baseline", None) is not None:
+                    self.baseline = baseline
             baseline.baseline = None
             baseline._drop_holders_built_for_another_policy()
             baseline._rebind_holders()

@@ -3418,3 +3418,151 @@ def test_us_round28_regressions():
         }
     )
     assert sim5b.calculate("three_digit_zip_code", 2026).tolist() == ["969", "946"]
+
+
+def test_us_round29_regressions():
+    import numpy as np
+    import pandas as pd
+
+    from policyengine_core.reforms import Reform
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _year2(y, weights=None, **hh_cols):
+        n = len(next(iter(hh_cols.values())))
+        ids = list(range(1, n + 1))
+        units = ["household", "family", "tax_unit", "spm_unit", "marital_unit"]
+        hh_df = pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": weights if weights is not None else [1.0] * n,
+                **hh_cols,
+            }
+        )
+        frames = {
+            u: (hh_df if u == "household" else pd.DataFrame({f"{u}_id": ids}))
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [60_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # US-A: Geography axis with fixed UT + post-2020 multi-state non-ZCTA ZIP 84048 succeeds
+    sim_ax = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {"2026": "UT"},
+                    "zip_code": {"2026": "84048"},
+                }
+            },
+            "axes": [[{"name": "state_fips", "min": 49, "max": 49, "count": 2}]],
+        }
+    )
+    assert sim_ax.calculate("state_code", 2026).decode_to_str().tolist() == ["UT", "UT"]
+    assert sim_ax.calculate("zip_code", 2026).tolist() == ["84048", "84048"]
+
+    # US-B: Repeated 2025 edits (temporarily matching 2026, then changing back) preserve 2026 Dallas move
+    ms_b = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year2(2025, county_fips=["36061", "36061"]),
+                _year2(
+                    2026,
+                    county_fips=["48113", "48113"],
+                    block_geoid=["", "481130001001001"],
+                ),
+            ]
+        )
+    )
+    ms_b.set_input("county_fips", 2025, ["48113", None])
+    ms_b.set_input("county_fips", 2025, ["36061", None])
+    assert ms_b.calculate("county_fips", 2026).tolist() == ["48113", "48113"]
+    assert float(ms_b.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms_b.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # US-C: Subsampling a reform simulation rebuilds baseline with the remapped barrier index
+    ctc_reform = Reform.from_dict(
+        {"gov.irs.credits.ctc.amount.base[0].amount": {"2026-01-01.2100-12-31": 2400}},
+        country_id="us",
+    )
+    ms_c = Microsimulation(
+        reform=ctc_reform,
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year2(2025, weights=[0.0, 1.0], county_fips=["36061", "36061"]),
+                _year2(2026, weights=[0.0, 1.0], county_fips=["36061", "48113"]),
+            ]
+        ),
+    )
+    ms_c.set_input("county_fips", 2025, ["36061", "36047"])
+    ms_c.subsample(1)
+    assert ms_c.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms_c.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert ms_c.baseline.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(
+        ms_c.baseline.calculate("ny_income_tax", 2026).iloc[0]
+    ) == pytest.approx(0.0)
+    assert float(
+        ms_c.baseline.calculate("nyc_income_tax", 2026).iloc[0]
+    ) == pytest.approx(0.0)
+
+    # US-D: Reapplying AZ preserves unpadded 4-digit Maricopa County (4013 -> 04013)
+    ms_d = Microsimulation(
+        dataset=_year2(
+            2026,
+            county_fips=np.array([4013, "04013"], dtype=object),
+            bedrooms=[1, 1],
+        )
+    )
+    ms_d.set_input("state_code", 2026, ["AZ", "AZ"])
+    assert ms_d.calculate("county_fips", 2026).tolist() == ["04013", "04013"]
+    fmrs = ms_d.calculate("hud_fair_market_rent", 2026).tolist()
+    assert fmrs[0] == pytest.approx(fmrs[1], abs=1e-4)
+    assert fmrs[0] > 15_000.0
+
+    # US-E: Compatible NY edit preserves legacy Mount Vernon place_fips (no Yonkers tax)
+    ms_e = Microsimulation(
+        dataset=_year2(
+            2026,
+            state_fips=[36],
+            county_fips=["36119"],
+            place_fips=["49121"],
+        )
+    )
+    ms_e.set_input("state_code", 2026, ["NY"])
+    assert ms_e.calculate("county_fips", 2026).tolist() == ["36119"]
+    assert ms_e.calculate("place_fips", 2026).tolist() == ["49121"]
+    assert bool(ms_e.calculate("in_yonkers", 2026).iloc[0]) is False
+    assert float(
+        ms_e.calculate("ny_yonkers_income_tax", 2026).iloc[0]
+    ) == pytest.approx(0.0)
+
+    # US-F: Non-ZCTA postal ZIP 66036 carries forward with its block into 2026
+    sim_f = Simulation(
+        situation={
+            "people": {"p": {"age": {"2025": 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "zip_code": {"2025": "66036"},
+                    "bedrooms": {"2025": 2, "2026": 2},
+                }
+            },
+        }
+    )
+    assert sim_f.calculate("zip_code", 2025)[0] == "66036"
+    assert sim_f.calculate("zip_code", 2026)[0] == "66036"
+    safmr_2026 = float(sim_f.calculate("small_area_fair_market_rent", 2026)[0])
+    assert safmr_2026 == pytest.approx(15_120.0, abs=1.0)

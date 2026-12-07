@@ -9,4 +9,14 @@ class zip_code(Variable):
     default_value = ""
 
     def formula(household, period, parameters):
-        return household("zcta", period)
+        from policyengine_us.tools.geography.block_resolver import (
+            carry_preserved_zip_codes,
+        )
+
+        zcta = household("zcta", period)
+        return carry_preserved_zip_codes(
+            household.simulation,
+            period,
+            household("block_geoid", period),
+            zcta,
+        )
