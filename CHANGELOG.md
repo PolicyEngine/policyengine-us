@@ -1,3 +1,18 @@
+## [2.178.0] - 2026-12-07
+
+### Added
+
+- Add federal individual income tax and Kiddie Tax (IRC §§ 63(c)(5) and 1(g), Form 8615) for tax-unit dependents' own returns, include dependent_income_tax in household and SPM federal tax totals, and attribute per-person taxable basic_income to each recipient's own AGI (basic_income_person / filer_basic_income) rather than pooling dependents' payments into parents' AGI.
+
+### Changed
+
+- Project post-2024 state Medicaid spending and enrollment totals using unwinding-bridged CMS NHE medical-cost growth and CBO population projections, and refresh MACPAC eligibility-group spending, enrollment, and per-capita calibration tables to FY 2023 (fixing missing Nevada non-expansion adult spending and mismatched dates).
+
+### Fixed
+
+- Counted New Jersey's SSI state supplement in LIHEAP income from FY2024 after deducting the Lifeline portion of each monthly payment.
+
+
 ## [2.177.3] - 2026-12-07
 
 ### Fixed
