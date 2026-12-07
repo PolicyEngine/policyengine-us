@@ -22,7 +22,11 @@ class dependent_unearned_income(Variable):
 
     def formula(person, period, parameters):
         agi = person("dependent_adjusted_gross_income", period)
+        # IRC 1(g)(4)(A)(i) cross-references IRC 911(d)(2) earned income, which
+        # excludes taxable strike benefits paid without personal services.
         earned_income = max_(
-            person("standard_deduction_worksheet_earned_income_person", period), 0
+            person("standard_deduction_worksheet_earned_income_person", period)
+            - person("taxable_strike_benefits", period),
+            0,
         )
         return max_(0, agi - earned_income)

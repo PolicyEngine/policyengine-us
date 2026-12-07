@@ -370,3 +370,167 @@
     dependent_taxable_income: [0, 3_600]
     dependent_net_unearned_income: [0, 2_200]
     dependent_income_tax: [0, 330]
+
+- name: Form 8615 carries parent's full uncapped LTCG into stacked calculation (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        long_term_capital_gains: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 2_300]
+    dependent_income_tax: [0, 480]
+
+- name: Dependent collectibles gains are taxed under the 28-percent rate schedule (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 350_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        long_term_capital_gains: 30_000
+        long_term_capital_gains_on_collectibles: 30_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 27_300]
+    dependent_income_tax: [0, 7_779]
+
+- name: Married-filing-separately parents use higher-taxable-income parent under IRC 1(g)(5)(B) (2025)
+  period: 2025
+  input:
+    people:
+      parent_1:
+        age: 40
+        employment_income: 40_000
+        is_tax_unit_head: true
+      parent_2:
+        age: 40
+        employment_income: 160_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    marital_units:
+      parents:
+        members: [parent_1, parent_2]
+      child_mu:
+        members: [child]
+    tax_units:
+      tu_1:
+        members: [parent_1, child]
+        filing_status: SEPARATE
+      tu_2:
+        members: [parent_2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [parent_1, parent_2, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 0, 2_300]
+    dependent_income_tax: [0, 0, 687]
+
+- name: Taxable basic income enters dependent Social Security taxability MAGI under IRC 86 (2025)
+  period: 2025
+  input:
+    gov.contrib.ubi_center.basic_income.taxable: true
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 20_000
+    people:
+      parent:
+        age: 40
+        employment_income: 50_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        social_security_retirement: 20_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_taxable_social_security: [0, 2_500]
+    dependent_adjusted_gross_income: [0, 22_500]
+
+- name: Taxable strike benefits count as unearned income for Form 8615 (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 16
+        employment_income: 20_000
+        taxable_strike_benefits: 5_000
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 7_300]
+
+- name: Married dependent keeps standard deduction when claimant's separate_filer_itemizes is set (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 20
+        employment_income: 5_000
+        is_tax_unit_dependent: true
+      child_spouse:
+        age: 20
+        employment_income: 5_000
+        is_tax_unit_dependent: true
+    marital_units:
+      parent_mu:
+        members: [parent]
+      child_mu:
+        members: [child, child_spouse]
+    tax_units:
+      tax_unit:
+        members: [parent, child, child_spouse]
+        separate_filer_itemizes: true
+    households:
+      household:
+        members: [parent, child, child_spouse]
+        state_code: TX
+  output:
+    dependent_standard_deduction: [0, 5_450, 5_450]

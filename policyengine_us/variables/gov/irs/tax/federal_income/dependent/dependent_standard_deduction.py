@@ -46,5 +46,10 @@ class dependent_standard_deduction(Variable):
             person("age", period) >= standard.aged_or_blind.age_threshold
         ).astype(int) + person("is_blind", period).astype(int)
         additional = standard.aged_or_blind.amount[filing_status] * aged_or_blind_count
-        spouse_itemizes = married & person.tax_unit("separate_filer_itemizes", period)
+        # IRC 63(c)(6)(A): zero only when the dependent's own spouse (in the
+        # dependent's marital_unit, not the claimant's tax unit) itemizes.
+        spouse_itemizes = married & person.marital_unit.any(
+            ~person("is_tax_unit_dependent", period)
+            & person.tax_unit("tax_unit_itemizes", period)
+        )
         return where(spouse_itemizes, 0, basic + additional)
