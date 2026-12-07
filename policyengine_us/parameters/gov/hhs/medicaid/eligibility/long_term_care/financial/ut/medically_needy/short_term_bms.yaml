@@ -1,0 +1,13 @@
+description: Utah institutional Medicaid one-person Basic Maintenance Standard (BMS) personal needs allowance for physician-verified short-term stays expected to return home within 6 months for unmarried residents or residents whose spouse is also institutionalized ($382; Utah Admin. Code R414-304-11(14), Table II-A).
+values:
+  2025-01-01: 382
+  2026-01-01: 382
+metadata:
+  unit: currency-USD
+  period: month
+  label: Utah Medicaid LTSS short-term institutional BMS allowance
+  reference:
+    - title: Utah Admin. Code R414-304-11(14)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11
+    - title: Utah DHHS Medicaid Policy Manual Table II-A (Effective Oct. 1, 2026)
+      href: https://oepmanuals.dhhs.utah.gov/Medicaid/Table_II_A.htm

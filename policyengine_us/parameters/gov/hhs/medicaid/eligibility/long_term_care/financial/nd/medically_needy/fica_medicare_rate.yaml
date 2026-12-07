@@ -1,0 +1,11 @@
+description: North Dakota mandatory FICA (6.2%) and Medicare (1.45%) payroll deduction rate disregarded from earned income (7.65%; N.D. Admin. Code § 75-02-02.1-38.1(2)).
+values:
+  2025-01-01: 0.0765
+  2026-01-01: 0.0765
+metadata:
+  unit: /1
+  period: month
+  label: North Dakota Medicaid LTSS mandatory FICA and Medicare disregard rate
+  reference:
+    - title: N.D. Admin. Code § 75-02-02.1-38.1(2)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf

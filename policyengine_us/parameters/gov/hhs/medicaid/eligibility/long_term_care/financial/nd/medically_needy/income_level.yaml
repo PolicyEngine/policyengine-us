@@ -1,0 +1,14 @@
+description: North Dakota one-person medically needy monthly income level (90% FPL; $1,130 Jan-Mar 2025; $1,174 eff. Apr. 1, 2025; $1,197 eff. Apr. 1, 2026 per N.D. Admin. Code § 75-02-02.1-40(1)(b)(1) & ND HHS Manual 510-05-85-40).
+values:
+  2025-01-01: 1130
+  2025-04-01: 1174
+  2026-04-01: 1197
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Dakota Medicaid LTSS medically needy monthly income level (1 person)
+  reference:
+    - title: N.D. Admin. Code § 75-02-02.1-40(1)(b)(1)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf
+    - title: ND HHS Non-ACA Medicaid Policy Manual 510-05-85-40 (Rev. 7/1/2026)
+      href: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_85_40.htm

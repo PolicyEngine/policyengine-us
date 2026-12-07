@@ -1160,6 +1160,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.NC) & raw_hosp)
             | ((state == states.KS) & (~is_temp_hosp_from_ltss_facility) & raw_hosp)
             | ((state == states.NE) & raw_hosp)
+            | ((state == states.UT) & raw_hosp)
+            | ((state == states.MT) & raw_hosp)
+            | ((state == states.ND) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(
@@ -1187,6 +1190,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         pre_2006_grandfathered_exempt = person(
             "medicaid_ltss_grandfathered_pre_2006_home_equity", period
         )
+        # Candidate: us-mt:medicaid-ltss-home-equity-child-age
+        # 42 U.S.C. § 1396p(f)(2)(B) exempts a home occupied by a resident child
+        # under age 21, governing over Montana CMA 402-1 p. 8 ("minor" child).
         exception = (
             (
                 add(

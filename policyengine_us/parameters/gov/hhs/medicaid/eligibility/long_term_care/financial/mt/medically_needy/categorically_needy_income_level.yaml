@@ -1,0 +1,11 @@
+description: Montana institutionalized categorically needy monthly income standard ($30; ARM 37.82.1313 & DPHHS ABD 013).
+values:
+  2025-01-01: 30
+  2026-01-01: 30
+metadata:
+  unit: currency-USD
+  period: month
+  label: Montana Medicaid LTSS institutionalized categorically needy income standard
+  reference:
+    - title: Montana DPHHS ABD 013 (Institutionalized Individuals Standards, eff. 07/01/2026)
+      href: https://dphhs.mt.gov/assets/hcsd/PolicyManuals/ABD/ABD013.pdf

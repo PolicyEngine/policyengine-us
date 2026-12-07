@@ -968,3 +968,65 @@
     medicaid_ltss_mmmna:
       2026-06: [2_850.625, 2_850.625, 2_850.625, 4_066.78]
       2026-07: [2_893.50, 2_893.50, 2_893.50, 4_066.78]
+
+- name: Case 25, Batch 12 Utah, Montana, and North Dakota exact federal shelter-formula MMMNA ($2,850.625 Jan-Jun -> $2,893.50 Jul-Dec 2026 at $1,000 shelter and $4,066.50 cap at $3,000 shelter, overriding rounded $812 in UT Table II-A, $811/$4,067 in MT ABD 013, and flat $2,705 omission in ND Manual 510-05-85-40).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ut_shelter:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1000, 2026-07: 1000}
+      mt_shelter:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1000, 2026-07: 1000}
+      mt_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 3000, 2026-07: 3000}
+      nd_shelter:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1000, 2026-07: 1000}
+      nd_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 3000, 2026-07: 3000}
+    marital_units:
+      m1: {members: [ut_shelter]}
+      m2: {members: [mt_shelter]}
+      m3: {members: [mt_cap]}
+      m4: {members: [nd_shelter]}
+      m5: {members: [nd_cap]}
+    households:
+      h1: {members: [ut_shelter], state_code: {2026: UT}}
+      h2: {members: [mt_shelter], state_code: {2026: MT}}
+      h3: {members: [mt_cap], state_code: {2026: MT}}
+      h4: {members: [nd_shelter], state_code: {2026: ND}}
+      h5: {members: [nd_cap], state_code: {2026: ND}}
+  output:
+    medicaid_ltss_mmmna:
+      2026-06: [2850.625, 2850.625, 4066.78, 2850.625, 4066.78]
+      2026-07: [2893.50, 2893.50, 4066.78, 2893.50, 4066.78]

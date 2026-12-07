@@ -1,0 +1,11 @@
+description: North Dakota 209(b) institutional Medicaid one-person countable asset limit ($3,000; N.D. Admin. Code § 75-02-02.1-26 & ND HHS Manual 510-05-70-10).
+values:
+  2025-01-01: 3000
+  2026-01-01: 3000
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Dakota Medicaid LTSS individual asset limit
+  reference:
+    - title: N.D. Admin. Code § 75-02-02.1-26 (Asset Limits)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf

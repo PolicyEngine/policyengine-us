@@ -1,0 +1,13 @@
+description: Montana institutionalized medically needy monthly income level (MNIL) and single-resident short-term home maintenance allowance ($525; ARM 37.82.1107, .1320 & DPHHS ABD 013, CMA 002).
+values:
+  2025-01-01: 525
+  2026-01-01: 525
+metadata:
+  unit: currency-USD
+  period: month
+  label: Montana Medicaid LTSS medically needy monthly income level (1 person)
+  reference:
+    - title: Montana DPHHS ABD 013 (eff. 07/01/2026) & CMA 002 (eff. 01/01/2026)
+      href: https://dphhs.mt.gov/assets/hcsd/PolicyManuals/ABD/ABD013.pdf
+    - title: ARM 37.82.1107 (Medically Needy Income Standards)
+      href: https://rules.mt.gov/gateway/RuleNo.asp?RN=37%2E82%2E1107

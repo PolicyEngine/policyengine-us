@@ -1,0 +1,11 @@
+description: Montana institutional Step II monthly gross earned-income deduction cap ($65; ARM 37.82.1320(2)(a)).
+values:
+  2025-01-01: 65
+  2026-01-01: 65
+metadata:
+  unit: currency-USD
+  period: month
+  label: Montana Medicaid LTSS institutional Step II earned income deduction
+  reference:
+    - title: ARM 37.82.1320 (Post-Eligibility Treatment of Institutionalized Income)
+      href: https://rules.mt.gov/gateway/RuleNo.asp?RN=37%2E82%2E1320
