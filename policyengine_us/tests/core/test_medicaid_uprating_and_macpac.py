@@ -30,6 +30,7 @@ from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
+from policyengine_us.data.economic_assumptions import MICRODATA_UPRATING_OVERRIDES
 from policyengine_us.parameters.uprating_extensions import (
     HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     MEDICAID_UNWINDING_BRIDGE_YEARS,
@@ -482,33 +483,56 @@ def test_single_household_medicaid_cost_grows_at_bridged_nhe_rate(year):
     assert cost == pytest.approx(expected, rel=1e-6)
 
 
-def test_dataset_mode_medicaid_cost_matches_single_household_growth():
-    base_weights = np.array([1_000.0, 2_000.0, 1_500.0])
+def test_dataset_mode_medicaid_cost_matches_single_household_growth_when_composition_fixed():
+    # Confirm person_weight / household_weight both age with populations.total.
+    assert (
+        MICRODATA_UPRATING_OVERRIDES["person_weight"]
+        == "calibration.gov.census.populations.total"
+    )
+    assert (
+        system.variables["household_weight"].uprating
+        == "calibration.gov.census.populations.total"
+    )
+
+    # Supply household_weight in 2024 only so the engine itself uprates
+    # household_weight -> person_weight across 2024-2034 via populations.total.
+    base_weights = [1_000.0, 2_000.0, 1_500.0]
     indices = [100.0, 200.0, 300.0]
+    sim = Simulation(
+        situation={
+            "people": {
+                f"p{i}": {
+                    "medicaid_slcsp_cost_index": {
+                        year: idx for year in (2024, 2025, 2026, 2034)
+                    },
+                    "medicaid_enrolled": {
+                        year: True for year in (2024, 2025, 2026, 2034)
+                    },
+                }
+                for i, idx in enumerate(indices)
+            },
+            "tax_units": {f"tu{i}": {"members": [f"p{i}"]} for i in range(3)},
+            "spm_units": {f"su{i}": {"members": [f"p{i}"]} for i in range(3)},
+            "families": {f"f{i}": {"members": [f"p{i}"]} for i in range(3)},
+            "households": {
+                f"h{i}": {
+                    "members": [f"p{i}"],
+                    "state_code": {year: "TX" for year in (2024, 2025, 2026, 2034)},
+                    "household_weight": {2024: w},
+                }
+                for i, w in enumerate(base_weights)
+            },
+        }
+    )
+    sim.is_over_dataset = True
 
     per_enrollee_by_year = {}
     for year in (2024, 2025, 2026, 2034):
-        sim = Simulation(
-            situation={
-                "people": {
-                    f"p{i}": {"medicaid_slcsp_cost_index": {year: idx}}
-                    for i, idx in enumerate(indices)
-                },
-                "tax_units": {f"tu{i}": {"members": [f"p{i}"]} for i in range(3)},
-                "spm_units": {f"su{i}": {"members": [f"p{i}"]} for i in range(3)},
-                "families": {f"f{i}": {"members": [f"p{i}"]} for i in range(3)},
-                "households": {
-                    f"h{i}": {"members": [f"p{i}"], "state_code": {year: "TX"}}
-                    for i in range(3)
-                },
-            }
+        weights = sim.calculate("person_weight", year)
+        expected_pop_scale = POPULATION(f"{year}-01-01") / POPULATION("2024-01-01")
+        np.testing.assert_allclose(
+            weights, np.array(base_weights) * expected_pop_scale, rtol=1e-5
         )
-        sim.is_over_dataset = True
-        pop_scale = POPULATION(f"{year}-01-01") / POPULATION("2024-01-01")
-        weights = base_weights * pop_scale
-        sim.set_input("person_weight", year, weights)
-        sim.set_input("medicaid_enrolled", year, [True, True, True])
-
         costs = sim.calculate("medicaid_cost_if_enrolled", year)
         expected_total = MEDICAID.totals.spending.TX(f"{year}-01-01")
         assert np.sum(weights * costs) == pytest.approx(expected_total, rel=1e-5)
@@ -521,6 +545,48 @@ def test_dataset_mode_medicaid_cost_matches_single_household_growth():
             np.full(3, expected_ratio),
             rtol=1e-5,
         )
+
+
+def test_dataset_mode_allocates_projected_state_total_when_enrollment_changes():
+    # When baseline enrollment changes between years (e.g. one of two equal-weight,
+    # equal-index enrollees exits in 2025), dataset mode still conserves projected
+    # state spending, so the remaining enrollee's cost grows by 2 x bridged factor.
+    sim = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "medicaid_slcsp_cost_index": {2024: 100.0, 2025: 100.0},
+                    "medicaid_enrolled": {2024: True, 2025: True},
+                },
+                "p1": {
+                    "medicaid_slcsp_cost_index": {2024: 100.0, 2025: 100.0},
+                    "medicaid_enrolled": {2024: True, 2025: False},
+                },
+            },
+            "tax_units": {"tu0": {"members": ["p0"]}, "tu1": {"members": ["p1"]}},
+            "spm_units": {"su0": {"members": ["p0"]}, "su1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "state_code": {2024: "TX", 2025: "TX"},
+                    "household_weight": {2024: 1_000.0},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {2024: "TX", 2025: "TX"},
+                    "household_weight": {2024: 1_000.0},
+                },
+            },
+        }
+    )
+    sim.is_over_dataset = True
+
+    cost_2024 = float(sim.calculate("medicaid_cost_if_enrolled", 2024)[0])
+    cost_2025 = float(sim.calculate("medicaid_cost_if_enrolled", 2025)[0])
+    assert cost_2025 / cost_2024 == pytest.approx(
+        2.0 * _independent_bridged_factor(2025), rel=1e-5
+    )
 
 
 # --- 5. Reform-override isolation & atomic validation guards ---
@@ -628,15 +694,38 @@ def _minimal_medicaid_tree(
 
 
 def test_extend_medicaid_totals_preserves_future_entry_and_re_extension():
-    # Pre-existing 2026 spending entry is preserved and re-anchors 2027.
+    # Pre-existing 2026-01-01 override is preserved, 2025 gets the bridge, and 2027 re-anchors.
     tree = _minimal_medicaid_tree(
         spending_nj={"2024-01-01": 1_000.0, "2026-01-01": 2_000.0}
     )
     extend_medicaid_totals(tree, end_year=2027)
     sp = tree.calibration.gov.hhs.medicaid.totals.spending.NJ
     assert sp("2024-01-01") == 1_000.0
+    assert sp("2025-01-01") == pytest.approx(
+        1_000.0 * (15_900.0 / 15_000.0) * (101.0 / 100.0), rel=1e-12
+    )
     assert sp("2026-01-01") == 2_000.0
     assert sp("2027-01-01") == pytest.approx(
+        2_000.0 * (13_230.0 / 12_600.0) * (103.0 / 102.0), rel=1e-12
+    )
+
+    # Pre-existing mid-year override (2026-07-01) preserves uncovered Januarys (2025, 2026-01-01),
+    # keeps 2026-07-01 intact, and projects 2027 from the mid-year override.
+    mid_tree = _minimal_medicaid_tree(
+        spending_nj={"2024-01-01": 1_000.0, "2026-07-01": 2_000.0}
+    )
+    extend_medicaid_totals(mid_tree, end_year=2027)
+    sp_mid = mid_tree.calibration.gov.hhs.medicaid.totals.spending.NJ
+    expected_2025 = 1_000.0 * (15_900.0 / 15_000.0) * (101.0 / 100.0)
+    expected_2026_h1 = (
+        1_000.0 * (15_900.0 / 15_000.0) * (12_600.0 / 12_000.0) * (102.0 / 100.0)
+    )
+    assert sp_mid("2025-01-01") == pytest.approx(expected_2025, rel=1e-12)
+    assert sp_mid("2026-01-01") == pytest.approx(expected_2026_h1, rel=1e-12)
+    assert sp_mid("2026-06-30") == pytest.approx(expected_2026_h1, rel=1e-12)
+    assert sp_mid("2026-07-01") == 2_000.0
+    assert sp_mid("2026-12-31") == 2_000.0
+    assert sp_mid("2027-01-01") == pytest.approx(
         2_000.0 * (13_230.0 / 12_600.0) * (103.0 / 102.0), rel=1e-12
     )
 
@@ -653,6 +742,39 @@ def test_extend_medicaid_totals_preserves_future_entry_and_re_extension():
     )
 
 
+def test_extend_medicaid_totals_handles_single_active_leaf_both_directions():
+    # Only spending needs extension (enrollment already populated through 2027).
+    t_spend_only = _minimal_medicaid_tree(
+        enrollment_nj={
+            "2024-01-01": 100.0,
+            "2025-01-01": 101.0,
+            "2026-01-01": 102.0,
+            "2027-01-01": 103.0,
+        }
+    )
+    extend_medicaid_totals(t_spend_only, end_year=2027)
+    assert t_spend_only.calibration.gov.hhs.medicaid.totals.spending.NJ(
+        "2027-01-01"
+    ) == pytest.approx(
+        1_000.0 * (15_900.0 / 15_000.0) * (13_230.0 / 12_000.0) * (103.0 / 100.0),
+        rel=1e-12,
+    )
+
+    # Only enrollment needs extension (spending already populated through 2027).
+    t_enroll_only = _minimal_medicaid_tree(
+        spending_nj={
+            "2024-01-01": 1_000.0,
+            "2025-01-01": 1_100.0,
+            "2026-01-01": 1_200.0,
+            "2027-01-01": 1_300.0,
+        }
+    )
+    extend_medicaid_totals(t_enroll_only, end_year=2027)
+    assert t_enroll_only.calibration.gov.hhs.medicaid.totals.enrollment.NJ(
+        "2027-01-01"
+    ) == pytest.approx(100.0 * (103.0 / 100.0), rel=1e-12)
+
+
 def test_extend_medicaid_totals_validates_atomically():
     # Missing 2027 in medicaid_spending_per_enrollee must raise without mutating enrollment.
     tree = _minimal_medicaid_tree(
@@ -662,6 +784,40 @@ def test_extend_medicaid_totals_validates_atomically():
         extend_medicaid_totals(tree, end_year=2027)
     assert len(tree.calibration.gov.hhs.medicaid.totals.enrollment.NJ.values_list) == 1
     assert len(tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list) == 1
+
+    # Positive spending paired with zero enrollment must raise without mutating either series.
+    zero_en_tree = _minimal_medicaid_tree(enrollment_nj={"2024-01-01": 0.0})
+    with pytest.raises(ValueError, match="zero enrollment"):
+        extend_medicaid_totals(zero_en_tree, end_year=2027)
+    assert (
+        len(zero_en_tree.calibration.gov.hhs.medicaid.totals.enrollment.NJ.values_list)
+        == 1
+    )
+    assert (
+        len(zero_en_tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list)
+        == 1
+    )
+
+    # Overflow during compounding must raise atomically before mutating enrollment or spending.
+    overflow_tree = _minimal_medicaid_tree(
+        spending_nj={"2024-01-01": 1e308},
+        nhe_pc={
+            "2024-01-01": 1.0,
+            "2025-01-01": 10.0,
+            "2026-01-01": 100.0,
+            "2027-01-01": 1_000.0,
+        },
+    )
+    with pytest.raises(ValueError, match="finite"):
+        extend_medicaid_totals(overflow_tree, end_year=2027)
+    assert (
+        len(overflow_tree.calibration.gov.hhs.medicaid.totals.enrollment.NJ.values_list)
+        == 1
+    )
+    assert (
+        len(overflow_tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list)
+        == 1
+    )
 
     # Bridge years constant is immutable and covers 2024 and 2025.
     assert MEDICAID_UNWINDING_BRIDGE_YEARS == frozenset({2024, 2025})

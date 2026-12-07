@@ -1,5 +1,6 @@
 """Unified script to extend all uprating factors through 2100."""
 
+import datetime
 import math
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
@@ -2139,32 +2140,46 @@ def extend_aca_required_contribution_percentage(
 
 
 def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> None:
-    """Project state Medicaid spending and enrollment totals past their last authored year.
+    """Project state Medicaid spending and enrollment totals through ``end_year``.
 
     In single-household mode, ``medicaid_cost_if_enrolled`` divides
     ``calibration.gov.hhs.medicaid.totals.spending[state]`` by
-    ``calibration.gov.hhs.medicaid.totals.enrollment[state]`` (the SLCSP index
-    cancels for a lone enrollee). In dataset mode, it divides
-    ``totals.spending[state]`` by the weighted sum of enrolled SLCSP indices,
-    whose weights scale with ``calibration.gov.census.populations.total``.
+    ``calibration.gov.hhs.medicaid.totals.enrollment[state]`` (scaled by the
+    person's relative SLCSP index), so scaling ``totals.enrollment`` by
+    national population growth and ``totals.spending`` by
+    ``per_enrollee_growth * population_growth`` cancels population growth
+    identically and grows single-household Medicaid costs at the exact
+    per-enrollee medical-cost path.
 
-    Scaling ``totals.enrollment[state]`` by national population growth and
-    ``totals.spending[state]`` by ``per_enrollee_growth * population_growth``
-    keeps both modes aligned on the exact same CMS NHE per-enrollee
-    medical-cost growth path:
+    In dataset mode, ``medicaid_slcsp_state_denominator`` recomputes the
+    enrollment-weighted SLCSP sum ``sum_by_state(person_weight * cost_index *
+    medicaid_enrolled, state)``, where ``person_weight`` ages with
+    ``calibration.gov.census.populations.total``. Under the same projection
+    rule, dataset per-enrollee costs grow at the identical per-enrollee
+    medical-cost path whenever baseline enrollment shares and relative SLCSP
+    cost indices stay fixed, while any change in simulated enrollment or SLCSP
+    composition continues to allocate the projected state spending total.
+
+    Per-enrollee medical-cost growth uses:
 
     - Transitions into unwinding years (``MEDICAID_UNWINDING_BRIDGE_YEARS``,
-      2024 and 2025) use CMS NHE Table 1 per capita National Health
-      Expenditures growth (``nhe_per_capita``) to avoid double-counting the
-      post-PHE enrollment composition jump in Table 17 Medicaid $/enrollee.
+      2024 and 2025): CMS NHE Table 1 per capita National Health Expenditures
+      growth (``nhe_per_capita``), avoiding double-counting the post-PHE
+      enrollment composition jump in Table 17 Medicaid $/enrollee.
     - All other years (2026-2034 CMS NHE Table 17 projections and the
-      2035-2100 Medicare Trustees long-range health spending glide) use
+      2035-2100 Medicare Trustees long-range health spending glide):
       ``medicaid_spending_per_enrollee`` growth.
 
-    All authored values on or before each state parameter's last dated entry
-    are preserved unchanged, and years after ``end_year`` hold ``end_year``'s
-    values. Callers must extend ``medicaid_spending_per_enrollee`` (and
-    ``nhe_per_capita`` if bridging past 2034) through ``end_year`` first.
+    All existing dated entries (including any future or mid-year overrides)
+    are preserved untouched; uncovered Januarys after each state's earliest
+    authored year through ``end_year`` are projected from the latest active
+    value preceding that January, stopping the day before any mid-year entry
+    in the same calendar year. Years after ``end_year`` hold ``end_year``'s
+    value unless a later authored entry exists. All inputs, computed state
+    totals, and spending/enrollment pairings are validated before mutating
+    either parameter tree. Callers must extend
+    ``medicaid_spending_per_enrollee`` (and ``nhe_per_capita`` if bridging
+    past 2034) through ``end_year`` first.
     """
     medicaid_totals = parameters.calibration.gov.hhs.medicaid.totals
     spending_node = medicaid_totals.spending
@@ -2173,11 +2188,6 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
     medicaid_pe = cms.medicaid_spending_per_enrollee
     nhe_pc = cms.nhe_per_capita
     population = parameters.calibration.gov.census.populations.total
-
-    def last_year_of(parameter: Parameter) -> int:
-        if not parameter.values_list:
-            raise ValueError(f"{parameter.name} holds no dated values.")
-        return max(int(value.instant_str[:4]) for value in parameter.values_list)
 
     def explicit_january_values(parameter: Parameter) -> Dict[int, float]:
         return {
@@ -2212,6 +2222,18 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
             )
         return float(raw)
 
+    def parse_entries(parameter: Parameter):
+        if not parameter.values_list:
+            raise ValueError(f"{parameter.name} holds no dated values.")
+        entries = sorted(
+            (value.instant_str, value.value) for value in parameter.values_list
+        )
+        validated = []
+        for instant_str, raw in entries:
+            val = validate_non_negative(parameter.name, instant_str, raw)
+            validated.append((instant_str, val))
+        return validated
+
     spending_states = {
         name: child
         for name, child in spending_node.children.items()
@@ -2228,32 +2250,47 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
             "same non-empty set of state parameters."
         )
 
-    active_spending = []
-    active_enrollment = []
-    for state in sorted(spending_states):
-        sp_param = spending_states[state]
-        sp_last = last_year_of(sp_param)
-        if sp_last < end_year:
-            sp_anchor = validate_non_negative(
-                sp_param.name, f"{sp_last}-12-31", sp_param(f"{sp_last}-12-31")
-            )
-            active_spending.append((sp_param, sp_last, sp_anchor))
+    state_names = sorted(spending_states)
+    spending_entries = {s: parse_entries(spending_states[s]) for s in state_names}
+    enrollment_entries = {s: parse_entries(enrollment_states[s]) for s in state_names}
 
-        en_param = enrollment_states[state]
-        en_last = last_year_of(en_param)
-        if en_last < end_year:
-            en_anchor = validate_non_negative(
-                en_param.name, f"{en_last}-12-31", en_param(f"{en_last}-12-31")
-            )
-            active_enrollment.append((en_param, en_last, en_anchor))
+    def missing_january_years(entries) -> list[int]:
+        first_year = int(entries[0][0][:4])
+        existing_jan = {int(d[:4]) for d, _ in entries if d.endswith("-01-01")}
+        return [
+            year
+            for year in range(first_year + 1, end_year + 1)
+            if year not in existing_jan
+        ]
 
-    if not active_spending and not active_enrollment:
+    spending_missing = {
+        s: missing_january_years(spending_entries[s]) for s in state_names
+    }
+    enrollment_missing = {
+        s: missing_january_years(enrollment_entries[s]) for s in state_names
+    }
+    spending_needs_hold = {
+        s: spending_entries[s][-1][0] <= f"{end_year}-01-01"
+        and int(spending_entries[s][0][0][:4]) <= end_year
+        for s in state_names
+    }
+    enrollment_needs_hold = {
+        s: enrollment_entries[s][-1][0] <= f"{end_year}-01-01"
+        and int(enrollment_entries[s][0][0][:4]) <= end_year
+        for s in state_names
+    }
+
+    any_spending_missing = any(spending_missing.values())
+    any_enrollment_missing = any(enrollment_missing.values())
+    if not any_spending_missing and not any_enrollment_missing:
         return
 
-    min_year = min(
-        *(last for _, last, _ in active_spending),
-        *(last for _, last, _ in active_enrollment),
-    )
+    needed_years = [
+        min(missing) - 1
+        for missing in (*spending_missing.values(), *enrollment_missing.values())
+        if missing
+    ]
+    min_year = min(needed_years)
 
     pop_by_year: Dict[int, float] = {}
     for year in range(min_year, end_year + 1):
@@ -2263,8 +2300,10 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
         )
 
     per_enrollee_index: Dict[int, float] = {}
-    if active_spending:
-        min_sp_year = min(last for _, last, _ in active_spending)
+    if any_spending_missing:
+        min_sp_year = min(
+            min(missing) - 1 for missing in spending_missing.values() if missing
+        )
         medicaid_pe_jan = explicit_january_values(medicaid_pe)
         nhe_pc_jan = explicit_january_values(nhe_pc)
         per_enrollee_index[min_sp_year] = 1.0
@@ -2285,36 +2324,114 @@ def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> N
                 curr_val = validate_positive(
                     medicaid_pe.name, f"{year}-01-01", medicaid_pe_jan.get(year)
                 )
-            per_enrollee_index[year] = per_enrollee_index[year - 1] * (
-                curr_val / prev_val
-            )
+            next_index = per_enrollee_index[year - 1] * (curr_val / prev_val)
+            if not math.isfinite(next_index) or next_index <= 0:
+                raise ValueError(
+                    f"Computed Medicaid per-enrollee index overflowed in {year}: "
+                    f"{next_index!r}."
+                )
+            per_enrollee_index[year] = next_index
 
-    for en_param, en_last, en_anchor in active_enrollment:
-        pop_base = pop_by_year[en_last]
-        for year in range(en_last + 1, end_year + 1):
-            en_param.update(
-                period=f"year:{year}-01-01:1",
-                value=en_anchor * (pop_by_year[year] / pop_base),
+    def plan_state_series(
+        param: Parameter,
+        entries,
+        missing_years: list[int],
+        with_per_enrollee: bool,
+    ):
+        first_year = int(entries[0][0][:4])
+        by_year: Dict[int, list[tuple[str, float]]] = {}
+        for d_str, val in entries:
+            by_year.setdefault(int(d_str[:4]), []).append((d_str, val))
+
+        missing_set = set(missing_years)
+        writes = []
+        jan_vals: Dict[int, float] = {}
+        end_vals: Dict[int, float] = {}
+        anchor_year = first_year
+        anchor_val = by_year[first_year][-1][1]
+        if any(d.endswith("-01-01") for d, _ in by_year[first_year]):
+            jan_vals[first_year] = next(
+                v for d, v in by_year[first_year] if d.endswith("-01-01")
             )
-        en_param.update(
-            start=instant(f"{end_year}-01-01"),
-            value=en_param(f"{end_year}-01-01"),
+        end_vals[first_year] = anchor_val
+
+        for year in range(first_year + 1, end_year + 1):
+            year_entries = by_year.get(year, [])
+            jan_str = f"{year}-01-01"
+            mid_year_entries = [(d, v) for d, v in year_entries if d != jan_str]
+
+            if year in missing_set:
+                factor = pop_by_year[year] / pop_by_year[anchor_year]
+                if with_per_enrollee:
+                    factor *= per_enrollee_index[year] / per_enrollee_index[anchor_year]
+                projected = anchor_val * factor
+                if not math.isfinite(projected) or projected < 0:
+                    raise ValueError(
+                        f"Projected {param.name} on {jan_str} must be finite and "
+                        f"non-negative; got {projected!r}."
+                    )
+                if mid_year_entries:
+                    first_mid = datetime.date.fromisoformat(mid_year_entries[0][0])
+                    stop_str = (first_mid - datetime.timedelta(days=1)).isoformat()
+                else:
+                    stop_str = f"{year}-12-31"
+                writes.append((param, jan_str, stop_str, projected))
+                jan_val = projected
+            else:
+                jan_val = next(v for d, v in year_entries if d == jan_str)
+                anchor_year = year
+                anchor_val = jan_val
+
+            jan_vals[year] = jan_val
+            if mid_year_entries:
+                anchor_year = year
+                anchor_val = mid_year_entries[-1][1]
+                end_vals[year] = anchor_val
+            else:
+                end_vals[year] = jan_val
+
+        return writes, jan_vals, end_vals
+
+    planned_writes = []
+    planned_holds = []
+
+    for state in state_names:
+        sp_param = spending_states[state]
+        en_param = enrollment_states[state]
+        sp_writes, sp_jan, sp_end = plan_state_series(
+            sp_param, spending_entries[state], spending_missing[state], True
+        )
+        en_writes, en_jan, en_end = plan_state_series(
+            en_param, enrollment_entries[state], enrollment_missing[state], False
         )
 
-    for sp_param, sp_last, sp_anchor in active_spending:
-        pop_base = pop_by_year[sp_last]
-        pe_base = per_enrollee_index[sp_last]
-        for year in range(sp_last + 1, end_year + 1):
-            sp_param.update(
-                period=f"year:{year}-01-01:1",
-                value=sp_anchor
-                * (per_enrollee_index[year] / pe_base)
-                * (pop_by_year[year] / pop_base),
-            )
-        sp_param.update(
-            start=instant(f"{end_year}-01-01"),
-            value=sp_param(f"{end_year}-01-01"),
-        )
+        # Validate spending/enrollment pairing across all active years before mutating.
+        for year in sorted(set(sp_jan) & set(en_jan)):
+            if sp_jan[year] > 0 and en_jan[year] == 0:
+                raise ValueError(
+                    f"Positive Medicaid spending cannot pair with zero enrollment "
+                    f"for {state} in {year}."
+                )
+        for year in sorted(set(sp_end) & set(en_end)):
+            if sp_end[year] > 0 and en_end[year] == 0:
+                raise ValueError(
+                    f"Positive Medicaid spending cannot pair with zero enrollment "
+                    f"for {state} in {year}."
+                )
+
+        planned_writes.extend(en_writes)
+        planned_writes.extend(sp_writes)
+
+        if enrollment_missing[state] and enrollment_needs_hold[state]:
+            planned_holds.append((en_param, f"{end_year}-01-01", en_jan[end_year]))
+        if spending_missing[state] and spending_needs_hold[state]:
+            planned_holds.append((sp_param, f"{end_year}-01-01", sp_jan[end_year]))
+
+    # All states and years validated; commit writes atomically.
+    for param, start_str, stop_str, val in planned_writes:
+        param.update(start=instant(start_str), stop=instant(stop_str), value=val)
+    for param, hold_start, hold_val in planned_holds:
+        param.update(start=instant(hold_start), value=hold_val)
 
 
 def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:

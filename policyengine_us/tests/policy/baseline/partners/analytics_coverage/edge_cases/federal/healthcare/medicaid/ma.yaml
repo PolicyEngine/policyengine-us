@@ -85,8 +85,8 @@
         # The 19-year-old is not a dependent child (42 CFR 435.4), so the
         # parents qualify through the adult group instead; dollars
         # unchanged.
-        # Household avg SLCSP index = (478.88 + 472.50 + 266.00) / 3 = 405.79;
-        # 15,642.47 x 478.88 / 405.79 = 18,459.86.
+        # Household avg SLCSP index = (478.8798 + 472.4958 + 266.0000) / 3 = 405.7919;
+        # 15,642.47 x 478.8798 / 405.7919 = 18,459.86.
         medicaid: 18_459.86
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT
@@ -98,7 +98,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # 15,642.47 x 472.50 / 405.79 = 18,213.77.
+        # 15,642.47 x 472.4958 / 405.7919 = 18,213.77.
         medicaid: 18_213.77
         is_medicaid_eligible: true
         medicaid_category: 4  # ADULT
@@ -112,7 +112,7 @@
         msp_eligible: false
         # MA-only YOUNG_ADULT: age 19 with zero income < MA young adult
         # limit 1.55 (the same person is NONE in the TX baseline case).
-        # 15,642.47 x 266.00 / 405.79 = 10,253.77.
+        # 15,642.47 x 266.0000 / 405.7919 = 10,253.77.
         medicaid: 10_253.77
         is_medicaid_eligible: true
         medicaid_category: 3  # YOUNG_ADULT
