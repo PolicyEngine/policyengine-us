@@ -2892,3 +2892,119 @@ def test_us_round24_move_stop_cold_county_str_blank_carry_state_alias_and_mixed_
     assert float(
         ms_mix.calculate("hud_fair_market_rent", 2026).iloc[0]
     ) == pytest.approx(34_920.0, abs=10.0)
+
+
+def test_us_round25_state_guarded_cold_edit_current_county_str_barrier_and_safmr():
+    """Round-25 regressions:
+    1. Cold-cache partial county edit does not pull 2025 Manhattan across a 2026 NY->TX move.
+    2. Explicit 2026 county_str='ALBANY_COUNTY_NY' beats 2025 county='NEW_YORK_COUNTY_NY',
+       and NY->TX(no county)->NY blocks 2025 Manhattan from resurrecting in 2027.
+    3. Editing 2025 county_fips='36047' does not leak Brooklyn's block/NYC place past a
+       2026 TX move into 2027 NY ($0 NYC tax).
+    4. Non-ZCTA HUD SAFMR ZIP 66036 (KS) preserves zip_code='66036' and returns $15,120/yr.
+    """
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y, n=1, **geo):
+        ids = list(range(1, n + 1))
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": ids}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0] * n, **geo
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [60_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1. Partial edit at 2026 preserves untouched Texas row 0 ($0 state & NYC tax)
+    ms1 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(
+                    2025,
+                    n=2,
+                    state_fips=[36, 6],
+                    county_str=["NEW_YORK_COUNTY_NY", "LOS_ANGELES_COUNTY_CA"],
+                ),
+                _year(
+                    2026,
+                    n=2,
+                    state_fips=[48, 6],
+                    county_str=["", "LOS_ANGELES_COUNTY_CA"],
+                ),
+            ]
+        )
+    )
+    ms1.set_input("county_fips", 2026, [None, 48113])
+    assert float(ms1.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms1.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # 2a. Explicit 2026 county_str='ALBANY_COUNTY_NY' beats 2025 county='NEW_YORK_COUNTY_NY'
+    ms2a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county=["NEW_YORK_COUNTY_NY"]),
+                _year(2026, state_fips=[36], county_str=["ALBANY_COUNTY_NY"]),
+            ]
+        )
+    )
+    assert ms2a.calculate("county_fips", 2026).tolist() == ["36001"]
+    assert float(ms2a.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # 2b. NY -> TX (no county) -> NY does not resurrect 2025 Manhattan in 2027
+    ms2b = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county=["NEW_YORK_COUNTY_NY"]),
+                _year(2026, state_fips=[48]),
+                _year(2027, state_fips=[36]),
+            ]
+        )
+    )
+    assert ms2b.calculate("county_fips", 2027).tolist() == ["36001"]
+    assert float(ms2b.calculate("nyc_income_tax", 2027).iloc[0]) == pytest.approx(0.0)
+
+    # 3. 2025 edit '36047' does not leak Brooklyn block/place past 2026 TX move into 2027 NY
+    ms3 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county_fips=[""]),
+                _year(2026, state_fips=[48], county_fips=["48113"]),
+                _year(2027, state_fips=[36], county_fips=[""]),
+            ]
+        )
+    )
+    ms3.set_input("county_fips", 2025, "36047")
+    assert ms3.calculate("county_fips", 2027).tolist() == ["36001"]
+    assert float(ms3.calculate("nyc_income_tax", 2027).iloc[0]) == pytest.approx(0.0)
+
+    # 4. Non-ZCTA HUD SAFMR ZIP 66036 (KS) preserves zip_code='66036' and returns $15,120/yr
+    s4 = Simulation(
+        situation={
+            "people": {"p": {"age": {2026: 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {2026: "KS"},
+                    "zip_code": {2026: "66036"},
+                    "bedrooms": {2026: 2},
+                }
+            },
+            "tax_units": {"t": {"members": ["p"]}},
+            "families": {"f": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+            "marital_units": {"m": {"members": ["p"]}},
+        }
+    )
+    assert str(s4.calculate("zip_code", 2026)[0]) == "66036"
+    assert float(s4.calculate("small_area_fair_market_rent", 2026)[0]) == pytest.approx(
+        15_120.0, abs=1.0
+    )
