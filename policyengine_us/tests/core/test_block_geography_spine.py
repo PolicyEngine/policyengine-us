@@ -4494,3 +4494,57 @@ def test_us_round36_regressions():
     )
     assert str(sim_gu.calculate("state_code_str", 2026)[0]) == "GU"
     assert str(sim_gu.calculate("three_digit_zip_code", 2026)[0]) == "969"
+
+
+def test_us_round37_regressions():
+    """Round 37 US regressions (#1-#2)."""
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y: int, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=[1.0], **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1a. 2025 Dallas block -> 2026 Manhattan tract resolves Manhattan ($1,715.49 NYC tax)
+    ms1a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, block_geoid=["481130005021008"]),
+                _year(2026, tract_geoid=["36061005800"]),
+            ]
+        )
+    )
+    assert ms1a.calculate("state_code_str", 2026).tolist() == ["NY"]
+    assert float(ms1a.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )
+
+    # 1b. First-year dataset row with only NYC place_fips="3651000" resolves NYC ($1,715.49)
+    ms1b = Microsimulation(dataset=_year(2026, place_fips=["3651000"]))
+    assert ms1b.calculate("state_code_str", 2026).tolist() == ["NY"]
+    assert float(ms1b.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )
+
+    # 2. Authoritative Dallas block overrides stale state_code="GU" without conflict error
+    ms2 = Microsimulation(
+        dataset=_year(
+            2026,
+            block_geoid=["481130005021008"],
+            county_fips=["48113"],
+            state_code=["GU"],
+        )
+    )
+    assert ms2.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(ms2.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
