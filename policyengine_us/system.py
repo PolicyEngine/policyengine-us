@@ -640,6 +640,9 @@ def _install_ltci_multidim_hook():
                 "medicaid_ltss_csra",
                 "medicaid_ltss_is_hospital_inpatient",
                 "medicaid_ltss_long_term_care_insurance_income",
+                "medicaid_ltss_home_ownership_share",
+                "medicaid_ltss_home_ownership_share_numerator",
+                "medicaid_ltss_home_ownership_share_denominator",
             ):
                 return False
             try:
@@ -686,11 +689,10 @@ def _install_ltci_multidim_hook():
                         and p_o in res_h.get_input_periods(branch_name=bn_n)
                         else None
                     )
-                    new_lo = _calc_res_noop(new_a)
                     if prev_lo is None:
-                        if _np_noop.any(_np_noop.asarray(new_lo) != 0):
-                            return False
-                    elif not _np_noop.array_equal(
+                        return False
+                    new_lo = _calc_res_noop(new_a)
+                    if not _np_noop.array_equal(
                         _np_noop.asarray(prev_lo),
                         _np_noop.asarray(new_lo),
                         equal_nan=True,
@@ -3575,6 +3577,9 @@ def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
         "medicaid_ltss_csra",
         "medicaid_ltss_is_hospital_inpatient",
         "medicaid_ltss_long_term_care_insurance_income",
+        "medicaid_ltss_home_ownership_share",
+        "medicaid_ltss_home_ownership_share_numerator",
+        "medicaid_ltss_home_ownership_share_denominator",
     ):
         return False
     try:
@@ -3622,11 +3627,10 @@ def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
                 if res_h is not None and p_o in res_h.get_input_periods(branch_name=bn)
                 else None
             )
-            new_lo = _calc_res_noop(new_a)
             if prev_lo is None:
-                if _np_noop.any(_np_noop.asarray(new_lo) != 0):
-                    return False
-            elif not _np_noop.array_equal(
+                return False
+            new_lo = _calc_res_noop(new_a)
+            if not _np_noop.array_equal(
                 _np_noop.asarray(prev_lo),
                 _np_noop.asarray(new_lo),
                 equal_nan=True,
@@ -4317,6 +4321,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
         "state_code_str",
         "county",
         "county_str",
+        "county_fips",
     )
     should_invalidate = (
         "medicaid_ltss" in variable_name
@@ -5154,8 +5159,21 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 arr = _read_exact_branch_raw(inp_p)
                 if arr is not None:
                     saved_raw_caches[inp_p] = arr.copy()
+        anc_branches = [branch]
+        _pb_del = getattr(simulation, "parent_branch", None)
+        while _pb_del is not None:
+            _pbn_del = getattr(_pb_del, "branch_name", None)
+            if _pbn_del and _pbn_del not in anc_branches:
+                anc_branches.append(_pbn_del)
+            _pb_del = getattr(_pb_del, "parent_branch", None)
+        if "default" not in anc_branches:
+            anc_branches.append("default")
         for kp in to_del:
-            holder_obj.delete_arrays(kp, branch_name=branch)
+            for _abn in anc_branches:
+                if _abn == branch or (
+                    kp not in holder_obj.get_input_periods(branch_name=_abn)
+                ):
+                    holder_obj.delete_arrays(kp, branch_name=_abn)
             if _fast_cache is not None:
                 _fast_cache.pop((var_key, kp), None)
         for inp_p, inp_arr in saved_inputs.items():
