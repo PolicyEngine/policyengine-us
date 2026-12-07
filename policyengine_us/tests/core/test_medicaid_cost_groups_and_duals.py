@@ -489,6 +489,7 @@ def test_hcbs_ltss_requires_service_receipt_and_setting_alone_never_overrides():
     INSTITUTIONAL setting is supplied."""
     names = [
         "hcbs_with_receipt",
+        "hcbs_plus_inst_screen_no_facility",
         "hcbs_explicit_non_receipt",
         "inst_setting_explicit_non_receipt",
         "both_facility_and_hcbs",
@@ -500,6 +501,15 @@ def test_hcbs_ltss_requires_service_receipt_and_setting_alone_never_overrides():
                     "age": {2026: 72},
                     "is_medicaid_eligible": {2026: True},
                     "medicaid_ltss_setting": {"2026-01": "HCBS"},
+                    "receives_medicaid_long_term_care_services": {2026: True},
+                },
+                "hcbs_plus_inst_screen_no_facility": {
+                    "age": {2026: 72},
+                    "is_medicaid_eligible": {2026: True},
+                    "medicaid_ltss_setting": {
+                        "2026-04": "HCBS",
+                        "2026-05": "INSTITUTIONAL",
+                    },
                     "receives_medicaid_long_term_care_services": {2026: True},
                 },
                 "hcbs_explicit_non_receipt": {
@@ -533,7 +543,7 @@ def test_hcbs_ltss_requires_service_receipt_and_setting_alone_never_overrides():
     ]
     costs = sim.calculate("medicaid_cost_if_enrolled", 2026)
 
-    assert groups == ["HCBS_LTSS", "AGED", "AGED", "LTSS"]
+    assert groups == ["HCBS_LTSS", "HCBS_LTSS", "AGED", "AGED", "LTSS"]
     tx_ratio = PER_ENROLLEE.total.TX("2026-01-01") / PER_ENROLLEE.national.total(
         "2026-01-01"
     )
@@ -544,9 +554,10 @@ def test_hcbs_ltss_requires_service_receipt_and_setting_alone_never_overrides():
         + PER_ENROLLEE.medicare_dual_non_ltss.acute_wraparound("2026-01-01") * tx_ratio
     )
     assert float(costs[0]) == pytest.approx(expected_hcbs, rel=1e-5)
-    assert float(costs[1]) == pytest.approx(expected_dual, rel=1e-5)
+    assert float(costs[1]) == pytest.approx(expected_hcbs, rel=1e-5)
     assert float(costs[2]) == pytest.approx(expected_dual, rel=1e-5)
-    assert float(costs[3]) == pytest.approx(expected_inst, rel=1e-5)
+    assert float(costs[3]) == pytest.approx(expected_dual, rel=1e-5)
+    assert float(costs[4]) == pytest.approx(expected_inst, rel=1e-5)
 
     # Also verify omitted receives_medicaid_long_term_care_services with HCBS setting alone stays non-LTSS.
     sim_omitted = Simulation(

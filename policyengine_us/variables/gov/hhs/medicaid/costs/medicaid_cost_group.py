@@ -29,12 +29,12 @@ class medicaid_cost_group(Variable):
         "(aligned with MACPAC Exhibits 20 and 22): "
         "(1) LTSS for actual institutional LTSS users (any month of "
         "is_in_medicaid_facility, or receives_medicaid_long_term_care_services "
-        "without an HCBS-only setting); "
+        "without any HCBS setting); "
         "(2) HCBS_LTSS for actual non-institutional HCBS LTSS users "
         "(receives_medicaid_long_term_care_services with any month of "
-        "medicaid_ltss_setting == HCBS and no facility stay or institutional "
-        "setting; medicaid_ltss_setting alone selects a financial screen and "
-        "never overrides non-receipt); "
+        "medicaid_ltss_setting == HCBS and no Medicaid facility stay; "
+        "medicaid_ltss_setting alone selects a financial screen and "
+        "never overrides non-receipt or facility status); "
         "(3) AGED for individuals age 65 and older (non-LTSS); "
         "(4) DISABLED for disabled or blind individuals under age 65 "
         "(is_disabled, is_blind, or meets_ssi_disability_criteria, evaluated "
@@ -59,24 +59,24 @@ class medicaid_cost_group(Variable):
 
     def formula(person, period, parameters):
         in_facility_any_month = np.zeros(person.count, dtype=bool)
-        institutional_setting_any_month = np.zeros(person.count, dtype=bool)
         hcbs_setting_any_month = np.zeros(person.count, dtype=bool)
         for month in period.get_subperiods(MONTH):
             in_facility_any_month |= person("is_in_medicaid_facility", month)
             setting = person("medicaid_ltss_setting", month)
-            settings = setting.possible_values
-            institutional_setting_any_month |= setting == settings.INSTITUTIONAL
-            hcbs_setting_any_month |= setting == settings.HCBS
+            hcbs_setting_any_month |= setting == setting.possible_values.HCBS
 
         # medicaid_ltss_setting alone selects an LTSS financial screen and does
-        # not establish service receipt. Require either an actual facility stay
-        # or receives_medicaid_long_term_care_services; institutional LTSS takes
-        # precedence when both settings appear in the year (MACStats Exhibit 20).
+        # not establish service receipt or institutional residency. Require
+        # either an actual facility stay (LTSS) or explicit annual receipt
+        # (receives_medicaid_long_term_care_services): when receiving LTSS
+        # without any Medicaid facility stay, an HCBS setting routes to
+        # HCBS_LTSS even if an institutional financial screen also appears in
+        # another month.
         receives_ltc = person("receives_medicaid_long_term_care_services", period)
         is_institutional_ltss = in_facility_any_month | (
-            receives_ltc & (institutional_setting_any_month | ~hcbs_setting_any_month)
+            receives_ltc & ~hcbs_setting_any_month
         )
-        is_hcbs_ltss = ~is_institutional_ltss & receives_ltc & hcbs_setting_any_month
+        is_hcbs_ltss = ~in_facility_any_month & receives_ltc & hcbs_setting_any_month
 
         age = person("age", period)
         is_aged = age >= 65

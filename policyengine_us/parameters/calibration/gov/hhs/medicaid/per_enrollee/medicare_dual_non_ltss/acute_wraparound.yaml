@@ -24,6 +24,16 @@ metadata:
   # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth
   # (yielding $4,749.51 in FY 2023, which added to $1,839 Medicare premiums
   # gives $6,588.51 total FY 2023 national non-LTSS Medicare dual wraparound).
+  # Design scope: by design (matching the non-LTSS Medicare-dual wraparound
+  # specification for #10778), Medicare duals without explicit LTSS service
+  # receipt are valued at this non-LTSS acute wraparound benchmark rather than
+  # blending clinical-level-of-care HCBS waiver outlays (~29% of community
+  # duals / $65.5B in Exhibits 18 and 29, which would inflate marginal
+  # non-LTSS income/asset-eligibility duals to ~$17k-$20k/yr). Unmodeled
+  # survey-frame dual LTSS (both institutional and HCBS, since default CPS
+  # datasets lack LTSS receipt fields) is tracked separately in macro
+  # reconciliation scorecards, while identified HCBS or institutional LTSS
+  # users receive HCBS_LTSS / LTSS anchors directly.
   - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 18 and 29 | MedPAC and MACPAC #page 43,64"
     href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=43
 values:
