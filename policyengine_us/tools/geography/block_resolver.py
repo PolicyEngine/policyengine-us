@@ -2212,6 +2212,43 @@ def prepare_post_init_geography_input(
         ):
             break
 
+    existing_preserved_zips: list[str] = [""] * n_hh
+    if "zip_code" in simulation.tax_benefit_system.variables and any(existing_blocks):
+        zc_holder = simulation.get_holder("zip_code")
+        zc_is_input = getattr(zc_holder, "_is_input", None)
+        cur_bg_zctas = lookup_blocks(np.array(existing_blocks, dtype=str)).zcta.tolist()
+        for kp in sorted(
+            (kp for kp in zc_holder.get_known_periods() if kp.start <= p_obj.start),
+            key=lambda kp: kp.start,
+            reverse=True,
+        ):
+            zc_arr = None
+            for vb in simulation._get_visible_branch_names():
+                cand = zc_holder._get_array_from_storage(kp, vb)
+                if cand is None:
+                    continue
+                if ("zip_code", vb, kp) in input_keys_pre and (
+                    zc_is_input is None or zc_is_input(kp, vb)
+                ):
+                    zc_arr = cand
+                break
+            if zc_arr is None:
+                continue
+            for idx, raw_z in enumerate(np.asarray(zc_arr).tolist()[:n_hh]):
+                if existing_preserved_zips[idx] or not existing_blocks[idx]:
+                    continue
+                z_s = _clean_geo_str(raw_z)
+                if z_s and z_s.isdigit() and 1 <= int(z_s) <= 99950:
+                    z_pad = z_s.zfill(5)
+                    bg_zcta = str(cur_bg_zctas[idx] or "")
+                    if z_pad != bg_zcta and (not bg_zcta or z_pad[:3] == bg_zcta[:3]):
+                        existing_preserved_zips[idx] = z_pad
+            if all(
+                existing_preserved_zips[i] or not existing_blocks[i]
+                for i in range(n_hh)
+            ):
+                break
+
     has_explicit_bg_at_p = any(
         ("block_geoid", kb, p_obj) in input_keys_pre for kb in visible_branches_now
     )
@@ -2227,11 +2264,23 @@ def prepare_post_init_geography_input(
             existing_territory_sf[idx] if idx < len(existing_territory_sf) else 0
         )
         cur_sf = existing_state_fips[idx] if idx < len(existing_state_fips) else 0
+        cur_pz = (
+            existing_preserved_zips[idx] if idx < len(existing_preserved_zips) else ""
+        )
         if v is None:
             if idx in prev_inferred_y or not has_explicit_bg_at_p:
                 inferred_indices.add(idx)
             if cur_bg:
-                resolved_list.append(resolve_block_geoid({"block_geoid": cur_bg}))
+                res_keep = resolve_block_geoid({"block_geoid": cur_bg})
+                if cur_pz:
+                    res_keep = ResolvedGeography(
+                        block_geoid=res_keep.block_geoid,
+                        state_fips=res_keep.state_fips,
+                        county_fips=res_keep.county_fips,
+                        is_outlying_territory=res_keep.is_outlying_territory,
+                        preserved_zip_code=cur_pz,
+                    )
+                resolved_list.append(res_keep)
                 continue
             if cur_cf in OUTLYING_TERRITORY_COUNTY_FIPS:
                 resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
@@ -2255,9 +2304,13 @@ def prepare_post_init_geography_input(
                 continue
         if variable_name != "block_geoid" and cur_bg:
             try:
-                resolved_list.append(
-                    resolve_block_geoid({"block_geoid": cur_bg, variable_name: v})
-                )
+                compat_constraints: dict[str, Any] = {
+                    "block_geoid": cur_bg,
+                    variable_name: v,
+                }
+                if cur_pz and variable_name not in ("zip_code", "zcta"):
+                    compat_constraints["zip_code"] = cur_pz
+                resolved_list.append(resolve_block_geoid(compat_constraints))
                 continue
             except GeographyConflictError:
                 pass
@@ -2421,15 +2474,25 @@ def apply_post_init_geography_input(
         simulation._inferred_geo_slots = inferred_slots
         bg_holder = simulation.get_holder("block_geoid")
         sf_holder = simulation.get_holder("state_fips")
+        future_kp_sources = list(bg_holder.get_known_periods()) + list(
+            sf_holder.get_known_periods()
+        )
+        for fut_var in (
+            "county_fips",
+            "county",
+            "county_str",
+            "state_code",
+            "state_name",
+            "state_code_str",
+        ):
+            if fut_var in simulation.tax_benefit_system.variables:
+                future_kp_sources.extend(
+                    simulation.get_holder(fut_var).get_known_periods()
+                )
         future_years = sorted(
             {
                 _period_to_year_str(kp)
-                for kp in bg_holder.get_known_periods()
-                if kp.start > p_obj.start and _period_to_year_str(kp) is not None
-            }
-            | {
-                _period_to_year_str(kp)
-                for kp in sf_holder.get_known_periods()
+                for kp in future_kp_sources
                 if kp.start > p_obj.start and _period_to_year_str(kp) is not None
             }
             | {fy for fy in inferred_slots if fy > y_str}
@@ -2522,6 +2585,86 @@ def apply_post_init_geography_input(
                         ) == int(resolved_list[row_i].state_fips)
 
                     newly_stopped: set[int] = set()
+                    # Also check future explicit state aliases and county/county_str
+                    # inputs so datasets without state_fips/block_geoid still erect
+                    # a block barrier at an explicit future move (e.g. 36061 -> 48113).
+                    fy_explicit_cf_alt: list[str] = [""] * n_hh
+                    if "county" in simulation.tax_benefit_system.variables:
+                        c_fy_h = simulation.get_holder("county")
+                        if any(
+                            ("county", kb, fy_period) in input_keys_now
+                            for kb in visible_branches
+                        ):
+                            c_fy_arr = c_fy_h.get_array(fy_period, branch)
+                            if c_fy_arr is not None:
+                                for i_c, cf_v in enumerate(
+                                    county_enum_to_fips(np.asarray(c_fy_arr)).tolist()[
+                                        :n_hh
+                                    ]
+                                ):
+                                    if cf_v:
+                                        fy_explicit_cf_alt[i_c] = str(cf_v)
+                    if "county_str" in simulation.tax_benefit_system.variables:
+                        cs_fy_h = simulation.get_holder("county_str")
+                        if any(
+                            ("county_str", kb, fy_period) in input_keys_now
+                            for kb in visible_branches
+                        ):
+                            cs_fy_arr = cs_fy_h.get_array(fy_period, branch)
+                            if cs_fy_arr is not None:
+                                n2f_fy, _, _ = _county_lookup_tables()
+                                for i_c, raw_cs in enumerate(
+                                    np.asarray(cs_fy_arr).tolist()[:n_hh]
+                                ):
+                                    if fy_explicit_cf_alt[i_c] or raw_cs is None:
+                                        continue
+                                    cs_s = (
+                                        (
+                                            raw_cs.decode("utf-8")
+                                            if isinstance(raw_cs, bytes)
+                                            else str(raw_cs)
+                                        )
+                                        .strip()
+                                        .upper()
+                                    )
+                                    cf_m = n2f_fy.get(cs_s)
+                                    if cf_m:
+                                        fy_explicit_cf_alt[i_c] = str(cf_m)
+                    fy_explicit_sf_alt: list[int] = [0] * n_hh
+                    for sa_v in ("state_code", "state_name", "state_code_str"):
+                        if sa_v not in simulation.tax_benefit_system.variables:
+                            continue
+                        if not any(
+                            (sa_v, kb, fy_period) in input_keys_now
+                            for kb in visible_branches
+                        ):
+                            continue
+                        sa_fy_arr = simulation.get_holder(sa_v).get_array(
+                            fy_period, branch
+                        )
+                        if sa_fy_arr is None:
+                            continue
+                        sa_fy_vals = (
+                            sa_fy_arr.decode_to_str().tolist()
+                            if hasattr(sa_fy_arr, "decode_to_str")
+                            else np.asarray(sa_fy_arr).tolist()
+                        )
+                        for i_s, v_sa in enumerate(sa_fy_vals[:n_hh]):
+                            if fy_explicit_sf_alt[i_s] or v_sa is None:
+                                continue
+                            c_s = (
+                                (
+                                    v_sa.decode("utf-8")
+                                    if isinstance(v_sa, bytes)
+                                    else str(v_sa)
+                                )
+                                .strip()
+                                .upper()
+                            )
+                            sf_m = STATE_CODE_TO_FIPS.get(c_s)
+                            if sf_m is not None:
+                                fy_explicit_sf_alt[i_s] = sf_m
+
                     for i in range(n_hh):
                         if i in stopped_cf_rows:
                             continue
@@ -2529,12 +2672,27 @@ def apply_post_init_geography_input(
                             newly_stopped.add(i)
                             continue
                         if (
-                            cf_fy_list is not None
-                            and i < len(cf_fy_list)
-                            and cf_fy_list[i]
-                            and i not in fy_inf_cf
+                            fy_explicit_sf_alt[i]
+                            and resolved_list[i].state_fips is not None
+                            and fy_explicit_sf_alt[i]
+                            != int(resolved_list[i].state_fips)
+                        ):
+                            newly_stopped.add(i)
+                            continue
+                        eff_fy_cf = (
+                            cf_fy_list[i]
+                            if (
+                                cf_fy_list is not None
+                                and i < len(cf_fy_list)
+                                and cf_fy_list[i]
+                                and i not in fy_inf_cf
+                            )
+                            else fy_explicit_cf_alt[i]
+                        )
+                        if (
+                            eff_fy_cf
                             and resolved_list[i].county_fips
-                            and cf_fy_list[i] != resolved_list[i].county_fips
+                            and eff_fy_cf != resolved_list[i].county_fips
                         ):
                             newly_stopped.add(i)
                     if newly_stopped:

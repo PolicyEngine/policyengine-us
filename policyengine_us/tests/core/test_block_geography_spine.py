@@ -3008,3 +3008,94 @@ def test_us_round25_state_guarded_cold_edit_current_county_str_barrier_and_safmr
     assert float(s4.calculate("small_area_fair_market_rent", 2026)[0]) == pytest.approx(
         15_120.0, abs=1.0
     )
+
+
+def test_us_round26_same_state_preserves_zip_county_only_move_barrier_and_county_precedence():
+    """Round-26 regressions:
+    1. Same-state set_input('state_code', 2026, 'KS') preserves non-ZCTA ZIP 66036 ($15,120 SAFMR).
+    2. County-only dataset (2025 36061 -> 2026 48113, no state/block cols) + 2025 set_input('36047')
+       writes a block barrier at 2026 so Dallas pays $0 NY & $0 NYC tax.
+    3. Legacy dataset with 2025 county='MARION_COUNTY_IN' and 2026 county_fips='18003' uses Allen County
+       ($938.10 county tax, not Marion $1,191.80), and NY -> IN move does not raise ParameterNotFoundError.
+    """
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    # 1. Same-state edit preserves non-ZCTA postal ZIP 66036
+    s1 = Simulation(
+        situation={
+            "people": {"p": {"age": {2026: 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {2026: "KS"},
+                    "zip_code": {2026: "66036"},
+                    "bedrooms": {2026: 2},
+                }
+            },
+            "tax_units": {"t": {"members": ["p"]}},
+            "families": {"f": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+            "marital_units": {"m": {"members": ["p"]}},
+        }
+    )
+    s1.set_input("state_code", 2026, "KS")
+    assert str(s1.calculate("zip_code", 2026)[0]) == "66036"
+    assert float(s1.calculate("small_area_fair_market_rent", 2026)[0]) == pytest.approx(
+        15_120.0, abs=1.0
+    )
+
+    def _year(y, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=[1.0], **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 2. County-only panel (no state/block cols): 2025 edit '36047' stops at 2026 Dallas '48113'
+    ms2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, county_fips=["36061"]),
+                _year(2026, county_fips=["48113"]),
+            ]
+        )
+    )
+    ms2.set_input("county_fips", 2025, "36047")
+    assert ms2.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms2.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms2.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # 3a. 2026 county_fips='18003' beats 2025 county='MARION_COUNTY_IN'
+    ms3 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[18], county=["MARION_COUNTY_IN"]),
+                _year(2026, state_fips=[18], county_fips=["18003"]),
+            ]
+        )
+    )
+    assert ms3.calculate("county_str", 2026).tolist() == ["ALLEN_COUNTY_IN"]
+    assert float(ms3.calculate("in_county_tax", 2026).iloc[0]) == pytest.approx(
+        938.10, abs=1.0
+    )
+
+    # 3b. NY -> IN move does not retain Manhattan county enum in Indiana
+    ms3b = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county=["NEW_YORK_COUNTY_NY"]),
+                _year(2026, state_fips=[18]),
+            ]
+        )
+    )
+    assert ms3b.calculate("county_str", 2026).tolist() == ["ADAMS_COUNTY_IN"]
+    assert float(ms3b.calculate("in_county_tax", 2026).iloc[0]) > 0.0

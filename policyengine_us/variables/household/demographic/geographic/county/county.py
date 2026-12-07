@@ -64,17 +64,6 @@ class county(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        simulation: Simulation = household.simulation
-
-        # When running over a legacy dataset without block_geoid, use stored
-        # county INPUT data if available (never calculated caches).
-        if simulation.is_over_dataset:
-            block_arr = np.asarray(household("block_geoid", period)).astype(str)
-            if not np.any(np.char.strip(block_arr) != ""):
-                stored_county = latest_readable_county(simulation, max_period=period)
-                if stored_county is not None:
-                    return stored_county
-
         raw_fips_arr = np.asarray(household("county_fips", period)).astype(str)
         state_fips_arr = np.asarray(household("state_fips", period), dtype=np.int64)
         normalized_fips = []
