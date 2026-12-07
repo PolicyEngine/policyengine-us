@@ -20,8 +20,8 @@ class major_purchase_sales_tax(Variable):
         "https://www.law.cornell.edu/uscode/text/26/164#b_5_H",
         # Instructions for Schedule A: the sales tax deduction worksheet
         # (line 7) and the instructions for worksheet line 7.
+        # PDF pages 4, 6
         "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=4",
-        "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=6",
+        # PDF pages 4, 6
         "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=4",
-        "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=6",
     )

@@ -11,17 +11,21 @@ class state_and_local_sales_tax(Variable):
         "The state and local general sales taxes a filer who elects to deduct "
         "sales taxes enters on Schedule A, line 5a: the larger of actual sales "
         "taxes paid and the optional sales tax table amount plus sales taxes "
-        "on specified major purchases."
+        "on specified major purchases. Not modeled: a married filer filing "
+        "separately whose spouse uses the optional sales tax tables must also "
+        "use the tables, so this amount can exceed what that filer may deduct."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/164#b_5_A",
-        "https://www.law.cornell.edu/uscode/text/26/164#b_5_H",
+        # 26 U.S.C. 164(b)(5)(A) (election; actual amount) and (H) (tables
+        # plus specified items).
+        "https://www.law.cornell.edu/uscode/text/26/164#b_5",
         # Instructions for Schedule A, line 5a: actual expenses or the
-        # optional sales tax tables, and the sales tax deduction worksheet.
+        # optional sales tax tables, the sales tax deduction worksheet and the
+        # married filing separately caution.
+        # PDF pages 3-4
         "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=3",
-        "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=4",
+        # PDF pages 3-4
         "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=3",
-        "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=4",
     )
 
     def formula(tax_unit, period, parameters):
