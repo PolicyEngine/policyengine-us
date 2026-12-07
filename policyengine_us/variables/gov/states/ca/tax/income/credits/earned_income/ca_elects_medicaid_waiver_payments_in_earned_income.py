@@ -13,7 +13,7 @@ class ca_elects_medicaid_waiver_payments_in_earned_income(Variable):
         "IHSS payments, excluded from federal gross income, as earned income "
         "for the CalEITC, YCTC and FYTC. California lets filers choose "
         "independently of the federal choice; this follows the federal "
-        "election unless set directly."
+        "EITC election unless set directly, so it also defaults to false."
     )
     definition_period = YEAR
     defined_for = StateCode.CA

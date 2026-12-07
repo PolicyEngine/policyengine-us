@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
     earnings_before_zero_floor,
+    medicaid_waiver_payments_left_out_of_earnings,
 )
 
 
@@ -34,7 +35,12 @@ class ca_adjusted_earnings(Variable):
         # (ca_taxable_wages, W-2 box 16) exceed federal taxable wages by them.
         # ca_taxable_wages subtracts a subset of the federal pre-tax list, so
         # it is never below irs_employment_income.
-        taxable_wages = person("ca_taxable_wages", period)
+        # Medicaid waiver payments excluded from federal income are not
+        # "subject to tax under this part" either; as for the federal credit,
+        # they count only when the person elects to include them.
+        taxable_wages = person(
+            "ca_taxable_wages", period
+        ) - medicaid_waiver_payments_left_out_of_earnings(person, period)
         # FTB 3506 line 4 counts wages together with net earnings from
         # self-employment, so a business loss offsets the California wages
         # before the zero floor, as adjusted_earnings does for federal wages.

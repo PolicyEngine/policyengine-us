@@ -1,1 +1,1 @@
-Add qualified Medicaid waiver (IHSS live-in) payments, excluded from federal and California AGI under IRS Notice 2014-7, with per-person elections to count them as earned income for the federal EITC and ACTC and for the CalEITC.
+Add qualified Medicaid waiver (IHSS live-in) payments, the part of employment income excluded from federal and California gross income under IRS Notice 2014-7, with per-person elections to count them as earned income for the federal EITC, the additional child tax credit, the child and dependent care credit and the CalEITC.

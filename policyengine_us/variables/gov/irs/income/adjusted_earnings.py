@@ -29,6 +29,17 @@ def earnings_before_zero_floor(person, period, parameters, taxable_wages):
     return earnings - excluded_wages - adjustment
 
 
+def medicaid_waiver_payments_left_out_of_earnings(person, period):
+    """
+    Medicaid waiver payments excluded from gross income that the person
+    has not elected to count as earned income for the child and dependent
+    care credit (Form 1040 line 1d).
+    """
+    excluded = person("excluded_medicaid_waiver_payments", period)
+    elects = person("elects_medicaid_waiver_payments_in_earned_income", period)
+    return excluded * ~elects
+
+
 class adjusted_earnings(Variable):
     value_type = float
     entity = Person
@@ -54,6 +65,7 @@ class adjusted_earnings(Variable):
         "https://www.law.cornell.edu/uscode/text/26/402#e_3",
         "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf#page=4",
         "https://www.irs.gov/pub/irs-prior/p503--2025.pdf#page=4",
+        "https://www.irs.gov/instructions/i1040gi",  # Line 1d
     )
 
     def formula(person, period, parameters):
@@ -64,7 +76,12 @@ class adjusted_earnings(Variable):
         # leaves out pre-tax payroll deductions such as traditional
         # elective deferrals (IRC 402(e)(3)). Gross earned_income is kept
         # for programs that count wages before these deductions.
-        taxable_wages = person("irs_employment_income", period)
+        # Form 1040 line 1z holds excluded Medicaid waiver payments only
+        # when the person chooses, on line 1d, to count them as earned
+        # income for a credit (IRS Notice 2014-7; Schedule 1 line 8s).
+        taxable_wages = person(
+            "irs_employment_income", period
+        ) - medicaid_waiver_payments_left_out_of_earnings(person, period)
         return max_(
             0,
             earnings_before_zero_floor(person, period, parameters, taxable_wages),

@@ -7,15 +7,24 @@ class qualified_medicaid_waiver_payments(Variable):
     label = "Qualified Medicaid waiver payments"
     unit = USD
     documentation = (
-        "Medicaid waiver payments, including California In-Home Supportive "
-        "Services (IHSS) pay, for caring for a person who lives with the "
-        "provider in the provider's home. IRS Notice 2014-7 treats them as "
-        "difficulty of care payments excludable from gross income under IRC "
-        "131, so they stay out of federal and California AGI. Do not also "
-        "include them in employment_income. Pay to a provider who lives "
-        "elsewhere is taxable wages and belongs in employment_income. Only "
-        "the federal and California tax rules read this input; market income "
-        "and benefit programs do not."
+        "The part of employment_income that is Medicaid waiver pay, including "
+        "California In-Home Supportive Services (IHSS) pay, for caring for a "
+        "person who lives with the provider in the provider's home. Enter the "
+        "pay in employment_income as well, so payroll tax, market income and "
+        "benefit programs count it; this input only marks it as excludable. "
+        "IRS Notice 2014-7 treats it as difficulty of care payments "
+        "excludable under IRC 131, so it is subtracted from federal gross "
+        "income and stays out of federal and California AGI. Pay to a "
+        "provider who lives elsewhere is taxable wages and is not entered "
+        "here. The excluded pay counts as earned income only for people who "
+        "elect it: elects_medicaid_waiver_payments_in_earned_income (EITC, "
+        "and the child and dependent care credit), "
+        "elects_medicaid_waiver_payments_in_actc_earned_income (additional "
+        "child tax credit) and "
+        "ca_elects_medicaid_waiver_payments_in_earned_income (CalEITC, YCTC "
+        "and FYTC). All default to not elected, which can leave a provider "
+        "with no other earnings without these credits; set them to true to "
+        "model a filer who elects."
     )
     definition_period = YEAR
     reference = (
