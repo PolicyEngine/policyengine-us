@@ -1,3 +1,10 @@
+## [2.176.1] - 2026-12-07
+
+### Changed
+
+- Index post-2027 ACA applicable percentage tables using CMS NHE Projections 2025-2034 (private health insurance excluding Medigap per enrollee over GDP per capita) through 2035 and the 2026 Medicare Trustees' long-range excess health cost growth through 2100.
+
+
 ## [2.176.0] - 2026-12-06
 
 ### Added
