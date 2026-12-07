@@ -42,7 +42,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "8.200.510.15), South Dakota (S.D. Admin. R. 67:46:05:15, "
         "$752,000 effective July 1, 2026 under 52 SDR 125 and 42 USC "
         "1396p(f) CPI-indexed federal floor from January 1, 2026; "
-        "pre-January 1, 2006 grandfathering unmodeled), Alaska (42 USC "
+        "pre-January 1, 2006 continuous-eligibility grandfathering is "
+        "supported via medicaid_ltss_grandfathered_pre_2006_home_equity), Alaska (42 USC "
         "1396p(f) CPI-indexed $752,000 federal floor governing over "
         "unindexed $500,000 text in 7 AAC 100.502(a)(3)), and "
         "Mississippi (23 Miss. Admin. Code Pt. 103, R. 4.22, inapplicable "
@@ -52,15 +53,21 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "ms_medicaid_ltss_is_acute_care_only_hospital_stay are true; "
         "hospital swing-bed LTSS stays under MS DOM Eligibility Manual "
         "Ch. 500 § 500.12 (Revised July 2025, p. 101) remain subject to the "
-        "$752,000 home-equity bar) apply the "
+        "$752,000 home-equity bar), Oklahoma (OKDHS Appendix C-1, Schedule "
+        "VIII.D.2), Kentucky "
+        "(907 KAR 20:025 § 1(4), inapplicable to acute-care hospital "
+        "inpatients under 42 USC 1396p(f)(1)(A)), and Arkansas (AR DHS MS "
+        "E-517) apply the "
         "CPI-indexed federal minimum, which from 2028 cannot exceed the "
         "$1,000,000 non-agricultural maximum set by P.L. 119-21 section "
         "71108. Federal DRA 2005 section 6014(b) pre-January 1, 2006 "
         "application-filing continuous-eligibility grandfathering is modeled "
         "nationally via medicaid_ltss_grandfathered_pre_2006_home_equity "
-        "(governing over state agency post-January 1, 2006 administrative "
-        "cutoffs such as AHCCCS MA705K.2's July 1, 2006 approval cutoff and "
-        "Florida DCF Manual § 1640.0307.04's November 1, 2007 state date; see "
+        "(including for Ohio under 5160:1-6-02.1(F), Oregon under OAR "
+        "461-145-0220(2)(a), and Oklahoma/Kentucky/Arkansas; governing over "
+        "state agency post-January 1, 2006 administrative cutoffs such as "
+        "AHCCCS MA705K.2's July 1, 2006 approval cutoff and Florida DCF "
+        "Manual § 1640.0307.04's November 1, 2007 state date; see "
         "us-az:medicaid-ltss-home-equity-grandfathering-cutoff and "
         "us-fl:medicaid-ltss-home-equity-grandfathering-cutoff). "
         "Oregon also exempts homes occupied by a dependent relative under "
@@ -79,6 +86,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "pathway gate. Delaware treats spouses as one owner (DSSM "
         "20320.7.C), so their individual shares in the marital unit are "
         "combined even when their income/resources are budgeted separately. "
+        "For high-value homes above float32 cent precision ($131,072), callers "
+        "may supply exact integer cents via medicaid_ltss_home_market_value_cents "
+        "and medicaid_ltss_home_encumbrances_cents alongside rational ownership "
+        "shares (medicaid_ltss_home_ownership_share_numerator / _denominator). "
         "A person with no applicable equity interest passes, and a resident "
         "spouse or child exception or a granted hardship waiver passes "
         "regardless of the equity amount or ownership share. The "
@@ -131,6 +142,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-4.22",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/025/",
+        "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=188",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -188,6 +203,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         )
         home_value = person("medicaid_ltss_home_market_value", period)
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
+        home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
+        encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
+        has_hv_cents = home_value_cents >= 0
+        has_enc_cents = encumbrances_cents >= 0
         hv_res = np.asarray(
             person("medicaid_ltss_home_market_value_precision_residual", period),
             dtype=np.float32,
@@ -773,11 +792,14 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.TN)
             | (state == states.NM)
         )
-        any_rational_in_unit = person.marital_unit.sum(has_rational_share) > 0
+        any_exact_in_unit = (
+            person.marital_unit.sum(has_rational_share | has_hv_cents | has_enc_cents)
+            > 0
+        )
         use_exact_fraction = np.where(
             is_de,
-            any_rational_in_unit,
-            has_rational_share | is_exact_fraction_state,
+            any_exact_in_unit,
+            has_rational_share | has_hv_cents | has_enc_cents | is_exact_fraction_state,
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction
@@ -789,6 +811,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
             enc_res_arr = np.asarray(enc_res, dtype=np.float32)
             hv_res_valid_arr = np.asarray(hv_res_valid, dtype=bool)
             enc_res_valid_arr = np.asarray(enc_res_valid, dtype=bool)
+            hv_cents_arr = np.asarray(home_value_cents, dtype=np.int64)
+            enc_cents_arr = np.asarray(encumbrances_cents, dtype=np.int64)
+            has_hv_cents_arr = np.asarray(has_hv_cents, dtype=bool)
+            has_enc_cents_arr = np.asarray(has_enc_cents, dtype=bool)
             share_num_arr = np.asarray(share_num, dtype=np.int64)
             share_den_arr = np.asarray(share_den, dtype=np.int64)
             own_arr = np.asarray(ownership_share, dtype=np.float32)
@@ -860,8 +886,58 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     else:
                         total_share = Fraction(str(np.float32(own_arr[idx])))
                 lim_val = float(limit_broadcast[idx])
-                hv_val = float(hv_arr[idx])
-                enc_val = float(enc_arr[idx])
+                if is_de_arr[idx]:
+                    hv_cent_members = [m for m in unit_members if has_hv_cents_arr[m]]
+                    enc_cent_members = [m for m in unit_members if has_enc_cents_arr[m]]
+                    use_hv_cents = bool(hv_cent_members)
+                    hv_cents_val = (
+                        int(max(hv_cents_arr[m] for m in hv_cent_members))
+                        if use_hv_cents
+                        else 0
+                    )
+                    use_enc_cents = bool(enc_cent_members)
+                    enc_cents_val = (
+                        int(max(enc_cents_arr[m] for m in enc_cent_members))
+                        if use_enc_cents
+                        else 0
+                    )
+                    hv_f32_src = (
+                        np.float32(0.0)
+                        if use_hv_cents
+                        else (
+                            np.float32(np.nan)
+                            if any(np.isnan(hv_arr[m]) for m in unit_members)
+                            else max(
+                                (hv_arr[m] for m in unit_members), default=hv_arr[idx]
+                            )
+                        )
+                    )
+                    enc_f32_src = (
+                        np.float32(0.0)
+                        if use_enc_cents
+                        else (
+                            np.float32(np.nan)
+                            if any(np.isnan(enc_arr[m]) for m in unit_members)
+                            else max(
+                                (enc_arr[m] for m in unit_members), default=enc_arr[idx]
+                            )
+                        )
+                    )
+                else:
+                    use_hv_cents = bool(has_hv_cents_arr[idx])
+                    hv_cents_val = int(hv_cents_arr[idx]) if use_hv_cents else 0
+                    use_enc_cents = bool(has_enc_cents_arr[idx])
+                    enc_cents_val = int(enc_cents_arr[idx]) if use_enc_cents else 0
+                    hv_f32_src = hv_arr[idx]
+                    enc_f32_src = enc_arr[idx]
+                hv_val = (
+                    float(hv_cents_val) / 100.0 if use_hv_cents else float(hv_f32_src)
+                )
+                enc_val = (
+                    float(enc_cents_val) / 100.0
+                    if use_enc_cents
+                    else float(enc_f32_src)
+                )
                 if np.isnan(lim_val) or np.isnan(hv_val) or np.isnan(enc_val):
                     within_limit[idx] = False
                     continue
@@ -906,25 +982,31 @@ class medicaid_ltss_home_equity_eligible(Variable):
                     if (allow_hi and enc_probe64 is not None and enc_preserve_arr[idx])
                     else None
                 )
-                net_frac = max(
-                    _currency_to_exact_fraction(
-                        hv_arr[idx],
+                hv_frac = (
+                    Fraction(hv_cents_val, 100)
+                    if use_hv_cents
+                    else _currency_to_exact_fraction(
+                        hv_f32_src,
                         allow_hi,
                         hv_res_arr[idx],
                         bool(hv_res_valid_arr[idx]),
                         exact_zero=hv_exact_zero,
                         preserve_f64=hv_p64,
                     )
-                    - _currency_to_exact_fraction(
-                        enc_arr[idx],
+                )
+                enc_frac = (
+                    Fraction(enc_cents_val, 100)
+                    if use_enc_cents
+                    else _currency_to_exact_fraction(
+                        enc_f32_src,
                         allow_hi,
                         enc_res_arr[idx],
                         bool(enc_res_valid_arr[idx]),
                         exact_zero=enc_exact_zero,
                         preserve_f64=enc_p64,
-                    ),
-                    Fraction(0, 1),
+                    )
                 )
+                net_frac = max(hv_frac - enc_frac, Fraction(0, 1))
                 limit_frac = Fraction(str(lim_val))
                 within_limit[idx] = (net_frac * total_share) <= limit_frac
         # 42 USC 1396p(f)(2) and (f)(4) make the payment bar inapplicable
@@ -950,9 +1032,15 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # Pt. 105, R. 6.3(A)(2), requiring
         # ms_medicaid_ltss_is_acute_care_only_hospital_stay=True so hospital
         # swing-bed LTSS stays under MS DOM Eligibility Manual Ch. 500
-        # § 500.12 (p. 101) remain subject to § 1396p(f)) provide no LTSS and
-        # are exempt from § 1396p(f), whereas temporary hospitalizations of NF
-        # or ICF/IID residents / bed-hold stays remain subject to § 1396p(f).
+        # § 500.12 (p. 101) remain subject to § 1396p(f)), and Kentucky
+        # (907 KAR 20:025 § 1(4): acute-care-only hospital stays provide no
+        # LTSS and are exempt from § 1396p(f), whereas Kentucky classifies
+        # certified hospital swing beds as nursing facilities under 907 KAR
+        # 1:022 § 1(10)(b), so callers must set
+        # medicaid_ltss_is_hospital_inpatient=False for KY nursing-level
+        # swing-bed residents) provide no LTSS and are exempt from § 1396p(f),
+        # whereas temporary hospitalizations of NF or ICF/IID residents /
+        # bed-hold stays remain subject to § 1396p(f).
         raw_hosp = person("medicaid_ltss_is_hospital_inpatient", period)
         branch_name = getattr(person.simulation, "branch_name", "default")
         hosp_holder = (
@@ -998,6 +1086,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
                 & raw_hosp
             )
+            | ((state == states.KY) & raw_hosp)
         )
         # Deficit Reduction Act of 2005 § 6014(b) (P.L. 109-171, 120 Stat. 65):
         # nationally, beneficiaries whose eligibility for LTSS is based on an
