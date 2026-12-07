@@ -80,10 +80,12 @@ class dependent_income_tax(Variable):
         "own return (Form 1040 and, where applicable, Form 8615 Kiddie Tax "
         "under IRC 1(g)). Applies the IRC 63(c)(5) dependent standard "
         "deduction, Single (or Married Filing Separately) regular and "
-        "preferential capital gains brackets (including 28-percent rate gain), "
+        "preferential capital gains brackets (including 28-percent rate gain; "
+        "unrecaptured section 1250 gain is modeled at the TaxUnit level only), "
         "and stacks all Kiddie-Tax dependents' net unearned income onto the "
         "applicable parent's taxable income (higher-income spouse when married "
-        "parents file separately under IRC 1(g)(5)(B)) with pro-rata "
+        "parents file separately under IRC 1(g)(5)(B), pooling siblings "
+        "across both MFS parents' returns) with pro-rata "
         "allocation under IRC 1(g)(3) (for 2018-2019, applies the SECURE Act "
         "parent-rate election rather than former IRC 1(j)(4) estate/trust "
         "brackets)."
@@ -154,36 +156,48 @@ class dependent_income_tax(Variable):
         # Form 8615 lines 6-16 (IRC 1(g)(1)(B), (g)(3), (g)(5)): stack all
         # Kiddie-Tax dependents' net unearned income onto the parent's
         # taxable income and allocate the incremental tax pro rata.
-        total_nui = person.tax_unit.sum(dep_nui)
-        safe_unearned = where(dep_unearned > 0, dep_unearned, 1)
-        dep_nui_ancg = where(
-            dep_unearned > 0,
-            min_(
-                dep_ancg,
-                dep_nui * min_(1, dep_ancg_unearned / safe_unearned),
-            ),
-            0,
+        cg_denom = where(
+            max_(dep_unearned, dep_net_cg_unearned) > 0,
+            max_(dep_unearned, dep_net_cg_unearned),
+            1,
+        )
+        dep_nui_qdiv = where(
+            dep_unearned > 0, min_(dep_nui, dep_nui * dep_qdiv / cg_denom), 0
         )
         dep_nui_28 = where(
+            dep_unearned > 0, min_(dep_28, dep_nui * dep_28_gain / cg_denom), 0
+        )
+        dep_nui_net_cg_no_div = where(
             dep_unearned > 0,
-            min_(
-                dep_28,
-                dep_nui * min_(1, dep_28_gain / safe_unearned),
-            ),
+            min_(dep_nui - dep_nui_qdiv, dep_nui * dep_net_cg_no_div / cg_denom),
             0,
         )
-        dep_nui_net_cg = min_(dep_nui, dep_nui_ancg + dep_nui_28)
-        total_nui_ancg = person.tax_unit.sum(dep_nui_ancg)
-        total_nui_28 = person.tax_unit.sum(dep_nui_28)
-        total_nui_net_cg = person.tax_unit.sum(dep_nui_net_cg)
+        dep_nui_ancg = max_(0, dep_nui_net_cg_no_div - dep_nui_28) + dep_nui_qdiv
+
+        unit_nui = person.tax_unit.sum(dep_nui)
+        unit_nui_qdiv = person.tax_unit.sum(dep_nui_qdiv)
+        unit_nui_28 = person.tax_unit.sum(dep_nui_28)
+        unit_nui_net_cg_no_div = person.tax_unit.sum(dep_nui_net_cg_no_div)
 
         # IRC 1(g)(5)(B): when married parents file separately, use the return
         # of the parent with the greater taxable income (carrying the parent's
-        # uncapped capital gain components into Form 8615).
+        # uncapped capital gain components into Form 8615) and pool siblings
+        # across both MFS parents' tax units under IRC 1(g)(3).
         is_head = person("is_tax_unit_head", period)
         unit_ti = max_(0, person.tax_unit("taxable_income", period))
         unit_ancg = max_(0, person.tax_unit("adjusted_net_capital_gain", period))
         unit_net_cg = max_(0, person.tax_unit("net_capital_gain", period))
+        unit_qdiv = min_(
+            max_(
+                0,
+                person.tax_unit.sum(
+                    ~person("is_tax_unit_dependent", period)
+                    * max_(0, person("qualified_dividend_income", period))
+                ),
+            ),
+            unit_net_cg,
+        )
+        unit_net_cg_no_div = max_(0, unit_net_cg - unit_qdiv)
         unit_28 = max_(0, person.tax_unit("capital_gains_28_percent_rate_gain", period))
         unit_u1250 = max_(
             0, person.tax_unit("schedule_d_unrecaptured_section_1250_gain", period)
@@ -204,6 +218,16 @@ class dependent_income_tax(Variable):
             person.marital_unit.max(where(is_top_mfs, unit_net_cg, 0)),
             unit_net_cg,
         )
+        head_parent_net_cg_no_div = where(
+            other_is_higher,
+            person.marital_unit.max(where(is_top_mfs, unit_net_cg_no_div, 0)),
+            unit_net_cg_no_div,
+        )
+        head_parent_qdiv = where(
+            other_is_higher,
+            person.marital_unit.max(where(is_top_mfs, unit_qdiv, 0)),
+            unit_qdiv,
+        )
         head_parent_28 = where(
             other_is_higher,
             person.marital_unit.max(where(is_top_mfs, unit_28, 0)),
@@ -214,20 +238,60 @@ class dependent_income_tax(Variable):
             person.marital_unit.max(where(is_top_mfs, unit_u1250, 0)),
             unit_u1250,
         )
+        head_total_nui = where(
+            is_mfs_head,
+            person.marital_unit.sum(where(is_mfs_head, unit_nui, 0)),
+            unit_nui,
+        )
+        head_total_nui_qdiv = where(
+            is_mfs_head,
+            person.marital_unit.sum(where(is_mfs_head, unit_nui_qdiv, 0)),
+            unit_nui_qdiv,
+        )
+        head_total_nui_28 = where(
+            is_mfs_head,
+            person.marital_unit.sum(where(is_mfs_head, unit_nui_28, 0)),
+            unit_nui_28,
+        )
+        head_total_nui_net_cg_no_div = where(
+            is_mfs_head,
+            person.marital_unit.sum(where(is_mfs_head, unit_nui_net_cg_no_div, 0)),
+            unit_nui_net_cg_no_div,
+        )
         parent_ti = person.tax_unit.sum(where(is_head, head_parent_ti, 0))
         parent_ancg = person.tax_unit.sum(where(is_head, head_parent_ancg, 0))
         parent_net_cg = person.tax_unit.sum(where(is_head, head_parent_net_cg, 0))
+        parent_net_cg_no_div = person.tax_unit.sum(
+            where(is_head, head_parent_net_cg_no_div, 0)
+        )
+        parent_qdiv = person.tax_unit.sum(where(is_head, head_parent_qdiv, 0))
         parent_28 = person.tax_unit.sum(where(is_head, head_parent_28, 0))
         parent_u1250 = person.tax_unit.sum(where(is_head, head_parent_u1250, 0))
+        total_nui = person.tax_unit.sum(where(is_head, head_total_nui, 0))
+        total_nui_qdiv = person.tax_unit.sum(where(is_head, head_total_nui_qdiv, 0))
+        total_nui_28 = person.tax_unit.sum(where(is_head, head_total_nui_28, 0))
+        total_nui_net_cg_no_div = person.tax_unit.sum(
+            where(is_head, head_total_nui_net_cg_no_div, 0)
+        )
+
+        # Recompute combined ANCG after stacking so parent 28%-rate / §1250
+        # buckets absorb stacked net capital gain before falling into 0/15/20%.
+        stacked_net_cg_no_div = parent_net_cg_no_div + total_nui_net_cg_no_div
+        stacked_qdiv = parent_qdiv + total_nui_qdiv
+        stacked_28 = parent_28 + total_nui_28
+        stacked_ancg = (
+            max_(0, stacked_net_cg_no_div - stacked_28 - parent_u1250) + stacked_qdiv
+        )
+        stacked_net_cg = stacked_net_cg_no_div + stacked_qdiv
 
         parent_tax_with_children = _regular_tax_with_preferential_gains(
             parent_ti + total_nui,
-            parent_ancg + total_nui_ancg,
+            stacked_ancg,
             parent_fs,
             bracket,
             cg,
-            net_cg=parent_net_cg + total_nui_net_cg,
-            rate_28_gain=parent_28 + total_nui_28,
+            net_cg=stacked_net_cg,
+            rate_28_gain=stacked_28,
             unrecaptured_1250=parent_u1250,
         )
         parent_tax_without_children = _regular_tax_with_preferential_gains(

@@ -24,9 +24,18 @@ class dependent_unearned_income(Variable):
         agi = person("dependent_adjusted_gross_income", period)
         # IRC 1(g)(4)(A)(i) cross-references IRC 911(d)(2) earned income, which
         # excludes taxable strike benefits paid without personal services.
+        # Subtract them only in years (2022+) when earned_income_sources adds them.
+        sources = parameters(
+            period
+        ).gov.irs.income.filing_requirement.dependent.earned_income_sources
+        strike = (
+            person("taxable_strike_benefits", period)
+            if "taxable_strike_benefits" in sources
+            else 0
+        )
         earned_income = max_(
             person("standard_deduction_worksheet_earned_income_person", period)
-            - person("taxable_strike_benefits", period),
+            - strike,
             0,
         )
         return max_(0, agi - earned_income)

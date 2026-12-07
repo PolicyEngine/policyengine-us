@@ -16,7 +16,9 @@ class dependent_standard_deduction(Variable):
         "the earned income addition (capped at the regular Single or Married "
         "Filing Separately amount), plus any additional amount for age 65+ or "
         "blindness. Zero when married filing separately and the spouse "
-        "itemizes (IRC 63(c)(6)(A))."
+        "itemizes (IRC 63(c)(6)(A)); checks non-dependent spouses' "
+        "tax_unit_itemizes because the model does not represent separate "
+        "itemized deductions for a dependent's own return."
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"

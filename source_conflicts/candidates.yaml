@@ -18744,6 +18744,8 @@ candidates:
     - policyengine_us/parameters/gov/irs/income/filing_requirement/dependent/earned_income_sources.yaml
     - policyengine_us/variables/gov/irs/tax/federal_income/alternative_minimum_tax/exemption/amt_exemption.py
     - policyengine_us/variables/gov/irs/tax/federal_income/alternative_minimum_tax/kiddie_tax/amt_kiddie_tax_applies.py
+    - policyengine_us/variables/gov/irs/tax/federal_income/dependent/dependent_kiddie_tax_applies.py
+    - policyengine_us/variables/gov/irs/tax/federal_income/dependent/dependent_unearned_income.py
     - policyengine_us/variables/gov/states/ca/tax/income/alternative_minimum_tax/exemption/ca_amt_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10727
