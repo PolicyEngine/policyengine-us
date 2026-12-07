@@ -32,20 +32,20 @@ class in_nyc(Variable):
             return in_nyc_place
         raw_fips = np.asarray(household("county_fips", period)).astype(str)
         state_fips = np.asarray(household("state_fips", period), dtype=np.int64)
-        county_fips = np.array(
-            [
-                (
-                    f"{int(sf):02d}{int(v.strip()):03d}"
-                    if v.strip().isdigit()
-                    and 0 < len(v.strip()) <= 3
-                    and int(v.strip()) > 0
-                    and sf > 0
-                    else (v.strip().zfill(5) if v.strip().isdigit() else v.strip())
-                )
-                for v, sf in zip(raw_fips.tolist(), state_fips.tolist())
-            ],
-            dtype=object,
-        )
+        norm_county_fips = []
+        for v, sf in zip(raw_fips.tolist(), state_fips.tolist()):
+            s = v.strip()
+            if "." in s:
+                lead, _, frac = s.partition(".")
+                if lead.isascii() and lead.isdigit() and frac and set(frac) == {"0"}:
+                    s = lead
+            if s.isdigit() and 0 < len(s) <= 3 and int(s) > 0 and sf > 0:
+                norm_county_fips.append(f"{int(sf):02d}{int(s):03d}")
+            elif s.isdigit():
+                norm_county_fips.append(s.zfill(5))
+            else:
+                norm_county_fips.append(s)
+        county_fips = np.array(norm_county_fips, dtype=object)
         in_nyc_county = np.isin(
             county_fips,
             ["36005", "36047", "36061", "36081", "36085"],

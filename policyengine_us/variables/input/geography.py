@@ -30,70 +30,126 @@ class state_name(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        fips = household("state_fips", period)
-        return (
-            pd.Series(fips)
-            .map(
-                {
-                    1: StateName.AL,
-                    2: StateName.AK,
-                    4: StateName.AZ,
-                    5: StateName.AR,
-                    6: StateName.CA,
-                    8: StateName.CO,
-                    9: StateName.CT,
-                    10: StateName.DE,
-                    11: StateName.DC,
-                    12: StateName.FL,
-                    13: StateName.GA,
-                    15: StateName.HI,
-                    16: StateName.ID,
-                    17: StateName.IL,
-                    18: StateName.IN,
-                    19: StateName.IA,
-                    20: StateName.KS,
-                    21: StateName.KY,
-                    22: StateName.LA,
-                    23: StateName.ME,
-                    24: StateName.MD,
-                    25: StateName.MA,
-                    26: StateName.MI,
-                    27: StateName.MN,
-                    28: StateName.MS,
-                    29: StateName.MO,
-                    30: StateName.MT,
-                    31: StateName.NE,
-                    32: StateName.NV,
-                    33: StateName.NH,
-                    34: StateName.NJ,
-                    35: StateName.NM,
-                    36: StateName.NY,
-                    37: StateName.NC,
-                    38: StateName.ND,
-                    39: StateName.OH,
-                    40: StateName.OK,
-                    41: StateName.OR,
-                    42: StateName.PA,
-                    44: StateName.RI,
-                    45: StateName.SC,
-                    46: StateName.SD,
-                    47: StateName.TN,
-                    48: StateName.TX,
-                    49: StateName.UT,
-                    50: StateName.VT,
-                    51: StateName.VA,
-                    53: StateName.WA,
-                    54: StateName.WV,
-                    55: StateName.WI,
-                    56: StateName.WY,
-                    66: StateName.GU,
-                    69: StateName.MP,
-                    72: StateName.PR,
-                    78: StateName.VI,
-                }
+        fips = np.asarray(household("state_fips", period), dtype=np.int64)
+        fips_to_state = {
+            1: StateName.AL,
+            2: StateName.AK,
+            4: StateName.AZ,
+            5: StateName.AR,
+            6: StateName.CA,
+            8: StateName.CO,
+            9: StateName.CT,
+            10: StateName.DE,
+            11: StateName.DC,
+            12: StateName.FL,
+            13: StateName.GA,
+            15: StateName.HI,
+            16: StateName.ID,
+            17: StateName.IL,
+            18: StateName.IN,
+            19: StateName.IA,
+            20: StateName.KS,
+            21: StateName.KY,
+            22: StateName.LA,
+            23: StateName.ME,
+            24: StateName.MD,
+            25: StateName.MA,
+            26: StateName.MI,
+            27: StateName.MN,
+            28: StateName.MS,
+            29: StateName.MO,
+            30: StateName.MT,
+            31: StateName.NE,
+            32: StateName.NV,
+            33: StateName.NH,
+            34: StateName.NJ,
+            35: StateName.NM,
+            36: StateName.NY,
+            37: StateName.NC,
+            38: StateName.ND,
+            39: StateName.OH,
+            40: StateName.OK,
+            41: StateName.OR,
+            42: StateName.PA,
+            44: StateName.RI,
+            45: StateName.SC,
+            46: StateName.SD,
+            47: StateName.TN,
+            48: StateName.TX,
+            49: StateName.UT,
+            50: StateName.VT,
+            51: StateName.VA,
+            53: StateName.WA,
+            54: StateName.WV,
+            55: StateName.WI,
+            56: StateName.WY,
+            66: StateName.GU,
+            69: StateName.MP,
+            70: StateName.PW,
+            72: StateName.PR,
+            78: StateName.VI,
+        }
+        mapped = [fips_to_state.get(int(v)) for v in fips.tolist()]
+        if any(m is None for m in mapped):
+            from microcosm.geo.countries.us import MILITARY_POSTAL_STATE_NAMES
+            from policyengine_us.tools.period_branch import _input_keys
+
+            simulation = household.simulation
+            input_keys = _input_keys(simulation)
+            visible_branches = simulation._get_visible_branch_names()
+            alias_holders = [
+                (alias, simulation.get_holder(alias))
+                for alias in ("state_name", "state_code", "state_code_str")
+                if alias in simulation.tax_benefit_system.variables
+            ]
+            all_kps = set()
+            for _, ah in alias_holders:
+                all_kps.update(ah.get_known_periods())
+            cand_kps = sorted(
+                (kp for kp in all_kps if kp.start <= period.start),
+                key=lambda kp: kp.start,
+                reverse=True,
             )
-            .values
-        )
+            for kp in cand_kps:
+                if not any(m is None for m in mapped):
+                    break
+                for alias_name, ah in alias_holders:
+                    h_is_input = getattr(ah, "_is_input", None)
+                    arr = None
+                    for vb in visible_branches:
+                        cand = ah._get_array_from_storage(kp, vb)
+                        if cand is None:
+                            continue
+                        if (alias_name, vb, kp) in input_keys and (
+                            h_is_input is None or h_is_input(kp, vb)
+                        ):
+                            arr = cand
+                        break
+                    if arr is None:
+                        continue
+                    vals = (
+                        arr.decode_to_str().tolist()
+                        if hasattr(arr, "decode_to_str")
+                        else np.asarray(arr).tolist()
+                    )
+                    for idx, cur_m in enumerate(mapped):
+                        if cur_m is not None or idx >= len(vals) or vals[idx] is None:
+                            continue
+                        raw_v = vals[idx]
+                        code_s = (
+                            (
+                                raw_v.decode("utf-8")
+                                if isinstance(raw_v, bytes)
+                                else str(raw_v)
+                            )
+                            .strip()
+                            .upper()
+                        )
+                        mil_code = MILITARY_POSTAL_STATE_NAMES.get(code_s)
+                        if mil_code is not None and mil_code in StateName._member_map_:
+                            mapped[idx] = StateName[mil_code]
+            mapped = [StateName.CA if m is None else m for m in mapped]
+        return np.array(mapped, dtype=object)
 
 
 class medicaid_rating_area(Variable):
@@ -296,6 +352,15 @@ class county_fips(Variable):
                         text = (
                             raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                         ).strip()
+                        if "." in text:
+                            lead, _, frac = text.partition(".")
+                            if (
+                                lead.isascii()
+                                and lead.isdigit()
+                                and frac
+                                and set(frac) == {"0"}
+                            ):
+                                text = lead
                         if (
                             len(text) == 4
                             and text.isascii()
@@ -411,7 +476,10 @@ class state_fips(Variable):
             # county input (state_fips, state aliases, county_fips, county,
             # county_str) at or before this period before defaulting to CA.
             simulation = household.simulation
-            from microcosm.geo.countries.us import STATE_FULL_NAME_TO_FIPS
+            from microcosm.geo.countries.us import (
+                MILITARY_POSTAL_STATE_NAMES,
+                STATE_FULL_NAME_TO_FIPS,
+            )
             from policyengine_us.tools.geography.block_resolver import (
                 STATE_CODE_TO_FIPS,
                 STATE_FIPS_TO_CODE,
@@ -511,6 +579,8 @@ class state_fips(Variable):
                         ) or STATE_FULL_NAME_TO_FIPS.get(code_s)
                         if sf_val is not None:
                             out[idx] = sf_val
+                        elif code_s in MILITARY_POSTAL_STATE_NAMES:
+                            out[idx] = -1
                     missing = out == 0
                     if not missing.any():
                         break
@@ -526,6 +596,15 @@ class state_fips(Variable):
                         text = (
                             raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                         ).strip()
+                        if "." in text:
+                            lead, _, frac = text.partition(".")
+                            if (
+                                lead.isascii()
+                                and lead.isdigit()
+                                and frac
+                                and set(frac) == {"0"}
+                            ):
+                                text = lead
                         if (
                             len(text) == 4
                             and text.isascii()
@@ -586,6 +665,7 @@ class state_fips(Variable):
                     if not missing.any():
                         break
         out = where(out == 0, 6, out)
+        out = where(out < 0, 0, out)
         return out
 
 

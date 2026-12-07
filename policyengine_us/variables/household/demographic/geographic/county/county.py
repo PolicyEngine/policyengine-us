@@ -69,6 +69,10 @@ class county(Variable):
         normalized_fips = []
         for raw_val, sf in zip(raw_fips_arr.tolist(), state_fips_arr.tolist()):
             val = raw_val.strip()
+            if "." in val:
+                lead, _, frac = val.partition(".")
+                if lead.isascii() and lead.isdigit() and frac and set(frac) == {"0"}:
+                    val = lead
             if not val or val in ("0", "000", "00000", "nan", "None"):
                 normalized_fips.append("")
             elif val.isdigit():

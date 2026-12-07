@@ -3873,3 +3873,172 @@ def test_us_round31_regressions():
     assert float(
         reloaded_gu.calculate("state_income_tax", 2026).iloc[0]
     ) == pytest.approx(0.0)
+
+
+def test_us_round32_regressions():
+    """Round-32 regressions:
+    1. ZIP-only dataset moves to/from territories (Manhattan -> Guam 96910, Guam -> NYC 10001).
+    2. ZIP+4 dataset move (Manhattan -> 75201-1234 Dallas, TX).
+    3. Exporting inferred territory inputs in a two-household dataset keeps 2026 Guam inferred on reload.
+    4. Integral float county_fips=18097.0 resolves Marion County, IN in geographic formulas
+       (while keeping SPM input-type rejection intact).
+    5. Public StateCode enum values AA, AE, AP, and PW resolve cleanly with $3,820 federal tax
+       and $0 state income tax on $50,000 wages, while American Samoa (AS) remains rejected.
+    """
+    import numpy as np
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y: int, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=[1.0], **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    nyc_bg = resolve_block_geoid({"zip_code": "10001"}).block_geoid
+
+    # 1a. Manhattan -> Guam 96910 ZIP-only dataset move
+    ms_to_gu = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, block_geoid=[nyc_bg]),
+                _year(2026, zip_code=["96910"]),
+            ]
+        )
+    )
+    assert ms_to_gu.calculate("state_code_str", 2026).tolist() == ["GU"]
+    assert ms_to_gu.calculate("county_fips", 2026).tolist() == ["66010"]
+    assert float(ms_to_gu.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # 1b. Guam -> NYC 10001 ZIP-only dataset move
+    ms_to_ny = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[66], county_fips=["66010"], zip_code=["96910"]),
+                _year(2026, zip_code=["10001"]),
+            ]
+        )
+    )
+    assert ms_to_ny.calculate("state_code_str", 2026).tolist() == ["NY"]
+    assert float(ms_to_ny.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(
+        2_643.0, abs=5.0
+    )
+    assert float(ms_to_ny.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )
+
+    # 2. Manhattan -> Dallas 75201-1234 ZIP+4 dataset move
+    ms_zip4 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, block_geoid=[nyc_bg]),
+                _year(2026, zip_code=["75201-1234"]),
+            ]
+        )
+    )
+    assert ms_zip4.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(ms_zip4.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms_zip4.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # 3. Two-HH export & reload keeps inferred 2026 Guam location editable from 2025
+    sim_two = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {"2025": 35, "2026": 36},
+                    "employment_income": {"2025": 60_000, "2026": 60_000},
+                },
+                "p1": {
+                    "age": {"2025": 40, "2026": 41},
+                    "employment_income": {"2025": 50_000, "2026": 50_000},
+                },
+            },
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "zip_code": {"2025": "96910"}},
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {"2025": "CA", "2026": "TX"},
+                },
+            },
+        }
+    )
+    df_two = sim_two.to_input_dataframe()
+    df_two_reload = df_two.copy()
+    for y_suf in ("2025", "2026"):
+        for id_col in (
+            "person_id",
+            "household_id",
+            "family_id",
+            "tax_unit_id",
+            "spm_unit_id",
+            "marital_unit_id",
+            "person_household_id",
+            "person_family_id",
+            "person_tax_unit_id",
+            "person_spm_unit_id",
+            "person_marital_unit_id",
+        ):
+            df_two_reload[f"{id_col}__{y_suf}"] = [1, 2]
+    ms_two = Microsimulation(dataset=df_two_reload)
+    assert ms_two.calculate("state_code_str", 2026).tolist() == ["GU", "TX"]
+    assert ms_two.calculate("zip_code", 2026).tolist()[0] == "96910"
+    ca_bg_h1 = str(ms_two.calculate("block_geoid", 2025).iloc[1])
+    ms_two.set_input("block_geoid", 2025, np.array([nyc_bg, ca_bg_h1]))
+    assert ms_two.calculate("state_code_str", 2026).tolist() == ["NY", "TX"]
+    ny_plus_nyc = float(ms_two.calculate("ny_income_tax", 2026).iloc[0]) + float(
+        ms_two.calculate("nyc_income_tax", 2026).iloc[0]
+    )
+    assert ny_plus_nyc == pytest.approx(4_358.49, abs=5.0)
+
+    # 4. Integral float county_fips=18097.0 resolves Marion County, IN in formulas
+    ms_float_cf = Microsimulation(
+        dataset=_year(2026, state_fips=[18], county_fips=[18097.0])
+    )
+    assert ms_float_cf.calculate("county_str", 2026).tolist() == ["MARION_COUNTY_IN"]
+    assert float(ms_float_cf.calculate("in_county_tax", 2026).iloc[0]) == pytest.approx(
+        1_191.80, abs=1.0
+    )
+
+    # 5. AA, AE, AP, and PW resolve cleanly; AS stays rejected
+    for code in ("AA", "AE", "AP", "PW"):
+        sim_code = Simulation(
+            situation={
+                "people": {
+                    "p": {"age": {2026: 35}, "employment_income": {2026: 50_000}}
+                },
+                "families": {"f": {"members": ["p"]}},
+                "marital_units": {"m": {"members": ["p"]}},
+                "tax_units": {"t": {"members": ["p"]}},
+                "spm_units": {"s": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"], "state_code": {2026: code}}},
+            }
+        )
+        assert str(sim_code.calculate("state_code", 2026).decode_to_str()[0]) == code
+        assert str(sim_code.calculate("state_name", 2026).decode_to_str()[0]) == code
+        assert str(sim_code.calculate("state_code_str", 2026)[0]) == code
+        assert float(sim_code.calculate("income_tax", 2026)[0]) == pytest.approx(
+            3_820.0, abs=1.0
+        )
+        assert float(sim_code.calculate("state_income_tax", 2026)[0]) == pytest.approx(
+            0.0
+        )
+
+    with pytest.raises(GeographyConflictError):
+        resolve_block_geoid({"state_code": "AS"})

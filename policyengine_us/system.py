@@ -1029,8 +1029,16 @@ def _backfill_state_code_from_str(simulation):
         # An explicit state_code (e.g. from a dataset or situation) wins.
         return
     state_code_str = simulation.get_holder("state_code_str")
-    for known_period in state_code_str.get_known_periods():
+    for known_period in list(state_code_str.get_known_periods()):
         array = state_code_str.get_array(known_period)
+        if array is None:
+            continue
+        vals = [
+            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip().upper()
+            for v in (array.tolist() if hasattr(array, "tolist") else list(array))
+        ]
+        if any(v in ("AA", "AE", "AP") for v in vals):
+            continue
         simulation.set_input("state_code", known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)
 

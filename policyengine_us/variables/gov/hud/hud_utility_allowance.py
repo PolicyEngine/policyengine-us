@@ -62,7 +62,13 @@ class hud_utility_allowance(Variable):
         schedule = utility_allowance_schedule(period.start.year)
         df = pd.DataFrame(
             {
-                "county_fips": pd.Series(county_fips).astype(str).str.zfill(5),
+                "county_fips": (
+                    pd.Series(county_fips)
+                    .astype(str)
+                    .str.strip()
+                    .str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
+                    .str.zfill(5)
+                ),
                 "bedrooms": lookup_bedrooms,
             }
         )

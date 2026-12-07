@@ -51,7 +51,12 @@ def _income_limits_for_year(year: int) -> pd.DataFrame:
 
 
 def _county_fips_series(county_fips: np.ndarray) -> pd.Series:
-    return pd.Series(np.asarray(county_fips).astype(str)).str.zfill(5)
+    return (
+        pd.Series(np.asarray(county_fips).astype(str))
+        .str.strip()
+        .str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
+        .str.zfill(5)
+    )
 
 
 def _resolve_income_limit_rows(

@@ -1340,28 +1340,56 @@ class SPMSimulationMixin:
         inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
         if not inferred_slots or "household" not in self.populations:
             return frame
-        bg_cols = sorted(
-            str(col) for col in frame.columns if str(col).startswith("block_geoid__")
+        geo_prefixes = (
+            "block_geoid__",
+            "state_fips__",
+            "county_fips__",
+            "zip_code__",
+            "three_digit_zip_code__",
+            "state_code_str__",
+            "place_fips__",
         )
-        if len(bg_cols) < 2:
+        geo_years = sorted(
+            {
+                str(col).split("__", 1)[1][:4]
+                for col in frame.columns
+                if any(str(col).startswith(pref) for pref in geo_prefixes)
+                and len(str(col).split("__", 1)[1]) >= 4
+            }
+        )
+        if len(geo_years) < 2:
             return frame
-        earliest_bg_y = bg_cols[0].split("__", 1)[1][:4]
+        earliest_geo_y = geo_years[0]
         hh_idx_per_person = self.populations["household"].members_entity_id
-        for col in bg_cols:
-            y_str = col.split("__", 1)[1][:4]
-            if y_str <= earliest_bg_y:
+        hh_idx_list = hh_idx_per_person.tolist()
+        for col in list(frame.columns):
+            col_s = str(col)
+            if not any(col_s.startswith(pref) for pref in geo_prefixes):
+                continue
+            y_str = col_s.split("__", 1)[1][:4]
+            if y_str <= earliest_geo_y:
                 continue
             inf_idxs = inferred_slots.get(y_str)
             if not inf_idxs:
                 continue
-            vals = frame[col].to_numpy(dtype=object).copy()
-            changed = False
-            for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
-                if hh_i in inf_idxs and vals[p_i]:
-                    vals[p_i] = ""
-                    changed = True
-            if changed:
-                frame[col] = vals
+            if col_s.startswith("state_fips__"):
+                vals = frame[col].to_numpy().copy()
+                changed = False
+                for p_i, hh_i in enumerate(hh_idx_list):
+                    if hh_i in inf_idxs and vals[p_i] != 0:
+                        vals[p_i] = 0
+                        changed = True
+                if changed:
+                    frame[col] = vals
+            else:
+                vals = frame[col].to_numpy(dtype=object).copy()
+                changed = False
+                for p_i, hh_i in enumerate(hh_idx_list):
+                    if hh_i in inf_idxs and vals[p_i]:
+                        vals[p_i] = ""
+                        changed = True
+                if changed:
+                    frame[col] = vals
         return frame
 
     def set_input(self, variable_name, period, value):

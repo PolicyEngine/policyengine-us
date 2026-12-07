@@ -45,7 +45,13 @@ class hud_fair_market_rent(Variable):
                 "year": year,
             }
         )
-        df["county_fips"] = df["county_fips"].astype(str).str.zfill(5)
+        df["county_fips"] = (
+            df["county_fips"]
+            .astype(str)
+            .str.strip()
+            .str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
+            .str.zfill(5)
+        )
         matched = df.merge(
             FMR_LOOKUP,
             on=["county_fips", "bedrooms", "year"],
