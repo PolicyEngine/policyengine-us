@@ -277,20 +277,31 @@ class county_fips(Variable):
                 missing = from_block == ""
                 if not missing.any():
                     return from_block
-            elif simulation.is_over_dataset:
+            if missing.any() and simulation.is_over_dataset:
+                c_blocked_rows: set[int] = set()
                 for p in sorted(
                     (kp for kp in set(known_periods) if kp.start < period.start),
                     key=lambda kp: (kp.start, kp.stop, str(kp)),
                     reverse=True,
                 ):
+                    p_sf = np.asarray(household("state_fips", p), dtype=np.int64)
+                    for idx in np.flatnonzero(missing).tolist():
+                        if idx not in c_blocked_rows and idx < len(p_sf):
+                            if int(p_sf[idx]) != int(cur_sf[idx]):
+                                c_blocked_rows.add(idx)
                     county_vals = _stored_county_input(p)
                     if county_vals is None:
                         continue
                     from_county = county_enum_to_fips(np.asarray(county_vals))
                     same_state = np.array(
                         [
-                            len(cf) == 5 and cf.isdigit() and int(cf[:2]) == int(sf_i)
-                            for cf, sf_i in zip(from_county.tolist(), cur_sf.tolist())
+                            idx not in c_blocked_rows
+                            and len(cf) == 5
+                            and cf.isdigit()
+                            and int(cf[:2]) == int(sf_i)
+                            for idx, (cf, sf_i) in enumerate(
+                                zip(from_county.tolist(), cur_sf.tolist())
+                            )
                         ],
                         dtype=bool,
                     )
@@ -349,22 +360,31 @@ class county_fips(Variable):
                     missing = from_block == ""
                     if not missing.any():
                         return from_block
-                elif simulation.is_over_dataset:
+                if missing.any() and simulation.is_over_dataset:
+                    cs_blocked_rows: set[int] = set()
                     for p in sorted(
                         (kp for kp in set(cs_known_periods) if kp.start < period.start),
                         key=lambda kp: (kp.start, kp.stop, str(kp)),
                         reverse=True,
                     ):
+                        p_sf = np.asarray(household("state_fips", p), dtype=np.int64)
+                        for idx in np.flatnonzero(missing).tolist():
+                            if idx not in cs_blocked_rows and idx < len(p_sf):
+                                if int(p_sf[idx]) != int(cur_sf[idx]):
+                                    cs_blocked_rows.add(idx)
                         cs_vals = _stored_county_str_input(p)
                         if cs_vals is None:
                             continue
                         from_cs = _county_str_to_fips_array(cs_vals)
                         same_state = np.array(
                             [
-                                len(cf) == 5
+                                idx not in cs_blocked_rows
+                                and len(cf) == 5
                                 and cf.isdigit()
                                 and int(cf[:2]) == int(sf_i)
-                                for cf, sf_i in zip(from_cs.tolist(), cur_sf.tolist())
+                                for idx, (cf, sf_i) in enumerate(
+                                    zip(from_cs.tolist(), cur_sf.tolist())
+                                )
                             ],
                             dtype=bool,
                         )
@@ -414,20 +434,27 @@ class state_fips(Variable):
             # or state_fips at or before this period before defaulting to CA.
             simulation = household.simulation
             from policyengine_us.tools.geography.block_resolver import (
+                STATE_CODE_TO_FIPS,
                 STATE_FIPS_TO_CODE,
             )
+            from policyengine_us.tools.period_branch import _input_keys
 
             sf_holder = simulation.get_holder("state_fips")
             cf_holder = simulation.get_holder("county_fips")
+            alias_holders = [
+                (alias, simulation.get_holder(alias))
+                for alias in ("state_code", "state_name", "state_code_str")
+                if alias in simulation.tax_benefit_system.variables
+            ]
+            sf_input_keys = _input_keys(simulation)
+            visible_branches = simulation._get_visible_branch_names()
+            all_kp_sources = list(sf_holder.get_known_periods()) + list(
+                cf_holder.get_known_periods()
+            )
+            for _, ah in alias_holders:
+                all_kp_sources.extend(ah.get_known_periods())
             candidate_periods = sorted(
-                {
-                    kp
-                    for kp in (
-                        list(sf_holder.get_known_periods())
-                        + list(cf_holder.get_known_periods())
-                    )
-                    if kp.start <= period.start
-                },
+                {kp for kp in all_kp_sources if kp.start <= period.start},
                 key=lambda kp: kp.start,
                 reverse=True,
             )
@@ -444,6 +471,46 @@ class state_fips(Variable):
                         missing = out == 0
                         if not missing.any():
                             break
+                for alias_name, ah in alias_holders:
+                    ah_is_input = getattr(ah, "_is_input", None)
+                    sa_arr = None
+                    for vb in visible_branches:
+                        cand = ah._get_array_from_storage(kp, vb)
+                        if cand is None:
+                            continue
+                        if (alias_name, vb, kp) in sf_input_keys and (
+                            ah_is_input is None or ah_is_input(kp, vb)
+                        ):
+                            sa_arr = cand
+                        break
+                    if sa_arr is None:
+                        continue
+                    sa_vals = (
+                        sa_arr.decode_to_str().tolist()
+                        if hasattr(sa_arr, "decode_to_str")
+                        else np.asarray(sa_arr).tolist()
+                    )
+                    for idx in np.flatnonzero(missing).tolist():
+                        if idx >= len(sa_vals) or sa_vals[idx] is None:
+                            continue
+                        raw_sa = sa_vals[idx]
+                        code_s = (
+                            (
+                                raw_sa.decode("utf-8")
+                                if isinstance(raw_sa, bytes)
+                                else str(raw_sa)
+                            )
+                            .strip()
+                            .upper()
+                        )
+                        sf_val = STATE_CODE_TO_FIPS.get(code_s)
+                        if sf_val is not None:
+                            out[idx] = sf_val
+                    missing = out == 0
+                    if not missing.any():
+                        break
+                if not missing.any():
+                    break
                 cf_arr = cf_holder.get_array(kp, simulation.branch_name)
                 if cf_arr is not None:
                     cf_list = np.asarray(cf_arr).tolist()

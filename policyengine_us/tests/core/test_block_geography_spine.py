@@ -2770,3 +2770,125 @@ def test_us_round23_core_partial_county_interstate_move_and_county_str():
     assert float(ms_cs.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
         1715.49, abs=1.0
     )
+
+
+def test_us_round24_move_stop_cold_county_str_blank_carry_state_alias_and_mixed_cf():
+    """Round-24 regressions:
+    1. Editing 2025 county_fips does not overwrite an explicit 2026 interstate move.
+    2. Cold-cache partial county_fips edit preserves untouched legacy county_str row.
+    3. Blank 2026 county_str='' still carries 2025 county_str when state is unchanged.
+    4. Single-year legacy dataset with state_code/state_name/state_code_str='NY' matches state_fips=36.
+    5. Mixed future-year county_fips=['', '06037'] patches blank row 0 after 2025 edit without touching row 1.
+    """
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y, n=1, **geo):
+        ids = list(range(1, n + 1))
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": ids}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0] * n, **geo
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [60_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1. Editing 2025 does not overwrite explicit 2026 Dallas destination
+    ms_move = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(
+                    2025,
+                    block_geoid=["360610001001000"],
+                    state_fips=[36],
+                    county_fips=["36061"],
+                ),
+                _year(2026, block_geoid=[""], state_fips=[48], county_fips=["48113"]),
+            ]
+        )
+    )
+    ms_move.set_input("county_fips", 2025, ["06037"])
+    assert ms_move.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms_move.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # 2. Cold-cache partial edit preserves untouched county_str='NEW_YORK_COUNTY_NY'
+    ms_cold = Microsimulation(
+        dataset=_year(
+            2026,
+            n=2,
+            state_fips=[36, 6],
+            county_str=["NEW_YORK_COUNTY_NY", "LOS_ANGELES_COUNTY_CA"],
+        )
+    )
+    ms_cold.set_input("county_fips", 2026, [None, 48113])
+    assert [str(v) for v in ms_cold.calculate("county_fips", 2026).tolist()] == [
+        "36061",
+        "48113",
+    ]
+    assert float(ms_cold.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1715.49, abs=1.0
+    )
+
+    # 3. Blank 2026 county_str='' carries 2025 county_str in same state
+    ms_blank_cs = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county_str=["NEW_YORK_COUNTY_NY"]),
+                _year(2026, state_fips=[36], county_str=[""]),
+            ]
+        )
+    )
+    assert ms_blank_cs.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert float(
+        ms_blank_cs.calculate("nyc_income_tax", 2026).iloc[0]
+    ) == pytest.approx(1715.49, abs=1.0)
+
+    # 4. State aliases on single-year legacy dataset match state_fips=36 FMR ($20,424)
+    ref_fmr = float(
+        Simulation(dataset=_year(2026, state_fips=[36], bedrooms=[2])).calculate(
+            "hud_fair_market_rent", 2026
+        )[0]
+    )
+    for alias in ("state_code", "state_name", "state_code_str"):
+        s_al = Simulation(dataset=_year(2026, bedrooms=[2], **{alias: ["NY"]}))
+        assert s_al.calculate("county_fips", 2026).tolist() == ["36001"]
+        assert float(s_al.calculate("hud_fair_market_rent", 2026)[0]) == pytest.approx(
+            ref_fmr, abs=1.0
+        )
+
+    # 5. Mixed future-year county_fips=['', '06037'] patches row 0 after 2025 edit
+    ms_mix = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(
+                    2025,
+                    n=2,
+                    state_fips=[36, 6],
+                    county_fips=["", "06037"],
+                    bedrooms=[2, 2],
+                ),
+                _year(
+                    2026,
+                    n=2,
+                    state_fips=[36, 6],
+                    county_fips=["", "06037"],
+                    bedrooms=[2, 2],
+                ),
+            ]
+        )
+    )
+    ms_mix.set_input("county_fips", 2025, ["36047", None])
+    assert ms_mix.calculate("county_fips", 2026).tolist() == ["36047", "06037"]
+    assert float(
+        ms_mix.calculate("hud_fair_market_rent", 2026).iloc[0]
+    ) == pytest.approx(34_920.0, abs=10.0)

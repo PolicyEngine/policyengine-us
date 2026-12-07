@@ -1258,7 +1258,6 @@ def reconcile_dataset_geography(simulation) -> None:
                     try:
                         moved_res = resolve_block_geoid(move_constraints)
                         effective_bg[i] = moved_res.block_geoid
-                        inferred_slots.setdefault(y_str, set()).add(i)
                         carried_any = True
                         moved_resolved_any = True
                     except GeographyConflictError:
@@ -1952,6 +1951,14 @@ def prepare_post_init_geography_input(
         if all(existing_blocks[i] or i in blocked_bg_rows for i in range(n_hh)):
             break
 
+    from policyengine_us.tools.period_branch import _input_keys
+
+    prev_inferred_y = set(
+        (getattr(simulation, "_inferred_geo_slots", None) or {}).get(y_str, set())
+    )
+    visible_branches_now = set(simulation._get_visible_branch_names())
+    input_keys_pre = _input_keys(simulation)
+
     existing_county_fips: list[str] = [""] * n_hh
     cf_holder = simulation.get_holder("county_fips")
     cf_candidates = sorted(
@@ -1964,10 +1971,7 @@ def prepare_post_init_geography_input(
         if cf_arr is None:
             continue
         row_cfs = [
-            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip().zfill(5)
-            if str(v).strip()
-            else ""
-            for v in np.asarray(cf_arr).tolist()[:n_hh]
+            _clean_county_fips_cell(v) for v in np.asarray(cf_arr).tolist()[:n_hh]
         ]
         for idx, cf in enumerate(row_cfs):
             if not existing_county_fips[idx] and cf:
@@ -1975,13 +1979,143 @@ def prepare_post_init_geography_input(
         if all(existing_county_fips):
             break
 
-    from policyengine_us.tools.period_branch import _input_keys
+    # Fall back to stored legacy county / county_str inputs when county_fips
+    # has not yet been populated (e.g. cold cache before first calculate()).
+    if not all(existing_blocks[i] or existing_county_fips[i] for i in range(n_hh)):
+        if "county" in simulation.tax_benefit_system.variables:
+            c_holder = simulation.get_holder("county")
+            c_is_input = getattr(c_holder, "_is_input", None)
+            for kp in sorted(
+                (kp for kp in c_holder.get_known_periods() if kp.start <= p_obj.start),
+                key=lambda kp: kp.start,
+                reverse=True,
+            ):
+                c_arr = None
+                for vb in simulation._get_visible_branch_names():
+                    cand = c_holder._get_array_from_storage(kp, vb)
+                    if cand is None:
+                        continue
+                    if ("county", vb, kp) in input_keys_pre and (
+                        c_is_input is None or c_is_input(kp, vb)
+                    ):
+                        c_arr = cand
+                    break
+                if c_arr is None:
+                    continue
+                c_fips = county_enum_to_fips(np.asarray(c_arr)).tolist()[:n_hh]
+                for idx, cf in enumerate(c_fips):
+                    if not existing_county_fips[idx] and cf:
+                        existing_county_fips[idx] = str(cf)
+                if all(
+                    existing_blocks[i] or existing_county_fips[i] for i in range(n_hh)
+                ):
+                    break
 
-    prev_inferred_y = set(
-        (getattr(simulation, "_inferred_geo_slots", None) or {}).get(y_str, set())
-    )
-    visible_branches_now = set(simulation._get_visible_branch_names())
-    input_keys_pre = _input_keys(simulation)
+    if not all(existing_blocks[i] or existing_county_fips[i] for i in range(n_hh)):
+        if "county_str" in simulation.tax_benefit_system.variables:
+            cs_holder = simulation.get_holder("county_str")
+            cs_is_input = getattr(cs_holder, "_is_input", None)
+            name_to_fips_pre, _, _ = _county_lookup_tables()
+            for kp in sorted(
+                (kp for kp in cs_holder.get_known_periods() if kp.start <= p_obj.start),
+                key=lambda kp: kp.start,
+                reverse=True,
+            ):
+                cs_arr = None
+                for vb in simulation._get_visible_branch_names():
+                    cand = cs_holder._get_array_from_storage(kp, vb)
+                    if cand is None:
+                        continue
+                    if ("county_str", vb, kp) in input_keys_pre and (
+                        cs_is_input is None or cs_is_input(kp, vb)
+                    ):
+                        cs_arr = cand
+                    break
+                if cs_arr is None:
+                    continue
+                for idx, raw_cs in enumerate(np.asarray(cs_arr).tolist()[:n_hh]):
+                    if existing_county_fips[idx] or raw_cs is None:
+                        continue
+                    cs_s = (
+                        (
+                            raw_cs.decode("utf-8")
+                            if isinstance(raw_cs, bytes)
+                            else str(raw_cs)
+                        )
+                        .strip()
+                        .upper()
+                    )
+                    cf_mapped = name_to_fips_pre.get(cs_s)
+                    if cf_mapped:
+                        existing_county_fips[idx] = str(cf_mapped)
+                if all(
+                    existing_blocks[i] or existing_county_fips[i] for i in range(n_hh)
+                ):
+                    break
+
+    existing_state_fips: list[int] = [0] * n_hh
+    if not all(existing_blocks[i] or existing_county_fips[i] for i in range(n_hh)):
+        sf_cands = sorted(
+            (kp for kp in sf_holder.get_known_periods() if kp.start <= p_obj.start),
+            key=lambda kp: kp.start,
+            reverse=True,
+        )
+        for kp in sf_cands:
+            sf_arr = sf_holder.get_array(kp, simulation.branch_name)
+            if sf_arr is None:
+                continue
+            for idx, v_sf in enumerate(np.asarray(sf_arr).tolist()[:n_hh]):
+                if existing_state_fips[idx]:
+                    continue
+                try:
+                    iv = int(v_sf)
+                    if iv in STATE_FIPS_TO_CODE:
+                        existing_state_fips[idx] = iv
+                except (TypeError, ValueError):
+                    pass
+            if all(existing_state_fips):
+                break
+        for state_alias in ("state_code", "state_name", "state_code_str"):
+            if all(existing_state_fips):
+                break
+            if state_alias not in simulation.tax_benefit_system.variables:
+                continue
+            sa_h = simulation.get_holder(state_alias)
+            sa_is_input = getattr(sa_h, "_is_input", None)
+            for kp in sorted(
+                (kp for kp in sa_h.get_known_periods() if kp.start <= p_obj.start),
+                key=lambda kp: kp.start,
+                reverse=True,
+            ):
+                sa_arr = None
+                for vb in simulation._get_visible_branch_names():
+                    cand = sa_h._get_array_from_storage(kp, vb)
+                    if cand is None:
+                        continue
+                    if (state_alias, vb, kp) in input_keys_pre and (
+                        sa_is_input is None or sa_is_input(kp, vb)
+                    ):
+                        sa_arr = cand
+                    break
+                if sa_arr is None:
+                    continue
+                sa_vals = (
+                    sa_arr.decode_to_str().tolist()
+                    if hasattr(sa_arr, "decode_to_str")
+                    else np.asarray(sa_arr).tolist()
+                )
+                for idx, v_sa in enumerate(sa_vals[:n_hh]):
+                    if existing_state_fips[idx] or v_sa is None:
+                        continue
+                    code_s = (
+                        (v_sa.decode("utf-8") if isinstance(v_sa, bytes) else str(v_sa))
+                        .strip()
+                        .upper()
+                    )
+                    sf_m = STATE_CODE_TO_FIPS.get(code_s)
+                    if sf_m is not None:
+                        existing_state_fips[idx] = sf_m
+
     has_explicit_bg_at_p = any(
         ("block_geoid", kb, p_obj) in input_keys_pre for kb in visible_branches_now
     )
@@ -1996,6 +2130,7 @@ def prepare_post_init_geography_input(
         cur_terr_sf = (
             existing_territory_sf[idx] if idx < len(existing_territory_sf) else 0
         )
+        cur_sf = existing_state_fips[idx] if idx < len(existing_state_fips) else 0
         if v is None:
             if idx in prev_inferred_y or not has_explicit_bg_at_p:
                 inferred_indices.add(idx)
@@ -2009,7 +2144,18 @@ def prepare_post_init_geography_input(
                 resolved_list.append(resolve_block_geoid({"state_fips": cur_terr_sf}))
                 continue
             if cur_cf:
-                resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
+                if (
+                    1 <= len(cur_cf) <= 3
+                    and cur_cf.isascii()
+                    and cur_cf.isdigit()
+                    and cur_sf > 0
+                ):
+                    cur_cf = f"{cur_sf:02d}{int(cur_cf):03d}"
+                if len(cur_cf) == 5 and cur_cf.isascii() and cur_cf.isdigit():
+                    resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
+                    continue
+            if cur_sf:
+                resolved_list.append(resolve_block_geoid({"state_fips": cur_sf}))
                 continue
         if variable_name != "block_geoid" and cur_bg:
             try:
@@ -2216,31 +2362,64 @@ def apply_post_init_geography_input(
                 # Otherwise fy has only a calculated cache (not an input): keep carrying!
 
             if not carry_rows:
-                # If a legacy extended single-year dataset stored an all-blank
-                # county_fips array (e.g. ["", "", ""]) alongside matching
-                # state_fips and no block_geoid in this future year, clear the
-                # blank placeholder so county_fips derives from the carried block.
+                # If a legacy extended or multi-year dataset stored blank
+                # county_fips cells alongside matching state_fips and no
+                # block_geoid in this future year, clear an all-blank placeholder
+                # column or patch blank/previously-inferred cells in a mixed
+                # column (e.g. ["", "06037"]) so county_fips agrees with the
+                # carried block without clobbering explicit cells on other rows.
                 if (
                     not is_bg_input
                     and not any_territory
                     and "county_fips" in simulation.tax_benefit_system.variables
                 ):
-                    sf_matches_all = True
-                    if sf_fy_arr is not None:
-                        sf_fy_list = np.asarray(sf_fy_arr).tolist()[:n_hh]
-                        sf_matches_all = all(
-                            resolved_list[i].state_fips is not None
-                            and int(sf_fy_list[i]) == int(resolved_list[i].state_fips)
-                            for i in range(min(n_hh, len(sf_fy_list)))
-                        )
-                    if sf_matches_all:
-                        cf_fy_h = simulation.get_holder("county_fips")
-                        cf_fy_raw = cf_fy_h._get_array_from_storage(fy_period, branch)
-                        if cf_fy_raw is not None and all(
-                            not _clean_county_fips_cell(v)
+                    cf_fy_h = simulation.get_holder("county_fips")
+                    cf_fy_raw = cf_fy_h._get_array_from_storage(fy_period, branch)
+                    if cf_fy_raw is not None:
+                        cf_fy_list = [
+                            _clean_county_fips_cell(v)
                             for v in np.asarray(cf_fy_raw).tolist()[:n_hh]
+                        ]
+                        sf_fy_list = (
+                            np.asarray(sf_fy_arr).tolist()[:n_hh]
+                            if sf_fy_arr is not None
+                            else None
+                        )
+
+                        def _sf_matches_row(row_i: int) -> bool:
+                            if sf_fy_list is None or row_i >= len(sf_fy_list):
+                                return True
+                            return resolved_list[row_i].state_fips is not None and int(
+                                sf_fy_list[row_i]
+                            ) == int(resolved_list[row_i].state_fips)
+
+                        if all(not c for c in cf_fy_list) and all(
+                            _sf_matches_row(i) for i in range(n_hh)
                         ):
                             delete_input_values(cf_fy_h, fy_period, branch_name=branch)
+                        else:
+                            inferred_cf_slots = dict(
+                                getattr(simulation, "_inferred_cf_slots", None) or {}
+                            )
+                            fy_inf_cf = set(inferred_cf_slots.get(fy, set()))
+                            patched_cf = list(cf_fy_list)
+                            any_patched = False
+                            for i in range(min(n_hh, len(patched_cf))):
+                                if (
+                                    (not patched_cf[i] or i in fy_inf_cf)
+                                    and _sf_matches_row(i)
+                                    and resolved_list[i].county_fips
+                                    and not resolved_list[i].is_outlying_territory
+                                ):
+                                    patched_cf[i] = resolved_list[i].county_fips
+                                    fy_inf_cf.add(i)
+                                    any_patched = True
+                            if any_patched:
+                                inferred_cf_slots[fy] = fy_inf_cf
+                                simulation._inferred_cf_slots = inferred_cf_slots
+                                super_set_input(
+                                    "county_fips", fy, np.array(patched_cf, dtype=str)
+                                )
                 continue
             for idx in carry_rows:
                 cur_fy_bgs[idx] = resolved_list[idx].block_geoid
