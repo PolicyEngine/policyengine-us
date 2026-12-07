@@ -1,0 +1,297 @@
+"""End-to-end tests for the unified 2020 Census block geography spine (#11822, #10931)."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from policyengine_us import Microsimulation, Simulation
+from policyengine_us.data.dataset_schema import USSingleYearDataset
+from policyengine_us.system import system
+from policyengine_us.tools.geography.block_resolver import (
+    GeographyConflictError,
+    load_block_spine,
+    resolve_block_geoid,
+)
+
+
+def _single_household(year: int = 2026, **household_inputs) -> dict:
+    return {
+        "people": {"person": {"age": {year: 30}}},
+        "households": {
+            "household": {
+                "members": ["person"],
+                **{k: {year: v} for k, v in household_inputs.items()},
+            }
+        },
+        "tax_units": {"tax_unit": {"members": ["person"]}},
+        "spm_units": {"spm_unit": {"members": ["person"]}},
+        "families": {"family": {"members": ["person"]}},
+        "marital_units": {"marital_unit": {"members": ["person"]}},
+    }
+
+
+def test_first_county_in_state_is_retired():
+    assert "first_county_in_state" not in system.variables
+
+
+def test_nyc_place_condition_matches_five_boroughs_on_full_spine():
+    spine = load_block_spine()
+    pop = spine.populated_mask
+    nyc_counties = np.isin(
+        spine.int_columns["county_fips"], [36005, 36047, 36061, 36081, 36085]
+    )
+    nyc_place = spine.column_mask("state_fips", 36) & spine.column_mask(
+        "place_fips", 51000
+    )
+    assert int((pop & nyc_counties & ~nyc_place).sum()) == 0
+    assert int((pop & ~nyc_counties & nyc_place).sum()) == 0
+
+
+def test_explicit_block_geoid_derives_every_structural_and_crosswalk_rung():
+    sim = Simulation(situation=_single_household(2026, block_geoid="240317012011000"))
+
+    assert int(sim.calculate("state_fips", 2026)[0]) == 24
+    assert sim.calculate("state_code_str", 2026)[0] == "MD"
+    assert sim.calculate("county_fips", 2026)[0] == "24031"
+    assert sim.calculate("county_str", 2026)[0] == "MONTGOMERY_COUNTY_MD"
+    assert sim.calculate("tract_geoid", 2026)[0] == "24031701201"
+    assert sim.calculate("place_fips", 2026)[0] == "56337"
+    assert sim.calculate("zcta", 2026)[0] == "20852"
+    assert sim.calculate("zip_code", 2026)[0] == "20852"
+    assert sim.calculate("three_digit_zip_code", 2026)[0] == "208"
+    assert int(sim.calculate("congressional_district_geoid", 2026)[0]) == 2408
+    assert sim.calculate("cbsa_code", 2026)[0] == "47900"
+    assert sim.calculate("school_district", 2026)[0] == "2400480"
+    assert float(sim.calculate("hud_fair_market_rent", 2026)[0]) > 0
+
+
+def test_coarse_state_only_resolves_deterministically_with_no_unknown_leakage():
+    sim_md = Simulation(situation=_single_household(2026, state_name="MD"))
+    assert sim_md.calculate("block_geoid", 2026)[0] == "240010001001000"
+    assert sim_md.calculate("county_fips", 2026)[0] == "24001"
+    assert sim_md.calculate("county_str", 2026)[0] == "ALLEGANY_COUNTY_MD"
+    assert sim_md.calculate("zip_code", 2026)[0] == "21766"
+    assert float(sim_md.calculate("hud_fair_market_rent", 2026)[0]) > 0
+
+    sim_ca = Simulation(situation=_single_household(2026, state_name="CA"))
+    assert sim_ca.calculate("county_fips", 2026)[0] == "06001"
+    assert sim_ca.calculate("county_str", 2026)[0] == "ALAMEDA_COUNTY_CA"
+    assert bool(sim_ca.calculate("in_ala", 2026)[0]) is True
+    assert sim_ca.calculate("zip_code", 2026)[0] != "UNKNOWN"
+    assert len(sim_ca.calculate("zip_code", 2026)[0]) == 5
+
+
+def test_cross_border_intersections_restrict_to_exact_jurisdiction():
+    # ZIP 20815 straddles MD and DC; constraining state_code=MD selects MD.
+    sim_md = Simulation(
+        situation=_single_household(2026, state_code="MD", zip_code="20815")
+    )
+    assert sim_md.calculate("state_code_str", 2026)[0] == "MD"
+    assert sim_md.calculate("county_fips", 2026)[0] == "24031"
+    assert sim_md.calculate("zip_code", 2026)[0] == "20815"
+
+    # ZIP 11001 (Floral Park) straddles Queens (NYC) and Nassau County (outside NYC).
+    sim_nyc = Simulation(
+        situation=_single_household(2026, in_nyc=True, zip_code="11001")
+    )
+    assert sim_nyc.calculate("county_fips", 2026)[0] == "36081"
+    assert sim_nyc.calculate("place_fips", 2026)[0] == "51000"
+    assert bool(sim_nyc.calculate("in_nyc", 2026)[0]) is True
+
+    sim_nassau = Simulation(
+        situation=_single_household(2026, in_nyc=False, zip_code="11001")
+    )
+    assert sim_nassau.calculate("county_fips", 2026)[0] == "36059"
+    assert bool(sim_nassau.calculate("in_nyc", 2026)[0]) is False
+
+
+def test_place_flags_derive_from_place_fips_and_constrain_intersection():
+    sim_nyc = Simulation(situation=_single_household(2026, in_nyc=True))
+    assert sim_nyc.calculate("place_fips", 2026)[0] == "51000"
+    assert bool(sim_nyc.calculate("in_nyc", 2026)[0]) is True
+
+    sim_yonkers = Simulation(situation=_single_household(2026, in_yonkers=True))
+    assert sim_yonkers.calculate("state_code_str", 2026)[0] == "NY"
+    assert sim_yonkers.calculate("place_fips", 2026)[0] == "84000"
+    assert bool(sim_yonkers.calculate("in_yonkers", 2026)[0]) is True
+    assert bool(sim_yonkers.calculate("in_nyc", 2026)[0]) is False
+
+    sim_wilmington = Simulation(situation=_single_household(2026, in_wilmington=True))
+    assert sim_wilmington.calculate("state_code_str", 2026)[0] == "DE"
+    assert sim_wilmington.calculate("place_fips", 2026)[0] == "77580"
+    assert bool(sim_wilmington.calculate("in_wilmington", 2026)[0]) is True
+
+
+def test_zip_plus_four_and_puerto_rico_resolve_cleanly():
+    sim_zip4 = Simulation(situation=_single_household(2026, zip_code="90019-1234"))
+    assert sim_zip4.calculate("state_code_str", 2026)[0] == "CA"
+    assert sim_zip4.calculate("county_fips", 2026)[0] == "06037"
+    assert sim_zip4.calculate("zip_code", 2026)[0] == "90019"
+    assert sim_zip4.calculate("three_digit_zip_code", 2026)[0] == "900"
+
+    sim_pr = Simulation(situation=_single_household(2026, state_code="PR"))
+    assert int(sim_pr.calculate("state_fips", 2026)[0]) == 72
+    assert sim_pr.calculate("county_fips", 2026)[0] == "72001"
+    assert sim_pr.calculate("zip_code", 2026)[0] == "00601"
+    assert sim_pr.calculate("three_digit_zip_code", 2026)[0] == "006"
+
+
+@pytest.mark.parametrize(
+    "constraints",
+    [
+        {"state_name": "CA", "zip_code": "10001"},
+        {"state_name": "MD", "county": "LOS_ANGELES_COUNTY_CA"},
+        {"in_nyc": True, "state_code": "CA"},
+        {"in_nyc": True, "county_fips": "36059"},
+        {"state_code": "NY", "county_fips": "99999"},
+        {"block_geoid": "240317012011000", "state_code": "CA"},
+        {"block_geoid": "999999999999999"},
+        {"zip_code": "not-a-zip"},
+    ],
+)
+def test_impossible_or_unknown_geography_raises_conflict_error(constraints):
+    with pytest.raises(GeographyConflictError):
+        resolve_block_geoid(constraints)
+    with pytest.raises(GeographyConflictError):
+        Simulation(situation=_single_household(2026, **constraints))
+
+
+def test_issue_10931_hud_fmr_and_housing_assistance_without_county_fips():
+    # Single Ohio tenant in Franklin County earning $12k, $1,500/mo 1BR rent.
+    situation = {
+        "people": {
+            "person": {
+                "age": {2026: 30},
+                "employment_income": {2026: 12_000},
+                "pre_subsidy_rent": {2026: 18_000},
+            }
+        },
+        "households": {
+            "household": {
+                "members": ["person"],
+                "state_code": {2026: "OH"},
+                "county_str": {2026: "FRANKLIN_COUNTY_OH"},
+                "bedrooms": {2026: 1},
+            }
+        },
+        "spm_units": {
+            "spm_unit": {
+                "members": ["person"],
+                "spm_unit_tenure_type": {2026: "RENTER"},
+                "takes_up_housing_assistance_if_eligible": {2026: True},
+            }
+        },
+        "tax_units": {"tax_unit": {"members": ["person"]}},
+        "families": {"family": {"members": ["person"]}},
+        "marital_units": {"marital_unit": {"members": ["person"]}},
+    }
+    sim = Simulation(situation=situation)
+    assert sim.calculate("county_fips", 2026)[0] == "39049"
+    assert float(sim.calculate("hud_fair_market_rent", 2026)[0]) == pytest.approx(
+        14_328.0
+    )
+    assert bool(sim.calculate("is_eligible_for_housing_assistance", 2026)[0]) is True
+    assert float(sim.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        10_728.0
+    )
+
+    # Dallas ZIP 75201 without county_fips also gets county_fips + income limits.
+    sim_tx = Simulation(
+        situation={
+            **situation,
+            "households": {
+                "household": {
+                    "members": ["person"],
+                    "zip_code": {2026: "75201"},
+                    "bedrooms": {2026: 1},
+                }
+            },
+        }
+    )
+    assert sim_tx.calculate("county_fips", 2026)[0] == "48113"
+    assert bool(sim_tx.calculate("is_eligible_for_housing_assistance", 2026)[0]) is True
+    assert float(sim_tx.calculate("housing_assistance", 2026)[0]) > 0
+
+    # Chugach Census Area (02063) in 2022 falls forward to 2023 FMR instead of $0.
+    sim_ak = Simulation(
+        situation=_single_household(2022, state_code="AK", county_fips="02063")
+    )
+    assert float(sim_ak.calculate("hud_fair_market_rent", 2022)[0]) > 0
+
+
+def test_microsimulation_dataset_with_block_geoid_derives_all_rungs_vectorized():
+    ids = np.array([1, 2, 3])
+    dataset = USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_household_id": ids,
+                "person_tax_unit_id": ids,
+                "person_spm_unit_id": ids,
+                "person_family_id": ids,
+                "person_marital_unit_id": ids,
+                "age": np.full(3, 40.0),
+                "employment_income": np.full(3, 50_000.0),
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "block_geoid": [
+                    "240317012011000",  # Montgomery County, MD
+                    "360811551032000",  # Queens, NYC (ZCTA 11004)
+                    "481130005021008",  # Dallas, TX (ZCTA 75201)
+                ],
+                "household_weight": np.ones(3),
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+        spm_unit=pd.DataFrame({"spm_unit_id": ids}),
+        family=pd.DataFrame({"family_id": ids}),
+        marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+        time_period=2024,
+    )
+    sim = Microsimulation(dataset=dataset)
+    assert sim.calculate("state_code_str", 2024).tolist() == ["MD", "NY", "TX"]
+    assert sim.calculate("county_fips", 2024).tolist() == ["24031", "36081", "48113"]
+    assert sim.calculate("in_nyc", 2024).tolist() == [False, True, False]
+    assert sim.calculate("zip_code", 2024).tolist() == ["20852", "11004", "75201"]
+    assert sim.calculate("school_district", 2024).tolist() == [
+        "2400480",
+        "3620580",
+        "4816230",
+    ]
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"state_code": "TX", "county_fips": "53033"},
+        {"state_code": "NY", "county_fips": "13089"},
+        {"state_code": "NY", "place_fips": "0651000"},
+        {"state_code": "TX", "in_nyc": True, "in_yonkers": True},
+        {"state_code": "NY", "place_fips": "51000", "in_yonkers": True},
+    ],
+)
+def test_cross_state_and_conflicting_locality_inputs_raise(inputs):
+    with pytest.raises(GeographyConflictError):
+        Simulation(situation=_single_household(2025, **inputs))
+
+
+def test_mixed_outlying_territory_and_state_simulation_preserves_territory():
+    sim = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2024: 40}},
+                "b": {"age": {2024: 40}},
+            },
+            "households": {
+                "hh_gu": {"members": ["a"], "state_code": {2024: "GU"}},
+                "hh_ca": {"members": ["b"], "state_code": {2024: "CA"}},
+            },
+        }
+    )
+    assert sim.calculate("state_code", 2024).decode_to_str().tolist() == ["GU", "CA"]
+    assert sim.calculate("county_fips", 2024).tolist() == ["", "06001"]
+    assert sim.calculate("block_geoid", 2024).tolist()[0] == ""
+    assert sim.calculate("block_geoid", 2024).tolist()[1].startswith("06001")

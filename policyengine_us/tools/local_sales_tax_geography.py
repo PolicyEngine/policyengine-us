@@ -61,6 +61,29 @@ def _supplied_input(household, period, name):
     keys = _input_keys(simulation)
     if _stored_input(simulation, holder, period, keys):
         return values
+    if name in ("in_yonkers", "in_nyc"):
+        # Explicit city flags entered for an earlier year carry forward when
+        # no newer input overrides them on this branch.
+        if any(
+            key_name == name and key_period == period
+            for key_name, _, key_period in keys
+        ):
+            return None
+        source_periods = sorted(
+            {
+                p
+                for key_name, _, p in keys
+                if key_name == name and p.start < period.start
+            },
+            key=lambda p: (p.start, p.stop, str(p)),
+            reverse=True,
+        )
+        for source_period in source_periods:
+            if not _is_known(simulation, name, source_period):
+                continue
+            if not _stored_input(simulation, holder, source_period, keys):
+                return None
+            return household(name, source_period)
     if name == "county" and simulation.is_over_dataset:
         # The county formula carries stored county data into later dataset
         # years. Core caches that result as calculated, not as a new input.
@@ -140,11 +163,15 @@ def sales_tax_location(household, period):
     place = place.where(place.str.fullmatch(r"\d{1,5}"), "").str.zfill(5)
     place = place.where(place != "00000", "")
     for flag, code in (("in_nyc", "51000"), ("in_yonkers", "84000")):
-        if ((place == "") & (state == "NY")).any():
+        if (state == "NY").any():
             supplied_flag = _supplied_input(household, period, flag)
             if supplied_flag is not None:
-                inferred = (place == "") & (state == "NY") & supplied_flag
+                inferred = (state == "NY") & np.asarray(supplied_flag, dtype=bool)
                 place = place.where(~inferred, code)
+                if inferred.any():
+                    # An explicit post-init city flag override (e.g. set_input
+                    # on a branch) supersedes a coarse block's default county.
+                    county = county.where(~inferred, "")
     place_geoid = (state_fips + place).where(place != "", "")
     missing_county = county == ""
     if missing_county.any():

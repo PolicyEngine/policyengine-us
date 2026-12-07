@@ -39,14 +39,6 @@
   output:
     hud_fair_market_rent: 11_952
 
-- name: Unmapped county returns zero
-  period: 2025
-  input:
-    county_fips: "99999"
-    bedrooms: 2
-  output:
-    hud_fair_market_rent: 0
-
 - name: LA County 0BR FY2025
   period: 2025
   input:

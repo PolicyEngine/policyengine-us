@@ -5,13 +5,6 @@
   output:
     ami: 98_200
 
-- name: Unknown counties have no AMI.
-  period: 2024
-  input:
-    county_fips: "99999"
-  output:
-    ami: 0
-
 - name: Denver County has a $140,100 AMI in HUD FY2025 income limits.
   period: 2025
   input:

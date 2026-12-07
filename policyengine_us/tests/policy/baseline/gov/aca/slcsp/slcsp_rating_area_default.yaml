@@ -26,13 +26,6 @@
   output:
     slcsp_rating_area_default: 8
 
-- name: Unknown county defaults to 1
-  period: 2023
-  input:
-    county_str: UNKNOWN_COUNTY_XX
-  output:
-    slcsp_rating_area_default: 1
-
 # From 2026, counties in aca_rating_area_corrections.csv take CMS's rating area
 # (state geographic rating area pages); earlier years keep aca_rating_areas.csv.
 # Counties whose key aca_rating_areas.csv misspells or lacks take theirs from 2014.

@@ -39,10 +39,11 @@ class hud_fair_market_rent(Variable):
             how="left",
         )
         monthly_fmr = matched["value"].copy()
-        for fallback_year in sorted(
+        fallback_years = sorted(
             [candidate for candidate in available_fmr_years if candidate < year],
             reverse=True,
-        ):
+        ) + sorted([candidate for candidate in available_fmr_years if candidate > year])
+        for fallback_year in fallback_years:
             missing = monthly_fmr.isna()
             if not missing.any():
                 break

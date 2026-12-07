@@ -165,7 +165,7 @@
 - name: ZIP absent from the FY2025 SAFMR file returns zero at period 2025
   period: 2025
   input:
-    zip_code: "78284" # published for FY2026 only; no fabricated FY2025 value
+    zip_code: "75429" # published for FY2026 only; no fabricated FY2025 value
     bedrooms: 2
   output:
     small_area_fair_market_rent: 0
@@ -173,7 +173,7 @@
 - name: The same FY2026-only ZIP resolves to its FY2026 SAFMR at period 2026
   period: 2026
   input:
-    zip_code: "78284"
+    zip_code: "75429"
     bedrooms: 2
   output:
-    small_area_fair_market_rent: 16_920 # FY2026 1,410/mo * 12
+    small_area_fair_market_rent: 18_120 # FY2026 1,510/mo * 12

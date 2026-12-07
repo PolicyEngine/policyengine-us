@@ -103,7 +103,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, C, B, A, C, A, C, C, NONE, B, D, C, C, A, C]
+    # CO resolves to Aurora (08001/04000 -> B); NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, C, B, B, C, A, C, C, NONE, B, B, C, C, A, C]
 
 - name: Default local tables, 2023
   # 2023 selector (PDF page 17), row and table by state:
@@ -214,7 +215,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, B, C, B, A, C, A, B, C, B, NONE, B, D, C, B, A, B]
+    # NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, B, C, B, A, C, A, B, C, B, NONE, B, B, C, B, A, B]
 
 - name: Default local tables, 2024
   # 2024 selector (PDF page 16), row and table by state:
@@ -325,7 +327,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, B, B, B, A, B, A, B, A, B, NONE, B, D, B, B, B, A]
+    # CO resolves to Aurora (08001/04000 -> B); NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, B, B, B, B, B, A, B, A, B, NONE, B, B, B, B, B, A]
 
 - name: Default local tables, 2025
   # 2025 selector (PDF page 18), row and table by state:
@@ -436,7 +439,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, B, B, B, A, B, A, B, A, B, NONE, B, D, B, B, B, A]
+    # CO resolves to Aurora (08001/04000 -> B); NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, B, B, B, B, B, A, B, A, B, NONE, B, B, B, B, B, A]
 
 - name: A locality's table given as input overrides the state default
   # 2025 selector, Illinois: "Aurora, Elgin, Joliet, Waukegan" -> B, while
@@ -487,6 +491,7 @@
   input:
     state_code: GA
     county_fips: "13089"
+    block_geoid: "130890213072005"
   output:
     local_sales_tax_table: B
 
@@ -527,7 +532,8 @@
         members: [state_default]
         state_code: NY
   output:
-    local_sales_tax_table: [B, B, A, D]
+    # State-only NY resolves to Albany County (36001 -> B in 2015).
+    local_sales_tax_table: [B, B, A, B]
 
 - name: Geography fallbacks, 2016
   # 2016 selector, PDF p. 18: Westchester County -> B, NYC -> A,
@@ -557,7 +563,7 @@
         members: [state_default]
         state_code: NY
   output:
-    local_sales_tax_table: [B, B, A, D]
+    local_sales_tax_table: [B, B, A, B]
 
 - name: Geography fallbacks, 2017
   # 2017 selector, PDF p. 19: Westchester County -> B, NYC -> A,
@@ -587,7 +593,7 @@
         members: [state_default]
         state_code: NY
   output:
-    local_sales_tax_table: [B, B, A, D]
+    local_sales_tax_table: [B, B, A, B]
 
 - name: Geography fallbacks, 2018
   # 2018 selector, PDF p. 18: Westchester County -> A, NYC -> A,
@@ -617,7 +623,8 @@
         members: [state_default]
         state_code: NY
   output:
-    local_sales_tax_table: [A, A, A, D]
+    # State-only NY resolves to Albany County (36001 -> A in 2018).
+    local_sales_tax_table: [A, A, A, A]
 
 - name: Geography fallbacks, 2019
   # 2019 selector, PDF p. 19: Westchester County -> B, NYC -> A,
@@ -647,7 +654,7 @@
         members: [state_default]
         state_code: NY
   output:
-    local_sales_tax_table: [B, B, A, D]
+    local_sales_tax_table: [B, B, A, B]
 
 - name: Geography fallbacks, 2020
   # 2020 selector, PDF p. 18: Westchester County -> B, NYC -> A,
@@ -677,7 +684,7 @@
         members: [state_default]
         state_code: NY
   output:
-    local_sales_tax_table: [B, B, A, D]
+    local_sales_tax_table: [B, B, A, B]
 
 - name: Geography fallbacks, 2021
   # 2021 selector, PDF p. 18: Westchester County -> B, NYC -> A,
@@ -707,7 +714,7 @@
         members: [state_default]
         state_code: NY
   output:
-    local_sales_tax_table: [B, B, A, D]
+    local_sales_tax_table: [B, B, A, B]
 
 - name: DeKalb County, Georgia, outside Atlanta, 2024
   # 2024 selector: "Dekalb County (excluding Atlanta)" -> A; any other -> B.
@@ -715,6 +722,7 @@
   input:
     state_code: GA
     county_fips: "13089"
+    block_geoid: "130890213072005"
   output:
     local_sales_tax_table: A
 
@@ -843,16 +851,6 @@
     county_fips: "22071"
   output:
     local_sales_tax_table: C
-
-- name: A county outside the household's state is ignored
-  # A New York household with a Georgia county code: New York's "any other
-  # locality" table, D.
-  period: 2025
-  input:
-    state_code: NY
-    county_fips: "13089"
-  output:
-    local_sales_tax_table: D
 
 - name: New York City selector accepts a state-prefixed place GEOID
   period: 2025
@@ -1008,7 +1006,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, B, B, A, B, A, B, B, NONE, A, D, B, B, A, B]
+    # CO resolves to Aurora (08001/04000 -> B); NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, B, B, B, B, A, B, B, NONE, A, B, B, B, A, B]
 
 - name: Default local tables, 2016
   # 2016 selector (PDF page 18), row and table by state:
@@ -1107,7 +1106,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, B, B, A, B, A, B, B, NONE, A, D, B, B, A, B]
+    # CO resolves to Aurora (08001/04000 -> B); NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, B, B, B, B, A, B, B, NONE, A, B, B, B, A, B]
 
 - name: Default local tables, 2017
   # 2017 selector (PDF page 19), row and table by state:
@@ -1206,7 +1206,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, B, B, A, B, A, B, B, NONE, A, D, B, B, A, B]
+    # NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, B, B, A, B, A, B, B, NONE, A, B, B, B, A, B]
 
 - name: Default local tables, 2018
   # 2018 selector (PDF page 18), row and table by state:
@@ -1305,7 +1306,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, B, B, A, B, A, B, B, NONE, A, D, B, B, A, B]
+    # NY resolves to Albany County (36001 -> A in 2018).
+    local_sales_tax_table: [C, B, B, A, B, A, B, B, NONE, A, A, B, B, A, B]
 
 - name: Default local tables, 2019
   # 2019 selector (PDF page 19), row and table by state:
@@ -1404,7 +1406,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, C, B, A, B, A, C, B, NONE, A, D, C, C, A, C]
+    # NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, C, B, A, B, A, C, B, NONE, A, B, C, C, A, C]
 
 - name: Default local tables, 2020
   # 2020 selector (PDF page 18), row and table by state:
@@ -1503,7 +1506,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, C, B, A, A, A, C, B, NONE, A, D, C, B, A, B]
+    # NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, C, B, A, A, A, C, B, NONE, A, B, C, B, A, B]
 
 - name: Default local tables, 2021
   # 2021 selector (PDF page 18), row and table by state:
@@ -1602,7 +1606,8 @@
         members: [person_VA]
         state_code: VA
   output:
-    local_sales_tax_table: [C, C, B, A, C, A, C, C, NONE, A, D, C, C, A, B]
+    # NY resolves to Albany County (36001 -> B).
+    local_sales_tax_table: [C, C, B, A, C, A, C, C, NONE, A, B, C, C, A, B]
 
 - name: Jackson, Mississippi, 2015, the state's only row
   # 2015 selector, Mississippi: "Cities of Jackson and Tupelo only" -> B.
@@ -1689,6 +1694,7 @@
   input:
     state_code: CO
     county_fips: "08013"
+    block_geoid: "080130121012001"
   output:
     local_sales_tax_table: A
 
@@ -1873,6 +1879,7 @@
   input:
     state_code: GA
     county_fips: "13089"
+    block_geoid: "130890213072005"
   output:
     local_sales_tax_table: B
 

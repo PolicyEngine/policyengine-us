@@ -462,6 +462,7 @@ def test_l9_supplied_geography_respects_branch_ancestry():
     nyc.set_input("in_yonkers", year, [False])
     nyc.set_input("in_nyc", year, [True])
     shadow = simulation.get_branch("calculated_geography")
+    shadow.set_input("block_geoid", year, [""])
     shadow.get_holder("county").put_in_cache(
         system.variables["county"].possible_values.encode(
             np.array(["KINGS_COUNTY_NY"])

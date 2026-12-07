@@ -174,6 +174,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     _social_security_input_compatibility = True
     _ltss_home_share_sync = True
     _ltss_input_sync = True
+    _us_geography_spine = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -185,8 +186,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     def preprocess_situation(self, situation, default_period=None):
         import math
         import numpy as np
+        from policyengine_us.tools.geography.block_resolver import (
+            resolve_situation_geography,
+        )
 
         situation = infer_missing_marital_units(situation, default_period, self)
+        situation = resolve_situation_geography(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -896,6 +901,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return clone_spm_system(self)
 
 
+from policyengine_us.tools.geography.block_resolver import (
+    install_geography_spine_sync,
+)
+
+install_geography_spine_sync()
+
+
 system = CountryTaxBenefitSystem()
 
 
@@ -924,6 +936,18 @@ def _sync_input_variables(simulation):
         *PRE_RESPONSE_INPUTS.values(),
         "state_code_str",
         "state_code",
+        "state_name",
+        "state_fips",
+        "county",
+        "county_str",
+        "county_fips",
+        "block_geoid",
+        "zip_code",
+        "zcta",
+        "place_fips",
+        "in_nyc",
+        "in_yonkers",
+        "in_wilmington",
     )
 
     def holds_input(variable):
@@ -1051,7 +1075,13 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
+        # Geography resolution for flat (build_from_variables) situations, plus
+        # legacy state_code_str backfill if needed.
+        from policyengine_us.tools.geography.block_resolver import (
+            resolve_simulation_geography,
+        )
+
+        resolve_simulation_geography(self)
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)

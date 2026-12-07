@@ -435,46 +435,6 @@
   output:
     sd_cca_hourly_rate: 6.8
 
-- name: The model uses the lowest county infant rate for UNKNOWN.
-  period: 2025-01
-  absolute_error_margin: 0.0001
-  input:
-    people:
-      child:
-        age: 0.5
-        sd_cca_provider_type: FAMILY_DAY_CARE
-    spm_units:
-      unit:
-        members: [child]
-        meets_ccdf_activity_test: true
-    households:
-      household:
-        members: [child]
-        state_code: SD
-        county_str: UNKNOWN
-  output:
-    sd_cca_hourly_rate: 2.95
-
-- name: The model uses the lowest county infant rate for unrecognized strings.
-  period: 2025-01
-  absolute_error_margin: 0.0001
-  input:
-    people:
-      child:
-        age: 0.5
-        sd_cca_provider_type: FAMILY_DAY_CARE
-    spm_units:
-      unit:
-        members: [child]
-        meets_ccdf_activity_test: true
-    households:
-      household:
-        members: [child]
-        state_code: SD
-        county_str: NOT_A_COUNTY
-  output:
-    sd_cca_hourly_rate: 2.95
-
 - name: The model uses Aurora when the household omits its county.
   period: 2025-01
   absolute_error_margin: 0.0001

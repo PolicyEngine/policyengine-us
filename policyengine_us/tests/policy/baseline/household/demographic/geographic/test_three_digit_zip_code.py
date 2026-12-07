@@ -4,7 +4,10 @@ Regression test for https://github.com/PolicyEngine/policyengine-us/pull/7695
 which removed the formula, breaking ACA PTC for LA County households.
 """
 
+import pytest
+
 from policyengine_us import CountryTaxBenefitSystem, Simulation
+from policyengine_us.tools.geography.block_resolver import GeographyConflictError
 
 system = CountryTaxBenefitSystem()
 
@@ -36,8 +39,8 @@ def test_three_digit_zip_code_derived_from_zip():
 
 
 def test_three_digit_zip_code_leading_zero():
-    """01234 -> 012"""
-    sim = _make_sim("01234")
+    """01235 (Hinsdale, MA) -> 012"""
+    sim = _make_sim("01235")
     result = sim.calculate("three_digit_zip_code", 2026)
     assert result[0] == "012"
 
@@ -50,31 +53,28 @@ def test_three_digit_zip_code_puerto_rico_leading_zero():
 
 
 def test_three_digit_zip_code_int_coerced_four_digit():
-    """1234 (leading zero dropped by int parsing) -> 012"""
-    sim = _make_sim("1234")
+    """1235 (leading zero dropped by int parsing -> 01235) -> 012"""
+    sim = _make_sim("1235")
     result = sim.calculate("three_digit_zip_code", 2026)
     assert result[0] == "012"
 
 
-def test_three_digit_zip_code_missing_zip():
-    """UNKNOWN -> empty ZIP3"""
-    sim = _make_sim("UNKNOWN")
-    result = sim.calculate("three_digit_zip_code", 2026)
-    assert result[0] == ""
+def test_three_digit_zip_code_missing_zip_resolves_from_default_block():
+    """UNKNOWN/empty ZIP resolves from the household's deterministic block ZCTA."""
+    sim_unknown = _make_sim("UNKNOWN")
+    assert len(sim_unknown.calculate("three_digit_zip_code", 2026)[0]) == 3
+
+    sim_empty = _make_sim("")
+    assert (
+        sim_empty.calculate("three_digit_zip_code", 2026)[0]
+        == sim_unknown.calculate("three_digit_zip_code", 2026)[0]
+    )
 
 
-def test_three_digit_zip_code_empty_zip():
-    """Empty ZIP -> empty ZIP3"""
-    sim = _make_sim("")
-    result = sim.calculate("three_digit_zip_code", 2026)
-    assert result[0] == ""
-
-
-def test_three_digit_zip_code_nonnumeric_zip():
-    """Nonnumeric ZIP -> empty ZIP3"""
-    sim = _make_sim("not-a-zip")
-    result = sim.calculate("three_digit_zip_code", 2026)
-    assert result[0] == ""
+def test_three_digit_zip_code_nonnumeric_zip_raises_conflict():
+    """Nonnumeric ZIP raises GeographyConflictError."""
+    with pytest.raises(GeographyConflictError):
+        _make_sim("not-a-zip")
 
 
 def test_three_digit_zip_code_zip_plus_four():

@@ -8,6 +8,12 @@ from policyengine_us.parameters.gov.hhs.medicaid.geography import (
     medicaid_rating_areas,
     second_lowest_silver_plan_cost,
 )
+from policyengine_us.tools.geography.block_resolver import (
+    OUTLYING_TERRITORY_STATE_FIPS,
+    county_enum_to_fips,
+    lookup_blocks,
+    resolve_block_geoid,
+)
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -80,7 +86,10 @@ class state_name(Variable):
                     54: StateName.WV,
                     55: StateName.WI,
                     56: StateName.WY,
+                    66: StateName.GU,
+                    69: StateName.MP,
                     72: StateName.PR,
+                    78: StateName.VI,
                 }
             )
             .values
@@ -127,12 +136,85 @@ class medicaid_rating_area(Variable):
         return df_matched["rating_area"].fillna(1)
 
 
+def _block_prefix_str(block_geoid: np.ndarray, *, length: int) -> np.ndarray:
+    """Extract a fixed-width numeric prefix from 15-digit block_geoid strings."""
+    arr = np.asarray(block_geoid)
+    out = np.empty(len(arr), dtype=object)
+    for i, raw in enumerate(arr.tolist()):
+        text = raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+        text = text.strip()
+        out[i] = text[:length] if len(text) == 15 and text.isdigit() else ""
+    return out.astype(str)
+
+
 class county_fips(Variable):
     value_type = str
     label = "County FIPS code"
     entity = Household
     definition_period = YEAR
-    documentation = "County FIPS code"
+    documentation = (
+        "5-digit County FIPS code. Derived deterministically from "
+        "block_geoid[:5] when block_geoid is set, or from an explicitly "
+        "supplied county enum input."
+    )
+
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        from_block = _block_prefix_str(block, length=5)
+        missing = from_block == ""
+        if not missing.any():
+            return from_block
+        # If county was explicitly supplied as an input (e.g. via set_input
+        # without preprocess_situation or a legacy dataset storing county),
+        # reverse-map it to county_fips so #10931 stays closed without cycles
+        # and without treating calculated caches as inputs.
+        from policyengine_us.tools.period_branch import _input_keys
+
+        simulation = household.simulation
+        county_holder = simulation.get_holder("county")
+        input_keys = _input_keys(simulation)
+        known_periods = county_holder.get_known_periods()
+        if known_periods:
+            county_vals = None
+            for branch in simulation._get_visible_branch_names():
+                arr = county_holder._get_array_from_storage(period, branch)
+                if arr is None:
+                    continue
+                is_input_fn = getattr(county_holder, "_is_input", None)
+                if ("county", branch, period) in input_keys and (
+                    is_input_fn is None or is_input_fn(period, branch)
+                ):
+                    county_vals = arr
+                break
+            if county_vals is None and simulation.is_over_dataset:
+                for p in sorted(
+                    set(known_periods),
+                    key=lambda kp: (kp.start, kp.stop, str(kp)),
+                    reverse=True,
+                ):
+                    county_vals = county_holder.get_array(p, simulation.branch_name)
+                    if county_vals is not None:
+                        break
+            if county_vals is not None:
+                from_county = county_enum_to_fips(np.asarray(county_vals))
+                from_block = where(missing, from_county, from_block)
+                missing = from_block == ""
+                if not missing.any():
+                    return from_block
+        # Final deterministic fallback (e.g. legacy datasets storing only
+        # state_fips without block_geoid or county_fips): first populated
+        # block's county_fips for each state in the 50-state+DC+PR spine.
+        state_fips_arr = np.asarray(household("state_fips", period), dtype=np.int64)
+        fallback = from_block.copy()
+        for sf in np.unique(state_fips_arr[missing]).tolist():
+            if sf in OUTLYING_TERRITORY_STATE_FIPS or sf <= 0:
+                continue
+            try:
+                cf = resolve_block_geoid({"state_fips": int(sf)}).county_fips
+            except ValueError:
+                continue
+            fallback = where(missing & (state_fips_arr == sf), cf, fallback)
+        return fallback
 
 
 class state_fips(Variable):
@@ -140,8 +222,19 @@ class state_fips(Variable):
     label = "State FIPS code"
     entity = Household
     definition_period = YEAR
-    documentation = "State FIPS code"
+    documentation = (
+        "2-digit State FIPS code. Derived from int(block_geoid[:2]) when "
+        "block_geoid is set; defaults to 6 (California)."
+    )
     default_value = 6
+
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        prefix = _block_prefix_str(block, length=2)
+        return np.array(
+            [int(p) if p else 6 for p in prefix.tolist()],
+            dtype=np.int64,
+        )
 
 
 class congressional_district_geoid(Variable):
@@ -167,6 +260,10 @@ class congressional_district_geoid(Variable):
     but the value remains unique and unambiguous since the format is always interpreted as SSDD."""
     default_value = 0
 
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).congressional_district_geoid
+
 
 class sldu(Variable):
     value_type = str
@@ -182,6 +279,10 @@ class sldu(Variable):
 
     Used for state-level policy analysis by state senate district."""
     default_value = ""
+
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).sldu
 
 
 class sldl(Variable):
@@ -200,6 +301,10 @@ class sldl(Variable):
     Used for state-level policy analysis by state assembly/house district."""
     default_value = ""
 
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).sldl
+
 
 class block_geoid(Variable):
     value_type = str
@@ -216,10 +321,12 @@ class block_geoid(Variable):
 
     Example: "360610001001000" is a block in New York County (Manhattan), NY.
 
-    All other geographic variables can be derived from block_geoid:
-    - State FIPS: block_geoid[:2]
+    All other geographic variables derive deterministically from block_geoid:
+    - State FIPS: int(block_geoid[:2])
     - County FIPS: block_geoid[:5]
     - Tract GEOID: block_geoid[:11]
+    - Place FIPS, CBSA, ZCTA, CD, SLDU, SLDL, PUMA, school district:
+      from the packaged 2020 Census block spine.
 
     Empty string indicates the block is not assigned."""
     default_value = ""
@@ -242,6 +349,10 @@ class tract_geoid(Variable):
     Empty string indicates the tract is not assigned."""
     default_value = ""
 
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return _block_prefix_str(block, length=11)
+
 
 class cbsa_code(Variable):
     value_type = str
@@ -259,6 +370,10 @@ class cbsa_code(Variable):
     Empty string indicates rural area (not in any CBSA)."""
     default_value = ""
 
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).cbsa_code
+
 
 class place_fips(Variable):
     value_type = str
@@ -274,6 +389,10 @@ class place_fips(Variable):
 
     Empty string indicates not in any Census place (unincorporated area)."""
     default_value = ""
+
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).place_fips
 
 
 class vtd(Variable):
@@ -308,6 +427,10 @@ class puma(Variable):
     Empty string indicates PUMA is not assigned."""
     default_value = ""
 
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).puma
+
 
 class zcta(Variable):
     value_type = str
@@ -324,3 +447,25 @@ class zcta(Variable):
 
     Empty string indicates ZCTA is not assigned."""
     default_value = ""
+
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).zcta
+
+
+class school_district(Variable):
+    value_type = str
+    label = "School district NCES LEAID"
+    entity = Household
+    definition_period = YEAR
+    documentation = """7-digit NCES Local Education Agency ID (SSDDDDD) from Census 2020 Block Assignment Files.
+
+    Prefers unified school district (SDUNI), falling back to elementary (SDELM)
+    then secondary (SDSEC) in states with split districts.
+
+    Empty string indicates no school district is assigned."""
+    default_value = ""
+
+    def formula(household, period, parameters):
+        block = household("block_geoid", period)
+        return lookup_blocks(block).school_district

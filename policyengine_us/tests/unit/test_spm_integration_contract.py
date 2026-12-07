@@ -142,8 +142,8 @@ def test_tax_only_state_input_is_lazy_and_spm_never_computes_county(monkeypatch)
     simulation = Simulation(situation=household(earnings=50_000))
     assert simulation.calculate("income_tax", YEAR)[0] > 0
     assert simulation.spm_provenance()["years"] == {}
-    # Tax formulas may resolve their own county defaults. SPM must still use
-    # only county_fips input, even if an inferred county is already cached.
+    # Under the unified block spine, state-only CA resolves to block 06001...
+    # so county_fips is "06001" without SPM ever computing the county enum.
     original_calculate = simulation.calculate
 
     def calculate(variable, *args, **kwargs):
@@ -151,10 +151,16 @@ def test_tax_only_state_input_is_lazy_and_spm_never_computes_county(monkeypatch)
         return original_calculate(variable, *args, **kwargs)
 
     monkeypatch.setattr(simulation, "calculate", calculate)
-    with pytest.raises(SPMInputError) as error:
-        simulation.calculate("spm_unit_spm_threshold", YEAR)
-    assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
+    threshold = simulation.calculate("spm_unit_spm_threshold", YEAR)
+    assert np.all(np.isfinite(threshold)) and threshold[0] > 0
     assert simulation.calculate("income_tax", YEAR)[0] > 0
+
+    # Outlying territories without county_fips still fail closed.
+    territory = household(earnings=50_000)
+    territory["households"]["household"]["state_code"] = {YEAR: "GU"}
+    with pytest.raises(SPMInputError) as error:
+        Simulation(situation=territory).calculate("spm_unit_spm_threshold", YEAR)
+    assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
 
 
 @pytest.mark.parametrize("age", [14, 15, 17, 18])
@@ -259,6 +265,9 @@ def test_resource_consumers_without_housing_assistance_never_touch_geography(
     """
     situation = household(earnings=50_000)
     situation["spm_units"]["spm_unit"]["receives_housing_assistance"] = {YEAR: False}
+    situation["spm_units"]["spm_unit"]["takes_up_housing_assistance_if_eligible"] = {
+        YEAR: False
+    }
     simulation = Simulation(
         situation=situation,
         spm={"geography_kind": "national"} if national else None,
@@ -295,10 +304,16 @@ def test_general_income_with_housing_assistance_is_independent_of_spm(variable):
 
 
 def test_spm_resources_with_housing_assistance_still_require_geography():
-    situation = household(earnings=24_000)
+    # Outlying territory without county_fips still requires explicit SPM geography.
+    territory = household(earnings=24_000)
+    territory["households"]["household"]["state_code"] = {YEAR: "GU"}
     with pytest.raises(SPMInputError) as error:
-        Simulation(situation=situation).calculate("spm_unit_net_income", YEAR)
+        Simulation(situation=territory).calculate("spm_unit_net_income", YEAR)
     assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+    # A 50-state household resolves to its deterministic block county ("06001")
+    # and can also run under explicit national SPM thresholds.
+    situation = household(earnings=24_000)
     national = Simulation(situation=situation, spm={"geography_kind": "national"})
     assistance = national.calculate("housing_assistance", YEAR)[0]
     capped = national.calculate("spm_unit_capped_housing_subsidy", YEAR)[0]
@@ -381,8 +396,10 @@ def test_housing_cap_evaluates_only_assisted_units_in_a_mixed_population():
 
 
 def test_assisted_unit_without_county_fails_closed_in_a_mixed_population():
-    """An unassisted neighbour does not relax the requirement for the assisted unit."""
-    simulation = Simulation(situation=two_household_population(assisted_county=None))
+    """An unassisted neighbour does not relax the requirement for an assisted unit lacking county_fips."""
+    situation = two_household_population(assisted_county=None)
+    situation["households"]["household_a"]["state_code"] = {YEAR: "GU"}
+    simulation = Simulation(situation=situation)
     with pytest.raises(SPMInputError) as error:
         simulation.calculate("spm_unit_capped_housing_subsidy", YEAR)
     assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"

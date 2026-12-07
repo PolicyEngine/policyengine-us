@@ -6,4 +6,7 @@ class zip_code(Variable):
     entity = Household
     label = "ZIP code"
     definition_period = YEAR
-    default_value = "UNKNOWN"
+    default_value = ""
+
+    def formula(household, period, parameters):
+        return household("zcta", period)

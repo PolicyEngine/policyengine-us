@@ -84,56 +84,8 @@ REGION_4_COUNTIES = (
 
 
 def _explicit_colorado_county(household, year_period):
-    """Return supplied household county names without first_county_in_state fallback.
-
-    Follows the same per-row evidence pattern as in_ala.py: missing or
-    invalid county_fips values resolve to UNKNOWN rather than silently
-    falling back to Adams County (Region I, the highest Colorado ceiling).
-    """
-    simulation = household.simulation
-    county_fips = np.asarray(household("county_fips", year_period)).astype(str)
-    n = len(county_fips)
-    resolved = np.full(n, "UNKNOWN", dtype=object)
-
-    # Resolve valid 5-digit Colorado FIPS codes (allowing integer-like "8031" -> "08031").
-    normalized_fips = np.array(
-        [f.strip().zfill(5) if f.strip().isdigit() else f.strip() for f in county_fips],
-        dtype=object,
-    )
-    known_fips = normalized_fips != ""
-    if known_fips.any():
-        fips_df = load_county_fips_dataset()
-        merged = pd.merge(
-            pd.DataFrame({"county_fips": normalized_fips[known_fips]}),
-            fips_df,
-            on="county_fips",
-            how="left",
-        )
-        valid_fips = merged["county_name"].notna().to_numpy()
-        if valid_fips.any():
-            enum_ids = map_county_string_to_enum(
-                merged.loc[valid_fips, "county_name"],
-                merged.loc[valid_fips, "state"],
-            ).to_numpy()
-            known_indices = np.where(known_fips)[0]
-            resolved[known_indices[valid_fips]] = [
-                County._member_names_[idx] for idx in enum_ids
-            ]
-
-    county_supplied = has_input_for_period(simulation, "county", year_period)
-    if simulation.is_over_dataset:
-        holder = simulation.get_holder("county")
-        county_supplied |= bool(holder.get_input_periods(simulation.branch_name))
-    if county_supplied:
-        county_vals = household("county", year_period).decode_to_str()
-        resolved = np.where(county_vals != "UNKNOWN", county_vals, resolved)
-
-    if has_input_for_period(simulation, "county_str", year_period):
-        county_str_vals = np.asarray(household("county_str", year_period)).astype(str)
-        known_str = (county_str_vals != "") & (county_str_vals != "UNKNOWN")
-        resolved = np.where(known_str, county_str_vals, resolved)
-
-    return resolved
+    """Return household county string from the unified geography spine."""
+    return np.asarray(household("county_str", year_period)).astype(str)
 
 
 class co_medicaid_ltss_income_trust_invalid(Variable):

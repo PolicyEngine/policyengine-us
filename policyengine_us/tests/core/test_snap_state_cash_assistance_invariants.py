@@ -87,12 +87,14 @@ def test_snap_applies_member_income_share_to_person_grants(amount, size):
     )
 
 
-def test_alameda_residence_uses_each_households_own_county_evidence():
+def test_alameda_residence_derives_from_unified_block_spine():
+    from policyengine_us.tools.geography.block_resolver import GeographyConflictError
+    import pytest
+
     situation = {"people": {}, "spm_units": {}, "households": {}}
     for geography in (
         {"county_fips": "06001"},
-        {},
-        {"county_fips": "99999"},
+        {},  # state-only CA deterministically resolves to first populated block (06001)
         {"county_str": "ALAMEDA_COUNTY_CA"},
         {"county_str": "LOS_ANGELES_COUNTY_CA"},
         {"county": "ALAMEDA_COUNTY_CA"},
@@ -102,11 +104,16 @@ def test_alameda_residence_uses_each_households_own_county_evidence():
         household.update({key: {YEAR: value} for key, value in geography.items()})
 
     sim = Simulation(situation=situation)
-    # An earlier county read can populate the first-county fallback cache.
     sim.calculate("county_str", YEAR)
     np.testing.assert_array_equal(
-        sim.calculate("in_ala", YEAR), [True, False, False, True, False, True]
+        sim.calculate("in_ala", YEAR), [True, True, True, False, True]
     )
+
+    bad_situation = {"people": {}, "spm_units": {}, "households": {}}
+    _add_unit(bad_situation, "CA", [ADULT])
+    bad_situation["households"]["unit_0"]["county_fips"] = {YEAR: "99999"}
+    with pytest.raises(GeographyConflictError):
+        Simulation(situation=bad_situation)
 
 
 def test_illinois_aabd_electricity_allowance_with_california_care_household():

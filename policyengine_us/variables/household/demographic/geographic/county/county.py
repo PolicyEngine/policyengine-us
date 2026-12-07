@@ -3,6 +3,10 @@ from policyengine_core.simulations import Simulation
 from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
     County,
 )
+from policyengine_us.tools.geography.block_resolver import (
+    OUTLYING_TERRITORY_STATE_FIPS,
+    resolve_block_geoid,
+)
 from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
     map_county_string_to_enum,
@@ -53,21 +57,37 @@ class county(Variable):
             stored_county = latest_readable_county(simulation)
             if stored_county is not None:
                 return stored_county
-            # No stored county: fall through to the county_fips mapping, so
-            # datasets that store county_fips compute counties from it
-            # instead of collapsing to first_county_in_state.
 
-        # First look if county FIPS is provided; if so, map to county name
-        county_fips: "pd.Series[str]" | None = household("county_fips", period)
-
-        county_fips = np.asarray(county_fips).astype(str)
-        known_fips = county_fips != ""
+        county_fips_arr = np.asarray(household("county_fips", period)).astype(str)
+        county_fips_arr = np.array(
+            [
+                val.strip().zfill(5) if val.strip().isdigit() else val.strip()
+                for val in county_fips_arr.tolist()
+            ],
+            dtype=object,
+        )
+        known_fips = county_fips_arr != ""
+        if not known_fips.all():
+            # Legacy datasets that store empty county_fips alongside state_fips
+            # resolve missing rows to each state's first populated block county.
+            state_fips_arr = np.asarray(household("state_fips", period), dtype=np.int64)
+            for sf in np.unique(state_fips_arr[~known_fips]).tolist():
+                if sf in OUTLYING_TERRITORY_STATE_FIPS or sf <= 0:
+                    continue
+                try:
+                    cf = resolve_block_geoid({"state_fips": int(sf)}).county_fips
+                except ValueError:
+                    continue
+                fill = (~known_fips) & (state_fips_arr == sf)
+                county_fips_arr[fill] = cf
+            known_fips = county_fips_arr != ""
+        unknown_index = County._member_names_.index("UNKNOWN")
         if not known_fips.any():
-            return household("first_county_in_state", period)
+            return np.full(len(county_fips_arr), unknown_index, dtype=int)
 
         COUNTY_FIPS_DATASET: "pd.DataFrame" = load_county_fips_dataset()
         counties = pd.merge(
-            pd.DataFrame({"county_fips": county_fips[known_fips]}),
+            pd.DataFrame({"county_fips": county_fips_arr[known_fips]}),
             COUNTY_FIPS_DATASET,
             on="county_fips",
             how="left",
@@ -79,12 +99,11 @@ class county(Variable):
                 counties["state"],
             ).to_numpy()
 
-        result = household("first_county_in_state", period)
+        result = np.full(len(county_fips_arr), unknown_index, dtype=int)
         if not valid_fips.any():
             return result
 
         known_indices = np.where(known_fips)[0]
-        result = np.array(result, copy=True)
         county_name = counties.loc[valid_fips, "county_name"]
         state_code = counties.loc[valid_fips, "state"]
         result[known_indices[valid_fips]] = map_county_string_to_enum(

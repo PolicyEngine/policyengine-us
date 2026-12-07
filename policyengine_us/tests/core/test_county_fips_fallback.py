@@ -1,4 +1,7 @@
+import pytest
+
 from policyengine_us import Simulation
+from policyengine_us.tools.geography.block_resolver import GeographyConflictError
 
 
 def _two_household_situation() -> dict:
@@ -34,9 +37,8 @@ def _two_household_situation() -> dict:
     }
 
 
-def test_county_with_valid_fips_skips_first_county_fallback():
+def test_county_with_valid_fips_resolves_through_block_spine():
     simulation = Simulation(situation=_two_household_situation())
-    simulation.trace = True
 
     county_str = simulation.calculate("county_str", 2026)
 
@@ -44,15 +46,14 @@ def test_county_with_valid_fips_skips_first_county_fallback():
         "NASSAU_COUNTY_NY",
         "LOS_ANGELES_COUNTY_CA",
     ]
-    assert simulation.tracer.get_nb_requests("first_county_in_state") == 0
+    assert simulation.calculate("county_fips", 2026).tolist() == ["36059", "06037"]
 
 
-def test_county_with_missing_fips_uses_first_county_fallback():
+def test_county_with_empty_fips_resolves_to_first_populated_block_in_state():
     situation = _two_household_situation()
     situation["households"]["household_1"]["county_fips"] = {"2026": ""}
     situation["households"]["household_2"]["county_fips"] = {"2026": ""}
     simulation = Simulation(situation=situation)
-    simulation.trace = True
 
     county_str = simulation.calculate("county_str", 2026)
 
@@ -60,14 +61,13 @@ def test_county_with_missing_fips_uses_first_county_fallback():
         "ALBANY_COUNTY_NY",
         "ALAMEDA_COUNTY_CA",
     ]
-    assert simulation.tracer.get_nb_requests("first_county_in_state") == 1
+    assert simulation.calculate("county_fips", 2026).tolist() == ["36001", "06001"]
 
 
-def test_county_with_mixed_fips_preserves_known_rows_and_falls_back():
+def test_county_with_mixed_fips_preserves_known_rows_and_resolves_missing():
     situation = _two_household_situation()
     situation["households"]["household_2"]["county_fips"] = {"2026": ""}
     simulation = Simulation(situation=situation)
-    simulation.trace = True
 
     county_str = simulation.calculate("county_str", 2026)
 
@@ -75,20 +75,13 @@ def test_county_with_mixed_fips_preserves_known_rows_and_falls_back():
         "NASSAU_COUNTY_NY",
         "ALAMEDA_COUNTY_CA",
     ]
-    assert simulation.tracer.get_nb_requests("first_county_in_state") == 1
+    assert simulation.calculate("county_fips", 2026).tolist() == ["36059", "06001"]
 
 
-def test_county_with_invalid_fips_uses_first_county_fallback():
+def test_county_with_invalid_fips_raises_geography_conflict_error():
     situation = _two_household_situation()
     situation["households"]["household_1"]["county_fips"] = {"2026": "99999"}
     situation["households"]["household_2"]["county_fips"] = {"2026": "88888"}
-    simulation = Simulation(situation=situation)
-    simulation.trace = True
 
-    county_str = simulation.calculate("county_str", 2026)
-
-    assert county_str.tolist() == [
-        "ALBANY_COUNTY_NY",
-        "ALAMEDA_COUNTY_CA",
-    ]
-    assert simulation.tracer.get_nb_requests("first_county_in_state") == 1
+    with pytest.raises(GeographyConflictError):
+        Simulation(situation=situation)

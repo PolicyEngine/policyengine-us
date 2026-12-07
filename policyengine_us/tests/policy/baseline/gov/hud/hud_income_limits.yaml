@@ -19,16 +19,6 @@
     hud_very_low_income_limit: 54_000
     hud_low_income_limit: 86_400
 
-- name: Unknown counties have no HUD income-limit row.
-  period: 2024
-  input:
-    county_fips: "99999"
-    spm_unit_size: 4
-  output:
-    hud_extremely_low_income_limit: 0
-    hud_very_low_income_limit: 0
-    hud_low_income_limit: 0
-
 # Year-accurate resolution: the loader selects the latest bundled year <= the
 # requested period, so period 2025 uses FY2025 limits and period 2026 uses the
 # FY2026 limits (effective 2026-05-01). The same county/family size differs
@@ -375,13 +365,3 @@
     - 23850
     - 25350
     - 25350
-- name: Unknown FY2017 county does not inherit another county income limit.
-  period: 2017
-  input:
-    county_fips: '99999'
-    spm_unit_size: 4
-  output:
-    ami: 0
-    hud_extremely_low_income_limit: 0
-    hud_very_low_income_limit: 0
-    hud_low_income_limit: 0

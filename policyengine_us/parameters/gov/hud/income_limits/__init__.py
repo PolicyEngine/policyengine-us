@@ -15,17 +15,22 @@ available_income_limit_years = sorted(income_limits["year"].unique().tolist())
 
 @lru_cache
 def _income_limits_for_year(year: int) -> pd.DataFrame:
-    prior = income_limits[income_limits["year"] <= year]
-    candidates = (
-        prior
-        if len(prior)
-        else income_limits[income_limits["year"] == min(available_income_limit_years)]
-    )
-    return (
-        candidates.sort_values(["county_fips", "year"])
+    prior = (
+        income_limits[income_limits["year"] <= year]
+        .sort_values(["county_fips", "year"])
         .drop_duplicates("county_fips", keep="last")
-        .reset_index(drop=True)
     )
+    later = (
+        income_limits[income_limits["year"] > year]
+        .sort_values(["county_fips", "year"])
+        .drop_duplicates("county_fips", keep="first")
+    )
+    if len(prior) == 0:
+        return later.reset_index(drop=True)
+    if len(later) == 0:
+        return prior.reset_index(drop=True)
+    missing_later = later[~later["county_fips"].isin(prior["county_fips"])]
+    return pd.concat([prior, missing_later], ignore_index=True)
 
 
 def _county_fips_series(county_fips: np.ndarray) -> pd.Series:
