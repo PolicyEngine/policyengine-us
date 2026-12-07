@@ -911,7 +911,9 @@ def test_us_round5_multi_hh_carry_scalar_axis_dataset_and_aliases():
             marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
         )
 
-    d25 = _single_ds(2025, {"block_geoid": ["481130005021008"], "bedrooms": [2]})
+    d25 = _single_ds(
+        2025, {"block_geoid": ["481130005021008"], "state_fips": [36], "bedrooms": [2]}
+    )
     d26 = _single_ds(
         2026,
         {"state_fips": [36], "zip_code": ["10001"], "in_nyc": [True], "bedrooms": [2]},
@@ -1124,6 +1126,7 @@ def test_us_round6_axes_subsample_blank_intervening_null_branch_and_territories(
                     "household_id": [1],
                     "household_weight": [1.0],
                     "block_geoid": ["481130005021008"],
+                    "state_fips": [36],
                     "bedrooms": [2],
                 }
             ),
@@ -3566,3 +3569,118 @@ def test_us_round29_regressions():
     assert sim_f.calculate("zip_code", 2026)[0] == "66036"
     safmr_2026 = float(sim_f.calculate("small_area_fair_market_rent", 2026)[0])
     assert safmr_2026 == pytest.approx(15_120.0, abs=1.0)
+
+
+def test_us_round30_regressions():
+    import numpy as np
+    import pandas as pd
+    from spm_calculator.errors import SPMInputError
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _year_ds(y, **hh_cols):
+        n = len(next(iter(hh_cols.values())))
+        ids = list(range(1, n + 1))
+        units = ["household", "family", "tax_unit", "spm_unit", "marital_unit"]
+        hh_df = pd.DataFrame(
+            {"household_id": ids, "household_weight": [1.0] * n, **hh_cols}
+        )
+        frames = {
+            u: (hh_df if u == "household" else pd.DataFrame({f"{u}_id": ids}))
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [60_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # R30 #2: 2025 block-only Manhattan followed by explicit 2026 TX (48 / 48113) moves to Dallas
+    ms_move = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year_ds(2025, block_geoid=["360610001001000"]),
+                _year_ds(2026, state_fips=[48], county_fips=["48113"]),
+            ]
+        )
+    )
+    assert ms_move.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms_move.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms_move.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # R30 #3: ZIP edits preserve compatible state (NV + 89439 stays NV $0 tax; UT + 84048 succeeds)
+    sim_nv = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {"2026": 35}, "employment_income": {"2026": 60_000}}
+            },
+            "households": {"h": {"members": ["p"], "state_code": {"2026": "NV"}}},
+        }
+    )
+    sim_nv.set_input("zip_code", 2026, "89439")
+    assert sim_nv.calculate("state_code", 2026).decode_to_str().tolist() == ["NV"]
+    assert float(sim_nv.calculate("state_income_tax", 2026)[0]) == pytest.approx(0.0)
+
+    sim_ut = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {"h": {"members": ["p"], "state_code": {"2026": "UT"}}},
+        }
+    )
+    sim_ut.set_input("zip_code", 2026, "84048")
+    assert sim_ut.calculate("state_code", 2026).decode_to_str().tolist() == ["UT"]
+    assert sim_ut.calculate("zip_code", 2026).tolist() == ["84048"]
+
+    # R30 #4: Reapplying the identical block preserves non-ZCTA postal ZIP 66036 & housing assistance
+    sim_ha = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 12_000},
+                    "pre_subsidy_rent": {"2026": 18_000},
+                }
+            },
+            "spm_units": {
+                "s": {"members": ["p"], "receives_housing_assistance": {"2026": True}}
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "zip_code": {"2026": "66036"},
+                    "bedrooms": {"2026": 2},
+                }
+            },
+        }
+    )
+    ha_before = float(sim_ha.calculate("housing_assistance", 2026)[0])
+    blk = str(sim_ha.calculate("block_geoid", 2026)[0])
+    sim_ha.set_input("block_geoid", 2026, blk)
+    assert sim_ha.calculate("zip_code", 2026)[0] == "66036"
+    assert float(sim_ha.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        ha_before, abs=0.01
+    )
+
+    # R30 #5: Reapplying AZ on numeric county_fips=4013 still preserves SPM_GEOGRAPHY_REQUIRED
+    ms_spm = Microsimulation(
+        dataset=_year_ds(2026, county_fips=np.array([4013, "04013"], dtype=object))
+    )
+    with pytest.raises(SPMInputError):
+        ms_spm.calculate("spm_unit_spm_threshold", 2026)
+    ms_spm.set_input("state_code", 2026, ["AZ", "AZ"])
+    assert ms_spm.calculate("county_fips", 2026).tolist() == ["04013", "04013"]
+    with pytest.raises(SPMInputError):
+        ms_spm.calculate("spm_unit_spm_threshold", 2026)
+    # Explicitly correcting county_fips to text clears the SPM rejection
+    ms_spm.set_input("county_fips", 2026, ["04013", "04013"])
+    assert float(ms_spm.calculate("spm_unit_spm_threshold", 2026).iloc[0]) > 0.0

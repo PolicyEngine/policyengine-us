@@ -1442,21 +1442,28 @@ def reconcile_dataset_geography(
                             place_disagrees = True
                 moved_away = (
                     (
-                        prev_explicit_sf_by_hh[i] is not None
-                        and explicit_sf[i] is not None
-                        and explicit_sf[i] != prev_explicit_sf_by_hh[i]
+                        explicit_sf[i] is not None
                         and explicit_sf[i] != prev_sf
+                        and (
+                            prev_explicit_sf_by_hh[i] is None
+                            or explicit_sf[i] != prev_explicit_sf_by_hh[i]
+                        )
                     )
                     or (
-                        bool(prev_explicit_cf_by_hh[i])
-                        and bool(norm_explicit_cf)
-                        and norm_explicit_cf != prev_explicit_cf_by_hh[i]
+                        bool(norm_explicit_cf)
                         and norm_explicit_cf != prev_cf
+                        and (
+                            not prev_explicit_cf_by_hh[i]
+                            or norm_explicit_cf != prev_explicit_cf_by_hh[i]
+                        )
                     )
                     or (
-                        bool(prev_explicit_place_by_hh[i])
-                        and bool(place_s)
+                        bool(place_s)
                         and place_disagrees
+                        and (
+                            not prev_explicit_place_by_hh[i]
+                            or place_s != prev_explicit_place_by_hh[i]
+                        )
                     )
                 )
                 if moved_to_territory:
@@ -1659,8 +1666,15 @@ def reconcile_dataset_geography(
             state_changed = (
                 prev_sf_before > 0 and eff_sf_i > 0 and eff_sf_i != prev_sf_before
             )
+            first_known_legacy_at_p = (
+                prev_sf_before == 0
+                and not prev_cf_before
+                and not prev_place_before
+                and (explicit_sf[i] is not None or bool(norm_cf) or bool(raw_place))
+            )
             legacy_moved_at_p = (
                 state_changed
+                or first_known_legacy_at_p
                 or (
                     bool(prev_cf_before) and bool(norm_cf) and norm_cf != prev_cf_before
                 )
@@ -2781,6 +2795,18 @@ def prepare_post_init_geography_input(
                 continue
         else:
             edited_indices.add(idx)
+        if variable_name == "block_geoid" and cur_bg and cur_pz:
+            res_new_bg = resolve_block_geoid({"block_geoid": v})
+            if res_new_bg.block_geoid == cur_bg:
+                try:
+                    resolved_list.append(
+                        resolve_block_geoid({"block_geoid": cur_bg, "zip_code": cur_pz})
+                    )
+                    continue
+                except GeographyConflictError:
+                    pass
+            resolved_list.append(res_new_bg)
+            continue
         if variable_name != "block_geoid" and cur_bg:
             try:
                 compat_constraints: dict[str, Any] = {
@@ -2904,6 +2930,47 @@ def prepare_post_init_geography_input(
                         continue
                     except GeographyConflictError:
                         pass
+        # When editing a sub-state variable (e.g. cross-state ZIP 89439 or
+        # multi-state non-ZCTA ZIP 84048) on a household with an explicit
+        # existing state/county, preserve the compatible county or state rather
+        # than dropping it to a lexicographically earlier state or raising
+        # multi-state ambiguity.
+        is_pure_default_ca = (
+            idx in prev_inferred_y
+            and cur_bg == default_ca_block_geoid()
+            and existing_block_source_periods[idx] is None
+            and not cur_sf
+        )
+        if not is_pure_default_ca and variable_name not in (
+            "block_geoid",
+            "state_fips",
+            "state_code",
+            "state_name",
+            "state_code_str",
+        ):
+            eff_sf = (
+                int(cur_bg[:2]) if len(cur_bg) >= 2 and cur_bg[:2].isdigit() else cur_sf
+            )
+            eff_cf = cur_bg[:5] if len(cur_bg) >= 5 and cur_bg[:5].isdigit() else ""
+            matched_parent = False
+            if eff_cf and variable_name not in ("county_fips", "county", "county_str"):
+                try:
+                    resolved_list.append(
+                        resolve_block_geoid({"county_fips": eff_cf, variable_name: v})
+                    )
+                    matched_parent = True
+                except GeographyConflictError:
+                    pass
+            if not matched_parent and eff_sf > 0:
+                try:
+                    resolved_list.append(
+                        resolve_block_geoid({"state_fips": eff_sf, variable_name: v})
+                    )
+                    matched_parent = True
+                except GeographyConflictError:
+                    pass
+            if matched_parent:
+                continue
         resolved_list.append(resolve_block_geoid({variable_name: v}))
 
     preserved_county_fips_values = (
@@ -3555,7 +3622,13 @@ def apply_post_init_geography_input(
                     if holder._disk_storage is not None:
                         holder._disk_storage._files.pop(f"{kb}_{kp}", None)
         simulation._fast_cache = {}
-        if not preserve_county_fips:
+        if not preserve_county_fips and prepared.get("variable_name") in (
+            "county_fips",
+            "county",
+            "county_str",
+            "block_geoid",
+            "tract_geoid",
+        ):
             provider = _ensure_private_spm_provider(simulation, copy_receipts=True)
             record = getattr(provider, "record_county_input_types", None)
             if record is not None and y_str.isdigit():

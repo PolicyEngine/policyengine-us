@@ -176,7 +176,22 @@ class CountyRequiringSPMProvider(PolicyEngineSPMProvider):
             del untyped[key]
         for value in values:
             if not isinstance(value, (str, bytes)):
-                untyped[(year, str(value))] = repr(value)
+                text = str(value)
+                untyped[(year, text)] = repr(value)
+                if not isinstance(value, bool):
+                    try:
+                        fval = float(value)
+                    except (TypeError, ValueError):
+                        fval = None
+                    if fval is not None and fval == fval and fval.is_integer():
+                        text = str(int(fval))
+                if (
+                    len(text) == 4
+                    and text.isascii()
+                    and text.isdigit()
+                    and text[0] != "0"
+                ):
+                    untyped[(year, f"0{text}")] = repr(value)
 
     def require_county_input(self, year, county_fips):
         """Reject a county this provider cannot honour as a five-digit string."""
