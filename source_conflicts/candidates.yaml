@@ -22948,3 +22948,462 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute P.L. 119-21 section 71112 (effective January 1, 2027) supersedes unamended 55 Pa. Code section 181.12(a); PolicyEngine US encodes the dated 3 -> 2 month transition in pa.medically_needy.retroactive_coverage_months.
+- id: us-mi:medicaid-ltss-community-spouse-refusal-to-verify
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Michigan community spouse refuses to cooperate or verify resources, does 42 U.S.C. section 1396r-5(c)(3) protect an institutionalized applicant who assigns support rights (or cannot due to impairment, or faces undue hardship) under the individual asset limit, or does Michigan BEM 402 page 12 mandate denial for community-spouse refusal to verify?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 402 (BPB 2026-016, July 1, 2026), p. 12
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/402.pdf#page=12
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(3) bars denying an institutionalized spouse solely for excess community-spouse resources when the applicant assigns support rights, cannot execute assignment due to physical or mental impairment, or denial would work undue hardship.
+    other: Michigan BEM 402 page 12 states that "Refusal of the community spouse to provide necessary information or verification about his assets results in ineligibility for the client."
+  example: A Michigan institutional applicant holding $9,950 in individual assets whose community spouse holds $300,000 and refuses to cooperate passes initial asset eligibility when medicaid_ltss_community_spouse_refusal_exception is true under 42 U.S.C. section 1396r-5(c)(3), versus failing under literal BEM 402 page 12 text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_community_spouse_refusal_exception.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. Michigan honors the month-scoped federal spousal refusal exception under 42 U.S.C. section 1396r-5(c)(3).
+- id: us-mi:medicaid-ltss-mmmna-shelter-standard-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: During January through June 2026, does Michigan's excess shelter allowance subtract the exact 30% statutory shelter threshold ($793.125 = 30% of $2,643.75) under 42 U.S.C. section 1396r-5(d)(4)(A), or the rounded $793.13 shelter standard published in MDHHS BEM 546 (BPB 2025-017)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_4
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 546 (BPB 2025-017 Jan-Jun 2026 shelter standard $793.13; updated to $811.50 in BPB 2026-026)
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/546.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4)(A) defines excess shelter allowance as shelter costs exceeding 30 percent of the basic MMMNA ($2,643.75 * 0.30 = $793.125 in Jan-Jun 2026).
+    other: Michigan BEM 546 published a rounded $793.13 monthly shelter standard for Jan-Jun 2026, reducing excess shelter allowances by half a cent.
+  example: In June 2026 with $1,000 community-spouse shelter expenses, 42 U.S.C. section 1396r-5(d)(4)(A) yields $2,643.75 + ($1,000 - $793.125) = $2,850.625 versus $2,850.62 under BEM 546's $793.13 rounding.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/mmmna/shelter_threshold_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes exact 30% of the federal basic MMMNA ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026).
+- id: us-mi:medicaid-ltss-bwe-deduction-order
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Michigan's SSI-related medically needy institutional spenddown budget, are Blind Work Expenses (BWE) deducted after halving remaining earned income under 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1112(c)(8), or before the $20 and $65 + 1/2 earned-income disregards under Michigan BEM 541 pages 1-3?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1112(c)(8)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 541 (BPB 2026-002, Jan. 1, 2026), pp. 1-3
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/541.pdf
+  readings:
+    statute: Under federal SSI methodology (20 C.F.R. section 416.1112(c)(8)), Blind Work Expenses are deducted after the $20 general exclusion, $65 earned-income exclusion, and 1/2 earned-income reduction (giving full dollar-for-dollar value rather than half), and states may not use a more restrictive methodology for medically needy groups under 42 U.S.C. section 1396a(a)(10)(C)(i)(III).
+    other: Michigan BEM 541 pages 1-3 subtract Blind Work Expenses from earned income before the $20 disregard and before the $65 + 1/2 earned-income disregard, cutting the net BWE reduction in half.
+  example: A blind Michigan Area I applicant with $3,200 wages, $400 BWE, and $900 cost of care has a $257.50 balance (<= $363 Area I PIL statutory floor effective Dec. 1, 2024, eligible) under federal post-halving order versus $457.50 (> $363, ineligible) under BEM 541's pre-halving order.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_blind_work_expenses.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute/regulation-first rule (42 U.S.C. section 1396a(a)(10)(C)(i)(III) and 20 C.F.R. section 416.1112(c)(8)) governs over BEM 541's more restrictive pre-halving order.
+- id: us-mi:medicaid-ltss-special-income-state-local-aid
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Michigan's 300% Extended-Care special-income institutional category, is wholly state- or locally-funded needs-based assistance countable toward the 300% gross income cap under 42 U.S.C. section 1396b(f)(4)(C), or excluded under Michigan BEM 164 page 2's incorporation of BEM 503?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C)
+    url: https://www.ssa.gov/OP_Home/ssact/title19/1903.htm
+  - kind: manual
+    citation: Michigan MDHHS Bridges Eligibility Manual BEM 164 (BPB 2020-021, July 1, 2020), p. 2, incorporating BEM 503
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/164.pdf#page=2
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) tests gross monthly income without SSI section 1382a(b) disregards (such as the section 1382a(b)(6) state/local needs-based aid exclusion) for the 300% special-income institutional group.
+    other: Michigan BEM 164 page 2 directs applying BEM 500-504 (including BEM 503's state/local assistance exclusions) to determine gross countable income for the 300% Extended-Care group.
+  example: A Michigan institutional applicant with $2,600 Social Security plus $500 wholly state-funded needs-based assistance ($3,100 gross) exceeds the $2,982 federal gross 300% cap and routes to SSI-related medically needy spenddown (where BEM 503 / 20 C.F.R. section 416.1124(c)(2) excludes the $500 aid) rather than qualifying under SPECIAL_INCOME at $2,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. Wholly state- or locally-funded needs-based assistance remains countable toward Michigan's 300% SPECIAL_INCOME gross cap and is excluded in Michigan's SSI-related medically needy spenddown budget.
+- id: us-wi:medicaid-ltss-csra-first-vs-most-recent-stay
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Wisconsin's spousal asset assessment snapshot valued as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A), Wis. Stat. section 49.455(5)(a), and WI MEH section 18.4.2, or as of the most recent continuous period of institutionalization under Wis. Admin. Code section DHS 103.075(4)(b)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
+  - kind: regulation
+    citation: Wis. Admin. Code section DHS 103.075(4)(b)
+    url: https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/103/075
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and Wis. Stat. section 49.455(5)(a) (consistent with WI MEH section 18.4.2) value the spousal resource snapshot as of the beginning of the first continuous period of institutionalization (of 30 days or more) on or after September 30, 1989.
+    other: Wis. Admin. Code section DHS 103.075(4)(b) requires verifying countable assets "at the beginning of the most recent continuous period of institutionalization."
+  example: For a couple holding $240,000 at a 2024 first continuous stay and $120,000 at a 2026 second stay, the statutory first-stay snapshot yields a $120,000 CSRA versus $60,000 under a most-recent-stay snapshot.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal and state statute-first rule applies. Callers supply combined countable resources as of the beginning of the first continuous period of institutionalization per 42 U.S.C. section 1396r-5(c)(1)(A).
+- id: us-wi:medicaid-ltss-home-equity-statutory-vs-federal-minimum
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Wisconsin's 2026 Medicaid LTSS home-equity limit the CPI-indexed $752,000 federal minimum under 42 U.S.C. section 1396p(f)(1)(C) (implemented by Wisconsin DHS Operations Memo DMS-OPS-2025-24), or the unamended fixed $750,000 amount in Wis. Stat. section 49.47(4)(bc)1?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(C) and Wisconsin DHS Operations Memo DMS-OPS-2025-24 (eff. Jan. 1, 2026)
+    url: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2025-24.pdf#page=2
+  - kind: statute
+    citation: Wis. Stat. section 49.47(4)(bc)1 (unamended $750,000 cap) and MEH section 16.8.1.4
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/bc/1
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(C) mandates annual CPI-U indexing of the federal minimum home-equity floor to $752,000 effective January 1, 2026, which Wisconsin DHS adopted via DMS-OPS-2025-24 so the state cap is not below the federal floor.
+    other: Unamended Wis. Stat. section 49.47(4)(bc)1 and legacy MEH section 16.8.1.4 headings still state a fixed $750,000 home-equity limit.
+  example: A Wisconsin nursing-facility applicant with $752,000 of home equity in 2026 passes under 42 U.S.C. section 1396p(f)(1)(C) and DMS-OPS-2025-24 versus failing the unamended $750,000 state statute text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/minimum_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statutory floor applies ($752,000 in 2026, matched by DHS Operations Memo DMS-OPS-2025-24).
+- id: us-wi:medicaid-ltss-home-equity-grandfathering-cutoff
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wisconsin's home-equity grandfathering exempt beneficiaries who applied before January 1, 2006 under DRA 2005 section 6014(b), or also beneficiaries continuously enrolled since January 1, 2009 under WI MEH section 16.8.1.4?
+  sources:
+  - kind: statute
+    citation: Deficit Reduction Act of 2005, Pub. L. 109-171, section 6014(b), 120 Stat. 65
+    url: https://www.govinfo.gov/content/pkg/PLAW-109publ171/pdf/PLAW-109publ171.pdf#page=63
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook section 16.8.1.4
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.8.htm
+  readings:
+    statute: DRA 2005 section 6014(b) mandates that 42 U.S.C. section 1396p(f) apply to individuals determined eligible based on an application filed on or after January 1, 2006.
+    other: WI MEH section 16.8.1.4 states that the home equity limit "does not apply to individuals who have been continuously enrolled in LTC Medicaid for every month since January 1, 2009."
+  example: A Wisconsin institutional applicant who applied in 2008 with $900,000 home equity is subject to the $752,000 cap under DRA section 6014(b) versus exempt under WI MEH section 16.8.1.4.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_grandfathered_pre_2006_home_equity.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The shared medicaid_ltss_grandfathered_pre_2006_home_equity input follows DRA section 6014(b)'s January 1, 2006 statutory cutoff.
+- id: us-wi:medicaid-ltss-monthly-need-vs-ssi-methodology
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Must Wisconsin institutional medically needy eligibility permit federal SSI income disregards under 42 U.S.C. section 1396a(a)(10)(C)(i)(III), 42 U.S.C. section 1396a(r)(2), Wis. Stat. section 49.47(4)(c)1.-2., and Approved State Plan WI-25-0005 p. 88, or restrict applicants to gross countable income against Monthly Need under DHS Worksheet 04 and WI MEH sections 27.5.2 and 27.6.1?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2); Wis. Stat. section 49.47(4)(c)1.-2.
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/c
+  - kind: plan
+    citation: Approved WI State Plan SPA WI-25-0005 (pp. 88, 93) and SPA WI-19-0011 (pp. 29-30)
+    url: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=29
+  - kind: manual
+    citation: Wisconsin DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2, 27.6.1, and 39.4.1
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.6.htm
+  readings:
+    statute: 42 U.S.C. sections 1396a(a)(10)(C)(i)(III) and 1396a(r)(2), Wis. Stat. section 49.47(4)(c)1.-2. (100% FPL income standard with SSI income exclusions), Approved State Plan WI-25-0005 pp. 88 and 93, and Approved Spenddown WI-19-0011 pp. 29-30 apply SSI income methodology over a 6-month budget period using the SSI-Related Medically Needy Income Standard ($1,304.17/mo Jan 2026; $1,330.00/mo eff. Feb 1, 2026 per MEH 39.4.1) and allowing incurred medical expenses plus institutional expenses projected at the Medicaid reimbursement rate.
+    other: WI DHS Worksheet 04 (F-01297) and WI MEH sections 27.5.2 and 27.6.1 test gross countable monthly income without SSI earned or general disregards against a single-month Total Monthly Need ($55 PNA plus institutional care cost, medical expenses, and qualifying IRWE).
+  example: A 67-year-old Wisconsin institutional applicant with $6,000 monthly wages and $2,902.49 monthly qualifying institutional care from July through December 2026 has $17,745.00 six-month SSI-method countable income less $7,980.00 six-month MNIL ($9,765.00 excess), fully covered by $17,414.94 projected institutional care (eligible under the approved State Plan), versus failing DHS Worksheet 04 ($6,000 > $2,957.49 Monthly Need).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/wi/medically_needy/income_level.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/wi/medically_needy/spenddown_budget_months.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal/state statute, 42 C.F.R. section 435.601(f), and Approved State Plan SPAs WI-25-0005 and WI-19-0011 govern exclusively over DHS Worksheet 04. PolicyEngine US evaluates Wisconsin institutional medically needy eligibility strictly under the approved 6-month SSI-method spenddown (using the SSI-Related MNIL and projected Medicaid-rate care) with no independent Worksheet 04 bypass.
+- id: us-wi:medicaid-ltss-under-19-resource-disregard-special-income
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wisconsin's child total resource disregard apply only to medically needy children strictly under age 18 under Approved State Plan SPA WI-20-0016 (leaving Special Income institutional children and 18-year-old ABD medically needy applicants subject to the $2,000 resource limit under SPA WI-25-0005 pp. 65-66 & 94 and WI-20-0013 p. 4), or across all EBD institutional categories for children under age 19 under WI MEH sections 16.1 and 27.5.1?
+  sources:
+  - kind: plan
+    citation: Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (pp. 65-66, 94), SPA WI-20-0016 (Medically Needy Children under Age 18, p. 83), and SPA WI-20-0013 (p. 4)
+    url: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=65
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook sections 16.1 and 27.5.1 (Release 26-03, Aug. 12, 2026)
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm
+  readings:
+    statute: Approved State Plan SPA WI-25-0005 pp. 65-66 and 94 (with WI-20-0013 p. 4 superseding the 2013 Attachment 2.6-A ABD medically needy supplement) apply the $2,000 SSI resource standard to the Special Income institutional group and to ABD medically needy adults (including 18-year-olds), enumerating specific disregards (burial trust excess up to $1,500, LTC partnership disregard, etc.) without a general under-19 child asset disregard. Current Approved SPA WI-20-0016 (MACPro p. 83) restricts the no-resource-test total disregard to the separate Medically Needy Children under Age 18 group.
+    other: WI MEH section 16.1 states that "Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid," and MEH section 27.5.1 incorporates section 16.1 into ILTC asset determinations without carving out the Special Income group or 18-year-olds.
+  example: A disabled 17-year-old Wisconsin nursing-facility applicant with $2,000 monthly unearned income and $2,000 countable resources qualifies under SPECIAL_INCOME ($2,000 resource cap per WI-25-0005 pp. 65-66), whereas an over-resource 17-year-old ($5,000 resources) or 18-year-old ($2,001 resources) without a community spouse fails closed as UNMODELED because the separate under-18 MAGI Medically Needy Children group (SPA WI-20-0016 pp. 18 & 83, no resource test) and optional under-21 institutional group (Attachment 2.2-A p. 54) are outside this ABD screen — while a disabled 20-year-old with $3,500 income, $1,000 resources (<= $2,000), and $10,000 care independently qualifies under the approved ABD Medically Needy group (WI-25-0005 pp. 86-87, 42 C.F.R. section 435.324).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Approved State Plan governs over broader manual text. PolicyEngine US enforces the $2,000 resource standard on WI SPECIAL_INCOME and ABD medically needy applicants per SPA WI-25-0005 pp. 65-66, 86-87, & 94 and WI-20-0013 p. 4; blind/disabled under-21 applicants within $2,000 resources qualify under ABD SPECIAL_INCOME or INSTITUTIONAL_MEDICALLY_NEEDY, while over-resource under-21 applicants without a community spouse fail closed as UNMODELED rather than being evaluated under non-ABD child medically needy rules.
+- id: us-ri:medicaid-ltss-csra-first-of-month-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Is Rhode Island's spousal resource snapshot valued as of the actual start date of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A) and 210-RICR-50-00-6 sections 6.5.2(C)(1)(a) and (C)(2), or as of the first day of the calendar month under section 6.5.2(B)(1)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#c_1_A
+  - kind: regulation
+    citation: 210-RICR-50-00-6 sections 6.5.2(B)(1), 6.5.2(C)(1)(a), and 6.5.2(C)(2)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) (mirrored by the specific assessment text of 210-RICR-50-00-6 sections 6.5.2(C)(1)(a) and (C)(2), pooling resources "as of the date on which continuous LTSS in the health institution began") computes the spousal share as of the actual start date of the first continuous stay.
+    other: 210-RICR-50-00-6 section 6.5.2(B)(1) defines the point of continuous LTSS for a health institution as the first day of the calendar month in which continuous services began.
+  example: For a July 20, 2026 Rhode Island admission where the couple held $100,000 on July 1 and $200,000 on July 20, the federal start-of-stay snapshot yields a $100,000 CSRA versus $50,000 under section 6.5.2(B)(1)'s first-of-month definition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies (consistent with sections 6.5.2(C)(1)(a) and (C)(2)). Callers supply combined countable resources as of the actual start date of the first continuous period of institutionalization.
+- id: us-ri:medicaid-ltss-csra-july-increase-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Rhode Island's maximum Community Spouse Resource Allowance (CSRA) update annually on January 1 under 42 U.S.C. section 1396r-5(g) and CMS guidance, or on July 1 as stated in 210-RICR-50-00-6 section 6.5.2(D)(7)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(g) and CMS CIB (April 27, 2026)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#g
+  - kind: regulation
+    citation: 210-RICR-50-00-6 section 6.5.2(D)(7)
+    url: https://risos-apa-production-public.s3.amazonaws.com/EOHHS/REG_13485_20260707162657508.pdf#page=8
+  readings:
+    statute: 42 U.S.C. section 1396r-5(g) indexes the federal maximum CSRA for each calendar year beginning January 1 ($162,660 effective January 1, 2026).
+    other: 210-RICR-50-00-6 section 6.5.2(D)(7) states that "The maximum amount of resources available under the Community Spouse Resource Standard for a non-LTSS spouse is increased annually on July 1 by the Federal government."
+  example: In February 2026, a Rhode Island couple with $400,000 at institutionalization receives the 2026 federal maximum CSRA of $162,660 under 42 U.S.C. section 1396r-5(g) rather than 2025's $157,920.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The screen applies the January 1 CPI-indexed federal CSRA maximum ($162,660 in 2026) throughout the calendar year.
+- id: us-ri:medicaid-ltss-mmmna-excess-shelter-formula
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Rhode Island compute the community-spouse excess shelter allowance as shelter costs exceeding 30% of the basic MMMNA under 42 U.S.C. section 1396r-5(d)(4), or by deducting shelter costs from the full MMMNA as worded in 210-RICR-50-00-8 section 8.6(C)(1)(d)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(4)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5#d_4
+  - kind: regulation
+    citation: 210-RICR-50-00-8 section 8.6(C)(1)(d)
+    url: https://rules.sos.ri.gov/Regulations/Part/210-50-00-8
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(4) defines excess shelter allowance as the amount by which shelter costs exceed 30% of the basic MMMNA ($793.125 Jan-Jun 2026; $811.50 Jul-Dec 2026).
+    other: 210-RICR-50-00-8 section 8.6(C)(1)(d) states that "To determine the excess shelter allowance, the sum of all shelter costs is deducted from the minimum monthly maintenance of need allowance."
+  example: In July 2026 with $1,000 monthly shelter expenses, 42 U.S.C. section 1396r-5(d)(4) yields $2,705.00 + ($1,000 - $811.50) = $2,893.50 versus $2,705.00 if shelter were compared against the full $2,705.00 MMMNA.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The screen computes excess shelter above 30% of the federal basic MMMNA per 42 U.S.C. section 1396r-5(d)(4).
+- id: us-ri:medicaid-ltss-special-income-limit-gross-vs-ssi-disregards
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Rhode Island's 300% SSI special income limit test gross countable income without section 1382a(b) disregards under 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005, or after applying SSI disregards under the wording of 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: regulation
+    citation: 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) and 42 C.F.R. section 435.1005 cap federal financial participation for the 300% special income group at gross countable income without applying section 1382a(b) SSI income disregards ($20 general or $65 + 1/2 earned); applicants whose SSI-method countable income also exceeds $2,982 route to Rhode Island's SSI-method medically needy pathway under section 6.4(C)(3) and 210-RICR-50-00-2 section 2.5(B)(1), while applicants in the $2,982 gross-to-SSI gap fail closed as UNMODELED.
+    other: 210-RICR-50-00-6 sections 6.4(C)(2)(b)-(c) describe the 300% SSI threshold as "countable income up to three hundred percent (300%) of the SSI rate based on the SSI method in Part 40-00-3 of this Title."
+  example: A Rhode Island nursing-facility applicant with $3,010 gross unearned income exceeds the $2,982 gross 300% special income cap under 42 U.S.C. section 1396b(f)(4)(C) and routes to INSTITUTIONAL_MEDICALLY_NEEDY (where the $20 SSI disregard yields $2,990 > $2,982), while a $2,990 gross unearned applicant ($2,970 SSI-method) falls below 210-RICR-50-00-2 section 2.5(B)(1)'s floor and fails closed as UNMODELED rather than qualifying under SPECIAL_INCOME.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. The 300% SPECIAL_INCOME cap tests gross countable income per 42 U.S.C. section 1396b(f)(4)(C) without SSI disregards or state-only LTCI exclusions; over-cap applicants whose SSI-method countable income exceeds $2,982 route into RI's SSI-method INSTITUTIONAL_MEDICALLY_NEEDY pathway, while those in the $2,982 gross-to-SSI gap fail closed as UNMODELED.
+- id: us-mi:medicaid-ltss-pil-fip-statutory-floor
+  program: medicaid-ltss
+  years:
+    from: 2024
+    type: calendar
+  question: Are Michigan's 1-person Group 2 ABD Medically Needy Protected Income Levels (PILs) for Shelter Areas I-III bound by the statutory floor of 100% of the 1-person FIP payment standard ($363 effective December 1, 2024 under MCL 400.106(1)(b)(iii), FY26 2025 PA 22 section 1605, FY27 2026 PA 21 section 1605, and MDHHS RFT 210), or frozen at the un-updated 2013 RFT 240 table figures ($341 in Areas I-II and $350 in Area III)?
+  sources:
+  - kind: statute
+    citation: MCL 400.106(1)(b)(iii) (Social Welfare Act protected basic maintenance level >= 100% of FIP payment standard)
+    url: https://legislature.mi.gov/Laws/MCL?objectName=mcl-400-106
+  - kind: statute
+    citation: FY26 Appropriation 2025 PA 22 section 1605 (100% of related public assistance standard)
+    url: https://www.legislature.mi.gov/documents/2025-2026/publicact/archive/2025-PA-0022.htm
+  - kind: statute
+    citation: FY27 Appropriation 2026 PA 21 section 1605 (enacted effective July 21, 2026 for FY27 beginning October 1, 2026; 100% of related public assistance standard)
+    url: https://www.legislature.mi.gov/documents/2025-2026/publicact/htm/2026-PA-0021.htm
+  - kind: manual
+    citation: MDHHS Reference Tables Manual RFT 210 (RFB 2025-001, eff. Dec. 1, 2024; 1-person Eligible Grantee FIP standard of $363)
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/210.pdf#page=1
+  - kind: manual
+    citation: MDHHS Reference Tables Manual RFT 240 (RFB 2013-009, 12-1-2013)
+    url: https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf
+  readings:
+    statute: MCL 400.106(1)(b)(iii) mandates that for families of 1 and 2 persons "the protected basic maintenance level must be not less than 100% of the payment standards generally used to determine eligibility in the family independence program," and both FY26 2025 PA 22 section 1605 and FY27 2026 PA 21 section 1605 (effective July 21, 2026; FY27 begins October 1, 2026) set the PIL at "100% of the related public assistance standard." Effective December 1, 2024, MDHHS RFT 210 raised the 1-person Eligible Grantee FIP payment standard to $363, lifting Areas I-III to $363 (while Areas IV-VI remain $375, $391, and $408).
+    other: Un-updated MDHHS RFT 240 (RFB 2013-009) still prints $341 for Shelter Areas I and II and $350 for Shelter Area III.
+  example: A 70-year-old Michigan Shelter Area I nursing-facility applicant with $3,200 gross unearned income ($3,180 after $20 disregard) and $2,827.50 monthly care has a $352.50 balance, which passes the $363 statutory floor under MCL 400.106(1)(b)(iii), 2025 PA 22 section 1605, and 2026 PA 21 section 1605 (versus failing the $341 RFT 240 table).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/mi/medically_needy/protected_income_level.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: State statute governs over un-updated agency reference table. Effective December 1, 2024, Michigan Shelter Areas I-III use the $363 statutory FIP floor while Areas IV-VI remain $375/$391/$408.
+- id: us-ri:medicaid-ltss-flat-rate-ltci-300-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Do unrestricted flat-rate/per-diem long-term care insurance distributions used to pay for LTSS remain countable in Rhode Island's federal 300% SSI special income gross cap under 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1103(a)(5), and SSA POMS SI 00815.050 D.2.c.1, or are they excluded from the 300% cap under 210-RICR-50-00-6 section 6.4(F)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1103(a)(5), and SSA POMS SI 00815.050 D.2.c.1
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: regulation
+    citation: 210-RICR-50-00-6 section 6.4(F)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-6
+  readings:
+    statute: Under 42 U.S.C. section 1396b(f)(4)(C), 20 C.F.R. section 416.1103(a)(5), and SSA POMS SI 00815.050 D.2.c.1, unrestricted flat-rate/per-diem LTCI benefits paid directly to the beneficiary without regard to actual medical expenses are countable gross unearned income for the federal 300% SSI cap ($2,982 in 2026), even if subsequently spent on care.
+    other: 210-RICR-50-00-6 section 6.4(F) states that "Distributions from long-term care insurance policies that are used to pay for long-term services and supports are not treated as income for the purposes of determining Medicaid LTSS eligibility."
+  example: A 75-year-old Rhode Island applicant with $2,900 monthly pension and a $600 unrestricted flat-rate LTCI distribution spent on care ($3,500 gross) exceeds the $2,982 federal 300% cap under 42 U.S.C. section 1396b(f)(4)(C) (and falls below RI's $2,982 medically needy SSI-method floor once § 6.4(F) excludes the $600 in MN budgeting, routing to UNMODELED rather than SPECIAL_INCOME), whereas an applicant with $3,800 pension and $600 qualifying LTCI ($4,400 gross, $3,780 SSI-method) qualifies under INSTITUTIONAL_MEDICALLY_NEEDY with the $600 excluded.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US counts ri_medicaid_ltss_qualifying_ltci_distributions in the federal 300% SPECIAL_INCOME gross cap (limiting non-income exclusion on the 300% cap to federal 20 C.F.R. § 416.1103(a)(5) reimbursements via medicaid_ltss_excluded_non_income) while continuing to exclude ri_medicaid_ltss_qualifying_ltci_distributions in Rhode Island's state SSI-method medically needy calculation per 210-RICR-50-00-6 § 6.4(F).
+- id: us-ri:medicaid-ltss-infrequent-irregular-income-cap
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Rhode Island's SSI-related institutional medically needy budget, does infrequent or irregular income exceeding $30 per calendar quarter (earned) or $60 per calendar quarter (unearned) still receive the first $30/$60 federal exclusion under 42 U.S.C. section 1382a(b)(3), 42 U.S.C. section 1396a(a)(10)(C)(i)(III), and 20 C.F.R. sections 416.1112(c)(2) and 416.1124(c)(6), or does all of it become countable under 210-RICR-40-00-3 section 3.4.2(A)(1)(b)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. sections 1382a(b)(3) and 1396a(a)(10)(C)(i)(III); 20 C.F.R. sections 416.1112(c)(2) and 416.1124(c)(6)
+    url: https://uscode.house.gov/us/usc/t42/s1382a/
+  - kind: regulation
+    citation: 210-RICR-40-00-3 section 3.4.2(A)(1)(a)-(b)
+    url: https://rules.sos.ri.gov/regulations/part/210-40-00-3
+  readings:
+    statute: 42 U.S.C. section 1382a(b)(3) and 20 C.F.R. sections 416.1112(c)(2) and 416.1124(c)(6) exclude the first $30 per calendar quarter of infrequent or irregular earned income and the first $60 per calendar quarter of infrequent or irregular unearned income even when total quarterly infrequent/irregular income exceeds those amounts, and 42 U.S.C. section 1396a(a)(10)(C)(i)(III) bars a more restrictive medically needy methodology.
+    other: 210-RICR-40-00-3 section 3.4.2(A)(1)(a)-(b) disregards amounts less than $30 earned / $60 unearned per calendar quarter, but states that if the amount of irregular/infrequent income is above the disregarded cap, "all of the income is countable."
+  example: A 75-year-old Rhode Island institutional applicant with $3,000 monthly pension and a single $100 irregular unearned gift ($3,100 gross) excludes the first $60 plus the $20 general disregard ($3,020 SSI-method countable) under 42 U.S.C. section 1382a(b)(3) (passing spenddown after the $75 personal needs allowance and $1,745 Medicaid-rate care at the $1,200 MNIL), versus counting the entire $100 ($3,080 SSI-method countable, leaving $1,260 after $75 PNA and $1,745 care and failing spenddown by $60) under 210-RICR-40-00-3 section 3.4.2(A)(1)(b).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US excludes the first $30/quarter of infrequent/irregular earned income and the first $60/quarter of non-overlapping infrequent/irregular unearned income per 42 U.S.C. section 1382a(b)(3) over 210-RICR-40-00-3 section 3.4.2(A)(1)(b)'s all-or-nothing cliff.
+- id: us-ri:medicaid-ltss-spenddown-medicaid-vs-private-pay-rate
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Rhode Island's institutional medically needy spenddown calculation, are projected institutional care expenses deducted at the Medicaid reimbursement rate under 42 C.F.R. section 435.831(g)(1) and Approved State Plan SPA RI-19-0002 p. 5, or at the private-pay rate under 210-RICR-50-00-2 section 2.5(B)(2)?
+  sources:
+  - kind: regulation
+    citation: 42 C.F.R. section 435.831(g)(1)
+    url: https://www.ecfr.gov/current/title-42/section-435.831
+  - kind: plan
+    citation: Approved Rhode Island Medicaid State Plan SPA RI-19-0002, Handling of Excess Income (Spenddown), p. 5
+    url: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/MACPro%20Income%20and%20Resource%20Standards.pdf#page=5
+  - kind: regulation
+    citation: 210-RICR-50-00-2 section 2.5(B)(2)
+    url: https://rules.sos.ri.gov/regulations/part/210-50-00-2
+  readings:
+    statute: Under 42 C.F.R. section 435.831(g)(1) and Approved Rhode Island State Plan SPA RI-19-0002 p. 5 (Section B.2), projected medical institutional expenses deducted to absorb excess income during a medically needy spenddown budget period are projected at the Medicaid reimbursement rate.
+    other: 210-RICR-50-00-2 section 2.5(B)(2) directs deducting the projected cost of LTSS at the private pay rate from excess income and granting medically needy eligibility whenever the private-pay cost absorbs the excess.
+  example: A 75-year-old Rhode Island nursing-facility applicant with $9,920 gross unearned income ($9,900 SSI-countable after $20 disregard), a $75 personal needs allowance (210-RICR-50-00-8 section 8.6(A)(1)(a)), a $10,190 private-pay ceiling, and a $7,500 Medicaid reimbursement rate passes the section 2.5(A) $10,190 private-pay ceiling but leaves $2,325 ($9,900 - $75 - $7,500) above the $1,200 MNIL under the approved Medicaid-rate projection (failing spenddown unless $1,125+ in additional incurred medical expenses exist, whereas deducting the $10,190 private-pay rate would pass with $0 remaining excess).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ri_medicaid_ltss_private_pay_rate.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/ri/medically_needy/private_pay_nursing_facility_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11796
+  state: ruled
+  note: Controlling federal spenddown regulation (42 C.F.R. § 435.831(g)(1)) and CMS-approved State Plan SPA RI-19-0002 p. 5 govern projected spenddown expense deductions (deducting medicaid_ltss_cost_of_care at the Medicaid rate), while 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A)'s projected private-pay rate (ri_medicaid_ltss_private_pay_rate, defaulting to $10,190/mo for nursing facilities) continues to operate as the separate § 2.5(A) medically needy private-pay income ceiling.

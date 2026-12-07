@@ -219,6 +219,9 @@ class medicaid_ltss_couple_countable_income(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
 
         def _month_scoped_batch3(var_name, raw_values):
@@ -258,6 +261,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 )
                 == -1
             )
+            & (person("medicaid_ltss_gross_earned_income_override", period) < 0)
             & (not direct_earned_override)
         )
         used_annual_unearned = (
@@ -269,6 +273,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 )
                 == -1
             )
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
             & (not direct_unearned_override)
         )
         if np.any(used_annual_earned):
