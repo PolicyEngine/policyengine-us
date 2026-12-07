@@ -85,6 +85,15 @@ ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH = MappingProxyType(
     }
 )
 
+# Medicaid post-PHE continuous-enrollment unwinding disproportionately shed
+# lower-cost children and adults in 2024 and 2025, lifting CMS NHE Table 17
+# aggregate Medicaid spending per enrollee by +16.6% (2024) and +12.6% (2025).
+# Transitions into these years bridge per-enrollee medical-cost growth with
+# CMS NHE Table 1 overall per capita National Health Expenditures (+6.1% in
+# 2024, +6.5% in 2025) so unwinding composition shifts are not double-counted
+# on top of matched state baselines.
+MEDICAID_UNWINDING_BRIDGE_YEARS = frozenset({2024, 2025})
+
 # The Trustees' Medicare cost growth rates exclude the effects of the aging of
 # the population and of changes in the sex and time-to-death mix of
 # enrollees (file page 172, footnote 81). Spending per enrollee includes
@@ -2129,6 +2138,185 @@ def extend_aca_required_contribution_percentage(
         )
 
 
+def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> None:
+    """Project state Medicaid spending and enrollment totals past their last authored year.
+
+    In single-household mode, ``medicaid_cost_if_enrolled`` divides
+    ``calibration.gov.hhs.medicaid.totals.spending[state]`` by
+    ``calibration.gov.hhs.medicaid.totals.enrollment[state]`` (the SLCSP index
+    cancels for a lone enrollee). In dataset mode, it divides
+    ``totals.spending[state]`` by the weighted sum of enrolled SLCSP indices,
+    whose weights scale with ``calibration.gov.census.populations.total``.
+
+    Scaling ``totals.enrollment[state]`` by national population growth and
+    ``totals.spending[state]`` by ``per_enrollee_growth * population_growth``
+    keeps both modes aligned on the exact same CMS NHE per-enrollee
+    medical-cost growth path:
+
+    - Transitions into unwinding years (``MEDICAID_UNWINDING_BRIDGE_YEARS``,
+      2024 and 2025) use CMS NHE Table 1 per capita National Health
+      Expenditures growth (``nhe_per_capita``) to avoid double-counting the
+      post-PHE enrollment composition jump in Table 17 Medicaid $/enrollee.
+    - All other years (2026-2034 CMS NHE Table 17 projections and the
+      2035-2100 Medicare Trustees long-range health spending glide) use
+      ``medicaid_spending_per_enrollee`` growth.
+
+    All authored values on or before each state parameter's last dated entry
+    are preserved unchanged, and years after ``end_year`` hold ``end_year``'s
+    values. Callers must extend ``medicaid_spending_per_enrollee`` (and
+    ``nhe_per_capita`` if bridging past 2034) through ``end_year`` first.
+    """
+    medicaid_totals = parameters.calibration.gov.hhs.medicaid.totals
+    spending_node = medicaid_totals.spending
+    enrollment_node = medicaid_totals.enrollment
+    cms = parameters.calibration.gov.hhs.cms
+    medicaid_pe = cms.medicaid_spending_per_enrollee
+    nhe_pc = cms.nhe_per_capita
+    population = parameters.calibration.gov.census.populations.total
+
+    def last_year_of(parameter: Parameter) -> int:
+        if not parameter.values_list:
+            raise ValueError(f"{parameter.name} holds no dated values.")
+        return max(int(value.instant_str[:4]) for value in parameter.values_list)
+
+    def explicit_january_values(parameter: Parameter) -> Dict[int, float]:
+        return {
+            int(value.instant_str[:4]): value.value
+            for value in parameter.values_list
+            if value.instant_str.endswith("-01-01")
+        }
+
+    def validate_positive(name: str, period: str, raw: object) -> float:
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw <= 0
+        ):
+            raise ValueError(
+                f"{name} on {period} must be positive and finite; got {raw!r}."
+            )
+        return float(raw)
+
+    def validate_non_negative(name: str, period: str, raw: object) -> float:
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw < 0
+        ):
+            raise ValueError(
+                f"{name} on {period} must be non-negative and finite; got {raw!r}."
+            )
+        return float(raw)
+
+    spending_states = {
+        name: child
+        for name, child in spending_node.children.items()
+        if isinstance(child, Parameter)
+    }
+    enrollment_states = {
+        name: child
+        for name, child in enrollment_node.children.items()
+        if isinstance(child, Parameter)
+    }
+    if not spending_states or set(spending_states) != set(enrollment_states):
+        raise ValueError(
+            "Medicaid totals.spending and totals.enrollment must define the "
+            "same non-empty set of state parameters."
+        )
+
+    active_spending = []
+    active_enrollment = []
+    for state in sorted(spending_states):
+        sp_param = spending_states[state]
+        sp_last = last_year_of(sp_param)
+        if sp_last < end_year:
+            sp_anchor = validate_non_negative(
+                sp_param.name, f"{sp_last}-12-31", sp_param(f"{sp_last}-12-31")
+            )
+            active_spending.append((sp_param, sp_last, sp_anchor))
+
+        en_param = enrollment_states[state]
+        en_last = last_year_of(en_param)
+        if en_last < end_year:
+            en_anchor = validate_non_negative(
+                en_param.name, f"{en_last}-12-31", en_param(f"{en_last}-12-31")
+            )
+            active_enrollment.append((en_param, en_last, en_anchor))
+
+    if not active_spending and not active_enrollment:
+        return
+
+    min_year = min(
+        *(last for _, last, _ in active_spending),
+        *(last for _, last, _ in active_enrollment),
+    )
+
+    pop_by_year: Dict[int, float] = {}
+    for year in range(min_year, end_year + 1):
+        period = f"{year}-01-01"
+        pop_by_year[year] = validate_positive(
+            population.name, period, population(period)
+        )
+
+    per_enrollee_index: Dict[int, float] = {}
+    if active_spending:
+        min_sp_year = min(last for _, last, _ in active_spending)
+        medicaid_pe_jan = explicit_january_values(medicaid_pe)
+        nhe_pc_jan = explicit_january_values(nhe_pc)
+        per_enrollee_index[min_sp_year] = 1.0
+        for year in range(min_sp_year + 1, end_year + 1):
+            if year in MEDICAID_UNWINDING_BRIDGE_YEARS:
+                prev_val = validate_positive(
+                    nhe_pc.name, f"{year - 1}-01-01", nhe_pc_jan.get(year - 1)
+                )
+                curr_val = validate_positive(
+                    nhe_pc.name, f"{year}-01-01", nhe_pc_jan.get(year)
+                )
+            else:
+                prev_val = validate_positive(
+                    medicaid_pe.name,
+                    f"{year - 1}-01-01",
+                    medicaid_pe_jan.get(year - 1),
+                )
+                curr_val = validate_positive(
+                    medicaid_pe.name, f"{year}-01-01", medicaid_pe_jan.get(year)
+                )
+            per_enrollee_index[year] = per_enrollee_index[year - 1] * (
+                curr_val / prev_val
+            )
+
+    for en_param, en_last, en_anchor in active_enrollment:
+        pop_base = pop_by_year[en_last]
+        for year in range(en_last + 1, end_year + 1):
+            en_param.update(
+                period=f"year:{year}-01-01:1",
+                value=en_anchor * (pop_by_year[year] / pop_base),
+            )
+        en_param.update(
+            start=instant(f"{end_year}-01-01"),
+            value=en_param(f"{end_year}-01-01"),
+        )
+
+    for sp_param, sp_last, sp_anchor in active_spending:
+        pop_base = pop_by_year[sp_last]
+        pe_base = per_enrollee_index[sp_last]
+        for year in range(sp_last + 1, end_year + 1):
+            sp_param.update(
+                period=f"year:{year}-01-01:1",
+                value=sp_anchor
+                * (per_enrollee_index[year] / pe_base)
+                * (pop_by_year[year] / pop_base),
+            )
+        sp_param.update(
+            start=instant(f"{end_year}-01-01"),
+            value=sp_param(f"{end_year}-01-01"),
+        )
+
+
 def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     """
     Extend all uprating parameters through 2100.
@@ -2335,6 +2523,42 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_day=1,
         long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     )
+
+    # CMS per capita National Health Expenditures (January values, last
+    # projection year 2034). Bridges 2024-2025 Medicaid medical-cost growth
+    # across post-PHE unwinding without double-counting enrollment composition
+    # shifts. Growth glides from CMS's 2033-2034 rate to the Medicare Trustees'
+    # long-range per capita health spending rates, and later years hold the
+    # 2100 value.
+    extend_parameter_values(
+        parameters.calibration.gov.hhs.cms.nhe_per_capita,
+        last_projected_year=2034,
+        end_year=END_YEAR,
+        period_month=1,
+        period_day=1,
+        long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    )
+
+    # CMS Medicaid spending per enrollee (January values, last projection year
+    # 2034). Drives post-unwinding Medicaid medical-cost uprating from 2026
+    # onward. Growth glides from CMS's 2033-2034 rate (4.6%) to the Medicare
+    # Trustees' long-range per capita health spending rates (4.3% in 2050,
+    # 4.1% in 2100), and later years hold the 2100 value.
+    extend_parameter_values(
+        parameters.calibration.gov.hhs.cms.medicaid_spending_per_enrollee,
+        last_projected_year=2034,
+        end_year=END_YEAR,
+        period_month=1,
+        period_day=1,
+        long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    )
+
+    # State Medicaid spending and enrollment totals (authored through FY2024).
+    # Extend post-2024 enrollment with CBO population growth and spending with
+    # unwinding-bridged CMS NHE per-enrollee growth times population growth so
+    # both single-household and dataset per-enrollee Medicaid costs grow at the
+    # same medical-cost path through 2100.
+    extend_medicaid_totals(parameters, end_year=END_YEAR)
 
     # ACA applicable percentage tables (26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc.
     # 2014-37 sections 3-4, 90 FR 27074, Rev. Proc. 2026-26 section 2). Years

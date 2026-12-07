@@ -14,11 +14,11 @@
   output:
     # For a single household the cost index cancels, leaving TX spending / enrollment;
     # an enrolled person's medicaid_cost passes that computed value through unchanged.
-    # 2026 reads the latest pair: FY2024 spending $50,974,507,372 / January 2024
-    # enrollment 4,295,157 = $11,867.90. Main had $13,708.50, FY2023 spending
-    # ($57,284,033,548) over October 2024 enrollment (4,178,724).
-    medicaid_cost_if_enrolled: 11_867.90
-    medicaid_cost: 11_867.90
+    # 2026 projects the FY2024 pair ($50,974,507,372 / 4,295,157 = $11,867.90) by
+    # unwinding-bridged CMS NHE medical-cost growth: (16,486 / 15,474) x (13,082 / 12,442)
+    # = 1.1202027920 -> $13,294.46.
+    medicaid_cost_if_enrolled: 13_294.46
+    medicaid_cost: 13_294.46
 
 - name: Medicaid cost is zero for a non-enrollee despite a positive per-capita cost.
   period: 2026
@@ -55,7 +55,7 @@
     medicaid_cost_if_enrolled: 10_191.88
     medicaid: 10_191.88
 
-- name: Case 4, a lone New Jersey adult in 2026 uses FY2024 spending and January 2024 enrollment.
+- name: Case 4, a lone New Jersey adult in 2026 uses NHE-uprated FY2024 spending and enrollment.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -69,11 +69,11 @@
         members: [person1]
         state_code: NJ
   output:
-    # Years after 2024 reuse the FY2024 pair: $23,426,076,809 / 2,030,400 =
-    # $11,537.67. Main had $12,919.58, FY2023 spending over October 2024
-    # enrollment (1,753,610).
-    medicaid_cost_if_enrolled: 11_537.67
-    medicaid: 11_537.67
+    # 2026 projects the FY2024 NJ pair ($23,426,076,809 / 2,030,400 = $11,537.67)
+    # by unwinding-bridged CMS NHE growth: (16,486 / 15,474) x (13,082 / 12,442)
+    # = 1.1202027920 -> $12,924.53.
+    medicaid_cost_if_enrolled: 12_924.53
+    medicaid: 12_924.53
 
 - name: Case 5, a lone New Jersey adult in 2024 uses FY2024 spending and January 2024 enrollment.
   period: 2024
