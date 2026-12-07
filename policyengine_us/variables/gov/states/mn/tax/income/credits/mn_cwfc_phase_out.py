@@ -10,8 +10,8 @@ class mn_cwfc_phase_out(Variable):
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.4",
         "https://www.revisor.mn.gov/statutes/cite/290.0671#stat.290.0671.1",
+        # PDF pages 1-2, 5
         "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=5",
     )
     defined_for = "mn_wfc_eligible"
 

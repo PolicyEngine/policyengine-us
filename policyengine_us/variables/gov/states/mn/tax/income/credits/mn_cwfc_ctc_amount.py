@@ -8,6 +8,7 @@ class mn_cwfc_ctc_amount(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.2",
         "https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.3",
         "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=1",
     )

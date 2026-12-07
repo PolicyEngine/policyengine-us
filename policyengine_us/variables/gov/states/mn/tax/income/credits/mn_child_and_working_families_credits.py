@@ -10,7 +10,7 @@ class mn_child_and_working_families_credits(Variable):
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.4",
         "https://www.revisor.mn.gov/statutes/cite/290.0671",
-        "https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-23.pdf",
+        "https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-23.pdf#page=1",
         "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=2",
     )
     defined_for = StateCode.MN

@@ -26,15 +26,18 @@
     people:
       person1:
         age: 45
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
-        members: [person1]
+        members: [person1, person2]
         mn_wfc_eligible: true
         eitc_earned_income: 9_480
         mn_cwfc_qualifying_older_children: 1
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: MN
   output:
     # 4% x 9,480 = 379.20, plus 1,000 for one qualifying older child.
@@ -47,15 +50,22 @@
     people:
       person1:
         age: 45
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
+      person3:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
     tax_units:
       tax_unit:
-        members: [person1]
+        members: [person1, person2, person3]
         mn_wfc_eligible: true
         eitc_earned_income: 20_000
         mn_cwfc_qualifying_older_children: 2
     households:
       household:
-        members: [person1]
+        members: [person1, person2, person3]
         state_code: MN
   output:
     # Line 3 caps earnings at 9,480: 4% x 9,480 = 379.20, plus 2,270.
@@ -68,15 +78,30 @@
     people:
       person1:
         age: 50
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
+      person3:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+      person4:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+      person5:
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
     tax_units:
       tax_unit:
-        members: [person1]
+        members: [person1, person2, person3, person4, person5]
         mn_wfc_eligible: true
         eitc_earned_income: 0
         mn_cwfc_qualifying_older_children: 4
     households:
       household:
-        members: [person1]
+        members: [person1, person2, person3, person4, person5]
         state_code: MN
   output:
     # Line 4 is 0; line 5 is 2,710 for three or more qualifying older children.
@@ -89,15 +114,18 @@
     people:
       person1:
         age: 45
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
-        members: [person1]
+        members: [person1, person2]
         mn_wfc_eligible: false
         eitc_earned_income: 9_480
         mn_cwfc_qualifying_older_children: 1
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: MN
   output:
     mn_cwfc_wfc_amount: 0
