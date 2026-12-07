@@ -141,6 +141,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
+        from policyengine_us.tools.ltss_mn_inputs import compute_ltss_month_age
+
         p = parameters(period).gov.hhs.medicaid.eligibility.long_term_care.financial
         state = person.household("state_code", period)
         states = state.possible_values
@@ -227,6 +229,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         individual_ssi_resource_state = texas_or_delaware | (
             transfer_window_state
@@ -247,6 +252,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & (state != states.CT)
             & (state != states.IL)
             & (state != states.ME)
+            & (state != states.NH)
+            & (state != states.VT)
+            & (state != states.HI)
         )
         # Virginia Families & Children institutional group (DMAS M1460.200,
         # M1460.500, M0330.501, & M0310.105): children under age 18 (including
@@ -448,6 +456,26 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     )
                     == 2
                 ),
+                (state == states.NH)
+                & (assistance_unit_size == 1)
+                & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
+                & (
+                    compute_ltss_month_age(
+                        person,
+                        period,
+                        branch_name=getattr(
+                            getattr(person, "simulation", None),
+                            "branch_name",
+                            "default",
+                        ),
+                    )[0]
+                    < 18
+                ),
+                (state == states.NH) & (assistance_unit_size == 1),
+                (state == states.VT) & (assistance_unit_size == 1),
+                (state == states.VT) & (assistance_unit_size == 2),
+                (state == states.HI) & (assistance_unit_size == 1),
+                (state == states.HI) & (assistance_unit_size == 2),
             ],
             [
                 p.va.resources.families_and_children_18_to_20_unmarried,
@@ -494,6 +522,12 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                     ),
                     p.me.resources.savings_exclusion_couple,
                 ),
+                p.nh.resources.medically_needy_minor_individual,
+                p.nh.resources.individual,
+                p.vt.resources.individual,
+                p.vt.resources.couple,
+                p.hi.resources.individual,
+                p.hi.resources.couple,
             ],
             default=0,
         )
@@ -1045,6 +1079,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.MO)
             | (state == states.CT)
             | (state == states.IL)
+            | (state == states.NH)
         )
         csra_floor64 = select(
             [
@@ -1172,6 +1207,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         me_pre_1989 = (state == states.ME) & person(
             "me_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        nh_pre_1989 = (state == states.NH) & person(
+            "nh_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        vt_pre_1989 = (state == states.VT) & person(
+            "vt_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        hi_pre_1989 = (state == states.HI) & person(
+            "hi_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         il_is_init_early = np.asarray(
             person("medicaid_ltss_is_initial_eligibility_determination", period),
             dtype=bool,
@@ -1213,6 +1257,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~ct_pre_1989
             & ~il_pre_1989
             & ~me_pre_1989
+            & ~nh_pre_1989
+            & ~vt_pre_1989
+            & ~hi_pre_1989
             & ~((state == states.IL) & ~il_is_init_early & (il_prior_raw32 >= 0.0))
             & ~has_csra_cents
             & ~direct_csra_override_mask
@@ -2285,6 +2332,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -2315,6 +2365,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.CT)
             | (state == states.IL)
             | (state == states.ME)
+            | (state == states.NH)
+            | (state == states.VT)
+            | (state == states.HI)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -2634,7 +2687,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | mo_pre_1989
             | ct_pre_1989
             | il_pre_1989
-            | me_pre_1989,
+            | me_pre_1989
+            | nh_pre_1989
+            | vt_pre_1989
+            | hi_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )
@@ -3263,6 +3319,55 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 community_spouse_eligible
                 | (np.round(il_res_ex_cs, 6) <= np.round(il_rem_exp_r, 6)),
                 community_spouse_eligible,
+            )
+        nh_special_disregard_spousal = (
+            (state == states.NH)
+            & has_community_spouse
+            & (assistance_unit_size == 1)
+            & (pathway == pathways.SPECIAL_INCOME)
+        )
+        community_spouse_eligible = where(
+            nh_special_disregard_spousal,
+            no_community_spouse_eligible,
+            community_spouse_eligible,
+        )
+        if np.any((state == states.VT) & (assistance_unit_size == 2)):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_vt_couple_budgets64,
+            )
+
+            _vt_res_dec = compute_vt_couple_budgets64(person, period, parameters)
+            _vt_cpl_mask = (state == states.VT) & (assistance_unit_size == 2)
+            _vt_use_ind_r = _vt_cpl_mask & _vt_res_dec["vt_choose_ind"]
+            _vt_ind_ok = np.round(_vt_res_dec["vt_own_res64"], 6) <= np.round(
+                float(p.vt.resources.individual), 6
+            )
+            _vt_cpl_ok = np.round(_vt_res_dec["vt_joint_res64"], 6) <= np.round(
+                float(p.vt.resources.couple), 6
+            )
+            no_community_spouse_eligible = where(
+                _vt_cpl_mask,
+                where(_vt_use_ind_r, _vt_ind_ok, _vt_cpl_ok),
+                no_community_spouse_eligible,
+            )
+        if np.any((state == states.HI) & (assistance_unit_size == 2)):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_hi_ltss_net_and_ocn64,
+            )
+
+            _hi_res_dec = compute_hi_ltss_net_and_ocn64(person, period, parameters)
+            _hi_cpl_mask = (state == states.HI) & (assistance_unit_size == 2)
+            _hi_use_sep_r = _hi_cpl_mask & _hi_res_dec["hi_use_sep"]
+            _hi_ind_ok = np.round(_hi_res_dec["hi_own_res64"], 6) <= np.round(
+                float(p.hi.resources.individual), 6
+            )
+            _hi_cpl_ok = np.round(_hi_res_dec["hi_joint_res64"], 6) <= np.round(
+                float(p.hi.resources.couple), 6
+            )
+            no_community_spouse_eligible = where(
+                _hi_cpl_mask,
+                where(_hi_use_sep_r, _hi_ind_ok, _hi_cpl_ok),
+                no_community_spouse_eligible,
             )
         modeled_pathway = pathway != pathways.UNMODELED
 

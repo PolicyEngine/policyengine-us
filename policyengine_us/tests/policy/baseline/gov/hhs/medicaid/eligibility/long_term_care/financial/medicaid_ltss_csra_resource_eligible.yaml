@@ -7951,3 +7951,124 @@
   output:
     medicaid_ltss_csra_resource_eligible:
       2026-07: [true, true, false, true, true, true, false, false]
+
+- name: Batch 15 — New Hampshire ($7,500 limit, NH-24-0006 § C special-income spousal asset disregard, and medically needy federal 50%-snapshot CSRA), Vermont ($2,000 ind / $3,000 couple + flat $162,660 CSRA), and Hawaii ($2,000 ind / $3,000 couple + flat $162,660 CSRA).
+  period: 2026-07
+  input:
+    people:
+      nh_7500_pass:
+        # Conflict us-nh:medicaid-ltss-resource-limit-7500-vs-2500: RSA 167:4-f, He-W 856.07 & NH-24-0006 -> $7,500 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 7_500
+      nh_7500_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 500
+        medicaid_ltss_individual_countable_resources: 7_500.01
+      nh_special_spousal_disregard_pass:
+        # NH-24-0006 § C: special-income (<= $2,982) institutional applicant disregards community spouse's $200,000 assets!
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 7_500
+        medicaid_ltss_community_spouse_countable_resources: 200_000
+      nh_csra_pass:
+        # Medically needy (> $2,982) MCCA snapshot: $100,000 snapshot -> 50% = $50,000 + $7,500 = $57,500 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_individual_countable_resources: 57_500
+      nh_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_individual_countable_resources: 57_500.01
+      vt_flat_csra_pass:
+        # HBEE § 29.10(e)(2)(i)(B)(I): flat $162,660 CSRA + $2,000 = $164,660 PASS even with $20k snapshot.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 20_000
+        medicaid_ltss_individual_countable_resources: 164_660
+      vt_flat_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 20_000
+        medicaid_ltss_individual_countable_resources: 164_671.13
+      hi_flat_csra_pass:
+        # HAR § 17-1725.1-50(a): flat $162,660 CSRA + $2,000 = $164,660 PASS.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 20_000
+        medicaid_ltss_individual_countable_resources: 164_660
+      hi_flat_csra_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 20_000
+        medicaid_ltss_individual_countable_resources: 164_671.13
+    marital_units:
+      m1: {members: [nh_7500_pass]}
+      m2: {members: [nh_7500_fail]}
+      m3: {members: [nh_special_spousal_disregard_pass]}
+      m4: {members: [nh_csra_pass]}
+      m5: {members: [nh_csra_fail]}
+      m6: {members: [vt_flat_csra_pass]}
+      m7: {members: [vt_flat_csra_fail]}
+      m8: {members: [hi_flat_csra_pass]}
+      m9: {members: [hi_flat_csra_fail]}
+    households:
+      h1: {members: [nh_7500_pass], state_code: {2026: NH}}
+      h2: {members: [nh_7500_fail], state_code: {2026: NH}}
+      h3: {members: [nh_special_spousal_disregard_pass], state_code: {2026: NH}}
+      h4: {members: [nh_csra_pass], state_code: {2026: NH}}
+      h5: {members: [nh_csra_fail], state_code: {2026: NH}}
+      h6: {members: [vt_flat_csra_pass], state_code: {2026: VT}}
+      h7: {members: [vt_flat_csra_fail], state_code: {2026: VT}}
+      h8: {members: [hi_flat_csra_pass], state_code: {2026: HI}}
+      h9: {members: [hi_flat_csra_fail], state_code: {2026: HI}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, true, true, false, true, false, true, false]

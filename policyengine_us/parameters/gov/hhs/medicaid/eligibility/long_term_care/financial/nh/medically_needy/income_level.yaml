@@ -1,0 +1,17 @@
+description: New Hampshire monthly Protected Income Level (PIL) for a single-person adult medically needy assistance group ($939 effective July 1, 2025 per CMS-approved SPA NH-25-0019 p. 7 and Adopted N.H. Code Admin. R. He-W 858.04 Table 800; adjusted annually each July 1 by the January 1 SSA COLA under Laws of 2024, Ch. 95 [HB 1236], RSA 167:3-c, I, and Adopted He-W 858.04(c) [Doc. #14567, eff. April 24, 2026], yielding $966 effective July 1, 2026 under the 2.8% 2026 SSA COLA — $939 * 1.028 = $965.292 rounded up to the next whole dollar; note that Adopted He-W 858.04(c) establishes the July 1 SSA COLA adjustment without specifying a statutory ceiling).
+values:
+  2025-07-01: 939
+  2026-07-01: 966
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Hampshire Medicaid LTSS medically needy Protected Income Level (1 person)
+  reference:
+    - title: CMS-Approved New Hampshire State Plan Amendment NH-25-0019 p. 7 (eff. July 1, 2025)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/NH-25-0019.pdf#page=7
+    - title: Adopted N.H. Code Admin. R. He-W 858.04 Table 800 & (c) (Doc. #14567, eff. April 24, 2026)
+      href: https://gc.nh.gov/rules/adoptions/adoptions/Effective%20Adopted%20Rules%20as%20Filed%20-%20Awaiting%20Certification/14567%20%28NN%202026-35%29%20Protected%20Income%20Level%20He-W%20858.04%20eff%204-24-26.pdf#page=1
+    - title: Social Security Administration 2026 2.8% Cost-of-Living Adjustment (Oct. 24, 2025)
+      href: https://www.ssa.gov/news/en/press/releases/2025-10-24.html
+    - title: N.H. Code Admin. R. He-W 876.01(c)
+      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-876.01

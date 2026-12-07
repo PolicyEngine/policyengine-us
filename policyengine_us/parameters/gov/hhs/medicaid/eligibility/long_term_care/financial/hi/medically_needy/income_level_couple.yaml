@@ -1,0 +1,12 @@
+description: Hawaii Medically Needy Income Level (MNIL) for a two-person ABD household equal to 50% of the 2006 Hawaii Federal Poverty Level ($632/month; SPA HI-19-0001 p. 12).
+values:
+  2026-01-01: 632
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii Medicaid LTSS medically needy income level (couple)
+  reference:
+    - title: Haw. Code R. § 17-1719-11.1(a)(2) & § 17-1730.1-11
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/11/HAR-17-1719-AGED-BLIND-AND-DISABLED-GROUP-Final-10-31-16.pdf#page=7
+    - title: Hawaii Med-QUEST 2026 MAGI and MAGI-Excepted Income Standards Chart p. 2
+      href: https://medquest.hawaii.gov/api/media/file/2026%20PPDO%20MAGI%20and%20MAGI-Excepted%20Income%20Standards%20CHART.pdf#page=2

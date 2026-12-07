@@ -177,6 +177,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.MA)
             | (state == states.CT)
             | (state == states.ME)
+            | (state == states.HI)
         )
         federal_floor_limit = min_(p.home_equity.minimum_limit, p.home_equity.limit)
         # 42 U.S.C. § 1396p(f)(1)(B)-(C) & P.L. 119-21: New Mexico's fixed
@@ -1176,6 +1177,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.CT) & raw_hosp)
             | ((state == states.IL) & raw_hosp)
             | ((state == states.ME) & raw_hosp)
+            | ((state == states.NH) & raw_hosp)
+            | ((state == states.VT) & raw_hosp)
+            | ((state == states.HI) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(

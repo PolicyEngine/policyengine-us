@@ -57486,3 +57486,441 @@ def test_batch14_round6_ct_reformed_countable_income():
     )
     del sim
     gc.collect()
+
+
+def test_batch15_nh_vt_hi_invariants():
+    """Verify Batch 15 (NH, VT, HI) runtime-mutation, branch-isolation, axis, and Core reform invariants (declarative threshold/couple/spenddown cases live in is_medicaid_ltss_income_eligible.yaml)."""
+    YEAR = "2026"
+
+    # 1. NH runtime Simulation.set_input August facility rate $6,000 overrides July $8,000.
+    sim_nh_rt = Simulation(
+        situation={
+            "people": {
+                "nh_rate_a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 8_000.0,
+                        "2026-08": 8_000.0,
+                    },
+                    "nh_medicaid_ltss_monthly_facility_rate": {"2026-07": 8_000.0},
+                },
+                "nh_rate_peer": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 6_000.0
+                    },
+                    "nh_medicaid_ltss_monthly_facility_rate": {"2026-08": 6_000.0},
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["nh_rate_a"]},
+                "m2": {"members": ["nh_rate_peer"]},
+            },
+            "households": {
+                "h1": {
+                    "members": ["nh_rate_a", "nh_rate_peer"],
+                    "state_code": {YEAR: "NH"},
+                }
+            },
+        }
+    )
+    sim_nh_rt.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        [6_000.0, 6_000.0],
+    )
+    assert not bool(
+        sim_nh_rt.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    )
+    del sim_nh_rt
+
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    # 2. HI honors Core formula reform on medicaid_ltss_countable_income ($4,000 -> MN & FAIL).
+    class _HiRefCountableR4(Reform):
+        def apply(self):
+            class medicaid_ltss_countable_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 4_000.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sim_hi_ref = Simulation(
+        reform=_HiRefCountableR4,
+        situation={
+            "people": {
+                "hi_p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                }
+            },
+            "marital_units": {"m": {"members": ["hi_p"]}},
+            "households": {"h": {"members": ["hi_p"], "state_code": {YEAR: "HI"}}},
+        },
+    )
+    assert (
+        sim_hi_ref.calculate(
+            "medicaid_ltss_financial_pathway", "2026-07"
+        ).decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert not bool(
+        sim_hi_ref.calculate("is_medicaid_ltss_income_eligible", "2026-07")[0]
+    )
+    del sim_hi_ref
+
+    # Round-5 runtime/reform regressions (NH P1 #1 branch isolation + axis $0 rate;
+    # HI P1 #13 formula-reformed care in same-room selector; HI P2 #3 Core abolition).
+    # 1. NH P1 #1a: Parent runtime August facility-rate override does NOT leak into pre-existing branch.
+    sim_nh_br = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 7_500.0,
+                        "2026-08": 7_500.0,
+                    },
+                    "nh_medicaid_ltss_monthly_facility_rate": {"2026-07": 8_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "NH"}}},
+        }
+    )
+    br_nh = sim_nh_br.get_branch("br_r5")
+    sim_nh_br.set_input("nh_medicaid_ltss_monthly_facility_rate", "2026-08", [0.0])
+    assert not bool(
+        sim_nh_br.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0]
+    )
+    assert bool(br_nh.calculate("is_medicaid_ltss_income_eligible", "2026-08")[0])
+    del br_nh, sim_nh_br
+
+    # 2. HI P1 #13: Same-room selector resolves formula-reformed care alongside explicit care.
+    class _HiCareReformR5(Reform):
+        def apply(self):
+            class medicaid_ltss_cost_of_care(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 2_826.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_cost_of_care)
+
+    sim_hi_care = Simulation(
+        reform=_HiCareReformR5,
+        situation={
+            "people": {
+                "s1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_489.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 1_500.0},
+                },
+                "s2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 2},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 2_489.0},
+                },
+            },
+            "marital_units": {"m": {"members": ["s1", "s2"]}},
+            "households": {"h": {"members": ["s1", "s2"], "state_code": {YEAR: "HI"}}},
+        },
+    )
+    assert list(
+        sim_hi_care.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    del sim_hi_care
+
+    # 4. HI P2 #3: Core abolition of medicaid_ltss_countable_income defeats shadow $4,000 override.
+    ref_hi_abol = Reform.from_dict(
+        {
+            "gov.abolitions.medicaid_ltss_countable_income": {
+                "2026-01-01.2100-12-31": True
+            }
+        },
+        country_id="us",
+    )
+    sim_hi_abol = Simulation(
+        reform=ref_hi_abol,
+        situation={
+            "people": {
+                "p": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 4_000.0},
+                }
+            },
+            "marital_units": {"m": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "state_code": {YEAR: "HI"}}},
+        },
+    )
+    assert bool(sim_hi_abol.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim_hi_abol
+
+    # 5. NH R6 #1a: Pre-existing branch with an unrelated applicant's August rate stored
+    # stays isolated when the parent writes $0 to the first applicant's August rate.
+    sim_nh_iso = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 7_500.0,
+                        "2026-08": 7_500.0,
+                    },
+                    "nh_medicaid_ltss_monthly_facility_rate": {"2026-07": 8_000.0},
+                },
+                "p2": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {
+                        "2026-07": "INSTITUTIONAL",
+                        "2026-08": "INSTITUTIONAL",
+                    },
+                    "medicaid_ltss_waiver": {"2026-07": "NONE", "2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {
+                        "2026-07": 1,
+                        "2026-08": 1,
+                    },
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-07": 7_500.0,
+                        "2026-08": 7_500.0,
+                    },
+                    "nh_medicaid_ltss_monthly_facility_rate": {
+                        "2026-07": 8_000.0,
+                        "2026-08": 8_000.0,
+                    },
+                },
+            },
+            "marital_units": {
+                "m1": {"members": ["p1"]},
+                "m2": {"members": ["p2"]},
+            },
+            "households": {"h": {"members": ["p1", "p2"], "state_code": {YEAR: "NH"}}},
+        }
+    )
+    br_nh_iso = sim_nh_iso.get_branch("br_r6_iso")
+    sim_nh_iso.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate", "2026-08", [0.0, 8_000.0]
+    )
+    assert list(
+        sim_nh_iso.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [False, True]
+    assert list(
+        br_nh_iso.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [True, True]
+    del br_nh_iso, sim_nh_iso
+
+    # 5. NH R7 P1 #1: Branch and nested branch preserve saved $0 facility-rate
+    # override even after a second parent write overwrites [0, 8000] -> [8000, 8000].
+    sim_nh_r7 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 7_500.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 8_000.0},
+                    "nh_medicaid_ltss_elects_six_month_in_and_out": {"2026-08": True},
+                },
+                "b": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {"2026-08": "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {"2026-08": "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-08": 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {
+                        "2026-08": 7_500.0
+                    },
+                    "medicaid_ltss_cost_of_care": {"2026-08": 8_000.0},
+                    "nh_medicaid_ltss_elects_six_month_in_and_out": {"2026-08": True},
+                },
+            },
+            "marital_units": {"m1": {"members": ["a"]}, "m2": {"members": ["b"]}},
+            "households": {
+                "h1": {"members": ["a"], "state_code": {YEAR: "NH"}},
+                "h2": {"members": ["b"], "state_code": {YEAR: "NH"}},
+            },
+        }
+    )
+    sim_nh_r7.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([0.0, 8_000.0], dtype=np.float32),
+    )
+    br_nh_r7 = sim_nh_r7.get_branch("br_nh_r7")
+    br_nh_r7_nest = br_nh_r7.get_branch("br_nh_r7_nest")
+    sim_nh_r7.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([8_000.0, 8_000.0], dtype=np.float32),
+    )
+    assert list(
+        br_nh_r7.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [False, True]
+    assert list(
+        br_nh_r7_nest.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(
+            bool
+        )
+    ) == [False, True]
+    assert list(
+        sim_nh_r7.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [True, True]
+    # Batch 15 R8 P1 #1: Nested branch forked from br1 after br1 writes
+    # [0, 8000] retains br1's pre-fork [0, 8000] array even after br1 is
+    # overwritten with [8000, 8000].
+    br_nh_r8_1 = sim_nh_r7.get_branch("br_nh_r8_1")
+    br_nh_r8_1.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([0.0, 8_000.0], dtype=np.float32),
+    )
+    br_nh_r8_2 = br_nh_r8_1.get_branch("br_nh_r8_2")
+    br_nh_r8_1.set_input(
+        "nh_medicaid_ltss_monthly_facility_rate",
+        "2026-08",
+        np.array([8_000.0, 8_000.0], dtype=np.float32),
+    )
+    assert list(
+        br_nh_r8_2.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [False, True]
+    assert list(
+        br_nh_r8_1.calculate("is_medicaid_ltss_income_eligible", "2026-08").astype(bool)
+    ) == [True, True]
+    del br_nh_r8_2, br_nh_r8_1, br_nh_r7_nest, br_nh_r7, sim_nh_r7
+
+    # 6. Batch 15 R9 P1 #10: NH & HI honor Core formula-supplied incurred facility bills.
+    class _B15FacRefR9(Reform):
+        def apply(self):
+            class medicaid_ltss_incurred_facility_care_expenses(Variable):
+                def formula(person, period, parameters):
+                    st = person.household(
+                        "state_code", period.this_year
+                    ).decode_to_str()
+                    return np.where(st == "NH", 3_034.0, 2_511.0).astype(np.float32)
+
+            self.update_variable(medicaid_ltss_incurred_facility_care_expenses)
+
+    sim_r9_fac = Simulation(
+        reform=_B15FacRefR9,
+        situation={
+            "people": {
+                "nh": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_countable_income": {PERIOD: 4_000.0},
+                },
+                "hi": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 3_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 2_000.0},
+                },
+            },
+            "marital_units": {"m1": {"members": ["nh"]}, "m2": {"members": ["hi"]}},
+            "households": {
+                "h1": {"members": ["nh"], "state_code": {YEAR: "NH"}},
+                "h2": {"members": ["hi"], "state_code": {YEAR: "HI"}},
+            },
+        },
+    )
+    assert list(
+        sim_r9_fac.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [True, True]
+    del sim_r9_fac
+
+    # 10. Batch 15 R9 P2 #4: SSI general exclusion reform to $0 flows through HI & VT.
+    ref_ssi_g0 = Reform.from_dict(
+        {"gov.ssa.ssi.income.exclusions.general": {"2026-01-01.2100-12-31": 0}},
+        country_id="us",
+    )
+    sim_r9_g0 = Simulation(
+        reform=ref_ssi_g0,
+        situation={
+            "people": {
+                "hi": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 1_540.0},
+                },
+                "vt": {
+                    "age": {YEAR: 75},
+                    "is_ssi_aged_blind_disabled": {YEAR: True},
+                    "medicaid_ltss_setting": {PERIOD: "INSTITUTIONAL"},
+                    "medicaid_ltss_waiver": {PERIOD: "NONE"},
+                    "medicaid_ltss_non_delaware_assistance_unit_size": {PERIOD: 1},
+                    "medicaid_ltss_reported_gross_unearned_income": {PERIOD: 5_000.0},
+                    "medicaid_ltss_cost_of_care": {PERIOD: 3_525.07},
+                },
+            },
+            "marital_units": {"m1": {"members": ["hi"]}, "m2": {"members": ["vt"]}},
+            "households": {
+                "h1": {"members": ["hi"], "state_code": {YEAR: "HI"}},
+                "h2": {"members": ["vt"], "state_code": {YEAR: "VT"}},
+            },
+        },
+    )
+    assert list(
+        sim_r9_g0.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
+    ) == [False, False]
+    del sim_r9_g0

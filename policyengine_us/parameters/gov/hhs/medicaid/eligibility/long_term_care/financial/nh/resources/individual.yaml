@@ -1,0 +1,12 @@
+description: New Hampshire effective individual countable resource limit for nursing facility Medicaid after the statutory $6,000 resource disregard ($1,500 base + $6,000 disregard = $7,500; medically needy disregard brings effective limit to $7,500).
+values:
+  2026-01-01: 7_500
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Hampshire Medicaid LTSS effective individual resource limit
+  reference:
+    - title: N.H. Rev. Stat. Ann. § 167:4-f
+      href: https://gc.nh.gov/rsa/html/XII/167/167-4-f.htm
+    - title: N.H. Code Admin. R. He-W 876.01(b)
+      href: https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-W-876.01
