@@ -17,7 +17,8 @@
 
 # Cases 3-10: income limit 50,000; base 372; maximum 1,800.
 # Rebate = 372 + (1,800 - 372) x (50,000 - income) / 50,000, with the share
-# kept between 0 and 1, then capped at property taxes paid.
+# kept between 0 and 1, rounded to the whole dollar through 2024, then capped
+# at property taxes paid.
 
 - name: Case 3, income at the limit, get the $372 base.
   period: 2023
@@ -64,8 +65,8 @@
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
     real_estate_taxes: 2_000
   output:
-    # 372 + 1,428 x 1 / 50,000 = 372.03.
-    co_denver_homeowner_property_tax_relief: 372.03
+    # 372 + 1,428 x 1 / 50,000 = 372.03, rounded to 372 through 2024.
+    co_denver_homeowner_property_tax_relief: 372
 
 - name: Case 7, zero income, property taxes cap the maximum.
   period: 2023
@@ -114,3 +115,15 @@
   output:
     # Share 70,000 / 50,000 = 1.4, kept at 1, so 1,800.
     co_denver_homeowner_property_tax_relief: 1_800
+
+- name: Case 11, income one dollar under the limit in 2025, no rounding.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 49_999
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
+  output:
+    # 372 + 1,428 x 1 / 50,000 = 372.02856; the rounding rule ends after 2024.
+    co_denver_homeowner_property_tax_relief: 372.02856
