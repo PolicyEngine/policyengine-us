@@ -4799,3 +4799,80 @@ def test_us_round39_regressions():
     # 3b. Guam + NYC CBSA 35620 raises GeographyConflictError
     with pytest.raises(GeographyConflictError):
         Microsimulation(dataset=_year(2026, state_code=["GU"], cbsa_code=["35620"]))
+
+
+def test_us_round40_regressions():
+    """Round 40 US regressions (#1-#2)."""
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y: int, n: int = 1, weights=None, income=60_000.0, **geo):
+        ids = list(range(1, n + 1))
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": ids}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=weights if weights is not None else [1.0] * n, **geo
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [35.0] * n,
+                "employment_income": [income] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1. Subsampling mixed 2026 dataset retaining explicit Armed Forces AE row keeps AE ($0 taxes)
+    ds1 = USMultiYearDataset(
+        datasets=[
+            _year(
+                2025,
+                n=2,
+                weights=[0.0, 1.0],
+                block_geoid=["360610058001000", "360610058001000"],
+            ),
+            _year(
+                2026,
+                n=2,
+                weights=[0.0, 1.0],
+                block_geoid=["", ""],
+                tract_geoid=["", ""],
+                state_code_str=["", "AE"],
+            ),
+        ]
+    )
+    ms1 = Microsimulation(dataset=ds1)
+    ms1.subsample(1)
+    assert ms1.calculate("state_code_str", 2026).tolist() == ["AE"]
+    assert float(ms1.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms1.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # 2. Compatible county_fips='09001' + Bridgeport place_fips='0908000' resolves Bridgeport ($22,632 HUD)
+    units2 = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+    frames2 = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units2}
+    frames2["spm_unit"]["receives_housing_assistance"] = [True]
+    frames2["household"] = frames2["household"].assign(
+        household_weight=[1.0],
+        county_fips=["09001"],
+        place_fips=["0908000"],
+        bedrooms=[2],
+        tenant_pays_utilities=[False],
+    )
+    person2 = pd.DataFrame(
+        {
+            "person_id": [1],
+            "age": [35.0],
+            "employment_income": [25_000.0],
+            "pre_subsidy_rent": [34_000.0],
+            **{f"person_{u}_id": [1] for u in units2},
+        }
+    )
+    ms2 = Microsimulation(
+        dataset=USSingleYearDataset(time_period=2026, person=person2, **frames2)
+    )
+    assert str(ms2.calculate("place_fips", 2026).iloc[0]).endswith("08000")
+    assert float(ms2.calculate("housing_assistance", 2026).iloc[0]) == pytest.approx(
+        22_632.0, abs=10.0
+    )

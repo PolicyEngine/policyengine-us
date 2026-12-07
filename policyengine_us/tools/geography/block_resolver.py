@@ -2126,7 +2126,7 @@ def reconcile_dataset_geography(
                     or (bool(zcta_s) and zcta_terr_sf is None and zcta_mil_code is None)
                     or (bool(zip3_s) and not zip_s and not zcta_s)
                 )
-                has_unanchored_place = bool(place_s_un) and not cf_s
+                has_unanchored_place = bool(place_s_un)
                 has_district = bool(dist_c)
                 resolve_by_postal = (
                     (

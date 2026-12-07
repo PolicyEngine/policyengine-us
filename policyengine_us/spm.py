@@ -1230,8 +1230,11 @@ class SPMSimulationMixin:
                         continue
                     p_obj = periods_.period(y_str)
                     if bg_holder is not None:
+                        bg_is_inp = getattr(bg_holder, "_is_input", None)
                         arr = bg_holder.get_array(p_obj, self.branch_name)
-                        if arr is not None:
+                        if arr is not None and (
+                            bg_is_inp is None or bg_is_inp(p_obj, self.branch_name)
+                        ):
                             arr_copy = np.asarray(arr).copy()
                             saved_inferred_blocks[p_obj] = arr_copy
                             reverted = [
@@ -1239,7 +1242,10 @@ class SPMSimulationMixin:
                                 for idx, v in enumerate(arr_copy.tolist())
                             ]
                             bg_holder._set(
-                                p_obj, np.array(reverted, dtype=str), self.branch_name
+                                p_obj,
+                                np.array(reverted, dtype=str),
+                                self.branch_name,
+                                is_input=True,
                             )
                     for g_var in GEOGRAPHY_CONSTRAINT_VARIABLES:
                         if g_var in ("block_geoid", "state_code", "state_name"):
@@ -1247,6 +1253,11 @@ class SPMSimulationMixin:
                         if g_var not in self.tax_benefit_system.variables:
                             continue
                         g_holder = self.get_holder(g_var)
+                        g_is_inp = getattr(g_holder, "_is_input", None)
+                        if g_is_inp is not None and not g_is_inp(
+                            p_obj, self.branch_name
+                        ):
+                            continue
                         g_arr = g_holder.get_array(p_obj, self.branch_name)
                         if g_arr is None:
                             continue
@@ -1257,13 +1268,13 @@ class SPMSimulationMixin:
                             for idx in old_idxs:
                                 if 0 <= idx < len(g_new):
                                     g_new[idx] = 0
-                            g_holder._set(p_obj, g_new, self.branch_name)
+                            g_holder._set(p_obj, g_new, self.branch_name, is_input=True)
                         elif getattr(var_def, "value_type", None) is bool:
                             g_new = np.asarray(g_arr, dtype=bool).copy()
                             for idx in old_idxs:
                                 if 0 <= idx < len(g_new):
                                     g_new[idx] = False
-                            g_holder._set(p_obj, g_new, self.branch_name)
+                            g_holder._set(p_obj, g_new, self.branch_name, is_input=True)
                         elif getattr(var_def, "possible_values", None) is not None:
                             enum_cls = var_def.possible_values
                             if "UNKNOWN" in getattr(enum_cls, "_member_map_", {}):
@@ -1272,7 +1283,9 @@ class SPMSimulationMixin:
                                 for idx in old_idxs:
                                     if 0 <= idx < len(g_new):
                                         g_new[idx] = unk_idx
-                                g_holder._set(p_obj, g_new, self.branch_name)
+                                g_holder._set(
+                                    p_obj, g_new, self.branch_name, is_input=True
+                                )
                         else:
                             g_list = np.asarray(g_arr).tolist()
                             g_rev = [
@@ -1280,7 +1293,10 @@ class SPMSimulationMixin:
                                 for idx, v in enumerate(g_list)
                             ]
                             g_holder._set(
-                                p_obj, np.array(g_rev, dtype=str), self.branch_name
+                                p_obj,
+                                np.array(g_rev, dtype=str),
+                                self.branch_name,
+                                is_input=True,
                             )
                 self._inferred_geo_slots = {}
             try:
@@ -1288,10 +1304,10 @@ class SPMSimulationMixin:
             except Exception:
                 if bg_holder is not None:
                     for p_obj, orig_arr in saved_inferred_blocks.items():
-                        bg_holder._set(p_obj, orig_arr, self.branch_name)
+                        bg_holder._set(p_obj, orig_arr, self.branch_name, is_input=True)
                     self._inferred_geo_slots = pre_slots
                 for g_holder, p_obj, orig_g_arr in saved_inferred_geo_cols:
-                    g_holder._set(p_obj, orig_g_arr, self.branch_name)
+                    g_holder._set(p_obj, orig_g_arr, self.branch_name, is_input=True)
                 if pre_barriers is not None:
                     self._geo_barrier_slots = pre_barriers
                 if pre_explicit_moves is not None:
