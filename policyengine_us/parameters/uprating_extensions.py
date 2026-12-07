@@ -61,13 +61,26 @@ HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH = MappingProxyType(
 # 2050 and GDP plus 0.4 percentage points (4.1%) in 2100, implying per capita
 # GDP growth of 3.6% in 2050 and 3.7% in 2100. Because 26 U.S.C.
 # 36B(b)(3)(A)(ii) and Rev. Proc. 2014-37 sections 3-4 compound the
-# multiplicative quotient of premium growth over income growth, convert the
-# additive gaps into ratio growth rates (1 + health) / (1 + gdp) - 1.
+# multiplicative quotient of premium growth over income growth, store the
+# exact rational ratio growth rates (1 + health) / (1 + gdp) - 1 so the glide
+# preserves exact half-up rounding without intermediate float truncation.
 ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH = MappingProxyType(
     {
-        2050: (1 + HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2050]) / (1 + 0.036)
+        2050: (
+            1
+            + Fraction(
+                Decimal(repr(HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2050]))
+            )
+        )
+        / (1 + Fraction(Decimal("0.036")))
         - 1,
-        2100: (1 + HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2100]) / (1 + 0.037)
+        2100: (
+            1
+            + Fraction(
+                Decimal(repr(HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH[2100]))
+            )
+        )
+        / (1 + Fraction(Decimal("0.037")))
         - 1,
     }
 )
@@ -1806,6 +1819,35 @@ def extend_social_security_wage_indexed_parameters(
         )
 
 
+def _exact_long_range_growth_rate(
+    year: int,
+    last_projected_year: int,
+    short_range_growth: Fraction,
+    long_range_growth: Mapping[int, Fraction],
+) -> Fraction:
+    """Exact rational counterpart to ``long_range_growth_rate`` so piecewise-
+    linear glide interpolation stays exact through statutory half-up rounding."""
+    knots = sorted(long_range_growth.items())
+    if not knots or knots[0][0] <= last_projected_year:
+        raise ValueError("Long-range growth knots must follow the last projected year.")
+    rates = [short_range_growth, *(rate for _, rate in knots)]
+    if not all(rate > -1 for rate in rates):
+        raise ValueError(f"Growth rates must exceed -1; got {rates}.")
+    if year <= last_projected_year:
+        raise ValueError(
+            "Long-range growth applies only after the last projected year."
+        )
+    previous_year, previous_rate = last_projected_year, short_range_growth
+    for knot_year, knot_rate in knots:
+        if year == knot_year:
+            return knot_rate
+        if year < knot_year:
+            share = Fraction(year - previous_year, knot_year - previous_year)
+            return previous_rate + share * (knot_rate - previous_rate)
+        previous_year, previous_rate = knot_year, knot_rate
+    return previous_rate
+
+
 def _round_aca_applicable_percentage(rate: Fraction) -> float:
     """Round a non-negative rational ACA applicable percentage to the nearest
     0.01 percentage point (0.0001), half-up, per Rev. Proc. 2014-37 section 4.
@@ -1902,22 +1944,28 @@ def extend_aca_required_contribution_percentage(
         return Fraction(Decimal(repr(raw)))
 
     targets = (rcp.initial, rcp.final)
-    target_last_years = [(param, last_year_of(param)) for param in targets]
+    target_anchor_years = [
+        (
+            param,
+            getattr(param, "_aca_published_anchor_year", None) or last_year_of(param),
+        )
+        for param in targets
+    ]
     active_targets = [
-        (param, last_year)
-        for param, last_year in target_last_years
-        if last_year < end_year
+        (param, anchor_year)
+        for param, anchor_year in target_anchor_years
+        if anchor_year < end_year
     ]
     if not active_targets:
         return
 
     # Validate both active rate arrays before computing or writing either target.
     validated_bases = []
-    for parameter, last_year in active_targets:
-        raw_base_rates = parameter(f"{last_year}-01-01")
+    for parameter, anchor_year in active_targets:
+        raw_base_rates = parameter(f"{anchor_year}-01-01")
         if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
             raise ValueError(
-                f"{parameter.name} on {last_year}-01-01 must be a non-empty "
+                f"{parameter.name} on {anchor_year}-01-01 must be a non-empty "
                 f"sequence of rates; got {raw_base_rates!r}."
             )
         base_rates = []
@@ -1929,16 +1977,16 @@ def extend_aca_required_contribution_percentage(
                 or rate < 0
             ):
                 raise ValueError(
-                    f"{parameter.name} on {last_year}-01-01 contains an invalid "
+                    f"{parameter.name} on {anchor_year}-01-01 contains an invalid "
                     f"rate: {rate!r}."
                 )
             base_rates.append(Fraction(Decimal(repr(rate))))
-        validated_bases.append((parameter, last_year, base_rates))
+        validated_bases.append((parameter, anchor_year, base_rates))
 
     phi_values = explicit_january_values(phi)
     gdp_values = explicit_january_values(gdp)
     last_cms_year = min(last_year_of(phi), last_year_of(gdp))
-    min_ref_year = min(last_year - 1 for _, last_year in active_targets)
+    min_ref_year = min(anchor_year - 1 for _, anchor_year in active_targets)
     max_ref_year = end_year - 1
     needs_glide = max_ref_year > last_cms_year
 
@@ -1952,23 +2000,25 @@ def extend_aca_required_contribution_percentage(
         ) / positive_fraction(gdp, gdp_values, ref_year)
 
     if needs_glide:
-        short_excess_growth = float(
+        short_excess_growth = (
             excess_index[last_cms_year] / excess_index[last_cms_year - 1] - 1
         )
         for ref_year in range(last_cms_year + 1, max_ref_year + 1):
-            excess_growth = long_range_growth_rate(
+            excess_growth = _exact_long_range_growth_rate(
                 ref_year,
                 last_cms_year,
                 short_excess_growth,
                 ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
             )
-            excess_index[ref_year] = excess_index[ref_year - 1] * (
-                1 + Fraction(Decimal(repr(excess_growth)))
-            )
+            excess_index[ref_year] = excess_index[ref_year - 1] * (1 + excess_growth)
 
-    for parameter, last_year, base_rates in validated_bases:
-        base_index = excess_index[last_year - 1]
-        for year in range(last_year + 1, end_year + 1):
+    for parameter, anchor_year, base_rates in validated_bases:
+        # Preserve the original IRS-published anchor year so extending the same
+        # tree again (e.g., to a later end_year or after a scenario change)
+        # splices from the published anchor rather than a prior rounded projection.
+        parameter._aca_published_anchor_year = anchor_year
+        base_index = excess_index[anchor_year - 1]
+        for year in range(anchor_year + 1, end_year + 1):
             ratio = excess_index[year - 1] / base_index
             projected = [
                 _round_aca_applicable_percentage(rate * ratio) for rate in base_rates

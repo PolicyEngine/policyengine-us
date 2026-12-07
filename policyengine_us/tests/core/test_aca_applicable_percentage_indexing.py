@@ -299,11 +299,12 @@ def test_2028_through_2035_match_hand_computed_nhe_ratios(year, expected):
 
 
 def test_long_range_excess_growth_knots_are_multiplicative_and_immutable():
-    assert ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH == pytest.approx(
-        {2050: 1.043 / 1.036 - 1, 2100: 1.041 / 1.037 - 1}, abs=1e-15
-    )
+    assert dict(ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH) == {
+        2050: Fraction(1_043, 1_036) - 1,
+        2100: Fraction(1_041, 1_037) - 1,
+    }
     with pytest.raises(TypeError):
-        ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH[2050] = 0.0
+        ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH[2050] = Fraction(0)
 
 
 def test_2028_through_2100_match_independent_reference_and_invariants():
@@ -376,6 +377,50 @@ def test_exact_half_basis_point_rounds_up_even_with_repeating_denominators(
     rcp = tree.gov.aca.required_contribution_percentage
     assert rcp.initial("2028-01-01") == [0.0201, 0.0401]
     assert rcp.final("2028-01-01") == [0.0201, 0.0602]
+
+
+def test_glide_exact_half_basis_point_rounds_up_without_float_drift():
+    # 2033->2034 PHI growth of 1043/1036 with flat GDP matches the 2050
+    # multiplicative knot (7/1036) exactly, so 2036 multiplies 0.0518 by
+    # 1043/1036 = 0.05215 exactly, which must round half-up to 0.0522.
+    tree = _synthetic_tree(
+        initial_values={"2035-01-01": [0.0518]},
+        final_values={"2035-01-01": [0.0518]},
+        phi_values={"2033-01-01": 1_036, "2034-01-01": 1_043},
+        gdp_values={"2033-01-01": 1, "2034-01-01": 1},
+    )
+    extend_aca_required_contribution_percentage(tree, end_year=2036)
+    rcp = tree.gov.aca.required_contribution_percentage
+    assert rcp.initial("2036-01-01") == [0.0522]
+    assert rcp.final("2036-01-01") == [0.0522]
+
+
+def test_reextending_already_projected_tree_preserves_published_anchor():
+    # Extending through 2028 and then through 2029 must keep splicing from
+    # the published 2027 anchor (10.47% in 2029), not re-anchor on rounded
+    # 2028 (which would drift to 10.48%).
+    phi_values = {
+        f"{year}-01-01": CMS_PHI_EXCLUDING_MEDIGAP[year] for year in (2026, 2027, 2028)
+    }
+    gdp_values = {
+        f"{year}-01-01": CMS_GDP_PER_CAPITA[year] for year in (2026, 2027, 2028)
+    }
+    base = {"2027-01-01": [0.0215, 0.0323, 0.043, 0.0678, 0.0866, 0.1022]}
+    base_final = {"2027-01-01": [0.0215, 0.043, 0.0678, 0.0866, 0.1022, 0.1022]}
+
+    stepwise = _synthetic_tree(base, base_final, phi_values, gdp_values)
+    extend_aca_required_contribution_percentage(stepwise, end_year=2028)
+    extend_aca_required_contribution_percentage(stepwise, end_year=2029)
+
+    direct = _synthetic_tree(base, base_final, phi_values, gdp_values)
+    extend_aca_required_contribution_percentage(direct, end_year=2029)
+
+    s_rcp = stepwise.gov.aca.required_contribution_percentage
+    d_rcp = direct.gov.aca.required_contribution_percentage
+    for year in (2027, 2028, 2029):
+        assert s_rcp.initial(f"{year}-01-01") == d_rcp.initial(f"{year}-01-01")
+        assert s_rcp.final(f"{year}-01-01") == d_rcp.final(f"{year}-01-01")
+    assert s_rcp.final("2029-01-01")[-1] == 0.1047
 
 
 def test_newly_published_year_takes_precedence_and_reanchors_later_years():
