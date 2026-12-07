@@ -25,6 +25,17 @@ class medicaid_ltss_medically_needy_expenses(Variable):
         "and prospective budget periods (12VAC30-110-1080(2)) in "
         "va_medicaid_ltss_prior_period_unpaid_medical_bills so they combine "
         "with projected non-acute institutional care expenses."
+        "In Maryland, supply COMAR 10.09.24.10D(2)(f) "
+        "current-eligibility medical deductions (Medicare/health insurance "
+        "premiums, deductibles, coinsurance; non-covered necessary care) on "
+        "md_medicaid_ltss_d2f_medical_expenses for L98 institutional LTC "
+        "eligibility (COMAR 10.09.24.10D(6)); COMAR 10.09.24.10D(8) L99 "
+        "spend-down covers non-LTSS medical services only (not LTC facility "
+        "cost of care per Maryland Coverage Group Guide p. 9) and does not "
+        "pass the institutional LTSS screen. "
+        "A monthly formula resets this input to 0 in any month "
+        "where it is not explicitly supplied so a one-time medical expense "
+        "applied in one month never carries forward into later months."
     )
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
