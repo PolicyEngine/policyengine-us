@@ -1,0 +1,1 @@
+Iowa Child Care Assistance excludes the earnings of every minor who is not the parent on the application from January 1, 2027, and no longer excludes the earnings of an 18-year-old full-time student (ARC 0773D).

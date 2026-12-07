@@ -1,11 +1,18 @@
 description: Iowa excludes the earnings of a child this age or younger from countable income under the Child Care Assistance program.
 values:
   2024-07-01: 14
+  # ARC 0773D, effective January 1, 2027, excludes the earnings of any minor
+  # (under 18, Iowa Code 599.1) who is not the parent on the application.
+  2027-01-01: 17
 
 metadata:
   unit: year
   period: year
   label: Iowa CCA excluded-earnings child age
   reference:
-    - title: IAC 441-170.2(1)"d" — Income excluded (earnings of a child age 14 or younger)
+    - title: IAC 441-170.2(1)"d"(13) before ARC 0773D — Income excluded (earnings of a child age 14 or younger)
       href: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4
+    - title: IAC 441-170.2(1)"d"(13) as amended by ARC 0773D (IAB 11/25/26, effective 1/1/27) — Earnings of a minor unless the minor is the parent on the application
+      href: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4
+    - title: Iowa Code 599.1 — Period of minority
+      href: https://www.legis.iowa.gov/docs/code/599.1.pdf
