@@ -1169,6 +1169,7 @@ def reconcile_dataset_geography(
     preserve_explicit_moves: Mapping[str, set[int]] | None = None,
     preserve_dataset_constraints: Mapping[str, Mapping[int, Mapping[str, Any]]]
     | None = None,
+    preserve_inferred_only: Mapping[str, set[int]] | None = None,
 ) -> None:
     """Ensure valid ``block_geoid`` anchors govern over stale dataset columns
     (including across multi-year carry) and reject unsupported territories
@@ -1843,24 +1844,12 @@ def reconcile_dataset_geography(
                 terr_sf_row in OUTLYING_TERRITORY_STATE_FIPS
                 and explicit_districts_raw[i]
             ):
-                for dk, dv in explicit_districts_raw[i].items():
-                    if (
-                        dk == "school_district"
-                        and len(str(dv)) >= 2
-                        and str(dv)[:2].isdigit()
-                    ):
-                        if int(str(dv)[:2]) != terr_sf_row:
-                            raise GeographyConflictError(
-                                f"Conflicting dataset territory geography: "
-                                f"state_fips={terr_sf_row} and {dk}={dv!r}."
-                            )
-                    elif dk == "congressional_district_geoid":
-                        cd_sf = int(dv) // 100
-                        if cd_sf != terr_sf_row:
-                            raise GeographyConflictError(
-                                f"Conflicting dataset territory geography: "
-                                f"state_fips={terr_sf_row} and {dk}={dv!r}."
-                            )
+                dk, dv = next(iter(explicit_districts_raw[i].items()))
+                raise GeographyConflictError(
+                    f"Conflicting dataset territory geography: "
+                    f"state_fips={terr_sf_row} ({STATE_FIPS_TO_CODE.get(terr_sf_row)!r}) "
+                    f"cannot be paired with {dk}={dv!r}."
+                )
         for i in range(n_hh):
             if i in barred_at_y and not effective_bg[i]:
                 prev_bg_by_hh[i] = ""
@@ -2074,7 +2063,10 @@ def reconcile_dataset_geography(
                     effective_bg[i] = prev_bg_by_hh[i]
                     inferred_slots.setdefault(y_str, set()).add(i)
                     carried_any = True
-                    if not stale_state_repeated:
+                    if not stale_state_repeated and not (
+                        i in (preserve_inferred_only or {}).get(y_str, set())
+                        and i not in dataset_year_geo_constraints.get(y_str, {})
+                    ):
                         row_ds_c: dict[str, Any] = {}
                         if explicit_sf[i] is not None and explicit_sf[i] == prev_sf:
                             row_ds_c["state_fips"] = explicit_sf[i]
@@ -2134,21 +2126,13 @@ def reconcile_dataset_geography(
                     or (bool(zcta_s) and zcta_terr_sf is None and zcta_mil_code is None)
                     or (bool(zip3_s) and not zip_s and not zcta_s)
                 )
-                has_standalone_place = (
-                    bool(place_s_un)
-                    and explicit_sf[i] is None
-                    and not cf_s
-                    and not zip_s
-                    and not zcta_s
-                    and not zip3_s
-                    and prev_sf_by_hh[i] == 0
-                )
+                has_unanchored_place = bool(place_s_un) and not cf_s
                 has_district = bool(dist_c)
                 resolve_by_postal = (
                     (
                         has_postal_continental
                         or bool(tract_s)
-                        or has_standalone_place
+                        or has_unanchored_place
                         or has_district
                     )
                     and explicit_sf[i] not in OUTLYING_TERRITORY_STATE_FIPS
@@ -2156,7 +2140,7 @@ def reconcile_dataset_geography(
                     and not explicit_mil_code[i]
                     and (
                         bool(tract_s)
-                        or has_standalone_place
+                        or has_unanchored_place
                         or has_district
                         or prev_sf_by_hh[i] == 0
                         or prev_sf_by_hh[i] in OUTLYING_TERRITORY_STATE_FIPS
