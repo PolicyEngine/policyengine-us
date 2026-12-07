@@ -1279,6 +1279,11 @@ def reconcile_dataset_geography(simulation) -> None:
                     and prior_cf_stored
                     and (bool(norm_cf) or state_changed)
                 ):
+                    if state_changed and not eff_cf_list[i] and eff_sf_i > 0:
+                        eff_cf_list[i] = resolve_block_geoid(
+                            {"state_fips": eff_sf_i}
+                        ).county_fips
+                        prev_cf_by_hh[i] = eff_cf_list[i]
                     need_cf_write = True
 
         if cf_carried_any and updated_cf_list is not None:
@@ -2145,6 +2150,53 @@ def _prevalidate_flat_us_geography(
             resolve_block_geoid(row)
 
 
+def _snapshot_us_geography_holders(simulation) -> dict[str, Any] | None:
+    """Capture a reusable snapshot of geography holder arrays, input keys, and cache."""
+    if not getattr(simulation, "populations", None):
+        return None
+    branch = simulation.branch_name
+    holders_snap: dict[str, dict[Any, Any]] = {}
+    for var_name in GEOGRAPHY_CONSTRAINT_VARIABLES:
+        if var_name not in simulation.tax_benefit_system.variables:
+            continue
+        holder = simulation.get_holder(var_name)
+        period_map: dict[Any, Any] = {}
+        for kp in list(holder.get_known_periods()):
+            arr = holder._get_array_from_storage(kp, branch)
+            if arr is not None:
+                period_map[kp] = arr.copy() if hasattr(arr, "copy") else arr
+        if period_map:
+            holders_snap[var_name] = period_map
+    return {
+        "holders": holders_snap,
+        "input_keys": set(getattr(simulation, "_user_input_keys", set())),
+        "fast_cache": dict(getattr(simulation, "_fast_cache", {}) or {}),
+    }
+
+
+def _restore_us_geography_holders(simulation, snap: dict[str, Any] | None) -> None:
+    """Restore geography holder arrays and bookkeeping after a failed rebuild."""
+    if snap is None or not getattr(simulation, "populations", None):
+        return
+    _clear_us_geography_holders(simulation)
+    branch = simulation.branch_name
+    prev_input_keys = snap["input_keys"]
+    for var_name, period_map in snap["holders"].items():
+        if var_name not in simulation.tax_benefit_system.variables:
+            continue
+        holder = simulation.get_holder(var_name)
+        for kp, arr in period_map.items():
+            copied = arr.copy() if hasattr(arr, "copy") else arr
+            if (var_name, branch, kp) in prev_input_keys:
+                holder.set_input(kp, copied, branch)
+            else:
+                holder.put_in_cache(copied, kp, branch)
+    if hasattr(simulation, "_user_input_keys"):
+        simulation._user_input_keys = set(prev_input_keys)
+    if hasattr(simulation, "_fast_cache"):
+        simulation._fast_cache = dict(snap["fast_cache"])
+
+
 def _clear_us_geography_holders(simulation) -> None:
     """Clear stale geography holders on a reused simulation before flat rebuild."""
     from policyengine_us.tools.period_branch import delete_input_values
@@ -2365,13 +2417,12 @@ def install_geography_spine_sync() -> None:
             if simulation is not None
             else None
         )
+        geo_snapshot = None
         if simulation is not None:
             simulation._us_geo_post_init_ready = False
             if getattr(tax_benefit_system, "_us_geography_spine", False):
-                if isinstance(call_input, Mapping) and all(
-                    k in tax_benefit_system.variables for k in call_input
-                ):
-                    _clear_us_geography_holders(simulation)
+                geo_snapshot = _snapshot_us_geography_holders(simulation)
+                _clear_us_geography_holders(simulation)
                 simulation._inferred_geo_slots = {}
         try:
             sim = original_build_from_variables(
@@ -2408,6 +2459,7 @@ def install_geography_spine_sync() -> None:
                 sim._us_geo_post_init_ready = True
         except Exception:
             if simulation is not None:
+                _restore_us_geography_holders(simulation, geo_snapshot)
                 simulation._us_geo_post_init_ready = prev_ready
                 if prev_inferred_slots is not None:
                     simulation._inferred_geo_slots = prev_inferred_slots
@@ -2453,10 +2505,14 @@ def install_geography_spine_sync() -> None:
             if simulation is not None
             else None
         )
+        geo_snapshot = None
         if simulation is not None:
             simulation._us_geo_post_init_ready = False
-            if is_us and local_inferred_slots is not None:
-                simulation._inferred_geo_slots = {}
+            if is_us:
+                geo_snapshot = _snapshot_us_geography_holders(simulation)
+                _clear_us_geography_holders(simulation)
+                if local_inferred_slots is not None:
+                    simulation._inferred_geo_slots = {}
         try:
             sim = original_build_from_entities(
                 self, tax_benefit_system, call_input, simulation
@@ -2499,6 +2555,7 @@ def install_geography_spine_sync() -> None:
                 sim._us_geo_post_init_ready = True
         except Exception:
             if simulation is not None:
+                _restore_us_geography_holders(simulation, geo_snapshot)
                 simulation._us_geo_post_init_ready = prev_ready
                 if prev_inferred_slots is not None:
                     simulation._inferred_geo_slots = prev_inferred_slots

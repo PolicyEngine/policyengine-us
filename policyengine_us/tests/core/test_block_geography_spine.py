@@ -2264,3 +2264,82 @@ def test_us_round18_dataset_county_str_guam_ny_cd_int_branch_spm_and_rejected_re
         )
     assert str(sim.calculate("block_geoid", 2026)[0]) == "360610001001000"
     assert str(sim.calculate("state_code_str", 2026)[0]) == "NY"
+
+
+def test_us_round19_rejected_rebuild_restore_sales_tax_carry_and_state_only_tx_county():
+    """Round-19 regressions:
+    1. Core-rejected flat & nested rebuilds atomically restore existing geography & tax results.
+    2. Prior-year in_nyc=True does not override explicit 2026 Westchester county/place for sales tax.
+    3. State-only move to Texas derives a valid TX county_fips (not blank).
+    """
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import system
+
+    # 1. Core-rejected flat rebuild (invalid enum None) preserves Manhattan location and NYC tax
+    sim = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "age": {2026: 35},
+            "employment_income": {2026: 60_000},
+            "block_geoid": {2026: "360610001001000"},
+        },
+    )
+    nyc_before = float(sim.calculate("nyc_income_tax", 2026)[0])
+    assert nyc_before > 0
+    with pytest.raises(ValueError):
+        SimulationBuilder().build_from_dict(
+            system, {"state_code": {2026: [None]}}, simulation=sim
+        )
+    assert str(sim.calculate("state_code_str", 2026)[0]) == "NY"
+    assert str(sim.calculate("block_geoid", 2026)[0]) == "360610001001000"
+    assert float(sim.calculate("nyc_income_tax", 2026)[0]) == pytest.approx(nyc_before)
+
+    # 2. Prior-year in_nyc=True does not override 2026 Mount Vernon (36119 + place 49121)
+    def _year(y, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=1.0, **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    ms_flag = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
+                _year(2026, state_fips=[36], county_fips=["36119"], place_fips=["49121"]),
+            ]
+        )
+    )
+    assert bool(ms_flag.calculate("in_nyc", 2026).iloc[0]) is False
+    assert float(ms_flag.calculate("combined_sales_tax_rate", 2026).iloc[0]) == pytest.approx(0.08375)
+    assert str(ms_flag.calculate("local_sales_tax_table", 2026).iloc[0]) == "B"
+
+    # 3. State-only move NY -> TX resolves a valid TX county_fips (48001)
+    sim_tx = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35, 2026: 36}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_name": {2025: "NY", 2026: "TX"},
+                    "zip_code": {2025: "10001"},
+                }
+            },
+            "tax_units": {"t": {"members": ["p"]}},
+            "families": {"f": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+            "marital_units": {"m": {"members": ["p"]}},
+        }
+    )
+    assert int(sim_tx.calculate("state_fips", 2026)[0]) == 48
+    assert str(sim_tx.calculate("county_fips", 2026)[0]) == "48001"
+

@@ -162,17 +162,38 @@ def sales_tax_location(household, period):
     place = place.where(~is_geoid, place.str[2:].where(geoid_in_state, ""))
     place = place.where(place.str.fullmatch(r"\d{1,5}"), "").str.zfill(5)
     place = place.where(place != "00000", "")
+    _FLAG_EXPECTED_COUNTIES = {
+        "in_nyc": frozenset({"36005", "36047", "36061", "36081", "36085"}),
+        "in_yonkers": frozenset({"36119"}),
+    }
+    sim = household.simulation
+    sim_input_keys = _input_keys(sim)
+    county_at_period = any(
+        _stored_input(sim, sim.get_holder(v), period, sim_input_keys)
+        for v in ("county_fips", "county", "county_str")
+        if v in sim.tax_benefit_system.variables
+    )
+    place_at_period = (
+        "place_fips" in sim.tax_benefit_system.variables
+        and _stored_input(sim, sim.get_holder("place_fips"), period, sim_input_keys)
+    )
     for flag, code in (("in_nyc", "51000"), ("in_yonkers", "84000")):
         if (state == "NY").any():
             supplied_flag = _supplied_input(household, period, flag)
             if supplied_flag is not None:
-                sim = household.simulation
                 flag_at_period = _stored_input(
-                    sim, sim.get_holder(flag), period, _input_keys(sim)
+                    sim, sim.get_holder(flag), period, sim_input_keys
                 )
                 inferred = (state == "NY") & np.asarray(supplied_flag, dtype=bool)
                 if not flag_at_period:
                     inferred = inferred & ~block_known
+                    if place_at_period:
+                        inferred = inferred & ((place == "") | (place == code))
+                    if county_at_period:
+                        allowed_counties = _FLAG_EXPECTED_COUNTIES[flag]
+                        inferred = inferred & (
+                            (county == "") | county.isin(allowed_counties)
+                        )
                 place = place.where(~inferred, code)
                 if inferred.any():
                     # An explicit post-init city flag override (e.g. set_input
