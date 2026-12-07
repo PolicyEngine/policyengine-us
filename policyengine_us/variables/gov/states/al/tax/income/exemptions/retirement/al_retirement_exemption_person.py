@@ -17,15 +17,16 @@ class al_retirement_exemption_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.tax.income.exemptions.retirement
-        # Ala. Code § 40-18-19(a)(13) exempts up to $6,000 of taxable defined benefit retirement
-        # distributions. Public pensions (TRS, ERS, federal civil service) are fully exempt
-        # under § 40-18-19(a)(1), (2), (5), (6) via agi/deductions.yaml and do not consume this cap.
+        # Ala. Code § 40-18-19(a)(13) exempts up to $6,000 of taxable defined
+        # contribution / IRA retirement distributions for individuals age 65+.
+        # Defined benefit pensions (public and private, IRC § 414(j)) are fully
+        # exempt under § 40-18-19(a)(6) via agi/deductions.yaml (Schedule RS
+        # Part I) and do not consume this cap.
         retirement_income = add(
             person,
             period,
             [
                 "taxable_retirement_distributions",
-                "taxable_private_pension_income",
                 "taxable_roth_conversions",
             ],
         )

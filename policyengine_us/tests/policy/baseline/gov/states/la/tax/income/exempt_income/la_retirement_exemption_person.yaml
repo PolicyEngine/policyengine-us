@@ -171,3 +171,59 @@
         state_code: LA
   output:
     la_retirement_exemption_person: [0, 12_324]
+
+- name: 2025 aged head with 401(k) and IRA distributions qualifies under Code 06E
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: 1
+        taxable_401k_distributions: 8_000
+        taxable_ira_distributions: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_000
+
+- name: 2026 aged head combining private pension and IRA distributions is capped at $12,324
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 68
+        is_tax_unit_head: 1
+        taxable_private_pension_income: 5_000
+        taxable_ira_distributions: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_324
+
+- name: 2026 head under 65 with IRA distributions gets no Code 06E exemption
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 64
+        is_tax_unit_head: 1
+        taxable_ira_distributions: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 0
