@@ -212,3 +212,36 @@
       h3: {members: [nd_p], state_code: {2026: ND}}
   output:
     medicaid_ltss_special_income_limit: [0, 0, 0]
+
+- name: Batch 13 — Massachusetts, Minnesota, and Missouri have no 300% special income cap (limit = 0).
+  period: 2026-07
+  input:
+    people:
+      ma_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mn_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mo_p:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ma_p]}
+      m2: {members: [mn_p]}
+      m3: {members: [mo_p]}
+    households:
+      h1: {members: [ma_p], state_code: {2026: MA}}
+      h2: {members: [mn_p], state_code: {2026: MN}}
+      h3: {members: [mo_p], state_code: {2026: MO}}
+  output:
+    medicaid_ltss_special_income_limit: [0, 0, 0]

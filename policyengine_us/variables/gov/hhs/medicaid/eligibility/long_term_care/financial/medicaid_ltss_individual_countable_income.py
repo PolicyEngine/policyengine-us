@@ -338,6 +338,17 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                         )
                 return tot
             return val
+        if (
+            var_name == "social_security_disability"
+            and getattr(person, "simulation", None) is not None
+        ):
+            from policyengine_us.tools.ltss_mn_inputs import (
+                resolve_ssdi_monthly_amount64,
+            )
+
+            return resolve_ssdi_monthly_amount64(
+                person, period, branch_name=branch_name
+            ) * float(MONTHS_IN_YEAR)
         val = recover_fn(person(var_name, year))
         if _has_direct_input(var_name, year) or not _is_unmodified_baseline(
             var_name, year
@@ -1044,6 +1055,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.NC)
         | (state == states.KS)
         | (state == states.NE)
+        | (state == states.UT)
+        | (state == states.MT)
+        | (state == states.ND)
+        | (state == states.MA)
+        | (state == states.MN)
+        | (state == states.MO)
     )
     if np.any(b10_qit_state):
         sim_qit = getattr(person, "simulation", None)
@@ -2517,6 +2534,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.NC)
         | (state == states.KS)
         | (state == states.NE)
+        | (state == states.MA)
     )
     sc_avg_raw = _recover_cents(
         person("sc_medicaid_ltss_continuing_averaged_monthly_income", period)
@@ -2902,6 +2920,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.NC)
         | (state == states.KS)
         | (state == states.NE)
+        | (state == states.MA)
+        | (state == states.MN)
+        | (state == states.MO)
     )
     sc_avg_fed_non_inc_raw = _recover_cents(
         max_(

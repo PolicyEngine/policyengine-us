@@ -1289,26 +1289,428 @@ def export_source_inputs(simulation):
                 group = sources[entity.plural][names[key][int(group_index)]]
                 group.setdefault("members", []).append(names["person"][person_index])
     overrides = {}
+    _sim_bn_exp = getattr(simulation, "branch_name", "default")
+    _synth_ssdi_slots = set()
+    _gen_roll_slots = set()
+    # Walk from `simulation` itself and stop immediately if this simulation was
+    # fork-snapshotted at `get_branch()` time so post-fork parent mutations
+    # NEVER bleed into the child's export snapshot (Batch 13 R18 P1 #2).
+    _synth_ssdi_slots = set()
+    _gen_roll_slots = set()
+    _indep_rep_slots = set()
+    _runtime_rep_set_periods = set()
+    _runtime_ssdi_set_periods = set()
+    _cur_exp_s = simulation
+    _seen_exp_s = set()
+    while _cur_exp_s is not None and id(_cur_exp_s) not in _seen_exp_s:
+        _seen_exp_s.add(id(_cur_exp_s))
+        _cbn_e = getattr(_cur_exp_s, "branch_name", "default")
+        _ms_e = getattr(_cur_exp_s, "_ltss_ssdi_monthly_phys_slots", None)
+        if isinstance(_ms_e, set):
+            for _mbn, _mp in _ms_e:
+                if _mbn == _cbn_e:
+                    _synth_ssdi_slots.add(_mp)
+        _gr_e = getattr(_cur_exp_s, "_ltss_ssdi_genuine_rolling", None)
+        if isinstance(_gr_e, set):
+            for _gbn, _gp in _gr_e:
+                if _gbn == _cbn_e:
+                    _gen_roll_slots.add(_gp)
+        _ss_set_e = getattr(_cur_exp_s, "_ltss_ss_set_inputs", None)
+        if isinstance(_ss_set_e, set):
+            for _sbn, _svn, _sp in _ss_set_e:
+                if _sbn == _cbn_e and _svn == "social_security_disability_reported":
+                    _indep_rep_slots.add(_sp)
+                    _runtime_rep_set_periods.add(_sp)
+                elif _sbn == _cbn_e and _svn == "social_security_disability":
+                    _runtime_ssdi_set_periods.add(_sp)
+        if getattr(_cur_exp_s, "_ltss_ssdi_fork_initialized", False):
+            break
+        _cur_exp_s = getattr(_cur_exp_s, "parent_branch", None) or getattr(
+            _cur_exp_s, "parent", None
+        )
+
+    _ssdi_v_eval = simulation.tax_benefit_system.variables.get(
+        "social_security_disability"
+    )
+
+    def _eval_ssdi_ctor_val(_raw_v):
+        if _ssdi_v_eval is not None:
+            return float(_ssdi_v_eval.check_set_value(_raw_v))
+        return float(_raw_v)
+
+    # Batch 13 R16/R17/R18 P1 #1-#3: Inspect constructor situation_input so:
+    # (a) constructor-only monthly and annual public SSDI entries are exported
+    #     per person into `sources["people"]` (preserving Person 2's annual
+    #     benefit alongside Person 1's monthly benefit without 0.0 overwrites),
+    # (b) constructor expressions accepted by Core (e.g. "sqrt(4000000)",
+    #     "1000 + 1000") evaluate via Core's own `variable.check_set_value`,
+    # (c) same-person colliding physical slots (e.g. "2026-01" followed by
+    #     "2026") keep the winning last-written entry in original dict order,
+    # (d) deletions of a covering year (e.g. delete_arrays("...", "2026"))
+    #     suppress covered constructor monthly entries, and
+    # (e) genuine constructor social_security_disability_reported entries
+    #     (e.g. "year:2026-10": 12000) are preserved even after a runtime
+    #     public "2026-10" SSDI override.
+    _sit_ctor_winning_ssdi = {}  # person_name -> {phys_slot_str: (orig_p_str, val, is_mo)}
+    _ctor_rep_by_period = {}  # period_obj -> set(person_name)
+    _ctor_pub_by_period = {}  # period_obj -> set(person_name)
+    _sit_exp_in = getattr(simulation, "situation_input", None)
+    if not isinstance(_sit_exp_in, dict):
+        _sit_exp_in = getattr(simulation, "_ltss_builder_input", None)
+    if not isinstance(_sit_exp_in, dict):
+        _anc_sit = getattr(simulation, "parent_branch", None) or getattr(
+            simulation, "parent", None
+        )
+        _seen_sit = {id(simulation)}
+        while _anc_sit is not None and id(_anc_sit) not in _seen_sit:
+            _seen_sit.add(id(_anc_sit))
+            _cand_sit = getattr(_anc_sit, "situation_input", None)
+            if not isinstance(_cand_sit, dict):
+                _cand_sit = getattr(_anc_sit, "_ltss_builder_input", None)
+            if isinstance(_cand_sit, dict):
+                _sit_exp_in = _cand_sit
+                break
+            _anc_sit = getattr(_anc_sit, "parent_branch", None) or getattr(
+                _anc_sit, "parent", None
+            )
+    if isinstance(_sit_exp_in, dict) and isinstance(_sit_exp_in.get("people"), dict):
+        from policyengine_core import periods as _ss_exp_periods
+
+        for _ep_name, _ep_data in _sit_exp_in["people"].items():
+            if not isinstance(_ep_data, dict):
+                continue
+            _rep_sp = _ep_data.get("social_security_disability_reported")
+            if isinstance(_rep_sp, dict):
+                for _rk, _rv in _rep_sp.items():
+                    if _rv is None:
+                        continue
+                    try:
+                        _rp = _ss_exp_periods.period(str(_rk))
+                        _indep_rep_slots.add(_rp)
+                        _ctor_rep_by_period.setdefault(_rp, set()).add(_ep_name)
+                    except Exception:
+                        pass
+            _pub_sp = _ep_data.get("social_security_disability")
+            if isinstance(_pub_sp, dict):
+                _win_p = {}
+                for _pk, _pv in _pub_sp.items():
+                    if _pv is None:
+                        continue
+                    try:
+                        _pp = _ss_exp_periods.period(str(_pk))
+                    except Exception:
+                        continue
+                    _ev_pv = _eval_ssdi_ctor_val(_pv)
+                    if _pp.unit == _ss_exp_periods.MONTH and int(_pp.size) == 1:
+                        _p_syn = _ss_exp_periods.Period(
+                            (_ss_exp_periods.YEAR, _pp.start, 1)
+                        )
+                        _ctor_pub_by_period.setdefault(_p_syn, set()).add(_ep_name)
+                        # Core writes MONTH before YEAR, so a YEAR key sharing
+                        # the same physical slot always wins regardless of dict
+                        # key order (Batch 13 R19 P1 #1).
+                        _prev_w = _win_p.get(str(_p_syn))
+                        if _prev_w is None or _prev_w[2]:
+                            _win_p[str(_p_syn)] = (str(_pp), _ev_pv, True, _p_syn)
+                    elif _pp.unit == _ss_exp_periods.YEAR:
+                        _ctor_pub_by_period.setdefault(_pp, set()).add(_ep_name)
+                        _win_p[str(_pp)] = (str(_pp), _ev_pv, False, _pp)
+                        if _pp.start != _pp.this_year.start or int(_pp.size) > 1:
+                            _gen_roll_slots.add(_pp)
+                if _win_p:
+                    _sit_ctor_winning_ssdi[_ep_name] = _win_p
+                    for _, _, _is_m_w, _p_syn_w in _win_p.values():
+                        if _is_m_w:
+                            _synth_ssdi_slots.add(_p_syn_w)
+    _n_ppl_exp = len(names["person"])
+    _has_partial_ctor_pub = any(
+        0 < len(_p_set) < _n_ppl_exp for _p_set in _ctor_pub_by_period.values()
+    )
+    _use_per_person_ctor_ssdi = (
+        _has_partial_ctor_pub
+        or bool(_gen_roll_slots)
+        or any(
+            _is_m
+            for _w_map in _sit_ctor_winning_ssdi.values()
+            for (_, _, _is_m, _) in _w_map.values()
+        )
+    )
+    _ctor_year_period_objs = set()
+    if _sit_ctor_winning_ssdi:
+        from policyengine_core import periods as _ss_exp_periods2
+
+        for _w_map in _sit_ctor_winning_ssdi.values():
+            for _phys_k, (_orig_pk, _, _is_m, _) in _w_map.items():
+                if not _is_m:
+                    try:
+                        _ctor_year_period_objs.add(_ss_exp_periods2.period(_orig_pk))
+                    except Exception:
+                        pass
+    if not _use_per_person_ctor_ssdi and _ctor_year_period_objs:
+        _synth_ssdi_slots -= _ctor_year_period_objs
     for name, variable in simulation.tax_benefit_system.variables.items():
         for period in simulation._get_set_input_periods(name):
+            # Never export synthetic physical year:YYYY-MM slots (or collided
+            # constructor annual slots when another person has a monthly SSDI
+            # constructor entry — those are exported per-person into `sources`
+            # below so Person 2's annual benefit is never dropped or zeroed).
+            if name in (
+                "social_security_disability",
+                "social_security_disability_reported",
+            ):
+                _is_synth_skip = (
+                    period in _synth_ssdi_slots
+                    and period not in _runtime_ssdi_set_periods
+                    and (period not in _gen_roll_slots or _use_per_person_ctor_ssdi)
+                    and (
+                        name == "social_security_disability"
+                        or period not in _indep_rep_slots
+                    )
+                )
+                _is_ctor_yr_skip = (
+                    _use_per_person_ctor_ssdi
+                    and period in _ctor_year_period_objs
+                    and period not in _runtime_ssdi_set_periods
+                    and (
+                        name == "social_security_disability"
+                        or period not in _indep_rep_slots
+                    )
+                )
+                if _is_synth_skip or _is_ctor_yr_skip:
+                    continue
             values = simulation._get_recorded_input_array(name, period)
             if values is None:
                 continue
             if hasattr(values, "decode_to_str"):
                 values = values.decode_to_str()
             if variable.is_input_variable():
+                _allowed_ctor_names = None
+                if (
+                    variable.entity.key == "person"
+                    and isinstance(_sit_exp_in, dict)
+                    and isinstance(_sit_exp_in.get("people"), dict)
+                    and len(names["person"]) == len(_sit_exp_in["people"])
+                    and set(names["person"]) == set(_sit_exp_in["people"].keys())
+                ):
+                    if (
+                        name == "social_security_disability_reported"
+                        and period not in _runtime_rep_set_periods
+                        and period not in _runtime_ssdi_set_periods
+                        and period in _ctor_rep_by_period
+                    ):
+                        _allowed_ctor_names = _ctor_rep_by_period[
+                            period
+                        ] | _ctor_pub_by_period.get(period, set())
+                    elif (
+                        name == "social_security_disability"
+                        and period not in _runtime_ssdi_set_periods
+                        and period in _ctor_pub_by_period
+                    ):
+                        _allowed_ctor_names = _ctor_pub_by_period[period]
                 for index, entity_name in enumerate(names[variable.entity.key]):
+                    if (
+                        _allowed_ctor_names is not None
+                        and entity_name not in _allowed_ctor_names
+                    ):
+                        continue
                     source = sources[variable.entity.plural][entity_name]
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
-                overrides.setdefault(name, {})[str(period)] = values
+                _exported_sparse_override = False
+                if (
+                    name == "is_child_of_tax_head"
+                    and variable.entity.key == "person"
+                    and isinstance(_sit_exp_in, dict)
+                    and isinstance(_sit_exp_in.get("people"), dict)
+                    and len(names["person"]) == len(_sit_exp_in["people"])
+                    and set(names["person"]) == set(_sit_exp_in["people"].keys())
+                ):
+                    _icth_h = simulation.populations["person"].get_holder(name)
+                    _icth_rec = getattr(_icth_h, "_ltss_set_inputs", None)
+                    _icth_bns = {
+                        getattr(simulation, "branch_name", "default"),
+                        "default",
+                    }
+                    _icth_cur = simulation
+                    _icth_seen = set()
+                    while _icth_cur is not None and id(_icth_cur) not in _icth_seen:
+                        _icth_seen.add(id(_icth_cur))
+                        _icth_bns.add(getattr(_icth_cur, "branch_name", "default"))
+                        _icth_cur = getattr(_icth_cur, "parent_branch", None)
+                    _icth_is_rt = isinstance(_icth_rec, (set, frozenset)) and any(
+                        _bn_r in _icth_bns and (_p_r == period or _p_r.contains(period))
+                        for _bn_r, _p_r in _icth_rec
+                    )
+                    if not _icth_is_rt:
+                        from policyengine_core import periods as _icth_exp_p
+
+                        _icth_ctor_names = set()
+                        for _ep_ic, _ed_ic in _sit_exp_in["people"].items():
+                            if not isinstance(_ed_ic, dict):
+                                continue
+                            _vm_ic = _ed_ic.get(name)
+                            if isinstance(_vm_ic, dict):
+                                for _k_ic, _v_ic in _vm_ic.items():
+                                    if _v_ic is None:
+                                        continue
+                                    try:
+                                        if _icth_exp_p.period(str(_k_ic)).contains(
+                                            period
+                                        ):
+                                            _icth_ctor_names.add(_ep_ic)
+                                            break
+                                    except Exception:
+                                        pass
+                            elif _vm_ic is not None:
+                                _icth_ctor_names.add(_ep_ic)
+                        if 0 < len(_icth_ctor_names) < len(names["person"]):
+                            for index, entity_name in enumerate(names["person"]):
+                                if entity_name not in _icth_ctor_names:
+                                    continue
+                                source = sources["people"][entity_name]
+                                source.setdefault(name, {})[str(period)] = bool(
+                                    values[index]
+                                )
+                            _exported_sparse_override = True
+                if not _exported_sparse_override:
+                    overrides.setdefault(name, {})[str(period)] = values
+    # Re-export constructor-supplied monthly (and any coexisting constructor
+    # annual/rolling-year) SSDI inputs per-person into `sources["people"]`
+    # (unless covered by a deletion such as delete_arrays(..., "2026")) so
+    # snapshot reload preserves single-month semantics AND other people's
+    # annual benefits identically without whole-entity 0.0 overwrites.
+    if (
+        _use_per_person_ctor_ssdi
+        and "social_security_disability" in simulation.tax_benefit_system.variables
+    ):
+        _ssdi_v_c = simulation.tax_benefit_system.variables[
+            "social_security_disability"
+        ]
+        if not getattr(_ssdi_v_c, "is_neutralized", False):
+            from policyengine_core import periods as _ss_del_periods
+
+            _del_ssdi_periods = []
+            _cur_ds = simulation
+            _seen_ds = set()
+            while _cur_ds is not None and id(_cur_ds) not in _seen_ds:
+                _seen_ds.add(id(_cur_ds))
+                _dm_e = getattr(_cur_ds, "_ltss_ssdi_deleted_periods", None)
+                if isinstance(_dm_e, set):
+                    _b_ds = getattr(_cur_ds, "branch_name", "default")
+                    for _dbn, _dp in _dm_e:
+                        if _dbn == _b_ds:
+                            _del_ssdi_periods.append(_dp)
+                if getattr(_cur_ds, "_ltss_ssdi_fork_initialized", False):
+                    break
+                _cur_ds = getattr(_cur_ds, "parent_branch", None) or getattr(
+                    _cur_ds, "parent", None
+                )
+
+            def _is_del_ctor_p(_p_str):
+                try:
+                    _p_chk = _ss_del_periods.period(_p_str)
+                except Exception:
+                    return False
+                return any(
+                    _dp == _p_chk
+                    or (_dp.start <= _p_chk.start and _dp.stop >= _p_chk.stop)
+                    for _dp in _del_ssdi_periods
+                )
+
+            for _en_m, _w_map in _sit_ctor_winning_ssdi.items():
+                if _en_m not in sources.get("people", {}):
+                    continue
+                for _phys_k, (_p_str, _ev_m, _, _) in _w_map.items():
+                    if _is_del_ctor_p(_p_str):
+                        continue
+                    try:
+                        _p_obj_c = _ss_del_periods.period(_p_str)
+                        _p_phys_c = _ss_del_periods.period(_phys_k)
+                    except Exception:
+                        _p_obj_c = None
+                        _p_phys_c = None
+                    if (
+                        _p_obj_c is not None and _p_obj_c in _runtime_ssdi_set_periods
+                    ) or (
+                        _p_phys_c is not None and _p_phys_c in _runtime_ssdi_set_periods
+                    ):
+                        continue
+                    sources["people"][_en_m].setdefault(
+                        "social_security_disability", {}
+                    )[_p_str] = _ev_m
+    # Include runtime monthly SSDI overrides stored by LTSS hooks so
+    # export_source_inputs / reload_source_inputs preserves them identically.
+    ssdi_exact = getattr(simulation, "_ltss_ssdi_exact_inputs", None)
+    if (
+        isinstance(ssdi_exact, dict)
+        and "social_security_disability" in simulation.tax_benefit_system.variables
+    ):
+        sim_bn = getattr(simulation, "branch_name", "default")
+        ssdi_var = simulation.tax_benefit_system.variables["social_security_disability"]
+        if not getattr(ssdi_var, "is_neutralized", False):
+            from policyengine_us.tools.ltss_mn_inputs import _is_reformed_in_tbs
+
+            for (rec_bn, rec_p), rec_arr in ssdi_exact.items():
+                if rec_bn != sim_bn:
+                    continue
+                if _is_reformed_in_tbs(
+                    simulation.tax_benefit_system,
+                    "social_security_disability",
+                    rec_p,
+                ):
+                    continue
+                if str(rec_p.unit) == "month" and rec_p.size == 1:
+                    if ssdi_var.is_input_variable():
+                        for index, entity_name in enumerate(names["person"]):
+                            source = sources["people"][entity_name]
+                            source.setdefault("social_security_disability", {})[
+                                str(rec_p)
+                            ] = float(rec_arr[index])
+                    else:
+                        overrides.setdefault("social_security_disability", {})[
+                            str(rec_p)
+                        ] = rec_arr
+    _prov_meta = _automatic_reported_metadata(simulation)
+    if isinstance(_prov_meta, dict) and _synth_ssdi_slots:
+        _synth_strs = {
+            str(p_s) for p_s in _synth_ssdi_slots if p_s not in _gen_roll_slots
+        }
+        if _synth_strs:
+            _prov_meta = dict(_prov_meta)
+            if isinstance(_prov_meta.get("public_sources"), list):
+                _prov_meta["public_sources"] = [
+                    ent
+                    for ent in _prov_meta["public_sources"]
+                    if not (
+                        isinstance(ent, dict)
+                        and ent.get("name") == "social_security_disability"
+                        and str(ent.get("period")) in _synth_strs
+                    )
+                ]
+            if isinstance(_prov_meta.get("projected_reported"), dict):
+                _pr_clean = {}
+                for _rk, _rv in _prov_meta["projected_reported"].items():
+                    if _rk == "social_security_disability_reported" and isinstance(
+                        _rv, list
+                    ):
+                        _rv_f = [
+                            x
+                            for x in _rv
+                            if str(x) not in _synth_strs
+                            or str(x) in {str(p_i) for p_i in _indep_rep_slots}
+                        ]
+                        if _rv_f:
+                            _pr_clean[_rk] = _rv_f
+                    else:
+                        _pr_clean[_rk] = _rv
+                _prov_meta["projected_reported"] = _pr_clean
     return json.loads(
         json.dumps(
             {
                 "version": 1,
                 "sources": sources,
                 "overrides": overrides,
-                _PROVENANCE: _automatic_reported_metadata(simulation),
+                _PROVENANCE: _prov_meta,
                 "default_input_period": str(simulation.default_input_period),
                 "default_calculation_period": str(
                     simulation.default_calculation_period

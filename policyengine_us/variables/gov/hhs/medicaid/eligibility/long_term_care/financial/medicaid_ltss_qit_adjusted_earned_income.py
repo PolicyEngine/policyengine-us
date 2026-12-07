@@ -349,6 +349,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | (state == states.UT)
             | (state == states.MT)
             | (state == states.ND)
+            | (state == states.MA)
+            | (state == states.MN)
+            | (state == states.MO)
             | (state == states.CO),
             income,
             np.maximum(base_net - additional_exclusion, 0.0),
