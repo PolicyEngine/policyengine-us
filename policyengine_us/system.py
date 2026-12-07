@@ -1112,11 +1112,13 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             if (
                 prepared_geo is not None
                 and prepared_geo.get("preserve_county_fips")
-                and isinstance(value, (list, tuple))
+                and prepared_geo.get("preserved_county_fips_values") is not None
             ):
                 import numpy as np
 
-                store_value = np.array(value, dtype=object)
+                store_value = np.array(
+                    prepared_geo["preserved_county_fips_values"], dtype=object
+                )
             super().set_input(variable_name, period, store_value)
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
@@ -1404,11 +1406,13 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             if (
                 prepared_geo is not None
                 and prepared_geo.get("preserve_county_fips")
-                and isinstance(value, (list, tuple))
+                and prepared_geo.get("preserved_county_fips_values") is not None
             ):
                 import numpy as np
 
-                store_value = np.array(value, dtype=object)
+                store_value = np.array(
+                    prepared_geo["preserved_county_fips_values"], dtype=object
+                )
             super().set_input(variable_name, period, store_value)
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None

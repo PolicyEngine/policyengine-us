@@ -2579,4 +2579,74 @@ def test_us_round21_blank_county_with_place_partial_none_edits_and_reformed_base
     assert float(s_ref.baseline.calculate("state_income_tax", 2026)[0]) == 0.0
 
 
+def test_us_round22_missing_county_sentinels_numeric_partial_edit_and_legacy_nyc_place():
+    """Round-22 regressions:
+    1. nan, pd.NA, and '00000' county_fips cells with place_fips='49121' derive '36119' & FMR.
+    2. Numeric partial set_input('county_fips', 2026, [None, 48113]) preserves row 0 county_fips & FMR.
+    3. Legacy place_fips='3651000' and '00000' in New York County still compute NYC income tax.
+    """
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=1.0, **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1. nan, pd.NA, '00000' county_fips cells derive Westchester 36119
+    for cf_val in (float("nan"), pd.NA, "00000"):
+        ms = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
+                    _year(2026, state_fips=[36], county_fips=[cf_val], place_fips=["49121"]),
+                ]
+            )
+        )
+        assert ms.calculate("county_fips", 2026).tolist() == ["36119"]
+        assert float(ms.calculate("hud_fair_market_rent", 2026).iloc[0]) == pytest.approx(
+            30_348.0, abs=10.0
+        )
+
+    # 2. Numeric partial edit [None, 48113] preserves row 0's 36061 and FMR
+    s2 = Simulation(
+        situation={
+            "people": {"p0": {"age": {2026: 35}}, "p1": {"age": {2026: 35}}},
+            "households": {
+                "h0": {"members": ["p0"], "county_fips": {2026: "36061"}},
+                "h1": {"members": ["p1"], "county_fips": {2026: "06037"}},
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+        }
+    )
+    s2.set_input("county_fips", 2026, [None, 48113])
+    assert str(s2.calculate("county_fips", 2026)[0]) == "36061"
+    assert float(s2.calculate("hud_fair_market_rent", 2026)[0]) == pytest.approx(
+        30_348.0, abs=10.0
+    )
+
+    # 3. Legacy 7-digit '3651000' and sentinel '00000' compute NYC income tax
+    for pf in ("51000", "", "3651000", "00000"):
+        ms3 = Microsimulation(
+            dataset=_year(2026, state_fips=[36], county_fips=["36061"], place_fips=[pf])
+        )
+        assert float(ms3.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+            1715.49, abs=1.0
+        )
+
+
+
 

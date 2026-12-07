@@ -9,5 +9,8 @@ class in_yonkers(Variable):
 
     def formula(household, period, parameters):
         state = household("state_code", period)
-        place = np.asarray(household("place_fips", period)).astype(str)
-        return (state == StateCode.NY) & (place == "84000")
+        place = np.array(
+            [v.strip() for v in np.asarray(household("place_fips", period)).astype(str).tolist()],
+            dtype=object,
+        )
+        return (state == StateCode.NY) & np.isin(place, ["84000", "3684000"])

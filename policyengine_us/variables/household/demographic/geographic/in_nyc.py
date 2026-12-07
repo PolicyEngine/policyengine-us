@@ -9,7 +9,19 @@ class in_nyc(Variable):
 
     def formula(household, period, parameters):
         state = household("state_code", period)
-        place = np.asarray(household("place_fips", period)).astype(str)
+        raw_place = np.asarray(household("place_fips", period)).astype(str)
+        # Normalize 5-digit and 7-digit GEOID place codes (e.g. "3651000" -> "51000"),
+        # treating missing/sentinel values ("", "0", "00000", "0000000", "nan", "None") as blank.
+        norm_places = []
+        for v in raw_place.tolist():
+            s = v.strip()
+            if not s or s.lower() in ("nan", "none", "<na>") or set(s) == {"0"}:
+                norm_places.append("")
+            elif len(s) == 7 and s.isdigit():
+                norm_places.append(s[2:] if s[:2] == "36" else s)
+            else:
+                norm_places.append(s)
+        place = np.array(norm_places, dtype=object)
         # Canonical Census place condition for New York City (state 36, place 51000).
         in_nyc_place = (state == StateCode.NY) & (place == "51000")
         # Legacy datasets that store county_fips without block_geoid/place_fips
