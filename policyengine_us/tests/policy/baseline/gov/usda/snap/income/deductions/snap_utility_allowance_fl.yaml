@@ -88,6 +88,30 @@
       2017-09: 338
       2017-10: 347
 
+- name: Florida household with electricity and water bills but no heating or cooling receives the FY2016 basic utility allowance from October 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        pre_subsidy_electricity_expense: 1_200
+        water_expense: 480
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type:
+      2015-10: LUA
+    # 65A-1.603(3), notice 17051938: BUA of $274.
+    snap_utility_allowance:
+      2015-10: 274
+
 - name: Florida household with electricity and water bills but no heating or cooling receives the FY2016 then FY2017 basic utility allowance
   period: 2016
   absolute_error_margin: 0.01
@@ -192,6 +216,29 @@
     # 65A-1.603(3): the stored FY2021 BUA amount ($293, notice 23862211).
     snap_utility_allowance:
       2021-09: 293
+
+- name: Florida household with only a phone bill receives the FY2016 telephone standard from October 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+        heating_type: NONE
+        phone_expense: 600
+    households:
+      household:
+        members: [person]
+        state_code: FL
+  output:
+    snap_utility_allowance_type:
+      2015-10: IUA
+    # 65A-1.603(4), notice 17051938: telephone standard of $37.
+    snap_utility_allowance:
+      2015-10: 37
 
 - name: Florida household with only a phone bill receives the FY2016 then FY2017 telephone standard
   period: 2016
