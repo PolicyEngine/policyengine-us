@@ -9,8 +9,8 @@ class tax_unit_income_ami_ratio(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/18795a#c_4",
+        # PDF pages 11, 73
         "https://www.energy.gov/sites/default/files/2024-12/program-requirements-and-application-instructions_121624.pdf.pdf#page=11",
-        "https://www.energy.gov/sites/default/files/2024-12/program-requirements-and-application-instructions_121624.pdf.pdf#page=73",
         "https://www.huduser.gov/portal/datasets/il/il25/IncomeLimitsMethodology-FY25.pdf#page=6",
     )
 
