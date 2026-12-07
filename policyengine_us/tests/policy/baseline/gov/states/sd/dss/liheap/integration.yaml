@@ -285,3 +285,60 @@
     sd_liheap_heat_in_rent_payment: 0
     # Paid to the propane supplier against unpaid fills: min($2,249, $1,800).
     sd_liheap: 1_800
+
+# Custer County family of four in FY2027. One parent earns $68,000; the other
+# parent and the two children have no income. They owe $2,000 on gas bills
+# since October 1. The 2026 guideline for four is $33,000, so 200% is $66,000;
+# the FY2027 plan sets 60% of state median income for size 4 instead.
+- name: Case 6, a four-person household between 200 percent of poverty and 60 percent of state median income is paid in FY2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        employment_income: 68_000
+        ssi: 0
+      person2:
+        age: 38
+        immigration_status: CITIZEN
+        ssi: 0
+      person3:
+        age: 9
+        immigration_status: CITIZEN
+        ssi: 0
+      person4:
+        age: 6
+        immigration_status: CITIZEN
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: NATURAL_GAS
+        gas_expense: 2_000
+        tanf: 0
+        snap:
+          2027-01: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: SD
+        county: CUSTER_COUNTY_SD
+  output:
+    heating_expense: 2_000
+    sd_liheap_household_size: 4
+    sd_liheap_countable_income: 68_000
+    # FY2027 plan, section 2.1 (SD_Plan_2027.pdf#page=9): 60% x $118,003 =
+    # $70,801.80, floored to $70,801; quarter $17,700.25 floored to $17,700; x 4.
+    sd_liheap_income_limit: 70_800
+    # 125% x $33,000 / 4 = $10,312.50, rounded half up to $10,313; x 4 = $41,252.
+    sd_liheap_income_threshold: 41_252
+    # Rule 67:15:01:35: Custer County is region 1.
+    sd_liheap_region: 1
+    sd_liheap_eligible: true
+    # $68,000 is above Mid, so tier 2: Natural Gas, Reg 1, $792 (FY2026 matrix
+    # cell; the FY2027 plan, section 2.6, keeps the $668-$3,437 range).
+    sd_liheap_base_payment: 792
+    # Paid to the gas supplier against unpaid bills: min($792, $2,000).
+    sd_liheap: 792

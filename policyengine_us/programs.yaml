@@ -1637,7 +1637,7 @@ programs:
         full_name: South Dakota Low Income Energy Assistance Program
         variable: sd_liheap
         parameter_prefix: gov.states.sd.dss.liheap
-        notes: FY2024-FY2026 regular heating only; mixed-status income is counted in full and FY2026 Mid thresholds are inferred, so no year is verified. South Dakota offers no cooling assistance; crisis and weatherization are out of scope.
+        notes: FY2024-FY2027 regular heating only (FY2027 income limits from the accepted plan; payment cells carried from the FY2026 matrix); mixed-status income is counted in full and FY2026 Mid thresholds are inferred, so no year is verified. South Dakota offers no cooling assistance; crisis and weatherization are out of scope.
       - state: TN
         status: partial
         name: Tennessee LIHEAP
