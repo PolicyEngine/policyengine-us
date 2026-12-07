@@ -282,7 +282,7 @@ def _situation(units, year, *, zero_dependents):
             members.append(child)
             groups["marital_units"][f"single_{i}_{j}"] = {"members": [child]}
         groups["tax_units"][f"tax_unit_{i}"] = {"members": members}
-        groups["spm_units"][f"spm_unit_{i}"] = {"members": members}
+        groups["spm_units"][f"spm_unit_{i}"] = {"members": members, "tanf": {year: 0.0}}
         groups["families"][f"family_{i}"] = {"members": members}
         groups["households"][f"household_{i}"] = {
             "members": members,
