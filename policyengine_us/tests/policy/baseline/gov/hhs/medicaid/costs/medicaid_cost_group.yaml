@@ -8,6 +8,7 @@
         is_in_medicaid_facility: true
       hcbs_enrollee:
         age: 72
+        receives_medicaid_long_term_care_services: true
         medicaid_ltss_setting:
           2026-01: HCBS
       senior:

@@ -480,11 +480,19 @@ def test_group_and_non_ltss_dual_differentiation_in_nj():
     assert costs[7] > 60_000
 
 
-def test_hcbs_ltss_dual_valued_at_hcbs_benchmark_with_or_without_annual_receipt():
-    """Home- and community-based LTSS (medicaid_ltss_setting == HCBS) classifies
-    as HCBS_LTSS and receives the Exhibit 20 HCBS benchmark whether or not
-    receives_medicaid_long_term_care_services is explicitly supplied, while an
-    institutional facility stay still takes precedence as LTSS."""
+def test_hcbs_ltss_requires_service_receipt_and_setting_alone_never_overrides():
+    """medicaid_ltss_setting alone selects an LTSS financial screen and does NOT
+    establish service receipt. Actual HCBS LTSS (receives_medicaid_long_term_care_services
+    + medicaid_ltss_setting == HCBS) classifies as HCBS_LTSS ($53,526 * state_ratio),
+    an institutional facility stay takes precedence as LTSS, and explicit non-receipt
+    (or omitted receipt without facility stay) stays non-LTSS even when HCBS or
+    INSTITUTIONAL setting is supplied."""
+    names = [
+        "hcbs_with_receipt",
+        "hcbs_explicit_non_receipt",
+        "inst_setting_explicit_non_receipt",
+        "both_facility_and_hcbs",
+    ]
     sim = Simulation(
         situation={
             "people": {
@@ -494,43 +502,30 @@ def test_hcbs_ltss_dual_valued_at_hcbs_benchmark_with_or_without_annual_receipt(
                     "medicaid_ltss_setting": {"2026-01": "HCBS"},
                     "receives_medicaid_long_term_care_services": {2026: True},
                 },
-                "hcbs_without_receipt": {
+                "hcbs_explicit_non_receipt": {
                     "age": {2026: 72},
                     "is_medicaid_eligible": {2026: True},
                     "medicaid_ltss_setting": {"2026-04": "HCBS"},
+                    "receives_medicaid_long_term_care_services": {2026: False},
+                },
+                "inst_setting_explicit_non_receipt": {
+                    "age": {2026: 72},
+                    "is_medicaid_eligible": {2026: True},
+                    "medicaid_ltss_setting": {"2026-04": "INSTITUTIONAL"},
+                    "receives_medicaid_long_term_care_services": {2026: False},
                 },
                 "both_facility_and_hcbs": {
                     "age": {2026: 72},
                     "is_medicaid_eligible": {2026: True},
                     "medicaid_ltss_setting": {"2026-01": "HCBS"},
                     "is_in_medicaid_facility": {"2026-06": True},
+                    "receives_medicaid_long_term_care_services": {2026: True},
                 },
             },
-            "tax_units": {
-                "tu1": {"members": ["hcbs_with_receipt"]},
-                "tu2": {"members": ["hcbs_without_receipt"]},
-                "tu3": {"members": ["both_facility_and_hcbs"]},
-            },
-            "families": {
-                "f1": {"members": ["hcbs_with_receipt"]},
-                "f2": {"members": ["hcbs_without_receipt"]},
-                "f3": {"members": ["both_facility_and_hcbs"]},
-            },
-            "spm_units": {
-                "s1": {"members": ["hcbs_with_receipt"]},
-                "s2": {"members": ["hcbs_without_receipt"]},
-                "s3": {"members": ["both_facility_and_hcbs"]},
-            },
-            "households": {
-                "h": {
-                    "members": [
-                        "hcbs_with_receipt",
-                        "hcbs_without_receipt",
-                        "both_facility_and_hcbs",
-                    ],
-                    "state_code": {2026: "TX"},
-                }
-            },
+            "tax_units": {f"tu{i}": {"members": [n]} for i, n in enumerate(names)},
+            "families": {f"f{i}": {"members": [n]} for i, n in enumerate(names)},
+            "spm_units": {f"s{i}": {"members": [n]} for i, n in enumerate(names)},
+            "households": {"h": {"members": names, "state_code": {2026: "TX"}}},
         }
     )
     groups = [
@@ -538,21 +533,50 @@ def test_hcbs_ltss_dual_valued_at_hcbs_benchmark_with_or_without_annual_receipt(
     ]
     costs = sim.calculate("medicaid_cost_if_enrolled", 2026)
 
-    assert groups == ["HCBS_LTSS", "HCBS_LTSS", "LTSS"]
+    assert groups == ["HCBS_LTSS", "AGED", "AGED", "LTSS"]
     tx_ratio = PER_ENROLLEE.total.TX("2026-01-01") / PER_ENROLLEE.national.total(
         "2026-01-01"
     )
     expected_hcbs = PER_ENROLLEE.hcbs_ltss("2026-01-01") * tx_ratio
     expected_inst = PER_ENROLLEE.institutional_ltss("2026-01-01") * tx_ratio
+    expected_dual = (
+        PER_ENROLLEE.medicare_dual_non_ltss.medicare_premiums("2026-01-01")
+        + PER_ENROLLEE.medicare_dual_non_ltss.acute_wraparound("2026-01-01") * tx_ratio
+    )
     assert float(costs[0]) == pytest.approx(expected_hcbs, rel=1e-5)
-    assert float(costs[1]) == pytest.approx(expected_hcbs, rel=1e-5)
-    assert float(costs[2]) == pytest.approx(expected_inst, rel=1e-5)
+    assert float(costs[1]) == pytest.approx(expected_dual, rel=1e-5)
+    assert float(costs[2]) == pytest.approx(expected_dual, rel=1e-5)
+    assert float(costs[3]) == pytest.approx(expected_inst, rel=1e-5)
+
+    # Also verify omitted receives_medicaid_long_term_care_services with HCBS setting alone stays non-LTSS.
+    sim_omitted = Simulation(
+        situation={
+            "people": {
+                "screen_only": {
+                    "age": {2026: 72},
+                    "is_medicaid_eligible": {2026: True},
+                    "medicaid_ltss_setting": {"2026-04": "HCBS"},
+                }
+            },
+            "households": {
+                "h": {"members": ["screen_only"], "state_code": {2026: "TX"}}
+            },
+        }
+    )
+    assert (
+        str(sim_omitted.calculate("medicaid_cost_group", 2026, decode_enums=True)[0])
+        == "AGED"
+    )
+    assert float(
+        sim_omitted.calculate("medicaid_cost_if_enrolled", 2026)[0]
+    ) == pytest.approx(expected_dual, rel=1e-5)
 
 
-def test_nonresident_parent_id_preserves_resident_caretaker():
-    """A nonresident parent_1_id on a minor living with an aunt must NOT erase
-    the resident aunt's ADULT_PARENT_OR_PREGNANT classification, whereas a
-    co-resident parent_1_id assigns caretaker status only to the linked parent."""
+def test_nonresident_parent_id_preserves_resident_caretaker_and_explicit_roles_respect_links():
+    """A nonresident parent_1_id on a minor living with an aunt preserves the
+    resident aunt's ADULT_PARENT_OR_PREGNANT classification, whereas a
+    co-resident parent_1_id assigns caretaker status only to the linked parent
+    even when explicit tax_unit_role_input names the aunt as HEAD."""
     sim = Simulation(
         situation={
             "people": {
@@ -569,18 +593,55 @@ def test_nonresident_parent_id_preserves_resident_caretaker():
                     "age": {2026: 8},
                     "parent_1_id": {2026: 10},
                 },
+                "aunt_explicit_head": {
+                    "person_id": {2026: 20},
+                    "age": {2026: 42},
+                    "tax_unit_role_input": {2026: "HEAD"},
+                },
+                "mother_explicit_dep": {
+                    "person_id": {2026: 21},
+                    "age": {2026: 30},
+                    "tax_unit_role_input": {2026: "DEPENDENT"},
+                },
+                "child_linked_explicit": {
+                    "person_id": {2026: 22},
+                    "age": {2026: 7},
+                    "parent_1_id": {2026: 21},
+                    "tax_unit_role_input": {2026: "DEPENDENT"},
+                },
             },
             "tax_units": {
                 "tu_aunt": {"members": ["aunt_caretaker", "niece_nonres_parent"]},
                 "tu_mother": {"members": ["mother", "aunt_other", "child_with_mother"]},
+                "tu_explicit": {
+                    "members": [
+                        "aunt_explicit_head",
+                        "mother_explicit_dep",
+                        "child_linked_explicit",
+                    ]
+                },
             },
             "families": {
                 "f1": {"members": ["aunt_caretaker", "niece_nonres_parent"]},
                 "f2": {"members": ["mother", "aunt_other", "child_with_mother"]},
+                "f3": {
+                    "members": [
+                        "aunt_explicit_head",
+                        "mother_explicit_dep",
+                        "child_linked_explicit",
+                    ]
+                },
             },
             "spm_units": {
                 "s1": {"members": ["aunt_caretaker", "niece_nonres_parent"]},
                 "s2": {"members": ["mother", "aunt_other", "child_with_mother"]},
+                "s3": {
+                    "members": [
+                        "aunt_explicit_head",
+                        "mother_explicit_dep",
+                        "child_linked_explicit",
+                    ]
+                },
             },
             "households": {
                 "h1": {
@@ -590,6 +651,14 @@ def test_nonresident_parent_id_preserves_resident_caretaker():
                 "h2": {
                     "members": ["mother", "aunt_other", "child_with_mother"],
                     "state_code": {2026: "TX"},
+                },
+                "h3": {
+                    "members": [
+                        "aunt_explicit_head",
+                        "mother_explicit_dep",
+                        "child_linked_explicit",
+                    ],
+                    "state_code": {2026: "WA"},
                 },
             },
         }
@@ -602,6 +671,9 @@ def test_nonresident_parent_id_preserves_resident_caretaker():
         "CHILD",
         "ADULT_PARENT_OR_PREGNANT",
         "ADULT_OTHER",
+        "CHILD",
+        "ADULT_OTHER",
+        "ADULT_PARENT_OR_PREGNANT",
         "CHILD",
     ]
 
@@ -773,10 +845,12 @@ def test_dataset_mode_reform_expansion_freezes_baseline_relative_index():
     assert float(ref_costs[1]) == pytest.approx(float(base_costs[0]) * 3.0, rel=1e-6)
 
 
-def test_named_reform_branch_freezes_relative_index_for_incumbents():
+@pytest.mark.parametrize("branch_name", ["named_reform", "baseline"])
+def test_named_reform_branch_freezes_relative_index_for_incumbents(branch_name):
     """Named branches created via get_branch(..., clone_system=True) + apply_reform
-    have parent_branch rather than simulation.baseline and must still freeze the
-    incumbent's baseline relative index (1.0, not 0.5)."""
+    (including one named 'baseline' on an unreformed root) have parent_branch
+    rather than simulation.baseline and must still freeze the incumbent's
+    baseline relative index (1.0, not 0.5)."""
     situation = {
         "people": {
             "incumbent": {
@@ -827,7 +901,7 @@ def test_named_reform_branch_freezes_relative_index_for_incumbents():
     base = Simulation(situation=situation)
     base.is_over_dataset = True
 
-    branch = base.get_branch("named_reform", clone_system=True)
+    branch = base.get_branch(branch_name, clone_system=True)
     branch.is_over_dataset = True
     branch.apply_reform(reform)
 
@@ -842,6 +916,53 @@ def test_named_reform_branch_freezes_relative_index_for_incumbents():
     np.testing.assert_allclose(branch_rel, [1.0, 3.0], rtol=1e-6)
     assert float(branch_costs[0]) == pytest.approx(base_cost, rel=1e-6)
     assert float(branch_costs[1]) == pytest.approx(base_cost * 3.0, rel=1e-6)
+
+
+def test_subsampled_named_reform_branch_aligns_baseline_relative_index():
+    """Subsampling a named reform branch must align frozen baseline relative
+    indices by person_id without raising a length-mismatch error."""
+    hh_ids = np.asarray([10, 20, 30])
+    person = pd.DataFrame(
+        {
+            "person_id": [101, 202, 303],
+            "age": [30, 40, 50],
+            "medicaid_slcsp_cost_index": [100.0, 200.0, 300.0],
+            "medicaid_enrolled": [True, True, True],
+        }
+    )
+    for entity in US_ENTITIES:
+        if entity != "person":
+            person[f"person_{entity}_id"] = hh_ids
+    tables = {"person": person}
+    for entity in US_ENTITIES:
+        if entity != "person":
+            tables[entity] = pd.DataFrame({f"{entity}_id": hh_ids})
+    tables["household"]["household_weight"] = [1_000.0, 1_000.0, 1_000.0]
+    tables["household"]["state_fips"] = [6, 6, 6]
+    ds = USSingleYearDataset(**tables, time_period=2026)
+
+    base = Microsimulation(dataset=ds)
+    base_rel = np.asarray(
+        base.calculate("medicaid_slcsp_relative_cost_index", 2026, use_weights=False)
+    )
+    base_cost = np.asarray(base.calculate("medicaid_cost", 2026, use_weights=False))
+    base_ids = np.asarray(base.populations["person"].ids)
+
+    branch = base.get_branch("sub_reform", clone_system=True)
+    branch.subsample(n=1, seed=1)
+    branch_ids = np.asarray(branch.populations["person"].ids)
+    assert len(branch_ids) == 1
+
+    branch_rel = np.asarray(
+        branch.calculate("medicaid_slcsp_relative_cost_index", 2026, use_weights=False)
+    )
+    branch_cost = np.asarray(branch.calculate("medicaid_cost", 2026, use_weights=False))
+    matched_idx = int(np.where(base_ids == branch_ids[0])[0][0])
+    assert branch_rel.shape == (1,)
+    assert float(branch_rel[0]) == pytest.approx(float(base_rel[matched_idx]), rel=1e-6)
+    assert float(branch_cost[0]) == pytest.approx(
+        float(base_cost[matched_idx]), rel=1e-6
+    )
 
 
 def test_calculate_chunked_exports_medicaid_aggregate_and_baseline_reader_contracts():

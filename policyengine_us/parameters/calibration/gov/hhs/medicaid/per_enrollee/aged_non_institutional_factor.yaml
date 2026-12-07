@@ -24,6 +24,11 @@ metadata:
   # per-enrollee cost of $15,919 in 2023 / $18,521 in 2026, reflecting lower
   # Medicaid fee schedules plus community wraparound; cross-checked against
   # Exhibit 28 comprehensive managed-care 65+ non-institutional share of 0.64).
+  # Retaining community HCBS (28% of FFS spending in Exhibit 17) is deliberate
+  # for the civilian non-institutionalized CPS frame, which includes community
+  # HCBS recipients without a survey HCBS flag; explicit HCBS_LTSS pricing
+  # applies when receives_medicaid_long_term_care_services and
+  # medicaid_ltss_setting == HCBS are supplied.
   - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 17 and 28 | MedPAC and MACPAC #page 39,63"
     href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=39
 values:

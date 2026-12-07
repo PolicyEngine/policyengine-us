@@ -21,7 +21,11 @@ metadata:
   # denominator is exact when institutional users incur the cohort-average
   # non-LTSS acute/HCBS spending, and avoids overstating community spending by
   # dividing by (1 - 0.04) while leaving institutional users' acute outlays in
-  # the numerator.
+  # the numerator. Retaining community HCBS (33% of FFS spending in Exhibit 16)
+  # is deliberate for the civilian non-institutionalized CPS frame, which
+  # includes community HCBS recipients without a survey HCBS flag; explicit
+  # HCBS_LTSS pricing applies only when receives_medicaid_long_term_care_services
+  # and medicaid_ltss_setting == HCBS are supplied.
   - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 16 and 28 | MedPAC and MACPAC #page 38,63"
     href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38
 values:

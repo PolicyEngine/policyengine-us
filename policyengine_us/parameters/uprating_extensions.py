@@ -2141,27 +2141,16 @@ def extend_aca_required_contribution_percentage(
 
 
 def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> None:
-    """Project state Medicaid spending and enrollment totals through ``end_year``.
+    """Project aggregate state Medicaid spending and enrollment totals through ``end_year``.
 
-    In single-household mode, ``medicaid_cost_if_enrolled`` divides
-    ``calibration.gov.hhs.medicaid.totals.spending[state]`` by
-    ``calibration.gov.hhs.medicaid.totals.enrollment[state]`` (scaled by the
-    person's relative SLCSP index), so scaling ``totals.enrollment`` by
-    national population growth and ``totals.spending`` by
-    ``per_enrollee_growth * population_growth`` cancels population growth
-    identically and grows single-household Medicaid costs at the exact
-    per-enrollee medical-cost path.
-
-    In dataset mode, ``medicaid_slcsp_state_denominator`` recomputes the
-    enrollment-weighted SLCSP sum ``sum_by_state(person_weight * cost_index *
-    medicaid_enrolled, state)``, where ``person_weight`` ages with
-    ``calibration.gov.census.populations.total``. Under the same projection
-    rule, dataset per-enrollee costs grow at the identical per-enrollee
-    medical-cost path whenever baseline enrollment shares and relative SLCSP
-    cost indices stay fixed; on baseline runs with a positive weighted state
-    denominator, realized state spending still matches the projected state
-    spending total when simulated enrollment or SLCSP composition changes
-    (reform runs reuse the baseline denominator).
+    Maintains ``calibration.gov.hhs.medicaid.totals`` (used for aggregate
+    benchmarks and legacy ``medicaid_slcsp_state_denominator`` compatibility)
+    on the same unwinding-bridged medical-cost path used by
+    ``extend_medicaid_per_enrollee`` (which anchors ``medicaid_cost_if_enrolled``
+    by state and cost group). Scaling ``totals.enrollment`` by national
+    population growth and ``totals.spending`` by
+    ``per_enrollee_growth * population_growth`` keeps implied statewide
+    per-enrollee spending aligned with the bridged medical-cost path.
 
     Per-enrollee medical-cost growth uses:
 

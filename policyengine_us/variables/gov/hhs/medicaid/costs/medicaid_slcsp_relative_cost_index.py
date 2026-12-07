@@ -8,27 +8,53 @@ def _baseline_simulation(simulation):
     """Return the baseline simulation for any reform branch, or None on baseline.
 
     Handles both constructor reforms (``Simulation(reform=...)``, which exposes
-    ``simulation.baseline``) and cloned named branches created via
-    ``get_branch(..., clone_system=True)`` followed by ``apply_reform`` (which
-    sets ``parent_branch`` rather than ``baseline``).
+    ``simulation.baseline``) and named branches created via
+    ``get_branch(..., clone_system=True)`` followed by ``apply_reform`` (even
+    if the branch is named ``"baseline"``), while never recursing from a
+    constructor reform's own ``simulation.baseline`` copy back to its owner.
     """
-    if simulation.branch_name == "baseline":
-        return None
-    if simulation.baseline is not None:
-        return simulation.baseline
     parent = getattr(simulation, "parent_branch", None)
+    # A constructor reform's internal baseline copy has parent.baseline is simulation.
+    if parent is not None and getattr(parent, "baseline", None) is simulation:
+        return None
+    if simulation.baseline is not None and simulation.baseline is not simulation:
+        return simulation.baseline
     if parent is None:
         return None
     seen = {id(simulation)}
     while parent is not None and id(parent) not in seen:
         seen.add(id(parent))
-        if parent.baseline is not None and parent.branch_name != "baseline":
-            return parent.baseline
+        parent_base = getattr(parent, "baseline", None)
+        if parent_base is not None and parent_base is not simulation:
+            return parent_base
         next_parent = getattr(parent, "parent_branch", None)
         if next_parent is None or id(next_parent) in seen:
             return parent
         parent = next_parent
     return None
+
+
+def _align_baseline_values(baseline_sim, simulation, baseline_values):
+    """Align baseline person values to ``simulation``, handling subsampled branches."""
+    base_ids = np.asarray(baseline_sim.populations["person"].ids)
+    branch_ids = np.asarray(simulation.populations["person"].ids)
+    if baseline_values.shape == (len(branch_ids),) and np.array_equal(
+        base_ids, branch_ids
+    ):
+        return baseline_values
+    if len(base_ids) != len(baseline_values):
+        return None
+    unique_ids, unique_indices = np.unique(base_ids, return_index=True)
+    if len(unique_ids) != len(base_ids):
+        return None
+    if len(branch_ids) == 0:
+        return np.empty(0, dtype=baseline_values.dtype)
+    pos = np.searchsorted(unique_ids, branch_ids)
+    in_bounds = pos < len(unique_ids)
+    matched = in_bounds & (unique_ids[np.where(in_bounds, pos, 0)] == branch_ids)
+    if not np.all(matched):
+        return None
+    return baseline_values[unique_indices[pos]]
 
 
 class medicaid_slcsp_relative_cost_index(Variable):
@@ -50,10 +76,11 @@ class medicaid_slcsp_relative_cost_index(Variable):
         "this index within every non-empty cell is identically 1.0 without "
         "reading the weight-dependent medicaid_slcsp_state_average_cost_index "
         "fallback. On reform branches (both constructor reforms via "
-        "simulation.baseline and named get_branch clones via parent_branch), "
-        "returns the frozen baseline array so neither enrollment-sensitive "
-        "family-tier numerators (NY/VT) nor cell-mean denominators drift under "
-        "eligibility reforms. Storing this single variable on a dataset makes "
+        "simulation.baseline and named get_branch clones via parent_branch, "
+        "including subsampled branches aligned by person_id), returns the "
+        "frozen baseline array so neither enrollment-sensitive family-tier "
+        "numerators (NY/VT) nor cell-mean denominators drift under eligibility "
+        "reforms. Storing this single variable on a dataset makes "
         "medicaid_cost_if_enrolled strictly household-local and linear in "
         "weights (#8669). Outside dataset mode, returns 1.0 for every person, "
         "preserving household isolation (#10835)."
@@ -67,7 +94,12 @@ class medicaid_slcsp_relative_cost_index(Variable):
         baseline_sim = _baseline_simulation(simulation)
         if baseline_sim is not None:
             baseline_person = baseline_sim.populations["person"]
-            return baseline_person("medicaid_slcsp_relative_cost_index", period)
+            baseline_values = baseline_person(
+                "medicaid_slcsp_relative_cost_index", period
+            )
+            aligned = _align_baseline_values(baseline_sim, simulation, baseline_values)
+            if aligned is not None:
+                return aligned
 
         state = person.household("state_code_str", period)
         cost_group = person("medicaid_cost_group", period)

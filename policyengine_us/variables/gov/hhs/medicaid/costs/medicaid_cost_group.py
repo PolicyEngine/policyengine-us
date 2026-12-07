@@ -27,13 +27,14 @@ class medicaid_cost_group(Variable):
         "(medicaid_category) and tax/benefit policy parameters. Reads zero "
         "policy parameters anywhere in its dependency graph. Precedence order "
         "(aligned with MACPAC Exhibits 20 and 22): "
-        "(1) LTSS for residents of Medicaid nursing facilities or ICF/IIDs "
-        "(any month of is_in_medicaid_facility or medicaid_ltss_setting == "
-        "INSTITUTIONAL, or receives_medicaid_long_term_care_services without "
-        "an HCBS setting); "
-        "(2) HCBS_LTSS for non-institutional home- and community-based LTSS "
-        "enrollees (any month of medicaid_ltss_setting == HCBS without "
-        "institutional LTSS); "
+        "(1) LTSS for actual institutional LTSS users (any month of "
+        "is_in_medicaid_facility, or receives_medicaid_long_term_care_services "
+        "without an HCBS-only setting); "
+        "(2) HCBS_LTSS for actual non-institutional HCBS LTSS users "
+        "(receives_medicaid_long_term_care_services with any month of "
+        "medicaid_ltss_setting == HCBS and no facility stay or institutional "
+        "setting; medicaid_ltss_setting alone selects a financial screen and "
+        "never overrides non-receipt); "
         "(3) AGED for individuals age 65 and older (non-LTSS); "
         "(4) DISABLED for disabled or blind individuals under age 65 "
         "(is_disabled, is_blind, or meets_ssi_disability_criteria, evaluated "
@@ -67,15 +68,15 @@ class medicaid_cost_group(Variable):
             institutional_setting_any_month |= setting == settings.INSTITUTIONAL
             hcbs_setting_any_month |= setting == settings.HCBS
 
+        # medicaid_ltss_setting alone selects an LTSS financial screen and does
+        # not establish service receipt. Require either an actual facility stay
+        # or receives_medicaid_long_term_care_services; institutional LTSS takes
+        # precedence when both settings appear in the year (MACStats Exhibit 20).
         receives_ltc = person("receives_medicaid_long_term_care_services", period)
-        # Institutional LTSS takes precedence when a person has both
-        # institutional and HCBS utilization in the year (MACStats Exhibit 20).
-        is_institutional_ltss = (
-            in_facility_any_month
-            | institutional_setting_any_month
-            | (receives_ltc & ~hcbs_setting_any_month)
+        is_institutional_ltss = in_facility_any_month | (
+            receives_ltc & (institutional_setting_any_month | ~hcbs_setting_any_month)
         )
-        is_hcbs_ltss = ~is_institutional_ltss & hcbs_setting_any_month
+        is_hcbs_ltss = ~is_institutional_ltss & receives_ltc & hcbs_setting_any_month
 
         age = person("age", period)
         is_aged = age >= 65
@@ -98,14 +99,12 @@ class medicaid_cost_group(Variable):
         home_p1, home_p2 = co_resident_parent_indices(person, period)
         is_linked_child = (home_p1 >= 0) | (home_p2 >= 0)
 
-        # Only minors with a co-resident linked parent are excluded from
-        # tax-unit caretaker inference; a nonresident parent ID must not erase
-        # a resident caretaker (e.g., an aunt or grandparent claiming the child).
-        has_any_minor = tax_unit.any(is_minor)
+        # Only minors without a co-resident linked parent trigger tax-unit
+        # caretaker fallback (for both supplied and inferred roles). A minor
+        # linked to a co-resident parent already marks that parent via
+        # is_parent, while a nonresident parent ID still allows a resident
+        # caretaker (e.g., an aunt or grandparent claiming the child).
         has_unlinked_minor = tax_unit.any(is_minor & ~is_linked_child)
-        has_minor_for_caretaker = where(
-            roles_supplied, has_any_minor, has_unlinked_minor
-        )
 
         adult_candidate = ~is_minor & ~is_linked_child
         has_unlinked_adult = tax_unit.any(adult_candidate)
@@ -124,7 +123,7 @@ class medicaid_cost_group(Variable):
 
         is_tax_unit_caretaker = (
             ~is_minor
-            & has_minor_for_caretaker
+            & has_unlinked_minor
             & where(roles_supplied, supplied_caretaker, inferred_caretaker)
         )
         is_parent_or_pregnant = (
