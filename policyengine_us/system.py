@@ -626,13 +626,69 @@ def _install_ltci_multidim_hook():
     orig_h_set_input = Holder.set_input
     if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
 
+        def _is_noop_h_write(sim_n, h_n, p_n, arr_n, bn_n):
+            if sim_n is None or h_n is None:
+                return False
+            if getattr(h_n.variable, "is_neutralized", False):
+                return False
+            v_nm = getattr(h_n.variable, "name", None)
+            if not isinstance(v_nm, str) or (
+                not v_nm.startswith("medicaid_ltss_") and "_medicaid_ltss_" not in v_nm
+            ):
+                return False
+            if v_nm in (
+                "medicaid_ltss_csra",
+                "medicaid_ltss_is_hospital_inpatient",
+                "medicaid_ltss_long_term_care_insurance_income",
+            ):
+                return False
+            try:
+                import numpy as _np_noop
+                from policyengine_core import periods as _pe_noop
+
+                p_o = p_n if isinstance(p_n, _pe_noop.Period) else _pe_noop.period(p_n)
+                if p_o not in h_n.get_input_periods(branch_name=bn_n):
+                    return False
+                prev_v = h_n.get_array(p_o, branch_name=bn_n)
+                if prev_v is None:
+                    return False
+                prev_a = _np_noop.asarray(prev_v)
+                new_a = _np_noop.asarray(arr_n)
+                if new_a.ndim == 0 and prev_a.ndim > 0:
+                    new_a = _np_noop.broadcast_to(new_a, prev_a.shape)
+                if prev_a.shape != new_a.shape:
+                    return False
+                if _np_noop.issubdtype(prev_a.dtype, _np_noop.floating):
+                    new_cast = new_a.astype(prev_a.dtype, copy=False)
+                    if not _np_noop.array_equal(prev_a, new_cast, equal_nan=True):
+                        return False
+                    # If float64 has non-zero precision beyond float32, do not
+                    # treat as a no-op in case a residual carrier tracks it.
+                    if _np_noop.issubdtype(new_a.dtype, _np_noop.floating):
+                        arr64 = new_a.astype(_np_noop.float64, copy=False)
+                        if not _np_noop.array_equal(
+                            arr64, new_cast.astype(_np_noop.float64), equal_nan=True
+                        ):
+                            return False
+                elif not _np_noop.array_equal(prev_a, new_a):
+                    return False
+                mk_nm = _LTSS_SPARSE_MARKER_MAP.get(v_nm)
+                if mk_nm is not None and mk_nm in sim_n.tax_benefit_system.variables:
+                    mk_h = sim_n.get_holder(mk_nm)
+                    if mk_h is not None and p_o in mk_h.get_input_periods(
+                        branch_name=bn_n
+                    ):
+                        mk_a = mk_h.get_array(p_o, branch_name=bn_n)
+                        if mk_a is None or not bool(
+                            _np_noop.all(_np_noop.asarray(mk_a, dtype=bool))
+                        ):
+                            return False
+                return True
+            except Exception:
+                return False
+
         @wraps(orig_h_set_input)
         def wrapped_h_set_input(self, period, array, branch_name="default"):
-            res = orig_h_set_input(self, period, array, branch_name=branch_name)
-            # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
-            # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
-            if getattr(self.variable, "is_neutralized", False):
-                return res
             v_name_s = getattr(self.variable, "name", None)
             sim_s = getattr(self, "simulation", None)
             is_live_rt = (
@@ -643,6 +699,16 @@ def _install_ltci_multidim_hook():
                     or getattr(sim_s, "parent_branch", None) is not None
                 )
             )
+            is_noop_h = is_live_rt and _is_noop_h_write(
+                sim_s, self, period, array, branch_name
+            )
+            res = orig_h_set_input(self, period, array, branch_name=branch_name)
+            # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
+            # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
+            if getattr(self.variable, "is_neutralized", False):
+                return res
+            if is_noop_h:
+                return res
             if is_live_rt:
                 # Batch 6 R60 P2 #4 & R66 P2 #1: direct Holder.set_input writes on
                 # age, pregnancy, ABD, or LTSS inputs must record _ltss_set_inputs
@@ -3433,10 +3499,13 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
         ):
             super().set_input(variable_name, period, value)
+        if _is_noop_s:
+            return
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
         ):
@@ -3453,6 +3522,74 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
+
+
+def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
+    """Return True when writing ``value`` to an existing LTSS input period is
+    an exact no-op (including scalar broadcast and already-explicit marker), so
+    ``Simulation.set_input`` preserves ``_input_epoch`` and warmed caches."""
+    if _IN_CSRA_BUILD.get():
+        return False
+    if not (
+        getattr(simulation, "_ltss_init_done", False)
+        or getattr(simulation, "parent_branch", None) is not None
+    ):
+        return False
+    if not isinstance(variable_name, str) or (
+        not variable_name.startswith("medicaid_ltss_")
+        and "_medicaid_ltss_" not in variable_name
+    ):
+        return False
+    if variable_name in (
+        "medicaid_ltss_csra",
+        "medicaid_ltss_is_hospital_inpatient",
+        "medicaid_ltss_long_term_care_insurance_income",
+    ):
+        return False
+    try:
+        import numpy as _np_noop
+        from policyengine_core import periods as _pe_noop
+
+        bn = simulation.branch_name
+        h_n = simulation.get_holder(variable_name)
+        if h_n is None or getattr(h_n.variable, "is_neutralized", False):
+            return False
+        p_o = period if isinstance(period, _pe_noop.Period) else _pe_noop.period(period)
+        if p_o not in h_n.get_input_periods(branch_name=bn):
+            return False
+        prev_v = h_n.get_array(p_o, branch_name=bn)
+        if prev_v is None:
+            return False
+        prev_a = _np_noop.asarray(prev_v)
+        new_a = _np_noop.asarray(value)
+        if new_a.ndim == 0 and prev_a.ndim > 0:
+            new_a = _np_noop.broadcast_to(new_a, prev_a.shape)
+        if prev_a.shape != new_a.shape:
+            return False
+        if _np_noop.issubdtype(prev_a.dtype, _np_noop.floating):
+            new_cast = new_a.astype(prev_a.dtype, copy=False)
+            if not _np_noop.array_equal(prev_a, new_cast, equal_nan=True):
+                return False
+            if _np_noop.issubdtype(new_a.dtype, _np_noop.floating):
+                arr64 = new_a.astype(_np_noop.float64, copy=False)
+                if not _np_noop.array_equal(
+                    arr64, new_cast.astype(_np_noop.float64), equal_nan=True
+                ):
+                    return False
+        elif not _np_noop.array_equal(prev_a, new_a):
+            return False
+        mk_nm = _LTSS_EXPLICIT_MARKERS.get(variable_name)
+        if mk_nm is not None and mk_nm in simulation.tax_benefit_system.variables:
+            mk_h = simulation.get_holder(mk_nm)
+            if mk_h is not None and p_o in mk_h.get_input_periods(branch_name=bn):
+                mk_a = mk_h.get_array(p_o, branch_name=bn)
+                if mk_a is None or not bool(
+                    _np_noop.all(_np_noop.asarray(mk_a, dtype=bool))
+                ):
+                    return False
+        return True
+    except Exception:
+        return False
 
 
 def _is_ignored_ltss_set_input(simulation, variable_name, period):
@@ -4097,8 +4234,46 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
         and not v_name.endswith("_explicit_marker")
         and not v_name.endswith("_explicit_input_marker")
     ]
-    should_invalidate = "medicaid_ltss" in variable_name or ltci_is_reformed_formula
-    if not should_invalidate:
+    _in_active_formula = False
+    try:
+        from policyengine_core.simulations.simulation import (
+            _formula_simulation as _fs_inv,
+        )
+
+        _in_active_formula = _fs_inv.get() is not None
+    except Exception:
+        pass
+    _ltss_upstream_non_ltss = (
+        "age",
+        "birth_year",
+        "social_security_birth_month",
+        "social_security_birth_day",
+        "monthly_age",
+        "is_ssi_aged_blind_disabled",
+        "is_in_foster_care",
+        "is_child_of_medicaid_caretaker",
+        "current_pregnancy_month",
+        "pregnant_months",
+        "is_pregnant",
+        "state_code",
+        "state_code_str",
+    )
+    should_invalidate = (
+        "medicaid_ltss" in variable_name
+        or ltci_is_reformed_formula
+        or variable_name in _ltss_upstream_non_ltss
+    )
+    # For general non-LTSS upstream inputs (e.g., interest_income, state_fips,
+    # unemployment_compensation) on a top-level root simulation where Core does
+    # not perform branch dependency invalidation, invalidate cached LTSS outputs.
+    # On child branches (where Core's selective _drop_values_that_may_depend_on
+    # already drops true dependents while preserving unrelated older caches) or
+    # inside active formula evaluations, do not blindly evict unrelated LTSS caches.
+    if (
+        not should_invalidate
+        and getattr(simulation, "parent_branch", None) is None
+        and not _in_active_formula
+    ):
         branch = simulation.branch_name
         fc = getattr(simulation, "_fast_cache", None)
         if isinstance(fc, dict):
@@ -5228,10 +5403,13 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
         ):
             super().set_input(variable_name, period, value)
+        if _is_noop_s:
+            return
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
         ):
