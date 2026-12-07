@@ -1,3 +1,10 @@
+## [2.180.0] - 2026-12-07
+
+### Added
+
+- Add opt-in monthly institutional Medicaid LTSS financial-threshold screens for Iowa, Nevada, and South Carolina (expanding modeled coverage to 24 states).
+
+
 ## [2.179.0] - 2026-12-07
 
 ### Added
