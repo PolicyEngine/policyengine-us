@@ -672,12 +672,43 @@ def _install_ltci_multidim_hook():
                             return False
                 elif not _np_noop.array_equal(prev_a, new_a):
                     return False
-                mk_nm = _LTSS_SPARSE_MARKER_MAP.get(v_nm)
-                if mk_nm is not None and mk_nm in sim_n.tax_benefit_system.variables:
-                    mk_h = sim_n.get_holder(mk_nm)
-                    if mk_h is not None and p_o in mk_h.get_input_periods(
-                        branch_name=bn_n
+                from policyengine_us.tools.ltss_inputs import (
+                    LTSS_EXPLICIT_MARKER_MAP as _LTSS_EM_NOOP,
+                    LTSS_PRECISION_MAP as _LTSS_PM_NOOP,
+                    _compute_residual_f32 as _calc_res_noop,
+                )
+
+                if v_nm in _LTSS_PM_NOOP:
+                    res_h = sim_n.get_holder(_LTSS_PM_NOOP[v_nm])
+                    prev_lo = (
+                        res_h.get_array(p_o, branch_name=bn_n)
+                        if res_h is not None
+                        and p_o in res_h.get_input_periods(branch_name=bn_n)
+                        else None
+                    )
+                    new_lo = _calc_res_noop(new_a)
+                    if prev_lo is None:
+                        if _np_noop.any(_np_noop.asarray(new_lo) != 0):
+                            return False
+                    elif not _np_noop.array_equal(
+                        _np_noop.asarray(prev_lo),
+                        _np_noop.asarray(new_lo),
+                        equal_nan=True,
                     ):
+                        return False
+                for mk_nm in (
+                    _LTSS_SPARSE_MARKER_MAP.get(v_nm),
+                    _LTSS_EM_NOOP.get(v_nm),
+                ):
+                    if (
+                        mk_nm is not None
+                        and mk_nm in sim_n.tax_benefit_system.variables
+                    ):
+                        mk_h = sim_n.get_holder(mk_nm)
+                        if mk_h is None or p_o not in mk_h.get_input_periods(
+                            branch_name=bn_n
+                        ):
+                            return False
                         mk_a = mk_h.get_array(p_o, branch_name=bn_n)
                         if mk_a is None or not bool(
                             _np_noop.all(_np_noop.asarray(mk_a, dtype=bool))
@@ -3578,10 +3609,37 @@ def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
                     return False
         elif not _np_noop.array_equal(prev_a, new_a):
             return False
-        mk_nm = _LTSS_EXPLICIT_MARKERS.get(variable_name)
-        if mk_nm is not None and mk_nm in simulation.tax_benefit_system.variables:
-            mk_h = simulation.get_holder(mk_nm)
-            if mk_h is not None and p_o in mk_h.get_input_periods(branch_name=bn):
+        from policyengine_us.tools.ltss_inputs import (
+            LTSS_EXPLICIT_MARKER_MAP as _LTSS_EM_NOOP,
+            LTSS_PRECISION_MAP as _LTSS_PM_NOOP,
+            _compute_residual_f32 as _calc_res_noop,
+        )
+
+        if variable_name in _LTSS_PM_NOOP:
+            res_h = simulation.get_holder(_LTSS_PM_NOOP[variable_name])
+            prev_lo = (
+                res_h.get_array(p_o, branch_name=bn)
+                if res_h is not None and p_o in res_h.get_input_periods(branch_name=bn)
+                else None
+            )
+            new_lo = _calc_res_noop(new_a)
+            if prev_lo is None:
+                if _np_noop.any(_np_noop.asarray(new_lo) != 0):
+                    return False
+            elif not _np_noop.array_equal(
+                _np_noop.asarray(prev_lo),
+                _np_noop.asarray(new_lo),
+                equal_nan=True,
+            ):
+                return False
+        for mk_nm in (
+            _LTSS_EXPLICIT_MARKERS.get(variable_name),
+            _LTSS_EM_NOOP.get(variable_name),
+        ):
+            if mk_nm is not None and mk_nm in simulation.tax_benefit_system.variables:
+                mk_h = simulation.get_holder(mk_nm)
+                if mk_h is None or p_o not in mk_h.get_input_periods(branch_name=bn):
+                    return False
                 mk_a = mk_h.get_array(p_o, branch_name=bn)
                 if mk_a is None or not bool(
                     _np_noop.all(_np_noop.asarray(mk_a, dtype=bool))
@@ -4257,6 +4315,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
         "is_pregnant",
         "state_code",
         "state_code_str",
+        "county",
+        "county_str",
     )
     should_invalidate = (
         "medicaid_ltss" in variable_name
