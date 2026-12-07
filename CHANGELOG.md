@@ -1,3 +1,344 @@
+## [2.177.1] - 2026-12-07
+
+### Fixed
+
+- Fixed retirement-income tax exemptions for Alabama (exclude tax-exempt pension basis and use `taxable_retirement_distributions` / `taxable_pension_income` consistently across Alabama gross income and deductions under Ala. Code § 40-18-19(a)(6), reserving the $6,000 age-65+ cap under § 40-18-19(a)(13) for DC/IRA distributions), Louisiana (include 401(k)/403(b)/IRA distributions and Roth conversions in the age-65+ Code 06E exemption under La. R.S. 47:44.1), and Nebraska (restrict the 2024+ Schedule I subtraction under Neb. Rev. Stat. § 77-2716(20) to federal CSRS annuities bounded by `taxable_public_pension_income` via `ne_csrs_retirement_subtraction`).
+
+
+## [2.177.0] - 2026-12-07
+
+### Added
+
+- Added opt-in institutional Medicaid LTSS financial-threshold screens for South Dakota, Alaska, and Mississippi.
+
+
+## [2.176.1] - 2026-12-07
+
+### Changed
+
+- Index post-2027 ACA applicable percentage tables using CMS NHE Projections 2025-2034 (private health insurance excluding Medigap per enrollee over GDP per capita) through 2035 and the 2026 Medicare Trustees' long-range excess health cost growth through 2100.
+
+
+## [2.176.0] - 2026-12-06
+
+### Added
+
+- Added opt-in institutional Medicaid LTSS financial-threshold screens for Arizona, Tennessee, and New Mexico.
+
+
+## [2.175.0] - 2026-12-06
+
+### Added
+
+- Extended the opt-in monthly Medicaid LTSS financial-threshold screen to institutional applicants in Georgia, Indiana, and Idaho.
+
+
+## [2.174.0] - 2026-12-06
+
+### Removed
+
+- Remove the contributed reform `gov.contrib.snap.abolish_bbce.in_effect` and its structural reform. To remove broad-based categorical eligibility, drop `is_tanf_non_cash_eligible` from `gov.usda.snap.categorical_eligibility` over the intended dates; for the default list, that leaves `[ssi, tanf]`. The switch loaded its reform only if it was true on one of the yearly dates checked from the simulation's start (January 1 by default), and then followed the switch month by month, so a switch that was true only between those dates had no effect. The list change applies in every SNAP month it covers and can change results for those dates.
+
+
+## [2.173.0] - 2026-12-06
+
+### Added
+
+- Extended the opt-in monthly Medicaid LTSS financial-threshold screen to institutional applicants in Ohio, Oregon, and Alabama.
+
+
+## [2.172.0] - 2026-12-06
+
+### Added
+
+- Add New Jersey, Florida, and Colorado institutional pathways to the Medicaid LTSS financial-threshold eligibility screen.
+
+
+## [2.171.3] - 2026-12-06
+
+### Fixed
+
+- Included federal medical and dental expense deductions (`medical_expense_deduction`, Form PIT-RSA lines 1-4) in Delaware itemized deductions under 30 Del. C. § 1109(a).
+
+
+## [2.171.2] - 2026-12-06
+
+### Changed
+
+- Backfill the 2003-2018 phase-out start amounts for the student loan interest deduction from the yearly IRS revenue procedures, and date the standard repayment plan term and minimum payment from the 2003 edition of 34 CFR 685.208(b).
+
+### Fixed
+
+- Apply Montana's $15,000 adjusted gross income reduction to the disability income exclusion for 2017-2023.
+
+
+## [2.171.1] - 2026-12-06
+
+### Changed
+
+- Add the 2024-2026 IRS Volunteer Income Tax Assistance income limits, key every value to the tax year it serves (correcting 2022 to $60,000 and adding 2021), and cite IRS Publication 17.
+
+
+## [2.171.0] - 2026-12-06
+
+### Added
+
+- Maryland EITC tests for childless filers from 2023, when the $530 cap no longer applies.
+
+
+## [2.170.0] - 2026-12-06
+
+### Added
+
+- Add Indiana's $3,000 additional exemption, in place of $1,500, for a qualifying child in the first year the exemption is allowed for that child (IC 6-3-1-3.5(a)(5)(A), from 2023), using children under one as the proxy plus an input for other first years such as adoptions.
+
+
+## [2.169.6] - 2026-12-06
+
+### Changed
+
+- Phase out personal exemptions above the section 68(b) applicable amount that limits itemized deductions, remove the duplicate exemption phase-out start parameter, correct the 2009 limitation threshold to $166,800 ($83,400 for separate filers), and round projected separate-filer amounts down to $25.
+
+
+## [2.169.5] - 2026-12-06
+
+### Fixed
+
+- Limit the California AMT exemption of filers subject to the kiddie tax (Schedule P (540) line 22) using the IRC 1(g) test, so the limit now applies to a child who files their own return.
+
+
+## [2.169.4] - 2026-12-06
+
+### Fixed
+
+- Exclude SSI/SSP recipients, and their income, from the California CalWORKs assistance unit.
+
+
+## [2.169.3] - 2026-12-06
+
+### Fixed
+
+- Set New York's SNAP broad-based categorical eligibility limit for households with earned income to 130% of the poverty line before July 1, 2016, and cite NY OTDA 16-ADM-06 and 07-ADM-09.
+
+
+## [2.169.2] - 2026-12-06
+
+### Fixed
+
+- Count health insurance premiums withheld from Social Security benefits in the Missouri health insurance premium subtraction at the taxable share of benefits (Form 5695 lines 1-5), and base the subtraction on the full medical premium aggregate.
+
+
+## [2.169.1] - 2026-12-06
+
+### Fixed
+
+- Apply Arizona's dependent and family tax credits before the charitable contributions credit, as Forms 140 and 301 order them.
+
+
+## [2.169.0] - 2026-12-06
+
+### Added
+
+- Add state average home energy use from the Department of Energy's HOMES measured-path calculator, so the Home Efficiency Rebates measured-savings tier no longer pays $0.
+
+
+## [2.168.3] - 2026-12-06
+
+### Changed
+
+- Parameterize the CCDF duration-of-care hour thresholds and give the Idaho Child Care Program its own 25-hour full-time threshold.
+
+
+## [2.168.2] - 2026-12-06
+
+### Changed
+
+- Move the WIC infant and child age limits and the six-month postpartum period into parameters.
+
+
+## [2.168.1] - 2026-12-06
+
+### Fixed
+
+- SSI now counts union strike benefits as unearned income.
+
+
+## [2.168.0] - 2026-12-04
+
+### Added
+
+- Expose `policyengine_us.__version__`, read from the installed distribution metadata.
+
+### Changed
+
+- Replace np.any over per-program add() calls with a single add() > 0 in the ACP and EBB eligibility checks.
+- Read the birth_year variable in the Social Security full retirement age, retirement age adjustment factor and AIME formulas instead of deriving the birth year from age inline.
+- Use an integer unit for the North Carolina SCCA age group scale and move the school-age group number into a parameter.
+
+
+## [2.167.0] - 2026-12-04
+
+### Changed
+
+- Rename the nine `xx_agi_subtractions` state variables (CA, CT, KS, ME, MO, NE, NJ, NY, OK) to `xx_subtractions`, matching the other 17 states and the `xx_additions` variables.
+
+### Removed
+
+- Remove the unused generate_taxsim_tests.py script; TAXSIM comparisons live in policyengine-taxsim.
+- Removed the unused gov.irs.credits.premium_tax_credit parameters (eligibility and phase-out rates), left over from the IRS premium tax credit variables deleted in #5480; the premium tax credit uses gov.aca parameters.
+- Remove the unused `tuition_and_fees` input; `qualified_tuition_expenses` is the only postsecondary tuition input, and a household that still sets `tuition_and_fees` now gets an unknown-variable error.
+
+
+## [2.166.14] - 2026-12-04
+
+### Changed
+
+- Move the labor supply response weekly hours variables and their tests into the labor_supply_response folders, one variable per file.
+
+
+## [2.166.13] - 2026-12-04
+
+### Changed
+
+- Moved the Biden budget and Rhode Island reform tests from tests/policy/baseline/contrib to tests/policy/contrib, so selective CI runs them when those reforms change.
+
+
+## [2.166.12] - 2026-12-04
+
+### Changed
+
+- Moved the California child and dependent care credit variables into a `child_dependent_care` folder to match their parameters and tests.
+
+
+## [2.166.11] - 2026-12-04
+
+### Changed
+
+- Moved `household_vehicles_value` to the household assets variables folder and renamed its file to match the variable name.
+
+
+## [2.166.10] - 2026-12-04
+
+### Fixed
+
+- Sunset the Fiscal Responsibility Act's SNAP ABAWD age and exception changes on October 1, 2030 in the pre-HR1 branch, which a counterfactual without HR1 reaches.
+
+
+## [2.166.9] - 2026-12-04
+
+### Fixed
+
+- Wisconsin now subtracts medical care insurance premiums from Wisconsin income (Schedule SB line 6), which also lowers homestead credit household income, and leaves the subtracted premiums out of the itemized deduction credit.
+
+
+## [2.166.8] - 2026-12-04
+
+### Fixed
+
+- Pennsylvania Property Tax/Rent Rebate household income now counts alimony once, wages before 401(k) and 403(b) deferrals, and the claimant's and spouse's cash public assistance.
+
+
+## [2.166.7] - 2026-12-04
+
+### Fixed
+
+- Fixed Arizona's charitable standard deduction increase from 2026 to use total qualifying gifts, ignore negative donation entries, and exclude credited gifts in the year paid.
+
+
+## [2.166.6] - 2026-12-04
+
+### Fixed
+
+- Apply the federal non-itemizer charitable deduction to eligible Oregon returns, count minor filers' own gifts, and limit qualifying cash by federal or Hawaii income as applicable. Compare Oregon deduction amounts before adding eligible charity. Apply Oregon's zero-standard-deduction rule to linked spouses filing separately when either spouse itemizes, including years outside 2021.
+
+
+## [2.166.5] - 2026-12-04
+
+### Fixed
+
+- Removed Delaware's dependent personal credits, Michigan's filing-exception dependent exemptions, Massachusetts's Part B dependent exemption and Indiana's qualifying-child and adoption exemptions in years when the contributed repeal applies and corrected Delaware EITC reporting to use the credit applied on the selected return.
+
+
+## [2.166.4] - 2026-12-04
+
+### Fixed
+
+- Used Florida’s published 2026 Medicaid cutoffs and additional-person amounts for infants, children ages 6 through 18, and pregnant applicants, and applied the MAGI disregard to the higher pregnancy standard when both pregnancy and older-child coverage applied.
+
+
+## [2.166.3] - 2026-12-04
+
+### Fixed
+
+- Limited the federal qualified passenger vehicle loan interest deduction to tax years 2025 through 2028 so each tax unit receives zero outside that window.
+
+
+## [2.166.2] - 2026-12-04
+
+### Fixed
+
+- Restricted Maine’s property tax fairness credit match to veterans with the qualifying VA rating and service history, excluded separate filers from both credit amounts, and counted a spouse’s age only on joint returns.
+
+
+## [2.166.1] - 2026-12-04
+
+### Fixed
+
+- Corrected the District of Columbia's Paid Family Leave employer tax using the published rates (0.62% from April 2019, 0.26% from July 2022 and 0.75% from July 2024). The annual rate weights each rate by the months it applies, including for years that start outside January.
+
+
+## [2.166.0] - 2026-12-04
+
+### Added
+
+- Add California's one-time Middle Class Tax Refund, booked to tax year 2020.
+
+### Changed
+
+- Fix labels, descriptions, references and units across parameters and variables, label the unlabelled agency, state and local parameter folders, and point the Montgomery County EITC registry entry at its real variable and parameters. The Ohio prior-year Section 168(k) and 179 depreciation add-back deduction input (`oh_section_179_expense_add_back`) now has a dollar unit, so it uprates like other dollar inputs: a value entered for an earlier year carries to later years uprated (10,000 entered for 2024 becomes 11,090.33 in 2026), while results for the year the value is entered don't change.
+
+### Fixed
+
+- Index Utah's taxpayer credit personal exemption and phase-out thresholds by the unchained CPI-U under Utah Code 59-10-1018(5)-(6) and 26 U.S.C. 1(f)(4)-(5), rounded to the nearest dollar from the statutory 2020-base amounts, instead of the chained CPI-U.
+
+
+## [2.165.12] - 2026-12-04
+
+### Fixed
+
+- Give each primary earner the substitution elasticity of their own earnings decile. Earnings between two decile markers, such as positive earnings below $14,000, took the next decile's elasticity, and earnings above $1.726 million took none.
+
+
+## [2.165.11] - 2026-12-04
+
+### Fixed
+
+- From 2024, subtract US government interest and related dividends included in federal taxable income (MCA 15-30-2120(3)(b)(i)), including when callers supply federal adjusted gross income directly. Use the federal taxable Social Security amount in Montana. Add end-to-end Montana Form 2 cases for 2024–2026.
+
+
+## [2.165.10] - 2026-12-04
+
+### Fixed
+
+- Decide New Jersey Health Plan Savings' 600% income ceiling on the exact ratio of ACA MAGI to the premium tax credit's poverty line (`aca_fpg`) instead of the truncated `aca_magi_fraction`, so incomes from 600.003% to 600.994% of the poverty line are no longer eligible, and put a household exactly at 150%, 200%, 250% or 400% of the poverty line (or up to one point above it) in the higher per-member band, following DOBI's table of plan year 2026 amounts ("At least 150% FPL but less than 200% FPL", ..., "At least 550% FPL but less than or equal to 600% FPL", "Above 600% FPL").
+
+
+## [2.165.9] - 2026-12-04
+
+### Fixed
+
+- California CalWORKs now counts unemployment compensation as unearned income.
+
+
+## [2.165.8] - 2026-12-04
+
+### Fixed
+
+- Count the earned income credits received during the year, not the credits on the year's own return, in Oklahoma gross household income for the sales tax and property tax credits.
+- Give Guam, Puerto Rico and the Virgin Islands the 48-state poverty guideline and their published reimbursement rates for school meals.
+- Repay Direct Consolidation Loans that entered repayment on or after July 1, 2006 over the 10-to-30-year standard plan term, flagged by a new federal_student_loan_is_consolidated input.
+
+
 ## [2.165.7] - 2026-12-03
 
 ### Fixed

@@ -62,19 +62,21 @@
     # Each triple is below, equal to, and above the 2021 Form 1040 line 12c
     # total: standard deduction plus the cash gift allowed by 26 U.S.C. 170(p).
     # Singles have full, partial, then zero gifts; joint filers repeat these.
+    adjusted_gross_income: [1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000]
     filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
     standard_deduction: [12_550, 12_550, 12_550, 12_550, 12_550, 12_550, 12_550, 12_550, 12_550, 25_100, 25_100, 25_100, 25_100, 25_100, 25_100, 25_100, 25_100, 25_100]
     charitable_cash_donations: [400, 400, 400, 150, 150, 150, 0, 0, 0, 700, 700, 700, 250, 250, 250, 0, 0, 0]
     itemized_taxable_income_deductions: [12_849, 12_850, 12_851, 12_699, 12_700, 12_701, 12_549, 12_550, 12_551, 25_699, 25_700, 25_701, 25_349, 25_350, 25_351, 25_099, 25_100, 25_101]
   output:
     # Section 170(p): $300 per single return and $600 per joint return,
-    # limited to the eligible cash actually given.
+    # limited to the cash given and the 1,000 contribution base.
     charitable_deduction_for_non_itemizers: [300, 300, 300, 150, 150, 150, 0, 0, 0, 600, 600, 600, 250, 250, 250, 0, 0, 0]
     tax_unit_itemizes: [false, false, true, false, false, true, false, false, true, false, false, true, false, false, true, false, false, true]
 
 - name: 2021 equal federal tax - deduction comparison includes the non-itemizer cash deduction
   period: 2021
   input:
+    adjusted_gross_income: 1_000
     gov.simulation.branch_to_determine_itemization: true
     filing_status: SINGLE
     standard_deduction: 12_550

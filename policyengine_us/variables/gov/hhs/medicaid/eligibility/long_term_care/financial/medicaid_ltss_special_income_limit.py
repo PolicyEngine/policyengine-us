@@ -14,14 +14,42 @@ class medicaid_ltss_special_income_limit(Variable):
         "federal benefit rate. Texas applies 300% of the individual rate, "
         "and twice that for a couple (1 TAC 358.433). Delaware applies 250% "
         "of the individual or couple rate (DSSM 20100.2.2). Washington "
-        "applies 300% of the individual rate (WAC 182-513-1100); Washington "
-        "couples and all other states are unmodeled and receive zero."
+        "(WAC 182-513-1100), New Jersey (N.J.A.C. 10:71-5.6(c)5 Table B "
+        "Row V), Florida (Fla. Admin. Code Ann. R. 65A-1.716(5)(b)), "
+        "Colorado (10 CCR 2505-10 § 8.100.7.A), Ohio (Ohio Admin. Code "
+        "5160:1-6-03.1(B)), Oregon (OAR 461-155-0250(2)), Alabama "
+        "(Ala. Admin. Code r. 560-X-25-.10(1)), Georgia (GA DHS Medicaid "
+        "Policy Manual § 2510 and Appendix A1 Chart A1.2), Indiana "
+        "(405 IAC 2-1.1-5(g)), Idaho (IDAPA 16.03.05.720.02), Arizona "
+        "(A.R.S. § 36-2934(A)(4); A.A.C. R9-28-408(D)), Tennessee (Tenn. "
+        "Comp. R. & Regs. 1200-13-20-.08(5)(c) and (e)), New Mexico "
+        "(N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152), "
+        "South Dakota (S.D. Admin. R. 67:46:04:14), Alaska (Alaska Stat. "
+        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), and Mississippi (23 "
+        "Miss. Admin. Code Pt. 105, R. 7.4) "
+        "apply 300% of the individual rate; couples in those states and "
+        "all other states are unmodeled and receive zero."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.1005",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-358-433",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=1",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1100",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-6",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-716",
+        "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-155-0250",
+        "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2510/",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-408",
+        "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
+        "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:14",
+        "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -39,6 +67,21 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.DE) & (assistance_unit_size == 1),
                 (state == states.DE) & (assistance_unit_size == 2),
                 (state == states.WA) & (assistance_unit_size == 1),
+                (state == states.NJ) & (assistance_unit_size == 1),
+                (state == states.FL) & (assistance_unit_size == 1),
+                (state == states.CO) & (assistance_unit_size == 1),
+                (state == states.OH) & (assistance_unit_size == 1),
+                (state == states.OR) & (assistance_unit_size == 1),
+                (state == states.AL) & (assistance_unit_size == 1),
+                (state == states.GA) & (assistance_unit_size == 1),
+                (state == states.IN) & (assistance_unit_size == 1),
+                (state == states.ID) & (assistance_unit_size == 1),
+                (state == states.AZ) & (assistance_unit_size == 1),
+                (state == states.TN) & (assistance_unit_size == 1),
+                (state == states.NM) & (assistance_unit_size == 1),
+                (state == states.SD) & (assistance_unit_size == 1),
+                (state == states.AK) & (assistance_unit_size == 1),
+                (state == states.MS) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -46,6 +89,21 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.de.special_income_limit.rate * fbr.individual,
                 p.de.special_income_limit.rate * fbr.couple,
                 p.wa.special_income_limit.rate * fbr.individual,
+                p.nj.special_income_limit.rate * fbr.individual,
+                p.fl.special_income_limit.rate * fbr.individual,
+                p.co.special_income_limit.rate * fbr.individual,
+                p.oh.special_income_limit.rate * fbr.individual,
+                getattr(p, "or").special_income_limit.rate * fbr.individual,
+                p.al.special_income_limit.rate * fbr.individual,
+                p.ga.special_income_limit.rate * fbr.individual,
+                getattr(p, "in").special_income_limit.rate * fbr.individual,
+                p.id.special_income_limit.rate * fbr.individual,
+                p.az.special_income_limit.rate * fbr.individual,
+                p.tn.special_income_limit.rate * fbr.individual,
+                p.nm.special_income_limit.rate * fbr.individual,
+                p.sd.special_income_limit.rate * fbr.individual,
+                p.ak.special_income_limit.rate * fbr.individual,
+                p.ms.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

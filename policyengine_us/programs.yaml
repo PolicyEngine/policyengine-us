@@ -405,8 +405,10 @@ programs:
       derived from each person's gross receipts, deposit facts, and comprehensive
       countable-resource inventory; asset classification remains caller-supplied.
       The screen does not feed Medicaid eligibility, enrollment, or benefit
-      values, and states other than Texas, Delaware, and Washington are
-      unmodeled.
+      values, and states other than Texas, Delaware, Washington, New Jersey,
+      Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, Idaho,
+      Arizona, Tennessee, New Mexico, South Dakota, Alaska, and Mississippi
+      are unmodeled.
     state_implementations:
       - state: TX
         status: partial
@@ -432,7 +434,126 @@ programs:
         parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.wa
         verified_years: "2026"
         notes: Institutional and COPES, New Freedom, and Residential Support waiver applicants without a spouse in the assistance unit, through the special income level or medically needy route.
-
+      - state: NJ
+        status: partial
+        name: New Jersey Medicaid LTSS financial screen
+        full_name: New Jersey Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nj
+        verified_years: "2026"
+        notes: Nursing-facility 300% special income limit with QIT, federal-range CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; acute/Class A hospitals, same-facility couples, and HCBS waivers are unmodeled.
+      - state: FL
+        status: partial
+        name: Florida Medicaid LTSS financial screen
+        full_name: Florida Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.fl
+        verified_years: "2026"
+        notes: Institutional Care Program 300% special income limit with QIT and investment-income exclusion, flat federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: CO
+        status: partial
+        name: Colorado Medicaid LTSS financial screen
+        full_name: Colorado Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.co
+        verified_years: "2026"
+        notes: Institutional 300% special income limit with unearned-only regional-ceiling Income Trust (nursing facilities only; over-cap hospital Income Trusts excluded under 8.100.7.A.2.e while under-cap hospital stays pass) and LTCI exclusion, application-date couple-resources-up-to-federal-maximum CSRA, CSRA transfer-window protection, federal-formula MMMNA, and federal-maximum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: OH
+        status: partial
+        name: Ohio Medicaid LTSS financial screen
+        full_name: Ohio Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.oh
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and hospital, regardless of ABD status) 300% special income level with QIT and VA Aid and Attendance exclusion, federal-range 50%-snapshot CSRA with spousal-refusal/support-assignment exception and 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers and PACE are unmodeled.
+      - state: OR
+        status: partial
+        name: Oregon Medicaid LTSS financial screen
+        full_name: Oregon Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.or
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and acute-care hospital) 300% OSIPM special income standard with all-income Income Cap Trust, bank/security investment-income exclusion, and VA Aid and Attendance exclusion, federal first-period snapshot CSRA (before court or fair-hearing revisions), support-assignment/hardship exception, 90-day CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit (with acute-care-only dependent-relative exemption) for individual budgets; HCBS waivers are unmodeled.
+      - state: AL
+        status: partial
+        name: Alabama Medicaid LTSS financial screen
+        full_name: Alabama Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.al
+        verified_years: "2026"
+        notes: Institutional (nursing-home and hospital) 300% special income limit with QIT and VA Aid and Attendance exclusion, federal-range 50%-snapshot CSRA with spousal-refusal/undue-hardship exception and 12-month CSRA transfer-window protection, federal-formula MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: GA
+        status: partial
+        name: Georgia Medicaid LTSS financial screen
+        full_name: Georgia Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ga
+        verified_years: "2026"
+        notes: Institutional (nursing-home and institutionalized-hospice LA-D; acute-only Hospital COA, admission-month dual-institutional couples, and post-admission same-facility couples where either spouse fails the individual cap fail closed) strict less-than-300% Medicaid CAP (federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling) with QIT and VA Aid and Attendance exclusion, flat federal-maximum CSRA with first-annual-review transfer-window protection and federal support-assignment exception, flat federal-maximum MMMNA, and federal-minimum home-equity limit for individual budgets; HCBS waivers are unmodeled.
+      - state: IN
+        status: partial
+        name: Indiana Medicaid LTSS financial screen
+        full_name: Indiana Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.in
+        verified_years: "2026"
+        notes: Institutional (nursing-facility, hospital, and ICF/IID >= 30 days) 300% special income level with QIT (405 IAC 2-3-29), reported SSI exclusion (405 IAC 2-1.1-5(g)), Nazi persecution restitution and reduced $90 VA pension exclusion (medicaid_ltss_excluded_non_income), and VA Aid and Attendance/Housebound exclusion, $2,000 individual resource limit (405 IAC 2-3-14(c)(1)), federal-range 50%-snapshot CSRA with 90-day transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal statute-first $752,000 home-equity limit (42 USC 1396p(f), CMS SMDL LTCEnclosure p. 4, SPA IN-10-014) for individual budgets; HCBS waivers are unmodeled.
+      - state: ID
+        status: partial
+        name: Idaho Medicaid LTSS financial screen
+        full_name: Idaho Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.id
+        verified_years: "2026"
+        notes: Institutional (nursing-facility and ICF/IID >= 30 days; hospitals fail closed) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C) gross ceiling with Miller Trust (IDAPA 16.03.05.872.02), VA Aid and Attendance exclusion, and IDAPA 16.03.05.761 and .763-.764 initial-eligibility community-property 50% income fallback on community income (retaining applicant legally separate income via medicaid_ltss_applicant_separate_income) for married individual-budget applicants with a community spouse or a spouse institutionalized elsewhere (shared CP election when both spouses are institutionalized), $2,000 individual resource limit, federal-range 50%-snapshot CSRA (approved SPAs ID-20-0001 and ID-21-0010) with 60-day RTA transfer-window protection and federal support-assignment exception, federal-formula MMMNA, and federal-minimum fail-closed home-equity floor for individual budgets; HCBS waivers, PAARR disability deeming, and 6-month same-room couple election are unmodeled.
+      - state: AZ
+        status: partial
+        name: Arizona Medicaid LTSS financial screen
+        full_name: Arizona Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.az
+        verified_years: "2026"
+        notes: "Institutional ALTCS (NF, age-limited IMD, ICF/IID, hospice, or qualifying LTC hospital bed, including acute hospitalizations immediately following any of those settings via medicaid_ltss_is_temporary_hospitalization_from_{nursing_facility,icf_iid,hospital_ltc_bed,hospice,imd}; acute-only hospital stays fail closed under R9-28-406 and AHCCCS MA521.C; non-ABD under-65 PAS-eligible residents supported via CMS § 1115 expenditure authorities 7(b) and 10) 300% special income limit with statutory SSI interest/dividend exclusion on countable and § 1382b(d)(1) burial-fund resources (42 U.S.C. § 1382a(b)(23) and A.A.C. R9-28-408(B), while paid-out interest from § 1382b(a)(2)(B) burial-space purchase agreements and interest on § 1382b(a)(7) retained retroactive Title II/SSI benefits remain countable via az_medicaid_ltss_burial_space_agreement_paid_out_interest and az_medicaid_ltss_excluded_resource_countable_interest), statute-first Income-Only Trust direct beneficiary and third-party food/shelter distribution add-backs (A.R.S. § 36-2934.01(D)), and half-combined-first community-property gross income test with name-on-check fallback (A.A.C. R9-28-410(C)(1)-(3)), $2,000 individual resource limit, federal-range 50%-snapshot CSRD with 12-month transfer-window protection and federal refusal exception, exact federal-formula MMMNA, and federal-minimum $752,000 home-equity limit (with federal DRA § 6014(b) pre-January 1, 2006 application-filing grandfathering exemption via medicaid_ltss_grandfathered_pre_2006_home_equity, governing over AHCCCS MA705K.2's July 1, 2006 approval cutoff) for individual budgets; HCBS waivers are unmodeled."
+      - state: TN
+        status: partial
+        name: Tennessee Medicaid LTSS financial screen
+        full_name: Tennessee Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.tn
+        verified_years: "2026"
+        notes: "Institutional Medicaid (nursing facility, ICF/IID, and ABD-only acute-care Institutional Medicaid Hospital >= 30 days; non-ABD children under 21 and pregnant applicants covered under TennCare Policy 115.015 are outside this ABD screen and fail closed as UNMODELED) 300% special income limit following federal statute-first 42 USC 1396b(f)(4)(C), 20 CFR 416.1123(b)(2), and approved SPA TN-25-0007 (eff. July 1, 2025, p. 44, superseding TN-21-0010) gross ceiling (without countable-resource interest or pension tax-withholding deductions above 300%), QIT (disallowed for earned and unearned deposits in acute-only hospital stays per TennCare Policy 115.015, while temporary hospitalizations from a nursing facility or ICF/IID flagged via medicaid_ltss_is_temporary_hospitalization_from_nursing_facility or medicaid_ltss_is_temporary_hospitalization_from_icf_iid retain QIT eligibility and the home-equity bar), VA Aid and Attendance/Housebound exclusion (1200-13-20-.06(3)(b)61.(i)), $2,000 individual resource limit, service-year federal-range 50%-snapshot CSRMA with continuing transfer-cap declined-CSRMA reduction (tn_medicaid_ltss_declined_csrma), 12-month grace period, and additive federal refusal exception, federal-formula MMMNA, and federal-minimum $752,000 home-equity limit (with national DRA § 6014(b) pre-January 1, 2006 application-filing exemption via medicaid_ltss_grandfathered_pre_2006_home_equity and exempting acute-only hospital inpatients—not NF/ICF/IID bed-hold transfers—under 42 USC 1396p(f)(1)(A) and Policy 115.015) for individual budgets; HCBS waivers are unmodeled."
+      - state: NM
+        status: partial
+        name: New Mexico Medicaid LTSS financial screen
+        full_name: New Mexico Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.nm
+        verified_years: "2026"
+        notes: "Institutional Care Medicaid (nursing facility, ICF/IID, and acute-care hospital >= 30 days under 8.281.400.10 and .500.18 NMAC; <30-day 100% SSI-FBR route and entry-month parental deeming for blind/disabled minors entering from a parental household under 8.281.500.16 and .20 NMAC are unmodeled) inclusive 300% gross cap (Approved State Plan p. 152, 42 USC 1396b(f)(4)(C), no SSI disregards) with VA Aid and Attendance exclusion, Supplement 8a community-property 50% split preserving pre-QIT separate income, and Income Diversion Trust, $2,000 individual resource limit, initial-determination federal-range 50%-snapshot CSRA (persisting across calendar years on continuing cases under 8.281.500.15(B)(1)(h) and (3)-(5) NMAC, with optional nm_medicaid_ltss_prior_csra_award override) with first-periodic-review transfer window and additive federal refusal exception, CMS-approved State Plan Attachment 2.6-A Page 4b (TN 00-10) flat federal-maximum MMMNA ($4,066.78 in 2026; $4,218.78 in 2027 under direct 42 U.S.C. § 1396r-5(g) statutory CPI-U indexing without extra-statutory 0.1% intermediate rounding), and federal-minimum $752,000 home-equity limit (with national DRA § 6014(b) pre-January 1, 2006 application-filing exemption via medicaid_ltss_grandfathered_pre_2006_home_equity, CMS-approved NM-18-001 grandfathering for pre-March 2018 continuing beneficiaries via nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity, and acute-only hospital exemption under 42 USC 1396p(f)(1)(A); temporary hospitalizations from a nursing facility under 8.312.2.16 NMAC or ICF/IID under 8.313.2.20 NMAC flagged via medicaid_ltss_is_temporary_hospitalization_from_nursing_facility or medicaid_ltss_is_temporary_hospitalization_from_icf_iid remain subject to the home-equity bar) for individual budgets; HCBS waivers are unmodeled."
+      - state: SD
+        status: partial
+        name: South Dakota Medicaid LTSS financial screen
+        full_name: South Dakota Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.sd
+        verified_years: "2026"
+        notes: "Institutional Medicaid for aged, blind, or disabled residents (S.D. Admin. R. 67:46:03:03 and 67:46:04:14; licensed hospital, nursing facility, or ICF/IID >= 30 days; assisted living and same-month dual-institutional couples flagged via sd_medicaid_ltss_spouses_begin_services_in_same_month under 67:46:05:30 and :42(8) fail closed) 300% SSI gross cap (following federal 42 USC 1396b(f)(4)(C) without irregular-income disregards above 300% gross) with Medicaid income trust (67:46:05:33.01, counting beneficiary trust distributions via medicaid_ltss_qit_countable_distributions), VA Aid and Attendance/UME, $90 reduced VA pension, and VA Ch. 18 exclusions (67:46:04:03(6); 38 USC 1833(c)), $2,000 individual resource limit (67:46:05:30), federal-range 50%-snapshot CSRA (SDCL 28-6-18; 67:46:07:02/.06/.08) with redetermination transfer window and additive federal refusal exception, federal-formula MMMNA ($4,066.78 statutory 42 U.S.C. § 1396r-5(g) federal cap governing Jan-Jun 2026 over archived $3,948 in 67:46:07:12 before 52 SDR 125 eff. 7/1/2026), and $752,000 federal home-equity floor (governing Jan-Jun 2026 over archived $730,000 in 67:46:05:15 before 52 SDR 125 eff. 7/1/2026) for individual budgets; HCBS waivers are unmodeled."
+      - state: AK
+        status: partial
+        name: Alaska Medicaid LTSS financial screen
+        full_name: Alaska Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ak
+        verified_years: "2026"
+        notes: "Institutional Medicaid for aged, blind, or disabled medical-institution residents (Alaska Stat. § 47.07.020(b)(6); 7 AAC 100.500(2) and 100.502(b); >= 30 consecutive days requiring SNF/ICF/ICF-IID level of care) 300% SSI gross cap (following federal 42 USC 1396b(f)(4)(C) without 7 AAC 40.320 APA disregards or 7 AAC 40.350 dollar rounding above 300% gross) with qualifying income trust (7 AAC 100.606, 100.610, counting beneficiary/vendor trust distributions via medicaid_ltss_qit_countable_distributions), VA Aid and Attendance, ANCSA Settlement Trust (P.L. 119-22), and federal Pub. L. 103-286 exclusions, $2,000 individual resource limit (7 AAC 40.270(a)(1)), application-date flat federal-maximum CSRA (42 USC 1396r-5(c)(2) and Approved AK State Plan Supp. 13 overriding entry-date wording in 7 AAC 100.506(b)) plus any additional authorized allowance (ak_medicaid_ltss_additional_csra_allowance per 7 AAC 100.506(b),(e)), transfer window through first redetermination (.506(c)) and additive federal refusal exception, flat federal-maximum MMMNA (7 AAC 100.560(a)), and federal-minimum $752,000 home-equity floor (42 USC 1396p(f), governing over unindexed $500,000 text in 7 AAC 100.502(a)(3)) for individual budgets; HCBS waivers are unmodeled."
+      - state: MS
+        status: partial
+        name: Mississippi Medicaid LTSS financial screen
+        full_name: Mississippi Medicaid long-term services and supports financial-threshold screen
+        variable: is_medicaid_ltss_financial_threshold_eligible
+        parameter_prefix: gov.hhs.medicaid.eligibility.long_term_care.financial.ms
+        verified_years: "2026"
+        notes: "Institutional Medicaid for aged, blind, or disabled residents (23 Miss. Admin. Code Pt. 105, R. 6.3(A)-(B) and R. 7.4; NF, ICF/IID, hospital swing-bed LTSS under MS DOM Eligibility Manual Ch. 500 § 500.12 p. 101, or acute-care-only long-term hospitalization >= 30 days) strict less-than-300% SSI gross cap with Income Trust (Pt. 103, R. 5.17; valid NF, ICF/IID, and hospital swing-bed LTSS trusts pass even with $0 monthly trust funding via ms_medicaid_ltss_has_valid_income_trust per R. 5.17(C)(4); disallowed only for acute-care-only long-term hospitalization flagged via both medicaid_ltss_is_hospital_inpatient and ms_medicaid_ltss_is_acute_care_only_hospital_stay per Pt. 105, R. 6.3(A)(2)), VA Aid and Attendance/UME and federal statutory exclusions, liberalized $4,000 individual LTC resource limit (Pt. 103, R. 1.4(C)(1) and 1.7(A)(1); 42 USC 1396a(r)(2)), service/application-year flat federal-maximum CSRA (42 USC 1396r-5(f)(2)(A),(g) overriding onset-month cap in Pt. 105, R. 7.2(D)(2)) with 90-day transfer window (R. 7.2(D)(3); federal combined-resource initial test governs for completed hospital stays over R. 7.2(D)(3)(a)) and additive federal refusal/hardship exception (R. 7.2(G)), flat federal-maximum MMMNA (R. 8.3(B)(2)(a)), and CPI-indexed $752,000 home-equity limit (Pt. 103, R. 4.22; inapplicable only to explicitly flagged acute-care-only long-term hospitalization per Pt. 105, R. 6.3(A)(2), while swing-bed LTSS stays remain subject to $752,000) for individual budgets; HCBS waivers are unmodeled."
   - id: chip
     name: CHIP
     full_name: Children's Health Insurance Program
@@ -2976,8 +3097,8 @@ programs:
     agency: Local
     status: complete
     coverage: Montgomery County, MD
-    variable: md_montgomery_eitc_refundable
-    parameter_prefix: gov.local.md.montgomery.tax.income.credits.eitc.refundable
+    variable: md_montgomery_eitc
+    parameter_prefix: gov.local.md.montgomery_county.tax.income.credits.eitc.refundable
     notes: Refundable local EITC supplement
 
   - id: chapter_7_bankruptcy

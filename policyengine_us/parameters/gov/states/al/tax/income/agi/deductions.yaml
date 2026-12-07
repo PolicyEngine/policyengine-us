@@ -12,7 +12,10 @@ values:
     - health_savings_account_ald # Line 12
     - self_employed_pension_contribution_ald # Line 2
     - us_govt_interest_person
-    - taxable_public_pension_income
+    # Ala. Code § 40-18-19(a)(1), (2), (5), (6): all defined benefit plan
+    # pensions (IRC § 414(j), both public and private) are fully exempt
+    # (Schedule RS Part I).
+    - taxable_pension_income
     - al_other_subtractions
   2023-01-01:
   # IRA distributions prior to 1982 are not deductible.
@@ -24,7 +27,7 @@ values:
     - self_employed_pension_contribution_ald # Line 2
     - us_govt_interest_person
     - al_retirement_exemption #Schedule RS Line 10
-    - taxable_public_pension_income
+    - taxable_pension_income
     - al_other_subtractions
 
 metadata:

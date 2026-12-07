@@ -2163,3 +2163,4081 @@
     medicaid_ltss_qit_adjusted_earned_income: [0, 1000, 0, 800]
     medicaid_ltss_qit_adjusted_needs_based_income: [0, 0, 500, 200]
     medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, UNMODELED, UNMODELED, SPECIAL_INCOME]
+
+- name: Case 46, New Jersey, Florida, and Colorado enforce the $2,982 inclusive cap, FL interest exclusion, NJ entire-source QIT, and CO unearned-only regional QIT and LTCI exclusions.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nj_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      nj_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_983
+      nj_qit_entire_source:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_500
+      fl_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      fl_interest_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_985
+        medicaid_ltss_interest_income: 5
+      fl_qit:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 518
+      co_earned_qit_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_000
+        medicaid_ltss_earned_income_deposited_to_qit: 18
+      co_r3_at_ceiling_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_780.17
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_000
+      co_r3_below_ceiling_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 9_780.16
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_000
+      co_r1_denver_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 8_500
+      co_r1_denver_at_ceiling_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 11_522.44
+        medicaid_ltss_unearned_income_deposited_to_qit: 9_000
+      co_ltci_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_long_term_care_insurance_income: 100
+    marital_units:
+      m1: {members: [nj_at]}
+      m2: {members: [nj_over]}
+      m3: {members: [nj_qit_entire_source]}
+      m4: {members: [fl_at]}
+      m5: {members: [fl_interest_excluded]}
+      m6: {members: [fl_qit]}
+      m7: {members: [co_earned_qit_rejected]}
+      m8: {members: [co_r3_at_ceiling_rejected]}
+      m9: {members: [co_r3_below_ceiling_passes]}
+      m10: {members: [co_r1_denver_passes]}
+      m11: {members: [co_r1_denver_at_ceiling_rejected]}
+      m12: {members: [co_ltci_excluded]}
+    households:
+      h_nj:
+        members: [nj_at, nj_over, nj_qit_entire_source]
+        state_code: {2026: NJ}
+      h_fl:
+        members: [fl_at, fl_interest_excluded, fl_qit]
+        state_code: {2026: FL}
+      h_co_r3:
+        members:
+          [
+            co_earned_qit_rejected,
+            co_r3_at_ceiling_rejected,
+            co_r3_below_ceiling_passes,
+            co_ltci_excluded,
+          ]
+        state_code: {2026: CO}
+        county: {2026: EL_PASO_COUNTY_CO}
+      h_co_r1:
+        members: [co_r1_denver_passes, co_r1_denver_at_ceiling_rejected]
+        state_code: {2026: CO}
+        county: {2026: DENVER_COUNTY_CO}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        2_982,
+        2_983,
+        2_000,
+        2_982,
+        2_980,
+        2_982,
+        3_000,
+        9_780.17,
+        2_780.16,
+        2_500,
+        11_522.44,
+        2_900,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+      ]
+
+- name: Case 47, FL countable interest, other exclusions, exempt QIT overlap, and CO missing county, float32 ceiling, mixed QIT, hospital QIT, and LTCI overlap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      fl_countable_mortgage_interest:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_985
+        medicaid_ltss_reported_interest_income: 5
+        fl_medicaid_ltss_countable_interest_and_dividends: 5
+      fl_other_excluded_va_irregular:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        fl_medicaid_ltss_other_excluded_income: 50
+      fl_irregular_earned_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_995
+        medicaid_ltss_reported_gross_unearned_income: 0
+        fl_medicaid_ltss_other_excluded_income: 25
+      fl_irregular_earned_qit_no_double:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_020
+        medicaid_ltss_reported_gross_unearned_income: 0
+        fl_medicaid_ltss_other_excluded_income: 25
+        medicaid_ltss_earned_income_deposited_to_qit: 25
+        medicaid_ltss_exempt_earned_income_deposited_to_qit: 25
+      fl_regular_wages_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_020
+        medicaid_ltss_reported_gross_unearned_income: 0
+        fl_medicaid_ltss_other_excluded_income: 25
+        medicaid_ltss_earned_income_deposited_to_qit: 25
+      fl_exempt_interest_qit_no_double:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_985
+        medicaid_ltss_reported_interest_income: 5
+        medicaid_ltss_unearned_income_deposited_to_qit: 5
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 5
+      co_missing_county_fails_10k:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 10_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_500
+      co_invalid_fips_fails_10k:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 10_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_500
+      co_denver_float32_sum_at_ceiling:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 100.01
+        medicaid_ltss_reported_gross_unearned_income: 11_422.43
+        medicaid_ltss_unearned_income_deposited_to_qit: 9_000
+      co_mixed_earned_unearned_qit_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_800
+        medicaid_ltss_reported_gross_unearned_income: 300
+        medicaid_ltss_earned_income_deposited_to_qit: 1
+        medicaid_ltss_unearned_income_deposited_to_qit: 118
+      co_hospital_under_cap_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      co_hospital_over_cap_qit_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_000
+      co_ltci_qit_no_double_deduction:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_long_term_care_insurance_income: 100
+        medicaid_ltss_unearned_income_deposited_to_qit: 100
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 100
+    marital_units:
+      m1: {members: [fl_countable_mortgage_interest]}
+      m2: {members: [fl_other_excluded_va_irregular]}
+      m2b: {members: [fl_irregular_earned_excluded]}
+      m2c: {members: [fl_irregular_earned_qit_no_double]}
+      m2d: {members: [fl_regular_wages_qit_passes]}
+      m3: {members: [fl_exempt_interest_qit_no_double]}
+      m4: {members: [co_missing_county_fails_10k]}
+      m5: {members: [co_invalid_fips_fails_10k]}
+      m6: {members: [co_denver_float32_sum_at_ceiling]}
+      m7: {members: [co_mixed_earned_unearned_qit_rejected]}
+      m8: {members: [co_hospital_under_cap_passes]}
+      m9: {members: [co_hospital_over_cap_qit_rejected]}
+      m10: {members: [co_ltci_qit_no_double_deduction]}
+    households:
+      h_fl:
+        members:
+          [
+            fl_countable_mortgage_interest,
+            fl_other_excluded_va_irregular,
+            fl_irregular_earned_excluded,
+            fl_irregular_earned_qit_no_double,
+            fl_regular_wages_qit_passes,
+            fl_exempt_interest_qit_no_double,
+          ]
+        state_code: {2026: FL}
+      h_co_missing:
+        members: [co_missing_county_fails_10k]
+        state_code: {2026: CO}
+      h_co_bad_fips:
+        members: [co_invalid_fips_fails_10k]
+        state_code: {2026: CO}
+        county_fips: {2026: "99999"}
+      h_co_denver:
+        members:
+          [
+            co_denver_float32_sum_at_ceiling,
+            co_mixed_earned_unearned_qit_rejected,
+            co_hospital_under_cap_passes,
+            co_hospital_over_cap_qit_rejected,
+            co_ltci_qit_no_double_deduction,
+          ]
+        state_code: {2026: CO}
+        county: {2026: DENVER_COUNTY_CO}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        2_985,
+        2_950,
+        2_970,
+        2_995,
+        2_970,
+        2_980,
+        10_000,
+        10_000,
+        11_522.44,
+        3_100,
+        2_500,
+        3_500,
+        3_050,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+      ]
+
+- name: Case 48, Ohio, Oregon, and Alabama 300% SIL, QIT rules (including Oregon all-income QIT with bank interest), Oregon investment exclusions, and VA Aid and Attendance exclusions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      oh_at_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      oh_partial_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      oh_va_aa_annual_fallback:
+        # Annual fallback: $35,400/yr ($2,950/mo) pension + $1,200/yr ($100/mo)
+        # VA Aid & Attendance -> $2,950 countable <= $2,982 SIL.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
+      al_at_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      al_qit_passes:
+        # Assumes the $600 deposit represents an entire selected income check
+        # as required by Alabama Medicaid Form 262.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      al_va_aa_annual_fallback:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
+      al_va_aa_qit_overlap_flagged_fails:
+        # $3,600 pension + $350 VA A&A ($3,950 gross), $950 QIT deposit
+        # containing $350 VA A&A -> flagging exempt overlap yields $3,000
+        # countable (fails $2,982 cap) and prevents double deduction.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_950
+        medicaid_ltss_va_aid_and_attendance_income: 350
+        medicaid_ltss_unearned_income_deposited_to_qit: 950
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 350
+      or_partial_qit_rejected:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      or_all_income_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_500
+      or_qit_withholding_bank_interest_fails:
+        # OAR 461-145-0540(9)(c) & ODHS IM-26-010 require depositing ALL income
+        # ($3,525 including $25 bank interest); depositing only $3,500 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_525
+        medicaid_ltss_reported_interest_income: 25
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_500
+      or_qit_all_income_including_bank_interest_passes:
+        # Depositing all $3,525 (with $25 exempt bank interest flagged) passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_525
+        medicaid_ltss_reported_interest_income: 25
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_525
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 25
+      or_bank_interest_excluded:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_reported_interest_income: 25
+      or_contract_interest_countable:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_reported_interest_income: 25
+        or_medicaid_ltss_countable_interest_and_dividends: 25
+      or_va_aa_annual_fallback:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
+    marital_units:
+      m1: {members: [oh_at_cap]}
+      m2: {members: [oh_partial_qit_passes]}
+      m3: {members: [oh_va_aa_annual_fallback]}
+      m4: {members: [al_at_cap]}
+      m5: {members: [al_qit_passes]}
+      m6: {members: [al_va_aa_annual_fallback]}
+      m7: {members: [al_va_aa_qit_overlap_flagged_fails]}
+      m8: {members: [or_partial_qit_rejected]}
+      m9: {members: [or_all_income_qit_passes]}
+      m10: {members: [or_qit_withholding_bank_interest_fails]}
+      m11: {members: [or_qit_all_income_including_bank_interest_passes]}
+      m12: {members: [or_bank_interest_excluded]}
+      m13: {members: [or_contract_interest_countable]}
+      m14: {members: [or_va_aa_annual_fallback]}
+    households:
+      h_oh:
+        members: [oh_at_cap, oh_partial_qit_passes, oh_va_aa_annual_fallback]
+        state_code: {2026: OH}
+      h_al:
+        members:
+          [
+            al_at_cap,
+            al_qit_passes,
+            al_va_aa_annual_fallback,
+            al_va_aa_qit_overlap_flagged_fails,
+          ]
+        state_code: {2026: AL}
+      h_or:
+        members:
+          [
+            or_partial_qit_rejected,
+            or_all_income_qit_passes,
+            or_qit_withholding_bank_interest_fails,
+            or_qit_all_income_including_bank_interest_passes,
+            or_bank_interest_excluded,
+            or_contract_interest_countable,
+            or_va_aa_annual_fallback,
+          ]
+        state_code: {2026: OR}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        2_982,
+        2_900,
+        2_950,
+        2_982,
+        2_900,
+        2_950,
+        3_000,
+        3_500,
+        0,
+        3_500,
+        0,
+        2_975,
+        3_000,
+        2_950,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+      ]
+
+
+- name: Case 49, Georgia strict less-than-300% CAP (including float64 cent boundary and QIT exempt overlap), Indiana 300% SIL, and Idaho federal statute-first 300% gross cap, QITs, and VA Aid and Attendance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_under_cap_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_981.99
+      ga_at_cap_fails:
+        # GA DHS § 2510 Step 2 & § 2407: income >= $2,982 requires a QIT.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ga_arithmetic_exact_cap_fails:
+        # $1,000 earned + $1,982.07 unearned - $0.07 VA A&A = exact $2,982.00 -> fails strict <.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 1_982.07
+        medicaid_ltss_va_aid_and_attendance_income: 0.07
+      ga_large_va_aa_exact_cap_fails:
+        # $1,000.01 earned + ($65,536.16 unearned - $63,554.17 VA A&A) = exact $2,982.00 -> fails strict <.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 1_000.01
+        medicaid_ltss_reported_gross_unearned_income: 65_536.16
+        medicaid_ltss_va_aid_and_attendance_income: 63_554.17
+      ga_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 520
+      ga_gross_with_interest_fails_federal_cap:
+        # 42 USC 1396b(f)(4)(C) & 1382a(a)(2)(F): $3,000 gross incl. $25 bank interest fails without QIT.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_reported_interest_income: 25
+      ga_qit_va_overlap_no_double_deduct:
+        # $3,250 gross incl. $200 VA A&A deposited to QIT ($200 overlap) -> $3,050 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_250
+        medicaid_ltss_va_aid_and_attendance_income: 200
+        medicaid_ltss_unearned_income_deposited_to_qit: 200
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 200
+      ga_va_aa_annual_fallback:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
+      in_at_cap_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      in_qit_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      in_qit_cent_boundary_passes:
+        # $4,096.20 - $1,114.20 QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_096.20
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+      in_earned_qit_cent_boundary_passes:
+        # $4,096.20 earned - $1,114.20 earned QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_096.20
+        medicaid_ltss_earned_income_deposited_to_qit: 1_114.20
+      in_ssi_excluded_passes:
+        # 405 IAC 2-1.1-5(g): $3,000 gross including $30 reported SSI -> $2,970 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_ssi_income: 30
+      in_german_reparations_excluded_passes:
+        # Pub. L. 103-286; Medicaid PM 3400 p. 30: $3,000 incl. $30 reparations -> $2,970.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_excluded_non_income: 30
+      in_reduced_va_90_pension_excluded_passes:
+        # 38 USC 5503(d); Medicaid PM 2800 p. 32: $2,950 + $90 reduced VA pension -> $2,950.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_040
+        medicaid_ltss_excluded_non_income: 90
+      in_va_aa_annual_fallback:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
+      id_at_cap_passes:
+        # 42 USC 1396b(f)(4)(C): 300% gross cap ($2,982) passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      id_over_cap_without_qit_fails:
+        # 42 USC 1396b(f)(4)(C): $3,002 gross unearned without QIT fails federal 300% gross ceiling.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_002
+      id_earned_over_cap_fails:
+        # 42 USC 1396b(f)(4)(C): $6,049 gross wages without QIT fails federal 300% gross ceiling.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 6_049
+      id_va_aa_passes:
+        # $2,950 pension + $100 VA A&A -> $2,950 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 35_400}
+        veterans_benefits: {2026: 1_200}
+        medicaid_ltss_va_aid_and_attendance_income: 100
+      id_miller_trust_passes:
+        # IDAPA 16.03.05.872.02: $3,500 - $600 QIT = $2,900 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      id_qit_cent_boundary_passes:
+        # $4,096.20 - $1,114.20 QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_096.20
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+      id_earned_qit_cent_boundary_passes:
+        # $4,096.20 earned - $1,114.20 earned QIT = exact $2,982.00 -> passes inclusive <= cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 4_096.20
+        medicaid_ltss_earned_income_deposited_to_qit: 1_114.20
+      id_community_property_fallback_passes:
+        # IDAPA 16.03.05.763-.764: married applicant with $4,000 community income
+        # and $0 community spouse income elects CP method -> $2,000 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_separate_income_not_split_fails:
+        # IDAPA 16.03.05.764: $4,000 legally separate applicant income + $0 spouse
+        # is not halved -> $4,000 > $2,982 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_applicant_separate_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 0
+      tx_couple_cent_boundary_spouse_a:
+        # Texas G-6120 cent regression: two $4,096.20 receipts with $1,114.20 QIT each
+        # = exact $2,982.00 each ($5,964.00 total) -> unit 2 passes (failed on float32 base).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 4_096.20
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+      tx_couple_cent_boundary_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_reported_gross_unearned_income: 4_096.20
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_114.20
+    marital_units:
+      m1: {members: [ga_under_cap_passes]}
+      m2: {members: [ga_at_cap_fails]}
+      m3: {members: [ga_arithmetic_exact_cap_fails]}
+      m3b: {members: [ga_large_va_aa_exact_cap_fails]}
+      m4: {members: [ga_qit_passes]}
+      m5: {members: [ga_gross_with_interest_fails_federal_cap]}
+      m6: {members: [ga_qit_va_overlap_no_double_deduct]}
+      m7: {members: [ga_va_aa_annual_fallback]}
+      m8: {members: [in_at_cap_passes]}
+      m9: {members: [in_qit_passes]}
+      m9b: {members: [in_qit_cent_boundary_passes]}
+      m9b2: {members: [in_earned_qit_cent_boundary_passes]}
+      m9c: {members: [in_ssi_excluded_passes]}
+      m9d: {members: [in_german_reparations_excluded_passes]}
+      m9e: {members: [in_reduced_va_90_pension_excluded_passes]}
+      m10: {members: [in_va_aa_annual_fallback]}
+      m11: {members: [id_at_cap_passes]}
+      m12: {members: [id_over_cap_without_qit_fails]}
+      m12b: {members: [id_earned_over_cap_fails]}
+      m13: {members: [id_va_aa_passes]}
+      m14: {members: [id_miller_trust_passes]}
+      m14b: {members: [id_qit_cent_boundary_passes]}
+      m14b2: {members: [id_earned_qit_cent_boundary_passes]}
+      m14c: {members: [id_community_property_fallback_passes]}
+      m14d: {members: [id_separate_income_not_split_fails]}
+      m15: {members: [tx_couple_cent_boundary_spouse_a, tx_couple_cent_boundary_spouse_b]}
+    households:
+      h_ga:
+        members:
+          [
+            ga_under_cap_passes,
+            ga_at_cap_fails,
+            ga_arithmetic_exact_cap_fails,
+            ga_large_va_aa_exact_cap_fails,
+            ga_qit_passes,
+            ga_gross_with_interest_fails_federal_cap,
+            ga_qit_va_overlap_no_double_deduct,
+            ga_va_aa_annual_fallback,
+          ]
+        state_code: {2026: GA}
+      h_in:
+        members:
+          [
+            in_at_cap_passes,
+            in_qit_passes,
+            in_qit_cent_boundary_passes,
+            in_earned_qit_cent_boundary_passes,
+            in_ssi_excluded_passes,
+            in_german_reparations_excluded_passes,
+            in_reduced_va_90_pension_excluded_passes,
+            in_va_aa_annual_fallback,
+          ]
+        state_code: {2026: IN}
+      h_id:
+        members:
+          [
+            id_at_cap_passes,
+            id_over_cap_without_qit_fails,
+            id_earned_over_cap_fails,
+            id_va_aa_passes,
+            id_miller_trust_passes,
+            id_qit_cent_boundary_passes,
+            id_earned_qit_cent_boundary_passes,
+            id_community_property_fallback_passes,
+            id_separate_income_not_split_fails,
+          ]
+        state_code: {2026: ID}
+      h_tx:
+        members:
+          [
+            tx_couple_cent_boundary_spouse_a,
+            tx_couple_cent_boundary_spouse_b,
+          ]
+        state_code: {2026: TX}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        2_981.99,
+        2_982,
+        2_982,
+        2_982,
+        2_980,
+        3_000,
+        3_050,
+        2_950,
+        2_982,
+        2_900,
+        2_982,
+        2_982,
+        2_970,
+        2_970,
+        2_950,
+        2_950,
+        2_982,
+        3_002,
+        6_049,
+        2_950,
+        2_900,
+        2_982,
+        2_982,
+        2_000,
+        4_000,
+        5_964,
+        5_964,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+      ]
+
+- name: Case 50, Round-4 regressions for Idaho CP sentinel, post-split Miller Trust, institutionalized-elsewhere spouse, Pub. L. 103-286 across GA/ID, annual fallback cent precision & business-loss floor, and Delaware needs-based QIT.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      id_cp_omitted_spouse_income_fails_closed:
+        # Omitting medicaid_ltss_community_spouse_countable_income (default -1)
+        # fails closed to federal name-on-check attribution ($4,000 -> false).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+      id_cp_explicit_spouse_income_fails:
+        # Explicit $3,000 spouse community income -> ($4,000 + $3,000)/2 = $3,500 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 3_000
+      id_cp_spouse_institutionalized_elsewhere_passes:
+        # IDAPA 16.03.05.763-.766: married applicant budgeted as individual
+        # with spouse institutionalized elsewhere (has_cs=false, 2-person marital_unit).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_cp_spouse_elsewhere_partner:
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_reported_gross_unearned_income: 0
+      id_cp_post_split_miller_trust_passes:
+        # IDAPA 16.03.05.763 & .872.02(b): ($6,000 + $2,000)/2 = $4,000 CP share,
+        # minus $1,200 Miller Trust deposit = $2,800 <= $2,982 -> passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 6_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_200
+        medicaid_ltss_community_spouse_countable_income: 2_000
+      ga_nazi_persecution_excluded_passes:
+        # Pub. L. 103-286 § 1(a) & GA PAMMS § 2499: $3,000 incl. $30 restitution -> $2,970.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_excluded_non_income: 30
+      id_nazi_persecution_excluded_passes:
+        # Pub. L. 103-286 § 1(a): $3,000 incl. $30 restitution -> $2,970 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_excluded_non_income: 30
+      ga_annual_fallback_exact_cap_fails:
+        # Exact $35,784.00/yr ($25,000.01 + $10,783.99) = $2,982.00/mo -> GA strict < fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 25_000.01}
+        veterans_benefits: {2026: 10_783.99}
+      in_annual_fallback_exact_cap_passes:
+        # Exact $35,784.00/yr ($25,000.01 + $10,783.99) = $2,982.00/mo -> IN inclusive <= passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_pension_income: {2026: 25_000.01}
+        veterans_benefits: {2026: 10_783.99}
+      in_business_loss_no_wage_offset_fails:
+        # 405 IAC 2-1.1-5(a), 42 USC 1382a(a)(1)(B), 20 CFR 416.1111(b) (statute-first over
+        # IN PM 3400 p. 14): $36,000 wages + (-$1,200) SE loss = $34,800/yr = $2,900/mo <= $2,982 -> passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        self_employment_income: {2026: -1_200}
+      de_needs_based_qit_cent_boundary_passes:
+        # Delaware 250% SIL ($2,485.00 in 2026): $4,096.20 needs-based unearned
+        # with $1,611.20 QIT deposit = exact $2,485.00 -> passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_reported_gross_unearned_income: 4_096.20
+        medicaid_ltss_needs_based_income: 4_096.20
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_611.20
+        medicaid_ltss_needs_based_income_deposited_to_qit: 1_611.20
+    marital_units:
+      m1: {members: [id_cp_omitted_spouse_income_fails_closed]}
+      m2: {members: [id_cp_explicit_spouse_income_fails]}
+      m3:
+        members: [id_cp_spouse_institutionalized_elsewhere_passes, id_cp_spouse_elsewhere_partner]
+        id_medicaid_ltss_elects_community_property_method: true
+      m4: {members: [id_cp_post_split_miller_trust_passes]}
+      m5: {members: [ga_nazi_persecution_excluded_passes]}
+      m6: {members: [id_nazi_persecution_excluded_passes]}
+      m7: {members: [ga_annual_fallback_exact_cap_fails]}
+      m8: {members: [in_annual_fallback_exact_cap_passes]}
+      m9: {members: [in_business_loss_no_wage_offset_fails]}
+      m10: {members: [de_needs_based_qit_cent_boundary_passes]}
+    households:
+      h_id:
+        members:
+          [
+            id_cp_omitted_spouse_income_fails_closed,
+            id_cp_explicit_spouse_income_fails,
+            id_cp_spouse_institutionalized_elsewhere_passes,
+            id_cp_spouse_elsewhere_partner,
+            id_cp_post_split_miller_trust_passes,
+            id_nazi_persecution_excluded_passes,
+          ]
+        state_code: {2026: ID}
+      h_ga:
+        members:
+          [
+            ga_nazi_persecution_excluded_passes,
+            ga_annual_fallback_exact_cap_fails,
+          ]
+        state_code: {2026: GA}
+      h_in:
+        members:
+          [
+            in_annual_fallback_exact_cap_passes,
+            in_business_loss_no_wage_offset_fails,
+          ]
+        state_code: {2026: IN}
+      h_de:
+        members: [de_needs_based_qit_cent_boundary_passes]
+        state_code: {2026: DE}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        4_000,
+        3_500,
+        2_000,
+        0,
+        2_800,
+        2_970,
+        2_970,
+        2_982,
+        2_982,
+        2_900,
+        2_485,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+      ]
+
+- name: Case 51, Round-5 regressions for state-scoped business-loss offset (GA/TX vs IN) and Idaho shared CP method for two institutionalized spouses (IDAPA § 761).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_business_loss_offsets_wages_passes:
+        # GA PAMMS § 2415: $36,000 wages + (-$1,200) SE loss = $34,800/yr = $2,900/mo < $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        self_employment_income: {2026: -1_200}
+      tx_business_loss_offsets_wages_passes:
+        # TX MEPD § E-6200: $36,000 wages + (-$1,200) SE loss = $2,900/mo <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        self_employment_income: {2026: -1_200}
+      id_shared_cp_spouse_a_passes:
+        # IDAPA 16.03.05.761: both institutionalized spouses must share CP method.
+        # Spouse A ($5,600 community, $0 spouse community) -> $2,800 <= $2,982 (passes).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_600
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_shared_cp_spouse_b_fails:
+        # Spouse B ($2,970 separate, $5,600 spouse community) -> $2,800 + $2,970 = $5,770 (fails).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+        medicaid_ltss_community_spouse_countable_income: 5_600
+    marital_units:
+      m3: {members: [ga_business_loss_offsets_wages_passes]}
+      m4: {members: [tx_business_loss_offsets_wages_passes]}
+      m5:
+        members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails]
+        id_medicaid_ltss_elects_community_property_method: true
+    households:
+      h_ga: {members: [ga_business_loss_offsets_wages_passes], state_code: {2026: GA}}
+      h_tx: {members: [tx_business_loss_offsets_wages_passes], state_code: {2026: TX}}
+      h_id: {members: [id_shared_cp_spouse_a_passes, id_shared_cp_spouse_b_fails], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_countable_income: [2_900, 2_900, 2_800, 5_770]
+    is_medicaid_ltss_income_eligible: [true, true, true, false]
+
+- name: Case 52, Round-6/7/8 regressions for Idaho omitted-spouse shared CP, exact-limit non-trigger, hospital gate, and IDAPA 762 SSI-method mandate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      id_shared_omitted_a_passes:
+        # IDAPA 16.03.05.761: Spouse A elects CP; Spouse B omits reciprocal input (-1)
+        # and still inherits the shared CP method ($5,770 -> false).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_600
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_shared_omitted_b_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+      id_exact_cap_a_passes:
+        # $1,000 + $1,982.14 - $0.14 VA exclusion = exact $2,982.00 must NOT trigger shared CP.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_earned_income: 1_000
+        medicaid_ltss_reported_gross_unearned_income: 1_982.14
+        medicaid_ltss_va_aid_and_attendance_income: 0.14
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_exact_cap_b_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+        medicaid_ltss_community_spouse_countable_income: 2_982
+      id_hospital_a_no_shared_cp:
+        # IDAPA 16.03.05.720: unmodeled hospital spouse A cannot force NF spouse B into CP.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_600
+        medicaid_ltss_community_spouse_countable_income: 0
+      id_nf_b_keeps_own_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_970
+        medicaid_ltss_applicant_separate_income: 2_970
+        medicaid_ltss_community_spouse_countable_income: 5_600
+      id_ssi_couple_a_no_cp_fails:
+        # IDAPA 16.03.05.762: post-separation non-FSI couple where spouse B gets SSI must use SSI method, not CP.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 30
+      id_ssi_couple_b_gets_ssi_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: false
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 30
+        medicaid_ltss_ssi_income: 30
+        medicaid_ltss_community_spouse_countable_income: 5_000
+    marital_units:
+      m3:
+        members: [id_shared_omitted_a_passes, id_shared_omitted_b_fails]
+        id_medicaid_ltss_elects_community_property_method: true
+      m4: {members: [id_exact_cap_a_passes, id_exact_cap_b_passes]}
+      m5: {members: [id_hospital_a_no_shared_cp, id_nf_b_keeps_own_passes]}
+      m6: {members: [id_ssi_couple_a_no_cp_fails, id_ssi_couple_b_gets_ssi_passes]}
+    households:
+      h_id:
+        members:
+          [
+            id_shared_omitted_a_passes,
+            id_shared_omitted_b_fails,
+            id_exact_cap_a_passes,
+            id_exact_cap_b_passes,
+            id_hospital_a_no_shared_cp,
+            id_nf_b_keeps_own_passes,
+            id_ssi_couple_a_no_cp_fails,
+            id_ssi_couple_b_gets_ssi_passes,
+          ]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_countable_income: [2_800, 5_770, 2_982, 2_970, 5_600, 2_970, 5_000, 30]
+    is_medicaid_ltss_income_eligible: [true, false, true, true, false, true, false, true]
+
+- name: Case 53, Round-7 regression for unoverridden multi-component annual earned sum avoiding float32 override false positive.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_unoverridden_sum_passes:
+        # $100,000.02 + $30,000.02 - $94,216.05 = $35,783.99/yr = $2,981.99917/mo < $2,982 -> passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 100_000.02}
+        self_employment_income: {2026: 30_000.02}
+        sstb_self_employment_income: {2026: -94_216.05}
+    marital_units:
+      m1: {members: [ga_unoverridden_sum_passes]}
+    households:
+      h_ga:
+        members: [ga_unoverridden_sum_passes]
+        state_code: {2026: GA}
+  output:
+    medicaid_ltss_countable_income: [2_982.00]
+    is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 54, Round-8 explicit annual ssi_earned_income and ssi_unearned_income override regressions (small, zero, and exact-float32-match overrides).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_small_ssi_earned_override_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_783.96}
+        ssi_earned_income: {2026: 35_784.00}
+        ssi_unearned_income: {2026: 0}
+      ga_small_ssi_unearned_override_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        pension_income: {2026: 35_783.96}
+        ssi_earned_income: {2026: 0}
+        ssi_unearned_income: {2026: 35_784.00}
+      ga_zero_ssi_earned_override_passes:
+        # Explicit ssi_earned_income: 0 overrides $36,000 annual wages -> $0 monthly passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        ssi_earned_income: {2026: 0}
+        ssi_unearned_income: {2026: 0}
+      ga_exact_35784_ssi_earned_override_fails:
+        # Explicit ssi_earned_income: 35,784 overrides component sum $35,783.99 -> $2,982 fails GA strict <.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 100_000.02}
+        self_employment_income: {2026: 30_000.02}
+        sstb_self_employment_income: {2026: -94_216.05}
+        ssi_earned_income: {2026: 35_784.00}
+        ssi_unearned_income: {2026: 0}
+    marital_units:
+      m1: {members: [ga_small_ssi_earned_override_fails]}
+      m2: {members: [ga_small_ssi_unearned_override_fails]}
+      m3: {members: [ga_zero_ssi_earned_override_passes]}
+      m4: {members: [ga_exact_35784_ssi_earned_override_fails]}
+    households:
+      h_ga:
+        members:
+          [
+            ga_small_ssi_earned_override_fails,
+            ga_small_ssi_unearned_override_fails,
+            ga_zero_ssi_earned_override_passes,
+            ga_exact_35784_ssi_earned_override_fails,
+          ]
+        state_code: {2026: GA}
+  output:
+    medicaid_ltss_countable_income: [2_982, 2_982, 0, 2_982]
+    is_medicaid_ltss_income_eligible: [false, false, true, false]
+
+- name: Case 55, Round-9 cross-year ssi_earned_income/ssi_unearned_income input isolation and Idaho IDAPA 16.03.05.762 AABD/SSI-preclusion regressions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_2025_ssi_earned_does_not_leak_to_2026:
+        # Prior-year 2025 ssi_earned_income override must not override 2026 annual component sum ($35,783.99 -> $2,981.999 -> true).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 100_000.02}
+        self_employment_income: {2026: 30_000.02}
+        sstb_self_employment_income: {2026: -94_216.05}
+        ssi_earned_income: {2025: 35_784.00}
+      id_non_fsi_id_aabd_explicit_precludes_cp:
+        # IDAPA 16.03.05.762: explicit id_aabd > 0 on post-separation non-FSI couple precludes community-property split ($5,000 vs $2,500 -> false).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+        id_aabd: 30
+      id_non_fsi_id_aabd_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+      id_non_fsi_receives_ssi_precludes_cp:
+        # IDAPA 16.03.05.762: receives_ssi=true on post-separation non-FSI couple precludes community-property split ($5,000 vs $2,500 -> false).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+        receives_ssi: {2026: true}
+      id_non_fsi_receives_ssi_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+      id_non_fsi_approved_aabd_flag_precludes_cp:
+        # IDAPA 16.03.05.762: explicit approval flag precludes community-property split ($5,000 vs $2,500 -> false).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+        id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd: true
+      id_non_fsi_approved_aabd_flag_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+    marital_units:
+      m1: {members: [ga_2025_ssi_earned_does_not_leak_to_2026]}
+      m2: {members: [id_non_fsi_id_aabd_explicit_precludes_cp, id_non_fsi_id_aabd_spouse]}
+      m3: {members: [id_non_fsi_receives_ssi_precludes_cp, id_non_fsi_receives_ssi_spouse]}
+      m4: {members: [id_non_fsi_approved_aabd_flag_precludes_cp, id_non_fsi_approved_aabd_flag_spouse]}
+    households:
+      h_ga: {members: [ga_2025_ssi_earned_does_not_leak_to_2026], state_code: {2026: GA}}
+      h_id:
+        members:
+          [
+            id_non_fsi_id_aabd_explicit_precludes_cp,
+            id_non_fsi_id_aabd_spouse,
+            id_non_fsi_receives_ssi_precludes_cp,
+            id_non_fsi_receives_ssi_spouse,
+            id_non_fsi_approved_aabd_flag_precludes_cp,
+            id_non_fsi_approved_aabd_flag_spouse,
+          ]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_countable_income: [2_982.00, 5_000, 0, 5_000, 0, 5_000, 0]
+    is_medicaid_ltss_income_eligible: [true, false, true, false, true, false, true]
+
+- name: Case 56, Indiana annual fallback rental loss does not offset pension income
+  period: 2026-07
+  input:
+    people:
+      in_rental_loss:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        pension_income: {2026: 36_000}
+        rental_income: {2026: -1_200}
+    marital_units:
+      m1:
+        members: [in_rental_loss]
+    households:
+      h1:
+        members: [in_rental_loss]
+        state_code: {2026: IN}
+  output:
+    medicaid_ltss_individual_countable_income: 3_000
+    is_medicaid_ltss_income_eligible: false
+
+- name: Case 57, Indiana exact-cap annual fallback + QIT and Idaho explicit non-FSI CP election
+  period: 2026-07
+  input:
+    people:
+      in_mixed_annual_exact_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 1_202}
+        pension_income: {2026: 52_582}
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_500
+      id_cp_spouse_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_applicant_separate_income: 2_900
+      id_cp_spouse_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+    marital_units:
+      m_in:
+        members: [in_mixed_annual_exact_cap]
+      m_id:
+        members: [id_cp_spouse_a, id_cp_spouse_b]
+        id_medicaid_ltss_elects_community_property_method: true
+    households:
+      h_in:
+        members: [in_mixed_annual_exact_cap]
+        state_code: {2026: IN}
+      h_id:
+        members: [id_cp_spouse_a, id_cp_spouse_b]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_individual_countable_income: [2_982, 3_400, 500]
+    is_medicaid_ltss_income_eligible: [true, false, true]
+
+- name: Case 58, Round-21 raw QIT deposits reset monthly in July after June-only exempt deposits (FL earned and GA unearned).
+  period: 2026-07
+  input:
+    people:
+      fl_june_only_earned_qit:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-06: 3_020, 2026-07: 3_020}
+        fl_medicaid_ltss_excluded_income: {2026-06: 25, 2026-07: 25}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 25}
+        medicaid_ltss_exempt_earned_income_deposited_to_qit: {2026-06: 25}
+      ga_june_only_unearned_qit:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 200}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: {2026-06: 200}
+    marital_units:
+      m_fl: {members: [fl_june_only_earned_qit]}
+      m_ga: {members: [ga_june_only_unearned_qit]}
+    households:
+      h_fl: {members: [fl_june_only_earned_qit], state_code: {2026: FL}}
+      h_ga: {members: [ga_june_only_unearned_qit], state_code: {2026: GA}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_995, 3_100]
+    is_medicaid_ltss_income_eligible: [false, false]
+
+- name: Case 59, Round-22 Georgia VA UME and Indiana LTCI medical reimbursement exclusions plus Idaho non-FSI couple method consistency (auto vs explicit CP).
+  period: 2026-07
+  input:
+    people:
+      ga_va_ume_passes:
+        # GA PAMMS § 2499 & 20 CFR 416.1103(a)(7): $2,950 pension + $200 VA UME -> $2,950 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_excluded_non_income: 200
+      in_ltci_reimbursement_passes:
+        # IN IHCPPM § 2840.50.00 & 20 CFR 416.1103(a)(3): $2,950 pension + $200 verified LTCI medical reimbursement -> $2,950 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_long_term_care_insurance_income: 200
+      id_no_mix_auto_a:
+        # IDAPA §§ 761-767: $5,000 income / $0 res on A + $0 income / $5,000 community res on B -> neither passes (no mixing CP income with SSI resources).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_individual_countable_resources: 0
+      id_no_mix_auto_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_community_spouse_countable_income: 5_000
+        medicaid_ltss_individual_countable_resources: 5_000
+      id_no_mix_explicit_a:
+        # With explicit CP election, both income ($2,500) and resources ($2,500) use CP -> A passes income but fails resources ($2,500 > $2,000).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+        medicaid_ltss_individual_countable_resources: 0
+      id_no_mix_explicit_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_community_spouse_countable_income: 5_000
+        medicaid_ltss_individual_countable_resources: 5_000
+    marital_units:
+      m_ga: {members: [ga_va_ume_passes]}
+      m_in: {members: [in_ltci_reimbursement_passes]}
+      m_id_auto: {members: [id_no_mix_auto_a, id_no_mix_auto_b]}
+      m_id_exp:
+        members: [id_no_mix_explicit_a, id_no_mix_explicit_b]
+        id_medicaid_ltss_elects_community_property_method: true
+    households:
+      h_ga: {members: [ga_va_ume_passes], state_code: {2026: GA}}
+      h_in: {members: [in_ltci_reimbursement_passes], state_code: {2026: IN}}
+      h_id:
+        members:
+          [
+            id_no_mix_auto_a,
+            id_no_mix_auto_b,
+            id_no_mix_explicit_a,
+            id_no_mix_explicit_b,
+          ]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_individual_countable_income: [2_950, 2_950, 5_000, 0, 2_500, 2_500]
+    is_medicaid_ltss_income_eligible: [true, true, false, true, true, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, false, false, false]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, false, false, false]
+
+- name: Case 60, Round-24 GA Schedule C NESE 0.9235 factor, IN QIT above-$131k float32 ULP guard, IN LTCI restricted advance vs unrestricted cash, Batch 2 carry-forward preservation (WA SSI, OH VA A&A) vs GA reset, and ID separate resources under CP.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_sched_c_nese_passes:
+        # 42 USC 1382a(a)(1)(B): $37,200 Schedule C profit * 0.9235 / 12 = $2,862.85 < $2,982 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 37_200}
+      in_high_qit_ulp_passes:
+        # Above $131,072 float32 ULP boundary (unearned): $132,000.015625 - $129,018.015625 = $2,982.00 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 132_000.015625
+        medicaid_ltss_unearned_income_deposited_to_qit: 129_018.015625
+      in_high_earned_qit_ulp_passes:
+        # Above $131,072 float32 ULP boundary (earned): $132,000.03125 - $129,018.03 (float32 129_018.03125) = exact $2,982.00 passes; asymmetric cent-recovery would give $2,982.00125 and fail.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 132_000.03125
+        medicaid_ltss_earned_income_deposited_to_qit: 129_018.03
+      ga_high_earned_qit_ulp_strict_passes:
+        # GA strict < $2,982: $132,000.015625 - $129,018.0234375 = $2,981.9921875 < $2,982 passes; wrongly rounding both to cents gives $132,000.02 - $129,018.02 = $2,982.00 and fails GA.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 132_000.015625
+        medicaid_ltss_earned_income_deposited_to_qit: 129_018.0234375
+      in_ltci_restricted_advance_passes:
+        # 20 CFR 416.1103(a)(5): restricted future medical advance reported in LTCI input excluded -> $2,950 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+        medicaid_ltss_long_term_care_insurance_income: 200
+      in_ltci_unrestricted_cash_fails:
+        # Unrestricted cash indemnity is NOT excluded -> $3,150 fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_150
+      wa_june_ssi_carries_forward_passes:
+        # Batch 0 carry-forward preserved: WA June-only SSI $500 carries into July -> $3,400 - $500 = $2,900 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_400, 2026-07: 3_400}
+        medicaid_ltss_ssi_income: {2026-06: 500}
+      oh_june_va_aa_carries_forward_passes:
+        # Batch 2 carry-forward preserved: OH June-only VA A&A $300 carries into July -> $3,200 - $300 = $2,900 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_200, 2026-07: 3_200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 300}
+      ga_june_va_aa_resets_fails:
+        # Batch 3 month-scoping: GA June-only VA A&A $300 resets in July -> $3,100 fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 300}
+      id_sep_res_a:
+        # IDAPA 16.03.05.764: A holds $3,000 separate resources, B holds $0; $0 community -> under CP A retains $3,000 (fails) and B has $0 (passes).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 3_000
+        medicaid_ltss_applicant_separate_resources: 3_000
+      id_sep_res_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 0
+        medicaid_ltss_applicant_separate_resources: 0
+    marital_units:
+      m1: {members: [ga_sched_c_nese_passes]}
+      m2: {members: [in_high_qit_ulp_passes]}
+      m2b: {members: [in_high_earned_qit_ulp_passes]}
+      m2c: {members: [ga_high_earned_qit_ulp_strict_passes]}
+      m3: {members: [in_ltci_restricted_advance_passes]}
+      m4: {members: [in_ltci_unrestricted_cash_fails]}
+      m5: {members: [wa_june_ssi_carries_forward_passes]}
+      m6: {members: [oh_june_va_aa_carries_forward_passes]}
+      m7: {members: [ga_june_va_aa_resets_fails]}
+      m_id_sep:
+        members: [id_sep_res_a, id_sep_res_b]
+        id_medicaid_ltss_elects_community_property_method: true
+    households:
+      h_ga:
+        members:
+          [
+            ga_sched_c_nese_passes,
+            ga_high_earned_qit_ulp_strict_passes,
+            ga_june_va_aa_resets_fails,
+          ]
+        state_code: {2026: GA}
+      h_in:
+        members:
+          [
+            in_high_qit_ulp_passes,
+            in_high_earned_qit_ulp_passes,
+            in_ltci_restricted_advance_passes,
+            in_ltci_unrestricted_cash_fails,
+          ]
+        state_code: {2026: IN}
+      h_wa: {members: [wa_june_ssi_carries_forward_passes], state_code: {2026: WA}}
+      h_oh: {members: [oh_june_va_aa_carries_forward_passes], state_code: {2026: OH}}
+      h_id: {members: [id_sep_res_a, id_sep_res_b], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_individual_countable_income:
+      [2_862.85, 2_982, 2_982, 2_981.99, 2_950, 3_150, 2_900, 2_900, 3_100, 1_000, 1_000]
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true, false, true, true, false, true, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, true, true, true, true, false, true]
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, true, true, true, true, false, true, true, false, false, true]
+
+- name: Case 61, Round-25/28 statutory 42 USC 1396a(r)(2)/1382a/411(a)(11) NESE factor (GA, IN, and ID all pass $425 SE and ID passes above OASDI wage base), Schedule F farm and K-1 partnership SE, and IN high-QIT annual & monthly cent precision.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_small_se_statute_passes:
+        # 405 IAC 2-1.1-5(a) -> 42 USC 1382a(a)(1)(B) & 411(a)(11) (statute-first over POMS SI 00820.210):
+        # $425 * 0.9235 / 12 + $2,948 = $2,980.71 <= $2,982 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 425}
+        medicaid_ltss_reported_gross_unearned_income: 2_948
+      ga_small_se_statute_passes:
+        # Round-28 P2 #6: GA SSI-criteria statute-first (42 USC 1396a(r)(2), 1382a(a)(1)(B), 411(a)(11) over PAMMS § 2415 & POMS SI 00820.210):
+        # ($35,376 + $425 * 0.9235) / 12 = $2,980.71 < $2,982 passes (vs $2,983.42 fail without 0.9235).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_376}
+        self_employment_income: {2026: 425}
+      id_small_se_statute_passes:
+        # Round-28 P1 #3: ID SSI-criteria statute-first (42 USC 1396a(r)(2), 1382a(a)(1)(B), 411(a)(11) over IDAPA 16.03.05.401.04):
+        # $425 * 0.9235 / 12 + $2,948 = $2,980.71 <= $2,982 passes (vs $2,983.42 fail under IDAPA 401.04).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 425}
+        medicaid_ltss_reported_gross_unearned_income: 2_948
+      ga_farm_se_fails:
+        # 42 USC 411: $48,000 active Schedule F farm profit * 0.9235 / 12 = $3,694.00 >= $2,982 fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        farm_operations_income: {2026: 48_000}
+      ga_partnership_se_fails:
+        # 42 USC 411 / 26 USC 1402(a)(13): $48,000 K-1 Box 14 partnership SE * 0.9235 / 12 = $3,694.00 >= $2,982 fails.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        partnership_self_employment_net_earnings: {2026: 48_000}
+      in_composite_pensions_passes:
+        # Migrated from Python: $32,780.19 taxable + $32,760.21 tax-exempt pensions / 12 - $2,479.70 QIT = exact $2,982.00 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 32_780.19}
+        tax_exempt_private_pension_income: {2026: 32_760.21}
+        medicaid_ltss_unearned_income_deposited_to_qit: 2_479.70
+      id_se_above_oasdi_cap_statute_passes:
+        # Round-28 P1 #3: under federal SSI statute 42 USC 1396a(r)(2) & 411(a)(11), 0.9235 applies regardless of OASDI wage cap:
+        # ($185,000 + $1,200 * 0.9235) / 12 - $12,530 = $2,979.02 <= $2,982 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 185_000}
+        self_employment_income: {2026: 1_200}
+        medicaid_ltss_earned_income_deposited_to_qit: 12_530
+      id_se_at_oasdi_cap_hsa_statute_passes:
+        # Round-28 P1 #2/#3 & Round-29 P1 #2: $185,000.08 wages - $500.08 HSA cafeteria-plan salary reduction (POMS SI 00820.102)
+        # + $1,200 * 0.9235 SE = $185,608.20/12 = $15,467.35 - $12,500 QIT = $2,967.35 <= $2,982 passes
+        # (without HSA exclusion it would be $3,009.02 -> false).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 185_000.08}
+        health_savings_account_payroll_contributions: {2026: 500.08}
+        self_employment_income: {2026: 1_200}
+        medicaid_ltss_earned_income_deposited_to_qit: 12_500
+      id_se_below_oasdi_cap_passes:
+        # ($184,499 + $1,200 * 0.9235) / 12 - $12,490 = $2,977.27 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 184_499}
+        self_employment_income: {2026: 1_200}
+        medicaid_ltss_earned_income_deposited_to_qit: 12_490
+      in_high_earned_qit_exempt_cent_fails:
+        # $265,982 earned - ($263,000 - $0.01 exempt) = $2,982.01 > $2,982 -> fails without losing exempt cent in float32.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 265_982
+        medicaid_ltss_earned_income_deposited_to_qit: 263_000
+        medicaid_ltss_exempt_earned_income_deposited_to_qit: 0.01
+      in_annual_earned_134054_qit_exact_passes:
+        # Round-28 P1 #1 (annual earned): ($1,608,649 - $0.04 pre-tax health) / 12 = exact $134,054.08 - $131,072.08 QIT = exact $2,982.00 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 1_608_649}
+        pre_tax_health_insurance_premiums: {2026: 0.04}
+        medicaid_ltss_earned_income_deposited_to_qit: 131_072.08
+      in_annual_unearned_134054_qit_exact_passes:
+        # Round-28 P1 #1 (annual unearned): ($1,608,648 + $0.96) / 12 = exact $134,054.08 - $131,072.08 QIT = exact $2,982.00 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 1_608_648}
+        tax_exempt_private_pension_income: {2026: 0.96}
+        medicaid_ltss_unearned_income_deposited_to_qit: 131_072.08
+      in_131072_earned_qit_exact_passes:
+        # Round-27 P1 #2 (earned): $131,072 - ($128,090.01 - $0.01) = exact $2,982.00 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 131_072
+        medicaid_ltss_earned_income_deposited_to_qit: 128_090.01
+        medicaid_ltss_exempt_earned_income_deposited_to_qit: 0.01
+      in_131072_unearned_qit_exact_passes:
+        # Round-27 P1 #2 (unearned): $131,072 - ($128,090.01 - $0.01) = exact $2,982.00 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 131_072
+        medicaid_ltss_unearned_income_deposited_to_qit: 128_090.01
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 0.01
+    marital_units:
+      m1: {members: [in_small_se_statute_passes]}
+      m1a: {members: [ga_small_se_statute_passes]}
+      m1b: {members: [id_small_se_statute_passes]}
+      m2: {members: [ga_farm_se_fails]}
+      m3: {members: [ga_partnership_se_fails]}
+      m4: {members: [in_composite_pensions_passes]}
+      m5: {members: [id_se_above_oasdi_cap_statute_passes]}
+      m5b: {members: [id_se_at_oasdi_cap_hsa_statute_passes]}
+      m6: {members: [id_se_below_oasdi_cap_passes]}
+      m7: {members: [in_high_earned_qit_exempt_cent_fails]}
+      m8: {members: [in_annual_earned_134054_qit_exact_passes]}
+      m9: {members: [in_annual_unearned_134054_qit_exact_passes]}
+      m10: {members: [in_131072_earned_qit_exact_passes]}
+      m11: {members: [in_131072_unearned_qit_exact_passes]}
+    households:
+      h_in: {members: [in_small_se_statute_passes, in_composite_pensions_passes, in_high_earned_qit_exempt_cent_fails, in_annual_earned_134054_qit_exact_passes, in_annual_unearned_134054_qit_exact_passes, in_131072_earned_qit_exact_passes, in_131072_unearned_qit_exact_passes], state_code: {2026: IN}}
+      h_ga: {members: [ga_small_se_statute_passes, ga_farm_se_fails, ga_partnership_se_fails], state_code: {2026: GA}}
+      h_id: {members: [id_small_se_statute_passes, id_se_above_oasdi_cap_statute_passes, id_se_at_oasdi_cap_hsa_statute_passes, id_se_below_oasdi_cap_passes], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_980.71, 2_980.71, 2_980.71, 3_694, 3_694, 2_982, 2_979.02, 2_967.35, 2_977.27, 2_982.01, 2_982, 2_982, 2_982, 2_982]
+    is_medicaid_ltss_income_eligible: [true, true, true, false, false, true, true, true, true, false, true, true, true, true]
+
+- name: Case 61c, Round-28 Idaho exact-cent auto-CP resource selection ([$2,000.01, $0] via cents selects CP -> [true, true]) and sparse ssi_earned_income isolation for GA ($36,000 wages stays $3,000 -> false).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      id_cp_cent_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources_cents: 200_001
+      id_cp_cent_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_countable_resources_cents: 0
+      ga_wages_unaffected_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+      unrelated_ssi_override:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_earned_income: {2026: 12}
+    marital_units:
+      m_id: {members: [id_cp_cent_a, id_cp_cent_b]}
+      m_ga: {members: [ga_wages_unaffected_fails]}
+      m_other: {members: [unrelated_ssi_override]}
+    households:
+      h_id: {members: [id_cp_cent_a, id_cp_cent_b], state_code: {2026: ID}}
+      h_ga: {members: [ga_wages_unaffected_fails], state_code: {2026: GA}}
+      h_other: {members: [unrelated_ssi_override], state_code: {2026: IN}}
+  output:
+    medicaid_ltss_individual_countable_income: [1_000, 1_000, 3_000, 1]
+    is_medicaid_ltss_income_eligible: [true, true, false, true]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false, true]
+
+- name: Case 61b, Round-25 Idaho direct medicaid_ltss_assistance_unit_size=1 shared CP (migrated from Python).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      id_direct_au_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_community_spouse_countable_income: 5_000
+      id_direct_au_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_assistance_unit_size: 1
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_community_spouse_countable_income: 0
+    marital_units:
+      m_id: {members: [id_direct_au_a, id_direct_au_b]}
+    households:
+      h_id: {members: [id_direct_au_a, id_direct_au_b], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_500, 2_500]
+    is_medicaid_ltss_income_eligible: [true, true]
+
+- name: Case 62, Round-25 multi-month Batch 3 month-scoping (IN LTCI, IN needs-based QIT ceiling, IN restitution, GA VA A&A, GA exempt QIT, ID spouse income; migrated from Python).
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_ltci_june_only:
+        # IN PM § 2840.50.00: June-only $200 LTCI payment passes June ($2,950) and resets in July ($3,150 fails).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_150, 2026-07: 3_150}
+        medicaid_ltss_long_term_care_insurance_income: {2026-06: 200}
+      in_needs_based_qit_june_total:
+        # June-only $500 total QIT deposit must NOT cap July needs-based QIT output when July total deposit is $0.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_needs_based_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 500}
+        medicaid_ltss_needs_based_income_deposited_to_qit: {2026-07: 500}
+      in_rest_june_only:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_excluded_non_income: {2026-06: 30}
+      ga_va_june_only:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_000, 2026-07: 3_000}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 30}
+      id_cs_income_june_only:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 4_000, 2026-07: 4_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 0}
+    marital_units:
+      m1: {members: [in_ltci_june_only]}
+      m2: {members: [in_needs_based_qit_june_total]}
+      m3: {members: [in_rest_june_only]}
+      m4: {members: [ga_va_june_only]}
+      m5: {members: [id_cs_income_june_only]}
+    households:
+      h_in: {members: [in_ltci_june_only, in_needs_based_qit_june_total, in_rest_june_only], state_code: {2026: IN}}
+      h_ga: {members: [ga_va_june_only], state_code: {2026: GA}}
+      h_id: {members: [id_cs_income_june_only], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_qit_adjusted_needs_based_income:
+      2026-06: [0, 500, 0, 0, 0]
+      2026-07: [0, 1_000, 0, 0, 0]
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, true, true, true, true]
+      2026-07: [false, true, false, false, false]
+
+- name: Case 63, Round-25 GA June-only exempt QIT deposit resets in July (isolated from other QIT inputs; migrated from Python).
+  input:
+    people:
+      ga_exempt_qit_june_only:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_100, 2026-07: 3_100}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 200, 2026-07: 200}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-06: 200}
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: {2026-06: 200}
+    marital_units:
+      m1: {members: [ga_exempt_qit_june_only]}
+    households:
+      h_ga: {members: [ga_exempt_qit_june_only], state_code: {2026: GA}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true]
+      2026-07: [true]
+
+- name: Case 56, Arizona ALTCS interest exclusion, Income-Only Trust distributions, and half-combined-first CP budget; Tennessee federal gross cap and hospital QIT bar; New Mexico approved SPA inclusive cap, Supplement 8a CP split with separate income, and federal gross cap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_at_cap_passes:
+        # A.R.S. § 36-2934(A)(4); A.A.C. R9-28-408(D): <= $2,982 passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      az_interest_excluded_passes:
+        # A.A.C. R9-28-408(B)(1); AHCCCS Policy 606.KK: $2,980 pension + $5 interest -> $2,980 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_985
+        medicaid_ltss_reported_interest_income: 5
+      az_trust_distribution_e803a:
+        # A.R.S. § 36-2934.01(D); AHCCCS EPM Example E803A: $3,500 assigned to Income-Only Trust,
+        # $149.10 PNA paid to beneficiary -> $149.10 countable.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_500
+        az_medicaid_ltss_income_only_trust_countable_distributions: 149.10
+      az_trust_third_party_food_counts_fails:
+        # A.R.S. § 36-2934.01(D) (statute-first over MA803E): $2,950 countable +
+        # $100 trust payment to grocer for food -> $3,050 > $2,982 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_950
+        az_medicaid_ltss_income_only_trust_countable_distributions: 100
+      az_cp_first_e610b_reports_1500:
+        # A.A.C. R9-28-410(C)(3); AHCCCS EPM Example E610B: $1,400 own + $1,600 spouse -> $1,500 half-combined first.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 1_400
+        medicaid_ltss_community_spouse_countable_income: 1_600
+      az_cp_split_rescues:
+        # A.A.C. R9-28-410(C)(3): own $4,000 + spouse $1,000 -> half = $2,500 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 1_000
+      az_cp_higher_spouse_falls_back_to_own:
+        # A.A.C. R9-28-410(C)(3): half ($4,450) > $2,982 -> falls back to own ($2,900).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_community_spouse_countable_income: 6_000
+      az_cp_half_combined_first_over_lower_own:
+        # A.A.C. R9-28-410(C)(3): own $2,900 + spouse $3,000 -> half $2,950 <= $2,982;
+        # reports $2,950 (distinguishing half-combined-first from name-on-check-first $2,900).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_community_spouse_countable_income: 3_000
+      tn_at_cap_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      tn_over_cap_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_983
+      tn_gross_before_withholding_fails:
+        # 42 USC 1396b(f)(4)(C), 20 CFR 416.1123(b)(2), & SPA TN-25-0007 pp. 44-45
+        # (overriding .06(3)(f)): $3,000 gross pension before $30 withholding fails $2,982 cap.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+      tn_gross_with_interest_fails_federal_cap:
+        # 42 USC 1396b(f)(4)(C) & SPA TN-25-0007 pp. 44-45: $3,000 gross incl. $25 interest fails without QIT.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_reported_interest_income: 25
+      tn_qit_va_overlap_no_double_deduct:
+        # $3,250 gross incl. $200 VA A&A deposited to QIT ($200 overlap) -> $3,050 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_250
+        medicaid_ltss_va_aid_and_attendance_income: 200
+        medicaid_ltss_unearned_income_deposited_to_qit: 200
+        medicaid_ltss_exempt_unearned_income_deposited_to_qit: 200
+      tn_hospital_qit_disallowed_fails:
+        # TennCare Institutional Medicaid Policy p. 3: Hospital category cannot use a QIT.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      tn_hospital_earned_qit_disallowed_fails:
+        # TennCare Institutional Medicaid Policy 115.015 p. 3: earned QIT disallowed in Hospital category.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 3_000
+        medicaid_ltss_earned_income_deposited_to_qit: 25
+      nm_at_cap_inclusive_passes:
+        # Approved NM State Plan p. 152 & 42 USC 1396b(f)(4)(C): exact $2,982.00 passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      nm_unearned_over_federal_cap_fails:
+        # 42 USC 1396b(f)(4)(C) & Supplement 8a: $3,001 gross unearned fails without trust.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_001
+      nm_earned_over_federal_cap_fails:
+        # 42 USC 1396b(f)(4)(C) & Supplement 8a: $5,065 gross wages fails without trust.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 5_065
+      nm_cp_excludes_separate_spouse_wages_passes:
+        # NMAC § 8.281.500.17(E) & Supplement 8a: $4,000 applicant community unearned + $0 spouse
+        # community ($3,000 separate spouse wages excluded) -> $2,000 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 0
+      nm_cp_preserves_applicant_separate_income:
+        # $3,000 community + $1,000 separate applicant + $0 spouse community -> $1,500 + $1,000 = $2,500.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_earned_income: 4_000
+        medicaid_ltss_applicant_separate_income: 1_000
+        medicaid_ltss_community_spouse_countable_income: 0
+      nm_trust_and_va_passes:
+        # NMAC §§ 8.281.510.11(C) & 8.281.500.19(B)(4): $3,600 - $500 trust - $200 VA A&A = $2,900.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        medicaid_ltss_unearned_income_deposited_to_qit: 500
+        medicaid_ltss_va_aid_and_attendance_income: 200
+      az_cp_exact_cap_equality_passes:
+        # AHCCCS E610B: ($3,000.01 earned + $1,097.69 unearned + $1,866.30 spouse) / 2 = exact $2,982 -> passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_earned_income: 3_000.01
+        medicaid_ltss_reported_gross_unearned_income: 1_097.69
+        medicaid_ltss_community_spouse_countable_income: 1_866.30
+    marital_units:
+      m1: {members: [az_at_cap_passes]}
+      m2: {members: [az_interest_excluded_passes]}
+      m3: {members: [az_trust_distribution_e803a]}
+      m3b: {members: [az_trust_third_party_food_counts_fails]}
+      m4: {members: [az_cp_first_e610b_reports_1500]}
+      m5: {members: [az_cp_split_rescues]}
+      m6: {members: [az_cp_higher_spouse_falls_back_to_own]}
+      m6b: {members: [az_cp_half_combined_first_over_lower_own]}
+      m6c: {members: [az_cp_exact_cap_equality_passes]}
+      m7: {members: [tn_at_cap_passes]}
+      m8: {members: [tn_over_cap_fails]}
+      m9: {members: [tn_gross_before_withholding_fails]}
+      m10: {members: [tn_gross_with_interest_fails_federal_cap]}
+      m11: {members: [tn_qit_va_overlap_no_double_deduct]}
+      m12: {members: [tn_hospital_qit_disallowed_fails]}
+      m12b: {members: [tn_hospital_earned_qit_disallowed_fails]}
+      m13: {members: [nm_at_cap_inclusive_passes]}
+      m14: {members: [nm_unearned_over_federal_cap_fails]}
+      m15: {members: [nm_earned_over_federal_cap_fails]}
+      m16: {members: [nm_cp_excludes_separate_spouse_wages_passes]}
+      m17: {members: [nm_cp_preserves_applicant_separate_income]}
+      m18: {members: [nm_trust_and_va_passes]}
+    households:
+      h_az:
+        members:
+          [
+            az_at_cap_passes,
+            az_interest_excluded_passes,
+            az_trust_distribution_e803a,
+            az_trust_third_party_food_counts_fails,
+            az_cp_first_e610b_reports_1500,
+            az_cp_split_rescues,
+            az_cp_higher_spouse_falls_back_to_own,
+            az_cp_half_combined_first_over_lower_own,
+            az_cp_exact_cap_equality_passes,
+          ]
+        state_code: {2026: AZ}
+      h_tn:
+        members:
+          [
+            tn_at_cap_passes,
+            tn_over_cap_fails,
+            tn_gross_before_withholding_fails,
+            tn_gross_with_interest_fails_federal_cap,
+            tn_qit_va_overlap_no_double_deduct,
+            tn_hospital_qit_disallowed_fails,
+            tn_hospital_earned_qit_disallowed_fails,
+          ]
+        state_code: {2026: TN}
+      h_nm:
+        members:
+          [
+            nm_at_cap_inclusive_passes,
+            nm_unearned_over_federal_cap_fails,
+            nm_earned_over_federal_cap_fails,
+            nm_cp_excludes_separate_spouse_wages_passes,
+            nm_cp_preserves_applicant_separate_income,
+            nm_trust_and_va_passes,
+          ]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        2_982,
+        2_980,
+        149.10,
+        3_050,
+        1_500,
+        2_500,
+        2_900,
+        2_950,
+        2_982,
+        2_983,
+        3_000,
+        3_000,
+        3_050,
+        3_500,
+        3_000,
+        2_982,
+        3_001,
+        5_065,
+        2_000,
+        2_500,
+        2_900,
+        2_982,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+      ]
+
+- name: Case 57, Round-5/6 Arizona exact-cap half-combined regressions with annual pension, annual interest (whole dollars and cents), and monthly QIT deposit in float64.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_annual_pension_interest_exact_cap_passes:
+        # $48,000/yr pension + $5/yr interest (excluded under A.A.C. R9-28-408(B)(1)) -> $4,000/mo;
+        # ($4,000 + $1,964 spouse) / 2 = exact $2,982 <= $2,982 -> passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        pension_income: {2026: 48_000}
+        taxable_interest_income: {2026: 5}
+        medicaid_ltss_community_spouse_countable_income: 1_964
+      az_annual_pension_interest_over_cap_fails:
+        # $48,000.01/yr pension + $5/yr interest -> $4,000.000833/mo;
+        # ($4,000.000833 + $1,964) / 2 = $2,982.000417 > $2,982 -> falls back to individual $4,000.00 -> fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        pension_income: {2026: 48_000.01}
+        taxable_interest_income: {2026: 5}
+        medicaid_ltss_community_spouse_countable_income: 1_964
+      az_annual_interest_192_04_exact_cap_passes:
+        # Round-6 regression: $48,000/yr pension + $192.04/yr taxable interest + $1,964 spouse -> exact $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        pension_income: {2026: 48_000}
+        taxable_interest_income: {2026: 192.04}
+        medicaid_ltss_community_spouse_countable_income: 1_964
+      az_annual_interest_192_15_exact_cap_passes:
+        # Round-6 regression: $48,000/yr pension + $192.15/yr taxable interest + $1,964 spouse -> exact $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        pension_income: {2026: 48_000}
+        taxable_interest_income: {2026: 192.15}
+        medicaid_ltss_community_spouse_countable_income: 1_964
+      az_annual_pension_interest_and_qit_exact_cap_passes:
+        # Round-6 regression: $48,000/yr pension + $13/yr interest + $1,200/yr SS ($100/mo deposited to QIT) + $1,964 spouse -> exact $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        pension_income: {2026: 48_000}
+        taxable_interest_income: {2026: 13}
+        social_security: {2026: 1_200}
+        medicaid_ltss_unearned_income_deposited_to_qit: 100
+        medicaid_ltss_community_spouse_countable_income: 1_964
+      or_annual_pension_and_interest_exact_cap_passes:
+        # Round-7 regression: Oregon $35,784/yr pension + $13,368.15/yr excluded interest -> $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        pension_income: {2026: 35_784}
+        taxable_interest_income: {2026: 13_368.15}
+    marital_units:
+      m1: {members: [az_annual_pension_interest_exact_cap_passes]}
+      m2: {members: [az_annual_pension_interest_over_cap_fails]}
+      m3: {members: [az_annual_interest_192_04_exact_cap_passes]}
+      m4: {members: [az_annual_interest_192_15_exact_cap_passes]}
+      m5: {members: [az_annual_pension_interest_and_qit_exact_cap_passes]}
+      m6: {members: [or_annual_pension_and_interest_exact_cap_passes]}
+    households:
+      h_az:
+        members:
+          [
+            az_annual_pension_interest_exact_cap_passes,
+            az_annual_pension_interest_over_cap_fails,
+            az_annual_interest_192_04_exact_cap_passes,
+            az_annual_interest_192_15_exact_cap_passes,
+            az_annual_pension_interest_and_qit_exact_cap_passes,
+          ]
+        state_code: {2026: AZ}
+      h_or:
+        members: [or_annual_pension_and_interest_exact_cap_passes]
+        state_code: {2026: OR}
+  output:
+    medicaid_ltss_countable_income: [2_982.00, 4_000.00, 2_982.00, 2_982.00, 2_982.00, 2_982.00]
+    is_medicaid_ltss_income_eligible: [true, false, true, true, true, true]
+
+- name: Case 59, Round-7 Arizona composite pension (taxable + tax-exempt) plus annual interest and monthly QIT exact-cap regression.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_composite_pension_interest_qit_exact_cap_passes:
+        # Round-7 regression: $20,000 taxable + $28,000.24 tax-exempt pension + $192.04 interest + $1,200 SS ($100/mo QIT) + $1,963.98 spouse -> exact $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        taxable_pension_income: {2026: 20_000}
+        tax_exempt_pension_income: {2026: 28_000.24}
+        taxable_interest_income: {2026: 192.04}
+        social_security: {2026: 1_200}
+        medicaid_ltss_unearned_income_deposited_to_qit: 100
+        medicaid_ltss_community_spouse_countable_income: 1_963.98
+    marital_units:
+      m1: {members: [az_composite_pension_interest_qit_exact_cap_passes]}
+    households:
+      h_az:
+        members: [az_composite_pension_interest_qit_exact_cap_passes]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_countable_income: [2_982.00]
+    is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 58, Round-7 Arizona direct monthly medicaid_ltss_gross_unearned_income and medicaid_ltss_interest_income overrides are preserved.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_direct_gross_unearned_override_fails:
+        # Round-7 regression: direct monthly medicaid_ltss_gross_unearned_income=3000 with no annual income must not be overwritten -> $3,000 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_gross_unearned_income: 3_000
+      az_direct_interest_override_passes:
+        # Round-7 regression: direct monthly medicaid_ltss_interest_income=20 overrides $120/yr ($10/mo) annual interest -> $3,000 - $20 = $2,980 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_gross_unearned_income: 3_000
+        taxable_interest_income: {2026: 120}
+        medicaid_ltss_interest_income: 20
+    marital_units:
+      m1: {members: [az_direct_gross_unearned_override_fails]}
+      m2: {members: [az_direct_interest_override_passes]}
+    households:
+      h_az:
+        members:
+          [
+            az_direct_gross_unearned_override_fails,
+            az_direct_interest_override_passes,
+          ]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_countable_income: [3_000.00, 2_980.00]
+    is_medicaid_ltss_income_eligible: [false, true]
+
+- name: Case 60, Oregon high-value reported gross and interest exclusion preserves exact $2,982 cap
+  period: 2026-07
+  input:
+    people:
+      or_high_interest:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 131_000.06
+        medicaid_ltss_reported_interest_income: 128_018.06
+    marital_units:
+      u1:
+        members: [or_high_interest]
+    households:
+      h1:
+        members: [or_high_interest]
+        state_code: {2026: OR}
+  output:
+    medicaid_ltss_individual_countable_income: 2_982
+    is_medicaid_ltss_income_eligible: true
+
+- name: Case 61, Arizona self-employment losses offset annual wages under A.A.C. R9-28-408 and 20 C.F.R. 416.1111(b).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_se_loss_offset_passes:
+        # Conflict ruling us-az:medicaid-ltss-self-employment-loss-offset:
+        # ($37,200 wages - $2,400 net self-employment loss) / 12 = $2,900 <= $2,982 -> true.
+        # Under AHCCCS MA606.CCC (flooring SE loss at $0), countable income would be $3,100 -> false.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 37_200}
+        self_employment_income: {2026: -2_400}
+    marital_units:
+      u1:
+        members: [az_se_loss_offset_passes]
+    households:
+      h1:
+        members: [az_se_loss_offset_passes]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_individual_countable_income: 2_900
+    is_medicaid_ltss_income_eligible: true
+
+- name: Case 64, Round-14/15 exact cent recovery above $131,072 for AZ annual wages and TN/NM annual pension plus QIT.
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      az_exact_annual_wages_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.17}
+        self_employment_income: {2026: -95_288.28}
+        taxable_private_pension_income: {2026: 0.11}
+      tn_exact_annual_pension_qit_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 131_074.92}
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_940.91
+      nm_exact_annual_pension_qit_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 131_074.92}
+        medicaid_ltss_unearned_income_deposited_to_qit: 7_940.91
+    marital_units:
+      m_az: {members: [az_exact_annual_wages_passes]}
+      m_tn: {members: [tn_exact_annual_pension_qit_passes]}
+      m_nm: {members: [nm_exact_annual_pension_qit_passes]}
+    households:
+      h_az: {members: [az_exact_annual_wages_passes], state_code: {2026: AZ}}
+      h_tn: {members: [tn_exact_annual_pension_qit_passes], state_code: {2026: TN}}
+      h_nm: {members: [nm_exact_annual_pension_qit_passes], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_982, 2_982, 2_982]
+    is_medicaid_ltss_income_eligible: [true, true, true]
+
+- name: Case 65, Round-16 regressions for AZ July trust distribution non-carryover, TN/NM annual earned exact-cap QIT, TN hospital QIT disallowance, TN/NM split pensions, and 7-state $131,072.07 boundary.
+  period: 2026-08
+  absolute_error_margin: 0.001
+  input:
+    people:
+      az_july_dist_resets_aug:
+        # A.R.S. § 36-2934.01(D): $100 July distribution does not carry into August ($2,950 passes).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_950, 2026-08: 2_950}
+        az_medicaid_ltss_income_only_trust_countable_distributions: {2026-07: 100}
+      tn_exact_annual_wages_qit_passes:
+        # $131,074.92/12 - $7,940.91 = exact $2,982.00 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_074.92}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.91
+      nm_exact_annual_wages_qit_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_074.92}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.91
+      tn_hosp_unearned_qit_disallowed:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        taxable_private_pension_income: {2026: 42_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      tn_hosp_earned_qit_disallowed:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        employment_income: {2026: 42_000}
+        medicaid_ltss_earned_income_deposited_to_qit: 600
+      tn_split_pension_exact_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 18_492.80}
+        tax_exempt_private_pension_income: {2026: 18_492.76}
+        medicaid_ltss_unearned_income_deposited_to_qit: 100.13
+      nm_split_pension_cp_exact_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        employment_income: {2026: 9_600.56}
+        taxable_private_pension_income: {2026: 12_491.74}
+        tax_exempt_private_pension_income: {2026: 12_491.74}
+        taxable_public_pension_income: {2026: 12_491.74}
+        tax_exempt_public_pension_income: {2026: 12_491.74}
+        medicaid_ltss_community_spouse_countable_income: 1_000.04
+      tx_131k_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.07}
+        taxable_private_pension_income: {2026: 0.10}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.68
+      nj_131k_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.07}
+        taxable_private_pension_income: {2026: 0.10}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.68
+      fl_131k_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.07}
+        taxable_private_pension_income: {2026: 0.10}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.68
+      oh_131k_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.07}
+        taxable_private_pension_income: {2026: 0.10}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.68
+      al_131k_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.07}
+        taxable_private_pension_income: {2026: 0.10}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.68
+      in_131k_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.07}
+        taxable_private_pension_income: {2026: 0.10}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.68
+      id_131k_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 131_072.07}
+        taxable_private_pension_income: {2026: 0.10}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.68
+    marital_units:
+      m1: {members: [az_july_dist_resets_aug]}
+      m2: {members: [tn_exact_annual_wages_qit_passes]}
+      m3: {members: [nm_exact_annual_wages_qit_passes]}
+      m4: {members: [tn_hosp_unearned_qit_disallowed]}
+      m5: {members: [tn_hosp_earned_qit_disallowed]}
+      m6: {members: [tn_split_pension_exact_cap]}
+      m7: {members: [nm_split_pension_cp_exact_cap]}
+      m8: {members: [tx_131k_fails]}
+      m9: {members: [nj_131k_fails]}
+      m10: {members: [fl_131k_fails]}
+      m11: {members: [oh_131k_fails]}
+      m12: {members: [al_131k_fails]}
+      m13: {members: [in_131k_fails]}
+      m14: {members: [id_131k_fails]}
+    households:
+      h_az: {members: [az_july_dist_resets_aug], state_code: {2026: AZ}}
+      h_tn:
+        members:
+          [
+            tn_exact_annual_wages_qit_passes,
+            tn_hosp_unearned_qit_disallowed,
+            tn_hosp_earned_qit_disallowed,
+            tn_split_pension_exact_cap,
+          ]
+        state_code: {2026: TN}
+      h_nm:
+        members:
+          [
+            nm_exact_annual_wages_qit_passes,
+            nm_split_pension_cp_exact_cap,
+          ]
+        state_code: {2026: NM}
+      h_tx: {members: [tx_131k_fails], state_code: {2026: TX}}
+      h_nj: {members: [nj_131k_fails], state_code: {2026: NJ}}
+      h_fl: {members: [fl_131k_fails], state_code: {2026: FL}}
+      h_oh: {members: [oh_131k_fails], state_code: {2026: OH}}
+      h_al: {members: [al_131k_fails], state_code: {2026: AL}}
+      h_in: {members: [in_131k_fails], state_code: {2026: IN}}
+      h_id: {members: [id_131k_fails], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_individual_countable_income:
+      [
+        2_950,
+        2_982,
+        2_982,
+        3_500,
+        3_500,
+        2_982,
+        2_982,
+        2_982.00,
+        2_982.00,
+        2_982.00,
+        2_982.00,
+        2_982.00,
+        2_982.00,
+        2_982.00,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+      ]
+
+- name: Case 66, Round-17 migrated AZ/TN/NM rental-loss floor, NM & TN exact-cap annual wages+pension, and mixed AZ+DE parity.
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      az_rental_loss_floored:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 36_000}
+        rental_income: {2026: -1_200}
+      tn_rental_loss_floored:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 36_000}
+        rental_income: {2026: -1_200}
+      nm_rental_loss_floored:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 36_000}
+        rental_income: {2026: -1_200}
+      nm_exact_cap_annual_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        employment_income: {2026: 9_600.56}
+        taxable_private_pension_income: {2026: 49_966.96}
+        medicaid_ltss_community_spouse_countable_income: 1_000.04
+      tn_exact_cap_annual_qit_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 9_600.02}
+        taxable_private_pension_income: {2026: 27_385.54}
+        medicaid_ltss_unearned_income_deposited_to_qit: 100.13
+      az_mixed_with_de_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+      de_mixed_with_az_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+    marital_units:
+      m1: {members: [az_rental_loss_floored]}
+      m2: {members: [tn_rental_loss_floored]}
+      m3: {members: [nm_rental_loss_floored]}
+      m4: {members: [nm_exact_cap_annual_passes]}
+      m5: {members: [tn_exact_cap_annual_qit_passes]}
+      m6: {members: [az_mixed_with_de_fails]}
+      m7: {members: [de_mixed_with_az_passes]}
+    households:
+      h_az: {members: [az_rental_loss_floored, az_mixed_with_de_fails], state_code: {2026: AZ}}
+      h_tn: {members: [tn_rental_loss_floored, tn_exact_cap_annual_qit_passes], state_code: {2026: TN}}
+      h_nm: {members: [nm_rental_loss_floored, nm_exact_cap_annual_passes], state_code: {2026: NM}}
+      h_de: {members: [de_mixed_with_az_passes], state_code: {2026: DE}}
+  output:
+    medicaid_ltss_individual_countable_income: [3_000, 3_000, 3_000, 2_982, 2_982, 3_100, 980]
+    is_medicaid_ltss_income_eligible: [false, false, false, true, true, false, true]
+
+- name: Case 67, Round-17 direct annual ssi_earned_income override exact cap ($131,074.92 / 12 - $7,940.91 = $2,982) in TN and NM.
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_direct_ssi_earned_exact:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_earned_income: {2026: 131_074.92}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.91
+      nm_direct_ssi_earned_exact:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_earned_income: {2026: 131_074.92}
+        medicaid_ltss_earned_income_deposited_to_qit: 7_940.91
+    marital_units:
+      m1: {members: [tn_direct_ssi_earned_exact]}
+      m2: {members: [nm_direct_ssi_earned_exact]}
+    households:
+      h_tn: {members: [tn_direct_ssi_earned_exact], state_code: {2026: TN}}
+      h_nm: {members: [nm_direct_ssi_earned_exact], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_982, 2_982]
+    is_medicaid_ltss_income_eligible: [true, true]
+
+- name: Case 68, Round-17 migrated AZ community-spouse attribution respects direct medicaid_ltss_special_income_limit override.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_sil_override:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_community_spouse_countable_income: 2_900
+        medicaid_ltss_special_income_limit: 3_050
+    marital_units:
+      m1: {members: [az_sil_override]}
+    households:
+      h_az: {members: [az_sil_override], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_individual_countable_income: [3_000]
+    is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 69, Round-19 Tennessee temporary NF hospitalization retains QIT eligibility and migrated AZ composite-pension exact cap ($2,982).
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_temp_hosp_from_nf_qit_passes:
+        # CHOICES Group 1 NF resident temporarily hospitalized retains QIT ($3,500 - $600 = $2,900 -> true).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      az_composite_pension_exact_cap:
+        # Migrated from Python: ($20,000 + $28,000.24)/12 = $4,000.02 + $1,963.98 spouse -> half = $2,982.00 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_countable_income: 1_963.98
+        taxable_pension_income: {2026: 20_000}
+        tax_exempt_pension_income: {2026: 28_000.24}
+        taxable_interest_income: {2026: 192.01}
+    marital_units:
+      m1: {members: [tn_temp_hosp_from_nf_qit_passes]}
+      m2: {members: [az_composite_pension_exact_cap]}
+    households:
+      h_tn: {members: [tn_temp_hosp_from_nf_qit_passes], state_code: {2026: TN}}
+      h_az: {members: [az_composite_pension_exact_cap], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_900, 2_982]
+    is_medicaid_ltss_income_eligible: [true, true]
+
+- name: Case 70, Round-19 migrated AZ direct monthly medicaid_ltss_gross_unearned_income override does not deduct unincluded annual interest.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_direct_gross_override:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_gross_unearned_income: 3_000
+        taxable_interest_income: {2026: 240}
+    marital_units:
+      m1: {members: [az_direct_gross_override]}
+    households:
+      h_az: {members: [az_direct_gross_override], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_individual_countable_income: [3_000]
+    is_medicaid_ltss_income_eligible: [false]
+
+
+- name: Case 71, Round-20 TN temporary hospitalization from ICF/IID retains QIT deduction ($3,500 - $600 = $2,900 passes).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tn_icf_iid_temp_hosp_qit_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+    marital_units:
+      m1: {members: [tn_icf_iid_temp_hosp_qit_passes]}
+    households:
+      h_tn: {members: [tn_icf_iid_temp_hosp_qit_passes], state_code: {2026: TN}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_900]
+    is_medicaid_ltss_income_eligible: [true]
+
+
+- name: Case 72, Round-42/43 AZ § 1382a(b)(23) interest exclusions (paid-out burial-space purchase agreement interest under § 1382b(a)(2)(B) = $2,984 FAILS; recurring interest on retained retroactive Title II under § 1382b(a)(7) = $2,984 FAILS; paid-out designated burial-fund interest under § 1382b(d)(1)/§ 1382a(b)(23)(B) = $2,979 PASSES; countable bank interest = $2,979 PASSES).
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      az_burial_space_agreement_paid_out_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_984
+        medicaid_ltss_reported_interest_income: 5
+        az_medicaid_ltss_burial_space_agreement_paid_out_interest: 5
+      az_retro_title_ii_interest_fail:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_984
+        medicaid_ltss_reported_interest_income: 5
+        az_medicaid_ltss_excluded_resource_countable_interest: 5
+      az_designated_burial_fund_paid_out_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_984
+        medicaid_ltss_reported_interest_income: 5
+      az_countable_bank_interest_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_984
+        medicaid_ltss_reported_interest_income: 5
+    marital_units:
+      m1: {members: [az_burial_space_agreement_paid_out_fail]}
+      m2: {members: [az_retro_title_ii_interest_fail]}
+      m3: {members: [az_designated_burial_fund_paid_out_pass]}
+      m4: {members: [az_countable_bank_interest_pass]}
+    households:
+      h_az:
+        members: [az_burial_space_agreement_paid_out_fail, az_retro_title_ii_interest_fail, az_designated_burial_fund_paid_out_pass, az_countable_bank_interest_pass]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_individual_countable_income: [2_984, 2_984, 2_979, 2_979]
+    is_medicaid_ltss_income_eligible: [false, false, true, true]
+
+- name: Batch 4 Round-61 policy vectors (AZ opaque annual ssi_unearned_income override with interest, GA ssi_earned_income=0 isolation alongside AZ wages, and AZ/TN/NM 0.9235 statutory NESE factor on positive Schedule C profit per us-tn:medicaid-ltss-nese-09235-vs-tenncare-tax-paid).
+  period: 2026-07
+  input:
+    people:
+      az_ssi_u_override_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 36_000}
+        taxable_interest_income: {2026: 1_200}
+      az_ssi_u_src_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 34_800}
+        taxable_interest_income: {2026: 1_200}
+      ga_zero_earned_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_earned_income: {2026: 0}
+      az_wages_isolated_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 42_000}
+      az_nese_se_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 36_000}
+      tn_nese_se_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 36_000}
+      nm_nese_se_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        self_employment_income: {2026: 36_000}
+    marital_units:
+      m1: {members: [az_ssi_u_override_fail]}
+      m2: {members: [az_ssi_u_src_pass]}
+      m3: {members: [ga_zero_earned_pass]}
+      m4: {members: [az_wages_isolated_fail]}
+      m5: {members: [az_nese_se_pass]}
+      m6: {members: [tn_nese_se_pass]}
+      m7: {members: [nm_nese_se_pass]}
+    households:
+      h1: {members: [az_ssi_u_override_fail], state_code: {2026: AZ}}
+      h2: {members: [az_ssi_u_src_pass], state_code: {2026: AZ}}
+      h3: {members: [ga_zero_earned_pass], state_code: {2026: GA}}
+      h4: {members: [az_wages_isolated_fail], state_code: {2026: AZ}}
+      h5: {members: [az_nese_se_pass], state_code: {2026: AZ}}
+      h6: {members: [tn_nese_se_pass], state_code: {2026: TN}}
+      h7: {members: [nm_nese_se_pass], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_gross_earned_income: [0, 0, 0, 3_500, 2_770.50, 2_770.50, 2_770.50]
+    medicaid_ltss_individual_countable_income: [3_000, 2_900, 0, 3_500, 2_770.50, 2_770.50, 2_770.50]
+    is_medicaid_ltss_income_eligible: [false, true, true, false, true, true, true]
+
+- name: Batch 4 Round-63 policy vectors (AZ/TN/NM dependent-care exclusion, under-$400 NESE 0.9235 factor, NM singleton marriage CP split)
+  period: 2026-07
+  absolute_error_margin: 0.02
+  input:
+    people:
+      az_dep_care_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        dependent_care_employer_benefits: {2026: 1_200}
+      tn_dep_care_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        dependent_care_employer_benefits: {2026: 1_200}
+      nm_dep_care_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        dependent_care_employer_benefits: {2026: 1_200}
+      tn_nese_under400_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_400}
+        self_employment_income: {2026: 399}
+      nm_singleton_married_cp_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        nm_medicaid_ltss_is_married: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 1_000
+    marital_units:
+      m1: {members: [az_dep_care_pass]}
+      m2: {members: [tn_dep_care_pass]}
+      m3: {members: [nm_dep_care_pass]}
+      m4: {members: [tn_nese_under400_pass]}
+      m5: {members: [nm_singleton_married_cp_pass]}
+    households:
+      h1: {members: [az_dep_care_pass], state_code: {2026: AZ}}
+      h2: {members: [tn_dep_care_pass], state_code: {2026: TN}}
+      h3: {members: [nm_dep_care_pass], state_code: {2026: NM}}
+      h4: {members: [tn_nese_under400_pass], state_code: {2026: TN}}
+      h5: {members: [nm_singleton_married_cp_pass], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_gross_earned_income: [2_900, 2_900, 2_900, 2_980.71, 0]
+    medicaid_ltss_individual_countable_income: [2_900, 2_900, 2_900, 2_980.71, 2_500]
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true]
+
+- name: Batch 4 Round-72 — Month-scoped hospital flag in TN annual path, month-scoped AZ exempt QIT & needs-based QIT deposits, and non-leaking June reported wages in AZ, TN, and NM.
+  period: 2026-07
+  input:
+    people:
+      tn_jun_hosp_annual_qit_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        employment_income: {2026: 37_200}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-07: 200}
+      az_jun_exempt_qit_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        employment_income: {2026: 37_200}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-07: 200}
+        medicaid_ltss_exempt_earned_income_deposited_to_qit: {2026-06: 150}
+      az_jun_wages_no_leak_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-06: 3_100}
+      tn_jun_wages_no_leak_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_earned_income: {2026-06: 3_100}
+      nm_jun_nb_qit_no_leak:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 500}
+        medicaid_ltss_needs_based_income: {2026-07: 500}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_needs_based_income_deposited_to_qit: {2026-06: 200}
+    marital_units:
+      m1: {members: [tn_jun_hosp_annual_qit_pass]}
+      m2: {members: [az_jun_exempt_qit_pass]}
+      m3: {members: [az_jun_wages_no_leak_pass]}
+      m4: {members: [tn_jun_wages_no_leak_pass]}
+      m5: {members: [nm_jun_nb_qit_no_leak]}
+    households:
+      h1: {members: [tn_jun_hosp_annual_qit_pass, tn_jun_wages_no_leak_pass], state_code: {2026: TN}}
+      h2: {members: [az_jun_exempt_qit_pass, az_jun_wages_no_leak_pass], state_code: {2026: AZ}}
+      h3: {members: [nm_jun_nb_qit_no_leak], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_individual_countable_income: [2_900, 2_900, 0, 0, 500]
+    medicaid_ltss_qit_adjusted_needs_based_income: [0, 0, 0, 0, 500]
+    is_medicaid_ltss_income_eligible: [true, true, true, true, true]
+
+- name: Batch 4 Round-73 — AZ June-only interest/dividend does not reduce July pension, public couple income month-scopes hospital/QIT inputs, TN acute-hospital preserves needs-based QIT output, and AZ IMD continuation uses monthly_age.
+  period: 2026-07
+  input:
+    people:
+      az_jun_int_no_jul_deduct_fail:
+        # P2 #2: $3,100/mo July pension + June-only $200 reported interest -> July stays $3,100 (> $2,982 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 37_200}
+        medicaid_ltss_reported_interest_income: {2026-06: 200}
+      az_jun_div_no_jul_deduct_fail:
+        # P2 #2: $3,100/mo July pension + June-only $200 reported dividends -> July stays $3,100 (> $2,982 FAIL).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 37_200}
+        medicaid_ltss_reported_dividend_income: {2026-06: 200}
+      tn_couple_jun_hosp_jul_qit_2900:
+        # P2 #3: June-only hospital flag must NOT block valid July TN QIT deposit in couple_countable_income ($3,100 - $200 = $2,900).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        employment_income: {2026: 37_200}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-07: 200}
+      az_couple_jun_qit_no_jul_4100:
+        # P2 #3: June-only QIT deposit must NOT reduce July $4,100 budget in couple_countable_income ($4,100, not $3,700).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 49_200}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 400}
+      nm_couple_jun_qit_no_jul_4100:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 49_200}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-06: 400}
+      tn_acute_hosp_nb_qit_stays_500:
+        # P2 #4: TN acute hospital disallows QIT -> both qit_adjusted_unearned and qit_adjusted_needs_based remain $500.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 500}
+        medicaid_ltss_needs_based_income: {2026-07: 500}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-07: 200}
+        medicaid_ltss_needs_based_income_deposited_to_qit: {2026-07: 200}
+      az_imd_monthly_age_22_unmodeled:
+        # P2 #5: Annual age=21 but explicit July monthly_age=22 -> UNMODELED even with continuation flag=true.
+        age: {2026: 21}
+        monthly_age: {2026-07: 22}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_imd: {2026-07: true}
+        az_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+    marital_units:
+      m1: {members: [az_jun_int_no_jul_deduct_fail]}
+      m2: {members: [az_jun_div_no_jul_deduct_fail]}
+      m3: {members: [tn_couple_jun_hosp_jul_qit_2900]}
+      m4: {members: [az_couple_jun_qit_no_jul_4100]}
+      m5: {members: [nm_couple_jun_qit_no_jul_4100]}
+      m6: {members: [tn_acute_hosp_nb_qit_stays_500]}
+      m7: {members: [az_imd_monthly_age_22_unmodeled]}
+    households:
+      h_az:
+        members:
+          - az_jun_int_no_jul_deduct_fail
+          - az_jun_div_no_jul_deduct_fail
+          - az_couple_jun_qit_no_jul_4100
+          - az_imd_monthly_age_22_unmodeled
+        state_code: {2026: AZ}
+      h_tn:
+        members:
+          - tn_couple_jun_hosp_jul_qit_2900
+          - tn_acute_hosp_nb_qit_stays_500
+        state_code: {2026: TN}
+      h_nm:
+        members: [nm_couple_jun_qit_no_jul_4100]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_individual_countable_income: [3_100, 3_100, 2_900, 4_100, 4_100, 500, 1_000]
+    medicaid_ltss_couple_countable_income: [3_100, 3_100, 2_900, 4_100, 4_100, 500, 1_000]
+    medicaid_ltss_qit_adjusted_unearned_income: [3_100, 3_100, 0, 4_100, 4_100, 500, 1_000]
+    medicaid_ltss_qit_adjusted_needs_based_income: [0, 0, 0, 0, 0, 500, 0]
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+    is_medicaid_ltss_income_eligible: [false, false, true, false, false, true, false]
+
+- name: Batch 4 Round-74 — AZ June-only interest/dividend reports do not leak into July annual selectors or public monthly outputs at the $2,982 cap, plus migrated static policy vectors.
+  period: 2026-07
+  input:
+    people:
+      az_jun_int_cap_2982_pass:
+        # P2 #3: $2,982/mo pension + $72,000.01 taxable & $72,000.01 tax-exempt annual interest + June-only $200 report -> July stays exact $2,982 & eligible=true; public interest_income = $12,000.00.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 35_784}
+        taxable_interest_income: {2026: 72_000.01}
+        tax_exempt_interest_income: {2026: 72_000.01}
+        medicaid_ltss_reported_interest_income: {2026-06: 200}
+      az_jun_div_cap_2982_pass:
+        # P2 #3 symmetric dividend check: July stays exact $2,982 & eligible=true; public dividend_income = $12,000.00.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        pension_income: {2026: 35_784}
+        qualified_dividend_income: {2026: 72_000.01}
+        non_qualified_dividend_income: {2026: 72_000.01}
+        medicaid_ltss_reported_dividend_income: {2026-06: 200}
+      nm_singleton_married_cp_2500:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        nm_medicaid_ltss_is_married: {2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 4_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-07: 1_000}
+      az_jun_hosp_qit_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_gross_earned_income: {2026-07: 3_100}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+      tn_jun_hosp_qit_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_gross_earned_income: {2026-07: 3_100}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      nm_jun_hosp_qit_no_carry:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_gross_earned_income: {2026-07: 3_100}
+        medicaid_ltss_earned_income_deposited_to_qit: {2026-06: 200}
+        medicaid_ltss_countable_resources: {2026-07: 2_000}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [az_jun_int_cap_2982_pass]}
+      m2: {members: [az_jun_div_cap_2982_pass]}
+      m6: {members: [nm_singleton_married_cp_2500]}
+      m7: {members: [az_jun_hosp_qit_no_carry]}
+      m8: {members: [tn_jun_hosp_qit_no_carry]}
+      m9: {members: [nm_jun_hosp_qit_no_carry]}
+    households:
+      h_az: {members: [az_jun_int_cap_2982_pass, az_jun_div_cap_2982_pass, az_jun_hosp_qit_no_carry], state_code: {2026: AZ}}
+      h_nm: {members: [nm_singleton_married_cp_2500, nm_jun_hosp_qit_no_carry], state_code: {2026: NM}}
+      h_tn: {members: [tn_jun_hosp_qit_no_carry], state_code: {2026: TN}}
+  output:
+    medicaid_ltss_interest_income: [12_000.00, 0, 0, 0, 0, 0]
+    medicaid_ltss_dividend_income: [0, 12_000.00, 0, 0, 0, 0]
+    medicaid_ltss_individual_countable_income: [2_982, 2_982, 2_500, 3_100, 3_100, 3_100]
+    medicaid_ltss_home_equity_eligible: [true, true, true, true, false, false]
+    is_medicaid_ltss_income_eligible: [true, true, true, false, false, false]
+
+- name: Batch 4 Round-74 — Annual ssi_unearned_income override on one applicant does not erase unrelated applicants' annual taxable private pensions.
+  period: 2026-07
+  input:
+    people:
+      ga_ssi_unearned_ov_1000:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        ssi_unearned_income: {2026: 12_000}
+      de_pension_3480_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        taxable_private_pension_income: {2026: 42_000}
+      az_pension_3500_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        taxable_private_pension_income: {2026: 42_000}
+    marital_units:
+      m1: {members: [ga_ssi_unearned_ov_1000]}
+      m2: {members: [de_pension_3480_fail]}
+      m3: {members: [az_pension_3500_fail]}
+    households:
+      h_ga: {members: [ga_ssi_unearned_ov_1000], state_code: {2026: GA}}
+      h_de: {members: [de_pension_3480_fail], state_code: {2026: DE}}
+      h_az: {members: [az_pension_3500_fail], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_individual_countable_income: [1_000, 3_480, 3_500]
+    is_medicaid_ltss_income_eligible: [true, false, false]
+- name: Case 66, South Dakota, Alaska, and Mississippi 300% special income limits, QIT/Income Trust rules (including MS earned+unearned hospital bar and netted distributions), strict < cap in MS, and VA/ANCSA/federal exclusions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sd_at_cap_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      sd_over_cap_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      sd_qit_and_va_90_passes:
+        # ARSD 67:46:05:33.01 & 67:46:04:03(6)(a),(b): $3,690 - $600 QIT - $100 VA A&A - $90 reduced VA = $2,900.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_690
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+        medicaid_ltss_va_aid_and_attendance_income: 100
+        medicaid_ltss_excluded_non_income: 90
+      sd_va_ch18_excluded_passes:
+        # 38 USC 1833(c) & ARSD 67:46:04:03(6)(f): $2,950 + $300 VA Chapter 18 -> $2,950 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_250
+        medicaid_ltss_excluded_non_income: 300
+      sd_qit_distribution_netted_at_cap_passes:
+        # ARSD 67:46:05:33.01: $3,600 pension, $700 actual deposit, $82 returned to beneficiary
+        # -> $3,600 - $700 + $82 = $2,982 <= $2,982 passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        medicaid_ltss_unearned_income_deposited_to_qit: 700
+        medicaid_ltss_qit_countable_distributions: 82
+      sd_qit_distribution_netted_over_cap_fails:
+        # $3,600 pension, $700 actual deposit, $83 returned -> $2,983 > $2,982 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        medicaid_ltss_unearned_income_deposited_to_qit: 700
+        medicaid_ltss_qit_countable_distributions: 83
+      ak_at_cap_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ak_no_dollar_rounding_over_cap_fails:
+        # 42 USC 1396b(f)(4)(C) overrides 7 AAC 40.350(3) nearest-dollar rounding: $2,982.40 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.40
+      ak_ancsa_excluded_passes:
+        # P.L. 119-22: $2,950 SS + $300 ANCSA Settlement Trust distribution -> $2,950 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_250
+        medicaid_ltss_excluded_non_income: 300
+      ak_qit_passes:
+        # 7 AAC 100.606 & 100.610: $3,500 pension, $600 actual deposit, $0 countable distribution
+        # -> $2,900 <= $2,982.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      ak_qit_distribution_no_deposit_fails:
+        # 7 AAC 100.606(c): $2,900 pension + $0 deposit + $100 countable trust distribution
+        # -> $3,000 > $2,982 fails.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_qit_countable_distributions: 100
+      ms_under_cap_passes:
+        # 23 Miss. Admin. Code Pt. 105, R. 7.4: strict < 300% SSI ($2,981.99 passes).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_981.99
+      ms_at_cap_fails:
+        # 23 Miss. Admin. Code Pt. 105, R. 7.4: income equal to 300% ($2,982) requires Income Trust.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ms_nf_income_trust_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      ms_hospital_income_trust_disallowed_fails:
+        # 23 Miss. Admin. Code Pt. 103, R. 5.17(B) & Pt. 105, R. 6.3(A)(2):
+        # Income Trust is unavailable for acute-care-only long-term hospitalization.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      ms_hospital_earned_income_trust_disallowed_fails:
+        # Pt. 103, R. 5.17(B) & Pt. 105, R. 6.3(A)(2): earned-income trust deposit also disallowed for acute-only stay.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        medicaid_ltss_reported_gross_earned_income: 3_000
+        medicaid_ltss_earned_income_deposited_to_qit: 25
+      ms_va_aa_excluded_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_va_aid_and_attendance_income: 200
+      ms_valid_income_trust_zero_funding_passes:
+        # 23 Miss. Admin. Code Pt. 103, R. 5.17(C)(4) & Ch. 300 p. 158: valid NF Income Trust
+        # with $5,000 monthly income and $0 trust funding (paid directly to facility) passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        ms_medicaid_ltss_has_valid_income_trust: true
+      ms_valid_income_trust_partial_funding_passes:
+        # Ch. 300 p. 158: $6,000 monthly income with $420 retained in valid NF Income Trust passes.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 420
+        ms_medicaid_ltss_has_valid_income_trust: true
+      ms_hospital_valid_income_trust_ignored_fails:
+        # R. 5.17(B) & Pt. 105, R. 6.3(A)(2): Income Trust cannot qualify acute-only hospital inpatient.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        ms_medicaid_ltss_has_valid_income_trust: true
+      ms_swing_bed_valid_income_trust_passes:
+        # MS DOM Eligibility Manual Ch. 500 § 500.12 (p. 101) & R. 6.3(A)(2): hospital swing-bed LTSS stays remain eligible for Income Trusts.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        ms_medicaid_ltss_has_valid_income_trust: true
+    marital_units:
+      m1: {members: [sd_at_cap_passes]}
+      m2: {members: [sd_over_cap_fails]}
+      m3: {members: [sd_qit_and_va_90_passes]}
+      m3b: {members: [sd_va_ch18_excluded_passes]}
+      m3c: {members: [sd_qit_distribution_netted_at_cap_passes]}
+      m3d: {members: [sd_qit_distribution_netted_over_cap_fails]}
+      m4: {members: [ak_at_cap_passes]}
+      m5: {members: [ak_no_dollar_rounding_over_cap_fails]}
+      m5b: {members: [ak_ancsa_excluded_passes]}
+      m6: {members: [ak_qit_passes]}
+      m6b: {members: [ak_qit_distribution_no_deposit_fails]}
+      m7: {members: [ms_under_cap_passes]}
+      m8: {members: [ms_at_cap_fails]}
+      m9: {members: [ms_nf_income_trust_passes]}
+      m10: {members: [ms_hospital_income_trust_disallowed_fails]}
+      m10b: {members: [ms_hospital_earned_income_trust_disallowed_fails]}
+      m11: {members: [ms_va_aa_excluded_passes]}
+      m12: {members: [ms_valid_income_trust_zero_funding_passes]}
+      m13: {members: [ms_valid_income_trust_partial_funding_passes]}
+      m14: {members: [ms_hospital_valid_income_trust_ignored_fails]}
+      m15: {members: [ms_swing_bed_valid_income_trust_passes]}
+    households:
+      h_sd:
+        members:
+          [
+            sd_at_cap_passes,
+            sd_over_cap_fails,
+            sd_qit_and_va_90_passes,
+            sd_va_ch18_excluded_passes,
+            sd_qit_distribution_netted_at_cap_passes,
+            sd_qit_distribution_netted_over_cap_fails,
+          ]
+        state_code: {2026: SD}
+      h_ak:
+        members:
+          [
+            ak_at_cap_passes,
+            ak_no_dollar_rounding_over_cap_fails,
+            ak_ancsa_excluded_passes,
+            ak_qit_passes,
+            ak_qit_distribution_no_deposit_fails,
+          ]
+        state_code: {2026: AK}
+      h_ms:
+        members:
+          [
+            ms_under_cap_passes,
+            ms_at_cap_fails,
+            ms_nf_income_trust_passes,
+            ms_hospital_income_trust_disallowed_fails,
+            ms_hospital_earned_income_trust_disallowed_fails,
+            ms_va_aa_excluded_passes,
+            ms_valid_income_trust_zero_funding_passes,
+            ms_valid_income_trust_partial_funding_passes,
+            ms_hospital_valid_income_trust_ignored_fails,
+            ms_swing_bed_valid_income_trust_passes,
+          ]
+        state_code: {2026: MS}
+  output:
+    medicaid_ltss_countable_income:
+      [
+        2_982,
+        2_982.01,
+        2_900,
+        2_950,
+        2_982,
+        2_983,
+        2_982,
+        2_982.40,
+        2_950,
+        2_900,
+        3_000,
+        2_981.99,
+        2_982,
+        2_900,
+        3_500,
+        3_000,
+        2_900,
+        5_000,
+        5_580,
+        5_000,
+        5_000,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+      ]
+
+
+- name: Case 67, Round-3 Alaska 7 AAC 40.320(a)(7) unearned-income collection expenses and South Dakota gross deposit plus separate countable distribution interface.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ak_collection_expenses_passes:
+        # 7 AAC 40.320(a)(7); 20 CFR 416.1123(b)(3); AK OAH rec=7312: $3,200 - $250 collection expenses = $2,950 <= $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_200
+        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: 3_200
+        ak_medicaid_ltss_unearned_income_collection_expenses: 250
+      ak_no_collection_expenses_fails:
+        # $3,200 gross without collection expenses -> $3,200 > $2,982 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_200
+      ak_collection_expenses_capped_at_related_payment_fails:
+        # Round-4 regression (20 CFR 416.1123(b)(3); POMS SI 00830.100): $3,000 pension + $200 settlement ($3,200 gross)
+        # with $250 settlement expenses caps exclusion at $200 related payment -> $3,000 > $2,982 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_200
+        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: 200
+        ak_medicaid_ltss_unearned_income_collection_expenses: 250
+      sd_gross_deposit_and_distribution_exact_cap_passes:
+        # ARSD 67:46:05:33.01: $3,600 gross - $700 gross QIT deposit + $82 countable distribution = exact $2,982 -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_600
+        medicaid_ltss_unearned_income_deposited_to_qit: 700
+        medicaid_ltss_qit_countable_distributions: 82
+      ms_private_pay_strict_below_passes:
+        # Conflict ruling us-ms:medicaid-ltss-income-trust-private-pay-rate-strict-vs-inclusive:
+        # 23 Miss. Admin. Code Pt. 105, R. 6.3(B)(2)(e) requires income strictly < private-pay rate
+        # ($6,199.99 < $6,200.00 -> caller sets ms_medicaid_ltss_has_valid_income_trust=true -> passes).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_199.99
+        ms_medicaid_ltss_has_valid_income_trust: true
+      ms_private_pay_at_rate_fails:
+        # At exact $6,200.00 private-pay rate, strict < fails under R. 6.3(B)(2)(e) (flag stays unset -> false;
+        # MS DOM Manual Ch. 500 p. 20's "does not exceed" would allow a valid trust -> true).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 6_200.00
+    marital_units:
+      m1: {members: [ak_collection_expenses_passes]}
+      m2: {members: [ak_no_collection_expenses_fails]}
+      m3: {members: [ak_collection_expenses_capped_at_related_payment_fails]}
+      m4: {members: [sd_gross_deposit_and_distribution_exact_cap_passes]}
+      m5: {members: [ms_private_pay_strict_below_passes]}
+      m6: {members: [ms_private_pay_at_rate_fails]}
+    households:
+      h_ak:
+        members:
+          [
+            ak_collection_expenses_passes,
+            ak_no_collection_expenses_fails,
+            ak_collection_expenses_capped_at_related_payment_fails,
+          ]
+        state_code: {2026: AK}
+      h_sd:
+        members: [sd_gross_deposit_and_distribution_exact_cap_passes]
+        state_code: {2026: SD}
+      h_ms:
+        members:
+          [
+            ms_private_pay_strict_below_passes,
+            ms_private_pay_at_rate_fails,
+          ]
+        state_code: {2026: MS}
+  output:
+    medicaid_ltss_countable_income: [2_950, 3_200, 3_000, 2_982, 6_199.99, 6_200]
+    is_medicaid_ltss_income_eligible: [true, false, false, true, true, false]
+
+
+- name: Case 68, Round-8/10 Mississippi hospital QIT bar, exact $2,982 strict-< vs existing-trust boundary, Alaska AS 47.07.020(f) post-receipt trust deposit, and MS rental-loss floor.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ms_hosp_annual_pension_qit_disallowed:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 36_000}
+        medicaid_ltss_unearned_income_deposited_to_qit: 100
+      ms_hosp_annual_wages_qit_disallowed:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 36_000}
+        medicaid_ltss_earned_income_deposited_to_qit: 100
+      ms_exact_cap_no_trust_fails:
+        # Conflict ruling us-ms:medicaid-ltss-strict-300-percent-cap-comparator: exact $2,982 fails without an Income Trust.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ms_exact_cap_existing_trust_passes:
+        # Caller-confirmed active, unterminated DOM-accepted Income Trust for the current month passes at exact $2,982 under 23 Miss. Admin. Code Pt. 105, R. 7.4 (callers verify current-month validity against Pt. 105, R. 6.3(B)(2)(e) and Pt. 103, R. 5.17(C)(6) / model trust p. 2 termination wording before setting True).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        ms_medicaid_ltss_has_valid_income_trust: true
+      ms_rental_loss_floored_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 36_000}
+        rental_income: {2026: -1_200}
+      ak_post_receipt_qit_deposit_passes:
+        # Conflict ruling us-ak:medicaid-ltss-qit-post-receipt-deposit (AS 47.07.020(f)): $3,500 - $600 post-receipt deposit = $2,900 -> true.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+      ak_collection_omitted_related_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_200
+        ak_medicaid_ltss_unearned_income_collection_expenses: 250
+      ak_collection_qit_overlap_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_200
+        medicaid_ltss_unearned_income_deposited_to_qit: 200
+        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: 200
+        ak_medicaid_ltss_unearned_income_collection_expenses: 50
+    marital_units:
+      m1: {members: [ms_hosp_annual_pension_qit_disallowed]}
+      m2: {members: [ms_hosp_annual_wages_qit_disallowed]}
+      m3: {members: [ms_exact_cap_no_trust_fails]}
+      m4: {members: [ms_exact_cap_existing_trust_passes]}
+      m5: {members: [ms_rental_loss_floored_fails]}
+      m6: {members: [ak_post_receipt_qit_deposit_passes]}
+      m7: {members: [ak_collection_omitted_related_fails]}
+      m8: {members: [ak_collection_qit_overlap_fails]}
+    households:
+      h_ms:
+        members:
+          [
+            ms_hosp_annual_pension_qit_disallowed,
+            ms_hosp_annual_wages_qit_disallowed,
+            ms_exact_cap_no_trust_fails,
+            ms_exact_cap_existing_trust_passes,
+            ms_rental_loss_floored_fails,
+          ]
+        state_code: {2026: MS}
+      h_ak:
+        members:
+          [
+            ak_post_receipt_qit_deposit_passes,
+            ak_collection_omitted_related_fails,
+            ak_collection_qit_overlap_fails,
+          ]
+        state_code: {2026: AK}
+  output:
+    medicaid_ltss_countable_income: [3_000, 3_000, 2_982, 2_982, 3_000, 2_900, 3_200, 3_000]
+    is_medicaid_ltss_income_eligible: [false, false, false, true, false, true, false, false]
+
+- name: Case 69, Round-11 isolated multi-month January vs February non-carryover for SD/AK QIT distributions (zero-deposit month), AK collection expenses/ANCSA/VA A&A, and threshold-sensitive MS QIT deposit/valid-trust flag.
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sd_dist_resets:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 2_900, 2026-02: 2_900}
+        medicaid_ltss_qit_countable_distributions: {2026-01: 100}
+      ak_dist_resets:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 2_900, 2026-02: 2_900}
+        medicaid_ltss_qit_countable_distributions: {2026-01: 100}
+      ak_collection_resets:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-02: 3_000}
+        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: {2026-01: 200}
+        ak_medicaid_ltss_unearned_income_collection_expenses: {2026-01: 50}
+      ak_ancsa_resets:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-02: 3_000}
+        medicaid_ltss_excluded_non_income: {2026-01: 300}
+      ak_va_aa_resets:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-02: 3_000}
+        medicaid_ltss_va_aid_and_attendance_income: {2026-01: 300}
+      ms_trust_and_deposit_reset_threshold_sensitive:
+        # Threshold-sensitive: Jan passes ($4,000 - $1,500 = $2,500 with trust); Feb resets deposit & trust so $3,500 fails!
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 4_000, 2026-02: 3_500}
+        medicaid_ltss_unearned_income_deposited_to_qit: {2026-01: 1_500}
+        ms_medicaid_ltss_has_valid_income_trust: {2026-01: true}
+    marital_units:
+      m1: {members: [sd_dist_resets]}
+      m2: {members: [ak_dist_resets]}
+      m3: {members: [ak_collection_resets]}
+      m4: {members: [ak_ancsa_resets]}
+      m5: {members: [ak_va_aa_resets]}
+      m6: {members: [ms_trust_and_deposit_reset_threshold_sensitive]}
+    households:
+      h_sd: {members: [sd_dist_resets], state_code: {2026: SD}}
+      h_ak:
+        members:
+          [
+            ak_dist_resets,
+            ak_collection_resets,
+            ak_ancsa_resets,
+            ak_va_aa_resets,
+          ]
+        state_code: {2026: AK}
+      h_ms: {members: [ms_trust_and_deposit_reset_threshold_sensitive], state_code: {2026: MS}}
+  output:
+    medicaid_ltss_countable_income:
+      2026-01: [3_000, 3_000, 2_950, 2_700, 2_700, 2_500]
+      2026-02: [2_900, 2_900, 3_000, 3_000, 3_000, 3_500]
+    is_medicaid_ltss_income_eligible:
+      2026-01: [false, false, true, true, true, true]
+      2026-02: [true, true, false, false, false, false]
+
+- name: Case 70, Round-11/13 Alaska exact income cap with binding collection-expense cap, annual >$131k pension+wages QIT fallback, installment collection-expense pass, and qualifying ANCSA Native Corporation cash dividend exclusion (43 USC 1626).
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ak_exact_cap_annual_collection_passes:
+        # ($60,000.01 + $1,200.11) / 12 - min($2,118.02, $2,118.01) = $5,100.01 - $2,118.01 = exact $2,982.00 -> true (strictly tests binding $2,118.01 cap).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 60_000.01}
+        employment_income: {2026: 1_200.11}
+        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: 2_118.01
+        ak_medicaid_ltss_unearned_income_collection_expenses: 2_118.02
+      ak_annual_high_pension_exact_cap_passes:
+        # ($132,000.17 + $1,200.07) / 12 - $8,118.02 QIT = $11,100.02 - $8,118.02 = exact $2,982.00 -> true (unique-cent recovery above $131k).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        taxable_private_pension_income: {2026: 132_000.17}
+        employment_income: {2026: 1_200.07}
+        medicaid_ltss_unearned_income_deposited_to_qit: 8_118.02
+      ak_installment_feb_reported_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 3_000, 2026-02: 3_000}
+        ak_medicaid_ltss_unearned_income_subject_to_collection_expenses: {2026-01: 200, 2026-02: 200}
+        ak_medicaid_ltss_unearned_income_collection_expenses: {2026-01: 250, 2026-02: 50}
+      ak_native_corp_dividend_passes:
+        # 43 USC 1626(c) / POMS SI 00830.830: $2,900 pension + $100 qualifying ANCSA Native Corporation cash dividend excluded via medicaid_ltss_excluded_non_income -> $2,900 passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_excluded_non_income: 100
+    marital_units:
+      m1: {members: [ak_exact_cap_annual_collection_passes]}
+      m2: {members: [ak_annual_high_pension_exact_cap_passes]}
+      m3: {members: [ak_installment_feb_reported_passes]}
+      m4: {members: [ak_native_corp_dividend_passes]}
+    households:
+      h_ak:
+        members:
+          [
+            ak_exact_cap_annual_collection_passes,
+            ak_annual_high_pension_exact_cap_passes,
+            ak_installment_feb_reported_passes,
+            ak_native_corp_dividend_passes,
+          ]
+        state_code: {2026: AK}
+  output:
+    medicaid_ltss_countable_income: [2_982, 2_982, 2_950, 2_900]
+    is_medicaid_ltss_income_eligible: [true, true, true, true]

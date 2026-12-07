@@ -422,3 +422,1470 @@
     medicaid_ltss_special_income_limit: 2_982
     medicaid_ltss_financial_pathway: SPECIAL_INCOME
     is_medicaid_ltss_income_eligible: true
+
+- name: Case 22, New Jersey, Florida, and Colorado institutional unit-1 applicants use special income while unit-2, HCBS, non-ABD, and NJ same-facility couples stay unmodeled.
+  period: 2026-07
+  input:
+    people:
+      nj_inst:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      fl_inst:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      co_inst:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nj_unit_two:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      fl_hcbs:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      co_non_abd:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nj_same_a:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nj_same_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nj_hospital_inpatient:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+    marital_units:
+      m_nj1: {members: [nj_inst]}
+      m_fl1: {members: [fl_inst]}
+      m_co1: {members: [co_inst]}
+      m_nj2: {members: [nj_unit_two]}
+      m_fl2: {members: [fl_hcbs]}
+      m_co2: {members: [co_non_abd]}
+      m_nj_same:
+        members: [nj_same_a, nj_same_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_nj_hosp: {members: [nj_hospital_inpatient]}
+    households:
+      h_nj:
+        members:
+          [nj_inst, nj_unit_two, nj_same_a, nj_same_b, nj_hospital_inpatient]
+        state_code: {2026: NJ}
+      h_fl:
+        members: [fl_inst, fl_hcbs]
+        state_code: {2026: FL}
+      h_co:
+        members: [co_inst, co_non_abd]
+        state_code: {2026: CO}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+
+- name: Case 23, Ohio, Oregon, and Alabama institutional pathways and unmodeled fail-closed boundaries.
+  period: 2026-01
+  input:
+    people:
+      oh_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      oh_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      oh_non_abd_child:
+        # OAC 5160:1-6-03.1(B) & Ohio SPA OH-24-0013 p. 51 apply regardless of
+        # age, blindness, or disability status.
+        age: {2026: 17}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      or_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      or_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      al_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      oh_hcbs:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      or_unit_two:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      al_non_abd:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [oh_nf]}
+      m2: {members: [oh_hospital]}
+      m3: {members: [oh_non_abd_child]}
+      m4: {members: [or_nf]}
+      m5: {members: [or_hospital]}
+      m6: {members: [al_nf]}
+      m7: {members: [oh_hcbs]}
+      m8: {members: [or_unit_two]}
+      m9: {members: [al_non_abd]}
+    households:
+      h_oh:
+        members: [oh_nf, oh_hospital, oh_non_abd_child, oh_hcbs]
+        state_code: {2026: OH}
+      h_or:
+        members: [or_nf, or_hospital, or_unit_two]
+        state_code: {2026: OR}
+      h_al:
+        members: [al_nf, al_non_abd]
+        state_code: {2026: AL}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+
+
+- name: Case 24, Georgia, Indiana, and Idaho institutional pathways (including Georgia/Idaho hospital and Georgia same-facility couple fail-closed).
+  period: 2026-01
+  input:
+    people:
+      ga_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ga_hospital_fail:
+        # GA § 2137 acute-only Hospital COA is exempt from LTSS home-equity bar (§ 2316) and unmodeled.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      ga_same_facility_spouse_a:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ga_same_facility_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      in_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      in_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      id_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      id_hospital_fail:
+        # IDAPA 16.03.05.720 & .735.03: 30-day continuous LTC period does not
+        # start in an acute-care hospital.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      ga_hcbs:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      in_unit_two:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      in_short_stay_unknown_fails_closed:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) & 42 CFR 435.622(c): stays under 30
+        # consecutive days must pass UNKNOWN and fail closed.
+        medicaid_ltss_setting: UNKNOWN
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      id_non_abd:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [ga_nf]}
+      m2: {members: [ga_hospital_fail]}
+      m_ga_couple:
+        members: [ga_same_facility_spouse_a, ga_same_facility_spouse_b]
+        ga_medicaid_ltss_is_month_of_admission: true
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m3: {members: [in_nf]}
+      m4: {members: [in_hospital]}
+      m5: {members: [id_nf]}
+      m6: {members: [id_hospital_fail]}
+      m7: {members: [ga_hcbs]}
+      m8: {members: [in_unit_two]}
+      m8b: {members: [in_short_stay_unknown_fails_closed]}
+      m9: {members: [id_non_abd]}
+    households:
+      h_ga:
+        members:
+          [
+            ga_nf,
+            ga_hospital_fail,
+            ga_same_facility_spouse_a,
+            ga_same_facility_spouse_b,
+            ga_hcbs,
+          ]
+        state_code: {2026: GA}
+      h_in:
+        members: [in_nf, in_hospital, in_unit_two, in_short_stay_unknown_fails_closed]
+        state_code: {2026: IN}
+      h_id:
+        members: [id_nf, id_hospital_fail, id_non_abd]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+
+
+- name: Case 25, Round-10 Idaho IDAPA 16.03.05.762 separation-month mutual-availability fail-closed vs post-separation continuing month.
+  period: 2026-01
+  input:
+    people:
+      id_sep_month_spouse_a:
+        # IDAPA 16.03.05.762: both spouses entering in separation month with approved SSI/AABD ($1,525 each = $3,050 mutually available) -> UNMODELED.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_525
+        id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd: true
+      id_sep_month_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_525
+      id_post_sep_spouse_a:
+        # Post-separation continuing month under IDAPA 16.03.05.762: modeled individually (SPECIAL_INCOME, CP still precluded).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 1_525
+        id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd: true
+      id_post_sep_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 1_525
+      id_delayed_first_app_spouse_a:
+        # IDAPA 16.03.05.762: delayed first application in a later calendar month
+        # (is_initial=true, applying_in_separation_month=false) -> modeled individually (SPECIAL_INCOME / true).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_525
+        id_medicaid_ltss_receives_aabd_cash_or_approved_ssi_aabd: true
+      id_delayed_first_app_spouse_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        id_medicaid_ltss_applying_in_separation_month: false
+        medicaid_ltss_reported_gross_unearned_income: 1_525
+    marital_units:
+      m1: {members: [id_sep_month_spouse_a, id_sep_month_spouse_b]}
+      m2: {members: [id_post_sep_spouse_a, id_post_sep_spouse_b]}
+      m3: {members: [id_delayed_first_app_spouse_a, id_delayed_first_app_spouse_b]}
+    households:
+      h_id:
+        members:
+          [
+            id_sep_month_spouse_a,
+            id_sep_month_spouse_b,
+            id_post_sep_spouse_a,
+            id_post_sep_spouse_b,
+            id_delayed_first_app_spouse_a,
+            id_delayed_first_app_spouse_b,
+          ]
+        state_code: {2026: ID}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true, true, true]
+
+- name: Case 26, Round-21/22 Idaho admission-month explicit-CP couple fails closed, Georgia June admission-month flag resets in July, and Delaware June same-facility flag preserves July mandatory couple budget.
+  period: 2026-07
+  input:
+    people:
+      id_adm_cp_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 1_600
+      id_adm_cp_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 1_600
+      ga_post_adm_a:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_000, 2026-07: 1_000}
+      ga_post_adm_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-06: 1_000, 2026-07: 1_000}
+      de_couple_a:
+        # DSSM 20810: same-facility flag set in June persists into July (2 completed months) -> mandatory couple budget fails at $3,980 > $3,727.50.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 2_500, 2026-07: 2_500}
+        medicaid_ltss_individual_countable_resources: {2026-06: 500, 2026-07: 500}
+      de_couple_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_500, 2026-07: 1_500}
+        medicaid_ltss_individual_countable_resources: {2026-06: 500, 2026-07: 500}
+    marital_units:
+      m_id:
+        members: [id_adm_cp_a, id_adm_cp_b]
+        id_medicaid_ltss_elects_community_property_method: true
+      m_ga:
+        members: [ga_post_adm_a, ga_post_adm_b]
+        ga_medicaid_ltss_is_month_of_admission:
+          2026-06: true
+      m_de:
+        members: [de_couple_a, de_couple_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility:
+          2026-06: true
+        medicaid_ltss_spouses_months_in_same_institutional_facility:
+          2026-07: 2
+    households:
+      h_id: {members: [id_adm_cp_a, id_adm_cp_b], state_code: {2026: ID}}
+      h_ga: {members: [ga_post_adm_a, ga_post_adm_b], state_code: {2026: GA}}
+      h_de: {members: [de_couple_a, de_couple_b], state_code: {2026: DE}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+    medicaid_ltss_assistance_unit_size: [1, 1, 1, 1, 2, 2]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, true, true, false, false]
+
+- name: Case 27, Round-24 GA post-admission same-facility couple ($1k/$1k passes vs $3.5k/$1k fails closed), GA/IN minor admission-month deeming gate vs continuing, NJ June hospital carry-forward preserved, and ID hospital-to-NF transition resets in July.
+  period: 2026-07
+  input:
+    people:
+      ga_low_a:
+        # GA PAMMS § 2510: post-admission same-facility couple both < SIL -> SPECIAL_INCOME passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+      ga_low_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+      ga_high_a:
+        # GA PAMMS § 2510: post-admission same-facility couple with one spouse >= SIL -> UNMODELED.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 3_500, 2026-07: 3_500}
+      ga_high_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: false}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+      ga_minor_adm:
+        # GA PAMMS § 2502: minor under 18 in admission month with deemable parent -> UNMODELED.
+        age: {2026: 12}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      ga_minor_cont:
+        # Delayed first application after admission month (initial_determination=true) -> individual 300% SIL screen applies.
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      ga_minor_guardian_adm:
+        # GA PAMMS § 2502: unmarried 17-year-old admitted from unrelated guardian's home (no deemable parent) -> SPECIAL_INCOME passes.
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_minor_adm:
+        # IN PM § 2635.10.00 (pp. 66-67): minor under 18 in admission month with deemable parent -> UNMODELED.
+        age: {2026: 12}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_minor_cont:
+        # Delayed first application after admission month (initial_determination=true) -> individual 300% SIL screen applies.
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_minor_guardian_adm:
+        # IN PM § 2635.10.00: unmarried 17-year-old admitted from unrelated guardian's home (no deemable parent) -> SPECIAL_INCOME passes.
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_after_1st_adm:
+        # IN PM § 2635.10.00 p. 66: turns 18 after 1st of admission month with deemable parent -> UNMODELED.
+        age: {2026: 18}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_on_1st_adm:
+        # IN PM § 2635.10.00 p. 66: turns 18 on 1st of admission month -> parental deeming does NOT apply -> SPECIAL_INCOME passes.
+        age: {2026: 18}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      nj_june_hosp_carries_forward:
+        # Batch 1 carry-forward preserved: NJ June-only hospital flag carries into July -> UNMODELED.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_500, 2026-07: 1_500}
+      id_hosp_to_nf_july_passes:
+        # 42 USC 1396a(a)(10)(A)(ii)(V) / CMS MACPro IG p. 2: June hospital flag resets when transferred to NF in July -> SPECIAL_INCOME passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_500, 2026-07: 1_500}
+    marital_units:
+      m_ga_low:
+        members: [ga_low_a, ga_low_b]
+        ga_medicaid_ltss_is_month_of_admission: {2026-06: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility:
+          2026-07: true
+      m_ga_high:
+        members: [ga_high_a, ga_high_b]
+        ga_medicaid_ltss_is_month_of_admission: {2026-06: true}
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility:
+          2026-07: true
+      m_ga_m1: {members: [ga_minor_adm]}
+      m_ga_m2: {members: [ga_minor_cont]}
+      m_ga_m3: {members: [ga_minor_guardian_adm]}
+      m_in_m1: {members: [in_minor_adm]}
+      m_in_m2: {members: [in_minor_cont]}
+      m_in_m3: {members: [in_minor_guardian_adm]}
+      m_in_m4: {members: [in_age18_after_1st_adm]}
+      m_in_m5: {members: [in_age18_on_1st_adm]}
+      m_nj: {members: [nj_june_hosp_carries_forward]}
+      m_id: {members: [id_hosp_to_nf_july_passes]}
+    households:
+      h_ga:
+        members:
+          [
+            ga_low_a,
+            ga_low_b,
+            ga_high_a,
+            ga_high_b,
+            ga_minor_adm,
+            ga_minor_cont,
+            ga_minor_guardian_adm,
+          ]
+        state_code: {2026: GA}
+      h_in:
+        members:
+          [
+            in_minor_adm,
+            in_minor_cont,
+            in_minor_guardian_adm,
+            in_age18_after_1st_adm,
+            in_age18_on_1st_adm,
+          ]
+        state_code: {2026: IN}
+      h_nj: {members: [nj_june_hosp_carries_forward], state_code: {2026: NJ}}
+      h_id: {members: [id_hosp_to_nf_july_passes], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, true, false, false, false, true, true, false, true, true, false, true, false, true]
+
+- name: Case 28, Round-25 GA/IN minor admission-month transition vs delayed first application, IN birth-month exception, and ID separation-month fail-closed (migrated from Python).
+  input:
+    people:
+      ga_minor_june_adm_july_first_app:
+        # Admitted in June with deemable parent (UNMODELED), delayed first application in July (SPECIAL_INCOME).
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-06: true}
+        medicaid_ltss_has_deemable_parent_in_admission_month: {2026-06: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 500, 2026-07: 500}
+      in_minor_june_adm_july_first_app:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-06: true}
+        medicaid_ltss_has_deemable_parent_in_admission_month: {2026-06: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-06: true, 2026-07: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 500, 2026-07: 500}
+      in_newborn_birth_month_exempt:
+        # IN PM § 2635.10.00 p. 67: infant institutionalized from birth through following month is exempt from parental deeming in birth month.
+        age: {2026: 0}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_month_of_institutional_admission: {2026-06: true}
+        medicaid_ltss_has_deemable_parent_in_admission_month: {2026-06: true}
+        in_medicaid_ltss_is_institutionalized_from_birth_through_following_month: {2026-06: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 0, 2026-07: 0}
+      id_sep_couple_a:
+        # IDAPA 16.03.05.761/.762: separation-month non-FSI couple without CP election fails closed.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 7_000, 2026-07: 7_000}
+      id_sep_couple_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 7_000, 2026-07: 7_000}
+        medicaid_ltss_community_spouse_countable_income: {2026-06: 1_000, 2026-07: 1_000}
+      id_sep_reset_a:
+        # June-only applying_in_separation_month=false resets to default true in July.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        id_medicaid_ltss_applying_in_separation_month: {2026-06: false}
+      id_sep_reset_b:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_ssi_income: {2026-06: 500, 2026-07: 500}
+        id_medicaid_ltss_applying_in_separation_month: {2026-06: false}
+    marital_units:
+      m1: {members: [ga_minor_june_adm_july_first_app]}
+      m2: {members: [in_minor_june_adm_july_first_app]}
+      m3: {members: [in_newborn_birth_month_exempt]}
+      m4: {members: [id_sep_couple_a, id_sep_couple_b]}
+      m5: {members: [id_sep_reset_a, id_sep_reset_b]}
+    households:
+      h_ga: {members: [ga_minor_june_adm_july_first_app], state_code: {2026: GA}}
+      h_in: {members: [in_minor_june_adm_july_first_app, in_newborn_birth_month_exempt], state_code: {2026: IN}}
+      h_id: {members: [id_sep_couple_a, id_sep_couple_b, id_sep_reset_a, id_sep_reset_b], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-06: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]
+      2026-07: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-06: [false, false, true, false, false, true, true]
+      2026-07: [true, true, true, false, false, false, false]
+
+- name: Case 29, Round-27 Indiana birthday-month check for age-18 first-of-month parental deeming exception (IN PM § 2635.10.00 p. 66).
+  period: 2026-07
+  input:
+    people:
+      in_age18_oct1_still17_unmodeled:
+        # Turning 18 on Oct 1 -> still 17 in July admission month -> parental deeming applies (UNMODELED).
+        age: {2026: 18}
+        social_security_birth_month: {2026: 10}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_jul1_exempt:
+        # Turns 18 on July 1 in July admission month -> exempt (SPECIAL_INCOME).
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 1}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_jul15_unmodeled:
+        # Turns 18 on July 15 in July admission month -> parental deeming applies (UNMODELED).
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+      in_age18_may15_past_birthday_exempt:
+        # Turned 18 in May -> past 18th-birthday month in July -> SPECIAL_INCOME.
+        age: {2026: 18}
+        social_security_birth_month: {2026: 5}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_month_of_institutional_admission: true
+        medicaid_ltss_has_deemable_parent_in_admission_month: true
+        medicaid_ltss_reported_gross_unearned_income: 500
+    marital_units:
+      m1: {members: [in_age18_oct1_still17_unmodeled]}
+      m2: {members: [in_age18_jul1_exempt]}
+      m3: {members: [in_age18_jul15_unmodeled]}
+      m4: {members: [in_age18_may15_past_birthday_exempt]}
+    households:
+      h_in:
+        members:
+          [
+            in_age18_oct1_still17_unmodeled,
+            in_age18_jul1_exempt,
+            in_age18_jul15_unmodeled,
+            in_age18_may15_past_birthday_exempt,
+          ]
+        state_code: {2026: IN}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, false, true]
+
+- name: Case 34, GA post-admission same-facility recipient omitted AU size ($1,000 passes; exact $2,982 tie fails closed as UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      ga_app_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      ga_rec_pass:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      ga_app_tie:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+      ga_rec_tie:
+        # $1,000.01 earned + $1,982.02 unearned - $0.03 VA aid = exactly $2,982.00 cap -> couple budget UNMODELED.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_reported_gross_earned_income: 1_000.01
+        medicaid_ltss_reported_gross_unearned_income: 1_982.02
+        medicaid_ltss_va_aid_and_attendance_income: 0.03
+    marital_units:
+      m_pass:
+        members: [ga_app_pass, ga_rec_pass]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m_tie:
+        members: [ga_app_tie, ga_rec_tie]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      h_pass: {members: [ga_app_pass, ga_rec_pass], state_code: {2026: GA}}
+      h_tie: {members: [ga_app_tie, ga_rec_tie], state_code: {2026: GA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, false, false]
+
+- name: Case 35, WA exact float64 income-limit routing (sub-cent excess routes MN & fails; direct $2,982.12 tie and exact $2,982.00 derived tie route SPECIAL_INCOME & pass).
+  period: 2026-07
+  input:
+    people:
+      wa_subcent_over:
+        # $35,784 + $0.000005 = $2,982.000000417/mo (float32 rounds to $2,982.0, exact 9-decimal > $2,982.0 -> MN & fails at $2,982 cost of care).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_784}
+        self_employment_income: {2026: 0.000005}
+        medicaid_ltss_cost_of_care: 2_982
+      wa_derived_tie:
+        # $12,000.12/12 + $23,783.88/12 = exact $2,982.00 (float64 sum 2982.0000000000005) <= $2,982.00.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 12_000.12}
+        taxable_private_pension_income: {2026: 23_783.88}
+    marital_units:
+      m1: {members: [wa_subcent_over]}
+      m2: {members: [wa_derived_tie]}
+    households:
+      h1: {members: [wa_subcent_over], state_code: {2026: WA}}
+      h2: {members: [wa_derived_tie], state_code: {2026: WA}}
+  output:
+    medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [false, true]
+
+- name: Case 36, WA direct income and special-income-limit exact ties ($2,982.13 reported and $2,982.12 direct) route SPECIAL_INCOME & pass.
+  period: 2026-07
+  input:
+    people:
+      wa_rep_tie:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.13
+        medicaid_ltss_special_income_limit: 2_982.13
+    marital_units:
+      m1: {members: [wa_rep_tie]}
+    households:
+      h1: {members: [wa_rep_tie], state_code: {2026: WA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 37, WA equal direct individual countable income and special-income-limit overrides ($2,982.12) route SPECIAL_INCOME & pass.
+  period: 2026-07
+  input:
+    people:
+      wa_direct_tie:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_individual_countable_income: 2_982.12
+        medicaid_ltss_special_income_limit: 2_982.12
+    marital_units:
+      m1: {members: [wa_direct_tie]}
+    households:
+      h1: {members: [wa_direct_tie], state_code: {2026: WA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
+    is_medicaid_ltss_income_eligible: [true]
+
+- name: Case 26, Arizona, Tennessee, and New Mexico institutional pathways and unmodeled fail-closed boundaries.
+  period: 2026-01
+  input:
+    people:
+      az_nf_abd:
+        # A.R.S. § 36-2934(A)(4); A.A.C. R9-28-406, R9-28-408(D)
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_acute_hospital_unmodeled:
+        # A.A.C. R9-28-406 & AHCCCS EPM MA521.C: acute-only hospital stays use
+        # the pre-admission setting and fail closed when flagged as hospital inpatient.
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_non_abd_under_65:
+        # CMS § 1115 expenditure authorities 7(b) and 10: qualifying non-ABD
+        # under-65 PAS-eligible ALTCS residents enter SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      az_hcbs_unmodeled:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tn_nf_abd:
+        # Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(c), (e)
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tn_non_abd_unmodeled:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nm_nf_abd:
+        # N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nm_unit2_unmodeled:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+    households:
+      h_az:
+        members: [az_nf_abd, az_acute_hospital_unmodeled, az_non_abd_under_65, az_hcbs_unmodeled]
+        state_code: {2026: AZ}
+      h_tn:
+        members: [tn_nf_abd, tn_non_abd_unmodeled]
+        state_code: {2026: TN}
+      h_nm:
+        members: [nm_nf_abd, nm_unit2_unmodeled]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - UNMODELED
+    medicaid_ltss_special_income_limit: [2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 2_982, 0]
+
+- name: Case 27, Round-17/19 Arizona pre-hospital NF living arrangement (continuing and pending-initial ALTCS transfers retain SPECIAL_INCOME per AHCCCS MA521.C while acute-only hospital admission stays UNMODELED).
+  period: 2026-08
+  input:
+    people:
+      az_continuing_nf_temp_hospital:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: false, 2026-08: true}
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: {2026-08: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 2_000, 2026-08: 2_000}
+      az_pending_initial_nf_temp_hospital:
+        # AHCCCS MA521.C: transfer from qualifying NF while initial ALTCS determination is pending retains NF setting.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_initial_acute_hospital:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [az_continuing_nf_temp_hospital]}
+      m2: {members: [az_pending_initial_nf_temp_hospital]}
+      m3: {members: [az_initial_acute_hospital]}
+    households:
+      h_az:
+        members: [az_continuing_nf_temp_hospital, az_pending_initial_nf_temp_hospital, az_initial_acute_hospital]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, false]
+
+
+- name: Case 28, Round-20 AZ temporary hospitalization from ICF/IID retains SPECIAL_INCOME under AHCCCS MA521.C.
+  period: 2026-07
+  input:
+    people:
+      az_icf_iid_temp_hosp_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [az_icf_iid_temp_hosp_passes]}
+    households:
+      h_az: {members: [az_icf_iid_temp_hosp_passes], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [true]
+
+- name: Case 29, Round-25 AZ temporary hospitalization from qualifying hospice or age-eligible IMD (under 21 or 65+) retains SPECIAL_INCOME under AHCCCS MA521.C while age-ineligible IMD (21-64) stays UNMODELED.
+  period: 2026-07
+  input:
+    people:
+      az_hospice_temp_hosp_passes:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_hospice: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_senior_temp_hosp_passes:
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_youth_temp_hosp_passes:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_adult_21_64_unmodeled:
+        age: {2026: 45}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [az_hospice_temp_hosp_passes]}
+      m2: {members: [az_imd_senior_temp_hosp_passes]}
+      m3: {members: [az_imd_youth_temp_hosp_passes]}
+      m4: {members: [az_imd_adult_21_64_unmodeled]}
+    households:
+      h_az:
+        members: [az_hospice_temp_hosp_passes, az_imd_senior_temp_hosp_passes, az_imd_youth_temp_hosp_passes, az_imd_adult_21_64_unmodeled]
+        state_code: {2026: AZ}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false]
+
+- name: Case 31, Round-26/27 AZ hospital LTC-bed transfer retains SPECIAL_INCOME in January and resets to UNMODELED on separate February acute admission (AHCCCS MA521.C).
+  input:
+    people:
+      az_hosp_ltc_reset:
+        age: {2026: 72}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-01: NONE, 2026-02: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-01: true, 2026-02: true}
+        medicaid_ltss_is_temporary_hospitalization_from_hospital_ltc_bed: {2026-01: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 2_000, 2026-02: 2_000}
+    marital_units:
+      m1: {members: [az_hosp_ltc_reset]}
+    households:
+      h_az: {members: [az_hosp_ltc_reset], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-01: [SPECIAL_INCOME]
+      2026-02: [UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible:
+      2026-01: [true]
+      2026-02: [false]
+
+- name: Batch 4 Round-72 — Arizona age-21 IMD inpatient psychiatric continuation from before age 21 retains SPECIAL_INCOME until age 22 (42 U.S.C. § 1396d(h)(1)(C); AHCCCS ACOM 109 p. 3).
+  period: 2026-07
+  input:
+    people:
+      az_imd_21_cont_pass:
+        age: {2026: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        az_medicaid_ltss_imd_continuing_from_before_age_21: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_21_new_fail:
+        age: {2026: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+      az_imd_22_cont_fail:
+        age: {2026: 22}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_imd: true
+        az_medicaid_ltss_imd_continuing_from_before_age_21: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [az_imd_21_cont_pass]}
+      m2: {members: [az_imd_21_new_fail]}
+      m3: {members: [az_imd_22_cont_fail]}
+    households:
+      h_az: {members: [az_imd_21_cont_pass, az_imd_21_new_fail, az_imd_22_cont_fail], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false, false]
+
+- name: Batch 4 Round-74 — AZ mixed-population sparse monthly_age preserves annual age for omitted IMD transfers, and GA post-admission same-facility couple remains SPECIAL_INCOME.
+  period: 2026-07
+  input:
+    people:
+      az_imd_21_explicit_ma_pass:
+        # P2 #5: Explicit July monthly_age=21 with continuation -> SPECIAL_INCOME.
+        age: {2026: 21}
+        monthly_age: {2026-07: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_imd: {2026-07: true}
+        az_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true}
+      az_imd_21_omitted_ma_no_cont_fail:
+        # P2 #5: Omitted monthly_age must NOT default to 0 and admit a 21yo without continuation.
+        age: {2026: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_imd: {2026-07: true}
+        az_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: false}
+      az_imd_22_omitted_ma_cont_fail:
+        # P2 #5: Omitted monthly_age must NOT default to 0 and admit a 22yo even with continuation=true.
+        age: {2026: 22}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-07: true}
+        medicaid_ltss_is_temporary_hospitalization_from_imd: {2026-07: true}
+        az_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true}
+      ga_same_fac_a:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+      ga_same_fac_b:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-07: 1_000}
+    marital_units:
+      m1: {members: [az_imd_21_explicit_ma_pass]}
+      m2: {members: [az_imd_21_omitted_ma_no_cont_fail]}
+      m3: {members: [az_imd_22_omitted_ma_cont_fail]}
+      m4:
+        members: [ga_same_fac_a, ga_same_fac_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: {2026-07: true}
+    households:
+      h_az: {members: [az_imd_21_explicit_ma_pass, az_imd_21_omitted_ma_no_cont_fail, az_imd_22_omitted_ma_cont_fail], state_code: {2026: AZ}}
+      h_ga: {members: [ga_same_fac_a, ga_same_fac_b], state_code: {2026: GA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]
+- name: Case 27, South Dakota, Alaska, and Mississippi institutional pathways and fail-closed boundaries.
+  period: 2026-01
+  input:
+    people:
+      sd_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      sd_same_month_couple_a:
+        # ARSD 67:46:05:30 & :42(8): $3,000 combined limit applies in same start month
+        # even across separate facilities (same_facility false) -> fails closed.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_same_month_couple_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_diff_month_same_facility_a:
+        # ARSD 67:46:05:30: spouses in the same facility with different start months
+        # use the $2,000 individual test -> SPECIAL_INCOME.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      sd_diff_month_same_facility_b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ak_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ak_hcbs_fail:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ms_nf:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ms_hospital:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+      ms_non_abd_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [sd_nf]}
+      m2: {members: [sd_hospital]}
+      m_sd_couple:
+        members: [sd_same_month_couple_a, sd_same_month_couple_b]
+        sd_medicaid_ltss_spouses_begin_services_in_same_month: true
+      m_sd_diff_month:
+        members: [sd_diff_month_same_facility_a, sd_diff_month_same_facility_b]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+        sd_medicaid_ltss_spouses_begin_services_in_same_month: false
+      m3: {members: [ak_nf]}
+      m4: {members: [ak_hcbs_fail]}
+      m5: {members: [ms_nf]}
+      m6: {members: [ms_hospital]}
+      m7: {members: [ms_non_abd_fail]}
+    households:
+      h_sd:
+        members:
+          [
+            sd_nf,
+            sd_hospital,
+            sd_same_month_couple_a,
+            sd_same_month_couple_b,
+            sd_diff_month_same_facility_a,
+            sd_diff_month_same_facility_b,
+          ]
+        state_code: {2026: SD}
+      h_ak:
+        members: [ak_nf, ak_hcbs_fail]
+        state_code: {2026: AK}
+      h_ms:
+        members: [ms_nf, ms_hospital, ms_non_abd_fail]
+        state_code: {2026: MS}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+
+
+- name: Case 28, Round-3 South Dakota ARSD 67:46:04:10(2)-(3) and 67:46:05:42(2)-(3) entry-month minor parental-deeming fail-closed vs post-entry continuing month and continuously hospitalized newborn.
+  period: 2026-01
+  input:
+    people:
+      sd_entry_month_minor_fails_closed:
+        # Disabled 12-year-old entering from home in entry month: unmodeled parental deeming -> UNMODELED / false.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+      sd_continuing_minor_passes:
+        # Disabled 12-year-old after entry month: parental resources not deemed -> SPECIAL_INCOME / true.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+      sd_newborn_continuously_hospitalized_passes:
+        # ARSD 67:46:04:10(2) & 67:46:05:42(2): child born in hospital and continuously hospitalized 30+ days -> SPECIAL_INCOME / true.
+        age: {2026: 0}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        sd_medicaid_ltss_child_continuously_hospitalized_from_birth: true
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+      sd_delayed_first_app_minor_passes:
+        # Round-4 regression: child admitted in January and first assessed for February (is_initial=true, is_month_of_entry=false) -> SPECIAL_INCOME / true.
+        age: {2026: 12}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        sd_medicaid_ltss_is_month_of_institutional_entry: false
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_countable_resources: 0
+    marital_units:
+      m1: {members: [sd_entry_month_minor_fails_closed]}
+      m2: {members: [sd_continuing_minor_passes]}
+      m3: {members: [sd_newborn_continuously_hospitalized_passes]}
+      m4: {members: [sd_delayed_first_app_minor_passes]}
+    households:
+      h_sd:
+        members:
+          [
+            sd_entry_month_minor_fails_closed,
+            sd_continuing_minor_passes,
+            sd_newborn_continuously_hospitalized_passes,
+            sd_delayed_first_app_minor_passes,
+          ]
+        state_code: {2026: SD}
+  output:
+    medicaid_ltss_financial_pathway:
+      - UNMODELED
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, true, true]
+
+- name: Case 29, South Dakota joint-entry flag resets in February, minor entry-month flag resets to fail closed in February, and age 19 vs 21 parental-deeming boundary.
+  period: 2026-02
+  input:
+    people:
+      sd_joint_sp1:
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+      sd_joint_sp2:
+        age: {2026: 70}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+      sd_child_19_jan_not_entry:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+        sd_medicaid_ltss_is_month_of_institutional_entry: {2026-01: false}
+      sd_adult_21:
+        age: {2026: 21}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-01: 1, 2026-02: 1}
+    marital_units:
+      m_couple:
+        members: [sd_joint_sp1, sd_joint_sp2]
+        sd_medicaid_ltss_spouses_begin_services_in_same_month: {2026-01: true}
+      m_child: {members: [sd_child_19_jan_not_entry]}
+      m_adult: {members: [sd_adult_21]}
+    households:
+      h_sd:
+        members: [sd_joint_sp1, sd_joint_sp2, sd_child_19_jan_not_entry, sd_adult_21]
+        state_code: {2026: SD}
+  output:
+    medicaid_ltss_financial_pathway:
+      - SPECIAL_INCOME
+      - SPECIAL_INCOME
+      - UNMODELED
+      - SPECIAL_INCOME
+
+- name: Case 30, Round-11 South Dakota entry-month under-21 parental-deeming gate uses monthly_age (20 in modeled month with annual age 21 -> UNMODELED).
+  period: 2026-01
+  input:
+    people:
+      sd_monthly_age_20_annual_21:
+        age: {2026: 21}
+        monthly_age: {2026-01: 20}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+        sd_medicaid_ltss_is_month_of_institutional_entry: true
+    marital_units:
+      m1: {members: [sd_monthly_age_20_annual_21]}
+    households:
+      h_sd: {members: [sd_monthly_age_20_annual_21], state_code: {2026: SD}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false]

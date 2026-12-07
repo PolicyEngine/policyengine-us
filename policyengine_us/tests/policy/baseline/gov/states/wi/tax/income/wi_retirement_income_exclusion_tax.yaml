@@ -96,7 +96,7 @@
 # BEFORE the standard-deduction phaseout, so a large exclusion recovers
 # standard deduction that the pre-subtraction income had phased out.
 - name: E2E - Joint 67+ with retirement income above the standard-deduction phaseout
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -117,14 +117,20 @@
         members: [person1, person2]
         state_code: WI
   output:
-    # WI income (line 7) = $120,000; Line 16 exclusion = min($48k, $120k) = $48k.
-    # Standard deduction at $120k = $6,956; at ($120k - $48k) = $72k it is
-    # $16,449 — $9,493 larger (the phaseout is 0.19778 * $48k). Exclusion
-    # taxable income = $72k - $16,449 - $1,900 exemption = $53,651; joint tax
-    # = 19,580*0.035 + (53,651-19,580)*0.044 = $2,184. Before the fix the
-    # phaseout stayed keyed to $120k, giving ~$2,602 and over-taxing the couple.
+    # Each spouse's modeled 2025 Medicare Part B premium, $185 x 12 = $2,220,
+    # is subtracted on Schedule SB line 6: WI income (line 7) = $120,000 -
+    # $4,440 = $115,560; Line 16 exclusion = min($48k, $120k) = $48k.
+    # Standard deduction at $115,560 = $25,110 - 0.19778 * ($115,560 -
+    # $28,210) = $7,833.92; at ($115,560 - $48k) = $67,560 it is $17,327.36
+    # — $9,493.44 larger (the phaseout is 0.19778 * $48k). Exclusion taxable
+    # income = $67,560 - $17,327.36 - $1,900 exemption = $48,332.64; joint
+    # tax = 19,580*0.035 + (48,332.64-19,580)*0.044 = $685.30 + $1,265.12
+    # = $1,950.42. Each spouse's premium is the standard one: joint income
+    # is under the first $212,000 IRMAA tier. Before the fix the phaseout
+    # stayed keyed to the full income, over-taxing the couple.
+    wi_medical_care_insurance_subtraction: 4_440
     wi_retirement_income_exclusion_amount: 48_000
-    wi_retirement_income_exclusion_tax: 2_184
+    wi_retirement_income_exclusion_tax: 1_950.42
 
 # --- Boundary tests for the #8817 standard-deduction-phaseout ordering fix ---
 
@@ -171,7 +177,7 @@
 # point (SD_full = 0) while reduced income ($116k) lands INSIDE the phaseout, so
 # the fix unlocks a positive partial deduction.
 - name: Exclusion path - partial unlock (full income past phaseout end, reduced income inside it)
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     age: 68
@@ -182,11 +188,19 @@
     wi_taxable_income: 40_000
     wi_retirement_income_subtraction: 0
   output:
-    # SD_full(140,000) = 0; line16 = 24,000; reduced = 116,000.
-    # SD_reduced(116,000) = 13,560 - 0.12*(116,000-19,550) = 1,986; extra_SD = 1,986.
-    # exclusion_taxinc = 40,000 - 24,000 - 1,986 = 14,014. tax = 14,014 * 0.035 = 490.49.
+    # The modeled Medicare Part B premium with its income-related
+    # adjustment is subtracted on Schedule SB line 6. The 140,000 of income,
+    # deflated to two years prior (about 122,903), falls in the 2025 single
+    # 106,001-133,000 tier: (185 + 74) x 12 = 3,108. So WI income is
+    # 140,000 - 3,108 = 136,892.
+    # SD_full(136,892) = 0 (past the 132,550 end of the single phaseout);
+    # line16 = 24,000; reduced = 112,892.
+    # SD_reduced(112,892) = 13,560 - 0.12*(112,892-19,550) = 2,358.96; extra_SD = 2,358.96.
+    # exclusion_taxinc = 40,000 - 24,000 - 2,358.96 = 13,641.04.
+    # tax = 13,641.04 * 0.035 = 477.4364 -> 477.44.
     # (Without the fix extra_SD would be 0 -> 16,000 -> ~571.88.)
-    wi_retirement_income_exclusion_tax: 490.49
+    wi_medical_care_insurance_subtraction: 3_108
+    wi_retirement_income_exclusion_tax: 477.44
 
 # Joint with only ONE spouse age 67+: the exclusion uses the per-person single
 # cap ($24,000), NOT the $48,000 both-eligible joint pool.
@@ -243,4 +257,10 @@
     wi_retirement_income_exclusion_amount: 24000
     wi_standard_deduction: 4450
     wi_exemption: 250
-    wi_retirement_income_exclusion_tax: 185.50
+    # The modeled 2025 Medicare Part B premium, 185 x 12 = 2,220, is
+    # subtracted on Schedule SB line 6: WI income 34,000 - 2,220 = 31,780.
+    # The dependent limit (4,000 + 450) caps the deduction on both paths.
+    # Exclusion taxable income 31,780 - 4,450 - 250 - 24,000 = 3,080;
+    # 3,080 x 3.5% = 107.80.
+    wi_medical_care_insurance_subtraction: 2_220
+    wi_retirement_income_exclusion_tax: 107.80
