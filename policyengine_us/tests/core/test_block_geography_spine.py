@@ -4427,3 +4427,70 @@ def test_us_round35_regressions():
     assert float(
         ms_unk_place.calculate("nyc_income_tax", 2026).iloc[0]
     ) == pytest.approx(1_715.49, abs=5.0)
+
+
+def test_us_round36_regressions():
+    """Round 36 US regressions (#2-#4; #5 covered by test_locality_sales_tax_rates)."""
+    import pandas as pd
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import system
+
+    def _year(y: int, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=[1.0], **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 2. place_fips="UNKNOWN" is treated as blank (preserves 2025 NYC -> 2026 $1,715.49 NYC tax
+    #    and allows unanchored Manhattan row with zip_code="10001")
+    ms2a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, zip_code=["10001"]),
+                _year(2026, place_fips=["UNKNOWN"]),
+            ]
+        )
+    )
+    assert bool(ms2a.calculate("in_nyc", 2026).iloc[0]) is True
+    assert float(ms2a.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )
+    ms2b = Microsimulation(
+        dataset=_year(2026, zip_code=["10001"], place_fips=["UNKNOWN"])
+    )
+    assert bool(ms2b.calculate("in_nyc", 2026).iloc[0]) is True
+
+    # 3. Repeated full ZIP 75201 + conflicting ZIP3 100 raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _year(2025, zip_code=["75201"]),
+                    _year(2026, zip_code=["75201"], three_digit_zip_code=["100"]),
+                ]
+            )
+        )
+
+    # 4. Flat situation with state_code="GU" and three_digit_zip_code="969" resolves cleanly
+    sb = SimulationBuilder()
+    sb.set_default_period(2026)
+    sim_gu = sb.build_from_dict(
+        system,
+        {
+            "age": {2026: 35},
+            "state_code": {2026: "GU"},
+            "three_digit_zip_code": {2026: "969"},
+        },
+    )
+    assert str(sim_gu.calculate("state_code_str", 2026)[0]) == "GU"
+    assert str(sim_gu.calculate("three_digit_zip_code", 2026)[0]) == "969"

@@ -1526,7 +1526,12 @@ def reconcile_dataset_geography(
             for i, v in enumerate(np.asarray(place_arr).tolist()[:n_hh]):
                 if v is not None:
                     s = (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-                    if s and s not in ("0", "00000", "nan", "None"):
+                    if (
+                        s
+                        and s.lower()
+                        not in ("0", "00000", "nan", "none", "<na>", "unknown")
+                        and set(s) != {"0"}
+                    ):
                         explicit_place_raw[i] = s
 
         explicit_zip_raw: list[str] = [""] * n_hh
@@ -1734,7 +1739,8 @@ def reconcile_dataset_geography(
                         or zip_s != prev_explicit_zip_by_hh[i]
                     )
                 )
-                zip3_moved = (
+                zip3_conflicts_zip = bool(zip_s and zip3_s and zip_s[:3] != zip3_s)
+                zip3_moved = zip3_conflicts_zip or (
                     bool(zip3_s)
                     and not zip_s
                     and not stale_state_repeated
@@ -1835,6 +1841,7 @@ def reconcile_dataset_geography(
                         or prev_sf_by_hh[i] in OUTLYING_TERRITORY_STATE_FIPS
                         or bool(prev_mil_code_by_hh[i])
                         or (bool(zip_s) and zip_s != prev_zip_by_hh[i])
+                        or (bool(zip_s) and bool(zip3_s) and zip_s[:3] != zip3_s)
                         or (bool(zip3_s) and not zip_s and zip3_s != prev_zip3_by_hh[i])
                     )
                 )
@@ -4801,16 +4808,17 @@ def install_geography_spine_sync() -> None:
                             if v is None:
                                 if y_str is not None:
                                     blank_flat_slots.add((key, y_str, i_v))
-                            elif (
+                            elif key == "three_digit_zip_code" or (
                                 key == "state_fips"
                                 and isinstance(v, (int, np.integer))
                                 and not isinstance(v, bool)
                                 and int(v) == 0
                             ):
-                                # Defer state_fips=0 validation to combined per-row
-                                # _prevalidate_flat_us_geography so military passthrough
-                                # exports (state_fips=0 + state_code_str='AE') reload
-                                # while standalone state_fips=0 still raises.
+                                # Defer state_fips=0 and three_digit_zip_code to combined
+                                # per-row _prevalidate_flat_us_geography so military
+                                # passthrough exports (state_fips=0 + state_code_str='AE')
+                                # and disambiguated ZIP3s (state_code='GU' + zip3='969')
+                                # validate jointly while standalone invalid values raise.
                                 continue
                             else:
                                 resolve_block_geoid({key: v})
@@ -4853,6 +4861,13 @@ def install_geography_spine_sync() -> None:
                         if v is None:
                             if default_year is not None:
                                 blank_flat_slots.add((key, default_year, i_v))
+                        elif key == "three_digit_zip_code" or (
+                            key == "state_fips"
+                            and isinstance(v, (int, np.integer))
+                            and not isinstance(v, bool)
+                            and int(v) == 0
+                        ):
+                            continue
                         else:
                             resolve_block_geoid({key: v})
                     if (

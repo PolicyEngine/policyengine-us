@@ -84,7 +84,7 @@ def _supplied_input(household, period, name):
             if not _stored_input(simulation, holder, source_period, keys):
                 return None
             return household(name, source_period)
-    if name == "county" and simulation.is_over_dataset:
+    if name in ("county", "county_fips") and simulation.is_over_dataset:
         # The county formula carries stored county data into later dataset
         # years. Core caches that result as calculated, not as a new input.
         # A calculated value shadowing an input for this year still wins.
@@ -130,7 +130,11 @@ def _county_fips_codes():
 def sales_tax_location(household, period):
     state = pd.Series(household("state_code_str", period)).astype(str)
     state_fips = state.map(state_fips_by_state_code()).fillna("")
-    county = pd.Series(household("county_fips", period)).astype(str)
+    supplied_county_fips = _supplied_input(household, period, "county_fips")
+    if supplied_county_fips is not None:
+        county = pd.Series(np.asarray(supplied_county_fips)).astype(str)
+    else:
+        county = pd.Series([""] * len(state), index=state.index, dtype=str)
     county = county.where(county.str.fullmatch(r"\d{1,5}"), "").str.zfill(5)
     valid_counties = _county_fips_codes()
     county = county.where(
