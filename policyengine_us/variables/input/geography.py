@@ -298,6 +298,80 @@ class county_fips(Variable):
                     missing = from_block == ""
                     if not missing.any():
                         return from_block
+        if "county_str" in simulation.tax_benefit_system.variables:
+            county_str_holder = simulation.get_holder("county_str")
+            cs_known_periods = county_str_holder.get_known_periods()
+            if cs_known_periods:
+                from policyengine_us.tools.geography.block_resolver import (
+                    _county_lookup_tables,
+                )
+
+                cs_is_input_fn = getattr(county_str_holder, "_is_input", None)
+                name_to_fips, _, _ = _county_lookup_tables()
+
+                def _stored_county_str_input(target_period):
+                    for branch in simulation._get_visible_branch_names():
+                        arr = county_str_holder._get_array_from_storage(
+                            target_period, branch
+                        )
+                        if arr is None:
+                            continue
+                        if ("county_str", branch, target_period) in input_keys and (
+                            cs_is_input_fn is None
+                            or cs_is_input_fn(target_period, branch)
+                        ):
+                            return arr
+                        break
+                    return None
+
+                def _county_str_to_fips_array(arr):
+                    out_cs = []
+                    for raw in np.asarray(arr).tolist():
+                        if raw is None:
+                            out_cs.append("")
+                            continue
+                        text = (
+                            (
+                                raw.decode("utf-8")
+                                if isinstance(raw, bytes)
+                                else str(raw)
+                            )
+                            .strip()
+                            .upper()
+                        )
+                        out_cs.append(str(name_to_fips.get(text, "")))
+                    return np.array(out_cs, dtype=str)
+
+                cs_vals = _stored_county_str_input(period)
+                if cs_vals is not None:
+                    from_cs = _county_str_to_fips_array(cs_vals)
+                    from_block = where(missing, from_cs, from_block)
+                    missing = from_block == ""
+                    if not missing.any():
+                        return from_block
+                elif simulation.is_over_dataset:
+                    for p in sorted(
+                        (kp for kp in set(cs_known_periods) if kp.start < period.start),
+                        key=lambda kp: (kp.start, kp.stop, str(kp)),
+                        reverse=True,
+                    ):
+                        cs_vals = _stored_county_str_input(p)
+                        if cs_vals is None:
+                            continue
+                        from_cs = _county_str_to_fips_array(cs_vals)
+                        same_state = np.array(
+                            [
+                                len(cf) == 5
+                                and cf.isdigit()
+                                and int(cf[:2]) == int(sf_i)
+                                for cf, sf_i in zip(from_cs.tolist(), cur_sf.tolist())
+                            ],
+                            dtype=bool,
+                        )
+                        from_block = where(missing & same_state, from_cs, from_block)
+                        missing = from_block == ""
+                        if not missing.any():
+                            return from_block
         # Final deterministic fallback (e.g. legacy datasets storing only
         # state_fips without block_geoid or county_fips): first populated
         # block's county_fips for each state in the 50-state+DC+PR spine.

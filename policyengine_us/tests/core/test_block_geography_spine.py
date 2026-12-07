@@ -2183,9 +2183,9 @@ def test_us_round18_dataset_county_str_guam_ny_cd_int_branch_spm_and_rejected_re
         assert str(ms_gu.calculate("state_code_str", y).values[0]) == "GU"
         assert int(ms_gu.calculate("state_fips", y).values[0]) == 66
         assert str(ms_gu.calculate("county_fips", y).values[0]) == "66010"
-        assert float(ms_gu.calculate("housing_assistance", y).values[0]) == pytest.approx(
-            15_468.0, abs=1.0
-        )
+        assert float(
+            ms_gu.calculate("housing_assistance", y).values[0]
+        ) == pytest.approx(15_468.0, abs=1.0)
 
     # 1b. Guam -> Manhattan via state_code="NY", county="NEW_YORK_COUNTY_NY" keeps NY through 2027
     ms_ny = Microsimulation(
@@ -2201,9 +2201,9 @@ def test_us_round18_dataset_county_str_guam_ny_cd_int_branch_spm_and_rejected_re
         assert str(ms_ny.calculate("state_code_str", y).values[0]) == "NY"
         assert int(ms_ny.calculate("state_fips", y).values[0]) == 36
         assert str(ms_ny.calculate("county_fips", y).values[0]) == "36061"
-        assert float(ms_ny.calculate("housing_assistance", y).values[0]) == pytest.approx(
-            20_400.0, abs=1.0
-        )
+        assert float(
+            ms_ny.calculate("housing_assistance", y).values[0]
+        ) == pytest.approx(20_400.0, abs=1.0)
 
     # 2. Mixed block coverage with integer congressional_district_geoid
     units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
@@ -2314,13 +2314,23 @@ def test_us_round19_rejected_rebuild_restore_sales_tax_carry_and_state_only_tx_c
     ms_flag = Microsimulation(
         dataset=USMultiYearDataset(
             datasets=[
-                _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
-                _year(2026, state_fips=[36], county_fips=["36119"], place_fips=["49121"]),
+                _year(
+                    2025,
+                    state_fips=[36],
+                    county_fips=["36061"],
+                    place_fips=["51000"],
+                    in_nyc=[True],
+                ),
+                _year(
+                    2026, state_fips=[36], county_fips=["36119"], place_fips=["49121"]
+                ),
             ]
         )
     )
     assert bool(ms_flag.calculate("in_nyc", 2026).iloc[0]) is False
-    assert float(ms_flag.calculate("combined_sales_tax_rate", 2026).iloc[0]) == pytest.approx(0.08375)
+    assert float(
+        ms_flag.calculate("combined_sales_tax_rate", 2026).iloc[0]
+    ) == pytest.approx(0.08375)
     assert str(ms_flag.calculate("local_sales_tax_table", 2026).iloc[0]) == "B"
 
     # 3. State-only move NY -> TX resolves a valid TX county_fips (48001)
@@ -2413,7 +2423,13 @@ def test_us_round20_transactional_rebuild_sales_tax_county_place_blank_fmr_and_g
     s_west = Microsimulation(
         dataset=USMultiYearDataset(
             datasets=[
-                _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
+                _year(
+                    2025,
+                    state_fips=[36],
+                    county_fips=["36061"],
+                    place_fips=["51000"],
+                    in_nyc=[True],
+                ),
                 _year(2026, state_fips=[36], county=["WESTCHESTER_COUNTY_NY"]),
             ]
         )
@@ -2426,14 +2442,22 @@ def test_us_round20_transactional_rebuild_sales_tax_county_place_blank_fmr_and_g
     s_mv = Microsimulation(
         dataset=USMultiYearDataset(
             datasets=[
-                _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
+                _year(
+                    2025,
+                    state_fips=[36],
+                    county_fips=["36061"],
+                    place_fips=["51000"],
+                    in_nyc=[True],
+                ),
                 _year(2026, state_fips=[36], place_fips=["49121"]),
             ]
         )
     )
     assert s_mv.calculate("county_fips", 2026).tolist() == ["36119"]
     assert s_mv.calculate("in_nyc", 2026).tolist() == [False]
-    assert float(s_mv.calculate("combined_sales_tax_rate", 2026).iloc[0]) == pytest.approx(0.08375)
+    assert float(
+        s_mv.calculate("combined_sales_tax_rate", 2026).iloc[0]
+    ) == pytest.approx(0.08375)
     assert s_mv.calculate("local_sales_tax_table", 2026).tolist() == ["B"]
 
     for cf_val in ("", None):
@@ -2500,8 +2524,19 @@ def test_us_round21_blank_county_with_place_partial_none_edits_and_reformed_base
         ms = Microsimulation(
             dataset=USMultiYearDataset(
                 datasets=[
-                    _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
-                    _year(2026, state_fips=[36], county_fips=[cf_val], place_fips=["49121"]),
+                    _year(
+                        2025,
+                        state_fips=[36],
+                        county_fips=["36061"],
+                        place_fips=["51000"],
+                        in_nyc=[True],
+                    ),
+                    _year(
+                        2026,
+                        state_fips=[36],
+                        county_fips=[cf_val],
+                        place_fips=["49121"],
+                    ),
                 ]
             )
         )
@@ -2557,7 +2592,9 @@ def test_us_round21_blank_county_with_place_partial_none_edits_and_reformed_base
         reform=reform,
         situation={
             "people": {"p": {"age": {2026: 35}, "employment_income": {2026: 60_000}}},
-            "households": {"h": {"members": ["p"], "block_geoid": {2026: "360610001001000"}}},
+            "households": {
+                "h": {"members": ["p"], "block_geoid": {2026: "360610001001000"}}
+            },
             "tax_units": {"t": {"members": ["p"]}},
             "families": {"f": {"members": ["p"]}},
             "spm_units": {"s": {"members": ["p"]}},
@@ -2608,15 +2645,26 @@ def test_us_round22_missing_county_sentinels_numeric_partial_edit_and_legacy_nyc
         ms = Microsimulation(
             dataset=USMultiYearDataset(
                 datasets=[
-                    _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
-                    _year(2026, state_fips=[36], county_fips=[cf_val], place_fips=["49121"]),
+                    _year(
+                        2025,
+                        state_fips=[36],
+                        county_fips=["36061"],
+                        place_fips=["51000"],
+                        in_nyc=[True],
+                    ),
+                    _year(
+                        2026,
+                        state_fips=[36],
+                        county_fips=[cf_val],
+                        place_fips=["49121"],
+                    ),
                 ]
             )
         )
         assert ms.calculate("county_fips", 2026).tolist() == ["36119"]
-        assert float(ms.calculate("hud_fair_market_rent", 2026).iloc[0]) == pytest.approx(
-            30_348.0, abs=10.0
-        )
+        assert float(
+            ms.calculate("hud_fair_market_rent", 2026).iloc[0]
+        ) == pytest.approx(30_348.0, abs=10.0)
 
     # 2. Numeric partial edit [None, 48113] preserves row 0's 36061 and FMR
     s2 = Simulation(
@@ -2648,5 +2696,77 @@ def test_us_round22_missing_county_sentinels_numeric_partial_edit_and_legacy_nyc
         )
 
 
+def test_us_round23_core_partial_county_interstate_move_and_county_str():
+    """Round-23 regressions:
+    1. Core SimulationBuilder partial county edit [None, 48113] preserves row 0 Manhattan FMR.
+    2. Carried 2025 block does not overwrite an explicit 2026 NY -> TX interstate move.
+    3. Legacy single-year dataset with county_str='NEW_YORK_COUNTY_NY' preserves 36061 & NYC tax.
+    """
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import system
 
+    # 1. Core SimulationBuilder direct path partial county edit
+    sit = {
+        "people": {"p0": {"age": {2026: 35}}, "p1": {"age": {2026: 35}}},
+        "households": {
+            "h0": {"members": ["p0"], "county_fips": {2026: "36061"}},
+            "h1": {"members": ["p1"], "county_fips": {2026: "06037"}},
+        },
+        "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+        "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+        "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+        "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+    }
+    core_sim = SimulationBuilder().build_from_dict(system, sit)
+    core_sim.set_input("county_fips", 2026, [None, 48113])
+    assert str(core_sim.calculate("county_fips", 2026)[0]) == "36061"
+    assert float(core_sim.calculate("hud_fair_market_rent", 2026)[0]) == pytest.approx(
+        30_348.0, abs=10.0
+    )
 
+    def _year(y, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=1.0, **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 2. Carried 2025 block must not overwrite explicit 2026 NY -> TX interstate move
+    ms_move = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(
+                    2025,
+                    block_geoid=["360610001001000"],
+                    state_fips=[36],
+                    county_fips=["36061"],
+                ),
+                _year(2026, block_geoid=[""], state_fips=[48], county_fips=["48113"]),
+            ]
+        )
+    )
+    assert ms_move.calculate("state_code", 2026).tolist() == ["TX"]
+    assert ms_move.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert float(ms_move.calculate("ny_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    assert float(ms_move.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        0.0
+    )
+
+    # 3. Single-year legacy dataset with county_str='NEW_YORK_COUNTY_NY'
+    ms_cs = Microsimulation(
+        dataset=_year(2026, state_fips=[36], county_str=["NEW_YORK_COUNTY_NY"])
+    )
+    assert ms_cs.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert float(ms_cs.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
+        1715.49, abs=1.0
+    )
