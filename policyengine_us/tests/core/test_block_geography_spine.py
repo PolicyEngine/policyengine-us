@@ -4308,3 +4308,122 @@ def test_us_round34_regressions():
     assert float(ms_null_bg.calculate("nyc_income_tax", 2026).iloc[0]) == pytest.approx(
         1_715.49, abs=5.0
     )
+
+
+def test_us_round35_regressions():
+    """Round 35 US regressions (#1-#4)."""
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y: int, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=[1.0], **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1. Single-period USMultiYearDataset reconciles ZIP 75201 -> TX ($0 tax),
+    #    rejects NY + Guam 96910, and rejects ambiguous ZIP3 969
+    ms1 = Microsimulation(
+        dataset=USMultiYearDataset(datasets=[_year(2026, zip_code=["75201"])])
+    )
+    assert ms1.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(ms1.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+    for bad_single in (
+        {"state_code": ["NY"], "zip_code": ["96910"]},
+        {"three_digit_zip_code": ["969"]},
+    ):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(
+                dataset=USMultiYearDataset(datasets=[_year(2026, **bad_single)])
+            )
+
+    # 2. Multi-year loader rejects incompatible postal constraints
+    nyc_bg = resolve_block_geoid({"zip_code": "10001"}).block_geoid
+    for bad_postal in (
+        {"state_code": ["NY"], "zip_code": ["75201"]},
+        {"zip_code": ["75201"], "three_digit_zip_code": ["100"]},
+    ):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(
+                dataset=USMultiYearDataset(
+                    datasets=[
+                        _year(2025, block_geoid=[nyc_bg]),
+                        _year(2026, **bad_postal),
+                    ]
+                )
+            )
+
+    # 3. Reading cached 2026 block before setting 2026 state_code="KS" preserves ZIP 66036 SAFMR ($15,120)
+    def _mk_ks_sim():
+        return Simulation(
+            situation={
+                "people": {
+                    "a": {"age": {2025: 35, 2026: 36}},
+                    "c": {"age": {2025: 8, 2026: 9}},
+                },
+                "families": {"f": {"members": ["a", "c"]}},
+                "marital_units": {"m": {"members": ["a"]}},
+                "tax_units": {"t": {"members": ["a", "c"]}},
+                "spm_units": {"s": {"members": ["a", "c"]}},
+                "households": {
+                    "h": {
+                        "members": ["a", "c"],
+                        "zip_code": {2025: "66036"},
+                        "bedrooms": {2025: 2, 2026: 2},
+                    }
+                },
+            }
+        )
+
+    sim_cold = _mk_ks_sim()
+    sim_cold.set_input("state_code", 2026, "KS")
+    sim_warm = _mk_ks_sim()
+    _ = sim_warm.calculate("block_geoid", 2026)
+    sim_warm.set_input("state_code", 2026, "KS")
+    assert sim_cold.calculate("zip_code", 2026).tolist() == ["66036"]
+    assert sim_warm.calculate("zip_code", 2026).tolist() == ["66036"]
+    assert float(
+        sim_cold.calculate("small_area_fair_market_rent", 2026)[0]
+    ) == pytest.approx(15_120.0, abs=1.0)
+    assert float(
+        sim_warm.calculate("small_area_fair_market_rent", 2026)[0]
+    ) == pytest.approx(15_120.0, abs=1.0)
+
+    # 4. place_fips=["UNKNOWN", "19000"] on unanchored Manhattan row preserves NYC county fallback ($1,715.49)
+    dallas_bg = resolve_block_geoid({"zip_code": "75201"}).block_geoid
+    units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+    frames = {u: pd.DataFrame({f"{u}_id": [1, 2]}) for u in units}
+    frames["household"] = pd.DataFrame(
+        {
+            "household_id": [1, 2],
+            "household_weight": [1.0, 1.0],
+            "block_geoid": pd.Series([None, dallas_bg], dtype=object),
+            "place_fips": ["UNKNOWN", "19000"],
+            "county_fips": ["36061", "48113"],
+            "state_fips": [36, 48],
+        }
+    )
+    person = pd.DataFrame(
+        {
+            "person_id": [1, 2],
+            "age": [35.0, 35.0],
+            "employment_income": [60_000.0, 60_000.0],
+            **{f"person_{u}_id": [1, 2] for u in units},
+        }
+    )
+    ms_unk_place = Microsimulation(
+        dataset=USSingleYearDataset(time_period=2026, person=person, **frames)
+    )
+    assert bool(ms_unk_place.calculate("in_nyc", 2026).iloc[0]) is True
+    assert float(
+        ms_unk_place.calculate("nyc_income_tax", 2026).iloc[0]
+    ) == pytest.approx(1_715.49, abs=5.0)

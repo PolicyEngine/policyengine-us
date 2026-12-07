@@ -1351,7 +1351,7 @@ def reconcile_dataset_geography(
     all_periods_set = set(bg_periods)
     for var_name in derived_vars:
         all_periods_set.update(simulation.get_holder(var_name).get_known_periods())
-    if not bg_periods and len(all_periods_set) < 2:
+    if not all_periods_set:
         return
 
     _, _, idx_to_fips = _county_lookup_tables()
@@ -1786,7 +1786,7 @@ def reconcile_dataset_geography(
                         move_constraints["place_fips"] = place_s
                     if zip_s:
                         move_constraints["zip_code"] = zip_s
-                    elif zip3_s:
+                    if zip3_s:
                         move_constraints["three_digit_zip_code"] = zip3_s
                     try:
                         moved_res = resolve_block_geoid(move_constraints)
@@ -1794,13 +1794,8 @@ def reconcile_dataset_geography(
                         carried_any = True
                         moved_resolved_any = True
                         explicit_move_slots.setdefault(y_str, set()).add(i)
-                    except GeographyConflictError as exc:
-                        if "Ambiguous 3-digit ZIP prefix" in str(exc) or (
-                            zip3_moved
-                            and explicit_sf[i] is None
-                            and not norm_explicit_cf
-                            and not place_s
-                        ):
+                    except GeographyConflictError:
+                        if zip_s or zip3_s:
                             raise
                         prev_bg_by_hh[i] = ""
                         cleared_territory_bg = True
@@ -1847,7 +1842,7 @@ def reconcile_dataset_geography(
                     move_constraints_z: dict[str, Any] = {}
                     if zip_s:
                         move_constraints_z["zip_code"] = zip_s
-                    elif zip3_s:
+                    if zip3_s:
                         move_constraints_z["three_digit_zip_code"] = zip3_s
                     if explicit_sf[i] is not None:
                         move_constraints_z["state_fips"] = explicit_sf[i]
@@ -1862,14 +1857,8 @@ def reconcile_dataset_geography(
                             carried_any = True
                             moved_resolved_any = True
                             explicit_move_slots.setdefault(y_str, set()).add(i)
-                    except GeographyConflictError as exc:
-                        if "Ambiguous 3-digit ZIP prefix" in str(exc) or (
-                            bool(zip3_s)
-                            and not zip_s
-                            and explicit_sf[i] is None
-                            and not cf_s
-                            and not explicit_place_raw[i]
-                        ):
+                    except GeographyConflictError:
+                        if zip_s or zip3_s:
                             raise
                         pass
 
@@ -2940,7 +2929,7 @@ def prepare_post_init_geography_input(
         kp_y = _period_to_year_str(kp)
         kp_barriers = all_barrier_slots.get(kp_y, set()) if kp_y else set()
         kp_inferred = all_inferred_slots.get(kp_y, set()) if kp_y else set()
-        bg_arr = bg_holder.get_array(kp, simulation.branch_name)
+        bg_arr = _explicit_pre_array("block_geoid", bg_holder, kp)
         sf_arr = _explicit_pre_array("state_fips", sf_holder, kp)
         row_strs = (
             [

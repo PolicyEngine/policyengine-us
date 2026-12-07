@@ -15,7 +15,11 @@ class in_nyc(Variable):
         norm_places = []
         for v in raw_place.tolist():
             s = v.strip()
-            if not s or s.lower() in ("nan", "none", "<na>") or set(s) == {"0"}:
+            if (
+                not s
+                or s.lower() in ("nan", "none", "<na>", "unknown")
+                or set(s) == {"0"}
+            ):
                 norm_places.append("")
             elif len(s) == 7 and s.isdigit():
                 norm_places.append(s[2:] if s[:2] == "36" else s)
