@@ -185,5 +185,33 @@
         members: [person1, person2]
         state_code: WV
   output:
-    # School Age (60+ months), Center, Tier III = $39
-    wv_ccap_daily_rate: [0, 39]
+    # School Age (60+ months), Center, Tier III = $38 (Appendix B as republished November 4, 2026)
+    wv_ccap_daily_rate: [0, 38]
+
+- name: Family home Tier II school-age rate, Appendix B as republished November 4, 2026.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: FAMILY_HOME
+        wv_ccap_quality_tier: TIER_II
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WV
+  output:
+    # School-age (60 months and up), Family Child Care Home, Tier II = $31
+    wv_ccap_daily_rate: [0, 31]
+
