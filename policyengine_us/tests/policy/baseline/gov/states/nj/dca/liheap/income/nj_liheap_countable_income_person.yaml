@@ -7,6 +7,23 @@
 #   earnings box is on page 7):
 #   https://liheapch.acf.gov/docs/2026/state-plans/NJ_Plan_2026.pdf#page=6
 
+# POMS SI 01415.057 J.2.a gives monthly SSI of 967 and NJ SSP of 31.25,
+# or 11,604 and 375 annually. NJ DHS lists a 225 annual Lifeline amount.
+# N.J.A.C. 10:167D-1.4(c) puts 225 / 12 = 18.75 in each monthly award.
+# Count 967 + 31.25 - 18.75 = 979.50 a month, or 11,754 a year. FY2025
+# handbook 2.3.F rounds it to 980 a month, or 11,760 annualized.
+- name: NJ LIHEAP counts the computed 2025 SSI and net SSP awards.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 65
+    tanf: 0
+  output:
+    ssi: 11_604
+    nj_ssp: 375
+    nj_liheap_countable_income_person: 11_754
+    nj_liheap_countable_income: 11_760
+
 # POMS SI 01415.058 J.1 and J.2.a exempt the Medicaid facility supplement
 # from Lifeline. Count 11 * (994 + 31.25 - 18.75) + (30 + 20) = 11,121.50.
 - name: NJ LIHEAP counts the full NJ SSP in the Medicaid facility month.
@@ -53,6 +70,48 @@
     ssi: [8_946, 8_946]
     nj_ssp: [152.16, 152.16]
     nj_liheap_countable_income_person: [8_985.66, 8_985.66]
+
+# January's reported joint award counts 30 - 18.75 / 2 = 20.625 each.
+# In February, the joint flag stays true while the spouse reports the
+# 20 facility rate. POMS SI 01415.058 J.1 and J.2.a exclude Lifeline from
+# facility payments, so the claimant counts 30 - 18.75 = 11.25 and the
+# spouse counts 20. The annual totals are 31.875 and 40.625. The household
+# average of 72.50 / 12 rounds to 6, or 72 annualized.
+- name: A positive facility supplement does not trigger a shared Lifeline deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        ssi: 0
+        nj_ssp: {2026-01: 30, 2026-02: 30}
+        ssi_couple_computation_applies: {2026-01: true, 2026-02: true}
+      spouse:
+        age: 40
+        ssi: 0
+        nj_ssp: {2026-01: 30, 2026-02: 20}
+        ssi_couple_computation_applies: {2026-01: true, 2026-02: true}
+        nj_ssp_living_arrangement: {2026-02: MEDICAID_INSTITUTION}
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      claimant:
+        members: [claimant]
+      spouse:
+        members: [spouse]
+    spm_units:
+      home:
+        members: [claimant, spouse]
+        tanf: 0
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: NJ
+  output:
+    nj_liheap_countable_income_person: [31.875, 40.625]
+    nj_liheap_countable_income: 72
 
 # FY2024 Handbook 2.3.F.7, PDF page 13. A reported state supplement of
 # 30 a month contributes 12 * (30 - 18.75) = 135.
