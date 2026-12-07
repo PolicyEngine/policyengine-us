@@ -1067,6 +1067,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.NH)
         | (state == states.VT)
         | (state == states.HI)
+        | (state == states.DC)
     )
     if np.any(b10_qit_state):
         sim_qit = getattr(person, "simulation", None)
@@ -2559,6 +2560,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.NH)
         | (state == states.VT)
         | (state == states.HI)
+        | (state == states.DC)
     )
     sc_avg_raw = _recover_cents(
         person("sc_medicaid_ltss_continuing_averaged_monthly_income", period)
@@ -2953,6 +2955,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.NH)
         | (state == states.VT)
         | (state == states.HI)
+        | (state == states.DC)
     )
     sc_avg_fed_non_inc_raw = _recover_cents(
         max_(

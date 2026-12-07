@@ -1,0 +1,15 @@
+description: New York State Department of Health monthly medically needy income level for one-person non-chronic-care (entry/partial-month or temporary-stay) institutional budgeting under 18 NYCRR 360-4.10(b)(3).
+values:
+  2025-01-01: 1_800
+  2026-01-01: 1_836
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid LTSS one-person medically needy monthly income level
+  reference:
+    - title: 18 NYCRR § 360-4.10(b)(3) (entry/partial-month budgeting with community spouse)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.10
+    - title: NYS DOH GIS 25 MA/03 Attachment 1 (2025 Medicaid Income and Resource Levels)
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/25ma03_att1.pdf#page=1
+    - title: NYS DOH GIS 26 MA/05 Attachment 1 (2026 Medicaid Income and Resource Levels)
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1

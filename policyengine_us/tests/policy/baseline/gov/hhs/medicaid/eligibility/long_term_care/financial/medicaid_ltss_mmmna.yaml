@@ -196,7 +196,7 @@
   absolute_error_margin: 0.01
   input:
     state_code:
-      2026: CA
+      2026: PR
     medicaid_ltss_setting: INSTITUTIONAL
     is_ssi_aged_blind_disabled:
       2026: true
@@ -1149,3 +1149,46 @@
       h3: {members: [hi_cs], state_code: {2026: HI}}
   output:
     medicaid_ltss_mmmna: [2_893.50, 2_893.50, 4_066.78]
+
+- name: Batch 16 (CA, NY, DC) MMMNA (CA/NY flat statutory $4,066.78; DC federal shelter formula)
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ca_cs:
+        # 42 U.S.C. § 1396r-5(d)(3)(C),(g): flat statutory $4,066.78 (overriding ACWDL 26-02 rounded $4,067).
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      ny_cs:
+        # N.Y. Soc. Serv. Law § 366-c(2)(h): flat statutory $4,066.78 regardless of shelter costs.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      dc_cs:
+        # 42 U.S.C. § 1396r-5(d)(3)-(4): Jul-Dec 2026 base $2,705.00 + ($1,000 - $811.50) = $2,893.50.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [ca_cs]}
+      m2: {members: [ny_cs]}
+      m3: {members: [dc_cs]}
+    households:
+      h1: {members: [ca_cs], state_code: {2026: CA}}
+      h2: {members: [ny_cs], state_code: {2026: NY}}
+      h3: {members: [dc_cs], state_code: {2026: DC}}
+  output:
+    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 2_893.50]

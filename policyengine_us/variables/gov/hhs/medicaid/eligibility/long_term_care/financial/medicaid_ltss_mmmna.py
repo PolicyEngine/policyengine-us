@@ -175,7 +175,9 @@ class medicaid_ltss_mmmna(Variable):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.IL)
-            | (state == states.HI),
+            | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )

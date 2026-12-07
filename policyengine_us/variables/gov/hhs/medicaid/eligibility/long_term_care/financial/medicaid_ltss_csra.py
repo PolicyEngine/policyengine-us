@@ -2718,6 +2718,9 @@ class medicaid_ltss_csra(Variable):
         new_hampshire = state == states.NH
         vermont = state == states.VT
         hawaii = state == states.HI
+        california = state == states.CA
+        new_york = state == states.NY
+        district_of_columbia = state == states.DC
         floor = select(
             [
                 (state == states.TX)
@@ -2748,12 +2751,14 @@ class medicaid_ltss_csra(Variable):
                 | montana
                 | north_dakota
                 | missouri
-                | new_hampshire,
+                | new_hampshire
+                | district_of_columbia,
                 state == states.DE,
                 washington,
                 south_carolina,
                 wisconsin,
                 connecticut,
+                new_york,
             ],
             [
                 p.federal.csra.minimum,
@@ -2762,6 +2767,7 @@ class medicaid_ltss_csra(Variable):
                 max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wi.csra.minimum, p.federal.csra.minimum),
                 max_(p.ct.csra.minimum, p.federal.csra.minimum),
+                max_(p.ny.csra.state_minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -2872,6 +2878,15 @@ class medicaid_ltss_csra(Variable):
         hi_pre_1989 = hawaii & person(
             "hi_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
         )
+        ca_pre_1989 = california & person(
+            "ca_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        ny_pre_1989 = new_york & person(
+            "ny_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
+        dc_pre_1989 = district_of_columbia & person(
+            "dc_medicaid_ltss_first_institutionalized_before_sept_30_1989", period
+        )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
         # persists across calendar-year boundaries on continuing cases absent a
@@ -2927,6 +2942,10 @@ class medicaid_ltss_csra(Variable):
             | nh_pre_1989
             | vt_pre_1989
             | hi_pre_1989
+            | california
+            | ca_pre_1989
+            | ny_pre_1989
+            | dc_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -3082,11 +3101,40 @@ class medicaid_ltss_csra(Variable):
             first_snapshot_cents = _read_optional_snapshot_cents(person, period)
         else:
             first_snapshot_cents = np.full(person.count, -1, dtype=np.int64)
+        first_snapshot_res = person(
+            "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+            period,
+        )
         first_snapshot64 = where(
             first_snapshot_cents >= 0,
             first_snapshot_cents.astype(np.float64) / 100.0,
-            np.asarray(first_snapshot, dtype=np.float64),
+            np.asarray(first_snapshot, dtype=np.float64)
+            + np.asarray(first_snapshot_res, dtype=np.float64),
         )
+        # Cal. Welf. & Inst. Code § 14006.2 & ACWDL 90-01 § 50490.5 (p. 102):
+        # California computes the CSRA strictly from combined countable
+        # nonexempt property at Medi-Cal application when provided; when
+        # omitted at initial eligibility, verified application-month combined
+        # resources establish the snapshot. A first-institutionalization
+        # snapshot never overrides California's application-date rule.
+        ca_app_snap = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application", period
+        )
+        ca_app_snap_cents = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application_cents", period
+        )
+        ca_app_snap_res = person(
+            "ca_medicaid_ltss_couple_countable_resources_at_application_precision_residual",
+            period,
+        )
+        ca_has_app_snap = (ca_app_snap_cents >= 0) | (ca_app_snap >= 0)
+        ca_app_snap64 = where(
+            ca_app_snap_cents >= 0,
+            ca_app_snap_cents.astype(np.float64) / 100.0,
+            np.asarray(ca_app_snap, dtype=np.float64)
+            + np.asarray(ca_app_snap_res, dtype=np.float64),
+        )
+        ca_snapshot64 = where(ca_has_app_snap, ca_app_snap64, 0.0)
         snapshot = where(
             washington,
             np.asarray(
@@ -3096,7 +3144,7 @@ class medicaid_ltss_csra(Variable):
                 ),
                 dtype=np.float64,
             ),
-            first_snapshot64,
+            where(california, ca_snapshot64, first_snapshot64),
         )
         modern = np.minimum(
             np.maximum(
@@ -3295,6 +3343,25 @@ class medicaid_ltss_csra(Variable):
             nv_prior_award,
             p.federal.csra.maximum,
         )
+        # California (W&I Code § 14006.2; ACWDL 90-01 § 50490.5 p. 102; ACWDL 26-02):
+        # 100% of combined countable assets at Medi-Cal application up to the
+        # federal maximum. When application-date snapshot is omitted at initial
+        # eligibility, verified application-month combined resources establish
+        # the snapshot; on continuing determinations without an explicit
+        # application snapshot, return 0 rather than falling back to a
+        # first-institutionalization snapshot.
+        ca_eff_snapshot64 = where(
+            ca_has_app_snap,
+            ca_app_snap64,
+            where(
+                is_initial,
+                np.maximum(own_resources + spouse_resources, 0.0),
+                0.0,
+            ),
+        )
+        ca_allowance = np.minimum(
+            np.maximum(ca_eff_snapshot64, 0.0), float(p.federal.csra.maximum)
+        )
         allowance = select(
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
@@ -3332,7 +3399,10 @@ class medicaid_ltss_csra(Variable):
                 | me_pre_1989
                 | nh_pre_1989
                 | vt_pre_1989
-                | hi_pre_1989,
+                | hi_pre_1989
+                | ca_pre_1989
+                | ny_pre_1989
+                | dc_pre_1989,
                 # Minn. Stat. § 256B.059 subd. 3; 10-144 C.M.R. ch. 332 § 14-4.3; VT HBEE § 29.04; HAR § 17-1725.1-31: flat federal maximum CSRA
                 florida
                 | georgia
@@ -3348,6 +3418,7 @@ class medicaid_ltss_csra(Variable):
                 # § 1396r-5(f)(2)(A)(i)): 100% of combined snapshot assets
                 # clamped between federal statutory minimum and maximum.
                 massachusetts,
+                california,
                 illinois,
                 louisiana,
                 nevada,
@@ -3364,6 +3435,7 @@ class medicaid_ltss_csra(Variable):
                     float(p.federal.csra.minimum),
                     float(p.federal.csra.maximum),
                 ),
+                ca_allowance,
                 il_allowance,
                 where(
                     ~is_initial & (la_prior_award >= 0),
@@ -3425,6 +3497,9 @@ class medicaid_ltss_csra(Variable):
             | new_hampshire
             | vermont
             | hawaii
+            | california
+            | new_york
+            | district_of_columbia
         )
         valid_onset = (
             (start_year >= 1)

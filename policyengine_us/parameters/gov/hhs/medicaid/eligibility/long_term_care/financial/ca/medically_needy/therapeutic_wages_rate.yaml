@@ -1,0 +1,10 @@
+description: Fraction of gross monthly therapeutic wages added to California's institutional Medi-Cal maintenance need allowance under 22 CCR § 50605(a)(2) (70% of gross therapeutic wages, capped at 70% of the one-person maintenance need level).
+values:
+  2026-01-01: 0.70
+metadata:
+  unit: /1
+  period: month
+  label: California Medicaid LTSS therapeutic wages allowance rate
+  reference:
+    - title: 22 CCR § 50605(a)(2) (Maintenance Need — Long-Term Care)
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50605

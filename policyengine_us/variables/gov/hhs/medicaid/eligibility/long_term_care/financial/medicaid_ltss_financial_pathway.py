@@ -2654,6 +2654,9 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.NH)
             | (state == states.VT)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
@@ -2668,6 +2671,9 @@ class medicaid_ltss_financial_pathway(Variable):
         mn_smrt_certified = (state == states.MN) & np.asarray(
             person("mn_medicaid_ltss_has_ssa_or_smrt_disability_certification", period),
             dtype=bool,
+        )
+        dc_1619b_top = (state == states.DC) & np.asarray(
+            person("medicaid_ltss_has_section_1619b_ssi_status", period), dtype=bool
         )
         if np.any(b9_need_computed):
             b9_elder_ok = where(
@@ -2945,6 +2951,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.NH)
                     | (state == states.VT)
                     | (state == states.HI)
+                    | (state == states.CA)
+                    | (state == states.NY)
+                    | (state == states.DC)
                 )
                 & ssdi_active_in_period(person, period)
                 & ssdi_entitled_in_period
@@ -3044,6 +3053,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 | b9_ssi_disabled
                 | ri_ssi_elig_top
                 | mn_smrt_certified
+                | dc_1619b_top
             )
             b9_effective_abd = where(
                 b9_state,
@@ -3052,7 +3062,8 @@ class medicaid_ltss_financial_pathway(Variable):
                     (aged_blind_disabled & (~mo_under18_blind_only))
                     | b9_monthly_elder_ok
                     | ri_ssi_elig_top
-                    | mn_smrt_certified,
+                    | mn_smrt_certified
+                    | dc_1619b_top,
                     b9_computed_abd,
                 ),
                 aged_blind_disabled,
@@ -3063,7 +3074,8 @@ class medicaid_ltss_financial_pathway(Variable):
                 aged_blind_disabled
                 | b9_monthly_elder_ok
                 | ri_ssi_elig_top
-                | mn_smrt_certified,
+                | mn_smrt_certified
+                | dc_1619b_top,
                 aged_blind_disabled,
             )
         # 42 CFR § 435.541(b)(1)(i): active Title II OASDI disability (SSDI)
@@ -3429,6 +3441,9 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
         )
+        ny_is_entry_temp_pw = (state == states.NY) & np.asarray(
+            person("ny_medicaid_ltss_is_entry_or_temporary_stay", period), dtype=bool
+        )
         medically_needy_modeled_setting = (
             (
                 b9_effective_abd
@@ -3450,6 +3465,11 @@ class medicaid_ltss_financial_pathway(Variable):
                     & (assistance_unit_size == 2)
                     & (~mo_has_cs)
                     & mo_both_institutional
+                )
+                | (
+                    ((state == states.DC) | ny_is_entry_temp_pw)
+                    & (assistance_unit_size == 2)
+                    & (~mo_has_cs)
                 )
             )
             & ~same_facility_unmodeled_couple
@@ -3486,6 +3506,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.NH)
                         | (state == states.VT)
                         | (state == states.HI)
+                        | (state == states.CA)
+                        | (state == states.NY)
+                        | (state == states.DC)
                     )
                     & institutional
                 )
@@ -5135,6 +5158,8 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MO)
             | (state == states.IL)
             | ((state == states.HI) & (~hi_ocn_qualifies_pw))
+            | (state == states.CA)
+            | (state == states.NY)
         )
         # Maine Part 17 exclusions (me_medicaid_ltss_excluded_income and
         # single-month medicaid_ltss_state_local_needs_based_assistance) apply
@@ -5236,13 +5261,33 @@ class medicaid_ltss_financial_pathway(Variable):
             me_pw_b = compute_me_same_room_budgets64(person, period, parameters)
             me_pw_choose_ind = me_pw_b["me_choose_ind"]
             me_pw_cpl_gross = me_pw_b["me_cpl_gross64"]
+        dc_couple_au = (
+            (state == states.DC)
+            & (assistance_unit_size == 2)
+            & (~mo_has_cs)
+            & (person.marital_unit.nb_persons() == 2)
+        )
+        dc_pw_elect_comb = np.zeros(person.count, dtype=bool)
+        dc_pw_cpl_ci = np.zeros(person.count, dtype=np.float64)
+        if np.any(dc_couple_au):
+            from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.is_medicaid_ltss_income_eligible import (
+                compute_dc_same_room_couple_election,
+            )
+
+            _, dc_pw_elect_comb, dc_pw_cpl_ci = compute_dc_same_room_couple_election(
+                person, period, parameters
+            )
         eff_pathway_income64 = np.where(
             ct_couple_au & ~ct_pw_choose_ind,
             person.marital_unit.sum(pathway_income64),
             np.where(
                 me_couple_au & ~me_pw_choose_ind,
                 me_pw_cpl_gross,
-                pathway_income64,
+                np.where(
+                    dc_couple_au & dc_pw_elect_comb,
+                    dc_pw_cpl_ci,
+                    pathway_income64,
+                ),
             ),
         )
         eff_sil_exact64 = sil_exact64

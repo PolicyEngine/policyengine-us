@@ -25263,3 +25263,142 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11810
   state: ruled
   note: CMS-approved SPA HI-19-0001 elects federal SSI methodologies without a less-restrictive needs-based $20 general-exclusion exception, so 42 U.S.C. section 1382a(b)(2)(A) and 20 C.F.R. section 416.1124(c)(12) govern over the unqualified wording of Haw. Code R. section 17-1724.1-56(3).
+
+- id: us-ca:medicaid-ltss-mmmna-whole-dollar-rounding
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is California's 2026 flat maximum Monthly Maintenance Needs Allowance (MMMNA) for a Medi-Cal LTC community spouse — the federal statutory CPI-U indexed maximum of $4,066.50 under 42 U.S.C. section 1396r-5(d)(3)(C) and (g) and CMS CIB (April 27, 2026), or the whole-dollar rounded $4,067 printed in California DHCS ACWDL 26-02?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(d)(3)(C) and (g) (federal maximum MMMNA CPI-U indexing)
+    url: https://www.law.cornell.edu/uscode/text/42/1396r-5
+  - kind: guidance
+    citation: CMS Informational Bulletin, 2026 SSI and Spousal Impoverishment Standards (April 27, 2026, p. 2)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: guidance
+    citation: California DHCS All County Welfare Directors Letter (ACWDL) 26-02 (2026 Spousal Impoverishment Figures — $4,067 rounded whole-dollar MMMNA)
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2026/04/26-02.pdf#page=3
+  readings:
+    statute: 42 U.S.C. section 1396r-5(d)(3)(C) and (g) cap the maximum MMMNA at the exact CPI-U indexed statutory figure ($4,066.50 in 2026, matching CMS CIB April 27, 2026).
+    other: California DHCS ACWDL 26-02 rounds the 2026 maximum MMMNA up to the nearest whole dollar ($4,067).
+  example: A California Medi-Cal LTC applicant in 2026 with a community spouse and $0 shelter expenses receives a flat MMMNA of $4,066.50 under federal statute (42 U.S.C. section 1396r-5(d)(3)(C),(g)), rather than $4,067 under ACWDL 26-02.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_mmmna.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11811
+  state: ruled
+  note: Federal statutory 42 U.S.C. section 1396r-5(d)(3)(C) and (g) ($4,066.50 in 2026) governs over the whole-dollar rounded $4,067 in DHCS ACWDL 26-02.
+- id: us-ca:medicaid-ltss-home-equity-federal-payment-bar
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a 2026 California Medi-Cal institutional LTC applicant without an exempt spouse/child or approved hardship, does the federal statutory home-equity payment bar under 42 U.S.C. section 1396p(f)(1)(A)-(C) ($1,130,000 in 2026) disqualify LTC payment, or does California's uncertified regulation condition in Cal. Welf. & Inst. Code section 14006.15(c)(3)(B) and historical principal-residence disregard (LAO Report 5092) exempt applicants until regulations are certified with the Secretary of State?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(A)-(C) (mandatory federal Medicaid LTC payment bar above the indexed home-equity ceiling, $1,130,000 in 2026)
+    url: https://www.law.cornell.edu/uscode/text/42/1396p
+  - kind: statute
+    citation: Cal. Welf. & Inst. Code section 14006.15(a)-(c) (codifies $750,000 CPI-U indexed cap using min(assessed, appraised) less liens, with subdivision (c)(3)(B) hardship exemption prior to Secretary of State regulation certification)
+    url: https://codes.findlaw.com/ca/welfare-and-institutions-code/wic-sect-14006-15/
+  - kind: guidance
+    citation: California Legislative Analyst's Office (LAO) Report 5092 (noting California asset policies historically disregarded the primary residence and H.R. 1 mandates a $1M home-equity limit starting January 2028)
+    url: https://lao.ca.gov/Publications/Report/5092
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(A)-(C) directly prohibits Medicaid payment for nursing facility and other LTC services when non-exempt home equity exceeds the indexed ceiling ($1,130,000 in 2026) unless a statutory exemption or demonstrated hardship applies.
+    other: Cal. Welf. & Inst. Code section 14006.15(c)(3)(B) treats applications filed before implementing regulations are certified with the Secretary of State as demonstrated hardship, and LAO Report 5092 notes California historically disregarded the primary residence prior to H.R. 1's January 2028 requirement.
+  example: Under the federal payment-bar default, a 2026 California Medi-Cal LTC applicant with $1,200,000 assessed and appraised home equity (no exempt resident or hardship) fails the $1,130,000 federal ceiling unless ca_medicaid_ltss_home_equity_pre_certification_exempt=True is set for pre-certification hardship under W&I section 14006.15(c)(3)(B).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ca_medicaid_ltss_home_equity_pre_certification_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11811
+  state: ruled
+  note: Modeled default follows the federal statutory payment bar (42 U.S.C. section 1396p(f)(1)(A)-(C), $1,130,000 in 2026) with California's min(assessed, appraised) valuation rule, while exposing ca_medicaid_ltss_home_equity_pre_certification_exempt for W&I section 14006.15(c)(3)(B) pre-certification hardship without claiming an unverified regulation filing date.
+- id: us-ny:medicaid-ltss-csra-first-vs-most-recent-stay
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a New York Chronic Care Medicaid institutionalized spouse with multiple distinct institutional stays, does the CSRA resource snapshot anchor to the beginning of the first continuous period of institutionalization (42 U.S.C. section 1396r-5(c)(1)(A), N.Y. Soc. Serv. Law section 366-c(2)(c)-(d), and 18 NYCRR section 360-4.10(a)(11)) or the most recent institutional stay (NYS DOH GIS 26 MA/05 Attachment 1 administrative guidance)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A) and N.Y. Soc. Serv. Law section 366-c(2)(c) and (2)(d) (spousal share defined in (2)(c) as of the beginning of the first continuous period of institutionalization; CSRA defined in (2)(d))
+    url: https://www.nysenate.gov/legislation/laws/SOS/366-C
+  - kind: regulation
+    citation: 18 NYCRR section 360-4.10(a)(4)(ii) and (a)(11) (spousal share assessed at the beginning of the first continuous period of institutionalization)
+    url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.10
+  - kind: guidance
+    citation: NYS DOH GIS 26 MA/05 Attachment 1 p. 1 (defining spousal share as of the beginning of the most recent continuous period of institutionalization)
+    url: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A), N.Y. Soc. Serv. Law section 366-c(2)(c)-(d), and 18 NYCRR section 360-4.10(a)(11) compute the spousal share from combined countable resources as of the beginning of the first continuous period of institutionalization (between NY's $74,820 floor and the indexed $162,660 federal maximum in 2026).
+    other: NYS DOH GIS 26 MA/05 Attachment 1 p. 1 measures the spousal share as of the beginning of the most recent continuous period of institutionalization.
+  example: A New York Chronic Care couple with $300,000 in countable resources at the first continuous institutional stay and $160,000 at a subsequent stay receives a $150,000 CSRA under 42 U.S.C. section 1396r-5(c)(1)(A) and N.Y. Soc. Serv. Law section 366-c(2)(c)-(d), rather than $80,000 from the most recent stay.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11811
+  state: ruled
+  note: Federal and New York statutory first-continuous-institutionalization snapshot anchor (42 U.S.C. section 1396r-5(c)(1)(A), N.Y. SSL section 366-c(2)(c)-(d), 18 NYCRR section 360-4.10(a)(11)) governs over GIS 26 MA/05 Attachment 1 p. 1 most-recent-stay phrasing; 2026 NY resource standards ($33,038/$44,796) come from GIS 26 MA/05 and the $1,130,000 home-equity cap from N.Y. SSL section 366(2)(a)(1)(ii).
+- id: us-ny:medicaid-ltss-ssi-pna-55-vs-50
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a New York SSI/SSP-eligible resident of an Article 28 residential health care facility (nursing facility), is the monthly chronic-care Personal Needs Allowance $55 under N.Y. Soc. Serv. Law section 366(2)(a)(10)(i)(A) or $50 as stated in 18 NYCRR section 360-4.9(a)(1)?
+  sources:
+  - kind: statute
+    citation: N.Y. Soc. Serv. Law section 366(2)(a)(10)(i)(A) ($55/month personal expenses for an SSI/SSP-eligible resident of a residential health care facility defined by Public Health Law section 2801)
+    url: https://www.nysenate.gov/legislation/laws/SOS/366
+  - kind: regulation
+    citation: 18 NYCRR section 360-4.9(a)(1) (allotting a $50/month personal needs allowance to residents of Article 28 residential health care facilities and permanent-absence acute care hospitals)
+    url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.9
+  readings:
+    statute: N.Y. Soc. Serv. Law section 366(2)(a)(10)(i)(A) grants a $55/month Personal Needs Allowance specifically to SSI/SSP-eligible residents of residential health care facilities (Article 28 nursing facilities), while leaving permanent-absence acute care hospitals at the $50 allowance under 18 NYCRR section 360-4.9(a)(1).
+    other: 18 NYCRR section 360-4.9(a)(1) states a uniform $50/month Personal Needs Allowance for all Article 28 residential health care facility residents without distinguishing SSI/SSP-eligible residents.
+  example: An SSI/SSP-eligible New York Article 28 nursing-facility resident with $8,085 gross income including $30 protected temporary SSI receives a $55 PNA ($8,000 NAMI passing $8,000 care), whereas a permanent-absence acute care hospital inpatient with $30 ordinary SSI and $25 wages receives the $50 PNA ($5 remaining NAMI failing at $0 care).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/is_medicaid_ltss_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11811
+  state: ruled
+  note: Statutory $55 PNA under N.Y. Soc. Serv. Law section 366(2)(a)(10)(i)(A) overrides 18 NYCRR section 360-4.9(a)(1)'s $50 text strictly for SSI/SSP-eligible residents of Article 28 residential health care facilities; permanent-absence acute care hospital inpatients receive $50.
+- id: us-dc:medicaid-ltss-pre-mcca-effective-date
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is the cutoff date for MCCA spousal-impoverishment applicability in the District of Columbia — continuous institutional stays beginning on or after September 30, 1989 under federal statute (42 U.S.C. section 1396r-5(c)(1)(A) & MCCA section 303(g)(1)(A)), or October 1, 1989 as written in 29 DCMR section 9899?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A) and MCCA effective-date note (P.L. 100-360 section 303(g)(1)(A), September 30, 1989 cutoff)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.pdf#page=5
+  - kind: regulation
+    citation: 29 DCMR section 9899 (defining Spousal Impoverishment Protections as applying on or after October 1, 1989)
+    url: https://dcrules.elaws.us/dcmr/29-9899
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) and P.L. 100-360 section 303(g)(1)(A) apply MCCA spousal-impoverishment resource protections to continuous institutional stays beginning on or after September 30, 1989.
+    other: 29 DCMR section 9899 states October 1, 1989.
+  example: A District of Columbia institutionalized spouse whose continuous stay began on September 30, 1989 is subject to MCCA CSRA protections under 42 U.S.C. section 1396r-5(c)(1)(A) (dc_medicaid_ltss_first_institutionalized_before_sept_30_1989=False), whereas stays beginning strictly before September 30, 1989 without break use pre-MCCA individual testing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/dc_medicaid_ltss_first_institutionalized_before_sept_30_1989.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11811
+  state: ruled
+  note: Federal statutory September 30, 1989 MCCA effective date (42 U.S.C. section 1396r-5 effective-date note) governs over October 1, 1989 in 29 DCMR section 9899.

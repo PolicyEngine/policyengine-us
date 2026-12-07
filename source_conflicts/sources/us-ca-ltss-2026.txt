@@ -1,0 +1,41 @@
+Source: Cal. Code Regs. tit. 22, §§ 50555.2, 50605, 50653 — https://www.law.cornell.edu/regulations/california/22-CCR-50605 ; https://www.law.cornell.edu/regulations/california/22-CCR-50653 ; https://www.law.cornell.edu/regulations/california/22-CCR-50555.2 ; 42 U.S.C. § 1396r-5(d)(3)(C), (g) — https://www.law.cornell.edu/uscode/text/42/1396r-5 ; DHCS ACWDL 26-02 — https://www.dhcs.ca.gov/wp-content/uploads/2026/04/26-02.pdf#page=3 ; CA State Plan Att. 2.6-A — https://www.dhcs.ca.gov/wp-content/uploads/2025/10/StatePlan20Att2.6-A.pdf#page=13
+Extraction: Verbatim regulatory text extracted via HTTP GET HTML-to-text from Cornell LII (22 CCR §§ 50555.2, 50605, 50653) and 42 U.S.C. § 1396r-5 on 2026-12-05. No editorial commentary.
+
+=== Cal. Code Regs. tit. 22, § 50605 (Maintenance Need - Persons in Long-Term Care, verbatim) ===
+(a) The maintenance need for a member of the MFBU in long-term care shall be either of the following:
+(1) Thirty-five dollars for personal and incidental needs, when the beneficiary will remain in long-term care for the entire calendar month.
+(2) For individuals with therapeutic wages, thirty-five dollars plus an additional amount equal to either a) 70 percent of the gross therapeutic earnings; or, b) 70 percent of the maintenance need level allowed for a noninstitutionalized person or family of corresponding size, as described in Section 50603 , whichever is less.
+(A) The provisions of subsection (a)(2) of this regulation also apply to eligibility determinations or redeterminations made retroactively to October 1, 1984.
+(3) The appropriate maintenance need determined in accordance with Section 50603 , if the person will be in long-term care for only a portion of the month.
+(b) An LTC patient shall retain an amount of income for upkeep of a home in addition to the amount specified for personal and incidental needs in (a) (1) if all of the following conditions are met.
+(1) The LTC patient's spouse or a family member of the LTC patient is not living in the home.
+(2) The home, whether rented or owned by the LTC patient, is actually being maintained for the return of the LTC patient.
+(3) There is a verified medical determination that the LTC patient, or when both spouses are in LTC, either spouse, is likely to return home within six months of the date LTC patient status was established.
+(4) The income is deducted for not more than the six-month period referenced in (3).
+
+=== Cal. Code Regs. tit. 22, § 50653(a)(2) (Determination of Share of Cost, verbatim) ===
+(2) For MFBUs which include a person in LTC:
+(A) Determine the total countable income available to the MFBU in the month.
+(B) Add to the total countable income any amounts previously deducted in accordance with Sections 50547 through 50554.
+(C) Subtract from the amount determined in (B) the deductions and allocations specified in Sections 50555.1 through 50555.4 and 50563. This is the net nonexempt income available to the MFBU.
+(D) Round the total net nonexempt income determined in (C) to the nearest dollar, with amounts ending in 50 cents or more to the next highest dollar.
+(E) Determine the appropriate maintenance need in accordance with Section 50601.
+(F) Subtract the amount determined in (E) from the amount determined in (D). This amount, if any, is the share of the cost.
+
+=== Cal. Code Regs. tit. 22, § 50555.2(a) (Health Insurance Premiums, verbatim) ===
+(a) Health insurance premiums shall be deducted if paid by and purchased for any person in the family.
+
+=== 42 U.S.C. § 1396r-5(d)(3)(C) & (g) (Federal Maximum MMMNA Indexing, verbatim) ===
+(C) Maximum amount.—The minimum monthly maintenance needs allowance established under subparagraph (A) may not exceed $1,500 (subject to adjustment under subsections (e) and (g)).
+(g) Indexing dollar amounts.—For services furnished during a calendar year after 1989, the dollar amounts specified in subsections (d)(3)(C), (f)(2)(A)(i), and (f)(2)(A)(ii)(II) shall be increased by the same percentage as the percentage increase in the consumer price index for all urban consumers (all items; U.S. city average) between September 1988 and the September before the calendar year involved.
+
+=== California DHCS ACWDL 26-02 (2026 Spousal Impoverishment Figures — $4,067 MMMNA & $162,660 CSRA, summary of operative amounts) ===
+Effective January 1, 2026, DHCS ACWDL 26-02 sets the 2026 Minimum Monthly Maintenance Needs Allowance (MMMNA) for Non-MAGI Medi-Cal spousal impoverishment at $4,067 per month (rounding the CPI-U indexed federal maximum of $4,066.50 up to the nearest whole dollar, up from $3,948 in 2025) and the 2026 Community Spouse Resource Allowance (CSRA) standard at $162,660.00.
+
+=== Cal. Welf. & Inst. Code § 14006.15(a)-(c) (Home Equity Interest Limit & Secretary of State Regulation Condition, verbatim from FindLaw 2026) ===
+(a) For the purposes of this section, "equity interest" means the lesser of the following: (1) The assessed value of the principal residence determined under the most recent tax assessment, less any encumbrances of record. (2) The appraised value of the principal residence determined by a qualified real estate appraiser who has been retained by the applicant or beneficiary, less any encumbrances of record.
+(b) Notwithstanding subdivisions (b) and (c) of Section 14006, and except as provided in subdivision (c), an individual is not eligible for medical assistance for home and facility care if their equity interest in the principal residence exceeds seven hundred fifty thousand dollars ($750,000). No later than December 31, 2011, and each year thereafter, this amount shall be increased based on the percentage increase in the consumer price index for all urban consumers (all items, United States city average), rounded to the nearest one thousand dollars ($1,000).
+(c)(3)(B) The individual has been determined to be eligible for medical assistance for home and facility care based on an application filed on or after January 1, 2006, and before the date that regulations adopted pursuant to this section are certified with the Secretary of State.
+
+=== California Legislative Analyst's Office (LAO), Report 5092 (verbatim excerpt) ===
+New Home Equity Limit. California asset limit policies historically disregarded someone's primary residence and vehicle from the calculation. Under H.R. 1, California will now need to include a home equity limit of $1 million for certain members accessing long-term care beginning January 2028.

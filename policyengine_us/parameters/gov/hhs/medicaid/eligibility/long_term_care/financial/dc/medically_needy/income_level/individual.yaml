@@ -1,0 +1,13 @@
+description: District of Columbia monthly Medically Needy Income Level (MNIL) for a one-person household ($837.43 in 2025; $856.90 in 2026 under 29 DCMR § 9516 and CMS-approved SPA DC-22-0014).
+values:
+  2025-01-01: 837.43
+  2026-01-01: 856.90
+metadata:
+  unit: currency-USD
+  period: month
+  label: District of Columbia Medicaid LTSS individual MNIL
+  reference:
+    - title: 29 DCMR § 9516; CMS-approved SPA DC-22-0014; DHCF 2026 LTC Standards
+      href: https://dhcf.dc.gov/service/long-term-care-ltc
+    - title: DC DDS Medicaid Boot Camp 2025 (p. 37, 2025 MNIL standards)
+      href: https://dds.dc.gov/sites/default/files/dc/sites/dds/publication/attachments/Medicaid%20Boot%20Camp%20DC%202025.pdf#page=37

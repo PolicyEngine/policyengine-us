@@ -178,6 +178,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.CT)
             | (state == states.ME)
             | (state == states.HI)
+            | (state == states.CA)
+            | (state == states.NY)
+            | (state == states.DC)
         )
         federal_floor_limit = min_(p.home_equity.minimum_limit, p.home_equity.limit)
         # 42 U.S.C. § 1396p(f)(1)(B)-(C) & P.L. 119-21: New Mexico's fixed
@@ -228,18 +231,67 @@ class medicaid_ltss_home_equity_eligible(Variable):
             ),
         )
         home_market_value = person("medicaid_ltss_home_market_value", period)
+        home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
         va_tax_assessed = person("va_medicaid_ltss_home_tax_assessed_value", period)
         va_tax_res = person(
             "va_medicaid_ltss_home_tax_assessed_value_precision_residual", period
         )
         use_va_tax = (state == states.VA) & (va_tax_assessed >= 0)
-        home_value = where(use_va_tax, va_tax_assessed, home_market_value)
+        # Cal. Welf. & Inst. Code § 14006.15(a) (AB 116 § 65): California uses
+        # the lesser of the latest county tax-assessed value and a qualified
+        # market appraisal (including explicit $0 appraisals and exact-cent
+        # overrides/residuals), net of encumbrances.
+        ca_assessed = person("ca_medicaid_ltss_home_assessed_value", period)
+        ca_assessed_res = person(
+            "ca_medicaid_ltss_home_assessed_value_precision_residual", period
+        )
+        ca_assessed_exact64 = np.asarray(ca_assessed, dtype=np.float32).astype(
+            np.float64
+        ) + np.asarray(ca_assessed_res, dtype=np.float32).astype(np.float64)
+        ca_appraisal_val64 = where(
+            home_value_cents >= 0,
+            home_value_cents.astype(np.float64) / 100.0,
+            np.asarray(home_market_value, dtype=np.float64),
+        )
+        hv_explicit_mk = np.asarray(
+            person("medicaid_ltss_home_market_value_explicit_marker", period),
+            dtype=bool,
+        )
+        hv_sim_ca = getattr(person, "simulation", None)
+        if hv_sim_ca is not None and not np.any(hv_explicit_mk):
+            hv_bn_ca = getattr(hv_sim_ca, "branch_name", "default")
+            hv_h_ca = person.get_holder("medicaid_ltss_home_market_value")
+            hv_mk_h_ca = person.get_holder(
+                "medicaid_ltss_home_market_value_explicit_marker"
+            )
+            if (
+                hv_h_ca is not None
+                and period in hv_h_ca.get_input_periods(branch_name=hv_bn_ca)
+                and (
+                    hv_mk_h_ca is None
+                    or period not in hv_mk_h_ca.get_input_periods(branch_name=hv_bn_ca)
+                )
+            ):
+                hv_explicit_mk = np.ones(person.count, dtype=bool)
+        ca_has_appraisal = (
+            (home_value_cents >= 0) | hv_explicit_mk | (ca_appraisal_val64 > 0.0)
+        )
+        use_ca_assessed = (
+            (state == states.CA)
+            & (ca_assessed >= 0)
+            & ((~ca_has_appraisal) | (ca_assessed_exact64 < ca_appraisal_val64))
+        )
+        home_value = where(
+            use_va_tax,
+            va_tax_assessed,
+            where(use_ca_assessed, ca_assessed, home_market_value),
+        )
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
-        home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
         encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
-        has_hv_cents = (home_value_cents >= 0) & (~use_va_tax)
+        has_hv_cents = (home_value_cents >= 0) & (~use_va_tax) & (~use_ca_assessed)
         has_enc_cents = encumbrances_cents >= 0
         has_va_tax_res = use_va_tax & (va_tax_res != 0)
+        has_ca_assessed_res = use_ca_assessed & (ca_assessed_res != 0)
         is_b8_precision_state = (
             (state == states.WY) | (state == states.VA) | (state == states.PA)
         )
@@ -846,6 +898,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 | is_exact_fraction_state,
             )
             | use_va_tax
+            | has_ca_assessed_res
             | has_hv_res
             | has_enc_res
             | (state == states.MO)
@@ -860,6 +913,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
             has_hv_res_arr = np.asarray(has_hv_res, dtype=bool)
             va_tax_res_arr = np.asarray(va_tax_res, dtype=np.float32)
             has_va_tax_res_arr = np.asarray(has_va_tax_res, dtype=bool)
+            ca_assessed_res_arr = np.asarray(ca_assessed_res, dtype=np.float32)
+            has_ca_assessed_res_arr = np.asarray(has_ca_assessed_res, dtype=bool)
             enc_res_arr = np.asarray(enc_res, dtype=np.float32)
             has_enc_res_arr = np.asarray(has_enc_res, dtype=bool)
             hv_res_valid_arr = np.asarray(hv_res_valid, dtype=bool)
@@ -1045,16 +1100,22 @@ class medicaid_ltss_home_equity_eligible(Variable):
                         if has_va_tax_res_arr[idx]
                         else (
                             Fraction(
-                                f"{float(hv_arr[idx]) + float(hv_res_arr[idx]):.2f}"
+                                f"{float(hv_arr[idx]) + float(ca_assessed_res_arr[idx]):.2f}"
                             )
-                            if has_hv_res_arr[idx]
-                            else _currency_to_exact_fraction(
-                                hv_f32_src,
-                                allow_hi,
-                                hv_res_arr[idx],
-                                bool(hv_res_valid_arr[idx]),
-                                exact_zero=hv_exact_zero,
-                                preserve_f64=hv_p64,
+                            if has_ca_assessed_res_arr[idx]
+                            else (
+                                Fraction(
+                                    f"{float(hv_arr[idx]) + float(hv_res_arr[idx]):.2f}"
+                                )
+                                if has_hv_res_arr[idx]
+                                else _currency_to_exact_fraction(
+                                    hv_f32_src,
+                                    allow_hi,
+                                    hv_res_arr[idx],
+                                    bool(hv_res_valid_arr[idx]),
+                                    exact_zero=hv_exact_zero,
+                                    preserve_f64=hv_p64,
+                                )
                             )
                         )
                     )
@@ -1180,6 +1241,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.NH) & raw_hosp)
             | ((state == states.VT) & raw_hosp)
             | ((state == states.HI) & raw_hosp)
+            | ((state == states.CA) & raw_hosp)
+            | ((state == states.NY) & raw_hosp)
+            | ((state == states.DC) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(
@@ -1213,7 +1277,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # Candidate: us-ct:medicaid-ltss-home-equity-partnership-exception
         # 42 U.S.C. § 1396p(f)(1)-(3) enumerated statutory home-equity
         # exceptions govern over Connecticut OPM Partnership home-equity
-        # offset guidance and CT UPM § 4030.20(E)(4).
+        # offset guidance and CT UPM § 4030.20(E)(4). Likewise, California's
+        # state-law pre-certification flag (ca_medicaid_ltss_home_equity_pre_certification_exempt)
+        # does NOT bypass federal 42 U.S.C. § 1396p(f); callers representing a
+        # federally granted hardship waiver must set
+        # medicaid_ltss_home_equity_hardship_waiver = True.
         exception = (
             (
                 add(
