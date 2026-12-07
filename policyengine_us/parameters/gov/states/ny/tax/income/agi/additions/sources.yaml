@@ -1,0 +1,28 @@
+description: New York adds the following sources to federal adjusted gross income.
+values:
+  2020-01-01:
+    - ny_other_additions
+  # N.Y. Tax Law § 612(b)(43)(A) / Form IT-225 A-219: the State pass-through
+  # entity tax credit is available for taxable years beginning on or after 2021.
+  2021-01-01:
+    - ny_other_additions
+    - ny_pass_through_entity_tax_credit
+  # N.Y. Tax Law § 612(b)(43-a) / Form IT-225 A-222: the City pass-through
+  # entity tax credit is available for taxable years beginning on or after 2022.
+  2022-01-01:
+    - ny_other_additions
+    - ny_pass_through_entity_tax_credit
+    - nyc_pass_through_entity_tax_credit
+metadata:
+  unit: list
+  period: year
+  label: New York AGI additions
+  reference:
+    - title: N.Y. Tax Law § 612(b)(43), (43-a)
+      href: https://www.nysenate.gov/legislation/laws/TAX/612
+    - title: 2025 Instructions for Form IT-225, addition modifications chart (A-219, A-222)
+      href: https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf#page=5
+    - title: 2025 Instructions for Form IT-225, A-219 and A-222
+      href: https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf#page=13
+    - title: 2025 Instructions for Form IT-653, Who may claim a credit
+      href: https://www.tax.ny.gov/pdf/2025/inc/it653i_2025.pdf

@@ -1,0 +1,205 @@
+# New York State pass-through entity tax (PTET) credit, Tax Law § 606(kkk);
+# Form IT-653 Schedule A column C, line 1.
+#   (kkk)(2): the credit equals the partner's, member's or shareholder's
+#   direct share of the pass-through entity tax (Article 24-A).
+#   (kkk)(3): with several electing entities, the credit is the sum of the
+#   direct shares. The input ny_pass_through_entity_tax_direct_share is the
+#   person's total across entities (IT-653 Schedule A column C total).
+#   (kkk)(4): any excess over the tax is an overpayment, refunded without
+#   interest, so the credit is in New York's refundable credits.
+# IT-653-I "Who may claim a credit": tax years beginning on or after
+# January 1, 2021.
+# A dependent's direct share belongs on the dependent's own return, so only
+# the head's and spouse's shares are summed.
+
+- name: Case 1, single New York filer gets a credit equal to the direct share.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        ny_pass_through_entity_tax_direct_share: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # § 606(kkk)(2): credit = direct share = 12,000.
+    ny_pass_through_entity_tax_credit: 12_000
+
+- name: Case 2, joint filers' direct shares are summed.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        ny_pass_through_entity_tax_direct_share: 20_000
+      person2:
+        age: 48
+        ny_pass_through_entity_tax_direct_share: 5_500
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # Head 20,000 + spouse 5,500 = 25,500.
+    ny_pass_through_entity_tax_credit: 25_500
+
+- name: Case 3, a dependent's direct share is excluded from the filer's credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        ny_pass_through_entity_tax_direct_share: 8_000
+      person2:
+        age: 16
+        is_tax_unit_dependent: true
+        ny_pass_through_entity_tax_direct_share: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # Only the head's 8,000 counts; the dependent's 3,000 belongs on the
+    # dependent's own return.
+    ny_pass_through_entity_tax_credit: 8_000
+
+- name: Case 4, a household outside New York gets no credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        ny_pass_through_entity_tax_direct_share: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # The credit is limited to New York tax units (PolicyEngine models the
+    # resident return, Form IT-201).
+    ny_pass_through_entity_tax_credit: 0
+
+- name: Case 5, a New York filer with no direct share gets no credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_pass_through_entity_tax_credit: 0
+
+- name: Case 6, the credit is not a refundable credit in 2020.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 600_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # The credit applies to tax years beginning on or after January 1, 2021
+    # (IT-653-I), so the 2020 refundable credit list leaves it out. No other
+    # New York refundable credit applies at $600,000 of S corporation income
+    # with no children, earned income, rent or property tax.
+    ny_refundable_credits: 0
+
+- name: Case 7, the credit is a refundable credit from 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 600_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_pass_through_entity_tax_credit: 10_000
+    # § 606(kkk)(4): refundable; it is the only refundable credit here.
+    ny_refundable_credits: 10_000
+
+- name: Case 8, the credit stays in the refundable credits in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 600_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_pass_through_entity_tax_credit: 10_000
+    ny_refundable_credits: 10_000
