@@ -1750,9 +1750,13 @@ def test_us_round11_legacy_gu_to_ny_carry_prealloc_us_spm_and_flat_null_in_nyc()
     )
     ms_move = Microsimulation(dataset=ds_move)
     assert int(ms_move.calculate("state_fips", 2026).values[0]) == 36
+    assert str(ms_move.calculate("county_fips", 2026).values[0]) == "36061"
     assert float(
         ms_move.calculate("state_income_tax", 2026).values[0]
     ) == pytest.approx(2_643.0, abs=5.0)
+    assert float(ms_move.calculate("nyc_income_tax", 2026).values[0]) == pytest.approx(
+        1_715.49, abs=5.0
+    )
 
     # 2. Preallocated policyengine_us.Simulation with non-text county_fips does NOT contaminate shared_tbs
     shared_tbs = CountryTaxBenefitSystem()

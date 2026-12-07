@@ -174,8 +174,9 @@ class county_fips(Variable):
         from policyengine_us.tools.period_branch import _input_keys
 
         simulation = household.simulation
-        # If block_geoid is empty for an outlying territory (GU/MP/PR/VI), carry
-        # forward prior-period explicit county_fips matching this period's state_fips.
+        # If block_geoid is empty (outlying territory or legacy dataset without
+        # block_geoid), carry forward the most recent prior-period explicit
+        # county_fips matching this period's state_fips.
         cf_holder = simulation.get_holder("county_fips")
         prior_cf_periods = sorted(
             (kp for kp in cf_holder.get_known_periods() if kp.start < period.start),
@@ -195,8 +196,6 @@ class county_fips(Variable):
                     if idx >= len(cf_list) or cf_list[idx] is None:
                         continue
                     sf_i = int(cur_sf[idx])
-                    if sf_i not in OUTLYING_TERRITORY_STATE_FIPS:
-                        continue
                     raw = cf_list[idx]
                     text = (
                         raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
