@@ -2661,6 +2661,9 @@ class medicaid_ltss_csra(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:07:06",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.506",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=24",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -2682,6 +2685,9 @@ class medicaid_ltss_csra(Variable):
         south_dakota = state == states.SD
         alaska = state == states.AK
         mississippi = state == states.MS
+        oklahoma = state == states.OK
+        kentucky = state == states.KY
+        arkansas = state == states.AR
         floor = select(
             [
                 (state == states.TX)
@@ -2694,7 +2700,10 @@ class medicaid_ltss_csra(Variable):
                 | arizona
                 | tennessee
                 | new_mexico
-                | south_dakota,
+                | south_dakota
+                | oklahoma
+                | kentucky
+                | arkansas,
                 state == states.DE,
                 washington,
             ],
@@ -2718,6 +2727,15 @@ class medicaid_ltss_csra(Variable):
         )
         sd_pre_1989 = (state == states.SD) & person(
             "sd_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ok_pre_1989 = (state == states.OK) & person(
+            "ok_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ky_pre_1989 = (state == states.KY) & person(
+            "ky_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ar_pre_1989 = (state == states.AR) & person(
+            "ar_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
@@ -2744,6 +2762,9 @@ class medicaid_ltss_csra(Variable):
             | mississippi
             | nj_pre_1989
             | sd_pre_1989
+            | ok_pre_1989
+            | ky_pre_1989
+            | ar_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -2993,7 +3014,13 @@ class medicaid_ltss_csra(Variable):
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
-                nj_pre_1989 | nm_pre_1989 | az_pre_1989 | sd_pre_1989,
+                nj_pre_1989
+                | nm_pre_1989
+                | az_pre_1989
+                | sd_pre_1989
+                | ok_pre_1989
+                | ky_pre_1989
+                | ar_pre_1989,
                 florida | georgia | alaska | mississippi,
                 colorado,
                 batch4_preserve,
@@ -3027,6 +3054,9 @@ class medicaid_ltss_csra(Variable):
             | south_dakota
             | alaska
             | mississippi
+            | oklahoma
+            | kentucky
+            | arkansas
         )
         valid_onset = (
             (start_year >= 1)
@@ -3034,4 +3064,8 @@ class medicaid_ltss_csra(Variable):
             & (start_month <= 12)
             & (onset <= period.start.year * 100 + period.start.month)
         )
-        return where(has_spouse & supported & (~washington | valid_onset), allowance, 0)
+        csra_cents = person("medicaid_ltss_csra_cents", period)
+        computed = where(
+            has_spouse & supported & (~washington | valid_onset), allowance, 0
+        )
+        return where(csra_cents >= 0, csra_cents.astype(np.float64) / 100.0, computed)

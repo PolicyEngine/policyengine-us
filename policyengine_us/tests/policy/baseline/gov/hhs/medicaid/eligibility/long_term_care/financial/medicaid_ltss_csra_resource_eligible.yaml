@@ -5327,3 +5327,591 @@
   output:
     medicaid_ltss_csra_resource_eligible: [true, true]
     is_medicaid_ltss_financial_threshold_eligible: [true, true]
+- name: Case 47, Oklahoma, Kentucky (federal $32,532 floor overriding $20,000 regulatory text), and Arkansas $2,000 individual limits, federal-range CSRAs, transfer windows, and additive spousal refusal.
+  period: 2026-01
+  input:
+    people:
+      ok_single_pass:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 2_000
+      ok_csra_initial_pass:
+        # $200k snapshot -> $100k CSRA + $2k own = $102k combined threshold.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      ok_transfer_window_pass:
+        # OAC 317:35-19-21(a)(3)(B)(iv): $50k snapshot ($25k half share) -> $32,532 min CSRA;
+        # 1-year transfer window protects the $7,532 deemed top-up ($9,532 - $7,532 = $2,000 <= $2,000 -> true).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 50_000
+        medicaid_ltss_countable_resources: 9_532
+        medicaid_ltss_csra_resources_awaiting_transfer: 7_532
+      ok_pre_1989_separate_ownership_pass:
+        # OAC 317:35-19-21(a)(2) & (a)(3)(B)(xi)-(xii): applicant first institutionalized
+        # before Sept. 30, 1989 tests own resources only ($1,000 <= $2,000) despite $200,000 spouse assets.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ok_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_countable_resources: 1_000
+        medicaid_ltss_community_spouse_countable_resources: 200_000
+      ok_snapshot_cents_exact_pass:
+        # Exact-cent snapshot $300,000.04 -> $150,000.02 CSRA; $2,000 + $150,000.02 = exact threshold -> true.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 30_000_004
+        medicaid_ltss_countable_resources_cents: 200_000
+        medicaid_ltss_community_spouse_countable_resources_cents: 15_000_002
+      ky_federal_min_floor_pass:
+        # 42 USC 1396r-5(f)(2)(A)(i),(g) ($32,532 floor overrides unindexed $20,000 in 907 KAR 20:035 § 2(4)(b)2).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 40_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 32_534.22
+      ky_refusal_pass:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 500_000
+        medicaid_ltss_community_spouse_refusal_exception: true
+      ky_snapshot_cents_exact_pass:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 30_000_004
+        medicaid_ltss_countable_resources_cents: 200_000
+        medicaid_ltss_community_spouse_countable_resources_cents: 15_000_002
+      ky_continuing_snapshot_cents_exact_fail:
+        # Exact continuing cap: $301,999.99 * 0.5 = $150,999.995; $153,000 - $150,999.995 = $2,000.005 > $2,000 -> false.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 30_199_999
+        medicaid_ltss_countable_resources: 153_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 151_000
+      ky_pre_1989_separate_ownership_pass:
+        # KY MS 1770 & MS 2130: pre-Sept. 30, 1989 stay tests own resources ($1,000 <= $2,000) despite $100,000 spouse assets.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ky_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_countable_resources: 1_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      nj_pre_1989_snapshot_cents_zero_csra_fail:
+        # Regression: exact-cent snapshot must not bypass NJ pre-1989 $0 CSRA ($1,500 + $5,000 = $6,500 > $2,000 -> false).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        nj_medicaid_ltss_pre_october_1989_institutionalization: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 10_000_000
+        medicaid_ltss_countable_resources: 1_500
+        medicaid_ltss_community_spouse_countable_resources: 5_000
+      ar_transfer_window_pass:
+        # AR MS H-210: 12-month transfer window protects $100k awaiting transfer.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 100_000
+      ar_over_cap_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_resources: 2_001
+      ar_snapshot_cents_exact_pass:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 30_000_004
+        medicaid_ltss_countable_resources_cents: 200_000
+        medicaid_ltss_community_spouse_countable_resources_cents: 15_000_002
+    marital_units:
+      m1: {members: [ok_single_pass]}
+      m2: {members: [ok_csra_initial_pass]}
+      m3: {members: [ok_transfer_window_pass]}
+      m3b: {members: [ok_pre_1989_separate_ownership_pass]}
+      m3c: {members: [ok_snapshot_cents_exact_pass]}
+      m4: {members: [ky_federal_min_floor_pass]}
+      m5: {members: [ky_refusal_pass]}
+      m5b: {members: [ky_snapshot_cents_exact_pass]}
+      m5c: {members: [ky_continuing_snapshot_cents_exact_fail]}
+      m5d: {members: [ky_pre_1989_separate_ownership_pass]}
+      m5e: {members: [nj_pre_1989_snapshot_cents_zero_csra_fail]}
+      m6: {members: [ar_transfer_window_pass]}
+      m7: {members: [ar_over_cap_fail]}
+      m7b: {members: [ar_snapshot_cents_exact_pass]}
+    households:
+      h_ok:
+        members:
+          [
+            ok_single_pass,
+            ok_csra_initial_pass,
+            ok_transfer_window_pass,
+            ok_pre_1989_separate_ownership_pass,
+            ok_snapshot_cents_exact_pass,
+          ]
+        state_code: {2026: OK}
+      h_ky:
+        members:
+          [
+            ky_federal_min_floor_pass,
+            ky_refusal_pass,
+            ky_snapshot_cents_exact_pass,
+            ky_continuing_snapshot_cents_exact_fail,
+            ky_pre_1989_separate_ownership_pass,
+          ]
+        state_code: {2026: KY}
+      h_nj:
+        members: [nj_pre_1989_snapshot_cents_zero_csra_fail]
+        state_code: {2026: NJ}
+      h_ar:
+        members:
+          [
+            ar_transfer_window_pass,
+            ar_over_cap_fail,
+            ar_snapshot_cents_exact_pass,
+          ]
+        state_code: {2026: AR}
+  output:
+    medicaid_ltss_csra: [0, 100_000, 32_534.22, 0, 150_000.02, 32_534.22, 100_000, 150_000.02, 151_000.0, 0, 0, 100_000, 0, 150_000.02]
+    medicaid_ltss_csra_resource_eligible: [true, true, true, true, true, true, true, true, false, true, false, true, false, true]
+
+- name: Case 48, multi-month non-carryover for awaiting-transfer CSRA protection across OK, KY, and AR.
+  input:
+    people:
+      ok_transfer:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000, 2026-08: 200_000}
+        medicaid_ltss_countable_resources: {2026-07: 102_000, 2026-08: 102_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 100_000}
+      ky_transfer:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000, 2026-08: 200_000}
+        medicaid_ltss_countable_resources: {2026-07: 102_000, 2026-08: 102_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 100_000}
+      ar_transfer:
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_has_community_spouse: {2026-07: true, 2026-08: true}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: false, 2026-08: false}
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026-07: 200_000, 2026-08: 200_000}
+        medicaid_ltss_countable_resources: {2026-07: 102_000, 2026-08: 102_000}
+        medicaid_ltss_csra_resources_awaiting_transfer: {2026-07: 100_000}
+    marital_units:
+      m_ok: {members: [ok_transfer]}
+      m_ky: {members: [ky_transfer]}
+      m_ar: {members: [ar_transfer]}
+    households:
+      h_ok: {members: [ok_transfer], state_code: {2026: OK}}
+      h_ky: {members: [ky_transfer], state_code: {2026: KY}}
+      h_ar: {members: [ar_transfer], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_csra_resource_eligible:
+      2026-07: [true, true, true]
+      2026-08: [false, false, false]
+
+- name: Case 49, Round-3 KY snapshot-only cents exact initial boundary and AR pre-Sept. 30, 1989 CSRA guard.
+  period: 2026-07
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ky_snapshot_only_cents_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 30_000_002
+        medicaid_ltss_countable_resources: 140_000
+        medicaid_ltss_community_spouse_countable_resources: 12_000.01
+      ar_pre_1989_over_2000_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 65_000
+        medicaid_ltss_countable_resources: 33_000
+        medicaid_ltss_community_spouse_countable_resources: 0
+      ar_pre_1989_at_2000_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        ar_medicaid_ltss_first_institutionalized_before_oct_1989: true
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 65_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 200_000
+    marital_units:
+      m1: {members: [ky_snapshot_only_cents_passes]}
+      m3: {members: [ar_pre_1989_over_2000_fails]}
+      m4: {members: [ar_pre_1989_at_2000_passes]}
+    households:
+      h_ky: {members: [ky_snapshot_only_cents_passes], state_code: {2026: KY}}
+      h_ar: {members: [ar_pre_1989_over_2000_fails, ar_pre_1989_at_2000_passes], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_csra: [150_000.01, 0, 0]
+    medicaid_ltss_csra_resource_eligible: [true, false, true]
+
+- name: Case 50, Round-3 OK explicit medicaid_ltss_csra override is not replaced by snapshot cents.
+  period: 2026-07
+  input:
+    people:
+      ok_explicit_csra_override_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra: 100_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 10_000_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      ok_simultaneous_csra_and_cents_uses_dollar_passes:
+        # Round-7 P2 #1: direct medicaid_ltss_csra ($100,000) takes precedence over simultaneous medicaid_ltss_csra_cents ($90,000) for both outputs.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra: 100_000
+        medicaid_ltss_csra_cents: 9_000_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+      ok_unrelated_household_cents_only_passes:
+        # Round-8 P1: another household's direct medicaid_ltss_csra ($100,000) must not suppress this household's cents-only ($90,000) allowance.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra_cents: 9_000_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 90_000
+    marital_units:
+      m2: {members: [ok_explicit_csra_override_passes]}
+      m2b: {members: [ok_simultaneous_csra_and_cents_uses_dollar_passes]}
+      m2c: {members: [ok_unrelated_household_cents_only_passes]}
+    households:
+      h_ok: {members: [ok_explicit_csra_override_passes, ok_simultaneous_csra_and_cents_uses_dollar_passes], state_code: {2026: OK}}
+      h_ok_unrelated: {members: [ok_unrelated_household_cents_only_passes], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra: [100_000, 100_000, 90_000]
+    medicaid_ltss_csra_resource_eligible: [true, true, true]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true]
+
+- name: Case 51, Round-6 nonbinding medicaid_ltss_csra_cents ($150,000.02) preserves exact float32 continuing cancellation ($132,000.06 - $130,000.06 = $2,000.00 passes).
+  period: 2026-07
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ok_nonbinding_csra_cents_continuing_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_countable_resources: 132_000.06
+        medicaid_ltss_csra_resources_awaiting_transfer: 130_000.06
+    marital_units:
+      m3: {members: [ok_nonbinding_csra_cents_continuing_passes]}
+    households:
+      h_ok: {members: [ok_nonbinding_csra_cents_continuing_passes], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra: [150_000.02]
+    medicaid_ltss_csra_resource_eligible: [true]
+
+- name: Case 52, Round-4 exact-cent direct CSRA override (medicaid_ltss_csra_cents) preserves cent precision above $131,072 ($150,000.02 CSRA + $152,000.02 passes vs $152,000.03 fails).
+  period: 2026-07
+  input:
+    people:
+      ok_csra_cents_exact_passes:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_countable_resources_cents: 15_200_002
+        medicaid_ltss_community_spouse_countable_resources: 0
+      ok_csra_cents_one_cent_over_fails:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_countable_resources_cents: 15_200_003
+        medicaid_ltss_community_spouse_countable_resources: 0
+      ok_continuing_csra_cents_exact_passes:
+        # Continuing eligibility honors medicaid_ltss_csra_cents ($150,000.02) over legacy $100,000 cap: $152,000 - $150,000.02 = $1,999.98 <= $2,000 -> true.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_countable_resources: 152_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 150_001
+      ok_continuing_csra_cents_one_cent_over_fails:
+        # Continuing eligibility honors medicaid_ltss_csra_cents ($150,000.01): $152,000.02 - $150,000.01 = $2,000.01 > $2,000 -> false.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra_cents: 15_000_001
+        medicaid_ltss_countable_resources_cents: 15_200_002
+        medicaid_ltss_csra_resources_awaiting_transfer: 150_001
+    marital_units:
+      m1: {members: [ok_csra_cents_exact_passes]}
+      m2: {members: [ok_csra_cents_one_cent_over_fails]}
+      m3: {members: [ok_continuing_csra_cents_exact_passes]}
+      m4: {members: [ok_continuing_csra_cents_one_cent_over_fails]}
+    households:
+      h_ok:
+        members:
+          [
+            ok_csra_cents_exact_passes,
+            ok_csra_cents_one_cent_over_fails,
+            ok_continuing_csra_cents_exact_passes,
+            ok_continuing_csra_cents_one_cent_over_fails,
+          ]
+        state_code: {2026: OK}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, false, true, false]
+
+- name: Case 54, Round-12/13 continuing sparse CSRA preserves HH2 $100k allowance, and abolishing CSRA keeps HH2 ineligible even with medicaid_ltss_csra_cents.
+  period: 2026-07
+  input:
+    people:
+      hh1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra: 50_000
+        medicaid_ltss_individual_countable_resources: 52_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 50_000
+      hh2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_individual_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 100_000
+    marital_units:
+      m1: {members: [hh1]}
+      m2: {members: [hh2]}
+    households:
+      h1: {members: [hh1], state_code: {2026: OK}}
+      h2: {members: [hh2], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, true]
+
+- name: Case 55, Round-12/13 abolishing medicaid_ltss_csra zeroes HH2 eligibility even with sparse HH1 override and HH2 medicaid_ltss_csra_cents=10_000_000.
+  period: 2026-07
+  input:
+    gov.abolitions.medicaid_ltss_csra: true
+    people:
+      hh1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra: 50_000
+        medicaid_ltss_individual_countable_resources: 52_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 50_000
+      hh2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_csra_cents: 10_000_000
+        medicaid_ltss_individual_countable_resources: 102_000
+        medicaid_ltss_csra_resources_awaiting_transfer: 100_000
+    marital_units:
+      m1: {members: [hh1]}
+      m2: {members: [hh2]}
+    households:
+      h1: {members: [hh1], state_code: {2026: OK}}
+      h2: {members: [hh2], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [false, false]
+
+- name: Batch 6 Round-57 — Migrated static CSRA mixed-span precedence (order-independent, standalone without sibling monthly input, period alias month:2026-02:1, and null filtering).
+  input:
+    people:
+      p_ord_a:
+        # Narrower 2-month span ($50k) beats annual ($90k) in Feb even without any other person's monthly input; Mar uses $90k.
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"2026": 90_000, "month:2026-01:2": 50_000}
+      p_ord_b:
+        # Reversed key order gives identical result ($50k Feb FAIL at $70k, $90k Mar PASS).
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"month:2026-01:2": 50_000, "2026": 90_000}
+      p_alias:
+        # P1 #5a: Period alias month:2026-02:1 ($50k) beats annual $90k in Feb.
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"2026": 90_000, "month:2026-02:1": 50_000}
+      p_null:
+        # P1 #5b: Null 2026-02 entry does NOT block annual $90k award -> Feb PASS ($70k <= $92k).
+        age: {2026: 85}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-02: NONE, 2026-03: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-02: 1, 2026-03: 1}
+        medicaid_ltss_has_community_spouse: {2026-02: true, 2026-03: true}
+        medicaid_ltss_countable_resources: {2026-02: 70_000, 2026-03: 70_000}
+        medicaid_ltss_csra: {"2026": 90_000, "2026-02": null}
+    marital_units:
+      m1: {members: [p_ord_a]}
+      m2: {members: [p_ord_b]}
+      m3: {members: [p_alias]}
+      m4: {members: [p_null]}
+    households:
+      h1: {members: [p_ord_a], state_code: {2026: OK}}
+      h2: {members: [p_ord_b], state_code: {2026: OK}}
+      h3: {members: [p_alias], state_code: {2026: OK}}
+      h4: {members: [p_null], state_code: {2026: OK}}
+  output:
+    medicaid_ltss_csra:
+      2026-02: [50_000, 50_000, 50_000, 90_000]
+      2026-03: [90_000, 90_000, 90_000, 90_000]
+    medicaid_ltss_csra_resource_eligible:
+      2026-02: [false, false, false, true]
+      2026-03: [true, true, true, true]
+
+- name: Batch 6 Round-57 — Migrated annual & standalone 2-month CSRA axes (P1 #4, P2 #5).
+  input:
+    people:
+      p_ax_ann: {age: {2026: 85}, is_ssi_aged_blind_disabled: {2026: true}}
+      p_ax_2m: {age: {2026: 85}, is_ssi_aged_blind_disabled: {2026: true}}
+    marital_units:
+      m1: {members: [p_ax_ann]}
+      m2: {members: [p_ax_2m]}
+    households:
+      h1: {members: [p_ax_ann], state_code: {2026: OK}}
+      h2: {members: [p_ax_2m], state_code: {2026: OK}}
+    axes:
+      - - name: medicaid_ltss_csra
+          period: "2026"
+          index: 0
+          min: 80_000
+          max: 100_000
+          count: 2
+        - name: medicaid_ltss_csra
+          period: "month:2026-01:2"
+          index: 1
+          min: 40_000
+          max: 60_000
+          count: 2
+  output:
+    medicaid_ltss_csra:
+      2026-02: [80_000, 40_000, 100_000, 60_000]

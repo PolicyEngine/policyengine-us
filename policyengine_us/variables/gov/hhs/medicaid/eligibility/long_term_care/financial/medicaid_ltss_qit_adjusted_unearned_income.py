@@ -134,6 +134,9 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | (state == states.SD)
             | (state == states.AK)
             | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -233,6 +236,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         )
         co_invalid_trust = person("co_medicaid_ltss_income_trust_invalid", period)
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
+        ok_invalid_trust = person("ok_medicaid_ltss_income_trust_invalid", period)
         state = person.household("state_code", period)
         base_net = income - deposits
         is_temp_hosp_from_ltss_facility = person(
@@ -261,6 +265,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             invalid_opening_deposit
             | co_invalid_trust
             | or_invalid_trust
+            | ok_invalid_trust
             | hospital_no_qit
             | (state == state.possible_values.WA),
             income,

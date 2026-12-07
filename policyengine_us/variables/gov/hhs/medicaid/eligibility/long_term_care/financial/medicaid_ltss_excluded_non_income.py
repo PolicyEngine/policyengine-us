@@ -31,7 +31,17 @@ class medicaid_ltss_excluded_non_income(Variable):
         "to $2,000 per year (43 USC 1626(c); POMS SI 00830.830) (Alaska); "
         "and (6) VA Chapter 18 monetary allowances for "
         "children of Vietnam or Korea veterans excluded under 38 USC "
-        "1833(c) (South Dakota ARSD 67:46:04:03(6)(f)). Report only "
+        "1833(c) (South Dakota ARSD 67:46:04:03(6)(f)), and (7) VA continuing/"
+        "unusual medical expense (CME/UME) reimbursements excluded under "
+        "20 CFR 416.1103(a)(7) (e.g., Oklahoma, Kentucky, and Arkansas MS "
+        "H-111 #2; callers may report VA CME/UME either here or in "
+        "medicaid_ltss_va_aid_and_attendance_income without duplicating); and "
+        "(8) verified partial returns or refunds of insurance premiums paid "
+        "(even when labeled 'dividends' by an insurer) that are not income "
+        "under SSA POMS SI 00815.250 (distinct from return-on-capital cash "
+        "dividends from participating life-insurance policies, which remain "
+        "countable unearned income under 42 U.S.C. § 1382a(a)(2)(F) and "
+        "20 CFR 416.1121(c)). Report only "
         "amounts included within gross unearned income without duplicating "
         "VA Aid and Attendance or Housebound allowances "
         "(medicaid_ltss_va_aid_and_attendance_income), Indiana long-term "
@@ -41,6 +51,8 @@ class medicaid_ltss_excluded_non_income(Variable):
     )
     reference = (
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm",
+        "https://www.ssa.gov/OP_Home/cfr20/416/416-1121.htm",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500815250",
         "https://www.govinfo.gov/content/pkg/STATUTE-108/pdf/STATUTE-108-Pg1450.pdf#page=1",
         "https://www.law.cornell.edu/uscode/text/38/5503#d",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2499/",
