@@ -166,7 +166,13 @@ def sales_tax_location(household, period):
         if (state == "NY").any():
             supplied_flag = _supplied_input(household, period, flag)
             if supplied_flag is not None:
+                sim = household.simulation
+                flag_at_period = _stored_input(
+                    sim, sim.get_holder(flag), period, _input_keys(sim)
+                )
                 inferred = (state == "NY") & np.asarray(supplied_flag, dtype=bool)
+                if not flag_at_period:
+                    inferred = inferred & ~block_known
                 place = place.where(~inferred, code)
                 if inferred.any():
                     # An explicit post-init city flag override (e.g. set_input

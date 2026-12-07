@@ -1984,3 +1984,59 @@ def test_us_round11_legacy_gu_to_ny_carry_prealloc_us_spm_and_flat_null_in_nyc()
     )
     s_ny_gu_ny.set_input("state_code", 2026, "NY")
     assert float(s_ny_gu_ny.calculate("nyc_income_tax", 2026)[0]) == 0.0
+
+    # 7. Round-16: direct CoreSimulation set_input, Guam aliases in dataset move,
+    #    child-branch CA shadowing parent Guam, and prior in_nyc not overriding 2026 Albany block
+    from policyengine_us.system import system as us_default_system
+
+    sit_nyc = {
+        "people": {"p": {"age": {"2026": 35}, "employment_income": {"2026": 60_000}}},
+        "households": {
+            "h": {"members": ["p"], "block_geoid": {"2026": "360610001001000"}}
+        },
+    }
+    s_core_us = SimulationBuilder().build_from_dict(us_default_system, sit_nyc)
+    s_core_us.calculate("nyc_income_tax", 2026)
+    s_core_us.set_input("state_code", 2026, "CA")
+    assert str(s_core_us.calculate("block_geoid", 2026)[0]).startswith("06")
+    assert float(s_core_us.calculate("nyc_income_tax", 2026)[0]) == 0.0
+
+    ms_gu_alias = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ha_ds(2025, state_fips=[48], block_geoid=["481130005021008"]),
+                _mk_ha_ds(2026, state_code=["GU"], county=["GUAM_GU"]),
+            ]
+        )
+    )
+    assert float(
+        ms_gu_alias.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(15_468.0, abs=1.0)
+
+    parent_br = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ha_ds(2025, block_geoid=["360610001001000"]),
+                _mk_ha_ds(2026, block_geoid=[""]),
+            ]
+        )
+    )
+    parent_br.set_input("county_fips", 2025, "66010")
+    child_br = parent_br.get_branch("california")
+    child_br.set_input("state_code", 2025, "CA")
+    assert str(child_br.calculate("county_fips", 2026).values[0]) == "06001"
+    assert float(child_br.calculate("hud_fair_market_rent", 2026).values[0]) == 34_944.0
+
+    ms_sales = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ha_ds(2025, state_fips=[36], county_fips=["36061"], in_nyc=[True]),
+                _mk_ha_ds(2026, block_geoid=["360010001001007"]),
+            ]
+        )
+    )
+    assert bool(ms_sales.calculate("in_nyc", 2026).values[0]) is False
+    assert float(
+        ms_sales.calculate("combined_sales_tax_rate", 2026).values[0]
+    ) == pytest.approx(0.08, abs=1e-4)
+    assert str(ms_sales.calculate("local_sales_tax_table", 2026).values[0]) == "B"

@@ -1071,6 +1071,28 @@ def reconcile_dataset_geography(simulation) -> None:
                         explicit_sf[i] = iv
                 except (TypeError, ValueError):
                     pass
+        for state_alias in ("state_code", "state_name", "state_code_str"):
+            if state_alias not in simulation.tax_benefit_system.variables:
+                continue
+            sa_arr = simulation.get_holder(state_alias).get_array(p)
+            if sa_arr is None:
+                continue
+            sa_vals = (
+                sa_arr.decode_to_str().tolist()
+                if hasattr(sa_arr, "decode_to_str")
+                else np.asarray(sa_arr).tolist()
+            )
+            for i, v in enumerate(sa_vals[:n_hh]):
+                if explicit_sf[i] is not None or v is None:
+                    continue
+                code_s = (
+                    (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                    .strip()
+                    .upper()
+                )
+                sf_mapped = STATE_CODE_TO_FIPS.get(code_s)
+                if sf_mapped is not None:
+                    explicit_sf[i] = sf_mapped
 
         cf_arr = cf_holder.get_array(p) if cf_holder is not None else None
         explicit_cf_raw: list[str] = [""] * n_hh
@@ -1080,6 +1102,13 @@ def reconcile_dataset_geography(simulation) -> None:
                     s = (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
                     if s and s not in ("0", "000", "00000", "nan", "None"):
                         explicit_cf_raw[i] = s
+        if "county" in simulation.tax_benefit_system.variables:
+            c_arr = simulation.get_holder("county").get_array(p)
+            if c_arr is not None:
+                c_fips_arr = county_enum_to_fips(np.asarray(c_arr))
+                for i, cf_v in enumerate(c_fips_arr.tolist()[:n_hh]):
+                    if not explicit_cf_raw[i] and cf_v:
+                        explicit_cf_raw[i] = str(cf_v)
 
         y_str = _period_to_year_str(p) or str(p)
         effective_bg = list(cur_bg_strs)
@@ -1874,9 +1903,26 @@ def apply_post_init_geography_input(
                 if any_fy_territory_county:
                     super_set_input("county_fips", fy, fy_cf)
             if not any_fy_territory and carry_mask.all():
+                fy_shadow_vars: list[str] = []
                 for dv in derived_vars:
-                    delete_input_values(
-                        simulation.get_holder(dv), fy_period, branch_name=branch
+                    dv_holder = simulation.get_holder(dv)
+                    delete_input_values(dv_holder, fy_period, branch_name=branch)
+                    if ancestor_branches and any(
+                        dv_holder._get_array_from_storage(fy_period, ab) is not None
+                        for ab in ancestor_branches
+                    ):
+                        fy_shadow_vars.append(dv)
+                if fy_shadow_vars:
+                    _patch_us_derived_columns_for_rows(
+                        simulation,
+                        fy_period,
+                        cur_fy_bgs,
+                        carry_mask,
+                        derived_vars=fy_shadow_vars,
+                        fips_to_county_idx=fips_to_county_idx,
+                        super_set_input=super_set_input,
+                        explicit_sf=fy_sf,
+                        explicit_cf=fy_cf,
                     )
             else:
                 _patch_us_derived_columns_for_rows(
@@ -2138,6 +2184,8 @@ def install_geography_spine_sync() -> None:
                 isolated_tbs.simulation = simulation
                 simulation.tax_benefit_system = isolated_tbs
                 build_tbs = isolated_tbs
+        if simulation is not None:
+            simulation._us_geo_post_init_ready = False
         sim = original_build_from_variables(self, build_tbs, call_input, simulation)
         if getattr(tax_benefit_system, "_us_geography_spine", False):
             resolve_simulation_geography(
@@ -2177,6 +2225,7 @@ def install_geography_spine_sync() -> None:
                     if record is not None:
                         for kp, cf_arr in non_text_entries:
                             record(int(kp.start.year), cf_arr)
+            sim._us_geo_post_init_ready = True
         return sim
 
     def wrapped_build_from_entities(
@@ -2208,6 +2257,8 @@ def install_geography_spine_sync() -> None:
                     inferred_slots_out=local_inferred_slots,
                     post_supplied_out=local_post_supplied,
                 )
+        if simulation is not None:
+            simulation._us_geo_post_init_ready = False
         sim = original_build_from_entities(
             self, tax_benefit_system, call_input, simulation
         )
@@ -2242,8 +2293,34 @@ def install_geography_spine_sync() -> None:
                     ),
                     default_period=self.default_period,
                 )
+            sim._us_geo_post_init_ready = True
         return sim
 
+    from policyengine_core.simulations.simulation import Simulation as CoreSimulation
+
+    original_core_set_input = CoreSimulation.set_input
+
+    def wrapped_core_set_input(self, variable_name, period, value):
+        if (
+            getattr(self, "_us_geo_post_init_ready", False)
+            and getattr(self.tax_benefit_system, "_us_geography_spine", False)
+            and not getattr(self, "_syncing_geo_input", False)
+            and not getattr(self, "_loading_dataset", False)
+            and variable_name in GEOGRAPHY_CONSTRAINT_VARIABLES
+        ):
+            prepared = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
+            if prepared is not None:
+                apply_post_init_geography_input(
+                    self,
+                    lambda vn, p, v: original_core_set_input(self, vn, p, v),
+                    prepared,
+                )
+                return
+        return original_core_set_input(self, variable_name, period, value)
+
+    CoreSimulation.set_input = wrapped_core_set_input
     SimulationBuilder.build_from_variables = wrapped_build_from_variables
     SimulationBuilder.build_from_entities = wrapped_build_from_entities
     _GEOGRAPHY_SYNC_INSTALLED = True
