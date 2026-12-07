@@ -1872,37 +1872,30 @@ def install_geography_spine_sync() -> None:
                         default_year=default_year,
                     )
                     continue
+                var_obj = tax_benefit_system.variables.get(key)
+                var_vtype = getattr(var_obj, "value_type", str)
+                blank_scalar = (
+                    False if var_vtype is bool else (0 if var_vtype is int else "")
+                )
                 if isinstance(raw_val, Mapping):
-                    new_map = dict(raw_val)
+                    new_map = {}
                     changed_map = False
                     for p_k, p_val in raw_val.items():
+                        y_str = _period_to_year_str(p_k)
+                        if p_val is None:
+                            changed_map = True
+                            continue
                         vals = (
                             list(p_val)
                             if isinstance(p_val, (list, tuple, np.ndarray))
                             else [p_val]
                         )
-                        for v in vals:
-                            if v is not None:
+                        for i_v, v in enumerate(vals):
+                            if v is None:
+                                if y_str is not None:
+                                    blank_flat_slots.add((key, y_str, i_v))
+                            else:
                                 resolve_block_geoid({key: v})
-                        if key != "state_fips" and (
-                            p_val is None
-                            or (
-                                isinstance(p_val, (list, tuple, np.ndarray))
-                                and any(v is None for v in p_val)
-                            )
-                        ):
-                            if p_val is None:
-                                new_map[p_k] = ""
-                                changed_map = True
-                            elif not (
-                                key == "county_fips"
-                                and any(
-                                    v is not None and not isinstance(v, (str, bytes))
-                                    for v in p_val
-                                )
-                            ):
-                                new_map[p_k] = ["" if v is None else v for v in p_val]
-                                changed_map = True
                         if (
                             key == "county_fips"
                             and isinstance(p_val, (list, tuple))
@@ -1915,20 +1908,36 @@ def install_geography_spine_sync() -> None:
                                 ["" if v is None else v for v in p_val], dtype=object
                             )
                             changed_map = True
+                        elif isinstance(p_val, (list, tuple, np.ndarray)) and any(
+                            v is None for v in p_val
+                        ):
+                            new_map[p_k] = [
+                                blank_scalar if v is None else v for v in p_val
+                            ]
+                            changed_map = True
+                        else:
+                            new_map[p_k] = p_val
                     if changed_map:
-                        normalized_input[key] = new_map
+                        if new_map:
+                            normalized_input[key] = new_map
+                        else:
+                            normalized_input.pop(key, None)
                 else:
+                    if raw_val is None:
+                        normalized_input.pop(key, None)
+                        continue
                     vals = (
                         list(raw_val)
                         if isinstance(raw_val, (list, tuple, np.ndarray))
                         else [raw_val]
                     )
-                    for v in vals:
-                        if v is not None:
+                    for i_v, v in enumerate(vals):
+                        if v is None:
+                            if default_year is not None:
+                                blank_flat_slots.add((key, default_year, i_v))
+                        else:
                             resolve_block_geoid({key: v})
-                    if key != "state_fips" and raw_val is None:
-                        normalized_input[key] = ""
-                    elif (
+                    if (
                         key == "county_fips"
                         and isinstance(raw_val, (list, tuple))
                         and any(
@@ -1939,18 +1948,56 @@ def install_geography_spine_sync() -> None:
                         normalized_input[key] = np.array(
                             ["" if v is None else v for v in raw_val], dtype=object
                         )
-                    elif (
-                        key != "state_fips"
-                        and isinstance(raw_val, (list, tuple, np.ndarray))
-                        and any(v is None for v in raw_val)
+                    elif isinstance(raw_val, (list, tuple, np.ndarray)) and any(
+                        v is None for v in raw_val
                     ):
                         normalized_input[key] = [
-                            "" if v is None else v for v in raw_val
+                            blank_scalar if v is None else v for v in raw_val
                         ]
             call_input = normalized_input
-        sim = original_build_from_variables(
-            self, tax_benefit_system, call_input, simulation
-        )
+        build_tbs = tax_benefit_system
+        if (
+            getattr(tax_benefit_system, "_us_geography_spine", False)
+            and simulation is not None
+            and isinstance(call_input, Mapping)
+            and "county_fips" in call_input
+            and hasattr(
+                getattr(tax_benefit_system, "spm_forecast_provider", None), "snapshot"
+            )
+        ):
+            # If a preallocated simulation shares the caller's tax_benefit_system,
+            # isolate its SPM provider BEFORE Core's build_from_variables calls
+            # simulation.set_input("county_fips", ...), which would otherwise
+            # record non-text receipts onto the shared provider.
+            raw_cf = call_input["county_fips"]
+            cf_items = (
+                list(raw_cf.values()) if isinstance(raw_cf, Mapping) else [raw_cf]
+            )
+            has_non_text_cf = False
+            for item in cf_items:
+                seq = (
+                    list(item)
+                    if isinstance(item, (list, tuple, np.ndarray))
+                    else [item]
+                )
+                if any(v is not None and not isinstance(v, (str, bytes)) for v in seq):
+                    has_non_text_cf = True
+                    break
+            if has_non_text_cf and (
+                getattr(simulation, "tax_benefit_system", None) is tax_benefit_system
+            ):
+                from copy import copy as shallow_copy
+
+                isolated_tbs = shallow_copy(tax_benefit_system)
+                isolated_tbs.spm_forecast_provider = (
+                    tax_benefit_system.spm_forecast_provider.snapshot(
+                        copy_receipts=False
+                    )
+                )
+                isolated_tbs.simulation = simulation
+                simulation.tax_benefit_system = isolated_tbs
+                build_tbs = isolated_tbs
+        sim = original_build_from_variables(self, build_tbs, call_input, simulation)
         if getattr(tax_benefit_system, "_us_geography_spine", False):
             resolve_simulation_geography(
                 sim,
@@ -1970,14 +2017,13 @@ def install_geography_spine_sync() -> None:
                     if cf_arr is not None and cf_arr.dtype.kind not in "SU":
                         non_text_entries.append((kp, cf_arr))
                 if non_text_entries:
-                    from policyengine_us.spm import SPMSimulationMixin
-
-                    if not isinstance(sim, SPMSimulationMixin) and hasattr(
-                        provider, "snapshot"
-                    ):
+                    # Isolate sim's SPM provider whenever sim shares the caller's
+                    # tax_benefit_system.spm_forecast_provider (covers simulation=None,
+                    # preallocated CoreSimulation, and preallocated country Simulation).
+                    if hasattr(provider, "snapshot"):
                         from copy import copy as shallow_copy
 
-                        isolated_tbs = shallow_copy(tax_benefit_system)
+                        isolated_tbs = shallow_copy(sim.tax_benefit_system)
                         isolated_tbs.spm_forecast_provider = provider.snapshot(
                             copy_receipts=False
                         )

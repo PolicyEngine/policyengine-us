@@ -281,65 +281,58 @@ class state_fips(Variable):
         missing = out == 0
         if missing.any():
             # If block_geoid is absent (e.g. outlying territory such as Guam 66,
-            # MP 69, PR 72, VI 78), carry forward prior-period territory state_fips
-            # or derive state_fips from an explicit 5-digit county_fips input
-            # before defaulting to CA.
+            # MP 69, PR 72, VI 78, or a legacy dataset without block_geoid),
+            # resolve each missing row from the most recent explicit county_fips
+            # or state_fips at or before this period before defaulting to CA.
             simulation = household.simulation
             from policyengine_us.tools.geography.block_resolver import (
-                OUTLYING_TERRITORY_STATE_FIPS,
                 STATE_FIPS_TO_CODE,
             )
 
             sf_holder = simulation.get_holder("state_fips")
-            prior_sf_periods = sorted(
-                (kp for kp in sf_holder.get_known_periods() if kp.start < period.start),
+            cf_holder = simulation.get_holder("county_fips")
+            candidate_periods = sorted(
+                {
+                    kp
+                    for kp in (
+                        list(sf_holder.get_known_periods())
+                        + list(cf_holder.get_known_periods())
+                    )
+                    if kp.start <= period.start
+                },
                 key=lambda kp: kp.start,
                 reverse=True,
             )
-            for kp in prior_sf_periods:
-                sf_arr = sf_holder.get_array(kp, simulation.branch_name)
-                if sf_arr is None:
-                    continue
-                sf_list = np.asarray(sf_arr).tolist()
-                for idx in np.flatnonzero(missing).tolist():
-                    if (
-                        idx < len(sf_list)
-                        and int(sf_list[idx]) in OUTLYING_TERRITORY_STATE_FIPS
-                    ):
-                        out[idx] = int(sf_list[idx])
-                missing = out == 0
-                if not missing.any():
-                    break
-        if missing.any():
-            cf_holder = simulation.get_holder("county_fips")
-            cf_arr = cf_holder.get_array(period, simulation.branch_name)
-            if cf_arr is None:
-                prior_periods = sorted(
-                    (
-                        kp
-                        for kp in cf_holder.get_known_periods()
-                        if kp.start < period.start
-                    ),
-                    key=lambda kp: kp.start,
-                    reverse=True,
-                )
-                for kp in prior_periods:
-                    cf_arr = cf_holder.get_array(kp, simulation.branch_name)
-                    if cf_arr is not None:
+            for kp in candidate_periods:
+                if kp.start < period.start:
+                    sf_arr = sf_holder.get_array(kp, simulation.branch_name)
+                    if sf_arr is not None:
+                        sf_list = np.asarray(sf_arr).tolist()
+                        for idx in np.flatnonzero(missing).tolist():
+                            if idx < len(sf_list):
+                                sf_val = int(sf_list[idx])
+                                if sf_val in STATE_FIPS_TO_CODE:
+                                    out[idx] = sf_val
+                        missing = out == 0
+                        if not missing.any():
+                            break
+                cf_arr = cf_holder.get_array(kp, simulation.branch_name)
+                if cf_arr is not None:
+                    cf_list = np.asarray(cf_arr).tolist()
+                    for idx in np.flatnonzero(missing).tolist():
+                        if idx >= len(cf_list) or cf_list[idx] is None:
+                            continue
+                        raw = cf_list[idx]
+                        text = (
+                            raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+                        ).strip()
+                        if len(text) == 5 and text.isascii() and text.isdigit():
+                            sf_val = int(text[:2])
+                            if sf_val in STATE_FIPS_TO_CODE:
+                                out[idx] = sf_val
+                    missing = out == 0
+                    if not missing.any():
                         break
-            if cf_arr is not None:
-                cf_list = np.asarray(cf_arr).tolist()
-                for idx in np.flatnonzero(missing).tolist():
-                    if idx >= len(cf_list) or cf_list[idx] is None:
-                        continue
-                    raw = cf_list[idx]
-                    text = (
-                        raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
-                    ).strip()
-                    if len(text) == 5 and text.isascii() and text.isdigit():
-                        sf = int(text[:2])
-                        if sf in STATE_FIPS_TO_CODE:
-                            out[idx] = sf
         out = where(out == 0, 6, out)
         return out
 

@@ -1708,3 +1708,92 @@ def test_us_round10_guam_blank_carry_block_blank_prealloc_spm_and_flat_empty_blo
             situation={"age": {2025: 35}, "block_geoid": {2025: blk_val}}
         )
         assert s_emp.calculate("block_geoid", 2025)[0] == "060014001001009"
+
+
+def test_us_round11_legacy_gu_to_ny_carry_prealloc_us_spm_and_flat_null_in_nyc():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import CountryTaxBenefitSystem
+    from spm_calculator.errors import SPMInputError
+
+    # 1. Legacy dataset Guam 2024 -> NY 2025 -> omitted geo 2026 keeps NY ($2,643 tax), not Guam
+    def _mk_legacy(year, hh_extra):
+        return USSingleYearDataset(
+            time_period=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_family_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35.0],
+                    "employment_income": [60_000.0],
+                }
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            family=pd.DataFrame({"family_id": [1]}),
+            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+            household=pd.DataFrame(
+                {"household_id": [1], "household_weight": [1.0], **hh_extra}
+            ),
+        )
+
+    ds_move = USMultiYearDataset(
+        datasets=[
+            _mk_legacy(2024, {"state_fips": [66], "county_fips": ["66010"]}),
+            _mk_legacy(2025, {"state_fips": [36], "county_fips": ["36061"]}),
+            _mk_legacy(2026, {}),
+        ]
+    )
+    ms_move = Microsimulation(dataset=ds_move)
+    assert int(ms_move.calculate("state_fips", 2026).values[0]) == 36
+    assert float(
+        ms_move.calculate("state_income_tax", 2026).values[0]
+    ) == pytest.approx(2_643.0, abs=5.0)
+
+    # 2. Preallocated policyengine_us.Simulation with non-text county_fips does NOT contaminate shared_tbs
+    shared_tbs = CountryTaxBenefitSystem()
+    good_in = {
+        "age": {2025: [35, 35]},
+        "state_code": {2025: ["NY", "TX"]},
+        "county_fips": {2025: ["36061", "48113"]},
+    }
+    bad_in = {
+        "age": {2025: [35, 35]},
+        "state_code": {2025: ["NY", "TX"]},
+        "county_fips": {2025: [36061, "48113"]},
+    }
+    prealloc_us = Simulation(situation={"age": {2025: 35}})
+    prealloc_us.tax_benefit_system = shared_tbs
+    sim_bad = SimulationBuilder().build_from_variables(
+        shared_tbs, bad_in, simulation=prealloc_us
+    )
+    with pytest.raises(SPMInputError) as bad_err:
+        sim_bad.calculate("spm_unit_spm_threshold", 2025)
+    assert bad_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+    sim_good = SimulationBuilder().build_from_variables(shared_tbs, good_in)
+    good_vals = sim_good.calculate("spm_unit_spm_threshold", 2025)
+    assert float(good_vals[0]) == pytest.approx(22_090.94, abs=5.0)
+    assert float(good_vals[1]) == pytest.approx(20_728.90, abs=5.0)
+
+    # 3. Flat block_geoid="360610001001000" + in_nyc=None works cleanly ($1,715.49 NYC tax)
+    flat_null_nyc = {
+        "age": {2025: 35},
+        "employment_income": {2025: 60_000},
+        "block_geoid": {2025: "360610001001000"},
+        "in_nyc": None,
+    }
+    for s_nyc in (
+        Simulation(situation=flat_null_nyc),
+        SimulationBuilder().build_from_variables(
+            CountryTaxBenefitSystem(), flat_null_nyc
+        ),
+    ):
+        assert bool(s_nyc.calculate("in_nyc", 2025)[0]) is True
+        assert float(s_nyc.calculate("nyc_income_tax", 2025)[0]) == pytest.approx(
+            1_715.49, abs=1.0
+        )
