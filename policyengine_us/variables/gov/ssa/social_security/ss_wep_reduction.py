@@ -8,7 +8,8 @@ class ss_wep_reduction(Variable):
     label = "Social Security Windfall Elimination Provision reduction"
     documentation = (
         "Monthly reduction to the Primary Insurance Amount for a worker with "
-        "a pension from employment not covered by Social Security."
+        "a pension from employment not covered by Social Security. It "
+        "currently changes only ss_pia, which no benefit amount reads yet."
     )
     unit = USD
     reference = (

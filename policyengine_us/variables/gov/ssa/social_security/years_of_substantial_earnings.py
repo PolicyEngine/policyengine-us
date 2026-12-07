@@ -9,7 +9,9 @@ class years_of_substantial_earnings(Variable):
     documentation = (
         "Years with covered earnings at or above the Social Security "
         "substantial earnings amount (years of coverage), used by the "
-        "Windfall Elimination Provision."
+        "Windfall Elimination Provision. It defaults to 0, so a worker with "
+        "a noncovered pension and no supplied value gets the 40% first "
+        "factor."
     )
     unit = "year"
     default_value = 0

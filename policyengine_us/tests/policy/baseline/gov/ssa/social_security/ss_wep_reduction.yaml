@@ -48,3 +48,25 @@
     # PIA = $1,233.92 - $307.20 = $926.72, rounded down to $926.70
     ss_wep_reduction: 307.2
     ss_pia: 926.70
+
+- name: Case 5, government and foreign pensions both count toward the limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_government_pension: 2_400
+    noncovered_other_pension: 6_000
+  output:
+    # Noncovered pension = $2,400 + $6,000 = $8,400, or $700 a month
+    # 2023 first bend point $1,115; 20 years: first factor 40%
+    # Factor reduction = (90% - 40%) x $1,115 = $557.50
+    # Half of the $700 monthly pension = $350, which binds
+    # Regular PIA = 90% x $1,115 + 32% x ($3,001 - $1,115) = $1,607.02
+    # PIA = $1,607.02 - $350 = $1,257.02, rounded down to $1,257.00
+    # The offset reads only the $200 monthly government pension:
+    # 2/3 x $200 = $133.33, rounded up to $133.40, x 12 = $1,600.80
+    noncovered_pension: 8_400
+    ss_wep_reduction: 350
+    ss_pia: 1_257.00
+    ss_gpo_amount: 1_600.80

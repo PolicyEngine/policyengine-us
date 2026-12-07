@@ -7,6 +7,7 @@ are statutory rates; projections use the system's January-keyed Q3 schedule.
 from decimal import Decimal, ROUND_HALF_UP
 
 import numpy as np
+from policyengine_core.commons.formulas import MONTHS_IN_YEAR
 from policyengine_core.model_api import Enum
 
 from policyengine_us.tools.ssa_cola_history import validate_cola_rounding_rule
@@ -145,6 +146,67 @@ def benefit_with_levers(person, period, component):
     # The calculator applies the complete payment policy before its
     # earnings test. Its public route must not repeat any of those factors.
     return np.where(reported, reported_benefit, base)
+
+
+def _first_entitled_month(person, period, component):
+    """First month of the period year with entitlement (13 if none)."""
+    prefix = f"social_security_{component}"
+    year = period.start.year
+    entitlement_year = person(f"{prefix}_entitlement_year", period)
+    entitlement_month = np.clip(
+        person(f"{prefix}_entitlement_month", period), 1, MONTHS_IN_YEAR
+    )
+    # An entitlement year of zero means the date was not supplied, so the
+    # benefit is treated as payable for the whole year.
+    return np.select(
+        [entitlement_year == year, entitlement_year > year],
+        [entitlement_month, MONTHS_IN_YEAR + 1],
+        1,
+    )
+
+
+def government_pension_offsets(person, period):
+    """Annual Government Pension Offset borne by dependents and survivors benefits.
+
+    42 U.S.C. 402(k)(5)(A) reduces the benefit for each month, but not below
+    zero, by the monthly offset. Each benefit is treated as paid evenly from
+    its first month of entitlement in the year through December. A spouse's
+    benefit ends when the worker dies (402(b)(1)(F)) and only one of these
+    benefits is paid for a month (402(k)(2)(B)), so when a survivor's benefit
+    begins later in the year, the dependents benefit is treated as ending the
+    month before. In any month both are payable, the dependents benefit bears
+    the offset first.
+    """
+    monthly_offset = person("ss_gpo_amount", period) / MONTHS_IN_YEAR
+    if not np.any(monthly_offset > 0):
+        no_offset = np.zeros_like(monthly_offset)
+        return no_offset, no_offset
+    dependents = benefit_with_levers(person, period, "dependents")
+    survivors = benefit_with_levers(person, period, "survivors")
+    dependents_start = _first_entitled_month(person, period, "dependents")
+    survivors_start = _first_entitled_month(person, period, "survivors")
+    dependents_end = np.where(
+        (survivors > 0) & (survivors_start > dependents_start),
+        survivors_start - 1,
+        MONTHS_IN_YEAR,
+    )
+    dependents_months = np.maximum(dependents_end - dependents_start + 1, 0)
+    survivors_months = MONTHS_IN_YEAR + 1 - survivors_start
+    shared_months = np.maximum(
+        dependents_end - np.maximum(dependents_start, survivors_start) + 1, 0
+    )
+    monthly_dependents = dependents / np.maximum(dependents_months, 1)
+    monthly_survivors = survivors / np.maximum(survivors_months, 1)
+    dependents_offset = dependents_months * np.minimum(
+        monthly_dependents, monthly_offset
+    )
+    unabsorbed_offset = np.maximum(monthly_offset - monthly_dependents, 0)
+    survivors_offset = shared_months * np.minimum(
+        monthly_survivors, unabsorbed_offset
+    ) + (survivors_months - shared_months) * np.minimum(
+        monthly_survivors, monthly_offset
+    )
+    return dependents_offset, survivors_offset
 
 
 def selected_reported_benefit(person, period, component):
