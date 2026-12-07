@@ -76,22 +76,40 @@ class medicaid_ltss_interest_income(Variable):
         if sim is not None:
             bn = getattr(sim, "branch_name", "default")
             gu_h = person.get_holder("medicaid_ltss_gross_unearned_income")
-            if gu_h is not None and period in gu_h.get_input_periods(branch_name=bn):
-                mk_h = person.get_holder(
+            mk_h = (
+                person.get_holder(
                     "medicaid_ltss_gross_unearned_income_sparse_explicit_marker"
                 )
-                if mk_h is not None and period in mk_h.get_input_periods(
-                    branch_name=bn
-                ):
-                    gu_direct_row = np.asarray(
-                        person(
-                            "medicaid_ltss_gross_unearned_income_sparse_explicit_marker",
-                            period,
-                        ),
-                        dtype=bool,
-                    )
-                else:
-                    gu_direct_row = np.ones(person.count, dtype=bool)
+                if "medicaid_ltss_gross_unearned_income_sparse_explicit_marker"
+                in sim.tax_benefit_system.variables
+                else None
+            )
+            mk2_h = (
+                person.get_holder("medicaid_ltss_gross_unearned_income_explicit_marker")
+                if "medicaid_ltss_gross_unearned_income_explicit_marker"
+                in sim.tax_benefit_system.variables
+                else None
+            )
+            if mk_h is not None and period in mk_h.get_input_periods(branch_name=bn):
+                gu_direct_row = np.asarray(
+                    person(
+                        "medicaid_ltss_gross_unearned_income_sparse_explicit_marker",
+                        period,
+                    ),
+                    dtype=bool,
+                )
+            elif mk2_h is not None and period in mk2_h.get_input_periods(
+                branch_name=bn
+            ):
+                gu_direct_row = np.asarray(
+                    person(
+                        "medicaid_ltss_gross_unearned_income_explicit_marker",
+                        period,
+                    ),
+                    dtype=bool,
+                )
+            elif gu_h is not None and period in gu_h.get_input_periods(branch_name=bn):
+                gu_direct_row = np.ones(person.count, dtype=bool)
             ssi_u_h = person.get_holder("ssi_unearned_income")
             if ssi_u_h is not None and period.this_year in ssi_u_h.get_input_periods(
                 branch_name=bn
