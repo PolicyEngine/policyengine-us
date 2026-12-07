@@ -2343,3 +2343,130 @@ def test_us_round19_rejected_rebuild_restore_sales_tax_carry_and_state_only_tx_c
     assert int(sim_tx.calculate("state_fips", 2026)[0]) == 48
     assert str(sim_tx.calculate("county_fips", 2026)[0]) == "48001"
 
+
+def test_us_round20_transactional_rebuild_sales_tax_county_place_blank_fmr_and_guam_none():
+    """Round-20 regressions:
+    1. Rejected 2-row rebuild leaves 1-row Manhattan wages, block, and taxes intact.
+    2. Successful Manhattan -> Dallas rebuild clears stale state/NYC tax caches.
+    3. 2025 Manhattan -> 2026 county=WESTCHESTER_COUNTY_NY or place_fips=49121 updates county/sales tax.
+    4. GU -> TX with blank '' or None county_fips cell derives 48001 and non-zero HUD FMR.
+    5. GU + NY set_input('zip_code', 2026, [None, '10001']) preserves GU (zero state tax).
+    """
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import system
+
+    # 1 & 2. Transactional rebuild (rejected 2-row + successful Manhattan -> Dallas)
+    s1 = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "age": {2026: 35},
+            "employment_income": {2026: 60_000},
+            "block_geoid": {2026: "360610001001000"},
+        },
+    )
+    st_ny = float(s1.calculate("state_income_tax", 2026)[0])
+    nyc_ny = float(s1.calculate("nyc_income_tax", 2026)[0])
+    assert st_ny > 0 and nyc_ny > 0
+    with pytest.raises(ValueError):
+        SimulationBuilder().build_from_dict(
+            system,
+            {
+                "employment_income": {2026: [90_000, 80_000]},
+                "state_code": {2026: [None, None]},
+            },
+            simulation=s1,
+        )
+    assert s1.calculate("block_geoid", 2026).tolist() == ["360610001001000"]
+    assert s1.calculate("employment_income", 2026).tolist() == [60_000.0]
+    assert float(s1.calculate("nyc_income_tax", 2026)[0]) == pytest.approx(nyc_ny)
+
+    SimulationBuilder().build_from_dict(
+        system,
+        {
+            "age": {2026: 35},
+            "employment_income": {2026: 60_000},
+            "block_geoid": {2026: "481130005021008"},
+        },
+        simulation=s1,
+    )
+    assert s1.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(s1.calculate("state_income_tax", 2026)[0]) == 0.0
+    assert float(s1.calculate("nyc_income_tax", 2026)[0]) == 0.0
+
+    # 3 & 4. Dataset county/place transitions & blank county_fips FMR
+    def _year(y, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=1.0, **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    s_west = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
+                _year(2026, state_fips=[36], county=["WESTCHESTER_COUNTY_NY"]),
+            ]
+        )
+    )
+    assert s_west.calculate("county_fips", 2026).tolist() == ["36119"]
+    assert s_west.calculate("in_nyc", 2026).tolist() == [False]
+    assert s_west.calculate("local_sales_tax_table", 2026).tolist() == ["B"]
+    assert float(s_west.calculate("combined_sales_tax_rate", 2026).iloc[0]) < 0.088
+
+    s_mv = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
+                _year(2026, state_fips=[36], place_fips=["49121"]),
+            ]
+        )
+    )
+    assert s_mv.calculate("county_fips", 2026).tolist() == ["36119"]
+    assert s_mv.calculate("in_nyc", 2026).tolist() == [False]
+    assert float(s_mv.calculate("combined_sales_tax_rate", 2026).iloc[0]) == pytest.approx(0.08375)
+    assert s_mv.calculate("local_sales_tax_table", 2026).tolist() == ["B"]
+
+    for cf_val in ("", None):
+        s_tx = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _year(2025, state_fips=[66], county_fips=["66010"]),
+                    _year(2026, state_fips=[48], county_fips=[cf_val]),
+                ]
+            )
+        )
+        assert s_tx.calculate("county_fips", 2026).tolist() == ["48001"]
+        assert float(s_tx.calculate("hud_fair_market_rent", 2026).iloc[0]) > 5000.0
+
+    # 5. GU + NY partial ZIP edit preserves GU
+    s_gu = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2026: 35}, "employment_income": {2026: 60_000}},
+                "p1": {"age": {2026: 35}, "employment_income": {2026: 60_000}},
+            },
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {2026: "GU"}},
+                "h1": {"members": ["p1"], "state_code": {2026: "NY"}},
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+        }
+    )
+    s_gu.set_input("zip_code", 2026, [None, "10001"])
+    assert s_gu.calculate("state_code_str", 2026).tolist() == ["GU", "NY"]
+    assert float(s_gu.calculate("state_income_tax", 2026)[0]) == 0.0
+
+
