@@ -1,9 +1,12 @@
 # Florida SNAP utility allowances for FY2016 through FY2021, checked against
-# Florida Administrative Code rule 65A-1.603:
-# - FY2016 amounts (SUA $345, BUA $274, telephone $37): final rule text,
-#   notice 17051938, https://www.flrules.org/Gateway/View_notice.asp?id=17051938
-# - FY2017 amounts (SUA $338, BUA $270, telephone $39): final rule text,
-#   notice 19006003, https://www.flrules.org/Gateway/View_notice.asp?id=19006003
+# the final rule texts of Florida Administrative Code rule 65A-1.603
+# (https://www.flrules.org/Gateway/View_notice.asp?id=<notice>):
+# - FY2016 (SUA $345, BUA $274, telephone $37): notice 17051938
+# - FY2017 (SUA $338, BUA $270, telephone $39): notice 19006003
+# - FY2018 (SUA $347): notice 20196290
+# - FY2019 (BUA $290): notice 20715434
+# - FY2020 (BUA $291): notice 22623812
+# - FY2021 (BUA $293): notice 23862211
 # The model dates each fiscal year's amounts October 1. Florida's basic
 # utility allowance (BUA) is the model's limited utility allowance (LUA).
 
@@ -78,8 +81,8 @@
         members: [person]
         state_code: FL
   output:
-    # 65A-1.603(2), notice 19006003: $338; the FY2018 amount of $347 is
-    # already stored.
+    # 65A-1.603(2): $338 (notice 19006003), then the stored FY2018
+    # amount of $347 (notice 20196290).
     snap_utility_allowance:
       2017-01: 338
       2017-09: 338
@@ -159,8 +162,9 @@
     snap_utility_allowance_type:
       2019-01: LUA
       2019-10: LUA
-    # Stored FY2019 ($290) and FY2020 ($291) BUA amounts, which apply once
-    # the BUA is active for Florida before October 2021.
+    # 65A-1.603(3): the stored FY2019 ($290, notice 20715434) and FY2020
+    # ($291, notice 22623812) BUA amounts, which apply once the BUA is
+    # active for Florida before October 2021.
     snap_utility_allowance:
       2019-01: 290
       2019-10: 291
@@ -185,7 +189,7 @@
   output:
     snap_utility_allowance_type:
       2021-09: LUA
-    # Stored FY2021 BUA amount.
+    # 65A-1.603(3): the stored FY2021 BUA amount ($293, notice 23862211).
     snap_utility_allowance:
       2021-09: 293
 
