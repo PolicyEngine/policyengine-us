@@ -635,7 +635,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if mk_arr is None:
                     return np.full(person.count, True, dtype=bool)
                 bm = np.asarray(mk_arr, dtype=bool)
-                if person.count == bm.shape[0]:
+                if bm.shape[0] == person.count:
                     return bm
                 if bm.shape[0] > 0 and person.count % bm.shape[0] == 0:
                     return np.tile(bm, person.count // bm.shape[0])
