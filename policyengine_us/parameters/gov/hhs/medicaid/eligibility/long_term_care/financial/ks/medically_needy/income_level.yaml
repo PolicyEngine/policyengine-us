@@ -1,0 +1,24 @@
+description: Kansas effective one-month institutional medically needy protected income level (100 percent of the SSI Federal Benefit Rate effective July 1, 2025 via CMS-approved SPA KS-25-0019 p. 2 & p. 46 disregard raising the nominal $475 PIL in K.A.R. 129-6-103(a)(3), enacted by 2025 Kansas Session Laws ch. 117 § 85(m) and 2026 Kansas Session Laws ch. 150 § 74(m)).
+values:
+  2025-01-01: 475
+  2025-07-01: 967
+  2026-01-01: 994
+  2027-01-01: 1_029
+metadata:
+  unit: currency-USD
+  period: month
+  uprating: gov.ssa.uprating
+  label: Kansas Medicaid LTSS effective medically needy monthly protected income level (1 person)
+  reference:
+    - title: Approved Kansas Medicaid State Plan Amendment KS-25-0019 (Effective July 1, 2025; 100% SSI FBR)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=2
+    - title: SSA 2027 Cost-of-Living Adjustment (COLA) Fact Sheet ($1,029 SSI FBR)
+      href: https://www.ssa.gov/news/en/cola/factsheets/2027.html
+    - title: 2025 Kansas Session Laws ch. 117 § 85(m) (SB 125)
+      href: https://sos.ks.gov/publications/sessionlaws/2025/Chapter-117-SB-125.html
+    - title: 2026 Kansas Session Laws ch. 150 § 74(m) (HB 2513)
+      href: https://sos.ks.gov/publications/sessionlaws/2026/Chapter-150-HB-2513.html
+    - title: K.A.R. 129-6-54(b)(1)(C), (d)(2)(B) (Long-term care one-month spenddown)
+      href: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-54
+    - title: K.A.R. 129-6-103(a)(3) (Nominal protected income level table)
+      href: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-103

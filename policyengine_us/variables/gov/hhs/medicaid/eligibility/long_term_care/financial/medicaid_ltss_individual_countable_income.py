@@ -1037,7 +1037,14 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     # Apply float64 precision residuals for directly supplied QIT-adjusted
     # earned/unearned income above $131,072 in LA/WV/MD (e.g., WV
     # $300,000.01 - $297,018.00 excluded = $2,982.01 > $2,982 cap).
-    b10_qit_state = (state == states.LA) | (state == states.WV) | (state == states.MD)
+    b10_qit_state = (
+        (state == states.LA)
+        | (state == states.WV)
+        | (state == states.MD)
+        | (state == states.NC)
+        | (state == states.KS)
+        | (state == states.NE)
+    )
     if np.any(b10_qit_state):
         sim_qit = getattr(person, "simulation", None)
         bn_qit = getattr(sim_qit, "branch_name", "default")
@@ -1373,6 +1380,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         return where(
             batch3_state | batch4_state | batch5_state,
@@ -1781,6 +1791,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
             | (state == states.CO)
         )
         earned = where(
@@ -2005,6 +2018,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             | (state == states.LA)
             | (state == states.WV)
             | (state == states.MD)
+            | (state == states.NC)
+            | (state == states.KS)
+            | (state == states.NE)
         )
         unearned = where(
             in_used_annual_unearned,
@@ -2498,6 +2514,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.LA)
         | (state == states.WV)
         | (state == states.MD)
+        | (state == states.NC)
+        | (state == states.KS)
+        | (state == states.NE)
     )
     sc_avg_raw = _recover_cents(
         person("sc_medicaid_ltss_continuing_averaged_monthly_income", period)
@@ -2840,8 +2859,20 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             0.0,
         ),
     )
-    federal_non_income_raw = _recover_cents(
-        max_(person("medicaid_ltss_excluded_non_income", period), 0)
+    federal_non_income_raw32 = max_(
+        person("medicaid_ltss_excluded_non_income", period), 0
+    )
+    federal_non_income_res = person(
+        "medicaid_ltss_excluded_non_income_precision_residual", period
+    )
+    federal_non_income_raw = np.where(
+        federal_non_income_res != 0,
+        np.maximum(
+            np.asarray(federal_non_income_raw32, dtype=np.float32).astype(np.float64)
+            + np.asarray(federal_non_income_res, dtype=np.float32).astype(np.float64),
+            0.0,
+        ),
+        _recover_cents(federal_non_income_raw32),
     )
     federal_non_income_state = (
         (state == states.GA)
@@ -2868,6 +2899,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         | (state == states.LA)
         | (state == states.WV)
         | (state == states.MD)
+        | (state == states.NC)
+        | (state == states.KS)
+        | (state == states.NE)
     )
     sc_avg_fed_non_inc_raw = _recover_cents(
         max_(

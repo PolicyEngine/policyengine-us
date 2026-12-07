@@ -1,0 +1,13 @@
+description: Nebraska one-month institutional medically needy income limit (MNIL) for a household of one (477 Neb. Admin. Code ch. 25 §§ 002.01-003.03; NE DHHS 477-000-012).
+values:
+  2025-01-01: 392
+  2026-01-01: 392
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska Medicaid LTSS medically needy monthly income limit (1 person)
+  reference:
+    - title: 477 Neb. Admin. Code ch. 25 §§ 002-003 (Medically Needy / Share of Cost)
+      href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-25-SS-002
+    - title: NE DHHS Appendix 477-000-012 (Program Standards, rev. Oct. 29, 2026)
+      href: https://dhhs.ne.gov/Documents/477-000-012.pdf

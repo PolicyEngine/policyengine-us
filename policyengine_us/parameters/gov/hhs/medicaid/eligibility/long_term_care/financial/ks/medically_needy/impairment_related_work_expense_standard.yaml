@@ -1,0 +1,13 @@
+description: Kansas institutional Medicaid standard monthly Impairment-Related Work Expense (IRWE) earned-income deduction for non-blind applicants reporting allowable work expenses (KDHE Medical KEESM § 8151; verified actual expenses above this standard are allowed).
+values:
+  2025-01-01: 100
+  2026-01-01: 100
+metadata:
+  unit: currency-USD
+  period: month
+  label: Kansas Medicaid LTSS institutional IRWE standard deduction
+  reference:
+    - title: KDHE Medical KEESM § 8151 (Deduction From Earned Income, Oct. 2026)
+      href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/8000/8100/8150-Determination-of-Countable-Income.htm
+    - title: K.A.R. 129-6-111 (Earned income deductions)
+      href: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-111

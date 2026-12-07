@@ -1,0 +1,13 @@
+description: Nebraska institutional Medicaid individual countable resource limit ($4,000 for single/community-spouse institutionalized applicants and each dual-institutional spouse; 477 Neb. Admin. Code ch. 26 § 003.03(A),(D) & NE DHHS 477-000-012).
+values:
+  2025-01-01: 4000
+  2026-01-01: 4000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska Medicaid LTSS individual countable resource limit
+  reference:
+    - title: 477 Neb. Admin. Code ch. 26 § 003.03(A), (D) (Institutionalized Spouse Resource Limit)
+      href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-26-SS-003
+    - title: NE DHHS Appendix 477-000-012 (Resource Limits, rev. Oct. 29, 2026)
+      href: https://dhhs.ne.gov/Documents/477-000-012.pdf

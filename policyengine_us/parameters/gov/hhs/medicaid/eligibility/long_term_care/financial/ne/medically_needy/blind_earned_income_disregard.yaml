@@ -1,0 +1,11 @@
+description: Nebraska ABD earned-income disregard for blind or blind-aged clients ($85 plus one-half of remainder, versus $65 plus one-half for aged/disabled clients; 477 Neb. Admin. Code ch. 22 § 005.01(B)(i)(2)).
+values:
+  2025-01-01: 85
+  2026-01-01: 85
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska Medicaid LTSS blind earned-income flat disregard
+  reference:
+    - title: 477 Neb. Admin. Code ch. 22 § 005.01(B)(i)(2) (Blind or blind-aged earned income disregard)
+      href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-005
