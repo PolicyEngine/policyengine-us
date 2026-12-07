@@ -22,7 +22,7 @@ class ia_health_insurance_deduction(Variable):
         "https://revenue.iowa.gov/media/2811/download?inline#page=71",
         # PDF pages 68-69
         "https://revenue.iowa.gov/media/4152/download?inline#page=68",
-        # PDF pages 72-73
+        # PDF pages 72-74
         "https://revenue.iowa.gov/media/4435/download?inline#page=72",
     )
     defined_for = StateCode.IA
@@ -54,7 +54,9 @@ class ia_health_insurance_deduction(Variable):
         )
         # An itemizer deducts the part of the Schedule A premiums that the
         # medical expense floor disallowed, in proportion to total medical
-        # expenses (Schedule A lines 1 and 4).
+        # expenses (Schedule A lines 1 and 4). Iowa Code 422.7(18)(a) allows
+        # premiums "to the extent not otherwise deducted in computing federal
+        # taxable income", so this applies from 2023.
         medical_expenses = tax_unit("itemized_medical_expenses", period)
         medical_deduction = tax_unit("medical_expense_deduction", period)
         deducted_share = np.divide(

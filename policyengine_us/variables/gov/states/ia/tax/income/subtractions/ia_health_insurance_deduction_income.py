@@ -25,6 +25,8 @@ class ia_health_insurance_deduction_income(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ia.tax.income
         # Worksheet line 1, computed without the deduction itself (line 2f).
+        # Iowa taxable income on IA 1040 line 4 can be negative here, since
+        # IA 1040 line 3 may be negative.
         other_subtractions = [
             variable
             for variable in p.taxable_income.subtractions
@@ -35,7 +37,7 @@ class ia_health_insurance_deduction_income(Variable):
         )
         additions = tax_unit("ia_additions_consolidated", period)
         federal_taxable_income = tax_unit("taxable_income", period)
-        taxable_income = max_(0, federal_taxable_income + additions - subtractions)
+        taxable_income = federal_taxable_income + additions - subtractions
         # Line 2a: the federal standard or itemized deduction, to the extent
         # it does not exceed federal adjusted gross income.
         itemizes = tax_unit("tax_unit_itemizes", period)
