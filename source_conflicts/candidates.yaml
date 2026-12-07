@@ -21993,3 +21993,355 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. The screen applies the service/application-year federally indexed CSRA bounds under 42 U.S.C. section 1396r-5(c)(2), (f)(2)(A), and (g) over OAC 317:35-19-21(a)(3)(B)(ii), (viii) (NF) and OAC 317:35-9-68(a)(3)(B)(ii), (viii) (ICF/IID) entry-year frozen dollar caps.
+- id: us-ia:medicaid-ltss-mait-ceiling-strict-vs-inclusive
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Does Iowa's Medical Assistance Income Trust (MAIT) ceiling require total monthly income strictly less than 125% of the statewide average private-pay nursing facility charge under Iowa Code section 633C.3(1)-(2), or does it include income exactly equal to 125% as stated on the Iowa HHS LTSS webpage ("does not exceed")?
+  sources:
+  - kind: statute
+    citation: Iowa Code section 633C.3(1)-(2) (2026)
+    url: https://www.legis.iowa.gov/docs/code/633C.3.pdf
+  - kind: guidance
+    citation: Iowa HHS LTSS Nursing Facility Average Cost and MAIT webpage (July 1, 2025 - June 30, 2027)
+    url: https://hhs.iowa.gov/programs/welcome-iowa-medicaid/iowa-medicaid-programs/ltss
+  readings:
+    statute: Iowa Code section 633C.3(1) applies only when "the beneficiary's total monthly income is less than one hundred twenty-five percent of the average statewide charge for nursing facility services", while section 633C.3(2) requires all remaining trust funds to be paid out and counted as income when total monthly income is "at or above one hundred twenty-five percent".
+    other: The Iowa HHS LTSS webpage states that a person with a MAIT qualifies "only if the person's total gross monthly income does not exceed 125 percent of the statewide average".
+  example: In July 2026 (ordinary nursing-facility 125% MAIT ceiling = $12,002.50 per Iowa HHS Employees' Manual Title 8, Chapter I, printed p. 46 / PDF p. 17; Jan-Jun 2026 = $11,713.75), an Iowa nursing-facility applicant with exactly $12,002.50 in monthly gross income deposited into a MAIT has an invalid MAIT under Iowa Code section 633C.3(2) and fails ($12,002.50 countable), versus passing under the webpage's "does not exceed" phrasing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/ia/income_trust/maximum_monthly_income.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_mait_invalid.py
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Statute-first rule applies. Iowa Code section 633C.3(1)-(2) uses an unambiguous strict less-than boundary ("is less than" vs "is at or above"), invalidating a MAIT at exact equality ($11,713.75 Jan-Jun 2026; $12,002.50 Jul-Dec 2026 per Iowa HHS Employees' Manual Title 8, Chapter I, printed p. 46 / PDF p. 17).
+- id: us-ia:medicaid-ltss-csra-first-of-month-snapshot
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an Iowa institutional Medicaid applicant with a community spouse, is the CSRA snapshot measured as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A), or as of the first moment of the first day of the month of first entry under Iowa Admin. Code r. 441-75.82(3)(d)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(1)(A)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-75.82(3)(d) (2026 IAC Ch. 75, p. 74)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf#page=74
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(1)(A) computes the spousal share as of the beginning of the first continuous period of institutionalization (on or after September 30, 1989).
+    other: Iowa Admin. Code r. 441-75.82(3)(d) measures combined countable resources as of the first moment of the first day of the month of the spouse's first entry to a medical facility, which can differ after mid-month asset changes before admission.
+  example: An Iowa couple holding $200,000 on July 1 who spend $40,000 on an exempt home repair before nursing-facility entry on July 15 has a $160,000 snapshot ($80,000 CSRA) under 42 U.S.C. section 1396r-5(c)(1)(A) versus a $200,000 snapshot ($100,000 CSRA) under 441 IAC 75.82(3)(d).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_couple_countable_resources_at_first_institutionalization.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first caller contract. Callers supply the couple's countable resources as of the beginning of the first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A) in medicaid_ltss_couple_countable_resources_at_first_institutionalization.
+- id: us-nv:medicaid-ltss-unindexed-home-equity-manual
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: What is Nevada's 2026 Medicaid LTSS home-equity limit — the CPI-indexed federal minimum floor of $752,000 under 42 U.S.C. section 1396p(f)(1)(B)-(C), or the unindexed $713,000 figure printed in Nevada DWSS Medical Assistance Manual section F-115.4 (Aug. 2025)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(f)(1)(B)-(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm
+  - kind: guidance
+    citation: CMS Informational Bulletin (Dec. 9, 2025), 2026 SSI and Spousal Impoverishment Standards ($752,000 minimum home-equity limit)
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib12092025.pdf#page=3
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual section F-115.4 (Aug. 2025, p. 10)
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf#page=10
+  readings:
+    statute: 42 U.S.C. section 1396p(f)(1)(B)-(C) requires mandatory annual CPI-U indexing of the $500,000 federal minimum home-equity floor, which equals $752,000 for calendar year 2026.
+    other: Nevada DWSS Medical Assistance Manual section F-115.4 (Aug. 2025 edition, p. 10) prints the prior $713,000 figure ("Individuals with home equity interest exceeding $713,000 are ineligible for long-term care services").
+  example: A Nevada nursing-facility applicant with $720,000 in countable home equity passes the 2026 federal statutory $752,000 floor under 42 U.S.C. section 1396p(f) versus failing under NV MAM F-115.4's unindexed $713,000 text.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_home_equity_eligible.py
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. The screen enforces the CPI-indexed 2026 federal minimum ($752,000) under 42 U.S.C. section 1396p(f) rather than the unindexed $713,000 manual figure.
+- id: us-sc:medicaid-ltss-csra-flat-cap-below-federal-half
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For a South Carolina institutional Medicaid applicant with a community spouse and high snapshot countable resources, is the CSRA governed by the federal statutory formula max($66,480, min(snapshot / 2, $162,660)) under 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii), (g), and approved SPA SC-25-0011, or capped at a flat $66,480 as described in SC DHHS MPPM sections 304.14 and 304.15.02B?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii) and (g)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
+  - kind: plan
+    citation: Approved South Carolina Medicaid State Plan Amendment SC-25-0011, p. 10 ($66,480 state spousal resource standard)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/SC-25-0011.pdf#page=10
+  - kind: manual
+    citation: South Carolina DHHS Medicaid Policy and Procedures Manual sections 304.14 and 304.15.02B (eff. 01/01/26)
+    url: https://msp.scdhhs.gov/mppm/
+  readings:
+    statute: 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii) and (g) define the community spouse resource allowance as the greatest of (i) the state minimum standard (which a state may set up to the federal maximum, here $66,480) or (ii) the lesser of one-half of the couple's snapshot countable resources or the indexed federal maximum ($162,660 in 2026); the statute does not authorize a state to cap the 50% spousal share below the federal maximum.
+    other: SC MPPM sections 304.14 and 304.15.02B instruct workers to deduct a community spouse share "not to exceed $66,480" regardless of the couple's snapshot resources.
+  example: A South Carolina couple with $200,000 in first-institutionalization snapshot resources and $102,000 in current countable resources receives a $100,000 CSRA (half of snapshot, bounded between $66,480 and $162,660) and passes under 42 U.S.C. section 1396r-5(f)(2)(A)(i)-(ii), versus receiving only $66,480 and failing under SC MPPM 304.14/304.15.02B.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/sc/csra/state_minimum.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US sets South Carolina's state minimum CSRA standard to $66,480 under 42 U.S.C. section 1396r-5(f)(2)(A)(i) while preserving the statutory 50%-of-snapshot share up to the $162,660 federal maximum under section 1396r-5(f)(2)(A)(ii) and (g).
+- id: us-nv:medicaid-ltss-preapplication-csra-timing
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When a Nevada couple requests a preapplication spousal resource assessment in an earlier calendar year (e.g. 2025) and first applies for Institutional Medicaid in 2026, does the initial CSRA follow the 2026 application-year federal maximum ($162,660) under 42 U.S.C. section 1396r-5(c)(2)(B) and (f)(2), or lock to the earlier assessment year's standard ($157,920) under Nevada MAM F-115.2.2 and F-115.2.4?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396r-5(c)(2)(B) and (f)(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual F-115.2.2 and F-115.2.4 (Aug. 2025), pp. 6-7
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf#page=6
+  readings:
+    statute: 42 U.S.C. section 1396r-5(c)(2)(B) computes the community spouse resource allowance at the time of initial eligibility determination using the current calendar year's indexed federal standard under subsection (f)(2) and (g) ($162,660 in 2026).
+    other: Nevada MAM F-115.2.2 and F-115.2.4 state that the maximum federal spousal resource standard is locked to the year the institutionalized spouse applies for Medicaid or the year a preapplication resource-assessment request is received by the Division ($157,920 if requested in 2025).
+  example: In 2026, a Nevada couple with a 2025 preapplication assessment and $162,000 in combined countable resources ($2,000 applicant + $160,000 spouse) at first 2026 Medicaid application passes under 42 U.S.C. section 1396r-5(c)(2)(B) ($162,660 + $2,000 = $164,660 limit), versus failing under Nevada MAM F-115.2.2/$157,920 ($159,920 limit).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_csra_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. Initial eligibility in 2026 uses the 2026 application-year federal maximum CSRA ($162,660) under 42 U.S.C. section 1396r-5(c)(2)(B); continuing determinations after an earlier Medicaid approval preserve the prior award via nv_medicaid_ltss_prior_csra_award.
+- id: us-nv:medicaid-ltss-equal-division-community-only
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Nevada's Equal Division of Income fallback for institutionalized spouses living separate and apart, does the 50/50 split apply only to combined community income while keeping each spouse's separate property income unsplit under NRS sections 123.130 and 123.220 and Nevada State Plan Attachment 2.6-A Supplement 14, or does it divide total combined income including separate property under the broader wording of Nevada MAM E-210.3?
+  sources:
+  - kind: statute
+    citation: Nev. Rev. Stat. sections 123.130 and 123.220
+    url: https://www.leg.state.nv.us/NRS/NRS-123.html#NRS123Sec130
+  - kind: plan
+    citation: Nevada Medicaid State Plan Attachment 2.6-A Supplement 14 (TN No. 91-13, approved June 25, 1991, effective April 1, 1991)
+    url: https://www.nevadamedicaid.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/Sec2/Section2-6AttachmentASupplement14.pdf
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual E-210.3 (Nov. 2024), p. 4
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-200_MAABD_Budget_Methodology_Nov_24_ADA.pdf#page=4
+  readings:
+    statute: NRS sections 123.130 and 123.220 and Nevada's approved Medicaid State Plan Attachment 2.6-A Supplement 14 classify rents, issues, and profits of inherited or pre-marriage property as each spouse's separate property, so Equal Division of Income splits only combined countable community income while leaving each spouse's separate income unsplit (plus any spouse income actually made available).
+    other: Nevada MAM E-210.3 states more broadly to "Divide the total income of spouses who are living separate and apart (due to institutionalization only) equally between them" without explicitly carving out separate property income.
+  example: An institutionalized Nevada spouse with $3,500 monthly inherited separate rental income and a community spouse with $1,500 monthly wages fails the $2,982 cap under NRS section 123.130 and State Plan Supplement 14 ($3,500 separate + $1,500/2 = $4,250, falling back to name-on-check $3,500 > $2,982), whereas dividing total combined income under literal MAM E-210.3 wording would halve $5,000 to $2,500 and pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_applicant_separate_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/nv_medicaid_ltss_separate_income_deposited_to_qit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Statute and approved State Plan govern over broader manual wording. PolicyEngine US preserves legally separate income unsplit via medicaid_ltss_applicant_separate_income and supports explicit separate-income QIT funding attribution via nv_medicaid_ltss_separate_income_deposited_to_qit.
+- id: us-nv:medicaid-ltss-qit-earned-income-restriction
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: In Nevada's Institutional Medicaid Qualified Income Trust (Miller Trust) screen, may countable earned income (or mixed earned and unearned income) deposited into an otherwise qualifying QIT be excluded for financial eligibility under 42 U.S.C. section 1396p(d)(4)(B) and CMS State Medicaid Manual section 3259.7(C), or is QIT funding restricted exclusively to unearned income under Nevada MAM F-520.6(a)(2)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396p(d)(4)(B)(i)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm
+  - kind: guidance
+    citation: CMS State Medicaid Manual, Transmittal 64, section 3259.7(C) (Nov. 1994), pp. 3-3-109.34-109.35
+    url: https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/p45_03.zip
+  - kind: manual
+    citation: Nevada DWSS Medical Assistance Manual F-520.6(a)(2) and F-530 (MTL 03/25), p. 5
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/F-500_-_Treatment_of_Trusts.pdf#page=5
+  readings:
+    statute: 42 U.S.C. section 1396p(d)(4)(B)(i) covers a trust composed only of "pension, Social Security, and other income to the individual," and CMS State Medicaid Manual section 3259.7(C) states that "the trust must be composed only of income to the individual, from whatever source" and that "any income" placed in a qualifying Miller Trust is excluded when determining financial eligibility.
+    other: Nevada MAM F-520.6(a)(2) states that a Miller Trust must be "composed only of the individual's pensions, Social Security, and any other unearned income which the individual receives," omitting earned income and implying that wage-funded or mixed deposits do not qualify.
+  example: In 2026, a Nevada institutional applicant with $3,500 monthly wages depositing $600 into a QIT has $2,900 countable income and passes under 42 U.S.C. section 1396p(d)(4)(B) (versus $3,500 and failing under NV MAM F-520.6(a)(2)); similarly, an applicant with $500 wages + $3,000 unearned income depositing $200 wages and $700 unearned into a QIT has $2,600 countable income and passes under federal statute (versus $3,500 and failing under the manual).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_qit_adjusted_earned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_qit_adjusted_unearned_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US excludes both valid earned and unearned QIT deposits in Nevada under 42 U.S.C. section 1396p(d)(4)(B)(i) and CMS State Medicaid Manual section 3259.7(C), overriding Nevada MAM F-520.6(a)(2)'s unearned-only manual wording.
+- id: us-ia:medicaid-ltss-flat-rate-ltci-actual-use-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: Under Iowa's 300% special income and MAIT institutional Medicaid LTSS screen, is a flat-rate per-diem long-term care insurance benefit paid directly to the policyholder without regard to actual charges countable income under 42 U.S.C. section 1396b(f)(4)(C), 20 CFR section 416.1103(a)(5), Iowa Admin. Code r. 441-75.80(1), and SSA POMS SI 00815.050 D.2.c.1, or excluded when actually applied to covered medical care under Iowa HHS Employees' Manual Title 8 Chapter I (p. 23) and Chapter E (pp. 30 and 44, citing Youngberg v. Iowa DHS)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C)
+    url: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C
+  - kind: regulation
+    citation: 20 CFR section 416.1103(a)(5)
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1103.htm
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-75.80(1) (incorporating 20 CFR 416.101-416.2227 and SSA POMS Part 5)
+    url: https://www.legis.iowa.gov/docs/iac/rule/11-26-2025.441.75.80.pdf
+  - kind: guidance
+    citation: SSA POMS SI 00815.050 D.2.c.1
+    url: https://secure.ssa.gov/poms.nsf/lnx/0500815050
+  - kind: manual
+    citation: Iowa HHS Employees' Manual, Title 8, Chapter I (printed p. 23 / PDF p. 26)
+    url: https://hhs.iowa.gov/media/4015/download#page=26
+  - kind: manual
+    citation: Iowa HHS Employees' Manual, Title 8, Chapter E (printed pp. 30 and 44 / PDF pp. 35 and 49, citing Youngberg v. Iowa DHS, Polk Co. District Court No. AA3294, June 12, 2000)
+    url: https://hhs.iowa.gov/media/4011/download#page=49
+  readings:
+    statute: 42 U.S.C. section 1396b(f)(4)(C) bars section 1396a(r)(2) income disregards on the 300% special income cap, and 441 IAC 75.80(1) expressly incorporates 20 CFR 416.101-416.2227 and SSA POMS Part 5; SSA POMS SI 00815.050 D.2.c.1 states that "Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income."
+    other: Iowa HHS Employees' Manual Title 8 Chapter I (p. 23) and Chapter E (pp. 30 and 44) exclude flat-rate insurance benefits paid to the policyholder if the policy was purchased to pay for medical care with regard to anticipated charges, is payable only if the policyholder receives that care, and is actually applied to the member's cost of care.
+  example: An Iowa nursing-facility applicant with a $2,900 monthly pension and a $200 flat-rate per-diem LTCI benefit paid to the policyholder without regard to actual charges (even if applied to facility care) has $3,100 countable income and fails the $2,982 cap under 42 U.S.C. section 1396b(f)(4)(C) and 441 IAC 75.80(1) / POMS SI 00815.050 D.2.c.1, versus $2,900 and passing under Iowa HHS Manual Ch. I p. 23 & Ch. E pp. 30, 44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_qualifying_ltci_reimbursements.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_mait_invalid.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute (42 U.S.C. section 1396b(f)(4)(C)) and codified regulation (20 CFR section 416.1103(a)(5) & 441 IAC 75.80(1) incorporating SSA POMS SI 00815.050 D.2.c.1) govern over uncodified manual exceptions. Only qualifying medical reimbursements or restricted prospective medical payments under 20 CFR section 416.1103(a)(5) are reported in ia_medicaid_ltss_qualifying_ltci_reimbursements (nongovernmental social-service cash under 20 CFR section 416.1103(b)(3) belongs in medicaid_ltss_excluded_non_income); flat-rate per-diem benefits paid without regard to actual charges remain countable.
+- id: us-ia:medicaid-ltss-entry-month-different-facility-couple
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When married spouses living together are simultaneously admitted to different nursing facilities in the same calendar month, does Iowa combine both spouses' resources against the $3,000 couple limit in the month of entry under 441 IAC 75.82(4)(d) (while exempting spouses who already separated in a prior month under IA-25-0031 section C.1.a and 42 CFR section 435.602), or treat them as single individuals even in the month of entry under Iowa HHS Employees' Manual Title 8 Ch. I p. 17?
+  sources:
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-75.82(4)(d) (Spouses institutionalized and living apart — month of entry resource combination)
+    url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+  - kind: plan
+    citation: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a (Non-MAGI Methodologies, eff. Jan. 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0031.pdf#page=8
+  - kind: regulation
+    citation: 42 C.F.R. section 435.602 (Financial responsibility of relatives and other individuals)
+    url: https://www.law.cornell.edu/cfr/text/42/435.602
+  - kind: manual
+    citation: Iowa HHS Employees' Manual Title 8, Chapter I, printed p. 17 (PDF p. 20, When Both Spouses Are in an Institution)
+    url: https://hhs.iowa.gov/media/4015/download#page=20
+  readings:
+    statute: 441 IAC 75.82(4)(d) mandates that partners in a marriage who are both institutionalized, although not residing in the same room of the institution, are treated as individuals effective the month after they cease living together, and that in the month of entry into a medical institution all resources of both spouses will be combined and subject to the $3,000 married-couple resource limit (whereas spouses who already permanently separated in an earlier month are budgeted individually under IA-25-0031 section C.1.a and 42 CFR section 435.602).
+    other: Iowa HHS Employees' Manual Title 8 Ch. I p. 17 states without an entry-month qualification that when both spouses are institutionalized and living in different facilities, each is treated as a single individual without counting the other spouse's income or resources.
+  example: Married spouses living together who enter different Iowa nursing facilities in July with $1,800 and $1,400 in countable resources ($3,200 combined > $3,000) have combined entry-month couple resources under 441 IAC 75.82(4)(d) (failing closed as UNMODELED in this individual-budget screen), whereas spouses who explicitly separated in June (medicaid_ltss_is_month_of_marital_separation=False in July) or are tested in August (post-entry) budget individually and pass.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Codified 441 IAC 75.82(4)(d) governs over the unqualified manual statement in Iowa HHS Employees' Manual Title 8 Ch. I p. 17 for entry-month simultaneous admissions of cohabiting spouses, while explicit prior-month marital separation (IA-25-0031 section C.1.a & 42 CFR section 435.602) and post-entry months route to individual SPECIAL_INCOME budgeting.
+- id: us-ia:medicaid-ltss-same-room-couple-budgeting
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When married spouses age 65+ or blind/disabled share the same room in an Iowa Medicaid institution, does Iowa evaluate them as living together or separately whichever is more advantageous from the outset under approved State Plan Amendment IA-25-0031 section C.1.a.i.(1) (eff. Jan. 1, 2026), or require mandatory couple budgeting for the first six continuous calendar months under 441 IAC 75.82(2)(b) and 75.82(4)(c)?
+  sources:
+  - kind: plan
+    citation: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a.i.(1) (Non-MAGI Methodologies, approved Nov. 24, 2025, eff. Jan. 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0031.pdf#page=8
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-75.82(2)(b) and 75.82(4)(c) (Spouses institutionalized and living together — six-month couple-budget rule)
+    url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+  readings:
+    statute: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a.i.(1) (eff. Jan. 1, 2026) elects to consider spouses who are age 65+ or blind/disabled and share the same room in a Medicaid institution either as living together or as living separately for counting income and resources, whichever is more advantageous to the couple, with no six-month waiting period.
+    other: 441 IAC 75.82(2)(b) and 75.82(4)(c) state that partners in a marriage residing in the same room in a medical institution are treated as a couple for both income and resources until the first day of the seventh continuous calendar month of residency (and must use consistent couple or individual treatment across both income and resources); beginning in month seven, they may be treated individually or continue to be considered together as a couple if one partner would be ineligible or receive reduced benefits by treating them separately or if they choose to be considered together.
+  example: Institutionalized Iowa spouses sharing the same room (ia_medicaid_ltss_spouses_share_same_room=True) fail closed as UNMODELED in this individual-budget screen because the approved State Plan's more-advantageous couple-vs-individual election is unmodeled.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_spouses_share_same_room.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Approved State Plan Amendment IA-25-0031 section C.1.a.i.(1) (eff. Jan. 1, 2026) establishes the more-advantageous together-or-separately rule from the outset without a six-month waiting period; both authorities require couple-vs-individual evaluation that is outside this individual-budget screen, so same-room couples fail closed as UNMODELED.
+- id: us-ia:medicaid-ltss-separate-room-month-seven-couple-election
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: When married spouses both reside in the same Iowa Medicaid institution in separate rooms for more than six continuous months, do federal regulations (42 C.F.R. section 435.602(a)(2)(iii)-(iv)) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a require individual budgeting because the spouses do not share a room, or may they elect joint couple budgeting beginning in month seven under Iowa Admin. Code r. 441-75.82(2)(c) and 441-75.82(4)(d)?
+  sources:
+  - kind: regulation
+    citation: 42 C.F.R. section 435.602(a)(2)(iii)-(iv) (Financial responsibility of relatives — institutional marital separation and same-room exception)
+    url: https://www.ecfr.gov/current/title-42/section-435.602
+  - kind: plan
+    citation: Approved Iowa Medicaid State Plan Amendment IA-25-0031 section C.1.a (Non-MAGI Methodologies, approved Nov. 24, 2025, eff. Jan. 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0031.pdf#page=8
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-75.82(2)(c) (income) and 441-75.82(4)(d) (resources) — spouses institutionalized and living apart, month-seven same-facility couple election
+    url: https://www.legis.iowa.gov/docs/ACO/rule/441.75.82.pdf
+  readings:
+    statute: Under 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a (eff. Jan. 1, 2026), Iowa includes a spouse's income and resources only when living together in the same household, with the sole institutional exception in section C.1.a.i.(1) limited to aged, blind, or disabled spouses who share the same room in a Medicaid institution; spouses in separate rooms are therefore budgeted individually after the entry month.
+    other: Iowa Admin. Code r. 441-75.82(2)(c) (income) and 441-75.82(4)(d) (resources) state that institutionalized spouses not residing in the same room who live in the same facility after six continuous months of residence may be considered as a couple effective the first day of the seventh calendar month if one partner would be ineligible or receive reduced benefits separately or if they choose to be considered together (comparing combined income against 2 x 300% SSI = $5,964).
+  example: Institutionalized Iowa spouses residing in separate rooms of the same nursing facility in month seven (ia_medicaid_ltss_spouses_share_same_room=False) where Spouse A has $3,500 monthly income and Spouse B has $2,000 ($5,500 combined <= $5,964) are budgeted individually under 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved IA-25-0031 section C.1.a (Spouse A fails the $2,982 individual cap while Spouse B passes) rather than both qualifying via a month-seven joint couple election under 441 IAC 75.82(2)(c) and 75.82(4)(d).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_financial_pathway.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/ia_medicaid_ltss_spouses_share_same_room.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal 42 C.F.R. section 435.602(a)(2)(iii)-(iv) and approved Iowa State Plan Amendment IA-25-0031 section C.1.a limit institutional couple-budgeting elections to spouses sharing the same room; separate-room spouses follow individual SPECIAL_INCOME budgeting in month seven and beyond over 441 IAC 75.82(2)(c) and 75.82(4)(d).
+- id: us-nv:medicaid-ltss-state-veterans-home-va-pension-exclusion
+  program: medicaid-ltss
+  years:
+    from: 2026
+    type: calendar
+  question: For an unmarried, childless Nevada State Veterans Home resident (or surviving spouse) receiving a VA pension, does federal statute (42 U.S.C. sections 1396a(r)(1)(B)(i)-(ii), enacted by Pub. L. 105-33 section 4715 eff. Oct. 1, 1997, and 42 U.S.C. section 1396b(f)(4)(C)) restrict the exclusion to payments received after a determination of State-plan Medicaid eligibility and only to pension amounts in excess of $90 per month (counted solely toward State Veterans Home nursing care), or does Nevada Medicaid Eligibility Manual E-300 (PDF p. 44) exclude the entire VA pension from financial eligibility without a prior-eligibility trigger or $90 floor?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(r)(1)(B)(i)-(ii) (Balanced Budget Act of 1997, Pub. L. 105-33 section 4715, eff. Oct. 1, 1997)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm
+  - kind: statute
+    citation: 42 U.S.C. section 1396b(f)(4)(C) (300% SSI special income cap)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+  - kind: manual
+    citation: Nevada Medicaid Assistance Manual E-300 (Types of Earned and Unearned Income, PDF p. 44)
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-300_Types_of_Earned_and_Unearned_Mar_17.pdf#page=44
+  readings:
+    statute: Under 42 U.S.C. section 1396a(r)(1)(B)(i)-(ii), only after the unmarried, childless veteran (or surviving spouse without a child) has been determined eligible for medical assistance under the State Medicaid plan does any State Veterans Home VA pension payment (including Aid & Attendance or UME) in excess of $90 per month become counted solely toward the State Veterans Home's cost of care (excluded from financial eligibility, while the first $90 per month remains countable under section 1396b(f)(4)(C)).
+    other: NV MAM E-300 (PDF p. 44) states without a prior-Medicaid-eligibility trigger or $90 floor that "Veterans residing in a State Veteran's Home do not have their pension reduced to $90. However, their Veteran's benefits are excluded from financial eligibility."
+  example: An unmarried Nevada State Veterans Home resident with prior State-plan Medicaid eligibility (or on continuing LTSS eligibility) receiving $2,893 Social Security and a $500 qualifying VA pension ($3,393 gross) excludes $410 ($500 minus $90) under 42 U.S.C. section 1396a(r)(1)(B)(i), leaving $2,983 countable and failing the $2,982 cap (versus $2,893 and passing under NV MAM E-300's full exclusion; at $2,700 Social Security plus $500 VA pension, $2,790 countable passes once State-plan Medicaid eligibility is established, whereas an initial applicant without prior State-plan Medicaid counts $3,200 and fails).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_individual_countable_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/medicaid_ltss_has_prior_state_plan_medicaid_eligibility.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/financial/nv_medicaid_ltss_state_veterans_home_va_pension.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/state_veterans_home_va_pension_floor.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11767
+  state: ruled
+  note: Federal statute-first rule applies. PolicyEngine US applies 42 U.S.C. section 1396a(r)(1)(B)(i)-(ii) once State-plan Medicaid eligibility is established (~is_initial or medicaid_ltss_has_prior_state_plan_medicaid_eligibility) for unmarried, childless residents and excludes only the VA pension excess above $90/month (net of overlapping VA A&A/UME), counting the first $90/month against the 300% cap under 42 U.S.C. section 1396b(f)(4)(C) over NV MAM E-300's unqualified full exclusion.

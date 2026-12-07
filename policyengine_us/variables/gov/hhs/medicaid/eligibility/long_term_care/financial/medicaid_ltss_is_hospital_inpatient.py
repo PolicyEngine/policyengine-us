@@ -32,7 +32,18 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "(907 KAR 1:022 § 1(10)(b)), so callers must leave this flag False "
         "for KY swing-bed nursing residents and set it True only for "
         "acute-care hospital stays exempt from the § 1396p(f) home-equity "
-        "bar under 907 KAR 20:025 § 1(4)."
+        "bar under 907 KAR 20:025 § 1(4). For South Carolina, acute-care "
+        "hospital inpatients are exempt from the LTSS home-equity bar and "
+        "ineligible for a QIT (SC MPPM 304.19.01), whereas hospital "
+        "swing-bed nursing-facility services remain LTSS subject to the "
+        "home-equity bar (42 USC 1396p(f)(1)(A); swing-bed NF classification "
+        "per SC Nursing Facility Services Provider Manual printed pp. 1 and "
+        "13, PDF pp. 4 and 16) and QIT-eligible: set "
+        "medicaid_ltss_is_hospital_inpatient=True with the default "
+        "sc_medicaid_ltss_is_acute_care_only_hospital_stay=True for "
+        "acute-care-only stays, or set "
+        "sc_medicaid_ltss_is_acute_care_only_hospital_stay=False for "
+        "hospital swing-bed nursing-facility stays."
     )
     reference = (
         "https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF#page=101",
@@ -40,4 +51,7 @@ class medicaid_ltss_is_hospital_inpatient(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2137/",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=53",
         "https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2",
+        # SC Nursing Facility Services Provider Manual printed pp. 1 and 13 (PDF pp. 4 and 16).
+        "https://provider.scdhhs.gov/internet/pdf/manuals/Nursing/Manual.pdf#page=4",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm",
     )

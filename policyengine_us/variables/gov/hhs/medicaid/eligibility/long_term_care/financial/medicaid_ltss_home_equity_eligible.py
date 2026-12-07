@@ -1087,6 +1087,20 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 & raw_hosp
             )
             | ((state == states.KY) & raw_hosp)
+            | ((state == states.IA) & raw_hosp)
+            | (
+                (state == states.NV)
+                & ~person(
+                    "nv_medicaid_ltss_receives_nursing_facility_swing_bed_services",
+                    period,
+                )
+                & raw_hosp
+            )
+            | (
+                (state == states.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & raw_hosp
+            )
         )
         # Deficit Reduction Act of 2005 § 6014(b) (P.L. 109-171, 120 Stat. 65):
         # nationally, beneficiaries whose eligibility for LTSS is based on an

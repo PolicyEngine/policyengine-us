@@ -46,10 +46,16 @@ class medicaid_ltss_community_spouse_countable_income(Variable):
         "8a (New Mexico), one-half of the couple's actual community income "
         "(earned and unearned, excluding substantiated separate income of "
         "either spouse) is attributed to the applicant when that yields a "
-        "lower countable total than name-on-the-check attribution. In "
-        "Idaho and New Mexico, legally separate income of either spouse is "
-        "not split and must be excluded from this spouse-income input "
-        "(whereas Arizona includes all countable income of the spouse). "
+        "lower countable total than name-on-the-check attribution. Under "
+        "Nevada State Plan Attachment 2.6-A Supplement 14, "
+        "NRS § 123.130, and NV MAM F-110.1(d) / E-210.3 (Nevada), Equal "
+        "Division of Income splits only combined countable community income "
+        "while preserving legally separate income of either spouse unsplit "
+        "(adding spouse separate income actually paid to the applicant via "
+        "nv_medicaid_ltss_spouse_income_made_available). In "
+        "Idaho, New Mexico, and Nevada, legally separate income of either "
+        "spouse is not split and must be excluded from this spouse-income "
+        "input (whereas Arizona includes all countable income of the spouse). "
         "Defaults to -1 (not supplied, failing closed to federal "
         "name-on-the-check attribution, except that when both spouses in "
         "an Idaho two-spouse institutional marital unit share a CP "
@@ -66,6 +72,8 @@ class medicaid_ltss_community_spouse_countable_income(Variable):
         "https://epm.azahcccs.gov/epmplus/Examples/E610_Examples_for_Calculating_Income_Eligibility_for_ALTCS/B_Gross_Income_Test_Calculation_-_Community_Spouse.htm",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=176",
+        "https://www.nevadamedicaid.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/Sec2/Section2-6AttachmentASupplement14.pdf",
+        "https://www.leg.state.nv.us/NRS/NRS-123.html#NRS123Sec130",
     )
 
     def formula(person, period, parameters):

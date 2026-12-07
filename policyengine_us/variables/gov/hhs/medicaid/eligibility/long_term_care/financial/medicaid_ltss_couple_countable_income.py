@@ -212,6 +212,9 @@ class medicaid_ltss_couple_countable_income(Variable):
             | (state == states.OK)
             | (state == states.KY)
             | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
         )
 
         def _month_scoped_batch3(var_name, raw_values):

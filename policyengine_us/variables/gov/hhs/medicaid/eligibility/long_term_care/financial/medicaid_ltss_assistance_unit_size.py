@@ -657,6 +657,7 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                 (state == state.possible_values.ID)
                 | (state == state.possible_values.AZ)
                 | (state == state.possible_values.OK)
+                | (state == state.possible_values.NV)
             )
             or indiv_direct_input
             or indiv_reformed
@@ -682,6 +683,17 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
             # with exact cent recovery matching
             # medicaid_ltss_individual_countable_income so mixed ID/AZ/OK+DE
             # simulations never diverge or create a cycle.
+            def _recover_cents(values):
+                arr32 = np.asarray(values, dtype=np.float32)
+                arr64 = arr32.astype(np.float64)
+                rounded = np.round(arr64, 2)
+                half_ulp = 0.5 * np.spacing(np.abs(arr32)).astype(np.float64)
+                return np.where(
+                    (half_ulp < 0.005) & (np.abs(arr64 - rounded) <= half_ulp * 1.01),
+                    rounded,
+                    arr64,
+                )
+
             ssi_excl = parameters(period).gov.ssa.ssi.income.exclusions
             if direct_de_tx_qit is not None:
                 de_e, de_u, de_nb = direct_de_tx_qit

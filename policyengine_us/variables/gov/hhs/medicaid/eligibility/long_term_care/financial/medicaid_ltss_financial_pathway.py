@@ -163,8 +163,27 @@ class medicaid_ltss_financial_pathway(Variable):
         "separation-month minors < 18 fail closed), and Arkansas aged, blind, "
         "or disabled NF/ICF-IID residents (AR MS H-111 / E-502; acute "
         "hospital stays and entry-month dual-institutional couples flagged "
-        "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed) "
-        "route to SPECIAL_INCOME for individual budgets. For New "
+        "via ar_medicaid_ltss_is_month_of_institutional_entry fail closed), "
+        "Iowa aged, blind, or disabled NF residents aged 21+ (441 IAC "
+        "75.6(4)(b) and Iowa Code § 633C.3; under-21, ICF/IID, specialized "
+        "NF care, same-room couples, and entry/separation-month "
+        "dual-institutional couples in same or different facilities fail "
+        "closed under 441 IAC 75.82(4)(d) — ruling over Iowa HHS Employees' "
+        "Manual Title 8 Ch. I p. 17 per "
+        "us-ia:medicaid-ltss-entry-month-different-facility-couple — while "
+        "post-entry spouses in separate rooms or different facilities and "
+        "spouses explicitly separated in a prior month under IA-25-0031 "
+        "§ C.1.a and 42 CFR § 435.602 budget individually), Nevada aged, "
+        "blind, or disabled NF, ICF/IID, and qualifying 30-day acute-care "
+        "hospital residents (NV MAM F-100, F-110.1, and E-245.2.1; entry-month "
+        "unmarried minors through their 18th-birthday attainment month fail "
+        "closed), and South Carolina aged, blind, or disabled NF, ICF/IID, "
+        "and qualifying hospital >= 30-day residents (S.C. Code Regs. "
+        "126-365(H) and "
+        "SC MPPM 304.19; entry-month dual-institutional couples and "
+        "entry-month unmarried minors through their 18th-birthday attainment "
+        "month under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115 fail "
+        "closed) route to SPECIAL_INCOME for individual budgets. For New "
         "Jersey and Colorado, "
         "setting models nursing-facility residents only: acute general and "
         "Class A special hospitals excluded from New Jersey's cap under "
@@ -222,6 +241,7 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/005/",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/040/",
         "https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=69",
@@ -230,6 +250,13 @@ class medicaid_ltss_financial_pathway(Variable):
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=273",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=168",
         "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf",
+        "https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=12",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf",
+        "https://msp.scdhhs.gov/mppm/",
+        "https://www.medicaid.gov/medicaid/spa/downloads/SC-25-0011.pdf#page=10",
+        "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-A/section-416.120",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -458,6 +485,285 @@ class medicaid_ltss_financial_pathway(Variable):
                 )
             )
         )
+        # 441 IAC 75.82(2)(b)-(c), (4)(c)-(d), Approved SPA IA-25-0031 § C.1.a
+        # (eff. Jan. 1, 2026), Iowa HHS Employees' Manual Title 8 Ch. I p. 17,
+        # & 42 CFR § 435.602:
+        # - Iowa: under Approved SPA IA-25-0031 § C.1.a.i.(1), same-room
+        #   institutionalized spouses are evaluated as living together or
+        #   separately whichever is more advantageous (with no waiting period);
+        #   we fail closed as UNMODELED whenever ia_medicaid_ltss_spouses_share_same_room
+        #   is reported (even if only one spouse opts into INSTITUTIONAL). In
+        #   the calendar month of marital separation (defaulting to simultaneous
+        #   institutional admission even when only one spouse opts into
+        #   INSTITUTIONAL, under 441 IAC 75.82(4)(d) and conflict
+        #   us-ia:medicaid-ltss-entry-month-different-facility-couple), couples
+        #   fail closed as UNMODELED unless explicit
+        #   medicaid_ltss_is_month_of_marital_separation=False establishes
+        #   prior-month separation under IA-25-0031 § C.1.a & 42 CFR § 435.602;
+        #   spouses in separate rooms or different facilities are budgeted
+        #   individually after the separation month (including delayed first
+        #   applications).
+        # - Nevada and South Carolina (42 CFR § 435.602(a)(2)(iii)-(iv), NV MAM
+        #   E-245.2.1, S.C. Code Regs. 126-365(H)): states may elect couple or
+        #   individual budgeting (whichever is more advantageous) when both
+        #   spouses share the same room; we fail closed as UNMODELED when the
+        #   marital unit reports sharing a room or both spouses enter
+        #   concurrently in the same admission/separation month (even if only
+        #   one spouse opts into INSTITUTIONAL), while budgeting staggered
+        #   admissions and post-admission separate-room couples individually.
+        is_admission_month = person(
+            "medicaid_ltss_is_month_of_institutional_admission", period
+        )
+        # Check BEFORE evaluating medicaid_ltss_is_month_of_marital_separation
+        # (which populates the holder with default_value) whether the input
+        # array is actually still present (e.g., not removed by delete_arrays).
+        sep_sim = getattr(person, "simulation", None)
+        sep_keep_marker = True
+        sep_is_reformed = False
+        if sep_sim is not None:
+            sep_b = getattr(sep_sim, "branch_name", "default")
+            sep_h = person.get_holder("medicaid_ltss_is_month_of_marital_separation")
+            sep_v = sep_sim.tax_benefit_system.variables.get(
+                "medicaid_ltss_is_month_of_marital_separation"
+            )
+            from policyengine_us.system import system as _baseline_system
+
+            sep_base = _baseline_system.variables.get(
+                "medicaid_ltss_is_month_of_marital_separation"
+            )
+            sep_fn = sep_v.get_formula(period) if sep_v is not None else None
+            sep_base_fn = sep_base.get_formula(period) if sep_base is not None else None
+            sep_abolished = False
+            try:
+                ab_node = sep_sim.tax_benefit_system.parameters(period).gov.abolitions
+                if "medicaid_ltss_is_month_of_marital_separation" in ab_node and bool(
+                    ab_node["medicaid_ltss_is_month_of_marital_separation"]
+                ):
+                    sep_abolished = True
+            except Exception:
+                pass
+            sep_expired = (
+                sep_v is not None
+                and getattr(sep_v, "end", None) is not None
+                and period.start.date > sep_v.end
+            )
+            sep_is_reformed = sep_v is not None and (
+                sep_abolished
+                or sep_expired
+                or getattr(sep_v, "is_neutralized", False)
+                or getattr(sep_v, "is_deleted", False)
+                or bool(getattr(sep_v, "adds", None))
+                or bool(getattr(sep_v, "subtracts", None))
+                or (
+                    sep_fn is not sep_base_fn
+                    and (
+                        sep_fn is None
+                        or sep_base_fn is None
+                        or getattr(sep_fn, "__code__", None)
+                        != getattr(sep_base_fn, "__code__", None)
+                    )
+                )
+            )
+            sep_known_ps = (
+                set(sep_h.get_known_periods(branch_name=sep_b))
+                if sep_h is not None
+                else set()
+            )
+            sep_in_ps = (
+                set(sep_h.get_input_periods(branch_name=sep_b)) & sep_known_ps
+                if sep_h is not None
+                else set()
+            )
+            sep_has_input = any(
+                ip.start <= period.stop and period.start <= ip.stop for ip in sep_in_ps
+            )
+            if not sep_is_reformed and not sep_has_input:
+                sep_keep_marker = False
+        raw_sep_flag = person("medicaid_ltss_is_month_of_marital_separation", period)
+        if sep_sim is not None and sep_expired:
+            raw_sep_flag = np.full(
+                person.count,
+                bool(getattr(sep_v, "default_value", False)),
+                dtype=bool,
+            )
+        sep_explicit_mask = np.asarray(
+            person("medicaid_ltss_marital_separation_explicit_marker", period),
+            dtype=bool,
+        )
+        if sep_is_reformed:
+            sep_explicit_mask = np.ones_like(sep_explicit_mask, dtype=bool)
+        elif not sep_keep_marker:
+            sep_explicit_mask = np.zeros_like(sep_explicit_mask, dtype=bool)
+        # Apply any active `defined_for` mask ONLY when omitted rows need fallback,
+        # preserving Core's direct-input precedence without evaluating `defined_for`
+        # unnecessarily when every row is already explicit.
+        sep_fallback = is_admission_month
+        if (
+            sep_sim is not None
+            and not sep_is_reformed
+            and not np.all(sep_explicit_mask)
+            and sep_v is not None
+            and getattr(sep_v, "defined_for", None) is not None
+        ):
+            sep_defined_mask = np.asarray(
+                sep_sim.calculate(sep_v.defined_for, period, map_to=sep_v.entity.key)
+                > 0,
+                dtype=bool,
+            )
+            sep_fallback = where(
+                sep_defined_mask,
+                is_admission_month,
+                bool(getattr(sep_v, "default_value", False)),
+            )
+        resolved_sep = where(sep_explicit_mask, raw_sep_flag, sep_fallback)
+        couple_in_separation_month = person.marital_unit.any(
+            sep_explicit_mask & raw_sep_flag
+        ) | person.marital_unit.all(resolved_sep)
+        both_institutional = person.marital_unit.sum(institutional) == 2
+        both_entering_institutional = both_institutional | person.marital_unit.all(
+            is_admission_month
+        )
+        same_room_reported = (
+            (
+                (state == states.IA)
+                & person.marital_unit(
+                    "ia_medicaid_ltss_spouses_share_same_room", period
+                )
+            )
+            | (
+                (state == states.NV)
+                & person.marital_unit(
+                    "nv_medicaid_ltss_spouses_share_same_room", period
+                )
+            )
+            | (
+                (state == states.SC)
+                & person.marital_unit(
+                    "sc_medicaid_ltss_spouses_share_same_room", period
+                )
+            )
+        )
+        ia_nv_sc_unmodeled_couple = same_room_reported | (
+            (person.marital_unit.nb_persons() == 2)
+            & ((state == states.IA) | (state == states.NV) | (state == states.SC))
+            & both_entering_institutional
+            & couple_in_separation_month
+        )
+        # Iowa Code § 633C.3(3): ICF/IID, specialized nursing-facility care,
+        # PMIC, and state MHI use distinct MAIT ceilings; fail closed.
+        ia_unmodeled_icf_iid = (state == states.IA) & (
+            person("ia_medicaid_ltss_is_icf_iid", period)
+            | person("ia_medicaid_ltss_is_specialized_facility_care", period)
+        )
+        # Iowa 441 IAC 75.6(4)(b) (adult resource methodology starts at age 21
+        # with no marital exception), Nevada MAM E-245.2.1 (parental resource
+        # deeming runs through the month an unmarried child turns 18 and ceases
+        # the following month), and South Carolina Reg. 126-365(H) / 20 CFR
+        # 416.1202 / SSA POMS SI 00601.009 (entry-month parental resource
+        # deeming for unmarried minors runs through the month of attaining age
+        # 18 in the physical month of admission, not delayed first
+        # applications): fail closed as UNMODELED.
+        monthly_age = person("monthly_age", period)
+        annual_age = person("age", period.this_year)
+        monthly_age_explicit = person(
+            "medicaid_ltss_monthly_age_explicit_marker", period
+        )
+        # If an unrelated household supplies monthly_age directly, Core pads
+        # omitted adult rows with 0 in the monthly_age holder; restore annual
+        # age ONLY when monthly_age was NOT explicitly supplied for this person
+        # (preserving explicit monthly_age=0 infants instead of defaulting to 40).
+        effective_age = where(
+            (monthly_age == 0) & (~monthly_age_explicit) & (annual_age > 0),
+            annual_age,
+            monthly_age,
+        )
+        birth_month = person("social_security_birth_month", period.this_year)
+        birth_day = person("social_security_birth_day", period.this_year)
+        cur_month = period.start.month
+        # Under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115, an individual
+        # born on the 1st of a month attains age 18 on the last day of the
+        # preceding month, so parental deeming has already ended by the birth
+        # month. When effective_age is strictly fractional above 18 (e.g.
+        # 18.01 in Jan for a Dec 31 birth or 18.58 in Jul for a Dec 1 birth),
+        # age 18 has already been attained so deeming applies only if still in
+        # the birth month itself (or birth_month == 0 within < 18 + 1/12).
+        # When effective_age == 18 exactly (annual age=18), birth_month >
+        # cur_month indicates the applicant is still 17 in cur_month unless
+        # an explicit birth_year (or non-default annual age) places them past
+        # 18 in the prior calendar year.
+        born_first_of_cur_month = (birth_month == cur_month) & (birth_day == 1)
+        exact_int_18 = np.abs(effective_age - 18.0) <= 1e-6
+        frac_in_month_18 = (effective_age > 18.0 + 1e-6) & (
+            effective_age < 18.0 + (1.0 / 12.0) - 1e-6
+        )
+        sim_age = getattr(person, "simulation", None)
+        bn_age = getattr(sim_age, "branch_name", "default")
+        has_by_input = False
+        has_age_input = False
+        if sim_age is not None:
+            if "birth_year" in sim_age.tax_benefit_system.variables:
+                by_h = person.get_holder("birth_year")
+                has_by_input = by_h is not None and (
+                    period.this_year in set(by_h.get_input_periods(branch_name=bn_age))
+                )
+            age_h = person.get_holder("age")
+            has_age_input = age_h is not None and (
+                period.this_year in set(age_h.get_input_periods(branch_name=bn_age))
+            )
+        birth_year = person("birth_year", period.this_year)
+        # Never derive birth_year from default age=40 when caller supplied
+        # explicit monthly_age=18 without annual age or birth_year.
+        use_birth_year_prior = has_by_input | (has_age_input & (~monthly_age_explicit))
+        turned_18_prior_year = (
+            use_birth_year_prior
+            & (birth_year > 0)
+            & ((period.start.year - birth_year) > 18)
+        )
+        # Under 20 CFR 416.120(c)(4) and SSA POMS SI 01310.115, a person born
+        # on January 1 attains age 18 on December 31 of the preceding year, so
+        # December of that attainment year (period.start.year - birth_year == 17,
+        # or explicit monthly_age=18 without a birth_year placing them >= 18)
+        # is still the attainment month during which parental deeming applies.
+        born_jan_1_attains_in_dec = (
+            (cur_month == 12)
+            & (birth_month == 1)
+            & (birth_day == 1)
+            & ~(
+                use_birth_year_prior
+                & (birth_year > 0)
+                & ((period.start.year - birth_year) >= 18)
+            )
+        )
+        born_first_of_next_month = (
+            (birth_day == 1) & (birth_month == cur_month + 1) & ~turned_18_prior_year
+        ) | born_jan_1_attains_in_dec
+        nv_sc_minor_deemable_age = (
+            (effective_age < 18)
+            | (
+                exact_int_18
+                & ~turned_18_prior_year
+                & (
+                    (birth_month == 0)
+                    | (birth_month > cur_month)
+                    | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    | born_jan_1_attains_in_dec
+                )
+            )
+            | (
+                frac_in_month_18
+                & (
+                    (birth_month == 0)
+                    | ((birth_month == cur_month) & ~born_first_of_cur_month)
+                    | born_first_of_next_month
+                )
+            )
+        )
+        ia_nv_sc_unmodeled_minor = ((state == states.IA) & (effective_age < 21)) | (
+            (person.marital_unit.nb_persons() == 1)
+            & is_admission_month
+            & ((state == states.NV) | (state == states.SC))
+            & nv_sc_minor_deemable_age
+        )
         hosp_has_period_input = (
             hosp_has_formula
             or period in hosp_input_periods
@@ -679,7 +985,9 @@ class medicaid_ltss_financial_pathway(Variable):
         ky_abd_medicaid_participant = (
             aged_blind_disabled | ky_explicit_abd_cat
         ) & ~ky_on_magi_medicaid
-        same_facility_unmodeled_couple = ky_explicit_sep_unmodeled | (
+        same_facility_unmodeled_couple = (
+            ia_nv_sc_unmodeled_couple | ky_explicit_sep_unmodeled
+        ) | (
             (person.marital_unit.nb_persons() == 2)
             & (
                 (
@@ -960,7 +1268,7 @@ class medicaid_ltss_financial_pathway(Variable):
                 & effective_hospital
             )
             | (
-                ((state == states.OK) | (state == states.AR))
+                ((state == states.OK) | (state == states.AR) | (state == states.IA))
                 & person("medicaid_ltss_is_hospital_inpatient", period)
             )
         )
@@ -1464,6 +1772,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.MS)
                         | (state == states.OK)
                         | (state == states.AR)
+                        | (state == states.IA)
+                        | (state == states.NV)
+                        | (state == states.SC)
                     )
                 )
                 | (state == states.OH)
@@ -1478,6 +1789,8 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~ky_unmodeled_icf_iid
             & ~sd_same_month_unmodeled_couple
             & ~sd_unmodeled_entry_month_minor
+            & ~ia_unmodeled_icf_iid
+            & ~ia_nv_sc_unmodeled_minor
             & ~unmodeled_hospital_inpatient
             & ~id_unmodeled_separation_month_couple
             & (assistance_unit_size == 1)
