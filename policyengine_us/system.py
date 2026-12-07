@@ -192,10 +192,15 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         situation = infer_missing_marital_units(situation, default_period, self)
         inferred_slots: dict[str, set[int]] = {}
+        post_supplied: dict[int, set[tuple[str, str]]] = {}
         situation = resolve_situation_geography(
-            situation, default_period, inferred_slots_out=inferred_slots
+            situation,
+            default_period,
+            inferred_slots_out=inferred_slots,
+            post_supplied_out=post_supplied,
         )
         self._last_inferred_geo_slots = inferred_slots
+        self._last_post_supplied_var_years = post_supplied
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -1109,7 +1114,16 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             ):
                 skip_raw_super_set = True
         if not skip_raw_super_set:
-            super().set_input(variable_name, period, value)
+            store_value = value
+            if (
+                prepared_geo is not None
+                and prepared_geo.get("preserve_county_fips")
+                and isinstance(value, (list, tuple))
+            ):
+                import numpy as np
+
+                store_value = np.array(value, dtype=object)
+            super().set_input(variable_name, period, store_value)
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
         ):
@@ -1392,7 +1406,16 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             ):
                 skip_raw_super_set = True
         if not skip_raw_super_set:
-            super().set_input(variable_name, period, value)
+            store_value = value
+            if (
+                prepared_geo is not None
+                and prepared_geo.get("preserve_county_fips")
+                and isinstance(value, (list, tuple))
+            ):
+                import numpy as np
+
+                store_value = np.array(value, dtype=object)
+            super().set_input(variable_name, period, store_value)
         if getattr(self, "_ltss_init_done", False) or (
             getattr(self, "parent_branch", None) is not None
         ):

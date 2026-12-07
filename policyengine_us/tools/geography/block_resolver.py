@@ -292,6 +292,7 @@ def resolve_situation_geography(
     default_period: Any = None,
     *,
     inferred_slots_out: dict[str, set[int]] | None = None,
+    post_supplied_out: dict[int, set[tuple[str, str]]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a situation dict to ``block_geoid``."""
     households = situation.get("households")
@@ -590,6 +591,23 @@ def resolve_situation_geography(
         inferred_slots_out.clear()
         for y, idxs in inferred_carry_slots.items():
             inferred_slots_out[y] = set(idxs)
+
+    if post_supplied_out is not None:
+        post_supplied_out.clear()
+        for hh_idx, hh_data in enumerate(households.values()):
+            if not isinstance(hh_data, dict):
+                continue
+            supplied_pairs: set[tuple[str, str]] = set()
+            for k, raw_val in hh_data.items():
+                if k not in GEOGRAPHY_CONSTRAINT_VARIABLES:
+                    continue
+                if isinstance(raw_val, dict):
+                    for p_key in raw_val:
+                        y_p = _period_to_year_str(p_key) or str(p_key)
+                        supplied_pairs.add((k, y_p))
+                elif fallback_year is not None:
+                    supplied_pairs.add((k, fallback_year))
+            post_supplied_out[hh_idx] = supplied_pairs
 
     return situation
 
@@ -901,6 +919,26 @@ def reconcile_dataset_geography(simulation) -> None:
                         "policyengine-us models the 50 states, DC, PR, GU, MP, and VI."
                     )
 
+    for county_var in ("county", "county_str"):
+        if county_var not in simulation.tax_benefit_system.variables:
+            continue
+        c_holder = simulation.get_holder(county_var)
+        for p in list(c_holder.get_known_periods()):
+            c_arr = c_holder.get_array(p)
+            if c_arr is None:
+                continue
+            fips_arr = county_enum_to_fips(np.asarray(c_arr))
+            for fips_val in fips_arr.tolist():
+                text = _clean_geo_str(fips_val)
+                if len(text) == 5 and text.isascii() and text.isdigit():
+                    sf = int(text[:2])
+                    if sf in unsupported:
+                        raise GeographyConflictError(
+                            f"Unsupported US territory {county_var} (FIPS {text!r}, "
+                            f"{STATE_FIPS_TO_CODE.get(sf)!r}); policyengine-us models "
+                            "the 50 states, DC, PR, GU, MP, and VI."
+                        )
+
     if "block_geoid" not in simulation.tax_benefit_system.variables:
         return
     bg_holder = simulation.get_holder("block_geoid")
@@ -1073,30 +1111,24 @@ def resolve_simulation_geography(
             )
             for idx in range(min(n_households, len(vals))):
                 if has_axis_context and proto_hh_count:
-                    var_has_axis_this_year = bool(
-                        (axis_targets_by_var_year or {}).get((var_name, y_str))
-                    ) or bool((axis_targets_any_year or {}).get(var_name))
-                    if var_has_axis_this_year:
-                        proto_idx = idx % proto_hh_count
-                        targeted = (
-                            proto_idx
-                            in (axis_targets_by_var_year or {}).get(
-                                (var_name, y_str), ()
-                            )
-                        ) or (
-                            proto_idx in (axis_targets_any_year or {}).get(var_name, ())
-                        )
-                        explicitly_supplied = proto_supplied_var_years is not None and (
-                            var_name,
-                            y_str,
-                        ) in proto_supplied_var_years.get(proto_idx, ())
-                        if not targeted and not explicitly_supplied:
-                            # Skip Core-filled defaults on untargeted axis rows.
-                            if (
-                                var_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
-                                or not _clean_geo_str(vals[idx])
-                            ):
-                                continue
+                    proto_idx = idx % proto_hh_count
+                    targeted = (
+                        proto_idx
+                        in (axis_targets_by_var_year or {}).get((var_name, y_str), ())
+                    ) or (proto_idx in (axis_targets_any_year or {}).get(var_name, ()))
+                    explicitly_supplied = proto_supplied_var_years is not None and (
+                        var_name,
+                        y_str,
+                    ) in proto_supplied_var_years.get(proto_idx, ())
+                    if not targeted and not explicitly_supplied:
+                        # Skip Core-filled defaults on rows whose prototype
+                        # household neither targets an axis nor holds this var
+                        # after preprocess_situation.
+                        if (
+                            var_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
+                            or not _clean_geo_str(vals[idx])
+                        ):
+                            continue
                 if var_name in rows[idx] and _canonical_single_us_constraint(
                     var_name, rows[idx][var_name]
                 ) != _canonical_single_us_constraint(var_name, vals[idx]):
@@ -1220,15 +1252,22 @@ def prepare_post_init_geography_input(
         return None
     p_obj = pe_periods.period(y_str)
     n_hh = simulation.household.count
-    arr = np.asarray(value)
-    if arr.ndim == 0:
-        vals = [arr.item()] * n_hh
-    else:
-        vals = arr.tolist()
+    if isinstance(value, (list, tuple)):
+        vals = list(value)
         if len(vals) != n_hh:
             raise ValueError(
                 f"Expected {n_hh} value(s) for {variable_name}, got {len(vals)}."
             )
+    else:
+        arr = np.asarray(value)
+        if arr.ndim == 0:
+            vals = [arr.item()] * n_hh
+        else:
+            vals = arr.tolist()
+            if len(vals) != n_hh:
+                raise ValueError(
+                    f"Expected {n_hh} value(s) for {variable_name}, got {len(vals)}."
+                )
 
     preserve_county_fips = variable_name == "county_fips" and any(
         v is not None and not isinstance(v, (str, bytes)) for v in vals
@@ -1507,6 +1546,19 @@ def apply_post_init_geography_input(
                 ],
                 dtype=np.int32,
             )
+            cf_fy_holder = simulation.get_holder("county_fips")
+            is_cf_input = any(
+                ("county_fips", kb, fy_period) in input_keys_now
+                for kb in visible_branches
+            )
+            cf_fy_arr = (
+                cf_fy_holder.get_array(fy_period, branch) if is_cf_input else None
+            )
+            existing_fy_cf = (
+                [_clean_geo_str(v) for v in np.asarray(cf_fy_arr).tolist()[:n_hh]]
+                if cf_fy_arr is not None
+                else None
+            )
             fy_cf = np.array(
                 [
                     resolved_list[i].county_fips
@@ -1516,7 +1568,7 @@ def apply_post_init_geography_input(
                         if len(cur_fy_bgs[i]) == 15
                         and cur_fy_bgs[i][:5].isascii()
                         and cur_fy_bgs[i][:5].isdigit()
-                        else ""
+                        else (existing_fy_cf[i] if existing_fy_cf is not None else "")
                     )
                     for i in range(n_hh)
                 ],
@@ -1695,6 +1747,9 @@ def install_geography_spine_sync() -> None:
             last_slots = tax_benefit_system.__dict__.pop(
                 "_last_inferred_geo_slots", None
             )
+            post_supplied = tax_benefit_system.__dict__.pop(
+                "_last_post_supplied_var_years", None
+            )
             if last_slots is not None:
                 n_hh = sim.household.count
                 if (
@@ -1716,7 +1771,11 @@ def install_geography_spine_sync() -> None:
                     axis_targets_by_var_year=axis_targets_by_var_year or None,
                     axis_targets_any_year=axis_targets_any_year or None,
                     proto_hh_count=proto_hh_count,
-                    proto_supplied_var_years=proto_supplied_var_years or None,
+                    proto_supplied_var_years=(
+                        post_supplied
+                        if post_supplied is not None
+                        else (proto_supplied_var_years or None)
+                    ),
                     default_period=self.default_period,
                 )
         return sim

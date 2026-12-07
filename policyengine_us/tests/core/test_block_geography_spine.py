@@ -1278,3 +1278,140 @@ def test_us_round6_axes_subsample_blank_intervening_null_branch_and_territories(
         s_ng.set_input("state_code", 2025, ["GU", "IL"])
         t26 = s_ng.calculate("state_income_tax", 2026)
         assert float(t26[0]) == 0.0 and float(t26[1]) > 1_000.0
+
+
+def test_us_round7_territory_carry_as_county_enum_axis_and_mixed_list():
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from spm_calculator.errors import SPMInputError
+
+    from policyengine_us import CountryTaxBenefitSystem, Microsimulation
+    from policyengine_us.data.dataset_schema import USSingleYearDataset
+
+    # 1. Territory carry preserves another household's explicit 2026 MP county 69110
+    s_mp = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 60_000, 2026: 60_000},
+                },
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "state_code": {2025: "NY"},
+                    "bedrooms": {2025: 2, 2026: 2},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {2025: "IL"},
+                    "county_fips": {2026: "69110"},
+                    "bedrooms": {2025: 2, 2026: 2},
+                },
+            },
+        }
+    )
+    s_mp.set_input("county_fips", 2025, ["66010", "17031"])
+    assert s_mp.calculate("county_fips", 2026).tolist() == ["66010", "69110"]
+    assert float(s_mp.calculate("hud_fair_market_rent", 2026)[1]) == 11_580.0
+
+    # 2. Legacy county=["EASTERN_DISTRICT_AS"] rejected at construction
+    d_as_enum = USSingleYearDataset(
+        time_period=2025,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_household_id": [1],
+                "person_tax_unit_id": [1],
+                "person_family_id": [1],
+                "person_spm_unit_id": [1],
+                "person_marital_unit_id": [1],
+                "age": [35],
+                "employment_income": [60_000.0],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "county": ["EASTERN_DISTRICT_AS"],
+                "bedrooms": [2],
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+        family=pd.DataFrame({"family_id": [1]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+    )
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=d_as_enum)
+
+    # 3. HH0 Guam 2025 + 2026 state_fips axis does not conflict with HH1 IL 2025
+    sit_gu_il = {
+        "people": {
+            "p0": {
+                "age": {2025: 35, 2026: 35},
+                "employment_income": {2025: 60_000, 2026: 60_000},
+            },
+            "p1": {
+                "age": {2025: 35, 2026: 35},
+                "employment_income": {2025: 60_000, 2026: 60_000},
+            },
+        },
+        "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+        "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+        "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+        "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+        "households": {
+            "h0": {
+                "members": ["p0"],
+                "state_fips": {2025: 66},
+                "county_fips": {2025: "66010"},
+                "bedrooms": {2025: 2, 2026: 2},
+            },
+            "h1": {
+                "members": ["p1"],
+                "state_code": {2025: "IL"},
+                "bedrooms": {2025: 2, 2026: 2},
+            },
+        },
+        "axes": [
+            [{"name": "state_fips", "period": 2026, "count": 2, "min": 36, "max": 48}]
+        ],
+    }
+    for s_obj in (
+        Simulation(situation=sit_gu_il),
+        SimulationBuilder().build_from_dict(CountryTaxBenefitSystem(), sit_gu_il),
+    ):
+        t25 = s_obj.calculate("state_income_tax", 2025)
+        assert float(t25[0]) == 0.0 and float(t25[2]) == 0.0
+        assert float(t25[1]) == pytest.approx(2828.93, abs=5.0)
+        assert float(t25[3]) == pytest.approx(2828.93, abs=5.0)
+
+    # 4. Mixed Python list [36061, "48113"] in set_input still triggers SPM_GEOGRAPHY_REQUIRED
+    s_mix = Simulation(
+        situation={
+            "people": {"p0": {"age": {2025: 35}}, "p1": {"age": {2025: 35}}},
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {2025: "NY"}},
+                "h1": {"members": ["p1"], "state_code": {2025: "TX"}},
+            },
+        }
+    )
+    s_mix.set_input("county_fips", 2025, [36061, "48113"])
+    with pytest.raises(SPMInputError) as spm_err:
+        s_mix.calculate("spm_unit_spm_threshold", 2025)
+    assert spm_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
