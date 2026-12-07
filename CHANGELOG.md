@@ -1,3 +1,10 @@
+## [2.179.0] - 2026-12-07
+
+### Added
+
+- Add opt-in institutional Medicaid LTSS financial-threshold screens for Oklahoma, Kentucky, and Arkansas (expanding coverage to 21 states).
+
+
 ## [2.178.0] - 2026-12-07
 
 ### Added
