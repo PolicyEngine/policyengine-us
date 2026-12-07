@@ -33,26 +33,43 @@ class medicaid_parent_income_limit(Variable):
             )
         tx_parent = parameters(period).gov.states.tx.hhs.medicaid.parent
         if tx_parent.in_effect:
-            # This bounded route verifies the one-parent column only where an
+            # These bounded routes use the C-131.2 one-parent column where an
             # identified adult parent is the household's sole adult and sole
-            # identified parent. Multiple-adult, two-parent and unidentified
-            # households keep their existing ratio; their classification is
-            # not inferred from tax filing or the parent NFC proxy.
+            # identified parent, and the two-parent column where the
+            # household's only two identified parents are both adults and are
+            # the head and spouse of one tax unit. That is the test
+            # medicaid_household_size uses to count a spouse, so both parents
+            # sit in the same Medicaid household. Other households, such as a
+            # single parent living with another adult or unmarried parents in
+            # separate Medicaid households, keep the national ratio, which
+            # follows the one-parent column; their classification is not
+            # inferred from the parent NFC proxy.
             age = person("age", period)
             is_parent = person("is_parent", period)
             minimum_adult_age = tx_parent.verified_subset_minimum_adult_age
+            adult_parent = is_parent & (age >= minimum_adult_age)
             only_adult = person.household.sum(age >= minimum_adult_age) == 1
-            only_parent = person.household.sum(is_parent) == 1
-            tx_one_parent = (
-                (state_code == StateCode.TX)
-                & (age >= minimum_adult_age)
-                & is_parent
-                & only_adult
-                & only_parent
-            )
+            parents = person.household.sum(is_parent)
+            in_tx = state_code == StateCode.TX
+            tx_one_parent = in_tx & adult_parent & only_adult & (parents == 1)
             national_limit = where(
                 tx_one_parent,
                 person("tx_medicaid_parent_income_limit", period),
+                national_limit,
+            )
+            head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+            couple_parent = adult_parent & head_or_spouse
+            parent_couple = person.tax_unit.sum(couple_parent) == 2
+            listed_size = (
+                person("medicaid_household_size", period)
+                >= tx_parent.two_parent_income_limit.min_household_size
+            )
+            tx_two_parent = (
+                in_tx & couple_parent & parent_couple & (parents == 2) & listed_size
+            )
+            national_limit = where(
+                tx_two_parent,
+                person("tx_medicaid_two_parent_income_limit", period),
                 national_limit,
             )
         tn_parent = parameters(period).gov.states.tn.tenncare.medicaid.parent

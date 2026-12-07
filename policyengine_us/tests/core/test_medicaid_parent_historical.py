@@ -413,6 +413,15 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional
         expected[states.index("WY")] = WY_MONTHLY[size - 1] * 12 / guideline + 0.05
+    if 2021 <= year <= 2024:
+        # TN-21-0010 kept the TN-14-0005 schedule from October 1, 2021, and the
+        # 100% FPL standard began June 1, 2024. The annual variable reads the
+        # January 1 value, so Tennessee stays on the dollar schedule through
+        # 2024. The schedule adds nothing above size 20.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = TN_MONTHLY[min(size, 20) - 1]
+        expected[states.index("TN")] = monthly * 12 / guideline + 0.05
     if year < 2018:
         # Keep Utah's existing 0.49 input before the historical correction.
         expected[states.index("UT")] = 0.49
