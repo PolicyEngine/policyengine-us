@@ -1415,3 +1415,101 @@ def test_us_round7_territory_carry_as_county_enum_axis_and_mixed_list():
     with pytest.raises(SPMInputError) as spm_err:
         s_mix.calculate("spm_unit_spm_threshold", 2025)
     assert spm_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+
+def test_us_round8_territory_axis_carry_and_flat_mixed_county():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import CountryTaxBenefitSystem
+    from spm_calculator.errors import SPMInputError
+
+    # 1. 2026 territory axis [66, 69] on HH0 keeps HH1 USVI 78030 in 2026
+    sit_ax = {
+        "people": {
+            "p0": {"age": {2025: 35, 2026: 35}, "employment_income": {2026: 50_000}},
+            "p1": {"age": {2025: 35, 2026: 35}, "employment_income": {2026: 50_000}},
+        },
+        "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+        "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+        "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+        "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+        "households": {
+            "h0": {"members": ["p0"], "state_fips": {2025: 66}},
+            "h1": {"members": ["p1"], "county_fips": {2025: "78030"}},
+        },
+        "axes": [
+            [{"name": "state_fips", "period": 2026, "count": 2, "min": 66, "max": 69}]
+        ],
+    }
+    s_ax = Simulation(situation=sit_ax)
+    assert s_ax.calculate("state_fips", 2026).tolist() == [66, 78, 69, 78]
+    tax_ax = s_ax.calculate("state_income_tax", 2026)
+    assert float(tax_ax[1]) == 0.0 and float(tax_ax[3]) == 0.0
+
+    sb_ax = SimulationBuilder().build_from_entities(CountryTaxBenefitSystem(), sit_ax)
+    assert sb_ax.calculate("state_fips", 2026).tolist() == [66, 78, 69, 78]
+    tax_sb = sb_ax.calculate("state_income_tax", 2026)
+    assert float(tax_sb[1]) == 0.0 and float(tax_sb[3]) == 0.0
+
+    # 2. Territory-only multi-HH carries HH1 USVI county_fips="78030" into 2026
+    s_terr = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35, 2026: 35}},
+                "p1": {"age": {2025: 35, 2026: 35}},
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "county_fips": {2025: "66010", 2026: "69110"},
+                    "bedrooms": {2026: 2},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "county_fips": {2025: "78030"},
+                    "bedrooms": {2026: 2},
+                },
+            },
+        }
+    )
+    assert s_terr.calculate("county_fips", 2026).tolist() == ["69110", "78030"]
+    assert float(s_terr.calculate("hud_fair_market_rent", 2026)[1]) == pytest.approx(
+        17_604.0, abs=10.0
+    )
+
+    # 3. Flat mixed list county_fips=[36061, "48113"] raises SPM_GEOGRAPHY_REQUIRED
+    flat_mix = {"age": {2025: [35, 35]}, "county_fips": {2025: [36061, "48113"]}}
+    s_flat_mix = Simulation(situation=flat_mix)
+    with pytest.raises(SPMInputError) as flat_err:
+        s_flat_mix.calculate("spm_unit_spm_threshold", 2025)
+    assert flat_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+    sb_flat_mix = SimulationBuilder().build_from_variables(
+        CountryTaxBenefitSystem(), flat_mix
+    )
+    with pytest.raises(SPMInputError) as sb_err:
+        sb_flat_mix.calculate("spm_unit_spm_threshold", 2025)
+    assert sb_err.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+    # 4. Flat blank later state_code / block_geoid carries prior-year geography
+    s_blank_st = Simulation(
+        situation={
+            "age": {2025: [35, 35], 2026: [35, 35]},
+            "state_code": {2025: ["NY", "CA"], 2026: ["", "TX"]},
+        }
+    )
+    assert s_blank_st.calculate("state_code_str", 2026).tolist() == ["NY", "TX"]
+
+    s_blank_bg = Simulation(
+        situation={
+            "age": {2025: [35, 35], 2026: [35, 35]},
+            "block_geoid": {
+                2025: ["360610001001000", "060014001001000"],
+                2026: ["", "481130001001000"],
+            },
+        }
+    )
+    assert s_blank_bg.calculate("state_code_str", 2026).tolist() == ["NY", "TX"]

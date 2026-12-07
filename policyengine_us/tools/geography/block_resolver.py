@@ -544,6 +544,12 @@ def resolve_situation_geography(
                     hh_data["state_fips"] = resolved_state_fips["__scalar__"]
                 else:
                     hh_data["state_fips"] = resolved_state_fips
+            if needs_county_fips and not non_text_county_fips_periods:
+                hh_data["county_fips"] = (
+                    resolved_county_fips["__scalar__"]
+                    if "__scalar__" in resolved_county_fips
+                    else resolved_county_fips
+                )
             for alias_key in ("state_code", "state_name", "state_code_str"):
                 hh_data.pop(alias_key, None)
             continue
@@ -1051,12 +1057,38 @@ def resolve_simulation_geography(
     proto_hh_count: int | None = None,
     proto_supplied_var_years: Mapping[int, set[tuple[str, str]]] | None = None,
     default_period: Any = None,
+    blank_flat_slots: set[tuple[str, str, int]] | None = None,
 ) -> None:
     """Resolve flat (build_from_variables) or axis-expanded US geography inputs."""
     if getattr(simulation, "is_over_dataset", False):
         reconcile_dataset_geography(simulation)
         return
+    prev_syncing = getattr(simulation, "_syncing_geo_input", False)
+    simulation._syncing_geo_input = True
+    try:
+        _resolve_simulation_geography_impl(
+            simulation,
+            axis_targets_by_var_year=axis_targets_by_var_year,
+            axis_targets_any_year=axis_targets_any_year,
+            proto_hh_count=proto_hh_count,
+            proto_supplied_var_years=proto_supplied_var_years,
+            default_period=default_period,
+            blank_flat_slots=blank_flat_slots,
+        )
+    finally:
+        simulation._syncing_geo_input = prev_syncing
 
+
+def _resolve_simulation_geography_impl(
+    simulation,
+    *,
+    axis_targets_by_var_year: Mapping[tuple[str, str], set[int]] | None = None,
+    axis_targets_any_year: Mapping[str, set[int]] | None = None,
+    proto_hh_count: int | None = None,
+    proto_supplied_var_years: Mapping[int, set[tuple[str, str]]] | None = None,
+    default_period: Any = None,
+    blank_flat_slots: set[tuple[str, str, int]] | None = None,
+) -> None:
     from policyengine_us.tools.period_branch import delete_input_values
 
     known_by_var: dict[str, list] = {}
@@ -1072,17 +1104,47 @@ def resolve_simulation_geography(
         return
 
     if set(known_by_var) == {"block_geoid"}:
-        # Validate explicit block_geoid inputs even when no other geo vars are set.
+        # Validate explicit block_geoid inputs and carry prior-year blocks into
+        # blank "" cells on later periods (recording them as inferred).
         holder = simulation.get_holder("block_geoid")
-        for p in known_by_var["block_geoid"]:
+        n_hh = simulation.household.count
+        sorted_bg_periods = sorted(
+            known_by_var["block_geoid"], key=lambda kp: (kp.start, str(kp))
+        )
+        slots = dict(getattr(simulation, "_inferred_geo_slots", None) or {})
+        prev_bg_by_row: list[str] = [""] * n_hh
+        for p in sorted_bg_periods:
+            y_p = _period_to_year_str(p)
             arr = holder.get_array(p)
             if arr is None:
                 continue
-            for raw in np.asarray(arr).tolist():
+            raw_list = np.asarray(arr).tolist()
+            normalized: list[str] = []
+            changed = False
+            for idx, raw in enumerate(raw_list):
                 text = raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
-                text = text.strip()
-                if text:
-                    resolve_block_geoid({"block_geoid": text})
+                stripped = text.strip()
+                if stripped:
+                    canonical = resolve_block_geoid(
+                        {"block_geoid": stripped}
+                    ).block_geoid
+                    normalized.append(canonical)
+                    if idx < n_hh:
+                        prev_bg_by_row[idx] = canonical
+                    if canonical != text:
+                        changed = True
+                elif idx < n_hh and prev_bg_by_row[idx]:
+                    normalized.append(prev_bg_by_row[idx])
+                    if y_p is not None:
+                        slots.setdefault(y_p, set()).add(idx)
+                    changed = True
+                else:
+                    normalized.append("")
+                    if y_p is not None:
+                        slots.setdefault(y_p, set()).add(idx)
+            if changed:
+                simulation.set_input("block_geoid", p, np.array(normalized, dtype=str))
+        simulation._inferred_geo_slots = slots
         return
 
     row_constraints_by_year: dict[str, list[dict[str, Any]]] = {}
@@ -1110,6 +1172,10 @@ def resolve_simulation_geography(
                 y_str, [{} for _ in range(n_households)]
             )
             for idx in range(min(n_households, len(vals))):
+                if blank_flat_slots and (var_name, y_str, idx) in blank_flat_slots:
+                    continue
+                if isinstance(vals[idx], str) and not vals[idx].strip():
+                    continue
                 if has_axis_context and proto_hh_count:
                     proto_idx = idx % proto_hh_count
                     targeted = (
@@ -1150,8 +1216,13 @@ def resolve_simulation_geography(
         any_territory = False
         any_territory_county = False
         for idx, row_dict in enumerate(rows):
-            if not row_dict and prev_resolved_by_row[idx] is not None:
-                res = prev_resolved_by_row[idx]
+            if not row_dict:
+                res = (
+                    prev_resolved_by_row[idx]
+                    if prev_resolved_by_row[idx] is not None
+                    else resolve_block_geoid({})
+                )
+                prev_resolved_by_row[idx] = res
                 inferred_slots.setdefault(y_str, set()).add(idx)
             else:
                 res = resolve_block_geoid(row_dict)
@@ -1169,11 +1240,7 @@ def resolve_simulation_geography(
                 y_str,
                 np.array([""] * len(resolved_results), dtype=str),
             )
-            has_sf_for_year = any(
-                _period_to_year_str(p) == y_str
-                for p in known_by_var.get("state_fips", ())
-            )
-            if any_territory and not has_sf_for_year:
+            if any_territory:
                 sf_vals = [
                     r.state_fips if r.state_fips is not None else 6
                     for r in resolved_results
@@ -1181,6 +1248,12 @@ def resolve_simulation_geography(
                 simulation.set_input(
                     "state_fips", y_str, np.array(sf_vals, dtype=np.int32)
                 )
+                if any_territory_county and y_str not in non_text_county_fips_years:
+                    simulation.set_input(
+                        "county_fips",
+                        y_str,
+                        np.array([r.county_fips for r in resolved_results], dtype=str),
+                    )
             for alias_var in ("state_code", "state_name", "state_code_str"):
                 if alias_var in known_by_var:
                     holder = simulation.get_holder(alias_var)
@@ -1646,12 +1719,24 @@ def apply_post_init_geography_input(
 _GEOGRAPHY_SYNC_INSTALLED = False
 
 
-def _normalize_flat_state_value(key: str, raw_val: Any) -> Any:
-    """Validate and canonicalize flat state_code/state_name aliases (e.g. 'California' -> 'CA')."""
+def _normalize_flat_state_value(
+    key: str,
+    raw_val: Any,
+    *,
+    blank_slots_out: set[tuple[str, str, int]] | None = None,
+    default_year: str | None = None,
+) -> Any:
+    """Validate and canonicalize flat state_code/state_name aliases (e.g. 'California' -> 'CA'),
+    recording blank '' cells in ``blank_slots_out`` so carry-forward preserves prior years.
+    """
 
-    def _norm_one(v: Any) -> Any:
+    def _norm_one(v: Any, y_str: str | None, idx: int) -> Any:
         if v is None:
             return None
+        if isinstance(v, str) and not v.strip():
+            if blank_slots_out is not None and y_str is not None:
+                blank_slots_out.add((key, y_str, idx))
+            return "CA"
         res = resolve_block_geoid({key: v})
         if key in ("state_code", "state_name") and res.state_fips in STATE_FIPS_TO_CODE:
             return STATE_FIPS_TO_CODE[res.state_fips]
@@ -1660,14 +1745,15 @@ def _normalize_flat_state_value(key: str, raw_val: Any) -> Any:
     if isinstance(raw_val, Mapping):
         out = {}
         for p_k, p_val in raw_val.items():
+            y_str = _period_to_year_str(p_k)
             if isinstance(p_val, (list, tuple, np.ndarray)):
-                out[p_k] = [_norm_one(v) for v in p_val]
+                out[p_k] = [_norm_one(v, y_str, i) for i, v in enumerate(p_val)]
             else:
-                out[p_k] = _norm_one(p_val)
+                out[p_k] = _norm_one(p_val, y_str, 0)
         return out
     if isinstance(raw_val, (list, tuple, np.ndarray)):
-        return [_norm_one(v) for v in raw_val]
-    return _norm_one(raw_val)
+        return [_norm_one(v, default_year, i) for i, v in enumerate(raw_val)]
+    return _norm_one(raw_val, default_year, 0)
 
 
 def install_geography_spine_sync() -> None:
@@ -1684,6 +1770,7 @@ def install_geography_spine_sync() -> None:
         self, tax_benefit_system, input_dict, simulation=None
     ):
         call_input = input_dict
+        blank_flat_slots: set[tuple[str, str, int]] = set()
         if getattr(tax_benefit_system, "_us_geography_spine", False) and isinstance(
             input_dict, Mapping
         ):
@@ -1691,15 +1778,23 @@ def install_geography_spine_sync() -> None:
             # aliases (e.g. "California" / "ca" -> "CA") before Core's
             # Enum.encode so valid aliases succeed and unsupported values
             # (e.g. "AS" or "¹0001") raise GeographyConflictError.
+            default_year = _period_to_year_str(self.default_period)
             normalized_input = dict(input_dict)
             for key, raw_val in input_dict.items():
                 if key not in GEOGRAPHY_CONSTRAINT_VARIABLES:
                     continue
                 if key in ("state_code", "state_name"):
-                    normalized_input[key] = _normalize_flat_state_value(key, raw_val)
+                    normalized_input[key] = _normalize_flat_state_value(
+                        key,
+                        raw_val,
+                        blank_slots_out=blank_flat_slots,
+                        default_year=default_year,
+                    )
                     continue
                 if isinstance(raw_val, Mapping):
-                    for p_val in raw_val.values():
+                    new_map = dict(raw_val)
+                    changed_map = False
+                    for p_k, p_val in raw_val.items():
                         vals = (
                             list(p_val)
                             if isinstance(p_val, (list, tuple, np.ndarray))
@@ -1708,6 +1803,18 @@ def install_geography_spine_sync() -> None:
                         for v in vals:
                             if v is not None:
                                 resolve_block_geoid({key: v})
+                        if (
+                            key == "county_fips"
+                            and isinstance(p_val, (list, tuple))
+                            and any(
+                                v is not None and not isinstance(v, (str, bytes))
+                                for v in p_val
+                            )
+                        ):
+                            new_map[p_k] = np.array(p_val, dtype=object)
+                            changed_map = True
+                    if changed_map:
+                        normalized_input[key] = new_map
                 else:
                     vals = (
                         list(raw_val)
@@ -1717,12 +1824,39 @@ def install_geography_spine_sync() -> None:
                     for v in vals:
                         if v is not None:
                             resolve_block_geoid({key: v})
+                    if (
+                        key == "county_fips"
+                        and isinstance(raw_val, (list, tuple))
+                        and any(
+                            v is not None and not isinstance(v, (str, bytes))
+                            for v in raw_val
+                        )
+                    ):
+                        normalized_input[key] = np.array(raw_val, dtype=object)
             call_input = normalized_input
         sim = original_build_from_variables(
             self, tax_benefit_system, call_input, simulation
         )
         if getattr(tax_benefit_system, "_us_geography_spine", False):
-            resolve_simulation_geography(sim, default_period=self.default_period)
+            resolve_simulation_geography(
+                sim,
+                default_period=self.default_period,
+                blank_flat_slots=blank_flat_slots or None,
+            )
+            # Direct SimulationBuilder.build_from_variables builds a CoreSimulation
+            # without SPMSimulationMixin.__init__, so record any non-text county_fips
+            # inputs on the system's SPM provider here as well.
+            provider = getattr(tax_benefit_system, "spm_forecast_provider", None)
+            record = getattr(provider, "record_county_input_types", None)
+            if record is not None and "county_fips" in tax_benefit_system.variables:
+                cf_holder = sim.get_holder("county_fips")
+                for kp in dict.fromkeys(cf_holder.get_known_periods()):
+                    cf_arr = cf_holder.get_array(kp, sim.branch_name)
+                    if cf_arr is not None:
+                        record(
+                            int(kp.start.year),
+                            () if cf_arr.dtype.kind in "SU" else cf_arr,
+                        )
         return sim
 
     def wrapped_build_from_entities(
