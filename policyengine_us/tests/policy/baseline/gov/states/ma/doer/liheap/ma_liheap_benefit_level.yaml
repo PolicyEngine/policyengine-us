@@ -174,3 +174,16 @@
     # Under the historical ratio lookup, 13_590 x 1.25 = 16_987.50.
     # That amount stays in level 2. The next cent and dollar enter level 3.
     ma_liheap_benefit_level: [2, 3, 3]
+
+- name: Case 17, FY2026 nine-person household at the 125% cutoff and one cent above.
+  period: 2026
+  input:
+    state_code: [MA, MA]
+    spm_unit_size: [9, 9]
+    ma_liheap_income: [74_563, 74_563.01]
+  output:
+    # FY2026 HEAP matrix, page 1: 15_650 + 8 * 5_500 = 59_650.
+    # 59_650 * 1.25 = 74_562.50, rounded up to the level 2 top of 74_563.
+    # Comparing income as supplied puts 74_563.01 in level 3.
+    ma_liheap_fpg: [59_650, 59_650]
+    ma_liheap_benefit_level: [2, 3]
