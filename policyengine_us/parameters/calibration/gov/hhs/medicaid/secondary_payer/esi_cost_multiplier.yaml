@@ -15,16 +15,20 @@ metadata:
   #   cap). Statutory pay-and-chase exceptions in 42 CFR 433.139(b)(3) apply
   #   to: (i) preventive pediatric services including EPSDT (42 U.S.C.
   #   1396a(a)(25)(E)(i), 42 CFR 433.139(b)(3)(i)), where states pay first and
-  #   seek recovery except that a state may condition payment on the third
-  #   party failing to pay within 90 days after the provider's initial claim
-  #   submission if doing so is cost-effective and will not adversely affect
-  #   access to care; and (ii) services where third-party liability derives
-  #   from an absent parent whose support obligation is enforced by the State
-  #   Title IV-D agency (42 U.S.C. 1396a(a)(25)(F)(i), 42 CFR
-  #   433.139(b)(3)(ii)), where payment is triggered if the third party has
-  #   not paid within 100 days after initial claim submission (with payment
-  #   permitted within 30 days of submission if cost-effective and necessary
-  #   to ensure access to care), followed by recovery.
+  #   seek reimbursement where expected recovery exceeds its cost (42 U.S.C.
+  #   1396a(a)(25)(B)), except that a state may condition payment on the
+  #   liable third party failing to pay within 90 days after the provider
+  #   initially submits the claim to that third party if doing so is
+  #   cost-effective and will not adversely affect access to care; and (ii)
+  #   services where third-party liability derives from an absent parent whose
+  #   support obligation is enforced by the State Title IV-D agency (42 U.S.C.
+  #   1396a(a)(25)(F)(i), 42 CFR 433.139(b)(3)(ii)), where payment is
+  #   conditioned on the liable third party failing to pay within 100 days
+  #   after the provider initially submits the claim to that third party (with
+  #   payment permitted within 30 days after that submission if cost-effective
+  #   and necessary to ensure access to care), with the state required to seek
+  #   reimbursement where expected recovery exceeds its cost (42 U.S.C.
+  #   1396a(a)(25)(B)).
   # - 42 U.S.C. 1396e (Section 1906, Health Insurance Premium Payment / HIPP)
   #   authorizes states to enroll Medicaid beneficiaries in cost-effective
   #   group health plans, pay enrollee premiums and excess cost sharing, and
