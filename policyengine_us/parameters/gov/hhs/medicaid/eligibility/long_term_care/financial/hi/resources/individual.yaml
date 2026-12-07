@@ -1,0 +1,10 @@
+description: Hawaii personal reserve standard for a single MAGI-excepted ABD individual equal to the federal SSI resource limit ($2,000).
+values:
+  2026-01-01: 2_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii Medicaid LTSS individual resource limit
+  reference:
+    - title: Haw. Code R. §§ 17-1719-12(a), 17-1725.1-43
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1725.1-ASSETS-FOR-MAGI-EXCEPTED-Final-Standard-LB090913-2.pdf

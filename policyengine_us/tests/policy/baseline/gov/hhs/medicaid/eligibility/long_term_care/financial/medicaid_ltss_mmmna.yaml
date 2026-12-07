@@ -1108,3 +1108,44 @@
       h3: {members: [me_cs], state_code: {2026: ME}}
   output:
     medicaid_ltss_mmmna: [2_893.50, 4_066.78, 2_893.50]
+
+- name: Batch 15 — New Hampshire & Vermont exact federal MMMNA ($2,705 + shelter over $811.50) and Hawaii flat federal maximum ($4,066.50).
+  period: 2026-07
+  input:
+    people:
+      nh_cs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      vt_cs:
+        # Conflict us-vt:medicaid-ltss-mmmna-shelter-threshold-omits-30-percent: $2,705 + ($1,000 - $811.50) = $2,893.50.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      hi_cs:
+        # HAR § 17-1724.1-63(b)(2)(A): flat federal maximum $4,066.50 regardless of shelter costs.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+    marital_units:
+      m1: {members: [nh_cs]}
+      m2: {members: [vt_cs]}
+      m3: {members: [hi_cs]}
+    households:
+      h1: {members: [nh_cs], state_code: {2026: NH}}
+      h2: {members: [vt_cs], state_code: {2026: VT}}
+      h3: {members: [hi_cs], state_code: {2026: HI}}
+  output:
+    medicaid_ltss_mmmna: [2_893.50, 2_893.50, 4_066.78]

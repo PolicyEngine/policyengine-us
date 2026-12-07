@@ -2381,3 +2381,43 @@
       h_me: {members: [me_1130k_pass, me_over_1130k_fail], state_code: {2026: ME}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]
+
+- name: Batch 15 — New Hampshire ($752,000 federal min), Vermont ($752,000 federal min), and Hawaii ($1,130,000 federal max indexed per HAR § 17-1725.1-59(f)).
+  period: 2026-07
+  input:
+    people:
+      nh_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nh_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      vt_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      vt_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      hi_pass:
+        # Conflict us-hi:medicaid-ltss-home-equity-indexed-vs-text-750k: $1,130,000 PASS.
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1.0
+      hi_fail:
+        medicaid_ltss_home_market_value_cents: 113_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [nh_pass]}
+      m2: {members: [nh_fail]}
+      m3: {members: [vt_pass]}
+      m4: {members: [vt_fail]}
+      m5: {members: [hi_pass]}
+      m6: {members: [hi_fail]}
+    households:
+      h1: {members: [nh_pass], state_code: {2026: NH}}
+      h2: {members: [nh_fail], state_code: {2026: NH}}
+      h3: {members: [vt_pass], state_code: {2026: VT}}
+      h4: {members: [vt_fail], state_code: {2026: VT}}
+      h5: {members: [hi_pass], state_code: {2026: HI}}
+      h6: {members: [hi_fail], state_code: {2026: HI}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]

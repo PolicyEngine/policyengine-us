@@ -1,0 +1,12 @@
+description: Vermont monthly Personal Needs Allowance (PNA) for a qualifying two-person institutional Medicaid LTSS couple (DVHA Standards Change for Healthcare Version 5 p. 3, eff. January 1, 2024; HBEE § 24.04(c)).
+values:
+  2024-01-01: 159.85
+metadata:
+  unit: currency-USD
+  period: month
+  label: Vermont Medicaid LTSS personal needs allowance (couple)
+  reference:
+    - title: Vermont DVHA Standards Change for Healthcare (Version 5, p. 3, eff. Jan. 1, 2024)
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=3
+    - title: 13-001-004 Code Vt. R. § 24.04(c) (HBEE Part 4)
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/Combined-HBEE-Rules-for-Web-12.17.2025.pdf#page=125

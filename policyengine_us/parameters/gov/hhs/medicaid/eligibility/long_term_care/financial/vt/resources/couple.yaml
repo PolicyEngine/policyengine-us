@@ -1,0 +1,12 @@
+description: Vermont couple countable resource limit for qualifying two-person institutional MABD Medicaid LTSS budgets (SSI couple standard under HBEE § 29.04 and DVHA 2026 Standards).
+values:
+  2026-01-01: 3_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Vermont Medicaid LTSS couple resource limit
+  reference:
+    - title: 13-001-005 Code Vt. R. § 29.04 (HBEE Part 5)
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-5-Financial-Methodologies.pdf#page=15
+    - title: Vermont DVHA 2026 Standards Change for Healthcare p. 3
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=3
