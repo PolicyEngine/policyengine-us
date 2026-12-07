@@ -2470,3 +2470,113 @@ def test_us_round20_transactional_rebuild_sales_tax_county_place_blank_fmr_and_g
     assert float(s_gu.calculate("state_income_tax", 2026)[0]) == 0.0
 
 
+def test_us_round21_blank_county_with_place_partial_none_edits_and_reformed_baseline():
+    """Round-21 regressions:
+    1. 2025 Manhattan -> 2026 place_fips=49121 + blank/None county_fips derives 36119 & non-zero FMR.
+    2. Partial state_fips / block_geoid [None, ...] edits preserve untouched rows and inferred provenance.
+    3. Rebuilding a reformed Manhattan simulation to Dallas refreshes both reform and baseline.
+    """
+    import pandas as pd
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _year(y, **geo):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(household_weight=1.0, **geo)
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=y, person=person, **frames)
+
+    # 1. Blank/None county_fips cell alongside place_fips=49121 still writes 36119
+    for cf_val in ("", None):
+        ms = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _year(2025, state_fips=[36], county_fips=["36061"], place_fips=["51000"], in_nyc=[True]),
+                    _year(2026, state_fips=[36], county_fips=[cf_val], place_fips=["49121"]),
+                ]
+            )
+        )
+        assert ms.calculate("county_fips", 2026).tolist() == ["36119"]
+        assert float(ms.calculate("hud_fair_market_rent", 2026).iloc[0]) > 20_000.0
+
+    # 2. Partial state_fips and block_geoid None edits preserve untouched rows
+    s_gu = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2026: 35}, "employment_income": {2026: 60_000}},
+                "p1": {"age": {2026: 35}, "employment_income": {2026: 60_000}},
+            },
+            "households": {
+                "h0": {"members": ["p0"], "state_code": {2026: "GU"}},
+                "h1": {"members": ["p1"], "state_code": {2026: "NY"}},
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+        }
+    )
+    s_gu.set_input("state_fips", 2026, [None, 36])
+    assert s_gu.calculate("state_code_str", 2026).tolist() == ["GU", "NY"]
+    assert float(s_gu.calculate("state_income_tax", 2026)[0]) == 0.0
+
+    s_bg = Simulation(
+        situation={
+            "people": {"p0": {"age": {2026: 35}}, "p1": {"age": {2026: 35}}},
+            "households": {
+                "h0": {"members": ["p0"], "block_geoid": {2026: "360610001001000"}},
+                "h1": {"members": ["p1"], "state_code": {2026: "CA"}},
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+        }
+    )
+    s_bg.set_input("block_geoid", 2026, [None, "481130005021008"])
+    assert s_bg.calculate("block_geoid", 2026).tolist() == [
+        "360610001001000",
+        "481130005021008",
+    ]
+
+    # 3. Rebuilding a reformed simulation refreshes baseline as well as reform
+    reform = Reform.from_dict(
+        {"gov.irs.credits.ctc.amount.base[0].amount": {"2026-01-01.2100-12-31": 2400}},
+        country_id="us",
+    )
+    s_ref = Simulation(
+        reform=reform,
+        situation={
+            "people": {"p": {"age": {2026: 35}, "employment_income": {2026: 60_000}}},
+            "households": {"h": {"members": ["p"], "block_geoid": {2026: "360610001001000"}}},
+            "tax_units": {"t": {"members": ["p"]}},
+            "families": {"f": {"members": ["p"]}},
+            "spm_units": {"s": {"members": ["p"]}},
+            "marital_units": {"m": {"members": ["p"]}},
+        },
+    )
+    assert float(s_ref.calculate("state_income_tax", 2026)[0]) > 0
+    assert float(s_ref.baseline.calculate("state_income_tax", 2026)[0]) > 0
+    SimulationBuilder().build_from_dict(
+        s_ref.tax_benefit_system,
+        {
+            "age": {2026: 35},
+            "employment_income": {2026: 60_000},
+            "block_geoid": {2026: "481130005021008"},
+        },
+        simulation=s_ref,
+    )
+    assert float(s_ref.calculate("state_income_tax", 2026)[0]) == 0.0
+    assert float(s_ref.baseline.calculate("state_income_tax", 2026)[0]) == 0.0
+
+
+

@@ -1326,6 +1326,9 @@ def reconcile_dataset_geography(simulation) -> None:
                         pass
             if norm_cf:
                 prev_cf_by_hh[i] = norm_cf
+                if updated_cf_list is not None and not updated_cf_list[i]:
+                    updated_cf_list[i] = norm_cf
+                    cf_carried_any = True
             elif (
                 updated_cf_list is not None
                 and not raw_cf
@@ -1873,7 +1876,18 @@ def prepare_post_init_geography_input(
         if all(existing_county_fips):
             break
 
+    from policyengine_us.tools.period_branch import _input_keys
+
+    prev_inferred_y = set(
+        (getattr(simulation, "_inferred_geo_slots", None) or {}).get(y_str, set())
+    )
+    visible_branches_now = set(simulation._get_visible_branch_names())
+    input_keys_pre = _input_keys(simulation)
+    has_explicit_bg_at_p = any(
+        ("block_geoid", kb, p_obj) in input_keys_pre for kb in visible_branches_now
+    )
     resolved_list: list[ResolvedGeography] = []
+    inferred_indices: set[int] = set()
     _STATE_FIELDS = frozenset({"state_fips", "state_code", "state_name", "state_code_str"})
     for idx, v in enumerate(vals):
         cur_bg = existing_blocks[idx] if idx < len(existing_blocks) else ""
@@ -1881,6 +1895,21 @@ def prepare_post_init_geography_input(
         cur_terr_sf = (
             existing_territory_sf[idx] if idx < len(existing_territory_sf) else 0
         )
+        if v is None:
+            if idx in prev_inferred_y or not has_explicit_bg_at_p:
+                inferred_indices.add(idx)
+            if cur_bg:
+                resolved_list.append(resolve_block_geoid({"block_geoid": cur_bg}))
+                continue
+            if cur_cf in OUTLYING_TERRITORY_COUNTY_FIPS:
+                resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
+                continue
+            if cur_terr_sf in OUTLYING_TERRITORY_STATE_FIPS:
+                resolved_list.append(resolve_block_geoid({"state_fips": cur_terr_sf}))
+                continue
+            if cur_cf:
+                resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
+                continue
         if variable_name != "block_geoid" and cur_bg:
             try:
                 resolved_list.append(
@@ -1915,6 +1944,7 @@ def prepare_post_init_geography_input(
         "year_str": y_str,
         "period": p_obj,
         "resolved_list": resolved_list,
+        "inferred_indices": inferred_indices,
         "preserve_county_fips": preserve_county_fips,
     }
 
@@ -2016,7 +2046,11 @@ def apply_post_init_geography_input(
         input_keys_now = _input_keys(simulation)
         raw_slots = getattr(simulation, "_inferred_geo_slots", None) or {}
         inferred_slots = {k: set(v) for k, v in raw_slots.items()}
-        inferred_slots.pop(y_str, None)
+        inferred_indices: set[int] = set(prepared.get("inferred_indices") or ())
+        if inferred_indices:
+            inferred_slots[y_str] = inferred_indices
+        else:
+            inferred_slots.pop(y_str, None)
         simulation._inferred_geo_slots = inferred_slots
         bg_holder = simulation.get_holder("block_geoid")
         sf_holder = simulation.get_holder("state_fips")
@@ -2328,6 +2362,19 @@ def _commit_staged_us_simulation(target, staging) -> None:
         if provider is not None and hasattr(provider, "_county_input_types"):
             provider._county_input_types = {}
     target._us_geo_post_init_ready = getattr(staging, "_us_geo_post_init_ready", True)
+    if (
+        getattr(target, "baseline", None) is not None
+        and getattr(target, "reform", None) is not None
+    ):
+        baseline_tbs = target.baseline.tax_benefit_system
+        target.baseline = target.get_branch("baseline")
+        target.baseline.trace = target.trace
+        target.baseline.tracer = target.tracer
+        target.baseline.tax_benefit_system = baseline_tbs
+        if hasattr(target.baseline, "_bind_to_tax_benefit_system"):
+            target.baseline._bind_to_tax_benefit_system()
+        if hasattr(target, "input_variables"):
+            target.baseline.input_variables = list(target.input_variables)
 
 
 _GEOGRAPHY_SYNC_INSTALLED = False
