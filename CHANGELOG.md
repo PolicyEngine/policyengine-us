@@ -1,3 +1,10 @@
+## [2.177.0] - 2026-12-07
+
+### Added
+
+- Added opt-in institutional Medicaid LTSS financial-threshold screens for South Dakota, Alaska, and Mississippi.
+
+
 ## [2.176.1] - 2026-12-07
 
 ### Changed
