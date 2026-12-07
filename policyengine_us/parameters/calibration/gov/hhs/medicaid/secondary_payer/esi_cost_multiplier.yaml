@@ -12,11 +12,17 @@ metadata:
   #   when probable third-party liability is established and limits Medicaid's
   #   secondary payment to the amount by which payment allowed under the
   #   agency's payment schedule exceeds the third party's payment ("lesser-of"
-  #   cap). Statutory exceptions in 42 CFR 433.139(b)(3) require pay-and-chase
-  #   (full Medicaid payment followed by recovery) for preventive pediatric
-  #   services (including EPSDT, subject to the optional 90-day cost-effective
-  #   wait) and services for individuals under Title IV-D child support
-  #   enforcement.
+  #   cap). Statutory pay-and-chase exceptions in 42 CFR 433.139(b)(3) (see
+  #   also 42 U.S.C. 1396a(a)(25)(F)) apply to: (i) preventive pediatric
+  #   services (including EPSDT), where states pay first and seek recovery
+  #   unless the state determines waiting up to 90 days after initial third-
+  #   party claim submission is cost-effective and will not adversely affect
+  #   access to care; and (ii) services where third-party liability derives
+  #   from an absent parent whose support obligation is enforced by the State
+  #   Title IV-D agency, where providers billing that third party wait up to
+  #   100 days without payment (or the state may pay within 30 days if
+  #   cost-effective and necessary to ensure access to care) before Medicaid
+  #   pays and seeks recovery.
   # - 42 U.S.C. 1396e (Section 1906, Health Insurance Premium Payment / HIPP)
   #   authorizes states to enroll Medicaid beneficiaries in cost-effective
   #   group health plans, pay enrollee premiums and excess cost sharing, and

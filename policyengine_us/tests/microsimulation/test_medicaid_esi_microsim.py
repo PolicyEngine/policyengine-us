@@ -12,6 +12,7 @@ import pytest
 
 from policyengine_us import Microsimulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
+from policyengine_us.system import system
 from policyengine_us.tools.calculate_chunked import calculate_chunked
 
 
@@ -63,6 +64,33 @@ def test_stored_relative_index_preserves_weight_linearity_and_cross_chunk_exactn
         full_sim.calculate("medicaid_cost", year, use_weights=False)
     )
     expected_full_sum = float(full_sim.calculate("medicaid_cost", year).sum())
+
+    # Independently verify the full-run costs against the parameter tree so
+    # this test would fail if the dataset loader silently dropped has_esi.
+    p = system.parameters.calibration.gov.hhs.medicaid.per_enrollee
+    esi_mult = float(
+        system.parameters.calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier(
+            f"{year}-01-01"
+        )
+    )
+    nj_adult = float(p.new_adult.NJ(f"{year}-01-01"))
+    nj_child = float(p.child.NJ(f"{year}-01-01"))
+    nj_ratio = float(p.total.NJ(f"{year}-01-01")) / float(
+        p.national.total(f"{year}-01-01")
+    )
+    nj_dual = (
+        float(p.medicare_dual_non_ltss.medicare_premiums(f"{year}-01-01"))
+        + float(p.medicare_dual_non_ltss.acute_wraparound(f"{year}-01-01")) * nj_ratio
+    )
+    independent_expected_cost = np.array(
+        [
+            nj_adult * 0.5 * 1.0,  # ADULT_OTHER, has_esi=False
+            nj_adult * 1.5 * esi_mult,  # ADULT_OTHER, has_esi=True
+            nj_child * 1.0 * esi_mult,  # CHILD, has_esi=True
+            nj_dual * 1.0 * 1.0,  # MEDICARE_DUAL_NON_LTSS, has_esi=True (excluded)
+        ]
+    )
+    np.testing.assert_allclose(expected_full_cost, independent_expected_cost, rtol=1e-6)
 
     # Attach precomputed medicaid_slcsp_relative_cost_index as a stored input.
     person_with_rel = base_dataset.person.copy()
