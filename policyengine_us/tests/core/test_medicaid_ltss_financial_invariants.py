@@ -57445,3 +57445,44 @@ def test_batch13_ma_mn_mo_invariants():
         sim_r12_expr,
     )
     gc.collect()
+
+
+def test_batch14_round6_ct_reformed_countable_income():
+    """Batch 14 R6 P1 #2: Core reform overriding medicaid_ltss_countable_income governs CT pathway & eligibility."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    class _CtCi3300Reform(Reform):
+        def apply(self):
+            class medicaid_ltss_countable_income(Variable):
+                def formula(person, period, parameters):
+                    return np.full(person.count, 3_300.0, dtype=np.float32)
+
+            self.update_variable(medicaid_ltss_countable_income)
+
+    sit = {
+        "people": {
+            "ct_ref": {
+                "age": {"2026": 75},
+                "is_ssi_aged_blind_disabled": {"2026": True},
+                "medicaid_ltss_setting": {"2026-07": "INSTITUTIONAL"},
+                "medicaid_ltss_waiver": {"2026-07": "NONE"},
+                "medicaid_ltss_non_delaware_assistance_unit_size": {"2026-07": 1},
+                "medicaid_ltss_countable_resources": {"2026-07": 1_600},
+                "medicaid_ltss_home_market_value": {"2026-07": 752_000},
+                "medicaid_ltss_home_ownership_share": {"2026-07": 1.0},
+            }
+        },
+        "marital_units": {"m1": {"members": ["ct_ref"]}},
+        "households": {"h1": {"members": ["ct_ref"], "state_code": {"2026": "CT"}}},
+    }
+    sim = Simulation(reform=_CtCi3300Reform, situation=sit)
+    assert (
+        sim.calculate("medicaid_ltss_financial_pathway", "2026-07").decode_to_str()[0]
+        == "INSTITUTIONAL_MEDICALLY_NEEDY"
+    )
+    assert not bool(
+        sim.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-07")[0]
+    )
+    del sim
+    gc.collect()

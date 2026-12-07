@@ -1,0 +1,13 @@
+description: Illinois MANG(AABD) 100% FPL monthly countable income standard for a two-person household / same-room married couple (89 Ill. Adm. Code § 120.20; $1,762 in 2025; $1,803 effective for January 2026 and later budget months under IDHS MR #26.11 and WAG 25-03-02(2)).
+values:
+  2025-01-01: 1762
+  2026-01-01: 1803
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois Medicaid LTSS couple medically needy income standard
+  reference:
+    - title: 89 Ill. Adm. Code § 120.20 — MANG(AABD) Income Standard
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.20
+    - title: IDHS MR #26.11 — 2026 Revised Medical Program Standards (WAG 25-03-02(2))
+      href: https://www.dhs.state.il.us/page.aspx?item=177031

@@ -1663,6 +1663,8 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.PA)
                     | (state == states.MN)
                     | (state == states.MO)
+                    | (state == states.CT)
+                    | (state == states.IL)
                 )
                 & raw_hospital
             )
@@ -2645,6 +2647,9 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MA)
             | (state == states.MN)
             | (state == states.MO)
+            | (state == states.CT)
+            | (state == states.IL)
+            | (state == states.ME)
         )
         ssi_aged_thr_top = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         b9_monthly_elder_ok = ltss_age_supplied & (b9_elder_age >= ssi_aged_thr_top)
@@ -2930,6 +2935,9 @@ class medicaid_ltss_financial_pathway(Variable):
                     | (state == states.MA)
                     | (state == states.MN)
                     | (state == states.MO)
+                    | (state == states.CT)
+                    | (state == states.IL)
+                    | (state == states.ME)
                 )
                 & ssdi_active_in_period(person, period)
                 & ssdi_entitled_in_period
@@ -3407,7 +3415,12 @@ class medicaid_ltss_financial_pathway(Variable):
         mo_both_institutional = (
             (person.marital_unit.nb_persons() == 2)
             & (person.marital_unit.sum(institutional) == 2)
-            & person.marital_unit("mo_medicaid_ltss_spouses_share_same_room", period)
+            & (
+                (state != states.MO)
+                | person.marital_unit(
+                    "mo_medicaid_ltss_spouses_share_same_room", period
+                )
+            )
         )
         medically_needy_modeled_setting = (
             (
@@ -3419,7 +3432,12 @@ class medicaid_ltss_financial_pathway(Variable):
             & (
                 (assistance_unit_size == 1)
                 | (
-                    (state == states.MO)
+                    (
+                        (state == states.MO)
+                        | (state == states.CT)
+                        | (state == states.IL)
+                        | (state == states.ME)
+                    )
                     & (assistance_unit_size == 2)
                     & (~mo_has_cs)
                     & mo_both_institutional
@@ -3453,6 +3471,9 @@ class medicaid_ltss_financial_pathway(Variable):
                         | (state == states.MA)
                         | (state == states.MN)
                         | (state == states.MO)
+                        | (state == states.CT)
+                        | (state == states.IL)
+                        | (state == states.ME)
                     )
                     & institutional
                 )
@@ -4765,6 +4786,122 @@ class medicaid_ltss_financial_pathway(Variable):
             | (state == states.MA)
             | (state == states.MN)
             | (state == states.MO)
+            | (state == states.IL)
+        )
+        # Maine Part 17 exclusions (me_medicaid_ltss_excluded_income and
+        # single-month medicaid_ltss_state_local_needs_based_assistance) apply
+        # BEFORE comparing non-excluded gross income against the 300% cap
+        # (10-144 C.M.R. ch. 332 §§ 14-1, 14-5, 17-4).
+        if np.any(state == states.ME):
+
+            def _me_rec_cents(arr_in):
+                a64 = np.asarray(arr_in, dtype=np.float64)
+                r2 = np.round(a64, 2)
+                return np.where(
+                    r2.astype(np.float32) == np.asarray(arr_in, dtype=np.float32),
+                    r2,
+                    a64,
+                )
+
+            me_pw_excl = np.maximum(
+                _me_rec_cents(person("me_medicaid_ltss_excluded_income", period)),
+                0.0,
+            )
+            me_pw_sl_exp = np.asarray(
+                person(
+                    "medicaid_ltss_state_local_needs_based_assistance_explicit_marker",
+                    period,
+                ),
+                dtype=bool,
+            )
+            me_pw_sim = getattr(person, "simulation", None)
+            me_pw_sl_v = (
+                me_pw_sim.tax_benefit_system.variables.get(
+                    "medicaid_ltss_state_local_needs_based_assistance"
+                )
+                if me_pw_sim is not None
+                else None
+            )
+            me_pw_sl_calc = me_pw_sl_v is not None and (
+                bool(getattr(me_pw_sl_v, "adds", None))
+                or bool(getattr(me_pw_sl_v, "subtracts", None))
+                or me_pw_sl_v.get_formula(period) is not None
+            )
+            me_pw_sl_raw = np.maximum(
+                _me_rec_cents(
+                    person("medicaid_ltss_state_local_needs_based_assistance", period)
+                ),
+                0.0,
+            )
+            me_pw_sl = np.where(~me_pw_sl_exp & (not me_pw_sl_calc), 0.0, me_pw_sl_raw)
+            pathway_income64 = np.where(
+                state == states.ME,
+                np.round(
+                    np.maximum(
+                        _me_rec_cents(pathway_income64) - me_pw_excl - me_pw_sl, 0.0
+                    ),
+                    6,
+                ),
+                pathway_income64,
+            )
+        # CT (DSS L01 § 2540.88 / Policy Transmittal 12-07 p. 6) and ME nursing
+        # facilities (10-144 C.M.R. ch. 332 § 14-5.2.2) apply a strict < 300%
+        # SSI cutoff, routing exact $2,982 equality to medically needy, whereas
+        # ME acute hospitals (§ 14-1.1(I)(A)) apply an inclusive <= cutoff.
+        # ME applies the $2,982 cap individually per CMS MACPro IG p. 3 and
+        # Part 14 § 1. CT same-room spouses choose ONE coherent living-arrangement
+        # budget (individual vs couple) across pathway, income, and resources,
+        # comparing unit gross income against the single $2,982 cap (DSS P-5520.15).
+        is_hosp_cur_pw = np.asarray(
+            person("medicaid_ltss_is_hospital_inpatient", period), dtype=bool
+        )
+        strict_lt_cap_state = (state == states.CT) | (
+            (state == states.ME) & ~is_hosp_cur_pw
+        )
+        ct_couple_au = (
+            (state == states.CT)
+            & (assistance_unit_size == 2)
+            & (~mo_has_cs)
+            & mo_both_institutional
+        )
+        ct_pw_choose_ind = np.zeros(person.count, dtype=bool)
+        if np.any(ct_couple_au):
+            from policyengine_us.tools.ltss_mn_inputs import (
+                compute_ct_same_room_budgets64,
+            )
+
+            ct_pw_b = compute_ct_same_room_budgets64(person, period, parameters)
+            ct_pw_choose_ind = ct_pw_b["ct_choose_ind"]
+        me_couple_au = (
+            (state == states.ME)
+            & (assistance_unit_size == 2)
+            & (~mo_has_cs)
+            & mo_both_institutional
+        )
+        me_pw_choose_ind = np.zeros(person.count, dtype=bool)
+        me_pw_cpl_gross = np.zeros(person.count, dtype=np.float64)
+        if np.any(me_couple_au):
+            from policyengine_us.tools.ltss_mn_inputs import (
+                compute_me_same_room_budgets64,
+            )
+
+            me_pw_b = compute_me_same_room_budgets64(person, period, parameters)
+            me_pw_choose_ind = me_pw_b["me_choose_ind"]
+            me_pw_cpl_gross = me_pw_b["me_cpl_gross64"]
+        eff_pathway_income64 = np.where(
+            ct_couple_au & ~ct_pw_choose_ind,
+            person.marital_unit.sum(pathway_income64),
+            np.where(
+                me_couple_au & ~me_pw_choose_ind,
+                me_pw_cpl_gross,
+                pathway_income64,
+            ),
+        )
+        eff_sil_exact64 = sil_exact64
+        under_special_cap = np.where(
+            strict_lt_cap_state,
+            np.round(eff_pathway_income64, 9) < np.round(eff_sil_exact64, 9),
+            np.round(eff_pathway_income64, 9) <= np.round(eff_sil_exact64, 9),
         )
         mn_special_income = (
             medically_needy_modeled_setting
@@ -4772,10 +4909,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~wi_under21_unmodeled_mn
             & ~pure_mn_only_state
             & ~md_exceeds_cn_res
-            & (
-                ri_ssi_protected
-                | (np.round(pathway_income64, 9) <= np.round(sil_exact64, 9))
-            )
+            & (ri_ssi_protected | under_special_cap)
         )
         mn_medically_needy = (
             medically_needy_modeled_setting
@@ -4784,11 +4918,7 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~ri_ssi_protected
             & ~wi_under21_unmodeled_mn
             & ~la_unmodeled_mn
-            & (
-                pure_mn_only_state
-                | (np.round(pathway_income64, 9) > np.round(sil_exact64, 9))
-                | md_exceeds_cn_res
-            )
+            & (pure_mn_only_state | (~under_special_cap) | md_exceeds_cn_res)
             & ~ri_mn_below_floor
         )
 

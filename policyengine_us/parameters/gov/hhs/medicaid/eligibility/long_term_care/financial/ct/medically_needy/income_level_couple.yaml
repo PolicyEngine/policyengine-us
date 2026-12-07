@@ -1,0 +1,13 @@
+description: Connecticut HUSKY C statewide Medically Needy Income Limit (MNIL) for a married couple (assistance unit of 2; $1,128 Jan-Feb 2026, $1,153 eff. Mar. 1, 2026 per CT DSS Program Standards Charts).
+values:
+  2026-01-01: 1_128
+  2026-03-01: 1_153
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut Medicaid LTSS couple medically needy income level
+  reference:
+    - title: CT DSS Program Standards Chart (eff. 01/01/2026)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-010126.pdf
+    - title: CT DSS Program Standards Chart (eff. 03/01/2026)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf

@@ -1,0 +1,12 @@
+description: Connecticut HUSKY C / MAABD / W01-L01 institutional individual countable asset limit (CT DSS UPM 4005.10).
+values:
+  2026-01-01: 1600
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut Medicaid LTSS individual resource limit
+  reference:
+    - title: CT DSS Uniform Policy Manual § 4005.10 — Asset Limits for All Programs
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Common-Elements/Uniform-Policy-Manual/400510doc.doc
+    - title: CT DSS Program Standards Chart (eff. 03/01/2026)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf

@@ -175,6 +175,8 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | (state == states.NJ)
             | (state == states.CO)
             | (state == states.MA)
+            | (state == states.CT)
+            | (state == states.ME)
         )
         federal_floor_limit = min_(p.home_equity.minimum_limit, p.home_equity.limit)
         # 42 U.S.C. § 1396p(f)(1)(B)-(C) & P.L. 119-21: New Mexico's fixed
@@ -1171,6 +1173,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.MA) & raw_hosp)
             | ((state == states.MN) & raw_hosp)
             | ((state == states.MO) & raw_hosp)
+            | ((state == states.CT) & raw_hosp)
+            | ((state == states.IL) & raw_hosp)
+            | ((state == states.ME) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(
@@ -1201,6 +1206,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # Candidate: us-mt:medicaid-ltss-home-equity-child-age
         # 42 U.S.C. § 1396p(f)(2)(B) exempts a home occupied by a resident child
         # under age 21, governing over Montana CMA 402-1 p. 8 ("minor" child).
+        # Candidate: us-ct:medicaid-ltss-home-equity-partnership-exception
+        # 42 U.S.C. § 1396p(f)(1)-(3) enumerated statutory home-equity
+        # exceptions govern over Connecticut OPM Partnership home-equity
+        # offset guidance and CT UPM § 4030.20(E)(4).
         exception = (
             (
                 add(

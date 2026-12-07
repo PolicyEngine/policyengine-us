@@ -1,0 +1,11 @@
+description: Connecticut HUSKY C statewide Medically Needy Income Limit (MNIL) for a single individual (159% of TFA Payment Standard; regions eliminated; $835 Jan-Feb 2026, $851 eff. Mar. 1, 2026 per CT DSS Program Standards Chart).
+values:
+  2026-01-01: 835
+  2026-03-01: 851
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut Medicaid LTSS medically needy income level
+  reference:
+    - title: CT DSS Program Standards Chart (eff. 03/01/2026)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf

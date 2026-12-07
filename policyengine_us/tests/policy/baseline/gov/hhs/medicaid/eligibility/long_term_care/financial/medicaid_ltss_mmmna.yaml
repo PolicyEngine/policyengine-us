@@ -1069,3 +1069,42 @@
       h3: {members: [mo_cs], state_code: {2026: MO}}
   output:
     medicaid_ltss_mmmna: [2_893.50, 2_893.50, 2_893.50]
+
+- name: Batch 14 — Connecticut & Maine federal shelter MMMNA ($2,893.50 at $1,000 shelter) and Illinois flat federal-maximum MMMNA ($4,066.50 overriding unindexed $2,739 in 89 Ill. Adm. Code § 120.379).
+  period: 2026-07
+  input:
+    people:
+      ct_cs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      il_cs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      me_cs:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [ct_cs]}
+      m2: {members: [il_cs]}
+      m3: {members: [me_cs]}
+    households:
+      h1: {members: [ct_cs], state_code: {2026: CT}}
+      h2: {members: [il_cs], state_code: {2026: IL}}
+      h3: {members: [me_cs], state_code: {2026: ME}}
+  output:
+    medicaid_ltss_mmmna: [2_893.50, 4_066.78, 2_893.50]
