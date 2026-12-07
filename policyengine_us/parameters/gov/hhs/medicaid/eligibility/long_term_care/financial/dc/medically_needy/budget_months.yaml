@@ -1,0 +1,12 @@
+description: District of Columbia long-term-care medically needy spend-down budget period length in months (6 months under CMS-approved SPA DC-22-0014 Attachment 2.6-A p. 18).
+values:
+  2026-01-01: 6
+metadata:
+  unit: month
+  period: month
+  label: District of Columbia Medicaid LTSS medically needy budget months
+  reference:
+    - title: CMS-approved SPA DC-22-0014 (Attachment 2.6-A, p. 18)
+      href: https://www.medicaid.gov/sites/default/files/2023-04/DC-22-0014.pdf#page=18
+    - title: DC DHCF Long Term Care Eligibility Standards
+      href: https://dhcf.dc.gov/service/long-term-care-ltc

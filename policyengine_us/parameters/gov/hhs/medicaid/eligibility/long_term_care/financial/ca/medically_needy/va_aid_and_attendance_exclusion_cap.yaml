@@ -1,0 +1,12 @@
+description: Maximum monthly VA Aid and Attendance exclusion ($90/month under DHCS Medi-Cal Eligibility Procedures Manual Article 10J p. 6 and 38 U.S.C. § 5503(d)) for a permanently institutionalized veteran or surviving spouse without a spouse or dependent child; amounts above $90 count toward Medi-Cal share of cost.
+values:
+  2026-01-01: 90
+metadata:
+  unit: currency-USD
+  period: month
+  label: California Medicaid LTSS single veteran VA Aid and Attendance exclusion cap
+  reference:
+    - title: DHCS Medi-Cal Eligibility Procedures Manual, Article 10J (p. 6)
+      href: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c310.pdf#page=6
+    - title: 38 U.S.C. § 5503(d)
+      href: https://www.law.cornell.edu/uscode/text/38/5503

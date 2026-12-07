@@ -1,0 +1,12 @@
+description: California one-person Medi-Cal Maintenance Need Level ($600/month under Cal. Welf. & Inst. Code § 14005.12(c) and 22 CCR § 50603(a)(1)) used to cap the therapeutic-wages maintenance need addition under 22 CCR § 50605(a)(2).
+values:
+  2026-01-01: 600
+metadata:
+  unit: currency-USD
+  period: month
+  label: California Medi-Cal one-person maintenance need level
+  reference:
+    - title: Cal. Welf. & Inst. Code § 14005.12(c)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=14005.12.
+    - title: 22 CCR § 50605(a)(2)
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50605

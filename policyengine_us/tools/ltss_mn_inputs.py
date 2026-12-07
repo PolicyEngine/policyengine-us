@@ -82,6 +82,12 @@ PRECISION_RESIDUAL_MAP = {
     "va_medicaid_ltss_home_tax_assessed_value": (
         "va_medicaid_ltss_home_tax_assessed_value_precision_residual"
     ),
+    "ca_medicaid_ltss_home_assessed_value": (
+        "ca_medicaid_ltss_home_assessed_value_precision_residual"
+    ),
+    "ca_medicaid_ltss_couple_countable_resources_at_application": (
+        "ca_medicaid_ltss_couple_countable_resources_at_application_precision_residual"
+    ),
     "medicaid_ltss_home_market_value": (
         "medicaid_ltss_home_market_value_precision_residual"
     ),
@@ -452,6 +458,8 @@ INITIAL_DETERMINATION_VAR = "medicaid_ltss_is_initial_eligibility_determination"
 INITIAL_DETERMINATION_MARKER_VAR = (
     "medicaid_ltss_is_initial_eligibility_determination_explicit_marker"
 )
+HOME_MV_VAR = "medicaid_ltss_home_market_value"
+HOME_MV_MARKER_VAR = "medicaid_ltss_home_market_value_explicit_marker"
 
 SPARSE_OVERRIDE_MAP = {
     COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_OVERRIDE_VAR,
@@ -494,6 +502,7 @@ _ALL_MARKER_MAP = {
     MMMNA_VAR: MMMNA_MARKER_VAR,
     STATE_LOCAL_AID_VAR: STATE_LOCAL_AID_MARKER_VAR,
     INITIAL_DETERMINATION_VAR: INITIAL_DETERMINATION_MARKER_VAR,
+    HOME_MV_VAR: HOME_MV_MARKER_VAR,
 }
 EXPLICIT_MONTH_MARKER_MAP = {
     k: v for k, v in _ALL_MARKER_MAP.items() if k not in _YEAR_MARKER_VARS
@@ -4860,6 +4869,7 @@ def install_ltss_mn_input_hooks():
                 )
                 if isinstance(raw_ent_in, dict):
                     sim._ltss_builder_input = raw_ent_in
+                    sim._ltss_input_dict = raw_ent_in
                     try:
                         p_ent = raw_ent_in.get("people") or raw_ent_in.get("persons")
                         if isinstance(p_ent, dict):
