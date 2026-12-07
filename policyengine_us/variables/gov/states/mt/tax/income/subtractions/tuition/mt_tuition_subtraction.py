@@ -7,13 +7,16 @@ class mt_tuition_subtraction(Variable):
     label = "Montana tuition subtraction"
     unit = USD
     documentation = (
-        "Family education savings account subtraction on the return. Before "
-        "2025 each spouse subtracts up to the individual cap for their own "
-        "contributions; from 2025 a joint return caps both spouses' "
-        "contributions together."
+        "Family education savings account subtraction on the return. A joint "
+        "return caps both spouses' contributions together: before 2025 at "
+        "twice the individual cap, since spouses could elect to treat half of "
+        "their total contributions as made by each spouse, and from 2025 at "
+        "the joint return cap."
     )
     definition_period = YEAR
     reference = (
+        # Former MCA 15-30-2110(11)(a) (2017).
+        "https://leg.mt.gov/bills/2017/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html",
         # MCA 15-30-2120(5)(a) and (11).
         "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
         # HB 845 (2025 Mont. Laws ch. 734), sections 1 and 5.
@@ -23,11 +26,10 @@ class mt_tuition_subtraction(Variable):
     defined_for = StateCode.MT
 
     def formula(tax_unit, period, parameters):
-        return add(tax_unit, period, ["mt_tuition_subtraction_person"])
-
-    def formula_2025(tax_unit, period, parameters):
-        # HB 845 replaced the per-spouse cap with a single cap on the
-        # spouses' combined contributions on a joint return.
+        # A joint return caps the spouses' combined contributions. Before
+        # HB 845 the spouses' election to treat half of the total as made by
+        # each spouse gives the smaller of the total and twice the individual
+        # cap; from 2025 the joint return cap applies directly.
         p = parameters(period).gov.states.mt.tax.income.subtractions.tuition
         person = tax_unit.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)

@@ -1,5 +1,11 @@
 description: Montana caps the tuition subtraction at this amount for married couples filing a joint return.
 values:
+  # Before 2025 each spouse could subtract up to $3,000, and spouses could
+  # jointly elect to treat half of their total contributions as made by each
+  # spouse, so a joint return subtracts up to twice the individual cap
+  # (former MCA 15-30-2110(11)(a) and 15-30-2120(5)(a)). HB 845 struck the
+  # election and set a single $9,000 cap for a joint return from 2025.
+  2017-01-01: 6_000
   2025-01-01: 9_000
   2026-01-01: 9_200
 metadata:
@@ -18,6 +24,8 @@ metadata:
       type: nearest
       interval: 100
   reference:
+  - title: Montana Code Annotated 2017, TITLE 15, CHAPTER 30, Part 21, 15-30-2110(11)(a)
+    href: https://leg.mt.gov/bills/2017/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html
   - title: Montana Code Annotated, TITLE 15, CHAPTER 30, Part 21, 15-30-2120(5)(a) and (11)
     href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
   - title: "2025 Montana Session Laws, chapter 734 (HB 845), sections 1 and 5 #page 5-7"

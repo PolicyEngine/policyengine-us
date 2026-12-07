@@ -8,8 +8,8 @@ class mt_tuition_subtraction_person(Variable):
     unit = USD
     documentation = (
         "Each taxpayer's own family education savings account subtraction, "
-        "capped at the individual amount. From 2025 a joint return caps both "
-        "spouses' contributions together; see mt_tuition_subtraction."
+        "capped at the individual amount. A joint return caps both spouses' "
+        "contributions together instead; see mt_tuition_subtraction."
     )
     definition_period = YEAR
     reference = "https://leg.mt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html"

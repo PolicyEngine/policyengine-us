@@ -131,7 +131,7 @@
   output:
     mt_tuition_subtraction: 4_500
 
-- name: Before HB 845 each spouse is capped on their own contributions in 2024
+- name: Before HB 845 the spousal election lets one spouse's contributions reach twice the individual cap in 2024
   period: 2024
   input:
     people:
@@ -150,8 +150,10 @@
         members: [head, spouse]
         state_code: MT
   output:
-    # Former 15-30-2120(5)(a): each spouse up to $3,000 of their contributions.
-    mt_tuition_subtraction: 3_000
+    # Former 15-30-2120(5)(a): each spouse up to $3,000, and the spouses may
+    # elect to treat half of the 9,000 total, 4,500, as made by each spouse.
+    # min(4,500, 3,000) x 2 = min(9,000, 6,000) = 6,000.
+    mt_tuition_subtraction: 6_000
 
 - name: Joint return uses the published 2026 joint cap
   period: 2026
@@ -218,3 +220,47 @@
   output:
     # 4,500 x 333.952 / 314.175 = 4,783.27, rounded to the nearest $100.
     mt_tuition_subtraction: 4_800
+
+- name: Head of household keeps the individual cap in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 9_000
+      child:
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: MT
+  output:
+    # MCA 15-30-2120(5)(a): a head of household subtracts the lesser of
+    # $4,500 and the contribution, min(9,000, 4,500) = 4,500.
+    mt_tuition_subtraction: 4_500
+
+- name: Surviving spouse keeps the individual cap in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 9_000
+      child:
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      household:
+        members: [head, child]
+        state_code: MT
+  output:
+    # A surviving spouse does not file a joint return, so the $4,500
+    # individual cap applies: min(9,000, 4,500) = 4,500.
+    mt_tuition_subtraction: 4_500
