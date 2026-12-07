@@ -9,12 +9,12 @@ class ia_capital_gains_deduction(Variable):
     definition_period = YEAR
     documentation = (
         "IA 1040 Schedule 1, line 16, from 2023. Deductions for installment "
-        "payments on sales made before 2023 (IA 100B to IA 100F) are not "
+        "payments on sales made before 2023 (IA 100A to IA 100F) are not "
         "modeled."
     )
     reference = (
+        # PDF pages 4-5, 11-12
         "https://www.legis.iowa.gov/docs/code/422.7.pdf#page=4",
-        "https://www.legis.iowa.gov/docs/code/422.7.pdf#page=11",
         "https://revenue.iowa.gov/media/4435/download?inline=#page=74",
     )
     defined_for = StateCode.IA

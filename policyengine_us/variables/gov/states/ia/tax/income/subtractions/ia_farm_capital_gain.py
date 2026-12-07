@@ -15,8 +15,8 @@ class ia_farm_capital_gain(Variable):
         "IA 100G Part VIII line 3 and IA 100H line 7)."
     )
     reference = (
+        # PDF pages 4-5, 12
         "https://www.legis.iowa.gov/docs/code/422.7.pdf#page=4",
-        "https://www.legis.iowa.gov/docs/code/422.7.pdf#page=12",
         "https://revenue.iowa.gov/media/4388/download?inline=#page=2",
         "https://revenue.iowa.gov/media/4394/download?inline=#page=7",
         "https://revenue.iowa.gov/media/4395/download?inline=#page=4",

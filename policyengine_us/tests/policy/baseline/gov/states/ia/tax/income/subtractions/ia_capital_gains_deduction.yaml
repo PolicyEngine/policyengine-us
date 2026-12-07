@@ -151,3 +151,25 @@
         state_code: NE
   output:
     ia_capital_gains_deduction: 0
+
+- name: Case 9, a stock loss does not reduce the farm gain deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        ia_employee_owner_stock_capital_gain: -5_000
+        ia_farm_capital_gain: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # Each category is floored at zero on its own:
+    # max(0, -5,000) x 1 + max(0, 10,000) = 10,000
+    # (flooring the combined total would give -5,000 + 10,000 = 5,000)
+    ia_capital_gains_deduction: 10_000
