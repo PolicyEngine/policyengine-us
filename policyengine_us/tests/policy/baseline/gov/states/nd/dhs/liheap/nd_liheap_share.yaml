@@ -3676,3 +3676,88 @@
         state_code: ND
   output:
     nd_liheap_share: 1
+
+# FY2027 (October 1, 2026 to September 30, 2027). ND HHS publishes only the 60%
+# monthly limits for sizes 1-12 (https://www.hhs.nd.gov/applyforhelp/liheap).
+# Manual 415-25-05-10 rounds the monthly limit (annual / 12) to the nearest
+# dollar; the annual limit is 12 times it. Manual 415-30-10 sets the bands as
+# shares of SMI. FY2027 HHS four-person SMI is 132,554; the size factor is 0.52
+# at size 1, 0.84 at size 3 and 1.00 at size 4.
+# Size 1: 20% is 132,554 * 0.52 * 0.2 / 12 = 1,148.80 -> 1,149 -> 13,788.
+#         60% is 132,554 * 0.52 * 0.6 / 12 = 3,446.40 -> 3,446 -> 41,352, the
+#         published $3,446. The FY2026 table limit was 40,530.
+# Size 3: 60% is 132,554 * 0.84 * 0.6 / 12 = 5,567.27 -> 5,567 -> 66,804, the
+#         published $5,567.
+# Size 4: 60% is 132,554 * 0.6 / 12 = 6,627.70 -> 6,628 -> 79,536, the
+#         published $6,628. 42 U.S.C. 8624(b)(2)(B) caps it at HHS's 60% of SMI,
+#         floor(floor(0.6 * 132,554) * 1.00) = 79,532, which is above 150% of
+#         the 2026 guideline, 1.5 * (15,960 + 3 * 5,680) = 49,020.
+# No next-dollar income is below the 110% guideline floor (17,556 at size 1,
+# 1.1 * (15,960 + 2 * 5,680) = 30,052 at size 3, 35,948 at size 4).
+- name: Case 3, FY2027 limits follow 60 percent of the FY2027 state median income.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 40
+      person4:
+        age: 40
+      person5:
+        age: 40
+      person6:
+        age: 40
+      person7:
+        age: 40
+      person8:
+        age: 40
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 1
+        nd_liheap_countable_income: 13_788
+      spm_unit2:
+        members: [person2]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 1
+        nd_liheap_countable_income: 13_789
+      spm_unit3:
+        members: [person3]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 1
+        nd_liheap_countable_income: 41_352
+      spm_unit4:
+        members: [person4]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 1
+        nd_liheap_countable_income: 41_353
+      spm_unit5:
+        members: [person5]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 3
+        nd_liheap_countable_income: 66_804
+      spm_unit6:
+        members: [person6]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 3
+        nd_liheap_countable_income: 66_805
+      spm_unit7:
+        members: [person7]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 4
+        nd_liheap_countable_income: 79_532
+      spm_unit8:
+        members: [person8]
+        heating_type: NATURAL_GAS
+        nd_liheap_household_size: 4
+        nd_liheap_countable_income: 79_533
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: ND
+  output:
+    nd_liheap_share: [1, 0.95, 0.45, 0, 0.45, 0, 0.45, 0]

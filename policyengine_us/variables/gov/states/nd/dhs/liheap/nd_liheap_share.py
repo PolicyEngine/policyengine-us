@@ -10,6 +10,9 @@ class nd_liheap_share(Variable):
     label = "North Dakota LIHEAP heating expense share"
     reference = (
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/ND_BenefitMatrix_2026.xlsx",
+        "https://liheapch.acf.gov/docs/2027/state-plans/ND_Plan_2027.pdf#page=9",
+        "https://www.hhs.nd.gov/applyforhelp/liheap",
+        "https://www.nd.gov/dhs/policymanuals/415/415_25_05_10.htm",
         "https://www.nd.gov/dhs/policymanuals/415/415_30_10.htm",
         "https://www.nd.gov/dhs/policymanuals/415/415_30_05.htm",
         "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
@@ -26,7 +29,8 @@ class nd_liheap_share(Variable):
         income = spm_unit("nd_liheap_countable_income", period)
         # The published dollar bands differ from the federal SMI formula.
         # Clip only the table lookup; larger households use their actual size.
-        table_size = clip(size, 1, p.maximum_published_size)
+        # FY2027 has no published table, so its lookup is never used.
+        table_size = clip(size, 1, max_(p.maximum_published_size, 1))
         published_limits = p.income_limits[table_size]
         state = spm_unit.household("state_code_str", period)
         state_median_income = smi(size, state, period, parameters)
@@ -44,18 +48,27 @@ class nd_liheap_share(Variable):
             liheap_smi_limit(size, state, p_hhs.smi_limit, period, parameters),
             guideline * p_hhs.fpg_limit,
         )
-        # Beyond the published table, statutory SMI percentages are an
-        # approximation with unverified state rounding, not a size exclusion.
+        # Without a published band, the limit is the band's share of the
+        # size-adjusted SMI (manual 415-30-10). Manual 415-25-05-10 divides the
+        # annual amount by 12 and rounds to the nearest dollar; the annual limit
+        # is 12 times that monthly limit. This reproduces every FY2027 60% limit
+        # ND HHS publishes for sizes 1-12. The FY2027 plan (page 9) sets 60% of
+        # SMI for all household sizes. Applying the same rounding to the lower
+        # bands is an inference; ND publishes no FY2027 band table.
+        smi_band_limits = [
+            np.floor(state_median_income * rate / MONTHS_IN_YEAR + 0.5) * MONTHS_IN_YEAR
+            for rate in p.smi_band_limits
+        ]
         limits = [
             min_(
                 where(
                     size <= p.maximum_published_size,
                     published_limits[str(index)],
-                    state_median_income * rate,
+                    smi_band_limit,
                 ),
                 federal_maximum,
             )
-            for index, rate in enumerate(p.smi_band_limits, start=1)
+            for index, smi_band_limit in enumerate(smi_band_limits, start=1)
         ]
         share = select(
             [income <= limit for limit in limits],
