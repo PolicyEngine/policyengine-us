@@ -397,11 +397,14 @@ Optional <code class="docutils literal notranslate"><span class="pre">household_
 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">n_chunks)</span></code>; otherwise consecutive household partitions are balanced. Empty
 partitions are skipped, including when chunks outnumber households.</p>
 <p>Exact calculation additionally requires every dependency to be local to a
-household. The current model has four formulas that reduce across every unit
-in the simulation: the Medicaid state reductions
-<code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_average_cost_index</span></code> and <code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_denominator</span></code>,
-and the rankers <code class="docutils literal notranslate"><span class="pre">household_income_decile</span></code> and <code class="docutils literal notranslate"><span class="pre">spm_unit_income_decile</span></code>, which
-call <code class="docutils literal notranslate"><span class="pre">MicroSeries.decile_rank</span></code> and would rank within the chunk. The helper
+household. The current model has five formulas that reduce across every unit
+in the simulation: the Medicaid state and state-by-cell reductions
+<code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_relative_cost_index</span></code>, <code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_average_cost_index</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_denominator</span></code> (household-chunked <code class="docutils literal notranslate"><span class="pre">medicaid_cost</span></code>
+requires <code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_relative_cost_index</span></code> to be precomputed and stored on
+the full dataset), and the rankers <code class="docutils literal notranslate"><span class="pre">household_income_decile</span></code> and
+<code class="docutils literal notranslate"><span class="pre">spm_unit_income_decile</span></code>, which call <code class="docutils literal notranslate"><span class="pre">MicroSeries.decile_rank</span></code> and would rank
+within the chunk. The helper
 rejects these at calculation time, including indirect dependencies such as
 <code class="docutils literal notranslate"><span class="pre">income_decile</span></code>, branches and reform baselines. The check runs in Core’s
 period-consistency hook, just before a formula would run, so it adds no frames
