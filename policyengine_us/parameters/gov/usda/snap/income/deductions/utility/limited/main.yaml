@@ -161,6 +161,18 @@ DE:
   2025-10-01: 369
 FL:
   2010-01-01: 0
+  2015-10-01:
+    value: 274
+    metadata:
+      reference:
+        - title: Fla. Admin. Code R. 65A-1.603(3), Basic Utility Allowance (final rule text, notice 17051938)
+          href: https://www.flrules.org/Gateway/View_notice.asp?id=17051938
+  2016-10-01:
+    value: 270
+    metadata:
+      reference:
+        - title: Fla. Admin. Code R. 65A-1.603(3), Basic Utility Allowance (final rule text, notice 19006003)
+          href: https://www.flrules.org/Gateway/View_notice.asp?id=19006003
   2017-10-01: 280
   2018-10-01: 290
   2019-10-01: 291
