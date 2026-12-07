@@ -224,9 +224,11 @@
     pell_grant: 0
     wic: 0
     is_on_tribal_land: false
+    # One household at 210% of FPG: above ACP's 200% limit and above the
+    # 185% reduced-price meal limit, so it is not approved for either tier.
     fcc_fpg_ratio: 2.1
     state_code: TX
-    school_meal_fpg_ratio: 3
+    school_meal_fpg_ratio: 2.1
     meets_school_meal_categorical_eligibility: false
     is_in_k12_school: true
   output:
