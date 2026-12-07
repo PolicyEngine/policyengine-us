@@ -24,12 +24,15 @@ class fl_oss_eligible(Variable):
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.032",
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.033",
         "https://ffic.myflfamilies.com/manual/200.pdf",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
     documentation = """
     Maps the DCF ESS Program Policy Manual 0240.0118 OSS eligibility criteria
     to the inputs the model can represent:
 
-      1. Age 65+ or 18+ blind/disabled (Title XVI)  -> is_ssi_eligible
+      1. Age 65+ or 18+ blind/disabled (Title XVI)  -> is_ssi_eligible, less
+                                                        people disabled only
+                                                        under section 1619(a)
       2. Living in Florida with intent to remain     -> defined_for StateCode.FL
                                                         (state modeled; "intent
                                                         to remain" not an input)
@@ -54,7 +57,16 @@ class fl_oss_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.fl.dcf.oss
-        categorically_eligible = person("is_ssi_eligible", period)
+        # POMS SI 02302.010 B.2 lets States that pay a supplement, under
+        # Federal or State administration, choose whether to supplement
+        # section 1619(a) payments, and B.2.b lists Florida among the States
+        # that do not. The ESS Program Policy Manual's OSS chapters (0200 and
+        # 2600) do not mention section 1619, so a person who is SSI disabled
+        # only through section 1619(a) is not categorically eligible.
+        section_1619a_only = person(
+            "is_ssi_disabled_only_under_section_1619a", period.this_year
+        )
+        categorically_eligible = person("is_ssi_eligible", period) & ~section_1619a_only
         living_arrangement = person("fl_oss_living_arrangement", period)
         LA = living_arrangement.possible_values
         in_facility = living_arrangement != LA.NONE

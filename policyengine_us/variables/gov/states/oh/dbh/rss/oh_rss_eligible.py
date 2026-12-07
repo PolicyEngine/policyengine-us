@@ -13,6 +13,7 @@ class oh_rss_eligible(Variable):
         "https://codes.ohio.gov/ohio-administrative-code/rule-5122-36-02",
         # PDF pages 17-18
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-15-015.pdf#page=17",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
 
     def formula(person, period, parameters):
@@ -33,9 +34,19 @@ class oh_rss_eligible(Variable):
         state_supplement_only = person("is_ssi_eligible", period) & (
             person("uncapped_ssi", period) <= 0
         )
+        # POMS SI 02302.010 B.2 lets States that pay a supplement, under
+        # Federal or State administration, choose whether to supplement
+        # section 1619(a) payments, and B.2.b lists Ohio among the States that
+        # do not. Rules 5160:1-5-01 and 5122-36-02 do not mention section
+        # 1619, so a person who is SSI disabled only through section 1619(a)
+        # does not qualify.
+        section_1619a_only = person(
+            "is_ssi_disabled_only_under_section_1619a", period.this_year
+        )
         return (
             person("oh_rss_certified", period)
             & (person("age", period.this_year) >= p.minimum_age)
             & person("is_ssi_aged_blind_disabled", period.this_year)
+            & ~section_1619a_only
             & (medicaid | state_supplement_only)
         )

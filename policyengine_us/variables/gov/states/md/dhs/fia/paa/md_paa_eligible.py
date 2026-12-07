@@ -10,6 +10,7 @@ class md_paa_eligible(Variable):
     reference = (
         "https://dhs.maryland.gov/documents/FIA/Manuals/Public%20Assistance%20to%20Adults%20%28PAA%29%20Manual/PAA%20300%20Technical%20Eligibility%20rev%2011.22.docx",
         "https://regs.maryland.gov/us/md/exec/comar/07.03.07.03",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
 
     def formula(person, period, parameters):
@@ -26,7 +27,19 @@ class md_paa_eligible(Variable):
         # md_paa_pending_federal_benefit input — we don't auto-detect
         # income-denied SSI applicants at the moment, so the caller must
         # set the flag manually.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # POMS SI 02302.010 B.2 lets States that pay a supplement, under
+        # Federal or State administration, choose whether to supplement
+        # section 1619(a) payments, and B.2.b lists Maryland among the States
+        # that do not. COMAR 07.03.07.03 and PAA Manual 300 do not mention
+        # section 1619, so section 1619(a) SSI payments do not count as SSI
+        # receipt here. The SSDI and other Social Security pathways below
+        # still apply to the same person.
+        section_1619a_only = person(
+            "is_ssi_disabled_only_under_section_1619a", period.this_year
+        )
+        receives_ssi = (
+            (person("ssi", period) > 0) | person("receives_ssi", period)
+        ) & ~section_1619a_only
         ssdi = person("social_security_disability", period)
         receives_ssdi = ssdi > 0
         is_categorically_qualifying = person(
