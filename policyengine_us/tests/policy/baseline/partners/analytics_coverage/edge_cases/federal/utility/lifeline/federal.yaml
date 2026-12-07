@@ -1,9 +1,10 @@
 # Lifeline (47 CFR 54.400-54.409) federal edge cases.
 # 2026 FPG (contiguous, size 1) = 15_960; federal income limit = 135% -> 21_546.
 # Federal benefit = min(phone_cost + broadband_cost, 9.25/mo * 12 = 111/yr).
-# TN is used for boundary cases because it has no Medicaid expansion and no
-# SNAP BBCE, so categorical eligibility (medicaid_enrolled/snap/ssi) cannot
-# mask the federal 135% income cutoff.
+# TN is used for boundary cases because it has no Medicaid expansion. It has
+# SNAP BBCE (200% gross) from April 2026, so the boundary cases turn SNAP
+# take-up off; categorical eligibility (medicaid_enrolled/snap/ssi) then
+# cannot mask the federal 135% income cutoff.
 - name: lifeline_max_amount_income_just_below_135pct_fpg (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -27,6 +28,7 @@
     spm_units:
       spm_unit:
         members: [head]
+        takes_up_snap_if_eligible: false
         # Expenses above the cap so the federal maximum binds.
         phone_cost: 480
         broadband_cost: 600
@@ -59,9 +61,8 @@
         is_disabled: false
         immigration_status_str: CITIZEN
         # 21_600 / 15_960 = 1.353 > 1.35 -> income-ineligible.
-        # TN: no Medicaid expansion (childless adult ineligible), no SNAP
-        # BBCE, and 135.3% FPG fails the 130% SNAP gross test -> no
-        # categorical route either.
+        # TN: no Medicaid expansion (childless adult ineligible), and SNAP
+        # take-up is off, so there is no categorical route either.
         employment_income_before_lsr: 21_600
     households:
       household:
@@ -72,6 +73,7 @@
     spm_units:
       spm_unit:
         members: [head]
+        takes_up_snap_if_eligible: false
         phone_cost: 480
     tax_units:
       tax_unit:
