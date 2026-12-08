@@ -208,6 +208,61 @@
   input: {state_code: WI, filing_status: JOINT, wi_agi: 155_169}
   output: {wi_standard_deduction: 0}
 
+# 2025 Form 1 instructions, p. 13: amounts are rounded to whole dollars,
+# with 50 cents and up rounding up, so line 7 income with cents selects the
+# row of its rounded amount (pp. 35-37).
+- name: WI 2025 separate deduction with income just under a half dollar below the second row
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: SEPARATE, wi_agi: 13_389.49}
+  output: {wi_standard_deduction: 11_930}
+
+- name: WI 2025 separate deduction with income rounding up to the second row
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: SEPARATE, wi_agi: 13_389.50}
+  output: {wi_standard_deduction: 11_919}
+
+- name: WI 2025 single deduction with income rounding up to a regular row
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: SINGLE, wi_agi: 29_999.50}
+  output: {wi_standard_deduction: 12_276}
+
+- name: WI 2025 joint deduction with income rounding down in the last finite row
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: JOINT, wi_agi: 155_168.49}
+  output: {wi_standard_deduction: 17}
+
+- name: WI 2025 joint deduction with income rounding up to the zero row
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: JOINT, wi_agi: 155_168.50}
+  output: {wi_standard_deduction: 0}
+
+# The first row starts at zero; zero and negative income get its amount.
+- name: WI 2025 joint deduction at zero income
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: JOINT, wi_agi: 0}
+  output: {wi_standard_deduction: 25_110}
+
+- name: WI 2025 single deduction at negative income
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: SINGLE, wi_agi: -500}
+  output: {wi_standard_deduction: 13_560}
+
+# 2024 Form 1 instructions, p. 35: the $55,500 to under $56,000 row has its
+# midpoint, $55,750, below the $55,779 head-of-household crossover, so it
+# uses the head-of-household formula.
+- name: WI 2024 head deduction in the row containing the single formula crossover
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: HEAD_OF_HOUSEHOLD, wi_agi: 55_780}
+  output: {wi_standard_deduction: 8_831}
+
 # 2026 Form 1 instructions, p. 35, first and second rows.
 - name: WI 2026 separate deduction at the top of the first row
   period: 2026

@@ -9,6 +9,9 @@ def wi_standard_deduction_for_income(income, filing_status, parameters, period):
     if not table.applies:
         return _wi_standard_deduction_at_income(income, filing_status, standard)
 
+    # Form 1 rounds line 7 to whole dollars, with 50 cents and up rounding
+    # up, before line 8 looks it up in the table.
+    income = np.floor(income + 0.5)
     width = table.band_width
     first_band = income < table.first_band_end
     grid_start = np.floor(min_(income, table.zero_band_start) / width) * width

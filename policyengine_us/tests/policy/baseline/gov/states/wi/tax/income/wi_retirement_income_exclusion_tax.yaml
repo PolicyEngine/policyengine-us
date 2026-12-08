@@ -253,3 +253,22 @@
     # 3,080 x 3.5% = 107.80.
     wi_medical_care_insurance_subtraction: 2_220
     wi_retirement_income_exclusion_tax: 107.80
+
+# The line 16 exclusion reduces line 7 to 155,168.50, which rounds to 155,169
+# (2025 Form 1 instructions, p. 13), the zero row of the joint column
+# (p. 37). The deduction is zero before and after the exclusion, so
+# exclusion taxable income is 177,268.50 - 24,000 = 153,268.50. Joint tax is
+# 19,580 x 3.5% + (67,300 - 19,580) x 4.4% + (153,268.50 - 67,300) x 5.3%
+# = 7,341.31.
+- name: Exclusion path - reduced line 7 with cents rounds onto the zero row
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: JOINT
+    wi_agi: 179_168.50
+    wi_taxable_income: 177_268.50
+    wi_retirement_income_exclusion_amount: 24_000
+    wi_retirement_income_exclusion_line17_offset: 0
+  output:
+    wi_retirement_income_exclusion_tax: 7_341.31
