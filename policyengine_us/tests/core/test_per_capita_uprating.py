@@ -738,24 +738,158 @@ def test_relocated_or_self_uprating_by_an_unmarked_series_is_accepted():
     assert _find(tree, per_capita_path(OASDI_OUTLAYS)) is None
 
 
-@pytest.mark.parametrize("marked_first", [True, False])
-def test_each_path_core_may_read_for_a_reference_is_checked(marked_first, monkeypatch):
-    """Core lists the scoped name, then the reference as written. Were it to
-    list two paths that both differ from the reference, the check must still
-    see each of them, whichever comes first."""
-    import policyengine_us.tools.per_capita_uprating as per_capita_uprating
-
-    marked = OASDI_SCORING_ONLY[0]
-    candidates = [marked, OASDI_OUTLAYS] if marked_first else [OASDI_OUTLAYS, marked]
-    monkeypatch.setattr(
-        per_capita_uprating,
-        "get_scoped_uprating_dependency_names",
-        lambda parameter, reference, paths: candidates,
+@pytest.mark.parametrize("scoped_is_marked", [False, True])
+def test_the_check_reads_the_series_core_reads(scoped_is_marked):
+    """A parameter named under one OASI node and grafted under another uprates
+    by a series under the first. Core reads the same series under the node
+    the parameter now sits in, which exists, and never the reference as
+    written, so the check rejects exactly when that series is marked."""
+    from policyengine_core.parameters import Parameter
+    from policyengine_core.parameters.operations.uprate_parameters import (
+        get_parameter_paths,
+        get_uprating_parameter,
     )
-    tree = _oasdi_tree("beneficiaries.total")
-    with pytest.raises(ValueError) as error:
-        per_capita_uprating.add_per_capita_parameters_for_parameter_uprating(tree)
-    assert f"uprates by {marked}" in str(error.value)
+
+    from policyengine_us.tools.per_capita_uprating import (
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    marked, unmarked = f"{OASDI}.oasi.beneficiaries", f"{OASDI}.oasi.outlays"
+    named, grafted = (unmarked, marked) if scoped_is_marked else (marked, unmarked)
+    reference = f"{named}.total"
+    tree = _oasdi_tree()
+    threshold = Parameter(
+        f"{named}.threshold",
+        data={"values": {"2025-01-01": 100.0}, "metadata": {"uprating": reference}},
+    )
+    _find(tree, grafted).add_child("threshold", threshold)
+    read = get_uprating_parameter(tree, threshold, reference, get_parameter_paths(tree))
+    assert read is _find(tree, f"{grafted}.total")
+    if scoped_is_marked:
+        with pytest.raises(ValueError) as error:
+            add_per_capita_parameters_for_parameter_uprating(tree)
+        assert f"uprates by {grafted}.total" in str(error.value)
+    else:
+        add_per_capita_parameters_for_parameter_uprating(tree)
+
+
+def test_the_check_reads_a_per_capita_series_the_build_adds_first():
+    """Grafted from ``oasi.outlays`` to ``oasi.beneficiaries``, a parameter
+    that uprates by OASI outlays per capita first names the per-capita series
+    of beneficiaries, which is marked and never built, then the reference as
+    written, which the build adds. Core reads the added series, so the build
+    accepts the parameter."""
+    from policyengine_core.parameters import Parameter
+    from policyengine_core.parameters.operations.uprate_parameters import (
+        get_parameter_paths,
+        get_uprating_parameter,
+    )
+
+    from policyengine_us.tools.per_capita_uprating import (
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    reference = per_capita_path(OASDI_OUTLAYS)
+    tree = _oasdi_tree()
+    threshold = Parameter(
+        f"{OASDI}.oasi.outlays.threshold",
+        data={"values": {"2025-01-01": 100.0}, "metadata": {"uprating": reference}},
+    )
+    tree.calibration.gov.cbo.oasdi.oasi.beneficiaries.add_child("threshold", threshold)
+    add_per_capita_parameters_for_parameter_uprating(tree)
+    read = get_uprating_parameter(tree, threshold, reference, get_parameter_paths(tree))
+    assert read is _find(tree, reference)
+    assert read.metadata[DERIVED_FROM] == OASDI_OUTLAYS
+
+
+def test_the_check_reads_uprating_on_leaves_only():
+    """Core uprates leaves only. A node named under ``oasi.beneficiaries`` and
+    grafted under ``oasi.outlays`` carries the same ``uprating`` as its leaf;
+    core reads OASI outlays for the leaf, and never the node's reference as
+    written, so the build accepts both."""
+    from policyengine_core.parameters import ParameterNode
+    from policyengine_core.parameters.operations.uprate_parameters import (
+        get_parameter_paths,
+        get_uprating_parameter,
+    )
+
+    from policyengine_us.tools.per_capita_uprating import (
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    reference = f"{OASDI}.oasi.beneficiaries.total"
+    uprating = {"uprating": reference}
+    node = ParameterNode(
+        f"{OASDI}.oasi.beneficiaries.extra",
+        data={
+            "metadata": uprating,
+            "amount": {"values": {"2025-01-01": 100.0}, "metadata": uprating},
+        },
+    )
+    tree = _oasdi_tree()
+    tree.calibration.gov.cbo.oasdi.oasi.outlays.add_child("extra", node)
+    read = get_uprating_parameter(
+        tree, node.amount, reference, get_parameter_paths(tree)
+    )
+    assert read is _find(tree, OASDI_OUTLAYS)
+    add_per_capita_parameters_for_parameter_uprating(tree)
+
+
+@pytest.mark.parametrize("marked", [None, "scale", "bracket", "leaf"])
+def test_a_marker_on_a_scale_bracket_or_leaf_counts(marked):
+    """A path through a scale's bracket, as core's ``get_parameter`` reads
+    it, finds a marker on the scale, the bracket or the leaf."""
+    from policyengine_core.parameters import ParameterNode
+
+    from policyengine_us.tools.per_capita_uprating import is_scoring_only_path
+
+    flag = {"national_total": False}
+    leaf = {"values": {"2025-01-01": 1_000}}
+    bracket = {"threshold": {"values": {"2025-01-01": 0}}, "amount": leaf}
+    scale = {"brackets": [bracket]}
+    if marked == "scale":
+        scale["metadata"] = flag
+    elif marked == "bracket":
+        bracket["metadata"] = flag
+    elif marked == "leaf":
+        leaf["metadata"] = flag
+    tree = ParameterNode(
+        "", data={"calibration": {"gov": {"irs": {"soi": {"counts": scale}}}}}
+    )
+    path = "calibration.gov.irs.soi.counts[0].amount"
+    assert is_scoring_only_path(tree, path) is (marked is not None)
+    assert is_scoring_only_path(tree, per_capita_path(path)) is (marked is not None)
+
+
+def test_parameters_sharing_a_name_each_get_their_per_capita_series():
+    """Two parameters grafted under different nodes keep the same name. Each
+    reference builds its own per-capita series."""
+    from policyengine_core.parameters import Parameter
+
+    from policyengine_us.tools.per_capita_uprating import (
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    totals = [f"{OASDI}.oasi.outlays.total", f"{OASDI}.di.outlays.total"]
+    tree = _oasdi_tree()
+    for total in totals:
+        _find(tree, total.removesuffix(".outlays.total")).add_child(
+            "threshold",
+            Parameter(
+                "threshold",
+                data={
+                    "values": {"2025-01-01": 100.0},
+                    "metadata": {"uprating": per_capita_path(total)},
+                },
+            ),
+        )
+    add_per_capita_parameters_for_parameter_uprating(tree)
+    for total in totals:
+        assert _find(tree, per_capita_path(total)).metadata[DERIVED_FROM] == total
 
 
 class scoring_only_uprated_income(Variable):

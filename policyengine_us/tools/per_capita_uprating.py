@@ -40,6 +40,7 @@ uses core's own ``load_variable``.
 import math
 
 from policyengine_core.parameters import Parameter
+from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.parameters.operations.uprate_parameters import (
     get_parameter_paths,
     get_scoped_uprating_dependency_names,
@@ -91,14 +92,30 @@ def per_capita_path(path: str) -> str:
     return path + PER_CAPITA_SUFFIX
 
 
+def _carries_marker(node) -> bool:
+    metadata = getattr(node, "metadata", None) or {}
+    return metadata.get(NATIONAL_TOTAL_MARKER) is False
+
+
 def _marked_not_national_total(parameters, path: str) -> bool:
+    """Whether the series at ``path``, or any node above it, carries the
+    marker. A segment such as ``amounts[0]`` steps through a scale to its
+    bracket, as core's ``get_parameter`` does, and both are checked."""
     node = parameters
     for part in path.split("."):
-        node = getattr(node, "children", {}).get(part)
+        name, _, index = part.partition("[")
+        node = getattr(node, "children", {}).get(name)
+        if node is not None and index:
+            if _carries_marker(node):
+                return True
+            brackets = getattr(node, "brackets", None) or []
+            try:
+                node = brackets[int(index.removesuffix("]"))]
+            except (ValueError, IndexError):
+                node = None
         if node is None:
             return False
-        metadata = getattr(node, "metadata", None) or {}
-        if metadata.get(NATIONAL_TOTAL_MARKER) is False:
+        if _carries_marker(node):
             return True
     return False
 
@@ -238,37 +255,67 @@ def _uprating_reference(parameter) -> str | None:
     return meta if isinstance(meta, str) else None
 
 
-def _resolved_uprating_uses(parameters) -> dict[str, str]:
-    """Each path core's ``uprate_parameters`` may read for a parameter's
+def _per_capita_references(parameters) -> set[str]:
+    """The per-capita series that parameters uprate by and the build adds:
+    each reference, as written, to the ``_per_capita`` name of a national
+    total that is not yet in the tree."""
+    return {
+        reference
+        for parameter in parameters.get_descendants()
+        if (reference := _uprating_reference(parameter))
+        and reference.endswith(PER_CAPITA_SUFFIX)
+        and is_national_total_path(reference[: -len(PER_CAPITA_SUFFIX)], parameters)
+        and _find(parameters, reference) is None
+    }
+
+
+def _exists(parameters, path: str) -> bool:
+    try:
+        get_parameter(parameters, path)
+    except ValueError:
+        return False
+    return True
+
+
+def _uprating_reads(parameters, built: set[str]) -> dict[str, str]:
+    """The path core's ``uprate_parameters`` reads for each parameter's
     ``uprating``, keyed by a label that names the parameter.
 
-    Core looks a reference up relative to a parameter whose path in the tree
-    differs from its name (a cloned or grafted subtree) before it tries the
-    reference from the root, and ``self`` names the parameter itself. Only
-    the scoring-only check reads these; per-capita series are built for the
-    references as written.
+    Core uprates leaves only, so nodes are skipped: a scale's or a parent's
+    ``uprating`` counts once it reaches the leaves, which happens before
+    parameter uprating runs. ``self`` names the parameter itself. For any
+    other reference, core tries, in order, the names
+    ``get_scoped_uprating_dependency_names`` lists (for a grafted parameter,
+    the reference moved to where it sits, then the reference as written) and
+    reads the first that exists when parameter uprating runs: one in the
+    tree, or one of the per-capita series the build adds first (``built``).
+    Where none exists, core raises, and every name is returned, so that a
+    per-capita name of a scoring-only series, which is never built, is
+    reported as such.
     """
     paths = get_parameter_paths(parameters)
-    uses = {}
+    reads = {}
     for node in parameters.get_descendants():
         reference = _uprating_reference(node)
-        if not reference:
+        if not reference or not isinstance(node, Parameter):
             continue
         own_path = paths.get(id(node), node.name)
         if reference == "self":
-            candidates = [own_path]
+            names = [own_path]
         else:
-            candidates = get_scoped_uprating_dependency_names(node, reference, paths)
-        for candidate in candidates:
+            names = get_scoped_uprating_dependency_names(node, reference, paths)
+            found = [
+                name for name in names if name in built or _exists(parameters, name)
+            ]
+            names = found[:1] or names
+        for name in names:
+            # Leaves have distinct paths, and at most one name per leaf equals
+            # its reference, so each label is unique.
             label = f"Parameter {own_path}"
-            if candidate != reference:
+            if name != reference:
                 label += f" (uprating: {reference})"
-            if uses.get(label, candidate) != candidate:
-                # Another path holds this label. Name this one in its label,
-                # so that neither hides the other from the check.
-                label += f" (candidate {candidate})"
-            uses[label] = candidate
-    return uses
+            reads[label] = name
+    return reads
 
 
 def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
@@ -278,22 +325,11 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
     at that point qualify: a total that is itself extended by parameter
     uprating would be divided before its projection exists. A parameter that
     uprates by a scoring-only series, or by its per-capita name, is rejected
-    (``is_scoring_only_path``), for every path core may read for its
-    ``uprating`` (``_resolved_uprating_uses``).
+    (``is_scoring_only_path``), for the path core reads for its ``uprating``
+    (``_uprating_reads``).
     """
-    uses = {
-        f"Parameter {parameter.name}": reference
-        for parameter in parameters.get_descendants()
-        if (reference := _uprating_reference(parameter))
-    }
-    check_no_scoring_only_uprating(parameters, _resolved_uprating_uses(parameters))
-    references = {
-        reference
-        for reference in uses.values()
-        if reference.endswith(PER_CAPITA_SUFFIX)
-        and is_national_total_path(reference[: -len(PER_CAPITA_SUFFIX)], parameters)
-        and _find(parameters, reference) is None
-    }
+    references = _per_capita_references(parameters)
+    check_no_scoring_only_uprating(parameters, _uprating_reads(parameters, references))
     for reference in sorted(references):
         total_path = reference[: -len(PER_CAPITA_SUFFIX)]
         if _uprating_reference(_find(parameters, total_path)) is not None:
