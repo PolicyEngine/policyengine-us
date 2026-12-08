@@ -803,6 +803,46 @@ class AddAndRedefineVariables(Reform):
         self.neutralize_variable("income_tax")
 
 
+class RedefineHouseholdHead(Reform):
+    # Only redefines: building a reform system from its reform applies the
+    # reform more than once, which ``add_variable`` refuses.
+    def apply(self):
+        self.update_variable(is_household_head)
+
+
+def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
+    """A reform simulation's baseline is bound to its policy as core binds one.
+
+    The reform makes ``is_household_head``, an ``ETERNITY`` variable, yearly,
+    and the situation supplies it, so the reform simulation keeps it in yearly
+    storage. The baseline the simulation ends construction with is a branch of
+    it, given the baseline policy, and yearly storage cannot hold the baseline's
+    ``ETERNITY`` variable. Core's binding drops such a holder and the
+    variable's input records, as it does for the baseline core builds and the
+    one ``subsample`` builds, so the baseline reads the variable's default
+    rather than a value supplied for the reform's definition.
+    """
+    situation = single_person_situation()
+    situation["people"]["person"]["employment_income"] = {2024: 50_000}
+    situation["people"]["person"]["is_household_head"] = {2024: True}
+    # Without a supplied system the situation is read under the reform, whose
+    # definition is the yearly one.
+    changed = Simulation(
+        situation=situation,
+        reform=RedefineHouseholdHead,
+        spm={"geography_kind": "national"},
+    )
+    baseline = changed.baseline
+
+    assert changed.calculate("is_household_head", 2024)[0]
+    assert "is_household_head" not in baseline.person._holders
+    assert "is_household_head" not in baseline.input_variables
+    assert baseline.input_variables is not changed.input_variables
+    assert_bound_to_own_policy(baseline)
+    assert not baseline.calculate("is_household_head", 2024)[0]
+    np.testing.assert_array_equal(baseline.calculate("income_tax", 2024), 4_016)
+
+
 SUBSAMPLED_REFORMS = {
     "replaces variables": UserReform,
     "adds and redefines variables": AddAndRedefineVariables,
