@@ -4918,3 +4918,119 @@ def test_us_round41_regressions():
     # Conflicting 5-digit county_fips + place_fips raises GeographyConflictError
     with pytest.raises(GeographyConflictError):
         Microsimulation(dataset=_hud_ds("17031", "1749308"))
+
+
+def test_us_round42_regressions():
+    """Round 42 US regressions (#1-#3): ZIP3 passthrough, multi-year county-place conflict, county-only move."""
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _mk_year(
+        year: int,
+        *,
+        employment_income: float = 25_000.0,
+        pre_subsidy_rent: float = 34_000.0,
+        receives_housing_assistance: bool = True,
+        **geo,
+    ):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["spm_unit"]["receives_housing_assistance"] = [
+            receives_housing_assistance
+        ]
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            bedrooms=[2],
+            tenant_pays_utilities=[False],
+            **geo,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [employment_income],
+                "pre_subsidy_rent": [pre_subsidy_rent],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1. Single-year dataset with only three_digit_zip_code="090" (AE) or "008" (VI)
+    ms_ae = Microsimulation(dataset=_mk_year(2026, three_digit_zip_code=["090"]))
+    assert ms_ae.calculate("state_code_str", 2026).tolist() == ["AE"]
+    assert int(ms_ae.calculate("state_fips", 2026).iloc[0]) == 0
+    assert float(ms_ae.calculate("housing_assistance", 2026).iloc[0]) == 0.0
+
+    ms_vi = Microsimulation(dataset=_mk_year(2026, three_digit_zip_code=["008"]))
+    assert ms_vi.calculate("state_code_str", 2026).tolist() == ["VI"]
+    assert int(ms_vi.calculate("state_fips", 2026).iloc[0]) == 78
+    assert float(ms_vi.calculate("housing_assistance", 2026).iloc[0]) == 0.0
+
+    # Multi-year transition CA block -> 090 (AE) -> 008 (VI)
+    ca_block = resolve_block_geoid({"state_code": "CA"}).block_geoid
+    ms_multi_z3 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_year(2025, block_geoid=[ca_block]),
+                _mk_year(2026, three_digit_zip_code=["090"]),
+                _mk_year(2027, three_digit_zip_code=["008"]),
+            ]
+        )
+    )
+    assert ms_multi_z3.calculate("state_code_str", 2026).tolist() == ["AE"]
+    assert ms_multi_z3.calculate("state_code_str", 2027).tolist() == ["VI"]
+    assert float(ms_multi_z3.calculate("housing_assistance", 2026).iloc[0]) == 0.0
+
+    # 2. Multi-year dataset with prior Cook County block + conflicting 2026 Cook + Millington raises
+    cook_block = resolve_block_geoid({"county_fips": "17031"}).block_geoid
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_year(2025, block_geoid=[cook_block]),
+                    _mk_year(2026, county_fips=["17031"], place_fips=["1749308"]),
+                ]
+            )
+        )
+
+    # 3. 2025 Manhattan -> 2026 Westchester-only matches single-year Westchester (no invented Yonkers)
+    ms_single_west = Microsimulation(
+        dataset=_mk_year(
+            2026,
+            employment_income=60_000.0,
+            receives_housing_assistance=False,
+            state_fips=[36],
+            county=["WESTCHESTER_COUNTY_NY"],
+        )
+    )
+    ms_multi_west = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_year(
+                    2025,
+                    employment_income=60_000.0,
+                    receives_housing_assistance=False,
+                    state_fips=[36],
+                    county_fips=["36061"],
+                    place_fips=["51000"],
+                    in_nyc=[True],
+                ),
+                _mk_year(
+                    2026,
+                    employment_income=60_000.0,
+                    receives_housing_assistance=False,
+                    state_fips=[36],
+                    county=["WESTCHESTER_COUNTY_NY"],
+                ),
+            ]
+        )
+    )
+    assert bool(ms_multi_west.calculate("in_yonkers", 2026).iloc[0]) is False
+    assert float(
+        ms_multi_west.calculate("combined_sales_tax_rate", 2026).iloc[0]
+    ) == pytest.approx(
+        float(ms_single_west.calculate("combined_sales_tax_rate", 2026).iloc[0]),
+        abs=1e-6,
+    )
+    assert float(ms_multi_west.calculate("ny_yonkers_income_tax", 2026).iloc[0]) == 0.0
