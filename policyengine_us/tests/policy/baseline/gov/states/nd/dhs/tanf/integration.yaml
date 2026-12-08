@@ -476,10 +476,8 @@
     people:
       person1:
         age: 16
-        is_tax_unit_dependent: true
       person2:
         age: 14
-        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -631,12 +629,10 @@
     people:
       person1:
         age: 17
-        is_tax_unit_dependent: true
         # Minor works part-time: $400/month = $4,800/year
         employment_income_before_lsr: 4_800
       person2:
         age: 14
-        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [person1, person2]

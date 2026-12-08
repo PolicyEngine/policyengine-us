@@ -13,7 +13,9 @@ class irs_gross_income(Variable):
     def formula(person, period, parameters):
         sources = parameters(period).gov.irs.gross_income.sources
         total = 0
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        not_dependent = ~person("is_tax_unit_dependent", period) | person(
+            "is_inferred_minor_federal_filer", period
+        )
         for source in sources:
             # Add positive values only - losses are deducted later.
             total += not_dependent * max_(0, add(person, period, [source]))

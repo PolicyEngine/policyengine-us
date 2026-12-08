@@ -1,1 +1,1 @@
-Give minor-only tax units a head when roles are inferred so their own income counts.
+Include inferred minor filers' income and exclude them from their own qualifying persons for filing status without changing tax-unit roles.

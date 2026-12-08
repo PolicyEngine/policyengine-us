@@ -196,16 +196,17 @@ def test_a_tax_unit_without_members_falls_back_rather_than_raising():
 
 
 def test_dataset_without_supplied_columns_keeps_age_ordering():
-    """The same people without the columns: age ordering picks each head.
+    """The same people without the columns: the oldest adult heads each unit.
 
-    The 60-year-old heads the couple and the 16-year-old heads their own
-    return. The parent's 21-year-old student has their own marital unit and
+    The 60-year-old heads the couple instead of the reference person - the
+    behaviour the supplied roles exist to correct - and the 16-year-old heads
+    nothing. The parent's 21-year-old student has their own marital unit and
     meets the qualifying child age test, so they are a dependent and the
     parent files as head of household.
     """
     simulation = Microsimulation(dataset=_dataset(False), dataset_end_year=YEAR)
     heads, spouses, dependents, statuses = _roles_and_statuses(simulation, YEAR)
-    assert heads == [False, True, False, True, True, False]
+    assert heads == [False, True, False, False, True, False]
     assert spouses == [True, False, False, False, False, False]
-    assert dependents == [False, False, True, False, False, True]
-    assert statuses == COMPUTED_STATUSES
+    assert dependents == [False, False, True, True, False, True]
+    assert statuses == ["JOINT", "HEAD_OF_HOUSEHOLD", "HEAD_OF_HOUSEHOLD"]

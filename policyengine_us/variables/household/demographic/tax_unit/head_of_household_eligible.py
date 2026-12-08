@@ -21,15 +21,23 @@ class head_of_household_eligible(Variable):
         # IRC 7703(b) "considered unmarried" applies to the taxpayer (head or
         # spouse), not to dependents. A separated dependent must not trigger
         # the 7703(b) child-only qualifying-person path.
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        minor_filer = person("is_inferred_minor_federal_filer", period)
+        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period) | minor_filer
         is_separated = tax_unit.any(is_head_or_spouse & person("is_separated", period))
         # Qualifying children and permanently disabled always count
-        is_qualifying_child = person("is_qualifying_child_dependent", period)
-        is_disabled_dependent = person(
-            "is_permanently_and_totally_disabled", period
-        ) & person("is_tax_unit_dependent", period)
+        # An inferred minor filer cannot be their own qualifying person.
+        is_qualifying_child = (
+            person("is_qualifying_child_dependent", period) & ~minor_filer
+        )
+        is_disabled_dependent = (
+            person("is_permanently_and_totally_disabled", period)
+            & person("is_tax_unit_dependent", period)
+            & ~minor_filer
+        )
         # Qualifying relatives only count if related per IRC 2(b)(3)
-        is_qualifying_relative = person("is_qualifying_relative_dependent", period)
+        is_qualifying_relative = (
+            person("is_qualifying_relative_dependent", period) & ~minor_filer
+        )
         is_related = person("is_related_to_head_or_spouse", period)
         is_hoh_qualifying = (
             is_qualifying_child

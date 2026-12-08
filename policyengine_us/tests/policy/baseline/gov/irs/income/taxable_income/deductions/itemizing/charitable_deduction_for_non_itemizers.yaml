@@ -192,3 +192,32 @@
   output:
     # min(100 from the filer, 300 dollar cap, 100% x 24,000) = 100.
     charitable_deduction_for_non_itemizers: 100
+
+
+- name: A solo minor's inferred return supports their own cash deduction
+  period: 2021
+  input:
+    age: 17
+    employment_income: 10_000
+    charitable_cash_donations: 100
+    filing_status: SINGLE
+    tax_unit_itemizes: false
+  output:
+    is_tax_unit_head: false
+    adjusted_gross_income: 10_000
+    # min(100 gift, 300 cap, 100% x 10,000) = 100.
+    charitable_deduction_for_non_itemizers: 100
+
+- name: A minor parent with inferred roles deducts their own cash gift
+  period: 2021
+  input:
+    people:
+      parent: {age: 17, employment_income: 24_000, charitable_cash_donations: 100}
+      child: {age: 1}
+    tax_units:
+      return: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_itemizes: false}
+  output:
+    is_tax_unit_head: [false, false]
+    adjusted_gross_income: 24_000
+    # min(100 gift, 300 cap, 100% x 24,000) = 100.
+    charitable_deduction_for_non_itemizers: 100

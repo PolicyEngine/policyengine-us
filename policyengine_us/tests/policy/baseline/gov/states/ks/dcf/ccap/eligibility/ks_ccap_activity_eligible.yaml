@@ -193,3 +193,18 @@
   output:
     # No tax-unit head or spouse -> has_caretaker is false -> ineligible.
     ks_ccap_activity_eligible: false
+
+
+- name: A Kansas child with their own return need not meet caretaker work hours
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, weekly_hours_worked_before_lsr: 40}
+      child: {age: 10, parent_1_id: 1, weekly_hours_worked_before_lsr: 0}
+    tax_units: {parent_return: {members: [parent]}, child_return: {members: [child]}}
+    spm_units: {unit: {members: [parent, child], is_tanf_enrolled: false}}
+    households: {home: {members: [parent, child], state_code: KS}}
+  output:
+    is_tax_unit_head: [true, false]
+    # The sole caretaker works 40 hours, meeting the 20-hour minimum.
+    ks_ccap_activity_eligible: true

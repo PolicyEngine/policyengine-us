@@ -5,12 +5,10 @@
   output:
     ctc_child_individual_maximum: 0
 
-# Supply dependency in the amount cases to isolate the age and year rules.
 - name: CTC was $1,000 pre-TCJA.
   period: 2017
   input:
     age: 10
-    is_tax_unit_dependent: true
   output:
     ctc_child_individual_maximum: 1_000
 
@@ -18,7 +16,6 @@
   period: 2018
   input:
     age: 16
-    is_tax_unit_dependent: true
   output:
     ctc_child_individual_maximum: 2_000
 
@@ -26,7 +23,6 @@
   period: 2021
   input:
     age: 12
-    is_tax_unit_dependent: true
   output:
     ctc_child_individual_maximum: 2_000
 
@@ -34,7 +30,6 @@
   period: 2022
   input:
     age: 12
-    is_tax_unit_dependent: true
   output:
     ctc_child_individual_maximum: 2_000
 

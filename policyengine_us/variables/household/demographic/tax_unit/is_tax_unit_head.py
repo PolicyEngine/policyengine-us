@@ -43,18 +43,6 @@ class is_tax_unit_head(Variable):
             & (marital_unit.min(tax_unit_id) == marital_unit.max(tax_unit_id))
         )
         eligible = where(tax_unit.any(couple_candidate), couple_candidate, eligible)
-        fallback = ~supplied & ~tax_unit.any(eligible)
-        simulation = person.simulation
-        # Core supplies dependency flags as a full person array for the period.
-        # Infer a minor head only when those flags also come from inference.
-        if fallback.any() and not has_input_for_period(
-            simulation, "is_tax_unit_dependent", period
-        ):
-            if has_input_for_period(simulation, "is_tax_unit_spouse", period):
-                fallback &= ~simulation.get_array("is_tax_unit_spouse", period)
-            eligible |= fallback
-
-        # Person order within the tax unit breaks equal-age ties.
         age = person("age", period)
         oldest_candidate = person.get_rank(tax_unit, -age, eligible) == 0
         return where(supplied, role == role.possible_values.HEAD, oldest_candidate)

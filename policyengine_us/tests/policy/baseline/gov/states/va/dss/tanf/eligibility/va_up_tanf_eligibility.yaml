@@ -177,7 +177,7 @@
     va_up_tanf_eligibility: true
 
 # Experiment 4: Only children in household (edge case)
-- name: Experiment 4, only children with one inferred head.
+- name: Experiment 4, only children - no head or spouse.
   period: 2023-01
   input:
     people:
@@ -196,10 +196,10 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # The older minor heads the return. TANF-UP requires two eligible adults.
-    is_tax_unit_head: [true, false]
+    # Both are children, no head or spouse
+    is_tax_unit_head: [false, false]
     is_tax_unit_spouse: [false, false]
-    is_tax_unit_head_or_spouse: [true, false]
+    is_tax_unit_head_or_spouse: [false, false]
     va_up_tanf_eligibility: false
 
 # Experiment 5: One adult, one teenager (17)
@@ -258,3 +258,21 @@
     is_tax_unit_head_or_spouse: [true, true, false]
     va_up_tanf_eligibility: true
 
+
+
+- name: A separate minor return does not create a second Virginia parent
+  period: 2023-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1}
+      child: {age: 10, parent_1_id: 1}
+      unrelated_minor: {age: 17}
+    tax_units:
+      parent_return: {members: [parent, child]}
+      minor_return: {members: [unrelated_minor]}
+    spm_units: {unit: {members: [parent, child, unrelated_minor]}}
+    households: {home: {members: [parent, child, unrelated_minor], state_code: VA}}
+  output:
+    is_tax_unit_head: [true, false, false]
+    # One able-bodied parent is fewer than the required two.
+    va_up_tanf_eligibility: false

@@ -3,11 +3,11 @@
 ``is_tax_unit_head`` picks the oldest adult and ``is_tax_unit_spouse`` the
 next oldest who fails the qualifying child age test against the head (26 USC
 152(c)(3)), skipping anyone input as a tax unit dependent unless every adult
-in the unit is one. With no adults or supplied flags, the oldest minor
-heads the unit. The situations omit marital units, so
+in the unit is one. The situations omit marital units, so
 ``tools/marital_units.py`` builds them by the same rules. These tests
 enumerate every tax unit of up to three people drawn from a small grid of ages
-and dependent inputs, and compare the model against a reference implementation.
+and dependent inputs, and compare the model against reference implementations
+of that rule and of the rule before dependent inputs were honoured.
 """
 
 import itertools
@@ -18,7 +18,7 @@ import pytest
 from policyengine_us import Simulation
 
 YEAR = 2024
-# Covers children, the age-18 adult boundary, and equal-age ties.
+# Covers children, the age-18 adult boundary, and ties between adults.
 AGES = (10, 18, 40, 70)
 MAX_UNIT_SIZE = 3
 # A non-student under 19 and younger than the head meets the qualifying child
@@ -73,8 +73,6 @@ def _reference_roles(members, honour_dependent_input: bool):
             candidates = non_dependents
     ranked = sorted(candidates, key=lambda i: (-members[i][0], i))
     head = ranked[0] if ranked else None
-    if head is None and not honour_dependent_input:
-        head = max(range(len(members)), key=lambda i: members[i][0])
     spouses = [
         i
         for i in ranked[1:]
@@ -124,19 +122,14 @@ def test_roles_follow_reference_rule_with_dependent_inputs(flagged_sim):
 
 
 def test_units_without_true_dependent_inputs_keep_previous_roles(flagged_sim):
-    # Explicit false inputs keep the adult roles and leave minor-only units headless.
+    # Differential check: explicit false inputs match the previous rule.
     model = _model_roles(flagged_sim, UNITS)
     for members, roles in zip(UNITS, model):
         if not any(flagged for _, flagged in members):
-            expected = (
-                _reference_roles(members, False)
-                if any(age >= 18 for age, _ in members)
-                else (None, None)
-            )
-            assert roles == _as_lists(*expected), members
+            assert roles == _as_lists(*_reference_roles(members, False)), members
 
 
-def test_roles_without_dependent_inputs_follow_reference_rule():
+def test_roles_without_dependent_inputs_keep_previous_rule():
     sim = _simulate(UNFLAGGED_UNITS, dependent_input=False)
     model = _model_roles(sim, UNFLAGGED_UNITS)
     for members, roles in zip(UNFLAGGED_UNITS, model):
@@ -147,7 +140,7 @@ def test_role_structure(flagged_sim):
     model = _model_roles(flagged_sim, UNITS)
     for members, (head, spouse) in zip(UNITS, model):
         has_adult = any(age >= 18 for age, _ in members)
-        assert len(head) == int(has_adult), members
+        assert len(head) == (1 if has_adult else 0), members
         assert len(spouse) <= 1, members
         assert not set(head) & set(spouse), members
         for position in head + spouse:
@@ -184,16 +177,32 @@ def test_computed_dependents_do_not_change_roles():
 
 
 def test_dependent_input_in_a_branch_is_honoured():
-    units = [((40, False), (70, True)), ((16, False), (17, True))]
-    sim = _simulate(units, dependent_input=False)
-    branch = sim.get_branch("dependent_input")
-    branch.set_input(
-        "is_tax_unit_dependent", YEAR, np.array([False, True, False, True])
-    )
-    assert branch.calculate("is_tax_unit_head", YEAR).tolist() == [
+    members = ((40, False), (70, True))
+    sim = _simulate([members], dependent_input=False)
+    branch = sim.get_branch("dependent_parent")
+    branch.set_input("is_tax_unit_dependent", YEAR, np.array([False, True]))
+    assert branch.calculate("is_tax_unit_head", YEAR).tolist() == [True, False]
+    assert sim.calculate("is_tax_unit_head", YEAR).tolist() == [False, True]
+
+
+@pytest.mark.parametrize(
+    "variable, values, expected",
+    [
+        ("is_tax_unit_spouse", [True, False], [False, True]),
+        ("is_tax_unit_dependent", [True, False], [False, False]),
+        ("is_tax_unit_head", [False, False], [False, False]),
+    ],
+)
+def test_minor_federal_filer_updates_after_role_inputs(variable, values, expected):
+    sim = _simulate([((17, False), (16, False))], dependent_input=False)
+    branch = sim.get_branch("role_input")
+    assert branch.calculate("is_tax_unit_head", YEAR).tolist() == [False, False]
+    assert branch.calculate("is_inferred_minor_federal_filer", YEAR).tolist() == [
         True,
         False,
-        False,
-        False,
     ]
-    assert sim.calculate("is_tax_unit_head", YEAR).tolist() == [False, True] * 2
+    branch.set_input(variable, YEAR, np.array(values))
+    assert branch.calculate("is_tax_unit_head", YEAR).tolist() == [False, False]
+    assert (
+        branch.calculate("is_inferred_minor_federal_filer", YEAR).tolist() == expected
+    )

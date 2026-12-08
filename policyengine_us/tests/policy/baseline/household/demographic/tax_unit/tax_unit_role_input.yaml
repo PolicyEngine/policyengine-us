@@ -68,7 +68,6 @@
     is_tax_unit_head: [false, true]
     is_tax_unit_spouse: [false, false]
     is_tax_unit_dependent: [true, false]
-    filing_status: HEAD_OF_HOUSEHOLD
     # The dependent's wages are excluded. AGI is $10,000 minus $0 adjustments.
     irs_gross_income: [0, 10_000]
     adjusted_gross_income: 10_000

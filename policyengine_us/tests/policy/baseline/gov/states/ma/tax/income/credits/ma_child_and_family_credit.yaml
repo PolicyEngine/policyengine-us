@@ -3,8 +3,6 @@
   absolute_error_margin: 0
   input:
     people:
-      filer:
-        age: 30
       child_1:
         age: 7
       child_2:
@@ -13,13 +11,12 @@
         age: 7
     tax_units:
       tax_unit:
-        members: [filer, child_1, child_2, child_3]
+        members: [child_1, child_2, child_3]
     households:
       household:
         state_code: MA
-        members: [filer, child_1, child_2, child_3]
+        members: [child_1, child_2, child_3]
   output:
-    # The cap counts two of three dependents. 2 * 180 = 360.
     ma_child_and_family_credit: 360
 
 - name: One elderly, one disabled in 2022
@@ -53,8 +50,6 @@
   absolute_error_margin: 0
   input:
     people:
-      filer:
-        age: 30
       child_1:
         age: 12
       child_2:
@@ -63,13 +58,12 @@
         age: 12
     tax_units:
       tax_unit:
-        members: [filer, child_1, child_2, child_3]
+        members: [child_1, child_2, child_3]
     households:
       household:
         state_code: MA
-        members: [filer, child_1, child_2, child_3]
+        members: [child_1, child_2, child_3]
   output:
-    # The credit counts all three dependents. 3 * 310 = 930.
     ma_child_and_family_credit: 930
 
 - name: One elderly, one disabled in 2023
@@ -102,8 +96,6 @@
   absolute_error_margin: 0
   input:
     people:
-      filer:
-        age: 30
       child_1:
         age: 12
       child_2:
@@ -112,13 +104,12 @@
         age: 12
     tax_units:
       tax_unit:
-        members: [filer, child_1, child_2, child_3]
+        members: [child_1, child_2, child_3]
     households:
       household:
         state_code: MA
-        members: [filer, child_1, child_2, child_3]
+        members: [child_1, child_2, child_3]
   output:
-    # The credit counts all three dependents. 3 * 440 = 1,320.
     ma_child_and_family_credit: 1_320
 
 - name: One elderly, one disabled in 2024
