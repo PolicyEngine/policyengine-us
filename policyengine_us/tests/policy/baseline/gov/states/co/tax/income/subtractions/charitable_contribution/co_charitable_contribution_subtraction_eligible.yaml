@@ -13,3 +13,86 @@
     state_code: CO
   output:
     co_charitable_contribution_subtraction_eligible: true
+
+- name: A filer claimable as a dependent is ineligible
+  period: 2026
+  input:
+    state_code: CO
+    filing_status: SINGLE
+    age: 20
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: false
+    employment_income: 3_000
+    charitable_cash_donations: 1_000
+  output:
+    # The dependent standard deduction is min(16,100, max(1,350, 3,450)).
+    basic_standard_deduction: 3_450
+    tax_unit_itemizes: false
+    # Rule (1)(a) excludes claimable filers even with a partial deduction.
+    co_charitable_contribution_subtraction_eligible: false
+    # 0 x (1,000 - 15 - 500) = 0.
+    co_charitable_contribution_subtraction: 0
+
+- name: A joint filer with a claimable spouse is ineligible
+  period: 2026
+  input:
+    people:
+      head:
+        age: 21
+        is_tax_unit_head: true
+        employment_income: 3_000
+        charitable_cash_donations: 1_000
+      spouse:
+        age: 20
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: CO
+  output:
+    # Either spouse's claimability triggers the dependent standard deduction.
+    # min(32,200, max(1,350, 3,000 + 450)) = 3,450.
+    basic_standard_deduction: 3_450
+    tax_unit_itemizes: false
+    co_charitable_contribution_subtraction_eligible: false
+    # 0 x (1,000 - 15 - 500) = 0.
+    co_charitable_contribution_subtraction: 0
+
+- name: A separate filer whose spouse itemizes is ineligible
+  period: 2026
+  input:
+    state_code: CO
+    filing_status: SEPARATE
+    age: 30
+    separate_filer_itemizes: true
+    employment_income: 20_000
+    charitable_cash_donations: 800
+  output:
+    # Section 63(c)(6)(A) sets the basic standard deduction to zero.
+    basic_standard_deduction: 0
+    # The federal non-itemizer deduction of 800 exceeds 800 - 100 = 700.
+    tax_unit_itemizes: false
+    co_charitable_contribution_subtraction_eligible: false
+    # Rule (1)(b): 0 x (800 - 100 - 500) = 0.
+    co_charitable_contribution_subtraction: 0
+
+- name: A separate filer whose spouse does not itemize is eligible
+  period: 2026
+  input:
+    state_code: CO
+    filing_status: SEPARATE
+    age: 30
+    separate_filer_itemizes: false
+    employment_income: 20_000
+    charitable_cash_donations: 800
+  output:
+    basic_standard_deduction: 16_100
+    tax_unit_itemizes: false
+    co_charitable_contribution_subtraction_eligible: true
+    # 800 - 0.005 x 20,000 - 500 = 200.
+    co_charitable_contribution_subtraction: 200

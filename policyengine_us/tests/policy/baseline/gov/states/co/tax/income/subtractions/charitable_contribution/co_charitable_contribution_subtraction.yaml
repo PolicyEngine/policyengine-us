@@ -156,3 +156,33 @@
     filing_status: JOINT
     co_charitable_contribution_subtraction: 750
     # 0.005 x 150,000 = 750; 2,000 - 750 - 500 = 750.
+
+- name: Cash gift equals the floor plus the Colorado adjustment
+  period: 2026
+  input:
+    state_code: CO
+    employment_income: 20_000
+    charitable_cash_donations: 600
+  output:
+    # max(600 - 0.005 x 20,000 - 500, 0) = 0.
+    co_charitable_contribution_subtraction: 0
+
+- name: Ordinary noncash gifts hit the 30 percent ceiling
+  period: 2026
+  input:
+    state_code: CO
+    employment_income: 20_000
+    charitable_non_cash_donations_non_50_pct_orgs: 8_000
+  output:
+    # min(8,000, 0.30 x 20,000) - 100 - 500 = 5,400.
+    co_charitable_contribution_subtraction: 5_400
+
+- name: Capital gain property hits the 20 percent ceiling
+  period: 2026
+  input:
+    state_code: CO
+    employment_income: 20_000
+    charitable_capital_gain_donations_non_50_pct_orgs: 6_000
+  output:
+    # min(6,000, 0.20 x 20,000) - 100 - 500 = 3,400.
+    co_charitable_contribution_subtraction: 3_400
