@@ -5879,3 +5879,69 @@ def test_us_round49_regressions():
                 2026, zip_code=["10470"], in_nyc=[False], county_fips=["005"]
             )
         )
+
+
+def test_us_round50_regressions():
+    """Round 50 regressions #2, #3, #4, #5."""
+    import pandas as pd
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import Microsimulation
+
+    # 2a/b. zcta='UNKNOWN' and ZIP+4 '02800-1234' do not bypass ZIP3 ambiguity with county_fips='005'.
+    with pytest.raises(GeographyConflictError):
+        resolve_block_geoid(
+            {"three_digit_zip_code": "028", "county_fips": "005", "zcta": "UNKNOWN"}
+        )
+    with pytest.raises(GeographyConflictError):
+        resolve_block_geoid({"zip_code": "02800-1234", "county_fips": "005"})
+
+    def _mk_yr(yr: int, **hh_extra) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [40.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=yr, person=person, **frames)
+
+    # 3. 2025 Manhattan block -> 2026 state_code="NY", in_nyc=False moves cleanly to Albany 36001.
+    ms3 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["360610001001001"]),
+                _mk_yr(2026, state_code=["NY"], in_nyc=[False]),
+            ]
+        )
+    )
+    assert ms3.calculate("county_fips", 2026).tolist() == ["36001"]
+    assert ms3.calculate("in_nyc", 2026).tolist() == [False]
+
+    # 4. Dallas block + stale in_nyc=True (2025) -> Oakland ZIP 94601 (2026, in_nyc omitted)
+    # -> repeated in_nyc=True (2027) stays Oakland 06001.
+    ms4 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], in_nyc=[True]),
+                _mk_yr(2026, zip_code=["94601"]),
+                _mk_yr(2027, in_nyc=[True]),
+            ]
+        )
+    )
+    assert ms4.calculate("county_fips", 2026).tolist() == ["06001"]
+    assert ms4.calculate("county_fips", 2027).tolist() == ["06001"]
+
+    # 5. CT planning-region county_fips ("130" and "09130") in datasets resolves legacy 09007.
+    for ct_cf in ("130", "09130"):
+        ms5 = Microsimulation(
+            dataset=_mk_yr(2026, state_code=["CT"], county_fips=[ct_cf])
+        )
+        assert ms5.calculate("county_fips", 2026).tolist() == ["09007"]
+        assert ms5.calculate("county", 2026).tolist() == ["MIDDLESEX_COUNTY_CT"]
+        assert ms5.calculate("block_geoid", 2026).tolist()[0].startswith("09007")

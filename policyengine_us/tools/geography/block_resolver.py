@@ -22,6 +22,7 @@ from typing import Any
 import numpy as np
 from microcosm.geo.countries.us import (
     COUNTY_FLAG_CONDITIONS,
+    CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS,
     MILITARY_POSTAL_STATE_CODES,
     MILITARY_POSTAL_STATE_NAMES,
     MILITARY_POSTAL_ZIP3,
@@ -257,22 +258,52 @@ def _has_us_zip3_prefix_constraint(
 
     known_zctas = _known_zcta_set(spine_path)
     unpop_zctas = _unpopulated_zcta_jurisdictions(spine_path)
-    has_exact = False
-    raw_zcta = decoded_constraints.get("zcta")
-    if raw_zcta is not None and str(raw_zcta).strip():
-        has_exact = True
-    raw_zip = decoded_constraints.get("zip_code")
+
+    def _parse_canonical_postal5(raw_val: Any) -> int | None:
+        if raw_val is None or isinstance(raw_val, bool):
+            return None
+        text = (
+            raw_val.decode("utf-8") if isinstance(raw_val, bytes) else str(raw_val)
+        ).strip()
+        if not text or text.upper() == "UNKNOWN":
+            return None
+        if "." in text:
+            h, _, t = text.partition(".")
+            if h.isascii() and h.isdigit() and t and set(t) == {"0"}:
+                text = h
+        if "-" in text:
+            lead, _, tail = text.partition("-")
+            if (
+                len(lead) == 5
+                and lead.isascii()
+                and lead.isdigit()
+                and len(tail) == 4
+                and tail.isascii()
+                and tail.isdigit()
+            ):
+                text = lead
+        if len(text) <= 5 and text.isascii() and text.isdigit():
+            val_i = int(text)
+            return val_i if val_i > 0 else None
+        return None
+
+    has_exact = _parse_canonical_postal5(decoded_constraints.get("zcta")) is not None
     zip_is_prefix_fallback = False
-    if raw_zip is not None and not isinstance(raw_zip, bool):
-        zs = str(raw_zip).strip()
-        if zs.isascii() and zs.isdigit():
-            zi = int(zs)
-            if zi in known_zctas or zi in unpop_zctas:
-                has_exact = True
-            elif 1 <= zi <= 99950:
-                zip_is_prefix_fallback = True
+    zip_i = _parse_canonical_postal5(decoded_constraints.get("zip_code"))
+    if zip_i is not None:
+        if zip_i in known_zctas or zip_i in unpop_zctas:
+            has_exact = True
+        elif 1 <= zip_i <= 99950:
+            zip_is_prefix_fallback = True
     raw_zip3 = decoded_constraints.get("three_digit_zip_code")
-    has_zip3 = raw_zip3 is not None and str(raw_zip3).strip() != ""
+    zip3_text = (
+        ""
+        if raw_zip3 is None or isinstance(raw_zip3, bool)
+        else (
+            raw_zip3.decode("utf-8") if isinstance(raw_zip3, bytes) else str(raw_zip3)
+        ).strip()
+    )
+    has_zip3 = bool(zip3_text) and zip3_text.upper() != "UNKNOWN"
     return (has_zip3 and not has_exact) or (zip_is_prefix_fallback and not has_exact)
 
 
@@ -2521,6 +2552,16 @@ def reconcile_dataset_geography(
                         move_constraints.update(dist_c)
                     if explicit_flags_raw[i]:
                         move_constraints.update(explicit_flags_raw[i])
+                    has_ct_pr_move = (
+                        norm_explicit_cf in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS
+                    )
+                    flag_only_subcounty_move = (
+                        flag_moved
+                        and not (
+                            explicit_sf[i] is not None and explicit_sf[i] != prev_sf
+                        )
+                        and not (bool(norm_explicit_cf) and norm_explicit_cf != prev_cf)
+                    )
                     has_subcounty_move = bool(
                         place_s
                         or tract_s
@@ -2529,6 +2570,8 @@ def reconcile_dataset_geography(
                         or zip3_s
                         or dist_c
                         or explicit_true_flags_raw[i]
+                        or flag_only_subcounty_move
+                        or has_ct_pr_move
                     )
                     move_cands: list[dict[str, Any]] = []
                     if (
@@ -2651,6 +2694,29 @@ def reconcile_dataset_geography(
                 )
                 has_unanchored_place = bool(place_s_un)
                 has_district = bool(dist_c)
+                sf_for_ct_check = (
+                    explicit_sf[i]
+                    if (explicit_sf[i] is not None and explicit_sf[i] > 0)
+                    else prev_sf_by_hh[i]
+                )
+                cand_cf_ct = (
+                    cf_s
+                    if (len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit())
+                    else (
+                        f"{sf_for_ct_check:02d}{int(cf_s):03d}"
+                        if (
+                            1 <= len(cf_s) <= 3
+                            and cf_s.isascii()
+                            and cf_s.isdigit()
+                            and int(cf_s) > 0
+                            and 1 <= sf_for_ct_check <= 99
+                        )
+                        else ""
+                    )
+                )
+                is_ct_planning_region = (
+                    cand_cf_ct in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS
+                )
                 has_true_flags = bool(explicit_true_flags_raw[i]) and not (
                     explicit_sf[i] is None
                     and not cf_s
@@ -2666,6 +2732,7 @@ def reconcile_dataset_geography(
                         or has_unanchored_place
                         or has_district
                         or has_true_flags
+                        or is_ct_planning_region
                     )
                     and explicit_sf[i] not in OUTLYING_TERRITORY_STATE_FIPS
                     and cf_sf not in OUTLYING_TERRITORY_STATE_FIPS
@@ -2675,6 +2742,7 @@ def reconcile_dataset_geography(
                         or has_unanchored_place
                         or has_district
                         or has_true_flags
+                        or is_ct_planning_region
                         or prev_sf_by_hh[i] == 0
                         or prev_sf_by_hh[i] in OUTLYING_TERRITORY_STATE_FIPS
                         or bool(prev_mil_code_by_hh[i])
@@ -2910,16 +2978,32 @@ def reconcile_dataset_geography(
                     prev_stale_mil_by_hh[i] = set(cur_stale_mil[i])
                     prev_stale_flags_by_hh[i] = set(cur_stale_flags[i])
                 elif i in explicit_move_slots.get(y_str, ()):
-                    # Keep stale entries that were STILL present and still conflict
-                    # with the newly moved block (e.g. repeated GU after Queens move).
+                    # Retain stale entries (including omitted columns) that were NOT
+                    # replaced by a different explicit value and still conflict with
+                    # the newly moved block (e.g. Dallas+stale in_nyc=True -> Oakland -> in_nyc=True).
+                    updated_cols_sf = explicit_sf_cols[i] | explicit_mil_cols[i]
+                    cand_stale_sf = set(cur_stale_sf[i]) | {
+                        (sc, sf_v)
+                        for (sc, sf_v) in prev_stale_sf_by_hh[i]
+                        if sc not in updated_cols_sf
+                    }
                     prev_stale_sf_by_hh[i] = {
                         (sc, sf_v)
-                        for (sc, sf_v) in cur_stale_sf[i]
+                        for (sc, sf_v) in cand_stale_sf
                         if sf_v != prev_sf_by_hh[i]
                     }
-                    prev_stale_mil_by_hh[i] = set(cur_stale_mil[i])
+                    prev_stale_mil_by_hh[i] = set(cur_stale_mil[i]) | {
+                        (sc, mil_v)
+                        for (sc, mil_v) in prev_stale_mil_by_hh[i]
+                        if sc not in updated_cols_sf
+                    }
+                    cand_stale_flags = set(cur_stale_flags[i]) | {
+                        (fk, fval)
+                        for (fk, fval) in prev_stale_flags_by_hh[i]
+                        if fk not in explicit_flags_raw[i]
+                    }
                     kept_stale_flags: set[tuple[str, bool]] = set()
-                    for fk, fval in cur_stale_flags[i]:
+                    for fk, fval in cand_stale_flags:
                         try:
                             _resolve_ds_cached(
                                 {"block_geoid": effective_bg[i], fk: fval}
@@ -3176,6 +3260,8 @@ def reconcile_dataset_geography(
                 and len(zip_terr_cfs) == 1
             ):
                 norm_cf = next(iter(zip_terr_cfs))
+            if norm_cf in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS:
+                norm_cf = CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS[norm_cf]
             if eff_sf_i in OUTLYING_TERRITORY_STATE_FIPS and norm_cf:
                 for p_lbl, p_val in raw_postals:
                     p_tcfs = (
