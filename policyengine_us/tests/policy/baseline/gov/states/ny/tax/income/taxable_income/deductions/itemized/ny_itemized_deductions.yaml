@@ -132,3 +132,44 @@
     charitable_deduction: 9_750
     # $9,750 + $5,000 = $14,750, with no NY income-based reduction.
     ny_itemized_deductions: 14_750
+
+- name: New York uses the general worksheet at exactly $1 million of NYAGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 1_000_000
+    charitable_deduction: 100_000
+    ny_itemized_deductions_max: 200_000
+    ny_itemized_deductions_phase_out: 0
+    ny_itemized_deductions_reduction: 100_000
+  output:
+    # The charitable share applies only above $1 million:
+    # $200,000 − $0 − $100,000 = $100,000.
+    ny_itemized_deductions: 100_000
+
+- name: New York allows the 50% charitable share one dollar over $1 million of NYAGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 1_000_001
+    charitable_deduction: 100_000
+    ny_itemized_deductions_max: 200_000
+    ny_itemized_deductions_phase_out: 0
+    ny_itemized_deductions_reduction: 100_000
+  output:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000
+
+- name: New York allows the 50% charitable share at exactly $10 million of NYAGI in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 10_000_000
+    charitable_deduction: 100_000
+  output:
+    # Line 47 takes 50% up to and including $10,000,000:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000

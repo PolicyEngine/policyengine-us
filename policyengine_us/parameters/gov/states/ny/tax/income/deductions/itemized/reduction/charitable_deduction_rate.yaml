@@ -1,4 +1,4 @@
-description: New York reduces the itemized deductions by this rate of the federal charitable deduction for filers with adjusted gross income exceeding the first threshold.
+description: New York limits itemized deductions to this share of the charitable deduction for filers with New York adjusted gross income above each threshold.
 metadata:
   type: single_amount
   threshold_unit: currency-USD
@@ -13,13 +13,13 @@ metadata:
     - title: 2022 NY Form IT-196 Instructions Line 46
       href: https://www.tax.ny.gov/pdf/2022/inc/it196i_2022.pdf#page=20
     - title: 2023 NY Form IT-196 Instructions Line 46
-      href: https://web.archive.org/web/20240724212741/https://www.tax.ny.gov/pdf/2023/printable-pdfs/inc/it196i-2023.pdf#page=29
+      href: https://www.tax.ny.gov/forms/html-instructions/2023/it/it196i-2023.htm
     - title: 2024 NY Form IT-196 Instructions Line 46
       href: https://www.tax.ny.gov/pdf/2024/inc/it196i_2024.pdf#page=20
     - title: 2025 Form IT-201-I Instructions
       href: https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=15
     - title: 2025 NY Form IT-196 Instructions, line 47
-      href: https://www.tax.ny.gov/forms/current-forms/it/it196i.htm
+      href: https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=21
 
 brackets:
   - threshold:
