@@ -165,6 +165,7 @@
     employment_income: 60_000
     charitable_cash_donations: 1_400
     interest_deduction: 20_000
+    salt: 0
     az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 400}
     az_charitable_credit_contributions_paid_after_year_end: {'2025': 400}
   output:
@@ -180,6 +181,7 @@
     employment_income: 60_000
     charitable_cash_donations: 40_000
     interest_deduction: 20_000
+    salt: 0
     az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 400}
     az_charitable_credit_contributions_paid_after_year_end: {'2025': 400}
   output:
@@ -195,6 +197,7 @@
     employment_income: 60_000
     charitable_cash_donations: {'2026': 1_400, '2027': 400}
     interest_deduction: 20_000
+    salt: 0
     az_charitable_contributions_to_qualifying_charitable_organizations: 400
     az_charitable_credit_contributions_paid_after_year_end: 400
   output:
@@ -210,6 +213,7 @@
     employment_income: 60_000
     charitable_cash_donations: 5_000
     interest_deduction: 20_000
+    salt: 0
     az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 5_000}
     az_charitable_credit_contributions_paid_after_year_end: {'2025': 495}
     az_prior_year_charitable_credit_federal_reduction: 0
@@ -226,6 +230,7 @@
     employment_income: 60_000
     charitable_cash_donations: 1_400
     interest_deduction: 20_000
+    salt: 0
     az_charitable_contributions_to_qualifying_charitable_organizations: 400
   output:
     # The federal 0.5% floor starts in 2026, leaving $1,400 in 2025.
