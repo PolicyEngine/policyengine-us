@@ -24,10 +24,12 @@ class is_medicaid_eligible(Variable):
             "ri_medicaid_state_funded_postpartum_eligible", period
         )
 
-        p = parameters(period).gov.hhs.medicaid.eligibility
+        work_requirement_in_effect = person(
+            "is_medicaid_work_requirement_in_effect", period
+        )
         federal_work_requirement_eligible = True
         federal_medicaid_eligible = categorically_eligible & immigration_status_eligible
-        if p.work_requirements.applies:
+        if work_requirement_in_effect.any():
             work_requirement_eligible = person(
                 "medicaid_work_requirement_eligible", period
             )
@@ -35,7 +37,9 @@ class is_medicaid_eligible(Variable):
                 "is_medicaid_work_requirement_applicable_adult", period
             )
             federal_work_requirement_eligible = (
-                ~work_requirement_applicable | work_requirement_eligible
+                ~work_requirement_in_effect
+                | ~work_requirement_applicable
+                | work_requirement_eligible
             )
 
         ar_p = parameters(period).gov.states.ar.dhs.medicaid.work_requirements
