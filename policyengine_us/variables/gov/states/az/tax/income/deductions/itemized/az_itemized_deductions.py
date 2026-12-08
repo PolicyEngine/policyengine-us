@@ -16,6 +16,7 @@ class az_itemized_deductions(Variable):
         "https://www.azleg.gov/ars/43/01029.htm",
         "https://azdor.gov/forms/individual/itemized-deduction-adjustments-form",
         "https://azdor.gov/forms/individual/form-140-resident-personal-income-tax-form-calculating",
+        "https://www.law.cornell.edu/uscode/text/26/164",
     )
     definition_period = YEAR
     defined_for = StateCode.AZ
@@ -49,8 +50,16 @@ class az_itemized_deductions(Variable):
         # federal SALT deduction passes through unchanged).
         # NOTE: The bill states a single $10,000 cap with no single-vs-MFJ
         # split, so it applies as a flat amount regardless of filing status.
-        salt_deduction = tax_unit("salt_deduction", period)
-        capped_salt_deduction = min_(salt_deduction, az_itemized.salt_cap)
+        # The starting amount is the deduction allowed under IRC 164(b)(7).
+        # Section 164 has no AGI limit, so this takes SALT after the federal
+        # cap but before the limit to AGI that salt_deduction applies when
+        # gov.simulation.limit_itemized_deductions_to_taxable_income is on.
+        # Arizona income can exceed federal AGI, for example through the
+        # addition of other states' bond interest (A.R.S. 43-1021(3)).
+        salt = tax_unit("salt", period)
+        federal_salt_cap = tax_unit("salt_cap", period)
+        federal_salt_deduction = min_(salt, federal_salt_cap)
+        capped_salt_deduction = min_(federal_salt_deduction, az_itemized.salt_cap)
         # Arizona allows a complete deduction for medical and dental expenses
         medical_expenses = tax_unit("itemized_medical_expenses", period)
 
