@@ -149,3 +149,183 @@
     # ltss_senior: $61,030 * (10,627.53 / 9,859.23) = $65,785.88.
     medicaid_cost_group: [CHILD, DISABLED, ADULT_PARENT_OR_PREGNANT, AGED, AGED, LTSS]
     medicaid_cost_if_enrolled: [4_203.07, 34_432.24, 7_350.98, 6_958.62, 14_897.80, 65_785.88]
+
+- name: Case 7, pairwise New Jersey adults and children differing only in employer-sponsored insurance (omitted, false, true) receive 1.0x vs 0.22x Medicaid value and proportional federal/state FMAP splits.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      adult_omitted_esi:
+        age: 40
+        employment_income: 10_000
+      adult_no_esi:
+        age: 40
+        employment_income: 10_000
+        has_esi: false
+      adult_with_esi:
+        age: 40
+        employment_income: 10_000
+        has_esi: true
+      child_no_esi:
+        age: 10
+        has_esi: false
+      child_with_esi:
+        age: 10
+        has_esi: true
+    tax_units:
+      tu1:
+        members: [adult_omitted_esi]
+      tu2:
+        members: [adult_no_esi]
+      tu3:
+        members: [adult_with_esi]
+      tu4:
+        members: [child_no_esi]
+      tu5:
+        members: [child_with_esi]
+    households:
+      hh1:
+        members: [adult_omitted_esi]
+        state_code: NJ
+      hh2:
+        members: [adult_no_esi]
+        state_code: NJ
+      hh3:
+        members: [adult_with_esi]
+        state_code: NJ
+      hh4:
+        members: [child_no_esi]
+        state_code: NJ
+      hh5:
+        members: [child_with_esi]
+        state_code: NJ
+  output:
+    # NJ 2026 ADULT_OTHER anchor: $8,617.43 (expansion FMAP = 0.90, state = 0.10);
+    # NJ 2026 CHILD anchor: $4,996.99 (regular FMAP = 0.50, state = 0.50).
+    # Omitted has_esi defaults to false; has_esi=true scales by 0.22 (42 U.S.C.
+    # 1396a(a)(25), 42 CFR 433.139(b)(1)), propagating to federal & state costs.
+    medicaid_category: [ADULT, ADULT, ADULT, OLDER_CHILD, OLDER_CHILD]
+    medicaid_cost_group: [ADULT_OTHER, ADULT_OTHER, ADULT_OTHER, CHILD, CHILD]
+    medicaid_cost_if_enrolled: [8_617.43, 8_617.43, 1_895.84, 4_996.99, 1_099.34]
+    medicaid: [8_617.43, 8_617.43, 1_895.84, 4_996.99, 1_099.34]
+    medicaid_federal_cost: [7_755.69, 7_755.69, 1_706.25, 2_498.49, 549.67]
+    medicaid_state_cost: [861.74, 861.74, 189.58, 2_498.49, 549.67]
+
+- name: Case 8, New Jersey ESI secondary-payer multiplier applies to all acute non-Medicare groups and excludes Medicare duals and non-Medicare LTSS/HCBS_LTSS (both facility stay and LTC receipt).
+  period: 2023
+  absolute_error_margin: 0.05
+  input:
+    people:
+      child_esi:
+        age: 10
+        is_medicaid_eligible: true
+        has_esi: true
+      disabled_child_17_esi:
+        age: 17
+        meets_ssi_disability_criteria: true
+        is_medicaid_eligible: true
+        has_esi: true
+      parent_esi:
+        age: 35
+        is_parent: true
+        is_medicaid_eligible: true
+        has_esi: true
+      aged_non_medicare_esi:
+        age: 70
+        immigration_status_str: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        medicare_quarters_of_coverage: 0
+        is_medicaid_eligible: true
+        has_esi: true
+      senior_dual_esi:
+        age: 70
+        is_medicaid_eligible: true
+        has_esi: true
+      ssdi_dual_esi:
+        age: 45
+        is_disabled: true
+        social_security_disability: 18_000
+        months_receiving_social_security_disability: 30
+        is_medicaid_eligible: true
+        has_esi: true
+      non_medicare_hcbs_ltss_esi:
+        age: 40
+        is_disabled: true
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2023-01: HCBS
+        is_medicaid_eligible: true
+        has_esi: true
+      non_medicare_inst_facility_ltss_esi:
+        age: 40
+        is_disabled: true
+        is_in_medicaid_facility:
+          2023-01: true
+        is_medicaid_eligible: true
+        has_esi: true
+      non_medicare_inst_receipt_ltss_esi:
+        age: 40
+        is_disabled: true
+        receives_medicaid_long_term_care_services: true
+        is_medicaid_eligible: true
+        has_esi: true
+    tax_units:
+      tu1:
+        members: [child_esi]
+      tu2:
+        members: [disabled_child_17_esi]
+      tu3:
+        members: [parent_esi]
+      tu4:
+        members: [aged_non_medicare_esi]
+      tu5:
+        members: [senior_dual_esi]
+      tu6:
+        members: [ssdi_dual_esi]
+      tu7:
+        members: [non_medicare_hcbs_ltss_esi]
+      tu8:
+        members: [non_medicare_inst_facility_ltss_esi]
+      tu9:
+        members: [non_medicare_inst_receipt_ltss_esi]
+    households:
+      household:
+        members:
+          - child_esi
+          - disabled_child_17_esi
+          - parent_esi
+          - aged_non_medicare_esi
+          - senior_dual_esi
+          - ssdi_dual_esi
+          - non_medicare_hcbs_ltss_esi
+          - non_medicare_inst_facility_ltss_esi
+          - non_medicare_inst_receipt_ltss_esi
+        state_code: NJ
+  output:
+    # Acute non-Medicare groups with has_esi=true receive 0.22x primary NJ FY 2023:
+    # child: $4,203.07 * 0.22 = $924.68; disabled_17: $34,432.24 * 0.22 = $7,575.09;
+    # parent: $7,350.98 * 0.22 = $1,617.22; aged_non_medicare: $14,897.80 * 0.22 = $3,277.52.
+    # Medicare duals (65+ and <65 SSDI) stay at 1.0x Medicare dual wraparound ($6,958.62).
+    # Non-Medicare HCBS_LTSS ($57,697.12) and LTSS ($65,785.88, both facility & LTC receipt)
+    # stay at 1.0x, exercising ~is_any_ltss independently of ~medicare_enrolled.
+    medicare_enrolled: [false, false, false, false, true, true, false, false, false]
+    medicaid_cost_group:
+      - CHILD
+      - DISABLED
+      - ADULT_PARENT_OR_PREGNANT
+      - AGED
+      - AGED
+      - DISABLED
+      - HCBS_LTSS
+      - LTSS
+      - LTSS
+    medicaid_cost_if_enrolled:
+      - 924.68
+      - 7_575.09
+      - 1_617.22
+      - 3_277.52
+      - 6_958.62
+      - 6_958.62
+      - 57_697.12
+      - 65_785.88
+      - 65_785.88

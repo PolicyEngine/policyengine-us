@@ -25,13 +25,30 @@ class medicaid_cost_if_enrolled(Variable):
         "default community duals with clinical-LOC HCBS/institutional LTSS "
         "outlays (unmodeled CPS dual LTSS is tracked separately in macro "
         "reconciliation, while identified LTSS/HCBS_LTSS recipients receive "
-        "Exhibit 20 benchmarks). Multiplies by "
-        "medicaid_slcsp_relative_cost_index (1.0 in household mode for full "
-        "household isolation #10835; within-cell normalized and baseline-"
-        "frozen in dataset mode for #8669 weight-linearity)."
+        "Exhibit 20 benchmarks). For non-LTSS, non-Medicare enrollees who "
+        "concurrently hold employer-sponsored insurance (has_esi), applies "
+        "the third-party liability (TPL) secondary-payer multiplier "
+        "(calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier, "
+        "calibrated modeling assumption default 0.22; 42 U.S.C. 1396a(a)(25), "
+        "42 CFR 433.139(b)(1) and (b)(3), 42 U.S.C. 1396e), excluding "
+        "identified LTSS/HCBS_LTSS recipients (where private ESI generally "
+        "does not cover custodial long-term care) and Medicare duals "
+        "(already valued at secondary-payer wraparound). Unflagged community "
+        "AGED and DISABLED non-Medicare anchors retain embedded community "
+        "HCBS outlays when LTSS receipt/setting inputs are absent, so the "
+        "multiplier scales the full mixed community anchor for those "
+        "unflagged enrollees while identified HCBS_LTSS/LTSS recipients stay "
+        "at 1.0x. Multiplies by "
+        "medicaid_slcsp_relative_cost_index (1.0 in household mode for "
+        "trait-fixed household isolation #10835; within-cell normalized and "
+        "baseline-frozen in dataset mode for #8669 weight-linearity, with "
+        "has_esi applied outside the cell partition so stored-input linearity "
+        "and cell sample sizes are preserved)."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_25",
+        "https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)",
+        "https://www.law.cornell.edu/uscode/text/42/1396e",
         # PDF pages 64-65, 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64",
         # PDF pages 38-39, 43, 64
@@ -99,11 +116,30 @@ class medicaid_cost_if_enrolled(Variable):
             default=other_adult_cost,
         )
 
+        medicare_enrolled = person("medicare_enrolled", period)
         is_any_ltss = (cost_group == groups.LTSS) | (cost_group == groups.HCBS_LTSS)
-        is_dual_non_ltss = ~is_any_ltss & person("medicare_enrolled", period)
+        is_dual_non_ltss = ~is_any_ltss & medicare_enrolled
         base_per_enrollee = where(
             is_dual_non_ltss, medicare_dual_cost, primary_per_enrollee
         )
 
+        # Third-party liability (42 U.S.C. 1396a(a)(25), 42 CFR 433.139(b)(1)
+        # and (b)(3), 42 U.S.C. 1396e): when an enrollee holds employer-sponsored
+        # insurance (has_esi), ESI pays primary for acute care and Medicaid pays
+        # secondary wraparound. Exclude identified LTSS/HCBS_LTSS recipients
+        # (private ESI generally excludes custodial LTSS, leaving Medicaid
+        # primary) and Medicare duals (already priced at secondary-payer acute
+        # wraparound above). For unflagged community AGED/DISABLED non-Medicare
+        # enrollees (whose mixed anchors retain embedded community HCBS when
+        # LTSS receipt/setting inputs are absent), the multiplier scales the
+        # full mixed community anchor.
+        esi_secondary_applies = (
+            person("has_esi", period) & ~is_any_ltss & ~medicare_enrolled
+        )
+        esi_cost_multiplier = parameters(
+            period
+        ).calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier
+        payer_multiplier = where(esi_secondary_applies, esi_cost_multiplier, 1.0)
+
         relative_index = person("medicaid_slcsp_relative_cost_index", period)
-        return base_per_enrollee * relative_index
+        return base_per_enrollee * relative_index * payer_multiplier

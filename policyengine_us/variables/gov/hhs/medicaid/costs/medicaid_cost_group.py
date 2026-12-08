@@ -65,9 +65,11 @@ class medicaid_cost_group(Variable):
         "supplied-role inputs without IRS dependent-age rules or inferred "
         "marital units); "
         "(7) ADULT_OTHER for all other non-disabled adults ages 19 to 64. "
-        "Statutory Medicare secondary-payer wraparound (42 U.S.C. "
-        "1396a(a)(25)) is applied separately in medicaid_cost_if_enrolled "
-        "based on medicare_enrolled for non-LTSS enrollees."
+        "Secondary-payer adjustments grounded in federal third-party liability "
+        "rules (42 U.S.C. 1396a(a)(25), 42 CFR 433.139) are applied "
+        "separately in medicaid_cost_if_enrolled for non-LTSS enrollees "
+        "based on medicare_enrolled (Medicare dual wraparound) and has_esi "
+        "(modeled employer-sponsored insurance TPL multiplier)."
     )
     reference = (
         # PDF pages 64-65, 69-71
