@@ -4235,3 +4235,43 @@
   output:
     ca_liheap_income_group: 3
     ca_liheap_covered_liquid_heating: 440
+
+# Kerosene takes the liquid fuel table: the CSD 43 intake form (Rev. 10/2022)
+# lists kerosene in its WPO section, and the FY2027 WPO tables are Liquid
+# Fuels and Wood, Wood Pellets, Logs (pp. 200-201). FY2027 plan p197: one
+# person at $1,662.50 a month ($19,950 a year) is the top of poverty group 2;
+# $1,662.51 ($19,950.12 a year) is poverty group 3. Humboldt WPO base (p198) is
+# 510 in group 2 and 459 in group 3. Default burden group 1 adds 0.
+# Row 3: two people at $1,000 a month are poverty group 1 (561), one more
+# member adds 19, a member aged 70 adds 105, reported burden group 2 adds 35:
+# 561 + 19 + 105 + 35 = 720. Row 3 also has an electric bill, but the
+# household gets one HEAP or WPO payment a year, so the utility benefit is 0.
+- name: "Case 20, FY2027 Humboldt kerosene benefit at the poverty group 2 boundary."
+  period: 2027
+  input:
+    people:
+      p1_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 19950}
+      p2_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 19950.12}
+      p3_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 12000}
+      p3_2: {"age": 70, "is_citizen_or_legal_immigrant": true, "ssi": 0}
+    spm_units:
+      s1: {"members": ["p1_1"], "heating_type": "KEROSENE", "fuel_oil_expense": 900, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+      s2: {"members": ["p2_1"], "heating_type": "KEROSENE", "fuel_oil_expense": 900, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+      s3:
+        members: ["p3_1", "p3_2"]
+        heating_type: "KEROSENE"
+        fuel_oil_expense: 900
+        pre_subsidy_electricity_expense: 600
+        ca_liheap_local_energy_burden_group: 2
+        snap: 0
+        tanf: 0
+        ca_state_supplement: 0
+    households:
+      h1: {"members": ["p1_1"], "state_code": "CA", "county": "HUMBOLDT_COUNTY_CA"}
+      h2: {"members": ["p2_1"], "state_code": "CA", "county": "HUMBOLDT_COUNTY_CA"}
+      h3: {"members": ["p3_1", "p3_2"], "state_code": "CA", "county": "HUMBOLDT_COUNTY_CA"}
+  output:
+    ca_liheap_income_group: [2, 3, 1]
+    ca_liheap_liquid_heating_covered: [true, true, true]
+    ca_liheap_covered_liquid_heating: [510, 459, 720]
+    ca_liheap_utility_heating: [0, 0, 0]
