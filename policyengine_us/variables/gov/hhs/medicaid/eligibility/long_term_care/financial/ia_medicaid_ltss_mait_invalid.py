@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 
 
 class ia_medicaid_ltss_mait_invalid(Variable):
@@ -202,7 +205,7 @@ class ia_medicaid_ltss_mait_invalid(Variable):
             ) or not _is_unmodified_baseline("ssi_unearned_income", year):
                 annual_u = _recover_cents(person("ssi_unearned_income", year))
             else:
-                unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+                unearned_sources = ssi_gross_unearned_sources(parameters, year)
                 annual_u = np.zeros_like(gross_u, dtype=np.float64)
                 for src in unearned_sources:
                     if src in tbs_vars:

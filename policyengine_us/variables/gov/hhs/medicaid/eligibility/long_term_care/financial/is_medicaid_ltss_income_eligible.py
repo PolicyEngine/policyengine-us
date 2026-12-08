@@ -1,5 +1,8 @@
 from policyengine_core.variables import QuantityType
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
@@ -835,6 +838,17 @@ class is_medicaid_ltss_income_eligible(Variable):
                         _expanded_ssi_u_adds = _expand_decl_spec(
                             _su_adds, target_period.this_year
                         )
+                        if not ssi_u_reformed:
+                            # SSI's list leaves out interest and dividends
+                            # (20 CFR 416.1124(c)(22)); gross income keeps
+                            # them, as ssi_gross_unearned_sources does.
+                            _expanded_ssi_u_adds = _expanded_ssi_u_adds + [
+                                source
+                                for source in parameters(
+                                    target_period.this_year
+                                ).gov.ssa.ssi.income.exclusions.unearned_sources
+                                if source not in _expanded_ssi_u_adds
+                            ]
                         _net_ssi_u = Counter(_expanded_ssi_u_adds)
                         _net_ssi_u.subtract(Counter(_expanded_ssi_u_subs))
                         _active_ssi_u_sources = {
@@ -846,10 +860,8 @@ class is_medicaid_ltss_income_eligible(Variable):
                             _su_v, "default_value", None
                         ) == getattr(_su_b, "default_value", None)
                     elif not ssi_u_reformed:
-                        _expanded_ssi_u_adds = list(
-                            parameters(
-                                target_period.this_year
-                            ).gov.ssa.ssi.income.sources.unearned
+                        _expanded_ssi_u_adds = ssi_gross_unearned_sources(
+                            parameters, target_period.this_year
                         )
                         _net_ssi_u = Counter(_expanded_ssi_u_adds)
                         _net_ssi_u.subtract(Counter(_expanded_ssi_u_subs))

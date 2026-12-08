@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 
 
 class medicaid_ltss_assistance_unit_size(Variable):
@@ -419,7 +422,7 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                 & _var_is_unmodified_baseline("medicaid_ltss_gross_unearned_income")
             )
             if np.any(_used_ann_u):
-                _u_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+                _u_sources = ssi_gross_unearned_sources(parameters, year)
                 _raw_u_sum = np.zeros_like(_g_u, dtype=np.float64)
                 for _src in _u_sources:
                     _v = (
