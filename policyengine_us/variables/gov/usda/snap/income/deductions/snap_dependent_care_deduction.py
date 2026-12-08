@@ -14,9 +14,10 @@ class snap_dependent_care_deduction(Variable):
         "accept, or continue employment, comply with SNAP E&T, or "
         "attend training or education preparatory to employment; we "
         "do not track that condition. When only an annual child care bill "
-        "is supplied, the model assumes level bills and applies effective "
-        "Tennessee subsidies by payment month under 7 CFR 273.10(d)(1)–(3). A "
-        "supplied annual child care deduction amount is divided over the year."
+        "is supplied, the model assumes level bills and assigns effective "
+        "Tennessee subsidies to bills in the modeled payment months. "
+        "See 7 CFR 273.10(d)(1)–(3) for reimbursement, billing and averaging. "
+        "The model divides a supplied annual child care deduction over the year."
     )
     definition_period = MONTH
     reference = (
