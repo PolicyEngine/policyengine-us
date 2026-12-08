@@ -1085,10 +1085,11 @@ def _collect_dataset_null_flag_rows(
 
 def _record_loading_null_flag_rows(
     sim: Any, variable_name: str, period: Any, value: Any
-) -> None:
-    """Track null/NA rows when a US geo flag column is loaded via set_input during dataset loading."""
+) -> Any:
+    """Track null/NA rows when a US geo flag column is loaded via set_input during dataset loading,
+    returning a numpy bool ndarray with NA replaced by False so Core never casts pd.NA to bool."""
     if not getattr(sim, "_loading_dataset", False):
-        return
+        return value
     from microcosm.geo.countries.us import (
         COUNTY_FLAG_CONDITIONS,
         PLACE_FLAG_CONDITIONS,
@@ -1100,15 +1101,15 @@ def _record_loading_null_flag_rows(
         and variable_name not in PLACE_FLAG_CONDITIONS
         and variable_name not in STATE_FLAG_CONDITIONS
     ):
-        return
+        return value
     import numpy as np
     import pandas as pd
 
     arr = np.asarray(value)
     if arr.ndim == 0:
-        return
+        return value
     if arr.dtype == bool or np.issubdtype(arr.dtype, np.bool_):
-        return
+        return value
     na_mask = pd.isna(arr)
     if na_mask.any():
         yr_str = str(period)[:4]
@@ -1117,6 +1118,17 @@ def _record_loading_null_flag_rows(
             null_map = {}
             sim._dataset_null_flag_rows = null_map
         null_map[(yr_str, variable_name)] = set(np.flatnonzero(na_mask).tolist())
+        obj_vals = np.asarray(arr, dtype=object).tolist()
+        return np.array(
+            [
+                False if is_na else bool(v)
+                for is_na, v in zip(na_mask.tolist(), obj_vals)
+            ],
+            dtype=bool,
+        )
+    return np.array(
+        [bool(v) for v in np.asarray(arr, dtype=object).tolist()], dtype=bool
+    )
 
 
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
@@ -1178,7 +1190,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
-        _record_loading_null_flag_rows(self, variable_name, period, value)
+        value = _record_loading_null_flag_rows(self, variable_name, period, value)
         prepared_geo = None
         skip_raw_super_set = False
         if getattr(self, "_ltss_init_done", False):
@@ -1476,7 +1488,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
-        _record_loading_null_flag_rows(self, variable_name, period, value)
+        value = _record_loading_null_flag_rows(self, variable_name, period, value)
         prepared_geo = None
         skip_raw_super_set = False
         if getattr(self, "_ltss_init_done", False):

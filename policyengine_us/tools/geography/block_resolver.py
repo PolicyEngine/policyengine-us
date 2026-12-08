@@ -2459,17 +2459,6 @@ def reconcile_dataset_geography(
                     if zip3_s and zip3_s.isdigit()
                     else None
                 )
-                moved_to_territory = (
-                    explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
-                    or cf_sf in OUTLYING_TERRITORY_STATE_FIPS
-                    or zip_terr_sf in OUTLYING_TERRITORY_STATE_FIPS
-                    or zcta_terr_sf in OUTLYING_TERRITORY_STATE_FIPS
-                    or zip3_terr_sf in OUTLYING_TERRITORY_STATE_FIPS
-                    or bool(explicit_mil_code[i])
-                    or bool(zip_mil_code)
-                    or bool(zcta_mil_code)
-                    or bool(zip3_mil_code)
-                )
                 place_s = explicit_place_raw[i]
                 place_disagrees = False
                 if place_s:
@@ -2503,6 +2492,14 @@ def reconcile_dataset_geography(
                     and all(
                         (sc, explicit_sf[i]) in prev_explicit_sf_by_hh[i]
                         for sc in explicit_sf_cols[i]
+                    )
+                )
+                stale_mil_repeated = (
+                    bool(explicit_mil_code[i])
+                    and bool(explicit_mil_cols[i])
+                    and all(
+                        (sc, explicit_mil_code[i]) in prev_stale_mil_by_hh[i]
+                        for sc in explicit_mil_cols[i]
                     )
                 )
                 zip_zcta_mismatch = bool(zip_s and zcta_s and zip_s != zcta_s)
@@ -2572,20 +2569,33 @@ def reconcile_dataset_geography(
                         != prev_explicit_county_alias_by_hh[i]
                     )
                 )
+                cf_moved = (
+                    bool(norm_explicit_cf)
+                    and norm_explicit_cf != prev_cf
+                    and norm_explicit_cf != prev_explicit_cf_by_hh[i]
+                    and norm_explicit_cf != prev_explicit_county_alias_by_hh[i]
+                )
+                moved_to_territory = (
+                    (
+                        explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS
+                        and not stale_state_repeated
+                    )
+                    or (cf_sf in OUTLYING_TERRITORY_STATE_FIPS and cf_moved)
+                    or (zip_terr_sf in OUTLYING_TERRITORY_STATE_FIPS and zip_moved)
+                    or (zcta_terr_sf in OUTLYING_TERRITORY_STATE_FIPS and zcta_moved)
+                    or (zip3_terr_sf in OUTLYING_TERRITORY_STATE_FIPS and zip3_moved)
+                    or (bool(explicit_mil_code[i]) and not stale_mil_repeated)
+                    or (bool(zip_mil_code) and zip_moved)
+                    or (bool(zcta_mil_code) and zcta_moved)
+                    or (bool(zip3_mil_code) and zip3_moved)
+                )
                 moved_away = (
                     (
                         explicit_sf[i] is not None
                         and explicit_sf[i] != prev_sf
                         and not stale_state_repeated
                     )
-                    or (
-                        bool(norm_explicit_cf)
-                        and norm_explicit_cf != prev_cf
-                        and (
-                            not prev_explicit_cf_by_hh[i]
-                            or norm_explicit_cf != prev_explicit_cf_by_hh[i]
-                        )
-                    )
+                    or cf_moved
                     or county_alias_moved
                     or (
                         bool(place_s)
@@ -3807,6 +3817,16 @@ def reconcile_dataset_geography(
                 sf_r = eff_sf_list[row_idx]
                 cf_r = eff_cf_list[row_idx]
                 pl_r = eff_place_list[row_idx]
+                if (
+                    not cf_r
+                    and sf_r > 0
+                    and sf_r not in OUTLYING_TERRITORY_STATE_FIPS
+                    and eff_mil_list[row_idx] not in ("AA", "AE", "AP")
+                ):
+                    try:
+                        cf_r = _resolve_ds_cached({"state_fips": sf_r}).county_fips
+                    except GeographyConflictError:
+                        cf_r = ""
                 if fv_n == "in_nyc":
                     if cf_r in _NYC_COUNTIES:
                         return True

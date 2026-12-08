@@ -6176,3 +6176,95 @@ def test_us_round53_regressions():
     )
     assert ms2.calculate("in_nyc", 2026).tolist() == [True]
     assert float(ms2.calculate("nyc_income_tax", 2026)[0]) > 3_000.0
+
+
+def test_us_round54_regressions():
+    """Round 54 #1-#4: stale county alias alone, stale territory/mil ZIP repeat, fallback county flag repair, nullable pd.NA boolean flags."""
+    import pandas as pd
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _mk_yr(
+        year: int, n: int = 1, income: float = 100_000.0, **hh_cols
+    ) -> USSingleYearDataset:
+        ids = list(range(1, n + 1))
+        return USSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35.0] * n,
+                    "employment_income": [income] * n,
+                    "person_household_id": ids,
+                    "person_tax_unit_id": ids,
+                    "person_family_id": ids,
+                    "person_spm_unit_id": ids,
+                    "person_marital_unit_id": ids,
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": ids, "household_weight": [1.0] * n, **hh_cols}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+            family=pd.DataFrame({"family_id": ids}),
+            spm_unit=pd.DataFrame({"spm_unit_id": ids}),
+            marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+            time_period=year,
+        )
+
+    # 1. Stale county alias repeating alone (without county_fips) preserves Manhattan block.
+    ms1 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    block_geoid=["360610001001001"],
+                    county_fips=["09130"],
+                    county=["NEW_LONDON_COUNTY_CT"],
+                ),
+                _mk_yr(2026, county=["NEW_LONDON_COUNTY_CT"]),
+            ]
+        )
+    )
+    assert ms1.calculate("block_geoid", 2026).tolist() == ["360610001001001"]
+    assert float(ms1.calculate("nyc_income_tax", 2026)[0]) > 3_000.0
+
+    # 2. Repeating stale territorial (96910) or military (09012) ZIP preserves Manhattan block.
+    for z in ("96910", "09012"):
+        ms2 = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, block_geoid=["360610001001001"], zip_code=[z]),
+                    _mk_yr(2026, zip_code=[z]),
+                ]
+            )
+        )
+        assert ms2.calculate("block_geoid", 2026).tolist() == ["360610001001001"]
+        assert float(ms2.calculate("nyc_income_tax", 2026)[0]) > 3_000.0
+
+    # 3. Partial-null county flag in_ala=[None, False] with state_fips=[6, 48] derives in_ala=True for CA (Alameda 06001).
+    ms3 = Microsimulation(
+        dataset=_mk_yr(
+            2026,
+            n=2,
+            income=0.0,
+            state_fips=[6, 48],
+            in_ala=[None, False],
+        )
+    )
+    assert ms3.calculate("county_fips", 2026).tolist()[0] == "06001"
+    assert ms3.calculate("in_ala", 2026).tolist() == [True, False]
+
+    # 4. Nullable pandas boolean Series with pd.NA loads cleanly in both single-year and multi-year loaders.
+    ds4_single = _mk_yr(
+        2026,
+        n=2,
+        state_code=["NY", "NY"],
+        county_fips=["36061", "36061"],
+        in_nyc=pd.Series([pd.NA, True], dtype="boolean"),
+    )
+    ms4_s = Microsimulation(dataset=ds4_single)
+    assert ms4_s.calculate("in_nyc", 2026).tolist() == [True, True]
+    ms4_m = Microsimulation(dataset=USMultiYearDataset(datasets=[ds4_single]))
+    assert ms4_m.calculate("in_nyc", 2026).tolist() == [True, True]
