@@ -584,6 +584,23 @@ def test_a_household_simulation_reform_rebuilds_its_own_series():
     assert _per_capita(system.parameters, 2020) == before
 
 
+def test_a_simulation_with_a_branch_rebuilds_the_series_its_branch_adopts():
+    """A branch shares its parent's policy, so the parent's reform detaches a
+    private tree and the branch adopts it, which marks that tree shared. The
+    series on it must still be rebuilt, for the parent and the branch."""
+    simulation = Simulation(situation={"people": {"you": {"age": {2025: 40}}}})
+    branch = simulation.get_branch("branch")
+    before = _per_capita(system.parameters, 2020)
+    simulation.apply_reform(_EMPLOYMENT_2020)
+    expected = pytest.approx(1 / _value(POPULATION_PATH, 2020), rel=1e-12)
+    assert simulation.tax_benefit_system.shares_parameters
+    assert stale_per_capita_series(simulation.tax_benefit_system.parameters) == []
+    assert _per_capita(simulation.tax_benefit_system.parameters, 2020) == expected
+    assert _per_capita(branch.tax_benefit_system.parameters, 2020) == expected
+    assert _per_capita(system.parameters, 2020) == before
+    assert stale_per_capita_series(system.parameters) == []
+
+
 def test_a_core_reform_instance_is_reported_stale():
     """Core builds ``Reform(system)`` without running policyengine-us code.
     ``Microsimulation`` rebuilds such a system's series on a private copy;

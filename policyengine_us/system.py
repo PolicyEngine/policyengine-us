@@ -3378,7 +3378,20 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return clone_spm_system(self)
 
 
-def refresh_per_capita_series_after_reform(policy) -> bool:
+def _parameter_children(policy):
+    """The children of ``policy``'s tree, read without taking a private copy.
+
+    Branch adoption and parameter tracing can give a tree a new root over the
+    same children, so the children say whether a reform detached the tree.
+    """
+    if isinstance(policy, SharedParameterPolicy):
+        tree = policy.__dict__.get("shared_parameters")
+    else:
+        tree = getattr(policy, "parameters", None)
+    return getattr(tree, "children", None)
+
+
+def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bool:
     """Rebuild a built system's derived per-capita series after a reform.
 
     Construction builds the series last, and ``modify_parameters`` rebuilds
@@ -3389,14 +3402,22 @@ def refresh_per_capita_series_after_reform(policy) -> bool:
 
     A system that borrows another system's tree (``SharedParameterPolicy``)
     takes a private copy the first time a reform reads its parameters. One
-    that still shares its tree read none during the reform, so changed none,
-    and is left alone: reading the tree to check would take the copy, which
-    every structural reform a simulation re-applies would then pay for.
+    that still shares the tree it held before the reform read none, so changed
+    none, and is left alone: reading the tree to check would take the copy,
+    which every structural reform a simulation re-applies would then pay for.
+    ``previous_children`` are that tree's children (``_parameter_children``,
+    taken before the reform). A simulation's branches adopt the copy its
+    reform detaches, which marks the copy shared, so a tree whose children
+    changed is refreshed even though it now reads as shared: its readers are
+    this system and the branches that follow its reforms.
     """
     if not getattr(policy, "_per_capita_uprating_built", False):
         return False
     if isinstance(policy, SharedParameterPolicy) and policy.shares_parameters:
-        return False
+        if previous_children is None or (
+            _parameter_children(policy) is previous_children
+        ):
+            return False
     changed = add_per_capita_uprating(policy)
     if changed:
         policy._parameters_at_instant_cache = {}
@@ -4159,10 +4180,13 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         self._ltss_init_done = True
 
     def apply_reform(self, reform):
+        previous_children = _parameter_children(self.tax_benefit_system)
         super().apply_reform(reform)
         # Core calls the reform's ``apply`` on this simulation's system
         # directly, so a dict reform never reaches ``modify_parameters``.
-        refresh_per_capita_series_after_reform(self.tax_benefit_system)
+        refresh_per_capita_series_after_reform(
+            self.tax_benefit_system, previous_children
+        )
 
     def set_input(self, variable_name, period, value):
         if _is_ignored_ltss_set_input(self, variable_name, period):
@@ -6164,10 +6188,13 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         self._ltss_init_done = True
 
     def apply_reform(self, reform):
+        previous_children = _parameter_children(self.tax_benefit_system)
         super().apply_reform(reform)
         # Core calls the reform's ``apply`` on this simulation's system
         # directly, so a dict reform never reaches ``modify_parameters``.
-        refresh_per_capita_series_after_reform(self.tax_benefit_system)
+        refresh_per_capita_series_after_reform(
+            self.tax_benefit_system, previous_children
+        )
 
     def set_input(self, variable_name, period, value):
         if _is_ignored_ltss_set_input(self, variable_name, period):
