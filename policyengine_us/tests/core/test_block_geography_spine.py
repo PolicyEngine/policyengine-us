@@ -9661,3 +9661,60 @@ def test_round78_us_fixes():
     assert float(
         ms_no_cf_col.calculate("housing_assistance", 2026).iloc[0]
     ) == pytest.approx(0.0)
+
+    # Round 79 P1 #1: Reasserting state_code_str="VI" in 2027 does not create a move
+    # barrier blocking a subsequent earlier 2026 ZIP 00820 correction.
+    sim_r79_1 = Simulation(
+        situation=_one_hh_sit(
+            {
+                "state_code_str": {"2025": "VI", "2027": "VI"},
+                "zip_code": {"2025": "00801"},
+            }
+        )
+    )
+    sim_r79_1.set_input("state_code_str", 2027, ["VI"])
+    sim_r79_1.set_input("zip_code", 2026, ["00820"])
+    sim_r79_1_ref = Simulation(
+        situation=_one_hh_sit(
+            {
+                "state_code_str": {"2025": "VI", "2027": "VI"},
+                "zip_code": {"2025": "00801", "2026": "00820"},
+            }
+        )
+    )
+    assert sim_r79_1.calculate("county_fips", 2027)[0] == "78010"
+    assert sim_r79_1.calculate("zip_code", 2027)[0] == "00820"
+    assert float(sim_r79_1.calculate("housing_assistance", 2027)[0]) == pytest.approx(
+        float(sim_r79_1_ref.calculate("housing_assistance", 2027)[0]), abs=1e-2
+    )
+
+    # Round 79 P1 #2: Dataset reconciliation records state-only territory years as
+    # inherited outlying slots so post-init 2025 ZIP 00820 updates 2026 and 2027.
+    ms_r79_2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ds_yr(2025, state_fips=[78], county_fips=["78030"]),
+                _mk_ds_yr(2026, state_fips=[78]),
+                _mk_ds_yr(2027, state_fips=[78]),
+            ]
+        )
+    )
+    ms_r79_2.set_input("zip_code", 2025, ["00820"])
+    ms_r79_2_ref = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ds_yr(
+                    2025, state_fips=[78], county_fips=["78010"], zip_code=["00820"]
+                ),
+                _mk_ds_yr(2026, state_fips=[78]),
+                _mk_ds_yr(2027, state_fips=[78]),
+            ]
+        )
+    )
+    for yr in (2025, 2026, 2027):
+        assert ms_r79_2.calculate("county_fips", yr).tolist() == ["78010"]
+        assert float(
+            ms_r79_2.calculate("housing_assistance", yr).iloc[0]
+        ) == pytest.approx(
+            float(ms_r79_2_ref.calculate("housing_assistance", yr).iloc[0]), abs=1e-2
+        )

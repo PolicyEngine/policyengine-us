@@ -2093,6 +2093,12 @@ def reconcile_dataset_geography(
     explicit_move_slots: dict[str, set[int]] = {
         k: set(v) for k, v in raw_explicit_moves.items() if v
     }
+    raw_ds_inherited_outlying = (
+        getattr(simulation, "_inherited_outlying_substate_slots", None) or {}
+    )
+    ds_inherited_outlying_slots: dict[str, set[int]] = {
+        k: set(v) for k, v in raw_ds_inherited_outlying.items() if v
+    }
     raw_ds_constraints = (
         preserve_dataset_constraints if preserve_dataset_constraints is not None else {}
     )
@@ -4298,6 +4304,23 @@ def reconcile_dataset_geography(
             )
             if legacy_moved_at_p:
                 explicit_move_slots.setdefault(y_str, set()).add(i)
+            is_state_only_outlying_row = (
+                (eff_sf_i in OUTLYING_TERRITORY_STATE_FIPS or bool(eff_mil_i))
+                and not effective_bg[i]
+                and has_any_explicit_geo
+                and not raw_cf
+                and not norm_cf
+                and not explicit_county_alias_fips[i]
+                and not raw_place
+                and not raw_zip
+                and not raw_zip3
+                and not explicit_zcta_raw[i]
+                and not explicit_terr_blank_cf
+            )
+            if is_state_only_outlying_row:
+                ds_inherited_outlying_slots.setdefault(y_str, set()).add(i)
+                if state_changed:
+                    explicit_move_slots.get(y_str, set()).discard(i)
             if eff_mil_i:
                 if sf_raw_ints is None or sf_raw_ints[i] != 0:
                     need_sf_write = True
@@ -4852,6 +4875,9 @@ def reconcile_dataset_geography(
     )
     simulation._explicit_move_slots = {
         k: set(v) for k, v in explicit_move_slots.items() if v
+    }
+    simulation._inherited_outlying_substate_slots = {
+        k: set(v) for k, v in ds_inherited_outlying_slots.items() if v
     }
     simulation._dataset_year_geo_constraints = {
         k: {rk: dict(rv) for rk, rv in v.items() if rv}
@@ -6860,10 +6886,7 @@ def apply_post_init_geography_input(
                 explicit_move_slots[y_str] = remaining_moves_y
             else:
                 explicit_move_slots.pop(y_str, None)
-        if unanchored_edited_indices:
-            explicit_move_slots.setdefault(y_str, set()).update(
-                unanchored_edited_indices
-            )
+        pre_edit_inferred_y = set(inferred_slots.get(y_str, ()))
         inferred_indices: set[int] = set(prepared.get("inferred_indices") or ())
         if inferred_indices:
             inferred_slots[y_str] = inferred_indices
@@ -6900,7 +6923,7 @@ def apply_post_init_geography_input(
                         inherited_outlying_changed = True
                         if not inherited_outlying_slots[y_str]:
                             inherited_outlying_slots.pop(y_str, None)
-                elif (
+                elif idx_inh in pre_edit_inferred_y or (
                     not r_inh.county_fips
                     and not r_inh.preserved_zip_code
                     and not r_inh.preserved_zip3_code
@@ -6911,6 +6934,15 @@ def apply_post_init_geography_input(
                         inherited_outlying_changed = True
         if inherited_outlying_changed:
             simulation._inherited_outlying_substate_slots = inherited_outlying_slots
+        unanchored_move_indices = {
+            i
+            for i in unanchored_edited_indices
+            if not (
+                is_state_only_edit_var and i in inherited_outlying_slots.get(y_str, ())
+            )
+        }
+        if unanchored_move_indices:
+            explicit_move_slots.setdefault(y_str, set()).update(unanchored_move_indices)
         orig_coarse_slots = {
             k: set(v)
             for k, v in (getattr(simulation, "_coarse_geo_slots", None) or {}).items()
