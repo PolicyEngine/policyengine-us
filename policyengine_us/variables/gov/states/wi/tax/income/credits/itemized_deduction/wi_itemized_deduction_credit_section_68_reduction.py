@@ -26,7 +26,14 @@ class wi_itemized_deduction_credit_section_68_reduction(Variable):
 
         # The worksheet excludes investment interest, medical expenses,
         # and casualty, theft and wagering losses from the limitation.
-        interest = tax_unit("interest_deduction", period)
+        interest = add(
+            tax_unit,
+            period,
+            [
+                "interest_deduction",
+                "wi_itemized_deduction_credit_excess_mortgage_interest",
+            ],
+        )
         excluded_interest = add(
             tax_unit,
             period,

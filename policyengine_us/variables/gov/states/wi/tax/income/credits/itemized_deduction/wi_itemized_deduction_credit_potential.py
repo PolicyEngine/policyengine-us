@@ -42,6 +42,7 @@ class wi_itemized_deduction_credit_potential(Variable):
             [
                 "wi_itemized_deduction_credit_medical_expense_deduction",
                 "interest_deduction",
+                "wi_itemized_deduction_credit_excess_mortgage_interest",
                 "wi_itemized_deduction_credit_charitable_deduction",
                 "casualty_loss_deduction",
                 "claim_of_right_deduction",
