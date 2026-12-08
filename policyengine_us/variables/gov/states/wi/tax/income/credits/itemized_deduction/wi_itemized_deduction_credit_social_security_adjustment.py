@@ -67,14 +67,19 @@ class wi_itemized_deduction_credit_social_security_adjustment(Variable):
             0,
             min_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters)),
         )
-        # Section 86 adds half the benefits to signed modified AGI, so a loss
-        # lowers combined income on both sides of the difference.
-        signed_magi = magi + shortfall
         adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
-        wi_magi = signed_magi + adjustment
+        # Section 86 adds half the benefits to signed modified AGI, so a
+        # supplied negative MAGI stays signed. taxable_ss_magi floors a
+        # computed MAGI at zero, so Wisconsin's MAGI keeps that floor, which
+        # measures the difference against the federal amount the model uses.
+        wi_magi = where(
+            shortfall < 0,
+            max_(0, magi + shortfall + adjustment),
+            magi + adjustment,
+        )
         # A zero direct difference returns exactly zero even if rounding differs.
         return where(
             adjustment == 0,
             0,
-            taxable_social_security(wi_magi) - taxable_social_security(signed_magi),
+            taxable_social_security(wi_magi) - taxable_social_security(magi),
         )
