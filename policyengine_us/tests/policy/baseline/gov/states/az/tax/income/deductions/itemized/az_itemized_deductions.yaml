@@ -157,3 +157,78 @@
   output:
     # A.R.S. 43-1042(B) removes the floor, while retaining federal eligible expenses.
     az_itemized_deductions: 5_500
+
+- name: 2026 itemized deductions exclude a gift credited on the 2025 return
+  period: 2026
+  input:
+    state_code: {'2025': AZ, '2026': AZ}
+    employment_income: 60_000
+    charitable_cash_donations: 1_400
+    interest_deduction: 20_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 400}
+    az_charitable_credit_contributions_paid_after_year_end: {'2025': 400}
+  output:
+    # $1,400 gifts - $400 credited - (0.5% * $60,000) = $700.
+    charitable_deduction: 700
+    # $20,000 mortgage interest + $700 allowable gifts = $20,700.
+    az_itemized_deductions: 20_700
+
+- name: 2026 prior-return credit leaves the federal cash ceiling binding
+  period: 2026
+  input:
+    state_code: {'2025': AZ, '2026': AZ}
+    employment_income: 60_000
+    charitable_cash_donations: 40_000
+    interest_deduction: 20_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 400}
+    az_charitable_credit_contributions_paid_after_year_end: {'2025': 400}
+  output:
+    # min($40,000 - $400, 60% * $60,000) - (0.5% * $60,000) = $35,700.
+    charitable_deduction: 35_700
+    # $20,000 mortgage interest + $35,700 allowable gifts = $55,700.
+    az_itemized_deductions: 55_700
+
+- name: 2026 itemized deductions for a late election on the current return
+  period: 2026
+  input:
+    state_code: {'2026': AZ, '2027': AZ}
+    employment_income: 60_000
+    charitable_cash_donations: {'2026': 1_400, '2027': 400}
+    interest_deduction: 20_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+    az_charitable_credit_contributions_paid_after_year_end: 400
+  output:
+    # The 2027 payment does not reduce 2026 gifts. $1,400 - $300 = $1,100.
+    charitable_deduction: 1_100
+    # $20,000 mortgage interest + $1,100 allowable gifts = $21,100.
+    az_itemized_deductions: 21_100
+
+- name: 2026 prior-return credit at or below 15 percent of the gift
+  period: 2026
+  input:
+    state_code: {'2025': AZ, '2026': AZ}
+    employment_income: 60_000
+    charitable_cash_donations: 5_000
+    interest_deduction: 20_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 5_000}
+    az_charitable_credit_contributions_paid_after_year_end: {'2025': 495}
+    az_prior_year_charitable_credit_federal_reduction: 0
+  output:
+    # $495 / $5,000 = 9.9%, so federal deducts $5,000 - $300 = $4,700.
+    charitable_deduction: 4_700
+    # Arizona deducts $20,000 + ($5,000 - $495 - $300) = $24,205.
+    az_itemized_deductions: 24_205
+
+- name: 2025 itemized deductions keep the earlier charitable calculation
+  period: 2025
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_cash_donations: 1_400
+    interest_deduction: 20_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+  output:
+    # The federal 0.5% floor starts in 2026, leaving $1,400 in 2025.
+    charitable_deduction: 1_400
+    # $20,000 mortgage interest + ($1,400 - $400 credit) = $21,000.
+    az_itemized_deductions: 21_000

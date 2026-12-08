@@ -125,11 +125,13 @@ def charitable_deduction_before_floor_given_contribution_base(
     positive_agi,
     ceiling_all=None,
     non_50_pct_cash_add_back=None,
+    cash_exclusion=None,
 ):
     """Apply charitable deduction ceilings to the contribution base.
 
     ceiling_all and non_50_pct_cash_add_back replace the federal values that
     P.L. 119-21 § 70425 changed, for states that follow an earlier section 170.
+    States may replace the federal cash exclusion with their own amount.
     """
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
     # interactions, calculated sequentially per IRS Publication 526, Worksheet 2:
@@ -142,6 +144,15 @@ def charitable_deduction_before_floor_given_contribution_base(
     cash_non_50 = add(
         tax_unit, period, ["resolved_charitable_cash_donations_non_50_pct"]
     )
+    if cash_exclusion is None:
+        cash_exclusion = tax_unit(
+            "az_prior_year_charitable_credit_federal_reduction", period
+        )
+    # Credit inputs combine cash gifts. Allocate the exclusion to the 50% group
+    # first, then to other cash gifts if there is a remainder.
+    cash_exclusion = max_(cash_exclusion, 0)
+    cash_non_50 = max_(cash_non_50 - max_(cash_exclusion - cash_50, 0), 0)
+    cash_50 = max_(cash_50 - cash_exclusion, 0)
     ordinary_50 = add(
         tax_unit, period, ["resolved_charitable_non_cash_donations_50_pct"]
     )
@@ -186,12 +197,12 @@ def charitable_deduction_before_floor_given_contribution_base(
 
 
 def charitable_deduction_given_contribution_base(
-    tax_unit, period, parameters, positive_agi
+    tax_unit, period, parameters, positive_agi, *, cash_exclusion=None
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
-        tax_unit, period, parameters, positive_agi
+        tax_unit, period, parameters, positive_agi, cash_exclusion=cash_exclusion
     )
     p = parameters(period).gov.irs.deductions.itemized.charity
 
