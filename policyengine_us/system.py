@@ -1083,6 +1083,42 @@ def _collect_dataset_null_flag_rows(
     return out
 
 
+def _record_loading_null_flag_rows(
+    sim: Any, variable_name: str, period: Any, value: Any
+) -> None:
+    """Track null/NA rows when a US geo flag column is loaded via set_input during dataset loading."""
+    if not getattr(sim, "_loading_dataset", False):
+        return
+    from microcosm.geo.countries.us import (
+        COUNTY_FLAG_CONDITIONS,
+        PLACE_FLAG_CONDITIONS,
+        STATE_FLAG_CONDITIONS,
+    )
+
+    if (
+        variable_name not in COUNTY_FLAG_CONDITIONS
+        and variable_name not in PLACE_FLAG_CONDITIONS
+        and variable_name not in STATE_FLAG_CONDITIONS
+    ):
+        return
+    import numpy as np
+    import pandas as pd
+
+    arr = np.asarray(value)
+    if arr.ndim == 0:
+        return
+    if arr.dtype == bool or np.issubdtype(arr.dtype, np.bool_):
+        return
+    na_mask = pd.isna(arr)
+    if na_mask.any():
+        yr_str = str(period)[:4]
+        null_map = getattr(sim, "_dataset_null_flag_rows", None)
+        if null_map is None:
+            null_map = {}
+            sim._dataset_null_flag_rows = null_map
+        null_map[(yr_str, variable_name)] = set(np.flatnonzero(na_mask).tolist())
+
+
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     """
     A simulation of the tax-benefit system for the United States,
@@ -1142,6 +1178,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
+        _record_loading_null_flag_rows(self, variable_name, period, value)
         prepared_geo = None
         skip_raw_super_set = False
         if getattr(self, "_ltss_init_done", False):
@@ -1439,6 +1476,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):
+        _record_loading_null_flag_rows(self, variable_name, period, value)
         prepared_geo = None
         skip_raw_super_set = False
         if getattr(self, "_ltss_init_done", False):

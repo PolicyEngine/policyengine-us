@@ -6108,3 +6108,71 @@ def test_us_round52_regressions():
     nyc_tax = ms7.calculate("nyc_income_tax", 2026).tolist()
     assert nyc_tax[0] > 3_000.0
     assert nyc_tax[1] == 0.0
+
+
+def test_us_round53_regressions():
+    """Round 53 #1-#2: repeated stale CT county alias preserves block; unanchored null in_nyc derives True."""
+    import pandas as pd
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _mk_yr(year: int, n: int = 1, **hh_cols) -> USSingleYearDataset:
+        ids = list(range(1, n + 1))
+        return USSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35.0] * n,
+                    "employment_income": [100_000.0] * n,
+                    "person_household_id": ids,
+                    "person_tax_unit_id": ids,
+                    "person_family_id": ids,
+                    "person_spm_unit_id": ids,
+                    "person_marital_unit_id": ids,
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": ids, "household_weight": [1.0] * n, **hh_cols}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+            family=pd.DataFrame({"family_id": ids}),
+            spm_unit=pd.DataFrame({"spm_unit_id": ids}),
+            marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+            time_period=year,
+        )
+
+    # 1. Repeating stale county_fips="09130" + county="NEW_LONDON_COUNTY_CT" beside
+    # Manhattan block preserves Manhattan block and NYC income tax.
+    ms1 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    block_geoid=["360610001001001"],
+                    county_fips=["09130"],
+                    county=["NEW_LONDON_COUNTY_CT"],
+                ),
+                _mk_yr(
+                    2026,
+                    county_fips=["09130"],
+                    county=["NEW_LONDON_COUNTY_CT"],
+                ),
+            ]
+        )
+    )
+    assert ms1.calculate("block_geoid", 2026).tolist() == ["360610001001001"]
+    assert float(ms1.calculate("nyc_income_tax", 2026)[0]) > 3_000.0
+
+    # 2. Single-year unanchored Manhattan dataset with in_nyc=[None] derives in_nyc=True and NYC tax > 0.
+    ms2 = Microsimulation(
+        dataset=_mk_yr(
+            2026,
+            state_code=["NY"],
+            county_fips=["36061"],
+            in_nyc=[None],
+        )
+    )
+    assert ms2.calculate("in_nyc", 2026).tolist() == [True]
+    assert float(ms2.calculate("nyc_income_tax", 2026)[0]) > 3_000.0

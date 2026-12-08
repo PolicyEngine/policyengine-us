@@ -1679,6 +1679,7 @@ def reconcile_dataset_geography(
     prev_stale_mil_by_hh: list[set[tuple[str, str]]] = [set() for _ in range(n_hh)]
     prev_stale_flags_by_hh: list[set[tuple[str, bool]]] = [set() for _ in range(n_hh)]
     prev_explicit_cf_by_hh: list[str] = [""] * n_hh
+    prev_explicit_county_alias_by_hh: list[str] = [""] * n_hh
     prev_explicit_place_by_hh: list[str] = [""] * n_hh
     prev_explicit_tract_by_hh: list[str] = [""] * n_hh
     prev_explicit_zip_by_hh: list[str] = [""] * n_hh
@@ -2565,6 +2566,11 @@ def reconcile_dataset_geography(
                 county_alias_moved = bool(
                     explicit_county_alias_fips[i]
                     and explicit_county_alias_fips[i] != prev_cf
+                    and (
+                        not prev_explicit_county_alias_by_hh[i]
+                        or explicit_county_alias_fips[i]
+                        != prev_explicit_county_alias_by_hh[i]
+                    )
                 )
                 moved_away = (
                     (
@@ -3194,6 +3200,8 @@ def reconcile_dataset_geography(
                         prev_explicit_cf_by_hh[i] = (
                             f"{prev_sf_by_hh[i]:02d}{int(cf_raw_i):03d}"
                         )
+                if explicit_county_alias_fips[i]:
+                    prev_explicit_county_alias_by_hh[i] = explicit_county_alias_fips[i]
                 if explicit_place_raw[i]:
                     prev_explicit_place_by_hh[i] = explicit_place_raw[i]
                 if explicit_tract_raw[i]:
@@ -3674,6 +3682,8 @@ def reconcile_dataset_geography(
                     need_sf_write = True
             if norm_cf:
                 prev_explicit_cf_by_hh[i] = norm_cf
+            if explicit_county_alias_fips[i]:
+                prev_explicit_county_alias_by_hh[i] = explicit_county_alias_fips[i]
             if raw_place:
                 prev_explicit_place_by_hh[i] = raw_place
             if raw_zip:
@@ -3783,6 +3793,72 @@ def reconcile_dataset_geography(
                         if fk_s == fv_name and fv_vals[i] == fval_s:
                             fv_vals[i] = not fval_s
                             changed_fv = True
+                if changed_fv:
+                    simulation.set_input(fv_name, p, np.array(fv_vals, dtype=bool))
+
+        if null_flag_rows_map:
+            from microcosm.geo.countries.us import (
+                COUNTY_FLAG_CONDITIONS,
+                PLACE_FLAG_CONDITIONS,
+                STATE_FLAG_CONDITIONS,
+            )
+
+            def _derive_us_flag_for_row(fv_n: str, row_idx: int) -> bool:
+                sf_r = eff_sf_list[row_idx]
+                cf_r = eff_cf_list[row_idx]
+                pl_r = eff_place_list[row_idx]
+                if fv_n == "in_nyc":
+                    if cf_r in _NYC_COUNTIES:
+                        return True
+                if fv_n in STATE_FLAG_CONDITIONS:
+                    return sf_r == int(STATE_FLAG_CONDITIONS[fv_n])
+                if fv_n in COUNTY_FLAG_CONDITIONS:
+                    return (
+                        bool(cf_r)
+                        and cf_r.isascii()
+                        and cf_r.isdigit()
+                        and int(cf_r) == int(COUNTY_FLAG_CONDITIONS[fv_n])
+                    )
+                if fv_n in PLACE_FLAG_CONDITIONS:
+                    req_sf, req_pl = PLACE_FLAG_CONDITIONS[fv_n]
+                    if sf_r != int(req_sf) or not pl_r:
+                        return False
+                    pl_s = str(pl_r).strip()
+                    if len(pl_s) == 7 and pl_s.isascii() and pl_s.isdigit():
+                        return int(pl_s[:2]) == int(req_sf) and int(pl_s[2:]) == int(
+                            req_pl
+                        )
+                    return (
+                        pl_s.isascii() and pl_s.isdigit() and int(pl_s) == int(req_pl)
+                    )
+                return False
+
+            for fv_name, fv_holder in flag_holders.items():
+                null_rows_f = null_flag_rows_map.get((y_str_early, fv_name), ())
+                if not null_rows_f:
+                    continue
+                fv_existing = fv_holder.get_array(p)
+                if fv_existing is None:
+                    continue
+                has_prior_fv = any(
+                    kp.start < p.start for kp in fv_holder.get_known_periods()
+                )
+                if (
+                    not has_prior_fv
+                    and len(null_rows_f) >= n_hh
+                    and all(idx in null_rows_f for idx in range(n_hh))
+                ):
+                    fv_holder.delete_arrays(p)
+                    continue
+                fv_vals = [bool(x) for x in np.asarray(fv_existing).tolist()]
+                changed_fv = False
+                for idx in null_rows_f:
+                    if idx >= len(fv_vals):
+                        continue
+                    derived_fv = _derive_us_flag_for_row(fv_name, idx)
+                    if fv_vals[idx] != derived_fv:
+                        fv_vals[idx] = derived_fv
+                        changed_fv = True
                 if changed_fv:
                     simulation.set_input(fv_name, p, np.array(fv_vals, dtype=bool))
 
