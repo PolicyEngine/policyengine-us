@@ -63,3 +63,89 @@
     # Size 1 payment standard = $327
     # $327 - $0 = $327
     nm_works: 327
+
+- name: Fractional countable income is rounded down before computing the grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 12_000}
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NM}
+  output:
+    # ($12,000 / 12 - $125) / 2 = $437.50. The grant is $439 - $437 = $2.
+    nm_works_countable_earned_income: 437.5
+    nm_works_countable_income: 437.5
+    nm_works: 2
+
+- name: An exact whole-dollar sum gives no grant at the standard.
+  period: 2026-01
+  input:
+    state_code: {2026: NM}
+    nm_works_eligible: true
+    nm_works_maximum_benefit: 439
+    nm_works_countable_earned_income: 0.52
+    total_unemployment_compensation: {2026: 5_261.76}
+  output:
+    # $0.52 + $438.48 = $439. The grant is $439 - $439 = $0.
+    nm_works: 0
+
+- name: Net income genuinely half a cent below the standard rounds down.
+  period: 2026-01
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 2}
+    is_demographic_tanf_eligible: true
+    nm_works_countable_earned_income: 0.515
+    nm_works_countable_unearned_income: 438.48
+  output:
+    # $0.515 + $438.48 = $438.995. The grant is $439 - $438 = $1.
+    nm_works_net_income_eligible: true
+    nm_works: 1
+
+- name: Negative countable income caps the grant at the standard.
+  period: 2026-01
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 2}
+    nm_works_eligible: true
+    nm_works_countable_income: -0.5
+  output:
+    # $439 - (-$1) = $440, capped at the $439 standard.
+    nm_works_net_income_eligible: true
+    nm_works: 439
+
+- name: June 2024 uses fractional countable income in the grant.
+  period: 2024-06
+  input:
+    state_code: {2024: NM}
+    nm_works_maximum_benefit: 439
+    nm_works_eligible: true
+    nm_works_countable_income: 437.5
+  output:
+    # $439 - $437.50 = $1.50.
+    nm_works: 1.5
+
+- name: July 2024 rounds countable income down for the grant.
+  period: 2024-07
+  input:
+    state_code: {2024: NM}
+    nm_works_maximum_benefit: 439
+    nm_works_eligible: true
+    nm_works_countable_income: 437.5
+  output:
+    # $439 - $437 = $2.
+    nm_works: 2
