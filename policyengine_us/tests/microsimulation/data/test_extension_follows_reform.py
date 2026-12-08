@@ -188,6 +188,42 @@ def test_an_uprating_reform_moves_its_columns_by_the_reformed_growth(
                     )
 
 
+def _cola_social_security():
+    """A dict reform that sets the SOI Social Security total to
+    T(2024) * N(y)/N(2024) * C(y)/C(2024) for 2025-2035, where N is the
+    population and C is the COLA index, so the per-capita series, and each
+    record's benefit, grow with the COLA."""
+    total = system.parameters.get_child(SOI_SS)
+    population = system.parameters.get_child(POPULATION)
+    cola = system.parameters.get_child(SSA_UPRATING)
+    base = f"{BASE_YEAR}-01-01"
+    return {
+        SOI_SS: {
+            f"{year}-01-01.{year}-12-31": float(total(base))
+            * float(population(f"{year}-01-01") / population(base))
+            * float(cola(f"{year}-01-01") / cola(base))
+            for year in range(2025, 2036)
+        }
+    }
+
+
+def test_a_reform_tying_social_security_to_the_cola_reaches_the_records(baseline):
+    sim = Microsimulation(dataset=_dataset(), reform=_cola_social_security())
+    cola = system.parameters.get_child(SSA_UPRATING)
+    held = _column(baseline, BASE_YEAR, "social_security_retirement") != 0
+    start = _column(baseline, BASE_YEAR, "social_security_retirement")[held]
+    for year in range(2025, 2036):
+        growth = cola(f"{year}-01-01") / cola(f"{BASE_YEAR}-01-01")
+        stored = _column(sim.dataset, year, "social_security_retirement")[held]
+        np.testing.assert_allclose(stored / start, growth, rtol=1e-12)
+    # Without the fix the records kept the default growth, which outpaces
+    # the COLA; this check fails if the stored years ignore the reform.
+    default = _column(baseline, 2029, "social_security_retirement")[held] / start
+    assert not np.allclose(
+        default, cola("2029-01-01") / cola(f"{BASE_YEAR}-01-01"), rtol=1e-3
+    )
+
+
 def test_a_population_reform_moves_weights_and_per_capita_amounts(baseline):
     sim = Microsimulation(dataset=_dataset(), reform=_scaled(POPULATION, 2028, 1.02))
     for column in WEIGHTS + ("person_weight",):
