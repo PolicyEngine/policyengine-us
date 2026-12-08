@@ -1101,6 +1101,63 @@ def _record_loading_null_flag_rows(
         STATE_FLAG_CONDITIONS,
         _parse_bool_flag,
     )
+    from policyengine_us.tools.geography.block_resolver import (
+        GEOGRAPHY_CONSTRAINT_VARIABLES,
+    )
+
+    if getattr(sim, "_loading_dataset", False) and (
+        variable_name in GEOGRAPHY_CONSTRAINT_VARIABLES
+        and variable_name in sim.tax_benefit_system.variables
+        and getattr(
+            sim.tax_benefit_system.variables[variable_name], "possible_values", None
+        )
+        is not None
+    ):
+        import numpy as np
+        import pandas as pd
+
+        is_pd_ext = isinstance(
+            value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+        )
+        arr_e = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
+        if arr_e.ndim > 0 and (
+            np.issubdtype(arr_e.dtype, np.floating)
+            or (
+                is_pd_ext
+                and pd.api.types.is_float_dtype(getattr(value, "dtype", arr_e.dtype))
+            )
+        ):
+            enum_cls = sim.tax_benefit_system.variables[variable_name].possible_values
+            members = getattr(enum_cls, "_member_map_", {})
+            unk_idx = (
+                list(enum_cls._member_names_).index("UNKNOWN")
+                if "UNKNOWN" in members
+                else None
+            )
+            decoded_e: list[int] = []
+            for v in np.asarray(arr_e, dtype=object).tolist():
+                if v is None or bool(pd.isna(v)):
+                    if unk_idx is not None:
+                        decoded_e.append(unk_idx)
+                        continue
+                    raise GeographyConflictError(
+                        f"Missing ordinal value {v!r} for {variable_name}."
+                    )
+                if isinstance(v, (bool, np.bool_)):
+                    raise GeographyConflictError(
+                        f"Invalid ordinal value {v!r} for {variable_name}."
+                    )
+                if isinstance(v, (int, np.integer)) or (
+                    isinstance(v, (float, np.floating))
+                    and np.isfinite(v)
+                    and float(v).is_integer()
+                ):
+                    decoded_e.append(int(v))
+                    continue
+                raise GeographyConflictError(
+                    f"Invalid non-integer ordinal {v!r} for {variable_name}."
+                )
+            return np.array(decoded_e, dtype=np.int64)
 
     if (
         variable_name != "state_fips"

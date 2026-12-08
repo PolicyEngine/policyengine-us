@@ -7240,3 +7240,279 @@ def test_us_round63_regressions():
         ) == bool(
             sim_ds.calculate("is_eligible_for_housing_assistance", 2026).values[0]
         )
+
+
+def test_us_round64_regressions():
+    """Round 64 P0 #1-#6 and P1 #7-#9 US regressions."""
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    # Round 64 P0 #1: Adding another household's 2026 geography preserves household 1's carried 2025 ZIP 66036.
+    sim_ks = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2026: 35},
+                    "employment_income": {2026: 10_000},
+                    "pre_subsidy_rent": {2026: 40_000},
+                },
+                "p2": {
+                    "age": {2026: 35},
+                    "employment_income": {2026: 10_000},
+                    "pre_subsidy_rent": {2026: 40_000},
+                },
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "zip_code": {2025: "66036"},
+                    "bedrooms": {2026: 2},
+                },
+                "h2": {
+                    "members": ["p2"],
+                    "zip_code": {2026: "66036"},
+                    "bedrooms": {2026: 2},
+                },
+            },
+            "spm_units": {
+                "s1": {"members": ["p1"], "spm_unit_tenure_type": {2026: "RENTER"}},
+                "s2": {"members": ["p2"], "spm_unit_tenure_type": {2026: "RENTER"}},
+            },
+        }
+    )
+    assert sim_ks.calculate("zip_code", 2026).tolist() == ["66036", "66036"]
+    assert float(sim_ks.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        12_120.0, abs=1.0
+    )
+
+    # Round 64 P0 #2: Fine-block set_input in 2025 clears stale 2026 coarse marker when carried forward.
+    sim_fwd = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2026: 35},
+                    "employment_income": {2026: 10_000},
+                    "pre_subsidy_rent": {2026: 40_000},
+                },
+                "p2": {
+                    "age": {2026: 35},
+                    "employment_income": {2026: 10_000},
+                    "pre_subsidy_rent": {2026: 40_000},
+                },
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "county_fips": {2025: "09001"},
+                    "bedrooms": {2026: 2},
+                },
+                "h2": {
+                    "members": ["p2"],
+                    "county_fips": {2026: "09001"},
+                    "bedrooms": {2026: 2},
+                },
+            },
+            "spm_units": {
+                "s1": {"members": ["p1"], "spm_unit_tenure_type": {2026: "RENTER"}},
+                "s2": {"members": ["p2"], "spm_unit_tenure_type": {2026: "RENTER"}},
+            },
+        }
+    )
+    sim_fwd.set_input("block_geoid", 2025, ["090010101011000", None])
+    ha_fwd = sim_fwd.calculate("housing_assistance", 2026)
+    assert float(ha_fwd[0]) == pytest.approx(27_132.0, abs=1.0)
+    assert float(ha_fwd[1]) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 64 P0 #3: Native dataset with numeric block_geoid 90010101011000 writes back padded CT block.
+    def _mk_single(yr, **hh_extra):
+        return USSingleYearDataset(
+            time_period=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_family_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [10_000.0],
+                    "pre_subsidy_rent": [40_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": [1], "household_weight": [1.0], **hh_extra}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            family=pd.DataFrame({"family_id": [1]}),
+            spm_unit=pd.DataFrame(
+                {"spm_unit_id": [1], "spm_unit_tenure_type": ["RENTER"]}
+            ),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+
+    for raw_bg in (90010101011000, 90010101011000.0):
+        ms_pad = Microsimulation(dataset=_mk_single(2026, block_geoid=[raw_bg]))
+        assert ms_pad.calculate("block_geoid", 2026).tolist() == ["090010101011000"]
+        assert int(ms_pad.calculate("state_fips", 2026).values[0]) == 9
+        assert ms_pad.calculate("county_fips", 2026).tolist() == ["09001"]
+
+    # Round 64 P0 #4: Reapplying compatible state_code="CT" or county_fips="09001" keeps fine block assistance.
+    for var_re, val_re in (("state_code", ["CT"]), ("county_fips", ["09001"])):
+        sim_re = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {2026: 35},
+                        "employment_income": {2026: 10_000},
+                        "pre_subsidy_rent": {2026: 40_000},
+                    }
+                },
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "block_geoid": {2026: "090010101011000"},
+                        "bedrooms": {2026: 2},
+                    }
+                },
+                "spm_units": {
+                    "s": {"members": ["p"], "spm_unit_tenure_type": {2026: "RENTER"}}
+                },
+            }
+        )
+        sim_re.set_input(var_re, 2026, val_re)
+        assert float(sim_re.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+            27_132.0, abs=1.0
+        )
+
+    # Round 64 P0 #5: subsample(1) remaps _coarse_geo_slots by household_id instead of inheriting discarded row 0.
+    ds_sub = USSingleYearDataset(
+        time_period=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_household_id": [1, 2],
+                "person_tax_unit_id": [1, 2],
+                "person_family_id": [1, 2],
+                "person_spm_unit_id": [1, 2],
+                "person_marital_unit_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [10_000.0, 10_000.0],
+                "pre_subsidy_rent": [40_000.0, 40_000.0],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [0.0, 1.0],
+                "county_fips": ["09001", ""],
+                "block_geoid": ["", "090010101011000"],
+                "bedrooms": [2, 2],
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+        family=pd.DataFrame({"family_id": [1, 2]}),
+        spm_unit=pd.DataFrame(
+            {"spm_unit_id": [1, 2], "spm_unit_tenure_type": ["RENTER", "RENTER"]}
+        ),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+    )
+    ms_sub = Microsimulation(dataset=ds_sub)
+    ms_sub.subsample(1)
+    assert float(
+        ms_sub.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(27_132.0, abs=1.0)
+
+    # Round 64 P0 #6: Axis on household 1 preserves coarse county_fips="09001" status on household 0.
+    sim_ax = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2026: 35},
+                    "employment_income": {2026: 10_000},
+                    "pre_subsidy_rent": {2026: 40_000},
+                },
+                "p2": {"age": {2026: 35}, "employment_income": {2026: 10_000}},
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "county_fips": {2026: "09001"},
+                    "bedrooms": {2026: 2},
+                },
+                "h2": {"members": ["p2"]},
+            },
+            "spm_units": {
+                "s1": {"members": ["p1"], "spm_unit_tenure_type": {2026: "RENTER"}},
+                "s2": {"members": ["p2"], "spm_unit_tenure_type": {2026: "RENTER"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "state_fips",
+                        "min": 9,
+                        "max": 10,
+                        "count": 2,
+                        "period": 2026,
+                        "index": 1,
+                    }
+                ]
+            ],
+        }
+    )
+    ha_ax = sim_ax.calculate("housing_assistance", 2026)
+    assert float(ha_ax[0]) == pytest.approx(23_844.0, abs=1.0)
+    assert float(ha_ax[2]) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 64 P1 #7: Stale ZIP3 099 is discarded when moving to AE with fresh ZIP 09012.
+    ms_mil_z3 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_single(
+                    2025,
+                    block_geoid=["060371011101000"],
+                    three_digit_zip_code=["099"],
+                ),
+                _mk_single(2026, state_code=["IL"], three_digit_zip_code=["099"]),
+                _mk_single(
+                    2027,
+                    state_code_str=["AE"],
+                    zip_code=["09012"],
+                    three_digit_zip_code=["099"],
+                ),
+            ]
+        )
+    )
+    assert ms_mil_z3.calculate("state_code_str", 2027).tolist() == ["AE"]
+    assert ms_mil_z3.calculate("zip_code", 2027).tolist() == ["09012"]
+    assert ms_mil_z3.calculate("three_digit_zip_code", 2027).tolist() == ["090"]
+
+    # Round 64 P1 #8: Float enum state_name=[32.0] loads natively, and [32.5] raises GeographyConflictError.
+    ms_flt_st = Microsimulation(dataset=_mk_single(2026, state_name=[32.0]))
+    assert int(ms_flt_st.calculate("state_fips", 2026).values[0]) == 36
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_single(2026, state_name=[32.5]))
+    with pytest.raises(GeographyConflictError):
+        reconcile_us_household_frame_for_scoping(
+            pd.DataFrame({"household_id": [1], "state_name": [32.5]}),
+            2026,
+            requested_cols={"state_name"},
+        )
+
+    # Round 64 P1 #9: Negative numeric block_geoid raises GeographyConflictError in native loading & scoping.
+    for neg_bg in (-90010101011000, -90010101011000.0):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(dataset=_mk_single(2026, block_geoid=[neg_bg]))
+        with pytest.raises(GeographyConflictError):
+            reconcile_us_household_frame_for_scoping(
+                pd.DataFrame({"household_id": [1], "block_geoid": [neg_bg]}),
+                2026,
+                requested_cols={"state_fips"},
+            )

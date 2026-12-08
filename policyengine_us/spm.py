@@ -1141,23 +1141,35 @@ class SPMSimulationMixin:
 
     def subsample(self, *args, **kwargs):
         pre_slots = getattr(self, "_inferred_geo_slots", None)
+        pre_coarse = getattr(self, "_coarse_geo_slots", None)
         pre_barriers = getattr(self, "_geo_barrier_slots", None)
         pre_explicit_moves = getattr(self, "_explicit_move_slots", None)
         pre_ds_constraints = getattr(self, "_dataset_year_geo_constraints", None)
         saved_inferred_blocks = {}
-        saved_inferred_geo_cols: list[tuple[Any, Any, Any]] = []
+        saved_inferred_geo_cols = []
         inferred_hh_ids = {}
+        coarse_hh_ids = {}
         barrier_hh_ids = {}
         explicit_move_hh_ids = {}
         ds_constraint_hh_ids = {}
         hh_id_holder = (
             self.get_holder("household_id")
-            if (pre_slots or pre_barriers or pre_explicit_moves or pre_ds_constraints)
+            if (
+                pre_slots
+                or pre_coarse
+                or pre_barriers
+                or pre_explicit_moves
+                or pre_ds_constraints
+            )
             and "household_id" in self.tax_benefit_system.variables
             else None
         )
         if (
-            pre_slots or pre_barriers or pre_explicit_moves or pre_ds_constraints
+            pre_slots
+            or pre_coarse
+            or pre_barriers
+            or pre_explicit_moves
+            or pre_ds_constraints
         ) and hh_id_holder is not None:
             import numpy as np
 
@@ -1165,13 +1177,15 @@ class SPMSimulationMixin:
                 hh_id_holder.get_known_periods(), key=lambda p: p.start
             )
 
-            def _capture_slot_hh_ids(slot_map):
+            def _capture_slot_hh_ids(slot_map, *, keep_empty_keys: bool = False):
                 captured = {}
                 for y_str, old_idxs in (slot_map or {}).items():
-                    if not old_idxs:
+                    if not old_idxs and not keep_empty_keys:
                         continue
-                    p_obj = periods_.period(y_str)
-                    hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
+                    hh_arr = None
+                    if y_str != "__scalar__":
+                        p_obj = periods_.period(y_str)
+                        hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
                     if hh_arr is None and known_hh_ps:
                         hh_arr = hh_id_holder.get_array(
                             known_hh_ps[0], self.branch_name
@@ -1180,11 +1194,12 @@ class SPMSimulationMixin:
                         continue
                     hh_list = np.asarray(hh_arr).tolist()
                     ids_at_y = {hh_list[i] for i in old_idxs if 0 <= i < len(hh_list)}
-                    if ids_at_y:
+                    if ids_at_y or keep_empty_keys:
                         captured[y_str] = ids_at_y
                 return captured
 
             inferred_hh_ids = _capture_slot_hh_ids(pre_slots)
+            coarse_hh_ids = _capture_slot_hh_ids(pre_coarse, keep_empty_keys=True)
             barrier_hh_ids = _capture_slot_hh_ids(pre_barriers)
             explicit_move_hh_ids = _capture_slot_hh_ids(pre_explicit_moves)
             for y_str, row_map in (pre_ds_constraints or {}).items():
@@ -1316,11 +1331,13 @@ class SPMSimulationMixin:
                     self._dataset_year_geo_constraints = pre_ds_constraints
                 raise
             remapped_inferred = {}
+            remapped_coarse = {}
             remapped_barriers = {}
             remapped_explicit_moves = {}
             remapped_ds_constraints = {}
             if (
                 inferred_hh_ids
+                or coarse_hh_ids
                 or barrier_hh_ids
                 or explicit_move_hh_ids
                 or ds_constraint_hh_ids
@@ -1332,11 +1349,13 @@ class SPMSimulationMixin:
                     new_hh_holder.get_known_periods(), key=lambda p: p.start
                 )
 
-                def _remap_slot_hh_ids(captured):
+                def _remap_slot_hh_ids(captured, *, keep_empty_keys: bool = False):
                     remapped = {}
                     for y_str, ids_at_y in captured.items():
-                        p_obj = periods_.period(y_str)
-                        new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
+                        new_arr = None
+                        if y_str != "__scalar__":
+                            p_obj = periods_.period(y_str)
+                            new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
                         if new_arr is None and new_hh_ps:
                             new_arr = new_hh_holder.get_array(
                                 new_hh_ps[0], self.branch_name
@@ -1348,11 +1367,14 @@ class SPMSimulationMixin:
                             for i, hid in enumerate(np.asarray(new_arr).tolist())
                             if hid in ids_at_y
                         }
-                        if new_idxs:
+                        if new_idxs or keep_empty_keys:
                             remapped[y_str] = new_idxs
                     return remapped
 
                 remapped_inferred = _remap_slot_hh_ids(inferred_hh_ids)
+                remapped_coarse = _remap_slot_hh_ids(
+                    coarse_hh_ids, keep_empty_keys=True
+                )
                 remapped_barriers = _remap_slot_hh_ids(barrier_hh_ids)
                 remapped_explicit_moves = _remap_slot_hh_ids(explicit_move_hh_ids)
                 for y_str, cap_y in ds_constraint_hh_ids.items():
@@ -1371,6 +1393,8 @@ class SPMSimulationMixin:
                     }
                     if new_map:
                         remapped_ds_constraints[y_str] = new_map
+            if pre_coarse is not None:
+                self._coarse_geo_slots = remapped_coarse
             self._geo_barrier_slots = remapped_barriers
             self._explicit_move_slots = remapped_explicit_moves
             self._dataset_year_geo_constraints = remapped_ds_constraints
