@@ -36,24 +36,49 @@ def county_key_for_lookup(household, period, state_code, fallback):
     county = household("county_str", period)
     in_state = household("state_code_str", period) == state_code
     valid_string = county_is_in_state(county, state_code)
+    result = np.where(in_state & valid_string, county, fallback).astype(
+        object, copy=False
+    )
     needs_county = in_state & ~valid_string
-    if needs_county.any():
-        simulation = household.simulation
-        supplied = has_input_for_period(simulation, "county", period)
-        if simulation.is_over_dataset:
-            holder = simulation.get_holder("county")
-            supplied |= bool(holder.get_input_periods(simulation.branch_name))
-        enum_key = household("county", period).decode_to_str()
-        if not supplied:
-            # An omitted county can resolve to the state's first county.
-            # Use a derived enum only when the FIPS input supplies geography.
-            fips = household("county_fips", period).astype(str)
-            known_fips = load_county_fips_dataset()["county_fips"].to_numpy()
-            needs_county &= np.isin(fips, known_fips)
+    if not needs_county.any():
+        return result
+
+    supplied_county = _supplied_county(household, period)
+    if supplied_county is not None:
+        enum_key = supplied_county.decode_to_str()
         use_enum = needs_county & county_is_in_state(enum_key, state_code)
-        county = np.where(use_enum, enum_key, county)
-        valid_string |= use_enum
-    return np.where(in_state & valid_string, county, fallback)
+        result[use_enum] = enum_key[use_enum]
+        needs_county &= ~use_enum
+
+    if needs_county.any():
+        rows = np.flatnonzero(needs_county)
+        fips = household("county_fips", period)[rows].astype(str)
+        if (fips != "").any():
+            counties = load_county_fips_dataset()
+            counties = counties[counties["state"] == state_code].set_index(
+                "county_fips"
+            )
+            counties = counties.reindex(fips)
+            valid_fips = counties["county_name"].notna().to_numpy()
+            matches = counties.loc[valid_fips]
+            mapped = map_county_string_to_enum(matches["county_name"], matches["state"])
+            fips_keys = np.asarray(County._member_names_)[mapped.to_numpy()]
+            use_fips = county_is_in_state(fips_keys, state_code)
+            result[rows[valid_fips][use_fips]] = fips_keys[use_fips]
+    return result
+
+
+def _supplied_county(household, period):
+    """Read stored county inputs without calculating a default county."""
+    simulation = household.simulation
+    if simulation.is_over_dataset:
+        holder = simulation.get_holder("county")
+        input_periods = holder.get_input_periods(simulation.branch_name)
+        if input_periods:
+            input_period = period if period in input_periods else max(input_periods)
+            return holder.get_array(input_period, simulation.branch_name)
+    elif has_input_for_period(simulation, "county", period):
+        return household("county", period)
 
 
 def _read_county_fips_dataset(dataset_file) -> pd.DataFrame:
