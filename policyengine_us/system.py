@@ -1215,6 +1215,75 @@ def _record_loading_null_flag_rows(
                     na_enum_rows
                 )
             return np.array(decoded_e, dtype=np.int64)
+        if arr_e.ndim > 0 and not is_already_enum_arr and not is_numeric_enum_input:
+            obj_vals_e = np.asarray(arr_e, dtype=object).tolist()
+            has_na_text_e = any(
+                v is None
+                or (isinstance(v, (float, np.floating)) and bool(pd.isna(v)))
+                or (
+                    not isinstance(v, (str, bytes, int, np.integer, bool, np.bool_))
+                    and bool(pd.isna(v))
+                )
+                or (
+                    isinstance(v, (str, bytes))
+                    and (v.decode("utf-8") if isinstance(v, bytes) else v)
+                    .strip()
+                    .upper()
+                    in ("", "UNKNOWN")
+                )
+                for v in obj_vals_e
+            )
+            if has_na_text_e:
+                enum_cls = sim.tax_benefit_system.variables[
+                    variable_name
+                ].possible_values
+                member_names = list(enum_cls._member_names_)
+                members = getattr(enum_cls, "_member_map_", {})
+                unk_name = "UNKNOWN" if "UNKNOWN" in members else None
+                default_name = (
+                    unk_name
+                    if unk_name is not None
+                    else ("CA" if "CA" in members else member_names[0])
+                )
+                y_key = str(getattr(getattr(period, "start", None), "year", period))
+                cleaned_strs_e: list[str] = []
+                na_text_rows: set[int] = set()
+                for row_i, v in enumerate(obj_vals_e):
+                    is_null_v = (
+                        v is None
+                        or (isinstance(v, (float, np.floating)) and bool(pd.isna(v)))
+                        or (
+                            not isinstance(
+                                v, (str, bytes, int, np.integer, bool, np.bool_)
+                            )
+                            and bool(pd.isna(v))
+                        )
+                    )
+                    if is_null_v:
+                        cleaned_strs_e.append(default_name)
+                        if unk_name is None:
+                            na_text_rows.add(row_i)
+                        continue
+                    s_v = (
+                        v.decode("utf-8")
+                        if isinstance(v, bytes)
+                        else (v.name if hasattr(v, "name") else str(v))
+                    ).strip()
+                    if not s_v or s_v.upper() == "UNKNOWN":
+                        cleaned_strs_e.append(default_name)
+                        if unk_name is None:
+                            na_text_rows.add(row_i)
+                        continue
+                    cleaned_strs_e.append(s_v)
+                if na_text_rows:
+                    null_enum_map = getattr(sim, "_dataset_null_enum_rows", None)
+                    if null_enum_map is None:
+                        null_enum_map = {}
+                        sim._dataset_null_enum_rows = null_enum_map
+                    null_enum_map.setdefault((variable_name, y_key), set()).update(
+                        na_text_rows
+                    )
+                return np.array(cleaned_strs_e, dtype=str)
 
     if (
         variable_name != "state_fips"
@@ -1230,11 +1299,24 @@ def _record_loading_null_flag_rows(
     if variable_name == "state_fips":
         if not getattr(sim, "_loading_dataset", False):
             return value
+        from microcosm.geo.countries.us import STATE_FIPS_TO_CODE
+
+        valid_sf_set = {0, *(k for k in STATE_FIPS_TO_CODE if k != 60)}
+
+        def _validate_sf_int(iv: int, raw_v: Any) -> int:
+            if iv not in valid_sf_set:
+                raise GeographyConflictError(
+                    f"Unknown or unsupported state_fips={raw_v!r}."
+                )
+            return iv
+
         is_pd_ext = isinstance(
             value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
         )
         if not is_pd_ext and isinstance(value, (int, np.integer)):
-            return value
+            if isinstance(value, (bool, np.bool_)):
+                raise GeographyConflictError(f"Invalid state_fips={value!r}.")
+            return _validate_sf_int(int(value), value)
         arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
         if arr.ndim == 0:
             item = arr.item()
@@ -1242,16 +1324,20 @@ def _record_loading_null_flag_rows(
                 return 0
             if isinstance(item, (bool, np.bool_)):
                 raise GeographyConflictError(f"Invalid state_fips={item!r}.")
+            if isinstance(item, (int, np.integer)):
+                return _validate_sf_int(int(item), item)
             if isinstance(item, (float, np.floating)):
                 if not np.isfinite(item) or float(item) != int(item):
                     raise GeographyConflictError(f"Invalid state_fips={item!r}.")
-                return int(item)
+                return _validate_sf_int(int(item), item)
             return value
         if (
             not is_pd_ext
             and np.issubdtype(arr.dtype, np.integer)
             and not np.issubdtype(arr.dtype, np.bool_)
         ):
+            for u_v in np.unique(arr).tolist():
+                _validate_sf_int(int(u_v), u_v)
             return value
         na_mask = pd.isna(arr)
         obj_vals = np.asarray(arr, dtype=object).tolist()
@@ -1263,12 +1349,12 @@ def _record_loading_null_flag_rows(
             if isinstance(v, (bool, np.bool_)):
                 raise GeographyConflictError(f"Invalid state_fips={v!r}.")
             if isinstance(v, (int, np.integer)):
-                decoded_sf.append(int(v))
+                decoded_sf.append(_validate_sf_int(int(v), v))
                 continue
             if isinstance(v, (float, np.floating)):
                 if not np.isfinite(v) or float(v) != int(v):
                     raise GeographyConflictError(f"Invalid state_fips={v!r}.")
-                decoded_sf.append(int(v))
+                decoded_sf.append(_validate_sf_int(int(v), v))
                 continue
             if isinstance(v, (str, bytes)):
                 text = (v.decode("utf-8") if isinstance(v, bytes) else v).strip()
@@ -1276,7 +1362,7 @@ def _record_loading_null_flag_rows(
                     decoded_sf.append(0)
                     continue
                 if text.isascii() and text.isdigit():
-                    decoded_sf.append(int(text))
+                    decoded_sf.append(_validate_sf_int(int(text), v))
                     continue
             raise GeographyConflictError(f"Invalid state_fips={v!r}.")
         return np.array(decoded_sf, dtype=np.int64)

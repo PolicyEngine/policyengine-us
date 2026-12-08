@@ -494,6 +494,46 @@ def _validate_us_enum_axis(
             valid_indices = {item.index for item in enum_cls}
     elif name == "state_fips":
         valid_indices = {0, *(k for k in STATE_FIPS_TO_CODE if k != 60)}
+    elif name == "congressional_district_geoid":
+        lo = ax.get("min")
+        hi = ax.get("max")
+        cnt = ax.get("count")
+        for raw_v in (lo, hi):
+            if raw_v is not None:
+                if isinstance(raw_v, bool):
+                    raise GeographyConflictError(
+                        f"Invalid {name} axis bound {raw_v!r}."
+                    )
+                try:
+                    f_v = float(raw_v)
+                except (TypeError, ValueError):
+                    raise GeographyConflictError(
+                        f"Invalid {name} axis bound {raw_v!r}."
+                    )
+                if not np.isfinite(f_v) or not f_v.is_integer() or f_v < 0:
+                    raise GeographyConflictError(
+                        f"Non-integral {name} axis bound {raw_v!r}."
+                    )
+        if lo is not None and hi is not None:
+            lo_i = int(float(lo))
+            hi_i = int(float(hi))
+            counts_to_check_cd: set[int] = set()
+            if cnt is not None:
+                try:
+                    cnt_i = int(cnt)
+                    if cnt_i > 0:
+                        counts_to_check_cd.add(cnt_i)
+                except (TypeError, ValueError):
+                    pass
+            for gc in group_counts:
+                if gc > 0:
+                    counts_to_check_cd.add(gc)
+            for cnt_i in counts_to_check_cd:
+                if cnt_i > 1 and (hi_i - lo_i) % (cnt_i - 1) != 0:
+                    raise GeographyConflictError(
+                        f"Non-integral {name} axis step from {lo!r} to {hi!r} with count={cnt_i}."
+                    )
+        return
     if not valid_indices:
         return
     max_idx = max(valid_indices)
@@ -743,8 +783,22 @@ def resolve_situation_geography(
 
     fallback_year = _situation_default_year(situation, default_period)
 
-    def _is_blank_us_geo_val(val: Any) -> bool:
-        return val is None or (isinstance(val, str) and not val.strip())
+    def _is_blank_us_geo_val(val: Any, key: str | None = None) -> bool:
+        if val is None or (isinstance(val, str) and not val.strip()):
+            return True
+        if key is not None and key in GEOGRAPHY_CONSTRAINT_VARIABLES:
+            from microcosm.geo.countries.us import _normalize_us_constraints
+
+            try:
+                norm_single = _normalize_us_constraints(
+                    {key: decode_us_enum_value(key, val)},
+                    county_resolver=_us_resolver()._county_resolver,
+                )
+            except Exception:
+                return False
+            if not norm_single:
+                return True
+        return False
 
     # Collect ONLY years where at least one household explicitly supplies a
     # non-blank geography constraint (including scalar constraints mapped to fallback_year).
@@ -759,12 +813,12 @@ def resolve_situation_geography(
                 continue
             if isinstance(raw_val, dict):
                 for p_key, p_val in raw_val.items():
-                    if _is_blank_us_geo_val(p_val):
+                    if _is_blank_us_geo_val(p_val, k):
                         continue
                     y_str = _period_to_year_str(p_key)
                     if y_str is not None:
                         explicit_geo_years.add(y_str)
-            elif not _is_blank_us_geo_val(raw_val) and fallback_year is not None:
+            elif not _is_blank_us_geo_val(raw_val, k) and fallback_year is not None:
                 explicit_geo_years.add(fallback_year)
     sorted_geo_years = sorted(explicit_geo_years)
 
@@ -853,7 +907,7 @@ def resolve_situation_geography(
             raw_val = hh_data[key]
             if isinstance(raw_val, dict):
                 for p_key, p_val in raw_val.items():
-                    if _is_blank_us_geo_val(p_val):
+                    if _is_blank_us_geo_val(p_val, key):
                         continue
                     y_str = _period_to_year_str(p_key) or str(p_key)
                     if (
@@ -871,7 +925,7 @@ def resolve_situation_geography(
                             f"{year_dict[key]!r} vs {p_val!r}."
                         )
                     year_dict[key] = p_val
-            elif not _is_blank_us_geo_val(raw_val):
+            elif not _is_blank_us_geo_val(raw_val, key):
                 if (
                     key == "county_fips"
                     and raw_val is not None
@@ -1896,8 +1950,12 @@ def reconcile_dataset_geography(
         for k, v in raw_ds_constraints.items()
         if v
     }
+    dataset_coarse_slots: dict[str, set[int]] = {}
+    prev_coarse_by_hh: list[bool] = [False] * n_hh
 
     for p in all_periods:
+        coarse_rows_y: set[int] = set()
+        fine_rows_y: set[int] = set()
         bg_arr = bg_holder.get_array(p)
         had_unknown_bg = False
         bg_had_non_canonical = False
@@ -3495,6 +3553,10 @@ def reconcile_dataset_geography(
                             carried_any = True
                             moved_resolved_any = True
                             explicit_move_slots.setdefault(y_str, set()).add(i)
+                            if is_coarse_us_geo_constraints(move_constraints_z):
+                                coarse_rows_y.add(i)
+                            else:
+                                fine_rows_y.add(i)
                     elif last_z_err is not None:
                         if (
                             zip_s
@@ -4491,6 +4553,15 @@ def reconcile_dataset_geography(
                         simulation.set_input(st_var, p, np.array(st_vals, dtype=str))
                 null_enum_rows_map.pop((st_var, y_str_null), None)
 
+        for i_c in range(n_hh):
+            if cur_bg_strs[i_c] or i_c in fine_rows_y:
+                prev_coarse_by_hh[i_c] = False
+            elif i_c in coarse_rows_y:
+                prev_coarse_by_hh[i_c] = True
+        dataset_coarse_slots[str(p.start.year)] = {
+            i_c for i_c, is_c in enumerate(prev_coarse_by_hh) if is_c
+        }
+
         if not matched.any():
             if bg_had_non_canonical:
                 simulation.set_input(
@@ -4596,6 +4667,8 @@ def reconcile_dataset_geography(
         if v
     }
     simulation._inferred_cf_slots = {}
+    if any(dataset_coarse_slots.values()):
+        simulation._coarse_geo_slots = dataset_coarse_slots
     if hasattr(simulation, "_record_county_input_types"):
         simulation._record_county_input_types()
 
@@ -5588,6 +5661,7 @@ def prepare_post_init_geography_input(
     inferred_indices: set[int] = set()
     edited_indices: set[int] = set()
     preserved_anchor_indices: set[int] = set()
+    sentinel_edited_indices: set[int] = set()
     for idx, v in enumerate(vals):
         cur_bg = existing_blocks[idx] if idx < len(existing_blocks) else ""
         cur_cf = existing_county_fips[idx] if idx < len(existing_county_fips) else ""
@@ -5706,6 +5780,11 @@ def prepare_post_init_geography_input(
                 continue
         else:
             edited_indices.add(idx)
+            if (
+                variable_name not in _COARSE_US_GEO_KEYS
+                and is_coarse_us_geo_constraints({variable_name: v})
+            ):
+                sentinel_edited_indices.add(idx)
         if variable_name == "block_geoid" and cur_bg and cur_pz:
             res_new_bg = resolve_block_geoid({"block_geoid": v})
             if res_new_bg.block_geoid == cur_bg:
@@ -5965,6 +6044,7 @@ def prepare_post_init_geography_input(
         "inferred_indices": inferred_indices,
         "edited_indices": edited_indices,
         "preserved_anchor_indices": preserved_anchor_indices,
+        "sentinel_edited_indices": sentinel_edited_indices,
         "preserve_county_fips": preserve_county_fips,
         "preserved_county_fips_values": preserved_county_fips_values,
         "untouched_non_text_cf": untouched_non_text_cf,
@@ -6273,11 +6353,14 @@ def apply_post_init_geography_input(
             preserved_anchor_indices: set[int] = set(
                 prepared.get("preserved_anchor_indices") or ()
             )
+            sentinel_edited_indices: set[int] = set(
+                prepared.get("sentinel_edited_indices") or ()
+            )
             if prepared["variable_name"] not in _COARSE_US_GEO_KEYS:
-                coarse_slots_post[y_str] -= edited_indices
+                coarse_slots_post[y_str] -= edited_indices - sentinel_edited_indices
             else:
                 coarse_slots_post[y_str].update(
-                    edited_indices - preserved_anchor_indices
+                    edited_indices - preserved_anchor_indices - sentinel_edited_indices
                 )
         simulation._coarse_geo_slots = coarse_slots_post
         simulation._geo_barrier_slots = barrier_slots
@@ -6524,7 +6607,8 @@ def apply_post_init_geography_input(
                 simulation._geo_barrier_slots = barrier_slots
 
             if not carry_rows:
-                if stopped_explicit_fine_rows and (
+                stopped_for_coarse = stopped_here | stopped_explicit_fine_rows
+                if stopped_for_coarse and (
                     fy in coarse_slots_post or coarse_slots_post.get(y_str)
                 ):
                     fy_coarse_s = (
@@ -6604,7 +6688,7 @@ def apply_post_init_geography_input(
             for idx in carry_rows:
                 cur_fy_bgs[idx] = resolved_list[idx].block_geoid
             super_set_input("block_geoid", fy, np.array(cur_fy_bgs, dtype=str))
-            if fy in coarse_slots_post or stopped_explicit_fine_rows:
+            if fy in coarse_slots_post or stopped_here or stopped_explicit_fine_rows:
                 fy_coarse_c = (
                     set(coarse_slots_post[fy])
                     if fy in coarse_slots_post

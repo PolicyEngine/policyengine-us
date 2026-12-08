@@ -7782,3 +7782,203 @@ def test_round66_us_geography_regressions() -> None:
         assert float(
             sim_sent.calculate("housing_assistance", 2026)[0]
         ) == pytest.approx(23_844.0, abs=1.0)
+
+
+def test_round67_us_geography_regressions() -> None:
+    """Round 67 US P0 #1-#6 and P1 #1 regressions."""
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo import GeographyConflictError
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _mk_single(
+        year: int,
+        *,
+        employment_income: list[float] | None = None,
+        pre_subsidy_rent: list[float] | None = None,
+        spm_tenure: str | None = None,
+        **hh_cols,
+    ) -> USSingleYearDataset:
+        n = len(next(iter(hh_cols.values()))) if hh_cols else 1
+        person_dict: dict[str, object] = {
+            "person_id": list(range(1, n + 1)),
+            "person_household_id": list(range(1, n + 1)),
+            "person_tax_unit_id": list(range(1, n + 1)),
+            "person_family_id": list(range(1, n + 1)),
+            "person_spm_unit_id": list(range(1, n + 1)),
+            "person_marital_unit_id": list(range(1, n + 1)),
+            "age": [35] * n,
+        }
+        if employment_income is not None:
+            person_dict["employment_income"] = employment_income
+        if pre_subsidy_rent is not None:
+            person_dict["pre_subsidy_rent"] = pre_subsidy_rent
+        spm_dict: dict[str, object] = {"spm_unit_id": list(range(1, n + 1))}
+        if spm_tenure is not None:
+            spm_dict["spm_unit_tenure_type"] = [spm_tenure] * n
+        return USSingleYearDataset(
+            time_period=year,
+            person=pd.DataFrame(person_dict),
+            household=pd.DataFrame(
+                {
+                    "household_id": list(range(1, n + 1)),
+                    "household_weight": [1.0] * n,
+                    **hh_cols,
+                }
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": list(range(1, n + 1))}),
+            family=pd.DataFrame({"family_id": list(range(1, n + 1))}),
+            spm_unit=pd.DataFrame(spm_dict),
+            marital_unit=pd.DataFrame({"marital_unit_id": list(range(1, n + 1))}),
+        )
+
+    # Round 67 P0 #1: Nullable string/object state_name with pd.NA/None derives ["NY", "PA"].
+    for st_col in (
+        pd.Series([pd.NA, "PA"], dtype="string"),
+        np.array([None, "PA"], dtype=object),
+    ):
+        ms_na = Microsimulation(
+            dataset=_mk_single(2026, state_name=st_col, county_fips=["36061", "42003"])
+        )
+        assert ms_na.calculate("state_name", 2026).tolist() == ["NY", "PA"]
+        assert ms_na.calculate("state_fips", 2026).tolist() == [36, 42]
+
+    # Round 67 P0 #2: Out-of-range int state_fips=4294967332 and unassigned FIPS 3 raise GeographyConflictError.
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_single(
+                2026, state_fips=[4294967332], employment_income=[100_000.0]
+            )
+        )
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_single(2026, state_fips=[3]))
+
+    # Round 67 P0 #3: Sentinel-only 2026 year (zip_code="UNKNOWN", cbsa_code="00000") carries 2025 Manhattan forward.
+    for sent_geo in (
+        {"zip_code": {"2026": "UNKNOWN"}},
+        {"cbsa_code": {"2026": "00000"}},
+    ):
+        sim_carry = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {"2026": 35},
+                        "employment_income": {"2026": 100_000},
+                    }
+                },
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "block_geoid": {"2025": "360610001001000"},
+                        **sent_geo,
+                    }
+                },
+            }
+        )
+        assert sim_carry.calculate("state_fips", 2026).tolist() == [36]
+        assert float(sim_carry.calculate("state_income_tax", 2026)[0]) == pytest.approx(
+            4_859.75, abs=0.5
+        )
+
+    # Round 67 P0 #4: Post-init set_input("zip_code", 2026, ["UNKNOWN"]) preserves coarse CT HUD ($23,844).
+    sim_post_sent = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "county_fips": {"2026": "09001"},
+                    "bedrooms": {"2026": 2},
+                }
+            },
+            "spm_units": {
+                "s": {
+                    "members": ["p"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+        }
+    )
+    assert float(
+        sim_post_sent.calculate("housing_assistance", 2026)[0]
+    ) == pytest.approx(23_844.0, abs=1.0)
+    sim_post_sent.set_input("zip_code", 2026, ["UNKNOWN"])
+    assert float(
+        sim_post_sent.calculate("housing_assistance", 2026)[0]
+    ) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 67 P0 #5: Prior-year county edit at 2025 does NOT suppress 2026 explicit zip_code=["06831"] fine HUD ($27,132).
+    ds_2y_zip = USMultiYearDataset(
+        datasets=[
+            _mk_single(
+                2025,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                block_geoid=["060371011101000"],
+            ),
+            _mk_single(
+                2026,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                zip_code=["06831"],
+            ),
+        ]
+    )
+    ms_2y_zip = Microsimulation(dataset=ds_2y_zip)
+    assert float(
+        ms_2y_zip.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(27_132.0, abs=1.0)
+    ms_2y_zip.set_input("county_fips", 2025, ["09003"])
+    assert float(
+        ms_2y_zip.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(27_132.0, abs=1.0)
+
+    # Round 67 P0 #6: CT planning-region-only dataset (county_fips=["09190"]) gets coarse HUD ($23,844), matching Situation.
+    ms_pr = Microsimulation(
+        dataset=_mk_single(
+            2026,
+            employment_income=[10_000.0],
+            pre_subsidy_rent=[40_000.0],
+            spm_tenure="RENTER",
+            bedrooms=[2],
+            county_fips=["09190"],
+        )
+    )
+    assert float(
+        ms_pr.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 67 P1 #1: Fractional congressional_district_geoid axis bound 2408.5 raises GeographyConflictError.
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {"2026": 35}}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "congressional_district_geoid",
+                            "min": 2408.5,
+                            "max": 2408.5,
+                            "count": 1,
+                            "period": "2026",
+                        }
+                    ]
+                ],
+            }
+        )
