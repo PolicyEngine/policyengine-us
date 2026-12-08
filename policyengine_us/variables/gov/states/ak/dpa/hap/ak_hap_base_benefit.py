@@ -55,10 +55,10 @@ def ak_hap_award(spm_unit, period, parameters, share, apply_utility_allowance):
         | (fuel == fuels.SOLAR)
         | (fuel == fuels.OTHER)
     )
-    # WOOD and COAL take the purchased-fuel factor of 7 AAC 44.080(d);
-    # heating_type cannot identify self-harvested fuel or pellets, whose
-    # factors differ under (c) and (e).
+    # 7 AAC 44.080(c)-(e) and grant step 1 scale oil points for WOOD and
+    # COAL by fuel source: self-harvested, purchased, or wood pellets.
     wood_or_coal = (fuel == fuels.WOOD) | (fuel == fuels.COAL)
+    wood_coal_source = spm_unit("ak_hap_wood_coal_source", period)
     # A household with no listed place, no listed ZIP code and no Alaska
     # borough has no points.
     community_points = select(
@@ -66,7 +66,7 @@ def ak_hap_award(spm_unit, period, parameters, share, apply_utility_allowance):
         [
             oil_points,
             gas_points,
-            oil_points * p.purchased_wood_coal_multiplier,
+            oil_points * p.wood_coal_multiplier[wood_coal_source],
         ],
         default=0,
     )

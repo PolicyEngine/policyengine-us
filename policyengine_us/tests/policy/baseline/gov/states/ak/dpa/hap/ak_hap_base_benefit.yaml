@@ -2101,8 +2101,8 @@
   output:
     ak_hap_base_benefit: 1_400
 
-# Purchased-fuel assumption under 7 AAC 44.080(d): Fairbanks oil 10 * .8 = 8 points * $175 = $1,400.
-- name: Case 66, wood uses the purchased-fuel approximation with existing heating type.
+# 7 AAC 44.080(d): Fairbanks oil 10 * .8 = 8 points * $175 = $1,400. The wood or coal source defaults to purchased.
+- name: Case 66, purchased wood takes 0.8 of oil points by default.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -2131,8 +2131,8 @@
   output:
     ak_hap_base_benefit: 1_400
 
-# Purchased-fuel assumption under 7 AAC 44.080(d): Fairbanks oil 10 * .8 = 8 points * $175 = $1,400.
-- name: Case 67, coal uses the purchased-fuel approximation with existing heating type.
+# 7 AAC 44.080(d): Fairbanks oil 10 * .8 = 8 points * $175 = $1,400. The wood or coal source defaults to purchased.
+- name: Case 67, purchased coal takes 0.8 of oil points by default.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -2419,7 +2419,7 @@
     - 6_125
     - 0
 
-# Grant steps 1-4: Fairbanks oil 10 * .8 + 1 elderly point = 9; 9 * 175 = 1,575. This assumes purchased wood, not pellets or self-harvest.
+# Grant steps 1-4: Fairbanks oil 10 * .8 + 1 elderly point = 9; 9 * 175 = 1,575. The wood source defaults to purchased.
 - name: "Case 74, purchased wood receives the single vulnerable-household point."
   period: 2027
   absolute_error_margin: 0.01
@@ -3440,3 +3440,220 @@
         zip_code: '99709-1234'
   output:
     ak_hap_base_benefit: [0, 1_750]
+
+# 7 AAC 44.080(c) and grant step 1: Fairbanks oil 10 * .5 = 5 points * $175 = $875.
+- name: Case 98, self-harvested wood takes half of oil points.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+        heating_type: WOOD
+        ak_hap_wood_coal_source: SELF_HARVESTED
+        ak_hap_dwelling_type: TWO_BEDROOM_HOUSE
+        ak_atap: 0
+        receives_housing_assistance: false
+        wood_expense: 1_000
+    households:
+      household1:
+        members:
+        - person1
+        state_code: AK
+        place_fips: '24230'
+  output:
+    ak_hap_base_benefit: 875
+
+# 7 AAC 44.080(c) and grant step 1: Fairbanks oil 10 * .5 = 5 points * $175 = $875.
+- name: Case 99, self-harvested coal takes half of oil points.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+        heating_type: COAL
+        ak_hap_wood_coal_source: SELF_HARVESTED
+        ak_hap_dwelling_type: TWO_BEDROOM_HOUSE
+        ak_atap: 0
+        receives_housing_assistance: false
+        coal_expense: 1_000
+    households:
+      household1:
+        members:
+        - person1
+        state_code: AK
+        place_fips: '24230'
+  output:
+    ak_hap_base_benefit: 875
+
+# 7 AAC 44.080(e) and grant step 1: Fairbanks oil 10 * .9 = 9 points * $175 = $1,575.
+- name: Case 100, wood pellets take 0.9 of oil points.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+        heating_type: WOOD
+        ak_hap_wood_coal_source: PELLETS
+        ak_hap_dwelling_type: TWO_BEDROOM_HOUSE
+        ak_atap: 0
+        receives_housing_assistance: false
+        wood_expense: 1_000
+    households:
+      household1:
+        members:
+        - person1
+        state_code: AK
+        place_fips: '24230'
+  output:
+    ak_hap_base_benefit: 1_575
+
+# Boundary at 7 AAC 44.080(m): Fairbanks oil 10 * .5 self-harvest * .4 RV = 2.0 points, which meets the 2.0 minimum; 2 * $175 = $350.
+- name: Case 101, self-harvested wood in a recreational vehicle meets the 2.0-point minimum exactly.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+        heating_type: WOOD
+        ak_hap_wood_coal_source: SELF_HARVESTED
+        ak_hap_dwelling_type: RV_TENT_OR_CAMPER
+        ak_atap: 0
+        receives_housing_assistance: false
+        wood_expense: 1_000
+    households:
+      household1:
+        members:
+        - person1
+        state_code: AK
+        place_fips: '24230'
+  output:
+    ak_hap_base_benefit: 350
+
+# Below the 7 AAC 44.080(m) minimum: Fairbanks oil 10 * .5 self-harvest * .15 studio = 0.75 points < 2.0, so no award.
+- name: Case 102, self-harvested wood in a studio falls below the 2.0-point minimum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+        heating_type: WOOD
+        ak_hap_wood_coal_source: SELF_HARVESTED
+        ak_hap_dwelling_type: STUDIO_HOTEL_OR_BOARDING_ROOM
+        ak_atap: 0
+        receives_housing_assistance: false
+        wood_expense: 1_000
+    households:
+      household1:
+        members:
+        - person1
+        state_code: AK
+        place_fips: '24230'
+  output:
+    ak_hap_base_benefit: 0
+
+# 7 AAC 44.080(e), (g)(5) and (n): Fairbanks oil 10 * .9 pellets * .55 one-bedroom = 4.95 points, which rounds to 5; 5 * $175 = $875.
+- name: Case 103, wood pellets in a one-bedroom dwelling round the half point up.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+        heating_type: WOOD
+        ak_hap_wood_coal_source: PELLETS
+        ak_hap_dwelling_type: ONE_BEDROOM_OR_ONE_ROOM_HOUSE
+        ak_atap: 0
+        receives_housing_assistance: false
+        wood_expense: 1_000
+    households:
+      household1:
+        members:
+        - person1
+        state_code: AK
+        place_fips: '24230'
+  output:
+    ak_hap_base_benefit: 875
+
+# 7 AAC 44.080(a): Fairbanks oil 10 points * $175 = $1,750. The self-harvest factor applies only to wood or coal.
+- name: Case 104, the wood or coal source has no effect on oil heat.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+        heating_type: FUEL_OIL
+        ak_hap_wood_coal_source: SELF_HARVESTED
+        ak_hap_dwelling_type: TWO_BEDROOM_HOUSE
+        ak_atap: 0
+        receives_housing_assistance: false
+        fuel_oil_expense: 1_000
+    households:
+      household1:
+        members:
+        - person1
+        state_code: AK
+        place_fips: '24230'
+  output:
+    ak_hap_base_benefit: 1_750
