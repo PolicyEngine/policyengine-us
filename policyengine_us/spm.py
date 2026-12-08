@@ -1426,7 +1426,7 @@ class SPMSimulationMixin:
             # reconciled (or barrier/move slots were remapped), rebuild baseline
             # from the reconciled simulation using its original baseline policy
             # so baseline shares the exact reconciled anchors and barriers.
-            if reconciled_geo or pre_barriers or pre_explicit_moves:
+            if reconciled_geo or pre_barriers or pre_explicit_moves or pre_coarse:
                 baseline_tbs = baseline.tax_benefit_system
                 del self.branches["baseline"]
                 baseline = self.get_branch("baseline")
@@ -1440,6 +1440,10 @@ class SPMSimulationMixin:
                     for k, v in (
                         getattr(self, "_inferred_geo_slots", None) or {}
                     ).items()
+                }
+                baseline._coarse_geo_slots = {
+                    k: set(v)
+                    for k, v in (getattr(self, "_coarse_geo_slots", None) or {}).items()
                 }
                 baseline._geo_barrier_slots = {
                     k: set(v)

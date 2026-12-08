@@ -1674,7 +1674,18 @@ def reconcile_dataset_geography(
         if bg_check is None:
             continue
         for raw in np.asarray(bg_check).tolist():
-            text = _clean_geo_str(raw)
+            if isinstance(raw, (int, np.integer)) and not isinstance(raw, bool):
+                iv = int(raw)
+                text = str(iv).zfill(15) if iv > 0 else ""
+            elif (
+                isinstance(raw, (float, np.floating))
+                and np.isfinite(raw)
+                and float(raw).is_integer()
+            ):
+                iv = int(raw)
+                text = str(iv).zfill(15) if iv > 0 else ""
+            else:
+                text = _clean_geo_str(raw)
             if len(text) >= 2 and text[:2].isascii() and text[:2].isdigit():
                 sf = int(text[:2])
                 if sf in unsupported:
@@ -1934,8 +1945,11 @@ def reconcile_dataset_geography(
                 if hasattr(sa_arr, "decode_to_str")
                 else np.asarray(sa_arr).tolist()
             )
+            null_sa_rows = (
+                getattr(simulation, "_dataset_null_enum_rows", None) or {}
+            ).get((state_alias, str(p.start.year)), ())
             for i, v in enumerate(sa_vals[:n_hh]):
-                if v is None:
+                if v is None or i in null_sa_rows:
                     continue
                 code_s = (
                     (v.decode("utf-8") if isinstance(v, bytes) else str(v))
@@ -4364,6 +4378,10 @@ def reconcile_dataset_geography(
                     simulation.set_input(fv_name, p, np.array(fv_vals, dtype=bool))
 
         if not matched.any():
+            if bg_had_non_canonical:
+                simulation.set_input(
+                    "block_geoid", p, np.array(effective_bg, dtype=str)
+                )
             continue
 
         # If this period had an explicit blank/partial block_geoid array and

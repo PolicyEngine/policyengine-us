@@ -1128,21 +1128,23 @@ def _record_loading_null_flag_rows(
             )
         ):
             enum_cls = sim.tax_benefit_system.variables[variable_name].possible_values
+            member_names = list(enum_cls._member_names_)
             members = getattr(enum_cls, "_member_map_", {})
-            unk_idx = (
-                list(enum_cls._member_names_).index("UNKNOWN")
-                if "UNKNOWN" in members
-                else None
+            unk_idx = member_names.index("UNKNOWN") if "UNKNOWN" in members else None
+            default_idx = (
+                unk_idx
+                if unk_idx is not None
+                else (member_names.index("CA") if "CA" in members else 0)
             )
+            y_key = str(getattr(getattr(period, "start", None), "year", period))
             decoded_e: list[int] = []
-            for v in np.asarray(arr_e, dtype=object).tolist():
+            na_enum_rows: set[int] = set()
+            for row_i, v in enumerate(np.asarray(arr_e, dtype=object).tolist()):
                 if v is None or bool(pd.isna(v)):
-                    if unk_idx is not None:
-                        decoded_e.append(unk_idx)
-                        continue
-                    raise GeographyConflictError(
-                        f"Missing ordinal value {v!r} for {variable_name}."
-                    )
+                    decoded_e.append(default_idx)
+                    if unk_idx is None:
+                        na_enum_rows.add(row_i)
+                    continue
                 if isinstance(v, (bool, np.bool_)):
                     raise GeographyConflictError(
                         f"Invalid ordinal value {v!r} for {variable_name}."
@@ -1152,10 +1154,23 @@ def _record_loading_null_flag_rows(
                     and np.isfinite(v)
                     and float(v).is_integer()
                 ):
-                    decoded_e.append(int(v))
+                    iv = int(v)
+                    if not (0 <= iv < len(member_names)):
+                        raise GeographyConflictError(
+                            f"Out-of-range ordinal {v!r} for {variable_name}."
+                        )
+                    decoded_e.append(iv)
                     continue
                 raise GeographyConflictError(
                     f"Invalid non-integer ordinal {v!r} for {variable_name}."
+                )
+            if na_enum_rows:
+                null_enum_map = getattr(sim, "_dataset_null_enum_rows", None)
+                if null_enum_map is None:
+                    null_enum_map = {}
+                    sim._dataset_null_enum_rows = null_enum_map
+                null_enum_map.setdefault((variable_name, y_key), set()).update(
+                    na_enum_rows
                 )
             return np.array(decoded_e, dtype=np.int64)
 

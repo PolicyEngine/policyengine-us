@@ -7516,3 +7516,129 @@ def test_us_round64_regressions():
                 2026,
                 requested_cols={"state_fips"},
             )
+
+
+def test_us_round65_regressions():
+    """Round 65 P0 #1-#2 and P1 #1-#3 US regressions."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data.dataset_schema import USSingleYearDataset
+
+    def _mk_single(yr, **hh_extra):
+        return USSingleYearDataset(
+            time_period=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_family_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [10_000.0],
+                    "pre_subsidy_rent": [40_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": [1], "household_weight": [1.0], **hh_extra}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            family=pd.DataFrame({"family_id": [1]}),
+            spm_unit=pd.DataFrame(
+                {"spm_unit_id": [1], "spm_unit_tenure_type": ["RENTER"]}
+            ),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+
+    # Round 65 P0 #1: Numeric California block 60371011101000 is padded to 060371011101000 (not rejected as AS 60).
+    for ca_bg in (60371011101000, 60371011101000.0):
+        ms_ca = Microsimulation(dataset=_mk_single(2026, block_geoid=[ca_bg]))
+        assert ms_ca.calculate("block_geoid", 2026).tolist() == ["060371011101000"]
+        assert int(ms_ca.calculate("state_fips", 2026).values[0]) == 6
+
+    # Round 65 P0 #2: Subsample remaps _coarse_geo_slots onto baseline branch too.
+    ds_sub_b = USSingleYearDataset(
+        time_period=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_household_id": [1, 2],
+                "person_tax_unit_id": [1, 2],
+                "person_family_id": [1, 2],
+                "person_spm_unit_id": [1, 2],
+                "person_marital_unit_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [10_000.0, 10_000.0],
+                "pre_subsidy_rent": [40_000.0, 40_000.0],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [0.0, 1.0],
+                "block_geoid": ["090010101011000", "060371011101000"],
+                "bedrooms": [2, 2],
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+        family=pd.DataFrame({"family_id": [1, 2]}),
+        spm_unit=pd.DataFrame(
+            {"spm_unit_id": [1, 2], "spm_unit_tenure_type": ["RENTER", "RENTER"]}
+        ),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+    )
+    sim_b = Microsimulation(dataset=ds_sub_b)
+    sim_b.set_input("county_fips", 2026, [None, "09001"])
+    sim_b.baseline = sim_b.get_branch("baseline")
+    sim_b.subsample(1)
+    assert float(
+        sim_b.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(23_844.0, abs=1.0)
+    assert float(
+        sim_b.baseline.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 65 P1 #1: Out-of-range float ordinal 65568.0 raises GeographyConflictError (never wraps).
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_single(2026, state_name=[65568.0]))
+
+    # Round 65 P1 #2: Sparse float state_name=[32.0, NaN] with block_geoid=["", "090010101011000"] resolves [36, 9].
+    ds_sparse = USSingleYearDataset(
+        time_period=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_household_id": [1, 2],
+                "person_tax_unit_id": [1, 2],
+                "person_family_id": [1, 2],
+                "person_spm_unit_id": [1, 2],
+                "person_marital_unit_id": [1, 2],
+                "age": [35, 35],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "state_name": [32.0, np.nan],
+                "block_geoid": ["", "090010101011000"],
+            }
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+        family=pd.DataFrame({"family_id": [1, 2]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1, 2]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+    )
+    ms_sparse = Microsimulation(dataset=ds_sparse)
+    assert ms_sparse.calculate("state_fips", 2026).tolist() == [36, 9]
+
+    # Round 65 P1 #3: Numeric missing block_geoid=[0.0] / [0] / [NaN] writes back [""] cleanly.
+    for blank_bg in (0.0, 0, np.nan):
+        ms_blank = Microsimulation(
+            dataset=_mk_single(
+                2026, state_fips=[9], county_fips=["09001"], block_geoid=[blank_bg]
+            )
+        )
+        assert ms_blank.calculate("block_geoid", 2026).tolist() == [""]
