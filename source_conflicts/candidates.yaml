@@ -23442,6 +23442,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
     - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/blind_child.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/disabled_child.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11663
   state: ruled

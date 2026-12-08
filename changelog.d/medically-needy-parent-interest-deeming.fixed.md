@@ -1,0 +1,1 @@
+Count a parent's interest and dividends in the income Medicaid's medically needy test deems to a blind child in Connecticut and to a blind or disabled child in Hawaii and Illinois, where the state's deeming rule counts them.

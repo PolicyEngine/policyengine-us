@@ -109,3 +109,235 @@
   output:
     # 20,400 - 12 x 20 = 20,160.
     medicaid_medically_needy_ssi_countable_income_monthly: 20_160
+
+# Cases 9 to 15 deem a parent's income to a child. The parent earns 3,000 a
+# month and has 10 a month of interest. SSI leaves the interest out:
+# (3,000 - 20 - 65) / 2 - 994 = 463.50 a month. Where the state counts it, the
+# interest takes 10 of the 20 exclusion: (3,000 - 10 - 65) / 2 - 994 = 468.50.
+- name: Case 9, Hawaii counts a parent's interest for a blind child and a disabled child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_blind: true
+      person2:
+        age: 9
+        is_ssi_disabled: true
+      person3:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: HI
+  output:
+    # (463.50 / 2 - 20) x 12 = 2,541 for each child.
+    ssi_countable_income: [2_541, 2_541, 0]
+    # (468.50 / 2 - 20) x 12 = 2,571 for each child (HAR 17-1724.1-16(5)(A)).
+    medicaid_medically_needy_ssi_countable_income_monthly: [2_571, 2_571, 0]
+
+- name: Case 10, Illinois counts a parent's interest for a blind child and a disabled child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_blind: true
+      person2:
+        age: 9
+        is_ssi_disabled: true
+      person3:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IL
+  output:
+    # (468.50 / 2 - 20) x 12 = 2,571 for each child (89 Ill. Adm. Code 120.10(b)).
+    medicaid_medically_needy_ssi_countable_income_monthly: [2_571, 2_571, 0]
+
+- name: Case 11, Connecticut counts a parent's interest for a blind child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_blind: true
+      person2:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # (463.50 - 20) x 12 = 5,322.
+    ssi_countable_income: [5_322, 0]
+    # (468.50 - 20) x 12 = 5,382 (UPM 5020.75 C and 5020.65 C).
+    medicaid_medically_needy_ssi_countable_income_monthly: [5_382, 0]
+
+- name: Case 12, Connecticut leaves out a parent's interest for a disabled child who is not blind.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_ssi_disabled: true
+      person2:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # UPM 5020.75 A.1.b deems a parent's income only to a blind child, so no
+    # state rule adds the interest: (463.50 - 20) x 12 = 5,322.
+    medicaid_medically_needy_ssi_countable_income_monthly: [5_322, 0]
+
+- name: Case 13, New Hampshire leaves out a parent's interest for a blind child and a disabled child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_blind: true
+      person2:
+        age: 9
+        is_ssi_disabled: true
+      person3:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NH
+  output:
+    # New Hampshire counts a person's own interest, and no rule counts a
+    # parent's (AAM 615.01, He-W 852.02(a)): (463.50 / 2 - 20) x 12 = 2,541.
+    medicaid_senior_or_disabled_unearned_income: [0, 0, 120]
+    medicaid_medically_needy_ssi_countable_income_monthly: [2_541, 2_541, 0]
+
+- name: Case 14, a supplied SSI parent deemed amount is used as given.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_blind: true
+        ssi_unearned_income_deemed_from_ineligible_parent: 6_000
+      person2:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # 6,000 - 12 x 20 = 5,760.
+    medicaid_medically_needy_ssi_countable_income_monthly: [5_760, 0]
+
+- name: Case 15, a supplied monthly SSI parent deemed amount is used as given.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_blind: true
+        # 6,000 a year is 500 for each month.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 6_000
+      person2:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # 6,000 - 12 x 20 = 5,760.
+    medicaid_medically_needy_ssi_countable_income_monthly: [5_760, 0]
