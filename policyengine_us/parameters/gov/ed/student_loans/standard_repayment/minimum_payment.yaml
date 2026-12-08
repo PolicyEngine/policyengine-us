@@ -1,6 +1,8 @@
 description: The Department of Education requires monthly payments of at least this amount under the standard repayment plan, except for the final payment.
+# The earliest value is dated from the July 1, 2003 edition of 34 CFR
+# 685.208(b), the earliest edition checked; the rule may be older.
 values:
-  2016-07-01: 50
+  2003-07-01: 50
 
 metadata:
   unit: currency-USD
@@ -13,3 +15,5 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/FR-2026-05-01/pdf/2026-08556.pdf#page=119
     - title: 34 CFR 685.208(b) (as of November 17, 2016)
       href: https://www.ecfr.gov/on/2016-11-17/title-34/section-685.208#p-685.208(b)
+    - title: 34 CFR 685.208(b) (July 1, 2003 edition)
+      href: https://www.govinfo.gov/content/pkg/CFR-2003-title34-vol3/pdf/CFR-2003-title34-vol3-sec685-208.pdf#page=1
