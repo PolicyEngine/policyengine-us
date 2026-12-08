@@ -676,3 +676,23 @@
     # 0 x $39 or 1 x $39. The omitted child gets $100 at both points.
     ne_child_care_subsidy: [100, 139]
     ne_child_care_subsidy_attendance_reported: {2026: [true, false, true, false]}
+
+- name: Weekday in-home care without an exception receives no payment
+  period: 2025
+  input:
+    age: {2025: 6}
+    state_code: {2025: NE}
+    ne_dhhs_has_special_needs: {2025: false}
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 1_200}
+    ne_child_care_subsidy_eligible: {"2025-09": true, "2025-10": true}
+    ne_child_care_subsidy_countable_income: {"2025-09": 0}
+    ne_child_care_subsidy_family_fee: {"2025-10": 0}
+    ne_child_care_subsidy_provider_type:
+      "2025-09": LICENSE_EXEMPT_IN_HOME
+      "2025-10": LICENSE_EXEMPT_IN_HOME
+    ne_child_care_subsidy_authorized_weekly_hours: {"2025-09": 20, "2025-10": 20}
+    ne_child_care_subsidy_verified_nontraditional_hours: {"2025-09": false, "2025-10": false}
+  output:
+    # One child is below the three-child minimum, and neither exception applies.
+    ne_child_care_subsidy_provider_eligible: {"2025-09": false, "2025-10": false}
+    ne_child_care_subsidy: {"2025-09": 0, "2025-10": 0}

@@ -47,22 +47,19 @@ class ne_child_care_subsidy(Variable):
         private_charge = bill_share + split_bill * spm_unit.project(
             unshared_bill / max_(spm_unit.sum(split_bill), 1)
         )
-        provider = person("ne_child_care_subsidy_provider_type", period)
+        # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
+        # provider for each child the state pays for.
+        covered = eligible_child & person(
+            "ne_child_care_subsidy_provider_eligible", period
+        )
         if not p.provider_rate_model_in_effect:
-            # Use the reported provider category in the expense approximation
-            # before the provider-rate matrix takes effect.
-            covered = eligible_child & (provider != NEChildCareSubsidyProviderType.NONE)
             childcare_expenses = spm_unit.sum(private_charge * covered)
             income = spm_unit("ne_child_care_subsidy_countable_income", period)
             fpg = spm_unit("spm_unit_fpg", period)
             fee_applies = income > fpg * p.fpg_fraction.fee_free_limit
             family_fee = where(fee_applies, p.rate * income, 0)
             return max_(childcare_expenses - family_fee, 0)
-        # 392 NAC 2-004(H) and 3-001.02(C) also require an approved, enrolled
-        # provider for each child the state pays for.
-        covered = eligible_child & person(
-            "ne_child_care_subsidy_provider_eligible", period
-        )
+        provider = person("ne_child_care_subsidy_provider_type", period)
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
         # A daily rate of zero from reported attendance still caps payment.
         # Fall back to the bill share when the care schedule is unreported.
