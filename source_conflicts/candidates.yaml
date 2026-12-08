@@ -17697,6 +17697,34 @@ candidates:
     limit/self_only.yaml, limit/family.yaml). The statute-first rule requires changing conflicting projections;
     verify the statutory window substitution first, and preserve the distinction from published limits fixed through
     2027.'
+- id: us:hud-hotma-medical-expense-threshold-effective-date
+  program: housing-assistance
+  years:
+    from: 2024
+    to: 2026
+    type: calendar
+  question: Which medical expense threshold applies to the national baseline for new admissions during the HOTMA compliance transition?
+  sources:
+  - kind: statute
+    citation: 42 USC § 1437a(b)(5)(D)
+    url: https://uscode.house.gov/us/usc/t42/s1437a/
+  - kind: regulation
+    citation: HOTMA final rule, 88 FR 9600 and 9659 (24 CFR § 5.611(a)(3))
+    url: https://www.govinfo.gov/content/pkg/FR-2023-02-14/pdf/2023-01617.pdf#page=1
+  - kind: guidance
+    citation: HUD Notice PIH 2026-15, Appendices A and B
+    url: https://www.hud.gov/sites/dfiles/hudclips/documents/PIH-2026-15.pdf#page=5
+  readings:
+    statute: Apply the 10% threshold in 42 USC § 1437a(b)(5)(D) beginning January 1, 2024, the effective date of the final rule implementing it.
+    other: Under HUD's enforcement schedule, PHAs that had yet to implement the deduction could still use the legacy 3% threshold. The July 1, 2025 deadline covered selected provisions. For most PHAs, HUD begins enforcing full compliance on January 1, 2027.
+  example: In 2025, a new applicant age 65 with $10,000 of HUD annual income and $1,500 in unreimbursed medical expenses has $8,975 of adjusted income under HOTMA ($500 medical and $525 elderly deductions). Using both legacy deductions would give $8,400 ($1,200 medical and $400 elderly deductions). The old model combined the legacy medical threshold with the HOTMA elderly deduction and gave $8,275.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hud/adjusted_income/deductions/moop/threshold.yaml
+    prs: []
+  state: ruled
+  note: The standard rule assumes a new admission without a hardship exemption. Agency-specific implementation dates and the hardship provisions under 24 CFR § 5.611(c) are outside this calculation.
 - id: us:idr-10-year-cap-before-spousal-proration
   program: student-loans
   years:
