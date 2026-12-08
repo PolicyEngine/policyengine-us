@@ -1,6 +1,6 @@
 description: Social Security total benefits.
 values:
-  # Actual (SSA)
+  # Through 2023: SSA benefit payments by calendar year (table 4.A3).
   1957-01-01: 7_404_000_000
   1958-01-01: 8_576_000_000
   1959-01-01: 10_298_000_000
@@ -68,7 +68,11 @@ values:
   2021-01-01: 1_133_191_000_000
   2022-01-01: 1_231_707_000_000
   2023-01-01: 1_379_268_000_000
+  # From 2024: CBO Social Security outlays by fiscal year, so growth from
+  # 2023 to 2024 mixes a calendar year with a fiscal year.
+  # 2024: fiscal-year actual from CBO's January 2025 projections.
   2024-01-01: 1_454_424_000_000
+  # 2025: fiscal-year actual from CBO's February 2026 projections. 2026 on:
   # CBO February 2026 baseline projections.
   2025-01-01: 1_575_309_000_000
   2026-01-01: 1_665_942_000_000
