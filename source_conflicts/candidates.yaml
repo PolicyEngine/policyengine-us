@@ -2061,6 +2061,39 @@ candidates:
   state: ruled
   note: 'The October 2026 statute-first ruling requires changing the $250 result if the complete-dependent reading
     is confirmed; resolve whether the statute itself permits the exception. Code not yet on main: co_low_income_cdcc.'
+- id: us-co:ctc-2026-inflation-adjusted-income-limits
+  program: income-tax
+  years:
+    from: 2026
+    to: 2026
+    type: tax
+  question: Which AGI limits apply to the regular Colorado child tax credit for tax year 2026?
+  sources:
+  - kind: statute
+    citation: C.R.S. 39-22-129(4.5) and (8), HB23-1112 section 2
+    url: https://leg.colorado.gov/sites/default/files/2023a_1112_signed.pdf#page=6
+  - kind: guidance
+    citation: Colorado DOR Income Tax Topics, Child Tax Credit, November 2026, PDF page 3
+    url: https://tax.colorado.gov/sites/default/files/2026-11/ITT_Child_Tax_Credit_Nov_2026.pdf#page=3
+  - kind: guidance
+    citation: Colorado DOR Child Tax Credit and Earned Income Tax Credit FAQs, Upcoming Changes
+    url: https://tax.colorado.gov/ctc-eitc-faqs
+  readings:
+    statute: Subsection (8) requires inflation adjustments. DOR's November 2026 schedule publishes non-joint
+      limits of $27,000, $52,000 and $79,000 and joint limits of $37,000, $62,000 and $89,000.
+    other: The FAQ on upcoming 2026 changes repeats the 2025 maximum AGI figures of $77,000 and $87,000.
+  example: A married separate filer with one eligible child and $79,000 of AGI receives $200 under the
+    published 2026 schedule. Applying the FAQ cutoff gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/head_of_household.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/joint.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/separate.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/single.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/surviving_spouse.yaml
+    prs: []
+  state: ruled
 - id: us-co:deduction-addback-agi-boundary
   program: income-tax
   years:
