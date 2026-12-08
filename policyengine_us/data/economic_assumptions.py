@@ -31,6 +31,11 @@ _EXACT_YEAR_COLA_OVERRIDES = (
     "ss_calculator_cola_override",
 )
 
+# Exact-year derived population aggregates depend on a single year's baseline
+# enrollment and weighting, so generated future years drop them to force
+# recomputation rather than silently carrying base-year values forward.
+_EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
+
 MICRODATA_UPRATING_OVERRIDES = {
     "american_opportunity_credit": DEFAULT_MICRODATA_UPRATING,
     "cdcc_relevant_expenses": DEFAULT_MICRODATA_UPRATING,
@@ -111,9 +116,12 @@ def extend_single_year_dataset(
     covered by the CPI-U parameter (gov.bls.cpi.cpi_u).
 
     Variables without an uprating parameter are carried forward unchanged,
-    except the four component COLA overrides and ``ss_calculator_cola_override``.
-    Those exact-year decisions become automatic (``-1``) in generated rows;
-    the supplied base year and legacy COLA-withheld booleans are preserved.
+    except the four component COLA overrides and ``ss_calculator_cola_override``
+    (which become automatic ``-1`` in generated rows; the supplied base year
+    and legacy COLA-withheld booleans are preserved) and exact-year derived
+    population-aggregate columns such as ``medicaid_slcsp_relative_cost_index``
+    (which are dropped in generated years so they are recomputed rather than
+    carried forward stale).
     """
     if system is None:
         from policyengine_us.system import system as _system
@@ -139,6 +147,9 @@ def extend_single_year_dataset(
         for name in _EXACT_YEAR_COLA_OVERRIDES:
             if name in next_year.person:
                 next_year.person[name] = -1
+        for name in _EXACT_YEAR_DERIVED_COLUMNS:
+            if name in next_year.person:
+                del next_year.person[name]
         datasets.append(next_year)
 
     multi_year_dataset = USMultiYearDataset(datasets=datasets)

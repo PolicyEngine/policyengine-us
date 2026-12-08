@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.charitable_deduction_for_non_itemizers import (
+    non_itemizer_charitable_deduction,
+)
 
 
 class hi_itemizes(Variable):
@@ -22,5 +25,7 @@ class hi_itemizes(Variable):
         eligible = tax_unit("hi_itemized_deductions_eligible", period)
         itemized = tax_unit("hi_itemized_deductions", period)
         standard = tax_unit("hi_standard_deduction", period)
-        nonitemizer_charity = tax_unit("charitable_deduction_for_non_itemizers", period)
+        nonitemizer_charity = non_itemizer_charitable_deduction(
+            tax_unit, period, parameters, "hi_agi"
+        )
         return required | (eligible & (itemized > standard + nonitemizer_charity))

@@ -39,7 +39,7 @@ class ira_219g_taxable_social_security(Variable):
         gross = tax_unit.sum(gross)
         gross += tax_unit("section_911_excluded_income", period)
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            gross += add(tax_unit, period, ["basic_income"])
+            gross += add(tax_unit, period, ["filer_basic_income"])
         revoked = p.income.revoked_deductions
         deductions = [
             d
