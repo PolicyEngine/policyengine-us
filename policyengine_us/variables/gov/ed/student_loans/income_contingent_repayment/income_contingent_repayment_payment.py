@@ -35,12 +35,20 @@ class income_contingent_repayment_payment(Variable):
         "income percentage factor at that income, and discretionary income "
         "above the poverty guideline for their own family size "
         "(income_driven_repayment_dependent_family_size). The factor comes "
-        "from the single table, or from the married or head of household "
-        "table for a dependent who lives with their spouse "
-        "(dependent_lives_with_spouse), since a dependent files no joint "
-        "return. The claiming taxpayer's income does not enter. A borrower "
-        "with a Direct Loan made on or after July 1, 2026 cannot use the "
-        "plan (income_driven_repayment_eligible) and owes nothing under it. "
+        "from the married or head of household table for a married dependent "
+        "and the single table otherwise, since a dependent files no joint "
+        "return. A dependent is married who lives with their spouse "
+        "(dependent_lives_with_spouse) or is separated from them "
+        "(is_separated), unless legally separated under a decree of divorce "
+        "or separate maintenance (is_separated_under_decree), which IRC "
+        "7703(a)(2) treats as not married. A married dependent who lives "
+        "apart from their spouse for another reason is not identified and "
+        "uses the single table. The claiming taxpayer's income does not "
+        "enter. A borrower with a Direct Loan made on or after July 1, 2026 "
+        "cannot use the plan and owes nothing under it: "
+        "income_driven_repayment_eligible excludes them, and the payment "
+        "checks the date itself, so the bar holds when that flag is set as "
+        "an input. "
         "The other limits "
         "on who can repay under the plan are not modeled: repaying under the "
         "plan on July 1, 2024, and the plan's end on June 30, 2028 "
@@ -65,12 +73,14 @@ class income_contingent_repayment_payment(Variable):
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(g)(2)",
         "https://www.govinfo.gov/content/pkg/FR-2026-05-01/pdf/2026-08556.pdf#page=123",
         "https://www.govinfo.gov/content/pkg/FR-2026-06-09/pdf/2026-11540.pdf#page=2",
+        "https://www.law.cornell.edu/uscode/text/26/7703#a_2",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.ed.student_loans.income_contingent_repayment
-        balance = person("federal_student_loan_balance", period.this_year)
-        annual_rate = person("federal_student_loan_interest_rate", period.this_year)
+        year = period.this_year
+        balance = person("federal_student_loan_balance", year)
+        annual_rate = person("federal_student_loan_interest_rate", year)
         number_of_payments = p.repayment_period * MONTHS_IN_YEAR
         fixed_payment = amortized_monthly_payment(
             balance, annual_rate, number_of_payments
@@ -79,11 +89,16 @@ class income_contingent_repayment_payment(Variable):
         # income. A borrower claimed as a tax dependent uses their own income
         # and family size (685.209(b)(9), (b)(10), (e)(1)(ii)). Their factor
         # comes from the single table unless they are married, when the
-        # married or head of household table applies.
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
-        is_married = person("dependent_lives_with_spouse", period.this_year)
+        # married or head of household table applies. An informal
+        # separation leaves them married; only a decree of divorce or
+        # separate maintenance ends the marriage (IRC 7703(a)(2)).
+        is_dependent = person("is_tax_unit_dependent", year)
+        lives_with_spouse = person("dependent_lives_with_spouse", year)
+        is_separated = person("is_separated", year)
+        separated_under_decree = person("is_separated_under_decree", year)
+        is_married = (lives_with_spouse | is_separated) & ~separated_under_decree
         dependent_factor = income_contingent_repayment_factor(
-            person(DEPENDENT_BORROWER_INCOME, period.this_year),
+            person(DEPENDENT_BORROWER_INCOME, year),
             ~is_married,
             period,
             parameters,
@@ -109,5 +124,9 @@ class income_contingent_repayment_payment(Variable):
         )
         # 20 U.S.C. 1087e(d)(6)-(7) and 34 CFR 685.209(c)(5)(i)(C), (d)(5)
         # limit the plan to borrowers with no Direct Loan made on or after
-        # July 1, 2026, through income_driven_repayment_eligible.
-        return min_(adjusted_payment, balance)
+        # July 1, 2026. income_driven_repayment_eligible applies the same
+        # date; checking it here keeps the bar when that flag is an input.
+        has_new_loan = person(
+            "has_federal_student_loan_made_on_or_after_2026_07_01", year
+        )
+        return where(has_new_loan, 0, min_(adjusted_payment, balance))

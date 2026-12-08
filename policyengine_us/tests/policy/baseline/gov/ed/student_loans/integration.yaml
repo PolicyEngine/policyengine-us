@@ -232,3 +232,104 @@
       2026-10: [0, 0]
     income_contingent_repayment_payment:
       2026-10: [0, 0]
+
+- name: Setting income_driven_repayment_eligible as an input doesn't open the legacy plans to a loan made on or after July 1, 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 24
+        federal_student_loan_balance: 40_000
+        federal_student_loan_interest_rate: 0.06
+        has_federal_student_loan_made_on_or_after_2026_07_01: true
+        income_driven_repayment_eligible:
+          2026-10: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 61_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # The same borrower as the third case, with the eligibility flag forced
+    # on. Without the date check in each payment, IBR, PAYE and ICR would be
+    # 444.08, 308.83 and 374.57. 34 CFR 685.209(c)(4)(v), (c)(5)(i)(C) and
+    # (d)(5) still bar them.
+    income_driven_repayment_eligible:
+      2026-10: true
+    income_based_repayment_payment:
+      2026-10: 0
+    pay_as_you_earn_payment:
+      2026-10: 0
+    income_contingent_repayment_payment:
+      2026-10: 0
+
+- name: An input family size changes a dependent's IBR, PAYE, SAVE and ICR payments but not RAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        # A family of one, what the model computes for a dependent with no
+        # children. It is entered too, because the test runner gives every
+        # member an input once any member has one.
+        age: 22
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        federal_student_loan_balance: 60_000
+        federal_student_loan_interest_rate: 0.06
+        income_driven_repayment_dependent_adjusted_gross_income: 52_000
+        income_driven_repayment_dependent_family_size: 1
+      person3:
+        # The same borrower with a family size of two entered as an input,
+        # such as for a person they support whom the model does not identify
+        # (685.209(b)(9)(i)(D)).
+        age: 22
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        federal_student_loan_balance: 60_000
+        federal_student_loan_interest_rate: 0.06
+        income_driven_repayment_dependent_adjusted_gross_income: 52_000
+        income_driven_repayment_dependent_family_size: 2
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Guidelines: 15,960 for one and 21,640 for two. Standard 10-year payment
+    # on 60,000: 60,000 x 0.005 / (1 - 1.005 ^ -120) = 666.12, which caps
+    # neither borrower.
+    income_driven_repayment_dependent_family_size: [0, 1, 2]
+    # RAP has no family size: 5% x 52,000 / 12 = 216.67 for both.
+    repayment_assistance_plan_payment:
+      2026-10: [0, 216.67, 216.67]
+    # IBR: 15% x (52,000 - 1.5 x 15,960) / 12 = 15% x 28,060 / 12 = 350.75;
+    # 15% x (52,000 - 1.5 x 21,640) / 12 = 15% x 19,540 / 12 = 244.25.
+    income_based_repayment_payment:
+      2026-10: [0, 350.75, 244.25]
+    # PAYE: 10% x 28,060 / 12 = 233.83; 10% x 19,540 / 12 = 162.83.
+    pay_as_you_earn_payment:
+      2026-10: [0, 233.83, 162.83]
+    # SAVE: 5% x (52,000 - 2.25 x 15,960) / 12 = 5% x 16,090 / 12 = 67.04;
+    # 5% x (52,000 - 2.25 x 21,640) / 12 = 5% x 3,310 / 12 = 13.79.
+    save_plan_payment:
+      2026-10: [0, 67.04, 13.79]
+    # ICR: single factor at 52,000 between 41,769 (80.33%) and 52,462
+    # (88.77%): 80.33 + 8.44 x 10,231 / 10,693 = 88.41%. 12-year payment
+    # 60,000 x 0.005 / (1 - 1.005 ^ -144) = 585.51; 585.51 x 88.41% = 517.65.
+    # Family of one: 20% x (52,000 - 15,960) / 12 = 600.67, so 517.65.
+    # Family of two: 20% x (52,000 - 21,640) / 12 = 506 < 517.65.
+    income_contingent_repayment_payment:
+      2026-10: [0, 517.65, 506]

@@ -38,8 +38,9 @@ class pay_as_you_earn_payment(Variable):
         "(income_driven_repayment_dependent_family_size), with no spousal "
         "proration; the claiming taxpayer's income and loans do not enter. A "
         "borrower with a Direct Loan made on or after July 1, 2026 cannot use "
-        "the plan (income_driven_repayment_eligible) and owes nothing under "
-        "it. The "
+        "the plan and owes nothing under it: income_driven_repayment_eligible "
+        "excludes them, and the payment checks the date itself, so the bar "
+        "holds when that flag is set as an input. The "
         "other limits on who can repay under the plan are not modeled: being "
         "a new borrower under 34 CFR 685.209(b)(13)(i), repaying under the "
         "plan on July 1, 2024, and the plan's end on June 30, 2028 "
@@ -94,5 +95,10 @@ class pay_as_you_earn_payment(Variable):
         )
         # 20 U.S.C. 1087e(d)(1) and (d)(7)(A) and 34 CFR 685.209(c)(4)(v),
         # (d)(5) limit the plan to borrowers with no Direct Loan made on or
-        # after July 1, 2026, through income_driven_repayment_eligible.
-        return min_(adjusted_payment, balance)
+        # after July 1, 2026. income_driven_repayment_eligible applies the
+        # same date; checking it here keeps the bar when that flag is an
+        # input.
+        has_new_loan = person(
+            "has_federal_student_loan_made_on_or_after_2026_07_01", period.this_year
+        )
+        return where(has_new_loan, 0, min_(adjusted_payment, balance))

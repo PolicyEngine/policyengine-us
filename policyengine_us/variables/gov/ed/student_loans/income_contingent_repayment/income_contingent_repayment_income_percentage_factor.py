@@ -21,8 +21,8 @@ class income_contingent_repayment_income_percentage_factor(Variable):
         "the first row or above the last row takes that row's factor. This is "
         "the factor for the head and spouse of the tax unit. A borrower "
         "claimed as a tax dependent takes the factor at their own income, "
-        "from the single table or, if they live with their spouse, the "
-        "married or head of household table; see "
+        "from the married or head of household table if they are married "
+        "and the single table otherwise; see "
         "income_contingent_repayment_payment."
     )
     unit = "/1"
