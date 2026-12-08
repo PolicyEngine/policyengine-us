@@ -17,6 +17,7 @@ def test_minnesota_ccap_recovers_fips_with_stored_unknown_county():
                 "person_family_id": household_ids,
                 "person_marital_unit_id": household_ids,
                 "age": [0, 0, 0],
+                "childcare_hours_per_day": [9, 9, 9],
                 "childcare_hours_per_week": [45, 45, 45],
             }
         ),
@@ -44,4 +45,4 @@ def test_minnesota_ccap_recovers_fips_with_stored_unknown_county():
     rate = simulation.calculate("mn_ccap_provider_rate", month)
 
     # Becker and Hennepin pay $205 and $250 a week for infant family care.
-    assert rate.values == pytest.approx([888.33, 888.33, 1083.33], abs=0.01)
+    assert rate.tolist() == pytest.approx([888.33, 888.33, 1083.33], abs=0.01)
