@@ -23446,6 +23446,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/disabled_child.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11663
+    - https://github.com/PolicyEngine/policyengine-us/pull/12021
   state: ruled
   note: Ruled 2026-12-03 for the regulation by the project lead for the Medicaid fixes. PolicyEngine counts interest
     and dividends for Illinois, as the rule does. Section 120.382(a) now holds only paragraphs (1) and (2), so the
