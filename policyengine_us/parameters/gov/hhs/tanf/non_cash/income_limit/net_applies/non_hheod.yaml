@@ -66,6 +66,8 @@ ID:
 IL:
   2015-10-01: false
 IN:
+  # Senate Enrolled Act 1 (2026) ends BBCE in Indiana from July 1, 2026
+  # (see asset_limit), so this value has no effect after that date.
   2018-01-01: true
 KY:
   2015-10-01: false

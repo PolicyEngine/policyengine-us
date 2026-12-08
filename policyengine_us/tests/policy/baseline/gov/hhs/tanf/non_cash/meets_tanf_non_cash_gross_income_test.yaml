@@ -380,3 +380,31 @@
       2016: NY
   output:
     meets_tanf_non_cash_gross_income_test: true
+
+# Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024: an assistance
+# group with gross income at or below 200% of the federal poverty level is
+# categorically eligible. Before that date the BBCE limit is 130% for groups
+# without an elderly or disabled member. $2,000 a month for one person is
+# above 130% (1,631.50 on the 2024 guideline of $15,060) and below 200%
+# (2,510).
+- name: Ohio one-person group with $2,000 monthly gross income fails the BBCE gross test in September 2024.
+  period: 2024-09
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: false
+    state_code:
+      2024: OH
+  output:
+    meets_tanf_non_cash_gross_income_test: false
+
+- name: Ohio one-person group with $2,000 monthly gross income passes the BBCE gross test from October 2024.
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: false
+    state_code:
+      2024: OH
+  output:
+    meets_tanf_non_cash_gross_income_test: true
