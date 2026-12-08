@@ -74,7 +74,7 @@ KY: # *
 LA:
   2015-10-01: -.inf
   # From November 15, 2026, Louisiana's BBCE asset test uses the federal SNAP
-  # resource limits (see uses_snap_asset_limit), so this value has no effect
+  # resource limits (see la/uses_snap_asset_limit), so this value has no effect
   # after that date.
   2020-04-01: .inf
 ME:

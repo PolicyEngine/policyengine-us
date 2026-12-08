@@ -26,11 +26,11 @@ class meets_tanf_non_cash_asset_test(Variable):
         tx_vehicle_value = max_(vehicle_value - vehicle_exemption, 0)
         assets = assets + where(state == "TX", tx_vehicle_value, 0)
         asset_limit = limits.asset_limit[state]
-        # Some states (Louisiana from November 15, 2026) apply the federal SNAP
-        # resource limits, which depend on whether the household has an
-        # elderly or disabled member, to BBCE households.
+        # Louisiana (from November 15, 2026) applies the federal SNAP resource
+        # limits, which depend on whether the household has an elderly or
+        # disabled member, to BBCE households.
         return where(
-            limits.uses_snap_asset_limit[state],
+            (state == "LA") & limits.la.uses_snap_asset_limit,
             spm_unit("meets_snap_asset_test", period),
             assets <= asset_limit,
         )

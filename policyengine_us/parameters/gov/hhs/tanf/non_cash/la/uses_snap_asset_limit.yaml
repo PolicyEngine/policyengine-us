@@ -1,6 +1,5 @@
-description: Whether a state's SNAP BBCE asset test uses the federal SNAP resource limits, which depend on whether the household has an elderly or disabled member, instead of a single state asset limit.
-# States not listed use the single limit in asset_limit.
-LA:
+description: Louisiana applies the federal SNAP resource limits, which depend on whether the household has an elderly or disabled member, as its SNAP BBCE asset test if this is true.
+values:
   2015-10-01: false
   # Louisiana SNAP Policy Manual E-280 (effective November 15, 2026) counts the
   # resources of broad-based categorically eligible households and compares
@@ -14,7 +13,7 @@ LA:
 metadata:
   unit: bool
   period: year
-  label: SNAP BBCE asset test uses the federal SNAP resource limits
+  label: Louisiana SNAP BBCE asset test uses the federal SNAP resource limits
   reference:
     - title: "Louisiana SNAP Policy Manual E-280, Categorically Eligible Households (effective November 15, 2026): BBCE household resources are counted against the resource limit"
       href: https://public.powerdms.com/LADCFS/documents/398402
@@ -22,5 +21,3 @@ metadata:
       href: https://public.powerdms.com/LADCFS/documents/398860
     - title: "USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Louisiana row and footnote 3"
       href: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
-  breakdown:
-  - state_code
