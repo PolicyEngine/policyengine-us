@@ -1,3 +1,10 @@
+## [2.185.2] - 2026-12-08
+
+### Changed
+
+- Split the New York supplemental tax formula into recapture base, incremental benefit, phase-in fraction and high-AGI flat-rate variables.
+
+
 ## [2.185.1] - 2026-12-08
 
 ### Fixed
