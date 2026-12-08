@@ -10176,3 +10176,36 @@ def test_round85_us_fixes():
     assert float(
         ms_ct_sub_rep.calculate("housing_assistance", 2026).iloc[0]
     ) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 86 #1: Branch setting ONLY person_id for 2026 (no other 2026 column)
+    # still exports person_id__2026 and preserves 2026 wi_cts on replay.
+    alt_only_pid = Microsimulation(
+        dataset=USMultiYearDataset(datasets=[_mk_r85_wi(2025)])
+    ).get_branch("alt")
+    alt_only_pid.set_input("person_id", 2026, [11, 22])
+    alt_only_pid_orig = float(alt_only_pid.calculate("wi_cts", 2026).sum())
+    alt_only_pid_rep = Microsimulation(dataset=alt_only_pid.to_input_dataframe())
+    assert alt_only_pid_rep.calculate("person_id", 2026).tolist() == [11, 22]
+    assert float(alt_only_pid_rep.calculate("wi_cts", 2026).sum()) == pytest.approx(
+        alt_only_pid_orig, abs=1e-2
+    )
+
+    # Round 86 #2: DataFrame-loaded simulation without household_id__* columns still
+    # remaps _coarse_geo_slots & _coarse_geo_constraints across subsample() + replay.
+    full_ct_df = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[_mk_r85_ct_sub(2025), _mk_r85_ct_sub(2026)]
+        )
+    ).to_input_dataframe()
+    noid_df = full_ct_df.drop(
+        columns=[c for c in full_ct_df.columns if c.startswith("household_id__")]
+    )
+    ms_noid = Microsimulation(dataset=noid_df)
+    ms_noid.subsample(n=1, time_period=2026)
+    assert float(
+        ms_noid.calculate("housing_assistance", 2026).iloc[0]
+    ) == pytest.approx(23_844.0, abs=1.0)
+    ms_noid_rep = Microsimulation(dataset=ms_noid.to_input_dataframe())
+    assert float(
+        ms_noid_rep.calculate("housing_assistance", 2026).iloc[0]
+    ) == pytest.approx(23_844.0, abs=1.0)

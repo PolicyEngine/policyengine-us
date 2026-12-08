@@ -1172,6 +1172,64 @@ class SPMSimulationMixin:
             and "household_id" in self.tax_benefit_system.variables
             else None
         )
+        import numpy as np
+
+        fallback_hh_ids = (
+            np.asarray(self.populations["household"].ids).tolist()
+            if "household" in self.populations
+            else None
+        )
+        phh_id_holder = (
+            self.get_holder("person_household_id")
+            if (
+                pre_slots
+                or pre_coarse
+                or pre_barriers
+                or pre_explicit_moves
+                or pre_inherited_outlying
+                or pre_ds_constraints
+                or pre_coarse_constraints
+            )
+            and "person_household_id" in self.tax_benefit_system.variables
+            else None
+        )
+
+        def _resolve_hh_ids_for_year(hh_h, hh_ps, phh_h, phh_ps, y_str: str, fallback):
+            hh_arr = None
+            if hh_h is not None:
+                if y_str != "__scalar__":
+                    p_obj = periods_.period(y_str)
+                    hh_arr = hh_h.get_array(p_obj, self.branch_name)
+                if hh_arr is None and hh_ps:
+                    hh_arr = hh_h.get_array(hh_ps[0], self.branch_name)
+            if hh_arr is not None:
+                return np.asarray(hh_arr).tolist()
+            if phh_h is not None and "household" in self.populations:
+                phh_arr = None
+                if y_str != "__scalar__":
+                    p_obj = periods_.period(y_str)
+                    phh_arr = phh_h.get_array(p_obj, self.branch_name)
+                if phh_arr is None and phh_ps:
+                    phh_arr = phh_h.get_array(phh_ps[0], self.branch_name)
+                if phh_arr is not None:
+                    n_hh = self.populations["household"].count
+                    members_hh = np.asarray(
+                        self.populations["household"].members_entity_id
+                    ).tolist()
+                    phh_list = np.asarray(phh_arr).tolist()
+                    out = list(fallback) if fallback is not None else [None] * n_hh
+                    seen: set[int] = set()
+                    for p_i, hh_i in enumerate(members_hh):
+                        if (
+                            0 <= hh_i < n_hh
+                            and hh_i not in seen
+                            and p_i < len(phh_list)
+                        ):
+                            out[hh_i] = phh_list[p_i]
+                            seen.add(hh_i)
+                    return out
+            return fallback
+
         if (
             pre_slots
             or pre_coarse
@@ -1180,29 +1238,40 @@ class SPMSimulationMixin:
             or pre_inherited_outlying
             or pre_ds_constraints
             or pre_coarse_constraints
-        ) and hh_id_holder is not None:
-            import numpy as np
-
-            known_hh_ps = sorted(
-                hh_id_holder.get_known_periods(), key=lambda p: p.start
+        ) and (
+            hh_id_holder is not None
+            or phh_id_holder is not None
+            or fallback_hh_ids is not None
+        ):
+            known_hh_ps = (
+                sorted(hh_id_holder.get_known_periods(), key=lambda p: p.start)
+                if hh_id_holder is not None
+                else []
             )
+            known_phh_ps = (
+                sorted(phh_id_holder.get_known_periods(), key=lambda p: p.start)
+                if phh_id_holder is not None
+                else []
+            )
+
+            def _hh_ids_for_year(y_str: str):
+                return _resolve_hh_ids_for_year(
+                    hh_id_holder,
+                    known_hh_ps,
+                    phh_id_holder,
+                    known_phh_ps,
+                    y_str,
+                    fallback_hh_ids,
+                )
 
             def _capture_slot_hh_ids(slot_map, *, keep_empty_keys: bool = False):
                 captured = {}
                 for y_str, old_idxs in (slot_map or {}).items():
                     if not old_idxs and not keep_empty_keys:
                         continue
-                    hh_arr = None
-                    if y_str != "__scalar__":
-                        p_obj = periods_.period(y_str)
-                        hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
-                    if hh_arr is None and known_hh_ps:
-                        hh_arr = hh_id_holder.get_array(
-                            known_hh_ps[0], self.branch_name
-                        )
-                    if hh_arr is None:
+                    hh_list = _hh_ids_for_year(y_str)
+                    if hh_list is None:
                         continue
-                    hh_list = np.asarray(hh_arr).tolist()
                     ids_at_y = {hh_list[i] for i in old_idxs if 0 <= i < len(hh_list)}
                     if ids_at_y or keep_empty_keys:
                         captured[y_str] = ids_at_y
@@ -1216,13 +1285,9 @@ class SPMSimulationMixin:
             for y_str, row_map in (pre_ds_constraints or {}).items():
                 if not row_map:
                     continue
-                p_obj = periods_.period(y_str)
-                hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
-                if hh_arr is None and known_hh_ps:
-                    hh_arr = hh_id_holder.get_array(known_hh_ps[0], self.branch_name)
-                if hh_arr is None:
+                hh_list = _hh_ids_for_year(y_str)
+                if hh_list is None:
                     continue
-                hh_list = np.asarray(hh_arr).tolist()
                 cap_y = {
                     hh_list[i]: dict(c_dict)
                     for i, c_dict in row_map.items()
@@ -1233,13 +1298,9 @@ class SPMSimulationMixin:
             for y_str, row_map in (pre_coarse_constraints or {}).items():
                 if not row_map:
                     continue
-                p_obj = periods_.period(y_str)
-                hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
-                if hh_arr is None and known_hh_ps:
-                    hh_arr = hh_id_holder.get_array(known_hh_ps[0], self.branch_name)
-                if hh_arr is None:
+                hh_list = _hh_ids_for_year(y_str)
+                if hh_list is None:
                     continue
-                hh_list = np.asarray(hh_arr).tolist()
                 cap_y = {
                     hh_list[i]: dict(c_dict)
                     for i, c_dict in row_map.items()
@@ -1377,31 +1438,54 @@ class SPMSimulationMixin:
                 or inherited_outlying_hh_ids
                 or ds_constraint_hh_ids
                 or coarse_constraint_hh_ids
-            ) and "household_id" in self.tax_benefit_system.variables:
-                import numpy as np
-
-                new_hh_holder = self.get_holder("household_id")
-                new_hh_ps = sorted(
-                    new_hh_holder.get_known_periods(), key=lambda p: p.start
+            ) and (
+                "household_id" in self.tax_benefit_system.variables
+                or "household" in self.populations
+            ):
+                new_hh_holder = (
+                    self.get_holder("household_id")
+                    if "household_id" in self.tax_benefit_system.variables
+                    else None
                 )
+                new_hh_ps = (
+                    sorted(new_hh_holder.get_known_periods(), key=lambda p: p.start)
+                    if new_hh_holder is not None
+                    else []
+                )
+                new_phh_holder = (
+                    self.get_holder("person_household_id")
+                    if "person_household_id" in self.tax_benefit_system.variables
+                    else None
+                )
+                new_phh_ps = (
+                    sorted(new_phh_holder.get_known_periods(), key=lambda p: p.start)
+                    if new_phh_holder is not None
+                    else []
+                )
+                new_fallback_hh_ids = (
+                    np.asarray(self.populations["household"].ids).tolist()
+                    if "household" in self.populations
+                    else None
+                )
+
+                def _new_hh_ids_for_year(y_str: str):
+                    return _resolve_hh_ids_for_year(
+                        new_hh_holder,
+                        new_hh_ps,
+                        new_phh_holder,
+                        new_phh_ps,
+                        y_str,
+                        new_fallback_hh_ids,
+                    )
 
                 def _remap_slot_hh_ids(captured, *, keep_empty_keys: bool = False):
                     remapped = {}
                     for y_str, ids_at_y in captured.items():
-                        new_arr = None
-                        if y_str != "__scalar__":
-                            p_obj = periods_.period(y_str)
-                            new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
-                        if new_arr is None and new_hh_ps:
-                            new_arr = new_hh_holder.get_array(
-                                new_hh_ps[0], self.branch_name
-                            )
-                        if new_arr is None:
+                        new_list = _new_hh_ids_for_year(y_str)
+                        if new_list is None:
                             continue
                         new_idxs = {
-                            i
-                            for i, hid in enumerate(np.asarray(new_arr).tolist())
-                            if hid in ids_at_y
+                            i for i, hid in enumerate(new_list) if hid in ids_at_y
                         }
                         if new_idxs or keep_empty_keys:
                             remapped[y_str] = new_idxs
@@ -1417,33 +1501,23 @@ class SPMSimulationMixin:
                     inherited_outlying_hh_ids
                 )
                 for y_str, cap_y in ds_constraint_hh_ids.items():
-                    p_obj = periods_.period(y_str)
-                    new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
-                    if new_arr is None and new_hh_ps:
-                        new_arr = new_hh_holder.get_array(
-                            new_hh_ps[0], self.branch_name
-                        )
-                    if new_arr is None:
+                    new_list = _new_hh_ids_for_year(y_str)
+                    if new_list is None:
                         continue
                     new_map = {
                         i: dict(cap_y[hid])
-                        for i, hid in enumerate(np.asarray(new_arr).tolist())
+                        for i, hid in enumerate(new_list)
                         if hid in cap_y
                     }
                     if new_map:
                         remapped_ds_constraints[y_str] = new_map
                 for y_str, cap_y in coarse_constraint_hh_ids.items():
-                    p_obj = periods_.period(y_str)
-                    new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
-                    if new_arr is None and new_hh_ps:
-                        new_arr = new_hh_holder.get_array(
-                            new_hh_ps[0], self.branch_name
-                        )
-                    if new_arr is None:
+                    new_list = _new_hh_ids_for_year(y_str)
+                    if new_list is None:
                         continue
                     new_map = {
                         i: dict(cap_y[hid])
-                        for i, hid in enumerate(np.asarray(new_arr).tolist())
+                        for i, hid in enumerate(new_list)
                         if hid in cap_y
                     }
                     if new_map:
@@ -1567,9 +1641,22 @@ class SPMSimulationMixin:
                     if "__" in str(c) and str(c).split("__", 1)[1][:4].isdigit()
                 }
             )
+            pid_holder = (
+                self.get_holder("person_id")
+                if "person_id" in self.tax_benefit_system.variables
+                else None
+            )
+            pid_years = set(year_suffixes)
+            if pid_holder is not None:
+                for kp in pid_holder.get_known_periods():
+                    if (
+                        pid_holder.get_array(kp, self.branch_name) is not None
+                        or pid_holder.get_array(kp) is not None
+                    ):
+                        pid_years.add(str(kp.start.year))
             target_id_years = (
-                year_suffixes
-                if year_suffixes
+                sorted(pid_years)
+                if pid_years
                 else [str(self.default_calculation_period)[:4]]
             )
             missing_id_years = (
@@ -1581,11 +1668,6 @@ class SPMSimulationMixin:
             )
             if missing_id_years:
                 frame = frame.copy()
-                pid_holder = (
-                    self.get_holder("person_id")
-                    if "person_id" in self.tax_benefit_system.variables
-                    else None
-                )
                 for id_year in missing_id_years:
                     pid_vals = None
                     if pid_holder is not None:
