@@ -216,32 +216,97 @@ def decode_us_enum_value(var_name: str, val: Any) -> Any:
     return val
 
 
+@lru_cache(maxsize=1)
+def _county_suffix_to_states() -> dict[int, tuple[int, ...]]:
+    """Map 3-digit county suffix (1..999) -> sorted tuple of state FIPS having that county."""
+    from microcosm.geo.countries.us import load_us_spine
+
+    spine = load_us_spine(None)
+    cf_vals = np.unique(spine.int_columns["county_fips"])
+    by_suffix: dict[int, list[int]] = {}
+    for cf_i in cf_vals.tolist():
+        if cf_i >= 1000:
+            sf_i = int(cf_i) // 1000
+            suf_i = int(cf_i) % 1000
+            if suf_i > 0:
+                by_suffix.setdefault(suf_i, []).append(sf_i)
+    return {k: tuple(sorted(set(v))) for k, v in by_suffix.items()}
+
+
+def _expand_short_county_for_constraints(
+    cf_short: str,
+    other_constraints: Mapping[str, Any],
+    *,
+    fallback_sf: int | None = None,
+) -> str:
+    """Expand a 1-3 digit county_fips using explicit state, sibling constraints, or fallback state."""
+    if not (
+        1 <= len(cf_short) <= 3
+        and cf_short.isascii()
+        and cf_short.isdigit()
+        and int(cf_short) > 0
+    ):
+        return ""
+    suf_i = int(cf_short)
+    # 1. Explicit state in sibling constraints takes priority.
+    raw_sf_d = other_constraints.get("state_fips")
+    if raw_sf_d is not None and not isinstance(raw_sf_d, bool):
+        try:
+            iv = int(raw_sf_d)
+            if 1 <= iv <= 99:
+                return f"{iv:02d}{suf_i:03d}"
+        except (TypeError, ValueError):
+            pass
+    for sk in ("state_code", "state_name", "state_code_str"):
+        if sk in other_constraints and other_constraints[sk] is not None:
+            s_tok = str(other_constraints[sk]).strip().upper()
+            sf_mapped = STATE_CODE_TO_FIPS.get(s_tok) or STATE_FULL_NAME_TO_FIPS.get(
+                s_tok
+            )
+            if sf_mapped is not None:
+                return f"{sf_mapped:02d}{suf_i:03d}"
+    # 2. If sibling constraints exist (e.g. in_nyc=True or cross-state zip_code="02861"),
+    # test candidate states that actually have a county with this 3-digit suffix.
+    if other_constraints:
+        cand_states = list(_county_suffix_to_states().get(suf_i, ()))
+        if fallback_sf is not None and fallback_sf in cand_states:
+            cand_states.remove(fallback_sf)
+            cand_states.insert(0, fallback_sf)
+        resolver = _us_resolver()
+        decoded_other = {
+            k: decode_us_enum_value(k, v) for k, v in other_constraints.items()
+        }
+        for sf_cand in cand_states:
+            cf_cand = f"{sf_cand:02d}{suf_i:03d}"
+            try:
+                resolver.resolve({**decoded_other, "county_fips": cf_cand})
+                return cf_cand
+            except GeographyConflictError:
+                continue
+        # No state matched both other_constraints and this short county suffix;
+        # construct a state-qualified code from other_constraints (or fallback)
+        # so the caller raises GeographyConflictError instead of dropping county_fips.
+        try:
+            inferred_sf = resolver.resolve(decoded_other).attributes.get("state_fips")
+            if inferred_sf is not None and 1 <= int(inferred_sf) <= 99:
+                return f"{int(inferred_sf):02d}{suf_i:03d}"
+        except GeographyConflictError:
+            pass
+    if fallback_sf is not None and 1 <= fallback_sf <= 99:
+        return f"{fallback_sf:02d}{suf_i:03d}"
+    return ""
+
+
 def resolve_block_geoid(constraints: Mapping[str, Any]) -> ResolvedGeography:
     """Resolve any compatible subset of household geographic inputs to one block."""
     decoded = {k: decode_us_enum_value(k, v) for k, v in constraints.items()}
     if "county_fips" in decoded:
         cf_c = _clean_county_fips_cell(decoded["county_fips"])
         if 1 <= len(cf_c) <= 3 and cf_c.isascii() and cf_c.isdigit() and int(cf_c) > 0:
-            sf_ctx: int | None = None
-            raw_sf_d = decoded.get("state_fips")
-            if raw_sf_d is not None and not isinstance(raw_sf_d, bool):
-                try:
-                    iv = int(raw_sf_d)
-                    if 1 <= iv <= 99:
-                        sf_ctx = iv
-                except (TypeError, ValueError):
-                    pass
-            if sf_ctx is None:
-                for sk in ("state_code", "state_name", "state_code_str"):
-                    if sk in decoded and decoded[sk] is not None:
-                        s_tok = str(decoded[sk]).strip().upper()
-                        sf_ctx = STATE_CODE_TO_FIPS.get(
-                            s_tok
-                        ) or STATE_FULL_NAME_TO_FIPS.get(s_tok)
-                        if sf_ctx is not None:
-                            break
-            if sf_ctx is not None:
-                decoded["county_fips"] = f"{sf_ctx:02d}{int(cf_c):03d}"
+            other_c = {k: v for k, v in decoded.items() if k != "county_fips"}
+            expanded = _expand_short_county_for_constraints(cf_c, other_c)
+            if expanded:
+                decoded["county_fips"] = expanded
     res = _us_resolver().resolve(decoded)
     state_fips = res.attributes.get("state_fips")
     state_code = str(res.attributes.get("state_code", "") or "")
@@ -1519,9 +1584,10 @@ def reconcile_dataset_geography(
     prev_place_by_hh: list[str] = [""] * n_hh
     prev_zip_by_hh: list[str] = [""] * n_hh
     prev_zip3_by_hh: list[str] = [""] * n_hh
-    prev_explicit_sf_by_hh: list[set[int]] = [set() for _ in range(n_hh)]
-    prev_stale_sf_by_hh: list[set[int]] = [set() for _ in range(n_hh)]
-    prev_stale_mil_by_hh: list[set[str]] = [set() for _ in range(n_hh)]
+    prev_explicit_sf_by_hh: list[set[tuple[str, int]]] = [set() for _ in range(n_hh)]
+    prev_stale_sf_by_hh: list[set[tuple[str, int]]] = [set() for _ in range(n_hh)]
+    prev_stale_mil_by_hh: list[set[tuple[str, str]]] = [set() for _ in range(n_hh)]
+    prev_stale_flags_by_hh: list[set[str]] = [set() for _ in range(n_hh)]
     prev_explicit_cf_by_hh: list[str] = [""] * n_hh
     prev_explicit_place_by_hh: list[str] = [""] * n_hh
     prev_explicit_tract_by_hh: list[str] = [""] * n_hh
@@ -1653,28 +1719,33 @@ def reconcile_dataset_geography(
 
         sf_arr = sf_holder.get_array(p) if sf_holder is not None else None
         explicit_sf: list[int | None] = [None] * n_hh
-        raw_explicit_sf_all: list[set[int]] = [set() for _ in range(n_hh)]
-        cur_stale_sf: list[set[int]] = [set() for _ in range(n_hh)]
-        cur_stale_mil: list[set[str]] = [set() for _ in range(n_hh)]
+        explicit_sf_cols: list[set[str]] = [set() for _ in range(n_hh)]
+        raw_explicit_sf_all: list[set[tuple[str, int]]] = [set() for _ in range(n_hh)]
+        cur_stale_sf: list[set[tuple[str, int]]] = [set() for _ in range(n_hh)]
+        cur_stale_mil: list[set[tuple[str, str]]] = [set() for _ in range(n_hh)]
         explicit_mil_code: list[str] = [""] * n_hh
         if sf_arr is not None:
             for i, v in enumerate(np.asarray(sf_arr).tolist()[:n_hh]):
                 try:
                     iv = int(v)
                     if iv > 0:
-                        raw_explicit_sf_all[i].add(iv)
+                        raw_explicit_sf_all[i].add(("state_fips", iv))
                         if cur_bg_strs[i]:
                             if (
                                 len(cur_bg_strs[i]) >= 2
                                 and cur_bg_strs[i][:2].isdigit()
                                 and int(cur_bg_strs[i][:2]) != iv
                             ):
-                                cur_stale_sf[i].add(iv)
+                                cur_stale_sf[i].add(("state_fips", iv))
                                 continue
-                        elif prev_bg_by_hh[i] and iv in prev_stale_sf_by_hh[i]:
-                            cur_stale_sf[i].add(iv)
+                        elif (
+                            prev_bg_by_hh[i]
+                            and ("state_fips", iv) in prev_stale_sf_by_hh[i]
+                        ):
+                            cur_stale_sf[i].add(("state_fips", iv))
                             continue
                         explicit_sf[i] = iv
+                        explicit_sf_cols[i].add("state_fips")
                 except (TypeError, ValueError):
                     pass
         for state_alias in ("state_code", "state_name", "state_code_str"):
@@ -1701,10 +1772,13 @@ def reconcile_dataset_geography(
                 if code_s in MILITARY_POSTAL_STATE_NAMES:
                     mil_mapped = MILITARY_POSTAL_STATE_NAMES[code_s]
                     if cur_bg_strs[i]:
-                        cur_stale_mil[i].add(mil_mapped)
+                        cur_stale_mil[i].add((state_alias, mil_mapped))
                         continue
-                    if prev_bg_by_hh[i] and mil_mapped in prev_stale_mil_by_hh[i]:
-                        cur_stale_mil[i].add(mil_mapped)
+                    if (
+                        prev_bg_by_hh[i]
+                        and (state_alias, mil_mapped) in prev_stale_mil_by_hh[i]
+                    ):
+                        cur_stale_mil[i].add((state_alias, mil_mapped))
                         continue
                     if explicit_mil_code[i] and explicit_mil_code[i] != mil_mapped:
                         raise GeographyConflictError(
@@ -1722,17 +1796,20 @@ def reconcile_dataset_geography(
                     code_s
                 ) or STATE_FULL_NAME_TO_FIPS.get(code_s)
                 if sf_mapped is not None:
-                    raw_explicit_sf_all[i].add(sf_mapped)
+                    raw_explicit_sf_all[i].add((state_alias, sf_mapped))
                     if cur_bg_strs[i]:
                         if (
                             len(cur_bg_strs[i]) >= 2
                             and cur_bg_strs[i][:2].isdigit()
                             and int(cur_bg_strs[i][:2]) != sf_mapped
                         ):
-                            cur_stale_sf[i].add(sf_mapped)
+                            cur_stale_sf[i].add((state_alias, sf_mapped))
                             continue
-                    elif prev_bg_by_hh[i] and sf_mapped in prev_stale_sf_by_hh[i]:
-                        cur_stale_sf[i].add(sf_mapped)
+                    elif (
+                        prev_bg_by_hh[i]
+                        and (state_alias, sf_mapped) in prev_stale_sf_by_hh[i]
+                    ):
+                        cur_stale_sf[i].add((state_alias, sf_mapped))
                         continue
                     else:
                         if explicit_mil_code[i]:
@@ -1746,6 +1823,7 @@ def reconcile_dataset_geography(
                                 f"and {state_alias}={code_s!r} (state_fips={sf_mapped})."
                             )
                     explicit_sf[i] = sf_mapped
+                    explicit_sf_cols[i].add(state_alias)
 
         def _cf_conflicts_with_alias(
             raw_cf_i: str, sf_i: int | None, alias_cf: str
@@ -1876,6 +1954,7 @@ def reconcile_dataset_geography(
                     explicit_districts_raw[i][dv_name] = ds_val
 
         explicit_true_flags_raw: list[dict[str, bool]] = [{} for _ in range(n_hh)]
+        cur_stale_flags: list[set[str]] = [set() for _ in range(n_hh)]
         for fv_name, fv_holder in flag_holders.items():
             fv_arr = fv_holder.get_array(p)
             if fv_arr is None:
@@ -1883,6 +1962,21 @@ def reconcile_dataset_geography(
             for i, fv_val in enumerate(np.asarray(fv_arr).tolist()[:n_hh]):
                 if bool(fv_val):
                     explicit_true_flags_raw[i][fv_name] = True
+        for i in range(n_hh):
+            if not explicit_true_flags_raw[i]:
+                continue
+            if cur_bg_strs[i]:
+                for fk in list(explicit_true_flags_raw[i]):
+                    try:
+                        _resolve_ds_cached({"block_geoid": cur_bg_strs[i], fk: True})
+                    except GeographyConflictError:
+                        cur_stale_flags[i].add(fk)
+                        explicit_true_flags_raw[i].pop(fk, None)
+            elif prev_bg_by_hh[i] and prev_stale_flags_by_hh[i]:
+                for fk in list(explicit_true_flags_raw[i]):
+                    if fk in prev_stale_flags_by_hh[i]:
+                        cur_stale_flags[i].add(fk)
+                        explicit_true_flags_raw[i].pop(fk, None)
 
         y_str = _period_to_year_str(p) or str(p)
         barred_at_y = (preserve_barriers or {}).get(y_str, set())
@@ -2110,23 +2204,42 @@ def reconcile_dataset_geography(
                     if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit()
                     else None
                 )
-                norm_explicit_cf = (
-                    cf_s
-                    if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit()
-                    else (
-                        f"{(explicit_sf[i] or prev_sf):02d}{int(cf_s):03d}"
-                        if 1 <= len(cf_s) <= 3
-                        and cf_s.isascii()
-                        and cf_s.isdigit()
-                        and int(cf_s) > 0
-                        and (explicit_sf[i] or prev_sf) > 0
-                        else ""
-                    )
-                )
                 zip_s = explicit_zip_raw[i]
                 zcta_s = explicit_zcta_raw[i]
                 zip3_s = explicit_zip3_raw[i]
                 dist_c = explicit_districts_raw[i]
+                if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit():
+                    norm_explicit_cf = cf_s
+                elif (
+                    1 <= len(cf_s) <= 3
+                    and cf_s.isascii()
+                    and cf_s.isdigit()
+                    and int(cf_s) > 0
+                ):
+                    other_c_row: dict[str, Any] = {}
+                    if explicit_sf[i] is not None:
+                        other_c_row["state_fips"] = explicit_sf[i]
+                    if explicit_place_raw[i]:
+                        other_c_row["place_fips"] = explicit_place_raw[i]
+                    if explicit_tract_raw[i]:
+                        other_c_row["tract_geoid"] = explicit_tract_raw[i]
+                    if zip_s:
+                        other_c_row["zip_code"] = zip_s
+                    if zcta_s:
+                        other_c_row["zcta"] = zcta_s
+                    if zip3_s:
+                        other_c_row["three_digit_zip_code"] = zip3_s
+                    if dist_c:
+                        other_c_row.update(dist_c)
+                    if explicit_true_flags_raw[i]:
+                        other_c_row.update(explicit_true_flags_raw[i])
+                    norm_explicit_cf = _expand_short_county_for_constraints(
+                        cf_s,
+                        other_c_row,
+                        fallback_sf=explicit_sf[i] or prev_sf,
+                    )
+                else:
+                    norm_explicit_cf = ""
                 zip_terr_sf = (
                     _territory_state_for_zip(int(zip_s))
                     if zip_s and zip_s.isdigit()
@@ -2196,8 +2309,12 @@ def reconcile_dataset_geography(
                             place_disagrees = True
                 stale_state_repeated = (
                     explicit_sf[i] is not None
-                    and explicit_sf[i] in prev_explicit_sf_by_hh[i]
                     and explicit_sf[i] != prev_sf
+                    and bool(explicit_sf_cols[i])
+                    and all(
+                        (sc, explicit_sf[i]) in prev_explicit_sf_by_hh[i]
+                        for sc in explicit_sf_cols[i]
+                    )
                 )
                 zip_zcta_mismatch = bool(zip_s and zcta_s and zip_s != zcta_s)
                 zip_moved = (
@@ -2261,7 +2378,7 @@ def reconcile_dataset_geography(
                     (
                         explicit_sf[i] is not None
                         and explicit_sf[i] != prev_sf
-                        and explicit_sf[i] not in prev_explicit_sf_by_hh[i]
+                        and not stale_state_repeated
                     )
                     or (
                         bool(norm_explicit_cf)
@@ -2554,18 +2671,19 @@ def reconcile_dataset_geography(
                         and int(cf_s) > 0
                         and move_constraints_z
                     ):
-                        # Infer state from locality/postal constraints (e.g. in_nyc=True -> NY 36)
-                        # so a conflicting short county_fips (e.g. "119" Westchester) is validated
-                        # instead of silently dropped.
-                        inferred_sf_z = _resolve_ds_cached(
-                            move_constraints_z
-                        ).state_fips
-                        if inferred_sf_z is not None and 1 <= inferred_sf_z <= 99:
-                            move_constraints_z["county_fips"] = (
-                                f"{inferred_sf_z:02d}{int(cf_s):03d}"
-                            )
+                        # Infer state from full sibling constraints (testing all states
+                        # matching the 3-digit suffix for cross-state ZIPs like 02861).
+                        expanded_cf_z = _expand_short_county_for_constraints(
+                            cf_s,
+                            move_constraints_z,
+                            fallback_sf=sf_for_3d_cf or None,
+                        )
+                        if expanded_cf_z:
+                            move_constraints_z["county_fips"] = expanded_cf_z
                             if "state_fips" not in move_constraints_z:
-                                move_constraints_z["state_fips"] = inferred_sf_z
+                                move_constraints_z["state_fips"] = int(
+                                    expanded_cf_z[:2]
+                                )
                     # When refining an unanchored prior state/county row with
                     # a sub-county input (e.g. 2026 Westchester -> 2027 place_fips="84000"),
                     # inherit the carried county/state first if compatible so
@@ -2734,15 +2852,34 @@ def reconcile_dataset_geography(
                 if cur_bg_strs[i]:
                     prev_stale_sf_by_hh[i] = set(cur_stale_sf[i])
                     prev_stale_mil_by_hh[i] = set(cur_stale_mil[i])
+                    prev_stale_flags_by_hh[i] = set(cur_stale_flags[i])
                 elif i in explicit_move_slots.get(y_str, ()):
-                    prev_stale_sf_by_hh[i] = set()
-                    prev_stale_mil_by_hh[i] = set()
+                    # Keep stale entries that were STILL present and still conflict
+                    # with the newly moved block (e.g. repeated GU after Queens move).
+                    prev_stale_sf_by_hh[i] = {
+                        (sc, sf_v)
+                        for (sc, sf_v) in cur_stale_sf[i]
+                        if sf_v != prev_sf_by_hh[i]
+                    }
+                    prev_stale_mil_by_hh[i] = set(cur_stale_mil[i])
+                    kept_stale_flags: set[str] = set()
+                    for fk in cur_stale_flags[i]:
+                        try:
+                            _resolve_ds_cached(
+                                {"block_geoid": effective_bg[i], fk: True}
+                            )
+                        except GeographyConflictError:
+                            kept_stale_flags.add(fk)
+                    prev_stale_flags_by_hh[i] = kept_stale_flags
                 else:
                     prev_stale_sf_by_hh[i] = set(cur_stale_sf[i]) | set(
                         prev_stale_sf_by_hh[i]
                     )
                     prev_stale_mil_by_hh[i] = set(cur_stale_mil[i]) | set(
                         prev_stale_mil_by_hh[i]
+                    )
+                    prev_stale_flags_by_hh[i] = set(cur_stale_flags[i]) | set(
+                        prev_stale_flags_by_hh[i]
                     )
                 if explicit_cf_raw[i]:
                     cf_raw_i = explicit_cf_raw[i]
@@ -3162,6 +3299,7 @@ def reconcile_dataset_geography(
                 prev_explicit_sf_by_hh[i] = set(raw_explicit_sf_all[i])
             prev_stale_sf_by_hh[i] = set()
             prev_stale_mil_by_hh[i] = set()
+            prev_stale_flags_by_hh[i] = set()
             if norm_cf:
                 prev_explicit_cf_by_hh[i] = norm_cf
             if raw_place:

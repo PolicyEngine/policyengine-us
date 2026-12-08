@@ -5686,3 +5686,97 @@ def test_us_round47_regressions():
     )
     assert sim5.calculate("county_fips", 2026).tolist() == ["36061"]
     assert sim5.calculate("state_code_str", 2026).tolist() == ["NY"]
+
+
+def test_us_round48_regressions():
+    """Round 48 regressions: stale GU surviving Queens move, per-column stale state_name vs new state_fips, repeated stale in_nyc beside Dallas block, and short county_fips resolved against full constraints (Dallas+in_nyc+061, zip 02861+007)."""
+    import pandas as pd
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _mk_yr(year: int, **hh_extra) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1a. 2025 Manhattan + stale GU -> 2026 blank + GU + Queens ZIP 11432 -> 2027 blank + GU stays Queens
+    ms1a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    block_geoid=["360610001001001"],
+                    state_code=["GU"],
+                    bedrooms=[2],
+                ),
+                _mk_yr(
+                    2026,
+                    block_geoid=[""],
+                    state_code=["GU"],
+                    zip_code=["11432"],
+                    bedrooms=[2],
+                ),
+                _mk_yr(2027, block_geoid=[""], state_code=["GU"], bedrooms=[2]),
+            ]
+        )
+    )
+    assert ms1a.calculate("county_fips", 2026).tolist() == ["36081"]
+    assert ms1a.calculate("county_fips", 2027).tolist() == ["36081"]
+    assert float(ms1a.calculate("hud_fair_market_rent", 2027).iloc[0]) > 30_000.0
+
+    # 1b. Stale state_name="NY" beside Dallas block does NOT suppress newly supplied state_fips=36
+    ms1b = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], state_name=["NY"]),
+                _mk_yr(2026, block_geoid=[""], state_fips=[36]),
+            ]
+        )
+    )
+    assert ms1b.calculate("state_code_str", 2026).tolist() == ["NY"]
+
+    # 2. Repeated stale in_nyc=True beside Dallas block keeps Dallas in 2026 ($23,172 FMR, not Bronx)
+    ms2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    block_geoid=["481130005021008"],
+                    in_nyc=[True],
+                    bedrooms=[2],
+                ),
+                _mk_yr(2026, block_geoid=[""], in_nyc=[True], bedrooms=[2]),
+            ]
+        )
+    )
+    assert ms2.calculate("county_fips", 2026).tolist() == ["48113"]
+
+    # 3a. 2025 Dallas -> 2026 blank + county_fips="061" + in_nyc=True resolves Manhattan 36061
+    ms3a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"]),
+                _mk_yr(2026, block_geoid=[""], county_fips=["061"], in_nyc=[True]),
+            ]
+        )
+    )
+    assert ms3a.calculate("county_fips", 2026).tolist() == ["36061"]
+
+    # 3b. Single-year cross-state ZIP 02861 (MA 25005 / RI 44007) + county_fips="007" resolves RI 44007
+    ms3b = Microsimulation(
+        dataset=_mk_yr(2026, zip_code=["02861"], county_fips=["007"])
+    )
+    assert ms3b.calculate("county_fips", 2026).tolist() == ["44007"]
+    assert ms3b.calculate("state_code_str", 2026).tolist() == ["RI"]
