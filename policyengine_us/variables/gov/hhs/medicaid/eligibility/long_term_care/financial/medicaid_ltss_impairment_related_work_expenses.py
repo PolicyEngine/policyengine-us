@@ -33,7 +33,7 @@ class medicaid_ltss_impairment_related_work_expenses(Variable):
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1112.htm",
     )
 
-    def formula_2026_01_01(person, period, parameters):
+    def formula(person, period, parameters):
         working = person("medicaid_ltss_irwe_working_when_paid", period)
         monthly = max_(
             max_(person("medicaid_ltss_irwe_monthly_payments", period), 0)
