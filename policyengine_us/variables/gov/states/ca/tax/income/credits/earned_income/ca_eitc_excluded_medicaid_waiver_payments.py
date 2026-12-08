@@ -4,7 +4,9 @@ from policyengine_us.model_api import *
 class ca_eitc_excluded_medicaid_waiver_payments(Variable):
     value_type = float
     entity = Person
-    label = "Excluded Medicaid waiver or IHSS payments left out of California earned income"
+    label = (
+        "Excluded Medicaid waiver or IHSS payments left out of California earned income"
+    )
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.CA
