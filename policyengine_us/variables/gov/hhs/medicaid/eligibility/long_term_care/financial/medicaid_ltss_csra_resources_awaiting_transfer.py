@@ -50,18 +50,30 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "Mississippi's 90-day transfer period after written notice under "
         "23 Miss. Admin. Code Pt. 105, R. 7.2(D)(3) (subject to federal "
         "42 USC 1396r-5(f)(1) post-eligibility transfer protections; see "
-        "us-ms:medicaid-ltss-hospital-pre-determination-transfer). Callers must supply "
-        "the state-determined protected amount; the screen caps this input "
-        "at the modeled CSRA and does not independently adjudicate those "
-        "state timing, written-intent, or community-spouse offset rules. "
-        "Eligibility for the transfer window assumes any state procedural "
-        "prerequisites are met (such as New Jersey's written intent-to-"
-        "transfer attestation under N.J.A.C. 10:71-4.8(a)3, Oregon's intent-"
-        "to-transfer indication and any good-cause extension under OAR "
-        "461-160-0580(3), and Colorado's earlier expiration if the community "
-        "spouse becomes institutionalized under § 8.100.7.M.3). The disregard "
-        "is capped at the applicable CSRA limit and expires when the window "
-        "lapses and this input returns to zero."
+        "us-ms:medicaid-ltss-hospital-pre-determination-transfer); Oklahoma's "
+        "one-year transfer period for deemed minimum-CSRA top-ups under "
+        "OAC 317:35-19-21(a)(3)(B) and federal prompt post-eligibility "
+        "transfer window under 42 USC 1396r-5(f)(1); Kentucky's 6-month "
+        "transfer period under 907 KAR 20:035 § 2(2)(d); Arkansas's "
+        "12-month transfer period from notice of approval under AR DHS MS "
+        "H-210; Iowa's 90-day transfer period from initial approval (subject "
+        "to good-faith inability-to-transfer extensions) under 441 IAC "
+        "75.82(4)(a)(2); Nevada's 30-day notice transfer period (with "
+        "documented good-cause extensions) under NV MAM F-115.2.6 (p. 8); "
+        "and South "
+        "Carolina's 30-day notice transfer period under SC DHHS Form 3229 "
+        "(p. 1); Wyoming's transfer window before the first periodic review "
+        "under WY POL M806 #6 (which tests the applicant's own resources at "
+        "the review); Virginia's 90-day protected transfer period "
+        "from approval under 12VAC30-110-860 and DMAS M1480.240; and "
+        "Pennsylvania's 90-day protected transfer period under 55 Pa. Code "
+        "§ 178.125 and PA LTC Handbook 440.93). Callers must supply the state-determined protected amount "
+        "only for months within the applicable transfer window; the screen "
+        "caps this input at the modeled CSRA and does not independently "
+        "adjudicate those state timing, written-intent, or community-spouse "
+        "offset rules. A monthly formula resets this input to 0 in any "
+        "month where it is not explicitly supplied so expired windows never "
+        "carry forward into later months."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_1",
@@ -81,6 +93,12 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:07:08",
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.506",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=24",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/035/",
+        "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=276",
+        "https://ecom.wyo.gov/m800-resources/m806-assessing-spousal-resources",
+        "https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section860/",
+        "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.125.html",
     )
 
     def formula(person, period, parameters):
