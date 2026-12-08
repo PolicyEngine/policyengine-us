@@ -65,7 +65,16 @@ class or_itemized_deductions(Variable):
         # not a deduction, subtotal or share supplied as an input. Checking
         # for inputs, rather than for stored computed values, keeps the result
         # independent of request order and of which values a simulation drops.
+        # A reform that drops or neutralizes the federal charitable deduction
+        # leaves no gifts in the subtotal to correct.
         simulation = tax_unit.simulation
+        charitable_counted = (
+            "charitable_deduction"
+            in parameters(period).gov.irs.deductions.itemized_deductions
+            and not simulation.tax_benefit_system.get_variable(
+                "charitable_deduction"
+            ).is_neutralized
+        )
 
         def supplied(*variables):
             return any(
@@ -76,7 +85,9 @@ class or_itemized_deductions(Variable):
                 for variable in variables
             )
 
-        if supplied("charitable_deduction", "itemized_deductions_less_salt"):
+        if not charitable_counted or supplied(
+            "charitable_deduction", "itemized_deductions_less_salt"
+        ):
             return deductions * allowed_share
         gift_correction = all_gifts - filer_gifts
         deductions -= gift_correction

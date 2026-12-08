@@ -611,6 +611,42 @@
     # $4,000 interest + the supplied $1,000 deduction = $5,000.
     or_itemized_deductions: 5_000
 
+- name: Oregon makes no gift correction when a reform drops the federal charitable deduction
+  period: 2025
+  input:
+    gov.irs.deductions.itemized_deductions:
+      [
+        interest_deduction,
+        salt_deduction,
+        medical_expense_deduction,
+        casualty_loss_deduction,
+        misc_deduction,
+        wagering_losses_deduction,
+        claim_of_right_deduction,
+      ]
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 300
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # The subtotal holds only the $4,000 interest, so no gifts come out.
+    # Subtracting the dependent's $300 would give $3,700.
+    or_itemized_deductions: 4_000
+
 - name: Oregon counts the gifts of a filer whose dependent parent is flagged as head
   period: 2025
   input:
