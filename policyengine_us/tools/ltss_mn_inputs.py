@@ -428,6 +428,29 @@ def _is_var_reformed(tax_benefit_system, var_name, period_obj=None):
     return False
 
 
+_PREPROCESS_RELEVANT_KEYS = frozenset(
+    set(PRECISION_RESIDUAL_MAP)
+    | set(CARRY_FORWARD_MONTHLY_VARS)
+    | set(DIRECT_GROSS_OVERRIDE_MAP)
+    | {
+        COUNTABLE_INCOME_VAR,
+        MN_EXPENSES_VAR,
+        STUDENT_REG_VAR,
+        PRIOR_ELIG_VAR,
+        BIRTH_YEAR_VAR,
+        ABD_VAR,
+        "social_security_birth_month",
+        "social_security_birth_day",
+    }
+)
+
+
+def _age_val_has_zero(raw_age):
+    if isinstance(raw_age, dict):
+        return any(v == 0 or v == 0.0 for v in raw_age.values() if v is not None)
+    return raw_age == 0 or raw_age == 0.0
+
+
 def preprocess_ltss_mn_situation(
     situation, default_period=None, tax_benefit_system=None
 ):
@@ -467,42 +490,35 @@ def preprocess_ltss_mn_situation(
                     if ax_p_c is not None:
                         ci_axis_periods.add(_canon_period_str(ax_p_c))
                 if (
-                    ax_name in PRECISION_RESIDUAL_MAP
-                    or ax_name
-                    in (
-                        MN_EXPENSES_VAR,
-                        STUDENT_REG_VAR,
-                        PRIOR_ELIG_VAR,
-                        AGE_VAR,
-                        BIRTH_YEAR_VAR,
-                        ABD_VAR,
-                    )
+                    ax_name in _PREPROCESS_RELEVANT_KEYS
+                    or ax_name == AGE_VAR
                     or (isinstance(ax_name, str) and "medicaid_ltss" in ax_name)
                 ):
                     has_relevant_axis = True
-    relevant_keys = (
-        set(PRECISION_RESIDUAL_MAP)
-        | set(CARRY_FORWARD_MONTHLY_VARS)
-        | set(DIRECT_GROSS_OVERRIDE_MAP)
-        | {
-            COUNTABLE_INCOME_VAR,
-            MN_EXPENSES_VAR,
-            STUDENT_REG_VAR,
-            PRIOR_ELIG_VAR,
-            AGE_VAR,
-            BIRTH_YEAR_VAR,
-            ABD_VAR,
-        }
-    )
     needs_copy = has_relevant_axis
     if not needs_copy:
+        saw_age = False
+        missing_age = False
         for p_data in people.values():
-            if isinstance(p_data, dict) and any(
-                k in relevant_keys or (isinstance(k, str) and "medicaid_ltss" in k)
-                for k in p_data
-            ):
-                needs_copy = True
+            if not isinstance(p_data, dict):
+                continue
+            for k in p_data:
+                if k in _PREPROCESS_RELEVANT_KEYS or (
+                    isinstance(k, str) and "medicaid_ltss" in k
+                ):
+                    needs_copy = True
+                    break
+            if needs_copy:
                 break
+            if AGE_VAR in p_data:
+                saw_age = True
+                if _age_val_has_zero(p_data[AGE_VAR]):
+                    needs_copy = True
+                    break
+            else:
+                missing_age = True
+        if not needs_copy and saw_age and missing_age:
+            needs_copy = True
     if not needs_copy:
         return situation
     out = deepcopy(situation)
@@ -2161,24 +2177,6 @@ def install_ltss_mn_input_hooks():
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
     Holder.set_input = set_input_with_ltss_precision
-
-    orig_put_in_cache = Holder.put_in_cache
-    if not getattr(orig_put_in_cache, "_tracks_ltss_derived_cache", False):
-
-        @wraps(orig_put_in_cache)
-        def put_in_cache_tracking_ltss(
-            holder, value, period, branch_name="default", derived=False
-        ):
-            if derived and "medicaid_ltss" in holder.variable.name:
-                sim = getattr(holder, "simulation", None)
-                if sim is not None:
-                    sim._ltss_ever_computed = True
-            return orig_put_in_cache(
-                holder, value, period, branch_name=branch_name, derived=derived
-            )
-
-        put_in_cache_tracking_ltss._tracks_ltss_derived_cache = True
-        Holder.put_in_cache = put_in_cache_tracking_ltss
 
     orig_delete_arrays = Holder.delete_arrays
     if not getattr(orig_delete_arrays, "_cleans_ltss_mn_companion", False):
