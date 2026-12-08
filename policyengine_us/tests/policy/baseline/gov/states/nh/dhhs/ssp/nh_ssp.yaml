@@ -825,13 +825,13 @@
         members: [person1, person2]
         state_code: NH
   output:
-    # $8,460.40 / 12 = $705.03 a month; ($705.03 - $20 - $65) * 0.5 = $310.02
-    # countable; ($1,491 - $310.02) / 2 = $590.49 each.
-    ssi: [590.49, 590.49]
-    # He-W 654.15(b), blind: ($705.03 - $85) * 0.5 = $310.02 net earnings; the
-    # aged member has none. $310.02 + $1,180.98 SSI - $20 = $1,471.
-    nh_ssp_countable_income: [1_471, 1_471]
-    # $1,492 two-person standard - $1,471 = $21, split between two recipients.
+    # ($8,460.40 / 12 - $85) / 2 = $310.01666... countable.
+    # ($1,491 - $310.01666...) / 2 = $590.49166..., which pays $590.50 each.
+    ssi: [590.50, 590.50]
+    # He-W 654.15(b) gives the blind applicant the same $85 exclusion.
+    # $310.01666... + $1,181 SSI - $20 = about $1,471.02.
+    nh_ssp_countable_income: [1_471.02, 1_471.02]
+    # $1,492 - $1,471.02 rounds to a $21 grant, split between the spouses.
     nh_ssp: [10.5, 10.5]
 
 - name: Case 50, a blind applicant's nonapplicant spouse's earnings get the blind disregard.

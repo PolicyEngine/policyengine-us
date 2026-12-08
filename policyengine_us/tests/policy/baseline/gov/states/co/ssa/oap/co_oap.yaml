@@ -512,7 +512,7 @@
         members: [head, spouse]
         state_code: CO
   output:
-    ssi: [5_027.91, 5_027.91]
+    ssi: [5_028, 5_028]  # 12 monthly payments of $419.00 each.
     co_oap: [0, 7_145.88]
 
 - name: Case 33, float residue just under the standard is no grant.
