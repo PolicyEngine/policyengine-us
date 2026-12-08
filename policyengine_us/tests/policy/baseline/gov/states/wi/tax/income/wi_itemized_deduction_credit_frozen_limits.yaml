@@ -34,3 +34,35 @@
     # 30,000 - 1,000 = 29,000 for Wisconsin. Taxable benefits:
     # 50% * (28,000 - 25,000) = 1,500 and 50% * (29,000 - 25,000) = 2,000.
     wi_itemized_deduction_credit_social_security_adjustment: 500
+
+- name: Wisconsin's Social Security adjustment uses computed MAGI below zero
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    early_withdrawal_penalty: 1
+    wi_itemized_deduction_credit_income_adjustment: -1_000
+  output:
+    # Modified AGI is -1 before the federal floor at zero.
+    taxable_ss_magi: 0
+    # Combined income: 30,000 - 1 = 29,999 federally and 28,999 for
+    # Wisconsin. Taxable benefits: 50% * 4,999 = 2,499.50 and
+    # 50% * 3,999 = 1,999.50.
+    wi_itemized_deduction_credit_social_security_adjustment: -500
+
+- name: Wisconsin's Social Security adjustment is continuous as MAGI reaches zero
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    wi_itemized_deduction_credit_income_adjustment: -1_000
+  output:
+    # Combined income: 30,000 federally and 29,000 for Wisconsin. Taxable
+    # benefits: 50% * 5,000 = 2,500 and 50% * 4,000 = 2,000.
+    wi_itemized_deduction_credit_social_security_adjustment: -500

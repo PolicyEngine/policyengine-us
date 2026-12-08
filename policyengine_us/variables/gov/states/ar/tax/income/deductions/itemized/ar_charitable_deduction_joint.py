@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizin
 )
 
 
-def compute_ar_charitable_deduction(tax_unit, period, parameters, agi_variable):
+def compute_ar_charitable_deduction(tax_unit, period, parameters, agi):
     p = parameters(period).gov.states.ar.tax.income.deductions.itemized.charity.ceiling
     return charitable_deduction_before_floor_given_contribution_base(
         tax_unit,
@@ -12,7 +12,7 @@ def compute_ar_charitable_deduction(tax_unit, period, parameters, agi_variable):
         parameters,
         # The ceilings apply to a nonnegative contribution base: a net loss
         # leaves no room for a deduction, not a negative one.
-        max_(0, add(tax_unit, period, [agi_variable])),
+        max_(0, agi),
         ceiling_all=p.all,
         non_50_pct_cash_add_back=p.non_50_pct_cash_add_back,
     )
@@ -32,5 +32,5 @@ class ar_charitable_deduction_joint(Variable):
 
     def formula_2026(tax_unit, period, parameters):
         return compute_ar_charitable_deduction(
-            tax_unit, period, parameters, "ar_agi_joint"
+            tax_unit, period, parameters, add(tax_unit, period, ["ar_agi_joint"])
         )

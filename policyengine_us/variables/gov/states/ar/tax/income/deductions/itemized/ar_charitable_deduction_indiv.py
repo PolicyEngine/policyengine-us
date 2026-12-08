@@ -10,13 +10,26 @@ class ar_charitable_deduction_indiv(Variable):
     label = "Arkansas charitable deduction before separate-filer proration"
     unit = USD
     definition_period = YEAR
-    reference = "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf#page=2"
+    reference = (
+        "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf#page=2",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf",
+    )
     defined_for = StateCode.AR
 
     def formula(tax_unit, period, parameters):
         return tax_unit("charitable_deduction_before_floor", period)
 
     def formula_2026(tax_unit, period, parameters):
+        # Form AR3 lines 31 and 32 add both spouses' line 25 amounts, so one
+        # spouse's loss offsets the other's income before the ceilings apply.
+        # ar_agi_indiv floors each column at zero, so restore a negative one.
+        person = tax_unit.members
+        agi = person("ar_agi_indiv", period)
+        net_income = person("ar_gross_income_indiv", period) - person(
+            "ar_exemptions", period
+        )
+        dependent = person("is_tax_unit_dependent", period)
+        signed_agi = where(agi > 0, agi, where(dependent, 0, min_(0, net_income)))
         return compute_ar_charitable_deduction(
-            tax_unit, period, parameters, "ar_agi_indiv"
+            tax_unit, period, parameters, tax_unit.sum(signed_agi)
         )
