@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class capped_property_taxes(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Local real estate taxes limited by the federal SALT cap."
+    label = "Local real estate taxes limited by the federal SALT cap"
     unit = USD
     documentation = "Local real estate taxes limited by the federal SALT cap."
     definition_period = YEAR

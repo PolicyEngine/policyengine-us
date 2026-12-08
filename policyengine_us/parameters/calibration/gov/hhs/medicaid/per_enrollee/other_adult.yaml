@@ -1,0 +1,122 @@
+description: States spend this amount per full-year equivalent full-benefit non-expansion adult Medicaid enrollee (parents, caretakers, and pregnant adults).
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  label: Medicaid benefit spending per full-benefit other adult FYE enrollee
+  breakdown:
+    - state_code
+  # Full-benefit enrollees column. Vermont is 0 (MACPAC Footnote 10 suppression); medicaid_cost_if_enrolled applies the state-to-national total ratio fallback.
+  reference:
+  # MACPAC MACStats (Feb 2026), Exhibit 22: Medicaid Benefit Spending Per
+  # Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023
+  # (EXHIBIT-22.-Medicaid-Benefit-Spending-Per-Full-Year-Equivalent-FYE-Enrollee-by-State-and-Eligibility-Group-FY-2023.xlsx,
+  # sha256 8f428ada2ec703f12a6e838aa0a90caa5b5f9137ef5ac05f68759ebd236528ce;
+  # MACSTATS_Feb2026_WEB_508.pdf file pages 69-71, sha256
+  # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30).
+  # Projected backward (2013-2022) and forward (2024-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023 | MACPAC #page 69-71"
+    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69
+AK:
+  2023-01-01: 7_565.80
+AL:
+  2023-01-01: 4_712.06
+AR:
+  2023-01-01: 5_216.24
+AZ:
+  2023-01-01: 8_050.32
+CA:
+  2023-01-01: 5_992.28
+CO:
+  2023-01-01: 5_728.88
+CT:
+  2023-01-01: 5_705.53
+DC:
+  2023-01-01: 8_229.61
+DE:
+  2023-01-01: 11_114.29
+FL:
+  2023-01-01: 3_414.96
+GA:
+  2023-01-01: 6_367.21
+HI:
+  2023-01-01: 4_915.10
+IA:
+  2023-01-01: 6_161.27
+ID:
+  2023-01-01: 7_255.07
+IL:
+  2023-01-01: 11_040.38
+IN:
+  2023-01-01: 9_417.30
+KS:
+  2023-01-01: 6_859.13
+KY:
+  2023-01-01: 8_794.25
+LA:
+  2023-01-01: 8_023.75
+MA:
+  2023-01-01: 6_658.51
+MD:
+  2023-01-01: 7_152.35
+ME:
+  2023-01-01: 5_925.38
+MI:
+  2023-01-01: 8_976.87
+MN:
+  2023-01-01: 7_555.26
+MO:
+  2023-01-01: 6_450.90
+MS:
+  2023-01-01: 5_686.63
+MT:
+  2023-01-01: 7_453.60
+NC:
+  2023-01-01: 6_338.13
+ND:
+  2023-01-01: 5_389.22
+NE:
+  2023-01-01: 7_574.82
+NH:
+  2023-01-01: 5_756.14
+NJ:
+  2023-01-01: 7_350.98
+NM:
+  2023-01-01: 7_848.74
+NV:
+  2023-01-01: 5_214.35
+NY:
+  2023-01-01: 6_742.18
+OH:
+  2023-01-01: 6_618.59
+OK:
+  2023-01-01: 6_168.47
+OR:
+  2023-01-01: 11_522.99
+PA:
+  2023-01-01: 6_406.17
+RI:
+  2023-01-01: 3_974.39
+SC:
+  2023-01-01: 4_864.83
+SD:
+  2023-01-01: 6_289.88
+TN:
+  2023-01-01: 4_809.89
+TX:
+  2023-01-01: 8_769.54
+UT:
+  2023-01-01: 8_952.40
+VA:
+  2023-01-01: 5_215.35
+VT:
+  2023-01-01: 0
+WA:
+  2023-01-01: 13_036.82
+WI:
+  2023-01-01: 4_991.11
+WV:
+  2023-01-01: 6_291.98
+WY:
+  2023-01-01: 6_110.37

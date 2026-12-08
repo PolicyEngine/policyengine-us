@@ -74,15 +74,11 @@ def create_tax_exempt() -> Reform:
 
 
 def create_tax_exempt_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.tax_exempt.in_effect"
+    ):
         return create_tax_exempt()
-
-    p = parameters(period).gov.contrib.tax_exempt
-
-    if p.in_effect:
-        return create_tax_exempt()
-    else:
-        return None
+    return None
 
 
 tax_exempt_reform = create_tax_exempt_reform(None, None, bypass=True)

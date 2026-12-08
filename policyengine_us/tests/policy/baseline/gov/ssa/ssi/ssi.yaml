@@ -56,3 +56,18 @@
     # 11,928 - 43,392 = -31,464.
     uncapped_ssi: -31_464
     ssi: 0
+
+- name: Union strike benefits count as unearned income and reduce an aged person's SSI.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    strike_benefits: 10_000
+  output:
+    # 20 CFR 416.1120: strike benefits are not wages, so they are unearned.
+    ssi_unearned_income: 10_000
+    # (10,000 / 12 - 20 general exclusion) x 12 = 813.33 x 12 = 9,760.
+    ssi_countable_income: 9_760
+    # 2025 federal benefit rate of 967 x 12 = 11,604; 11,604 - 9,760 = 1,844.
+    uncapped_ssi: 1_844
+    ssi: 1_844

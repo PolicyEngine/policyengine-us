@@ -27,7 +27,11 @@ class income_driven_repayment_standard_payment(Variable):
         "filer whose income-based amount exceeds this payment pays this "
         "payment times their balance share. The cap uses the current "
         "balance, not the balance when the borrower began paying under the "
-        "plan."
+        "plan. It stays on the 10-year term for a Direct Consolidation Loan "
+        "(federal_student_loan_is_consolidated), whose own standard plan runs "
+        "10 to 30 years, because 685.209(f)(2)(ii) and (f)(3)(ii) cap the "
+        "payment at what the borrower would pay on 'a 10-year standard "
+        "repayment plan'."
     )
     unit = USD
     definition_period = MONTH

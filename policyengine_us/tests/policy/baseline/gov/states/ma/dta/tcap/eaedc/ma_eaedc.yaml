@@ -225,3 +225,233 @@
     ma_eaedc_standard_assistance: 522
     ma_eaedc_net_income: 381.9
     ma_eaedc: 0  # because tafdc is higher than eaedc    
+
+- name: Rest-home applicant with non-home real-estate equity above the asset limit
+  period: 2026-01
+  input:
+    age: 67
+    is_ssi_eligible: false
+    state_code: MA
+    ma_eaedc_living_arrangement: E
+    household_other_real_estate_value: 2_501
+    household_other_real_estate_debt: 500
+    household_other_real_estate_equity: 2_001
+  output:
+    # $2,501 market value - $500 debt = $2,001, above the $2,000 limit.
+    ma_eaedc_countable_assets: 2_001
+    ma_eaedc_assets_limit_eligible: false
+    ma_eaedc: 0
+
+- name: Exactly $2,000 in cash and equity remains eligible
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: &rest_home_resident
+      age: 67
+      is_ssi_eligible: false
+      state_code: MA
+      ma_eaedc_living_arrangement: E
+    spm_unit_cash_assets: 500
+    household_other_real_estate_equity: 1_500
+  output:
+    # $500 cash + $1,500 equity = $2,000, so the $72.80 allowance is payable.
+    ma_eaedc_countable_assets: 2_000
+    ma_eaedc_assets_limit_eligible: true
+    ma_eaedc: 72.80
+
+- name: Negative equity and rate leave cash and the allowance intact
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *rest_home_resident
+    spm_unit_cash_assets: 750
+    household_other_real_estate_equity: -1_000
+    ma_eaedc_rest_home_daily_rate: -5
+  output:
+    # $750 cash + $0 countable equity. $72.80 allowance + $0 per diem.
+    ma_eaedc_countable_assets: 750
+    ma_eaedc_standard_assistance: 72.80
+    ma_eaedc: 72.80
+
+- name: Two unrelated filing units count equity only for its owner
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input: &shared_rest_home
+    people:
+      resident: {age: 67, is_ssi_eligible: false}
+      owner: {age: 70, is_ssi_eligible: false}
+    tax_units:
+      resident: {members: [resident]}
+      owner: {members: [owner]}
+    spm_units:
+      resident: {members: [resident], ma_eaedc_living_arrangement: E}
+      owner:
+        members: [owner]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: 3_000
+    households:
+      shared:
+        members: [resident, owner]
+        state_code: MA
+        household_other_real_estate_equity: 3_000
+  output:
+    # $0 belongs to the first unit. The second unit's $3,000 exceeds $2,000.
+    ma_eaedc_countable_assets: [0, 3_000]
+    ma_eaedc_assets_limit_eligible: [true, false]
+    ma_eaedc: [72.80, 0]
+
+- name: A household total cannot assign equity to either rest-home filing unit
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared_rest_home
+    spm_units:
+      resident: {members: [resident], ma_eaedc_living_arrangement: E}
+      owner: {members: [owner], ma_eaedc_living_arrangement: E}
+  output:
+    # With no reports, $0 of the $3,000 can be attributed to either unit.
+    # Both remain under the $2,000 limit and receive $72.80.
+    ma_eaedc_countable_assets: [0, 0]
+    ma_eaedc_assets_limit_eligible: [true, true]
+    ma_eaedc_eligible: [true, true]
+    ma_eaedc: [72.80, 72.80]
+
+- name: Accessible non-home rental equity counts
+  period: 2026-01
+  input:
+    <<: *rest_home_resident
+    household_rental_property_equity: 3_000
+  output:
+    # $0 other equity + $3,000 rental equity exceeds the $2,000 limit.
+    ma_eaedc_countable_assets: 3_000
+    ma_eaedc_assets_limit_eligible: false
+    ma_eaedc: 0
+
+- name: Only the filing unit's accessible share of non-home equity counts
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      co_owner: &person {age: 67, is_ssi_eligible: false}
+      inaccessible: *person
+      unreported: *person
+    tax_units:
+      co_owner: {members: [co_owner]}
+      inaccessible: {members: [inaccessible]}
+      unreported: {members: [unreported]}
+    spm_units:
+      co_owner:
+        members: [co_owner]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: 1_500
+      inaccessible:
+        members: [inaccessible]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: 0
+      unreported: {members: [unreported], ma_eaedc_living_arrangement: E}
+    households:
+      co_owner: {members: [co_owner], state_code: MA, household_other_real_estate_equity: 4_500}
+      inaccessible: {members: [inaccessible], state_code: MA, household_other_real_estate_equity: 4_500}
+      unreported: {members: [unreported], state_code: MA, household_other_real_estate_equity: 4_500}
+  output:
+    # $4,500 / 3 = $1,500 for a one-third share. Inaccessible equity
+    # counts as $0. The third unit uses its $4,500 household balance.
+    ma_eaedc_countable_assets: [1_500, 0, 4_500]
+    ma_eaedc_assets_limit_eligible: [true, true, false]
+    ma_eaedc: [72.80, 72.80, 0]
+
+- name: Equity falls below the limit after a sale with no countable proceeds
+  period: 2026
+  input:
+    <<: *rest_home_resident
+    household_other_real_estate_equity: 3_000
+    ma_eaedc_reported_non_home_equity: {"2026-01": 3_000, "2026-02": 0}
+  output:
+    # $3,000 exceeds $2,000 in January. The sale leaves $0 from February on.
+    ma_eaedc_countable_assets: {"2026-01": 3_000, "2026-02": 0, "2026-03": 0}
+    ma_eaedc_assets_limit_eligible: {"2026-01": false, "2026-02": true, "2026-03": true}
+
+- name: A February sale updates only the filing unit that reported it
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      seller: &elderly_resident {age: 67, is_ssi_eligible: false}
+      owner: *elderly_resident
+    tax_units:
+      seller: {members: [seller]}
+      owner: {members: [owner]}
+    spm_units:
+      seller:
+        members: [seller]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: {"2026-01": 3_000, "2026-02": 0}
+      owner:
+        members: [owner]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: {"2026-01": 3_500}
+    households:
+      shared: {members: [seller, owner], state_code: MA}
+  output:
+    # Both balances exceed $2,000 in January. Only the seller falls to $0
+    # in February and qualifies for $72.80 in February and March.
+    ma_eaedc_countable_assets:
+      "2026-01": [3_000, 3_500]
+      "2026-02": [0, 3_500]
+      "2026-03": [0, 3_500]
+    ma_eaedc_assets_limit_eligible:
+      "2026-01": [false, false]
+      "2026-02": [true, false]
+      "2026-03": [true, false]
+    ma_eaedc_eligible:
+      "2026-01": [false, false]
+      "2026-02": [true, false]
+      "2026-03": [true, false]
+    ma_eaedc:
+      "2026-01": [0, 0]
+      "2026-02": [72.80, 0]
+      "2026-03": [72.80, 0]
+
+- name: A rest-home resident reports owned equity in a shared household
+  period: 2026-01
+  input: &shared_with_arrangement_a
+    people:
+      resident: {age: 67, is_ssi_eligible: false}
+      roommate: {age: 40}
+    tax_units:
+      resident: {members: [resident]}
+      roommate: {members: [roommate]}
+    spm_units:
+      resident:
+        members: [resident]
+        ma_eaedc_living_arrangement: E
+        ma_eaedc_reported_non_home_equity: 3_000
+      roommate: {members: [roommate], ma_eaedc_living_arrangement: A}
+    households:
+      shared:
+        members: [resident, roommate]
+        state_code: MA
+        household_other_real_estate_equity: 3_000
+  output:
+    # The rest-home resident's $3,000 exceeds $2,000, so the grant is $0.
+    # Arrangement A has no EAEDC asset test.
+    ma_eaedc_countable_assets: [3_000, 0]
+    ma_eaedc_assets_limit_eligible: [false, true]
+    ma_eaedc_eligible: [false, false]
+    ma_eaedc: [0, 0]
+
+- name: A rest-home resident is not charged a roommate's unreported equity
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared_with_arrangement_a
+    spm_units:
+      resident: {members: [resident], ma_eaedc_living_arrangement: E}
+      roommate: {members: [roommate], ma_eaedc_living_arrangement: A}
+  output:
+    # The $3,000 total has no unit-level report, so the resident counts $0
+    # and receives $72.80. Arrangement A has no EAEDC asset test.
+    ma_eaedc_countable_assets: [0, 0]
+    ma_eaedc_assets_limit_eligible: [true, true]
+    ma_eaedc_eligible: [true, false]
+    ma_eaedc: [72.80, 0]
