@@ -23449,3 +23449,58 @@ candidates:
     source_conflicts/sources/us-oh/ (both rule versions and FATL 451) and
     source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt; the November 2026 chart postdates the pinned
     Axiom corpus release (2026-10-29).
+- id: us-la:snap-bbce-resource-test
+  program: snap
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Louisiana household that receives a non-cash TANF/MOE funded service, and so may be broad-based
+    categorically eligible for SNAP, still have its resources compared with the SNAP resource limit from late 2026, as
+    the SNAP Policy Manual (B-1020 from October 1, 2026; E-280 from November 15, 2026) directs, or is it considered to
+    have met the resource factor, as LAC 67:III.1987.E.3 says? The two manual sections also give different start
+    dates.
+  sources:
+  - kind: regulation
+    citation: LAC 67:III.1987.E.3 and E.5, as codified by the Office of the State Register (Title 67, December 2026)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual E-280, Categorically Eligible Households, E-281-1 (effective November 15,
+      2026)
+    url: https://public.powerdms.com/LADCFS/documents/398402
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1020, Whose Resources Are Considered, B-1022 (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398825
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1030, Resource Limits (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398860
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Louisiana row and footnote 3
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: No statute is supplied; LAC 67:III.1987.E.3 says households which are broad-based categorically eligible
+      are considered to have met the resource eligibility factor without additional verification, so a household that
+      receives the service has no SNAP resource test.
+    other: The manual counts the resources of every member of a broad-based categorically eligible household and
+      compares the verified countable resources with the applicable resource limit (B-1030 $3,000, or $4,750 with a
+      member aged 60 or over or disabled), from October 1, 2026 in B-1020 and November 15, 2026 in E-280. USDA's
+      November 2026 chart lists Louisiana's TANF/MOE program asset limit as the SNAP asset limit, without a date.
+  example: In December 2026 a three-person Louisiana household with no elderly or disabled member, gross income under
+    200% of the poverty guidelines and $3,500 in countable resources is SNAP-eligible under the regulation's reading
+    and not under the manual's, which compares the $3,500 with the $3,000 limit.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/la/uses_snap_asset_limit.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_asset_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11969
+  state: open
+  note: PolicyEngine follows the manual from November 15, 2026 (E-280's date); monthly formulas read the parameter at
+    the start of the month, so December 2026 is the first month affected. The readings may be reconciled. Section
+    1987.E says such households may be considered broad-based categorically eligible, E.5 keeps every other SNAP
+    eligibility factor, and USDA's chart gives the TANF/MOE program itself the SNAP asset limit, so the resource
+    comparison can be read as a condition of the TANF/MOE service rather than a SNAP resource test. On that reading
+    only the manual's verification step, which PolicyEngine does not model, differs from E.3. The prior E-280
+    (effective October 1, 2025) excluded these resources. Captures are in source_conflicts/sources/us-la/
+    (lac-67-iii-1987-20261202.txt, e-280-snap-20261115-p1-2.txt, b-1020-snap-20261001-p1-2.txt and
+    b-1030-snap-20261001-p1.txt) and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
