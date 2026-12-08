@@ -19,19 +19,20 @@ description: PolicyEngine projects each covered reported Social Security retirem
 # public amount needs it off. With this switch on, a dataset run that projects
 # a record from an earlier data year needs projected_year_reweighted set by an
 # input for the scoring year, which extension never adds to the years it
-# generates, and a dataset may not store a final override of the public amount
-# for a year in which this is on as the dataset loads. Whatever the setting, a
-# record from an earlier data year whose cohort moves must not carry a
-# calendar-year input, birth_year other than the scoring year minus the age in
-# it included. Keep this false by default: in years without reweighting to
-# population totals by age and sex, projected records would grow by statute
-# while the population and the other components keep per-capita growth. Without
-# that reweighting, projected retired-worker benefits from 2024 would grow
-# about 9 percent less than CBO's total Social Security benefits by 2029 and 17
-# percent less by 2036 (inferred, not a model run: Census total population
-# growth 1.031 x Stage 1 mean growth 1.198, with the claiming factor held at
-# each age, = 1.235 against CBO's 1.3604, and 1.053 x 1.496 = 1.575 against
-# 1.8884). See policyengine_us/tools/social_security/data_year_projection.py.
+# generates, and a final override of the public amount that a dataset stores
+# fails for a year in which this is on, whether it is on as the dataset loads
+# or turned on later. Whatever the setting, a record from an earlier data year
+# whose cohort moves must not carry a calendar-year input, birth_year other
+# than the scoring year minus the age in it included. Keep this false by
+# default: in years without reweighting to population totals by age and sex,
+# projected records would grow by statute while the population and the other
+# components keep per-capita growth. Without that reweighting, projected
+# retired-worker benefits from 2024 would grow about 9 percent less than CBO's
+# total Social Security benefits by 2029 and 17 percent less by 2036 (inferred,
+# not a model run: Census total population growth 1.031 x Stage 1 mean growth
+# 1.198, with the claiming factor held at each age, = 1.235 against CBO's
+# 1.3604, and 1.053 x 1.496 = 1.575 against 1.8884). See
+# policyengine_us/tools/social_security/data_year_projection.py.
 values:
   0000-01-01: false
 metadata:

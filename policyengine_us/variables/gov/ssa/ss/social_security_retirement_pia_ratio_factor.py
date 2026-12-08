@@ -11,10 +11,23 @@ class social_security_retirement_pia_ratio_factor(Variable):
     documentation = (
         "Eligibility-year reformed-to-baseline PIA ratio for the reported source. "
         "Calculated sources bypass this factor. Unsupported or unmodeled records "
-        "remain at one and expose separate diagnostic indicators."
+        "remain at one and expose separate diagnostic indicators. With "
+        "gov.simulation.project_reported_social_security_retirement on, it is "
+        "also one for records projected from their data year, whose projected "
+        "amount already follows the PIA formula path, and the inference does "
+        "not run for them."
     )
 
     def formula(person, period, parameters):
+        rows = None
+        if parameters(
+            period
+        ).gov.simulation.project_reported_social_security_retirement:
+            projected = person(
+                "social_security_retirement_projected_from_data_year", period
+            )
+            if np.any(projected):
+                rows = ~projected
         return reported_pia_ratio_output(
-            person, period, parameters, "retirement", "factor"
+            person, period, parameters, "retirement", "factor", rows=rows
         )

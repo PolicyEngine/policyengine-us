@@ -85,6 +85,19 @@ def _calculate_social_security_period(self, variable_name, period, original_calc
                 "A multi-year reported input with base overrides for other "
                 "periods requires separately supplied annual source amounts"
             )
+        if (
+            variable_name == "social_security_retirement"
+            and "social_security_retirement_data_year"
+            in self.tax_benefit_system.variables
+        ):
+            # This route skips the retirement base formula, which projects
+            # records from their data year and runs the data-year checks.
+            # Systems without those inputs (test fixtures) have neither.
+            from policyengine_us.tools.social_security.data_year_projection import (
+                check_compound_retirement_source,
+            )
+
+            check_compound_retirement_source(self, period)
         amount = CoreSimulation.calculate(self, reported_name, period)
     nonzero = amount != 0
     # Core accepts a stored multi-year YEAR input before checking period

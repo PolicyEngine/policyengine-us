@@ -75,6 +75,36 @@ def _enabled(simulation):
     )
 
 
+# A Stage 1 input. A system without it, as in the test fixtures that run these
+# hooks without the country package, has no data-year projection to check.
+_DATA_YEAR_INPUT = "social_security_retirement_data_year"
+
+
+# The names ``check_stored_at_use`` checks and the check itself, imported on
+# first use: the projection module is not needed to build the system, and the
+# test fixtures without the country package never load it.
+_STORED_AT_USE = []
+
+
+def _check_stored_at_use(simulation, name, period):
+    """Run the data-year projection's check on a dataset's stored input as
+    ``name`` is calculated (``check_stored_at_use``)."""
+    if not getattr(simulation, "is_over_dataset", False):
+        return
+    if _DATA_YEAR_INPUT not in simulation.tax_benefit_system.variables:
+        return
+    if not _STORED_AT_USE:
+        from policyengine_us.tools.social_security.data_year_projection import (
+            CHECKED_AT_USE,
+            check_stored_at_use,
+        )
+
+        _STORED_AT_USE.extend((CHECKED_AT_USE, check_stored_at_use))
+    names, check = _STORED_AT_USE
+    if name in names:
+        check(simulation, name, period)
+
+
 def _holder(simulation, name):
     # Never create a holder while Core's dump traverses existing holders.
     persons = getattr(simulation, "persons", None)
@@ -942,6 +972,12 @@ def install_social_security_input_compatibility():
 
     @wraps(_PHYSICAL["calculate"])
     def calculate(simulation, name, period=None):
+        if period is not None and _enabled(simulation):
+            # SPMSimulationMixin.set_input checks each dataset store against
+            # the policy of that moment; core's own Simulation never calls it,
+            # and a reform can turn the switch on afterwards. Check a stored
+            # input again before it pays.
+            _check_stored_at_use(simulation, name, period)
         if (
             name not in _REPORTED_COMPONENTS
             or not _enabled(simulation)

@@ -18,8 +18,12 @@ dataset routes. These household-situation tests check what neither can:
   amounts. So does a record from an earlier data year whose cohort moves and
   that carries any calendar-year input the Social Security levers read, each
   checked on its own. YAML cases cannot expect an error.
-- A record's result does not depend on another person's inputs, and a
-  branch that stores data-year inputs after calculating checks them.
+- A record's result does not depend on another person's inputs. A branch
+  that stores, after calculating, a data-year input or an input the checks
+  skipped checks it.
+- A multi-year retirement total, which Core pays without the retirement base
+  formula, is refused in any year it touches with the switch on, and beside
+  data-year inputs.
 """
 
 from fractions import Fraction
@@ -386,6 +390,39 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
             True,
             "the data-year projection does not cover them",
         ),
+        (
+            # A stored sibling base pays with no reported amount: mixed.
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_survivors_base": {2029: 5_000},
+                }
+            },
+            True,
+            "the data-year projection does not cover them",
+        ),
+        (
+            # Zero is the routing sentinel: no tolerance crosses it, either way.
+            {
+                "cent_dropped_to_zero": {
+                    "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
+                    "social_security_retirement_data_year_reported": {
+                        2024: 0.01,
+                        2029: 0,
+                    },
+                },
+                "zero_raised_to_a_cent": {
+                    "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
+                    "social_security_retirement_data_year_reported": {
+                        2024: 0,
+                        2029: 0.01,
+                    },
+                },
+            },
+            True,
+            "^2 records hold a Social Security retirement data-year amount in "
+            "2029 that differs",
+        ),
     ],
     ids=[
         "both_forms_in_a_year_file",
@@ -415,6 +452,8 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
         "partially_aged_record_with_first_cola_year",
         "final_survivor_override",
         "calculated_survivor_source",
+        "stored_survivor_base",
+        "data_year_amount_zero_status_changed",
     ],
 )
 def test_inconsistent_or_unpayable_data_year_inputs_fail(
@@ -593,3 +632,126 @@ def test_a_branch_rechecks_after_storing_data_year_inputs():
     )
     with pytest.raises(ValueError, match=DIFFERENT_PUBLIC_AMOUNT):
         branch.calculate("social_security_retirement", 2029)
+
+
+def test_a_branch_rechecks_inputs_the_checks_skipped(switched_system):
+    """The checks look up which years hold an input and skip the reads where
+    none does: a birth year in the scoring year, a benefit or the data-year
+    amount stored for the data year. Each lookup counts as a read, so a
+    branch that stores such an input after the projection was calculated,
+    here by the branch's parent, drops it and checks again. The survivor
+    amount is stored for 2029, as a dataset stores it every year, so reading
+    it there records nothing for 2024."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(
+        situation=situation(
+            {"p": {**DATA_YEAR_ONLY, "social_security_survivors_reported": {2029: 0}}}
+        ),
+        tax_benefit_system=switched_system,
+    )
+    projected = "social_security_retirement_projected_from_data_year"
+    assert simulation.calculate(projected, 2029)[0]
+    # The projection read neither, so only the recorded lookups drop it.
+    assert not simulation.get_holder("birth_year").get_known_periods()
+    assert not simulation.get_holder("social_security_survivors").get_known_periods()
+
+    # Age 70 in 2029 is the 1959 cohort; 1954 is the 2024 record's.
+    birth = simulation.get_branch("birth")
+    birth.set_input("birth_year", 2029, np.array([1954]))
+    with pytest.raises(ValueError, match="calendar-year input in 2029"):
+        birth.calculate(projected, 2029)
+
+    # A final survivor override in the data year mixes the record there.
+    survivor = simulation.get_branch("survivor")
+    survivor.set_input("social_security_survivors", 2024, np.array([5_000.0]))
+    assert not survivor.calculate(projected, 2029)[0]
+    with pytest.raises(ValueError, match="the data-year projection does not cover"):
+        survivor.calculate("social_security_retirement", 2029)
+
+    # The amount stored for the data year differs from the one for 2029.
+    amount = simulation.get_branch("amount")
+    amount.set_input("social_security_retirement_data_year", 2024, np.array([2024]))
+    amount.set_input(
+        "social_security_retirement_data_year_reported", 2024, np.array([25_000.0])
+    )
+    with pytest.raises(ValueError, match="data-year amount in 2029 that differs"):
+        amount.calculate(projected, 2029)
+
+
+MULTI_YEAR = "year:2029:2"
+MULTI_YEAR_MESSAGE = "multi-year social_security_retirement amount"
+
+
+@pytest.mark.parametrize(
+    "inputs, switch, period",
+    [
+        # Switch on and no data year: each annual read raises for this
+        # covered record, so the multi-year read must too.
+        ({"social_security_retirement": {MULTI_YEAR: 52_000}}, True, MULTI_YEAR),
+        (
+            {"social_security_retirement_reported": {MULTI_YEAR: 52_000}},
+            True,
+            MULTI_YEAR,
+        ),
+        # Data-year inputs: the checks hold whatever the switch.
+        (
+            {"social_security_retirement": {MULTI_YEAR: 52_000}, **DATA_YEAR_ONLY},
+            False,
+            MULTI_YEAR,
+        ),
+        # A zero total beside a data-year amount: annual reads project it.
+        (
+            {"social_security_retirement": {MULTI_YEAR: 0}, **DATA_YEAR_ONLY},
+            True,
+            MULTI_YEAR,
+        ),
+        # The switch is on from 2024, so a total for 2023 and 2024 reaches it.
+        (
+            {"social_security_retirement": {"year:2023:2": 52_000}},
+            True,
+            "year:2023:2",
+        ),
+    ],
+    ids=[
+        "public_total_switch_on",
+        "reported_total_switch_on",
+        "total_beside_data_year_inputs",
+        "zero_total_beside_data_year_inputs",
+        "total_reaching_a_switched_year",
+    ],
+)
+def test_a_multi_year_retirement_total_cannot_skip_the_data_year_checks(
+    inputs, switch, period, switched_system
+):
+    """Core answers a multi-year request from an exact multi-year total times
+    the annual levers, without the retirement base formula that projects
+    records and checks their data-year inputs. Such a total is refused in any
+    year it touches with the switch on, and beside data-year inputs."""
+    from policyengine_us import Simulation
+
+    if switch:
+        simulation = Simulation(
+            situation=situation({"p": inputs}), tax_benefit_system=switched_system
+        )
+    else:
+        simulation = Simulation(situation=situation({"p": inputs}))
+    with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
+        simulation.calculate("social_security_retirement", period)
+
+
+def test_a_branch_rechecks_a_multi_year_total_after_storing_data_year_inputs():
+    """Switch off, no data-year input: the multi-year total pays as before.
+    A branch that then stores a data year drops that result and refuses it."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(
+        situation=situation({"p": {"social_security_retirement": {MULTI_YEAR: 52_000}}})
+    )
+    branch = simulation.get_branch("multi_year_data_year")
+    assert branch.calculate("social_security_retirement", MULTI_YEAR)[0] == (
+        pytest.approx(52_000)
+    )
+    branch.set_input("social_security_retirement_data_year", 2029, np.array([2024]))
+    with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
+        branch.calculate("social_security_retirement", MULTI_YEAR)

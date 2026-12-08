@@ -15,17 +15,20 @@ YAML cases cannot reach:
   and a dataset that holds the data year pays its public amount with the
   switch off.
 - With the switch off and no data-year inputs, a dataset may store a final
-  override of the public amount, and a reported amount set after loading a
-  dataset whose public amounts moved to their source is no final override.
+  override of the public amount, until a reform applied after loading turns
+  the switch on. A reported amount set after loading a dataset whose public
+  amounts moved to their source is no final override.
 - A dataset whose stored ages advance from the data year projects each
   record from its data-year age, keeping its cohort.
-- A dataset that would project into a year it does not mark reweighted, that
-  stores a Stage 1 output, that stores a final override of the public amount
-  beside data-year inputs or with the switch on (the public amount beside its
+- A dataset that would project a household's records into a year that
+  household does not mark reweighted, that stores a Stage 1 output, that
+  stores a final override of the public amount beside data-year inputs or
+  with the switch on in any year it touches (the public amount beside its
   reported twin, the public amount set after loading, or the retirement
-  base), that stores a data year but no data-year amount, whose stored ages
-  contradict the data-year age, or that carries a calendar year from the
-  data year into a later one, fails rather than paying a wrong amount.
+  base), including a switch that a reform turns on after loading, that
+  stores a data year but no data-year amount, whose stored ages contradict
+  the data-year age, or that carries a calendar year from the data year into
+  a later one, fails rather than paying a wrong amount.
 
 Each simulation is released after its assertions; the switched system is
 built once for the module.
@@ -113,7 +116,8 @@ def test_a_dataset_whose_ages_advance_projects_from_its_data_year_ages(
 
 def single_year(year, person_columns, reweighted=None, ages=AGES):
     """One year of the three records. ``reweighted`` adds the reweighting
-    marker column with that value; None leaves the column out."""
+    marker column with that value, or one value per household; None leaves
+    the column out."""
     from policyengine_us.data import USSingleYearDataset
 
     ids = list(range(1, len(ages) + 1))
@@ -277,11 +281,25 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     gc.collect()
 
 
+SWITCHED_OVERRIDE = (
+    "while gov.simulation.project_reported_social_security_retirement is on"
+)
+
+
+def assert_rejected_once_switched(sim):
+    """Core keeps a dataset's inputs through a reform applied after loading,
+    so the stored override is checked again before it pays."""
+    sim.apply_reform(switch_on())
+    with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
+        sim.calculate("social_security_retirement", 2026)
+
+
 def test_switch_off_datasets_may_store_a_final_override():
     """With the switch off and no data-year inputs, each form of final
     override loads and pays its amount: the public amount beside its
     reported twin, the public amount set after loading, and the retirement
-    base."""
+    base. The pair and the base stop paying once a reform applied after
+    loading turns the switch on."""
     from policyengine_us import Microsimulation
 
     year_file = dict(dataset_end_year=2026)
@@ -295,6 +313,7 @@ def test_switch_off_datasets_may_store_a_final_override():
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
         [20_000] * len(AGES), abs=0.01
     )
+    assert_rejected_once_switched(sim)
     del sim
     gc.collect()
     sim = Microsimulation(dataset=single_year(2026, {}), **year_file)
@@ -313,6 +332,7 @@ def test_switch_off_datasets_may_store_a_final_override():
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
         [20_000] * len(AGES), abs=0.01
     )
+    assert_rejected_once_switched(sim)
     del sim
     gc.collect()
 
@@ -348,9 +368,13 @@ def build(case, switched_system):
     from policyengine_us.data import USMultiYearDataset
 
     switched = dict(tax_benefit_system=switched_system)
-    if case == "no_reweighted_year":
+    if case == "one_household_not_reweighted":
+        # Households 1 and 3 are marked reweighted for 2026 and household 2
+        # is not: one household's marker does not excuse another's records.
         return Microsimulation(
-            dataset=single_year(2026, DATA_YEAR_COLUMNS),
+            dataset=single_year(
+                2026, DATA_YEAR_COLUMNS, reweighted=[True, False, True]
+            ),
             dataset_end_year=2026,
             **switched,
         )
@@ -403,6 +427,29 @@ def build(case, switched_system):
             dataset_end_year=2026,
             **switched,
         )
+    if case == "final_override_with_a_supplied_system_and_reform":
+        # Core loads into an unreformed copy of the supplied system and
+        # applies the reform after loading.
+        from policyengine_us.system import system
+
+        return Microsimulation(
+            dataset=single_year(2026, {**PUBLIC, **REPORTED}, reweighted=True),
+            dataset_end_year=2026,
+            tax_benefit_system=system,
+            reform=switch_on(),
+        )
+    if case == "multi_year_override_reaching_a_switched_year":
+        # The switch is off in 2023 and on from 2024: a base for 2023 and
+        # 2024 is an override in a year with the switch on.
+        sim = Microsimulation(
+            dataset=single_year(2023, {}), dataset_end_year=2023, **switched
+        )
+        sim.set_input(
+            "social_security_retirement_base",
+            "year:2023:2",
+            np.array([20_000.0] * len(AGES)),
+        )
+        return sim
     if case == "public_amount_set_after_loading":
         # As policyengine.py loads a dataset: each column set after the
         # simulation is built, where the public amount stays a final override.
@@ -481,7 +528,11 @@ def build(case, switched_system):
 @pytest.mark.parametrize(
     "case, year, message",
     [
-        ("no_reweighted_year", 2026, "does not declare 2026 reweighted"),
+        (
+            "one_household_not_reweighted",
+            2026,
+            r"^1 records would be projected .*does not declare 2026 reweighted",
+        ),
         ("marker_carried_by_extension", 2027, "does not declare 2027 reweighted"),
         ("marker_past_last_year", 2026, "does not declare 2026 reweighted"),
         (
@@ -497,6 +548,12 @@ def build(case, switched_system):
             "while gov.simulation.project_reported_social_security_retirement",
         ),
         ("public_amount_set_after_loading", 2026, "beside data-year inputs"),
+        (
+            "final_override_with_a_supplied_system_and_reform",
+            2026,
+            SWITCHED_OVERRIDE,
+        ),
+        ("multi_year_override_reaching_a_switched_year", 2023, SWITCHED_OVERRIDE),
         (
             "data_year_without_an_amount_column",
             2026,
@@ -520,13 +577,16 @@ def build(case, switched_system):
 def test_projected_year_datasets_fail_closed(case, year, message, switched_system):
     """With the switch on, a dataset that would project records from an
     earlier data year must declare the scoring year reweighted by an input
-    for that year: extension does not copy the marker into generated years,
-    and a value carried past a multi-year dataset's last year does not count.
-    A year file for t with a public amount Stage 1 covers and no data year
-    raises. A dataset may not store a final override of the public amount in
-    any year while it stores data-year inputs in any year, or with the switch
-    on: the public amount beside its reported twin as it loads, or the public
-    amount set after loading. A dataset with a data year needs the data-year
+    for that year, in each such record's household: extension does not copy
+    the marker into generated years, and a value carried past a multi-year
+    dataset's last year does not count. A year file for t with a public
+    amount Stage 1 covers and no data year raises. A dataset may not store a
+    final override of the public amount in any year while it stores
+    data-year inputs in any year, or with the switch on in any year the
+    override touches, including a switch that the reform core applies after
+    loading into a supplied system turns on: the public amount beside its
+    reported twin as it loads, the public amount set after loading, or a
+    multi-year retirement base. A dataset with a data year needs the data-year
     amount column. A dataset whose stored ages advance must give each
     record's data-year age, and its stored ages must fit it. Whatever the
     switch, a fixed-age record from an earlier data year must not carry a

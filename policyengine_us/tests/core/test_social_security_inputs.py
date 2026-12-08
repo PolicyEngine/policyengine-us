@@ -876,6 +876,34 @@ def test_dataset_constructor_migrates_stored_original_columns(wrapper, factor):
     assert amount(reloaded, f"{public}_reported", 2024) == 0
 
 
+@pytest.mark.parametrize("wrapper", (Microsimulation, CoreSimulation))
+def test_a_final_override_beside_data_year_inputs_fails_on_either_loader(wrapper):
+    """Core's own Simulation stores dataset columns without
+    SPMSimulationMixin.set_input, so the check as the amount is calculated
+    rejects what that hook rejects as the wrapper loads."""
+    public = SOCIAL_SECURITY_COMPONENTS[0]
+    entities = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
+    frame = pd.DataFrame(
+        {
+            "person_id": [1],
+            **{f"person_{entity}_id": [1] for entity in entities},
+            **{f"{entity}_id": [1] for entity in entities},
+            f"{public}__2026": [14_000],
+            f"{public}_reported__2026": [13_000],
+            f"{public}_data_year__2026": [2024],
+            f"{public}_data_year_reported__2026": [12_000],
+        }
+    )
+    with pytest.raises(ValueError, match="beside data-year inputs"):
+        simulation = wrapper(
+            dataset=frame,
+            tax_benefit_system=system,
+            default_input_period=2026,
+            default_calculation_period=2026,
+        )
+        simulation.calculate(public, 2026)
+
+
 def test_complete_snapshot_preserves_histories_and_separate_final_overrides():
     public = SOCIAL_SECURITY_COMPONENTS[0]
     simulation = make_simulation(
