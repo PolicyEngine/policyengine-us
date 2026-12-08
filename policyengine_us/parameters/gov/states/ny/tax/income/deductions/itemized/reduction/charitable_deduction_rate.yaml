@@ -18,10 +18,12 @@ metadata:
       href: https://www.tax.ny.gov/pdf/2024/inc/it196i_2024.pdf#page=20
     - title: 2025 Form IT-201-I Instructions
       href: https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=15
+    - title: 2025 NY Form IT-196 Instructions, line 47
+      href: https://www.tax.ny.gov/forms/current-forms/it/it196i.htm
 
 brackets:
   - threshold:
-      2021-01-01: 0 
+      2021-01-01: 0
     amount:
       2021-01-01: 0
   - threshold:
@@ -32,3 +34,5 @@ brackets:
       2021-01-01: 10_000_000
     amount:
       2021-01-01: 0.25
+      # Tax Law § 615(g)(2) applies through 2029.
+      2030-01-01: 0.5

@@ -1,0 +1,60 @@
+- name: New York allows the 50% charitable share at exactly $10 million of NYAGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 10_000_000
+    charitable_deduction: 100_000
+  output:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000
+
+- name: New York allows the 25% charitable share one dollar over $10 million of NYAGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 10_000_001
+    charitable_deduction: 100_000
+  output:
+    # $100,000 × 25% = $25,000.
+    ny_itemized_deductions: 25_000
+
+- name: New York keeps the 25% charitable share above $10 million in 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 20_000_000
+    charitable_cash_donations_50_pct_orgs: 1_000_000
+  output:
+    # $1,000,000 − ($20,000,000 × 0.5%) = $900,000.
+    charitable_deduction: 900_000
+    # $900,000 × 25% = $225,000.
+    ny_itemized_deductions: 225_000
+
+- name: New York allows the 50% charitable share above $10 million in 2030
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 20_000_000
+    charitable_cash_donations_50_pct_orgs: 1_000_000
+  output:
+    # $1,000,000 − ($20,000,000 × 0.5%) = $900,000.
+    charitable_deduction: 900_000
+    # $900,000 × 50% = $450,000.
+    ny_itemized_deductions: 450_000
+
+- name: New York keeps the 50% charitable share below $10 million in 2030
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 9_999_999
+    charitable_deduction: 100_000
+  output:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000
