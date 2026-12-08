@@ -1283,6 +1283,46 @@ def test_census_counts_retirement_distributions_from_age_58(year, amount):
         assert change(household, index) == pytest.approx(expected, abs=TOLERANCE), age
 
 
+def survey_age_simulation():
+    """Three people in 2018: income-year ages 60, 57 and 58, withdrawals of
+    $1,000, $2,000 and $3,000, and a survey age of 40 for the first only."""
+    people = {
+        name: {"age": {2018: age}, "retirement_distributions": {2018: amount}}
+        for name, age, amount in (("a", 60, 1_000), ("b", 57, 2_000), ("c", 58, 3_000))
+    }
+    people["a"]["census_survey_age"] = {2018: 40}
+    household = {"members": list(people), "state_code": {2018: "TX"}}
+    return Simulation(situation={"people": people, "households": {"h": household}})
+
+
+def test_census_survey_age_follows_the_ages_the_simulation_holds():
+    # The age test reads the survey ages the simulation holds when it
+    # calculates. -1, the default for an omitted person, falls back to
+    # income-year age, so a partial array needs no record of who omitted it.
+    def withdrawals(simulation):
+        return simulation.calculate("census_retirement_distributions", 2018).tolist()
+
+    # Supplied as a partial input: a's survey age 40 excludes $1,000, b's
+    # income-year 57 excludes $2,000 and c's income-year 58 counts $3,000.
+    assert withdrawals(survey_age_simulation()) == [0, 0, 3_000]
+    replaced = np.array([40, 58, 57])
+    # Replaced before any calculation: 57 to 58 counts b's $2,000, and 58 to
+    # 57 excludes c's $3,000.
+    simulation = survey_age_simulation()
+    simulation.set_input("census_survey_age", 2018, replaced)
+    assert withdrawals(simulation) == [0, 2_000, 0]
+    # Replaced after the ages were first calculated.
+    simulation = survey_age_simulation()
+    simulation.calculate("census_survey_age", 2018)
+    simulation.calculate("age", 2018)
+    simulation.set_input("census_survey_age", 2018, replaced)
+    assert withdrawals(simulation) == [0, 2_000, 0]
+    # Age supplied for the following year is not survey age.
+    simulation = survey_age_simulation()
+    simulation.set_input("age", 2019, replaced)
+    assert withdrawals(simulation) == [0, 0, 3_000]
+
+
 def cbo_cases(year):
     return sorted(
         set().union(*cbo_categories(year).values())

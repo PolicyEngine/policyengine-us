@@ -275,25 +275,46 @@
 - name: Retirement withdrawal counts when the person turns 58 by the survey
   period: 2018
   input:
-    age: {2018: 57, 2019: 58}
+    age: 57
+    census_survey_age: 58
     retirement_distributions: 1_000
   output:
     # Survey age 58 qualifies, so 1,000 × 1 = 1,000.
     census_retirement_distributions: 1_000
+
+- name: A survey age of 57 excludes a withdrawal at income-year age 58
+  period: 2018
+  input:
+    age: 58
+    census_survey_age: 57
+    retirement_distributions: 1_000
+  output:
+    # Survey age 57 is under 58, so 1,000 × 0 = 0.
+    census_retirement_distributions: 0
 
 - name: Missing survey ages in a household use each person's income-year age
   period: 2026
   input:
     people:
       first:
-        age: {2026: 57, 2027: 58}
+        age: 57
+        census_survey_age: 58
         retirement_distributions: 1_000
       second:
-        age: {2026: 58}
+        age: 58
         retirement_distributions: 2_000
   output:
     # First qualifies at survey age 58. Second qualifies at income-year age 58.
     census_retirement_distributions: [1_000, 2_000]
+
+- name: Age supplied for the following year is not read as survey age
+  period: 2018
+  input:
+    age: {2018: 57, 2019: 58}
+    retirement_distributions: 1_000
+  output:
+    # No survey age, so income-year age 57 applies: 1,000 × 0 = 0.
+    census_retirement_distributions: 0
 
 - name: Alaska's regular dividend excludes separately appropriated energy relief
   period: 2024
@@ -440,21 +461,23 @@
 - name: An explicit survey age of 40 excludes retirement withdrawals
   period: 2018
   input:
-    age: {2018: 60, 2019: 40}
+    age: 60
+    census_survey_age: 40
     retirement_distributions: 1_000
   output:
     # Survey age 40 is under 58, so $1,000 × 0 = $0.
     census_retirement_distributions: 0
 
-- name: An explicit age of 40 differs from an omitted age in the same survey year
+- name: An explicit survey age of 40 differs from an omitted one in the same household
   period: 2018
   input:
     people:
       first:
-        age: {2018: 60, 2019: 40}
+        age: 60
+        census_survey_age: 40
         retirement_distributions: 1_000
       second:
-        age: {2018: 60}
+        age: 60
         retirement_distributions: 2_000
   output:
     # The first person's survey age excludes $1,000. The second person's
