@@ -6,9 +6,8 @@ class rooms(Variable):
     entity = Household
     label = "Rooms"
     documentation = (
-        "Number of rooms in the dwelling, such as living rooms, kitchens, "
-        "dining rooms, bedrooms, family rooms and dens. Excludes bathrooms, "
-        "hallways, entryways, unfinished basements, porches, closets and "
-        "unheated attics. Zero means the room count is not reported."
+        "Number of rooms in the dwelling, as the applicable program counts them. "
+        "Zero means not reported; programs that need a room count then fall back "
+        "to their own approximation, such as one based on bedrooms."
     )
     definition_period = YEAR

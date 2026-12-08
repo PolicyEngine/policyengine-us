@@ -22,9 +22,12 @@ class wi_wheap_heating_cost(Variable):
         p = parameters(period).gov.states.wi.doa.wheap.payment
         dwelling = spm_unit("wi_wheap_dwelling_type", period)
         dwelling_types = dwelling.possible_values
-        # Section 4.4.17 counts living rooms, kitchens, dining rooms and
-        # bedrooms. When no room count is reported, bedrooms stand in for it
-        # and understate the count. HE+ accepts 1 to 9 rooms (the calculator's
+        # Section 4.4.17 counts living rooms, kitchens, dining rooms, bedrooms
+        # and other rooms. It excludes bathrooms, unfinished basements,
+        # entryways, hallways, laundry rooms, porches, closets, unheated
+        # attics, rooms with a pool, hot tub or spa, and rooms used for
+        # business or rented to roomers. When no room count is reported,
+        # bedrooms stand in for it and understate the count. HE+ accepts 1 to 9 rooms (the calculator's
         # Benefits!C12 rejects 0), so a studio counts one room. Motels and
         # campers count one room.
         reported_rooms = spm_unit.household("rooms", period)
