@@ -3,6 +3,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearne
     ssi_gross_unearned_sources,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
+    entered_ssi_unearned_income_mask,
     sources_added_to_entered_ssi_unearned_income,
 )
 from policyengine_us.tools.ltss_inputs import (
@@ -398,140 +400,10 @@ class medicaid_ltss_gross_unearned_income(Variable):
                 return tot
             return val
 
-        n_people = len(reported)
-
-        def _ssi_direct_override_mask(holder, var_name):
-            if ssi_reformed or not all_sources_are_vars:
-                return np.ones(n_people, dtype=bool)
-            if holder is None or year not in holder.get_input_periods(
-                branch_name=branch_name
-            ):
-                return np.zeros(n_people, dtype=bool)
-            sim = getattr(person, "simulation", None)
-            arr = holder.get_array(year, branch_name=branch_name)
-            arr_np = (
-                np.asarray(arr, dtype=np.float64)
-                if arr is not None
-                else np.zeros(n_people, dtype=np.float64)
-            )
-            cur = sim
-            anc_branches = []
-            while cur is not None:
-                b = getattr(cur, "branch_name", "default")
-                if b not in anc_branches:
-                    anc_branches.append(b)
-                cur = getattr(cur, "parent_branch", None)
-            for anc_b in anc_branches:
-                if (
-                    anc_b != "default"
-                    and holder._get_array_from_storage(year, anc_b) is not None
-                ):
-                    return np.ones(n_people, dtype=bool)
-            recorded_set = getattr(holder, "_ltss_set_inputs", None)
-            if recorded_set:
-                for anc_b in anc_branches:
-                    if (anc_b, year) in recorded_set:
-                        return np.ones(n_people, dtype=bool)
-            sit_people = (
-                sim.situation_input.get("people", {})
-                if isinstance(getattr(sim, "situation_input", None), dict)
-                else {}
-            )
-            person_ids = list(getattr(person, "ids", ()))
-            if len(person_ids) == n_people and sit_people:
-                from policyengine_core import periods as pe_periods
-
-                default_in_p = None
-                raw_def = getattr(sim, "default_input_period", None)
-                if raw_def is not None:
-                    try:
-                        default_in_p = pe_periods.period(str(raw_def))
-                    except Exception:
-                        default_in_p = None
-                base_keys = list(sit_people.keys())
-                n_base = len(base_keys)
-                is_axes_expanded = (
-                    n_base > 0
-                    and n_people >= n_base
-                    and n_people % n_base == 0
-                    and all(
-                        person_ids[i] == f"{base_keys[i % n_base]}{i // n_base}"
-                        for i in range(n_people)
-                    )
-                )
-                mask = np.zeros(n_people, dtype=bool)
-                any_sit = False
-                for idx, pid in enumerate(person_ids):
-                    orig_pid = base_keys[idx % n_base] if is_axes_expanded else pid
-                    p_data = sit_people.get(orig_pid)
-                    if not isinstance(p_data, dict) or var_name not in p_data:
-                        continue
-                    v_in = p_data.get(var_name)
-                    if v_in is None:
-                        continue
-                    if isinstance(v_in, dict):
-                        for k, val in v_in.items():
-                            if val is None:
-                                continue
-                            try:
-                                pk = pe_periods.period(str(k))
-                            except Exception:
-                                continue
-                            if pk == year or (
-                                pk.unit == YEAR and pk.start.year == year.start.year
-                            ):
-                                mask[idx] = True
-                                any_sit = True
-                                break
-                    elif default_in_p is not None and (
-                        default_in_p == year
-                        or (
-                            default_in_p.unit == YEAR
-                            and default_in_p.start.year == year.start.year
-                        )
-                    ):
-                        mask[idx] = True
-                        any_sit = True
-                if is_axes_expanded:
-                    axes = sim.situation_input.get("axes")
-                    if isinstance(axes, (list, tuple)):
-                        for ax_group in axes:
-                            if not isinstance(ax_group, (list, tuple)):
-                                continue
-                            for ax in ax_group:
-                                if isinstance(ax, dict) and ax.get("name") == var_name:
-                                    ax_p_raw = ax.get("period") or raw_def
-                                    try:
-                                        ax_p = pe_periods.period(str(ax_p_raw))
-                                    except Exception:
-                                        ax_p = None
-                                    if ax_p is not None and (
-                                        ax_p == year
-                                        or (
-                                            ax_p.unit == YEAR
-                                            and ax_p.start.year == year.start.year
-                                        )
-                                    ):
-                                        ax_idx = int(ax.get("index", 0))
-                                        if 0 <= ax_idx < n_base:
-                                            mask[ax_idx::n_base] = True
-                                            any_sit = True
-                if any_sit:
-                    omitted = ~mask
-                    default_val = holder.variable.default_value
-                    if np.any(omitted) and np.any(arr_np[omitted] != default_val):
-                        return np.ones(n_people, dtype=bool)
-                    return mask
-                return np.ones(n_people, dtype=bool)
-            arr_f32 = (
-                np.asarray(arr, dtype=np.float32)
-                if arr is not None
-                else np.zeros(n_people, dtype=np.float32)
-            )
-            return (arr_f32 != 0.0) | (~np.signbit(arr_f32))
-
-        ssi_override_mask = _ssi_direct_override_mask(
-            unearned_holder, "ssi_unearned_income"
+        ssi_override_mask = (
+            entered_ssi_unearned_income_mask(person, year)
+            if all_sources_are_vars
+            else np.ones(person.count, dtype=bool)
         )
         component_total = np.zeros_like(reported, dtype=np.float64)
         if np.any(use_annual & (~ssi_override_mask)):
@@ -557,17 +429,21 @@ class medicaid_ltss_gross_unearned_income(Variable):
         ssi_unearned_value = _recover_cents_unearned(
             person("ssi_unearned_income", year)
         )
-        # An entered ssi_unearned_income leaves out the sources SSI excludes,
-        # so they are added to it as they are summed by source.
+        # Restore SSI-excluded receipts using monthly reports when provided.
         added_sources = sources_added_to_entered_ssi_unearned_income(
             person, year, parameters
         )
         if added_sources and np.any(use_annual & ssi_override_mask):
             ssi_unearned_value = np.maximum(ssi_unearned_value, 0.0)
             for source in added_sources:
-                ssi_unearned_value = ssi_unearned_value + np.maximum(
-                    _exact_annual_64(source), 0.0
+                added = annualized_ltss_unearned_source(
+                    person,
+                    period,
+                    source,
+                    _exact_annual_64(source),
+                    _recover_cents_unearned,
                 )
+                ssi_unearned_value = ssi_unearned_value + added
         annual_total = where(ssi_override_mask, ssi_unearned_value, component_total)
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
         return where(

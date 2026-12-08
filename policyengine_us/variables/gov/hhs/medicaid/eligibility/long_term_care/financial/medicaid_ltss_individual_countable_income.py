@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearne
     ssi_gross_unearned_sources,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
     sources_added_to_entered_ssi_unearned_income,
 )
 from policyengine_us.tools.ltss_inputs import (
@@ -1713,7 +1714,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                         _exact_annual_64(source, recover_fn=_recover_cents_az),
                         added_val,
                     )
-                ssi_u_val = ssi_u_val + np.maximum(added_val, 0.0)
+                added = annualized_ltss_unearned_source(
+                    person, period, source, added_val, _recover_cents
+                )
+                ssi_u_val = ssi_u_val + added
         in_gross_unearned = np.maximum(
             where(
                 ssi_u_override_mask
@@ -2212,7 +2216,14 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             ssi_u_val = np.maximum(ssi_u_val, 0.0)
             for source in ssi_u_added_sources:
                 added_12, _ = _eval_az_source_tree_64(source, frozenset())
-                ssi_u_val = ssi_u_val + np.maximum(added_12, 0.0).mean(axis=0)
+                added = annualized_ltss_unearned_source(
+                    person,
+                    period,
+                    source,
+                    np.maximum(added_12, 0.0).mean(axis=0),
+                    _recover_cents_az,
+                )
+                ssi_u_val = ssi_u_val + added
         az_annual_unearned = (
             ssi_u_val
             if (ssi_u_opaque or not az_all_unearned_supported)

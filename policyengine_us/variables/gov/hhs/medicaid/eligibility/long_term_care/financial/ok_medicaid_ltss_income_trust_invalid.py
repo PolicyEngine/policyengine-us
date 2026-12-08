@@ -3,6 +3,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearne
     ssi_gross_unearned_sources,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
+    entered_ssi_unearned_income_mask,
     sources_added_to_entered_ssi_unearned_income,
 )
 
@@ -293,11 +295,7 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                 )
 
             ssi_e_h = person.get_holder("ssi_earned_income")
-            ssi_u_h = person.get_holder("ssi_unearned_income")
             has_ssi_e_in = ssi_e_h is not None and year in ssi_e_h.get_input_periods(
-                branch_name=branch_name
-            )
-            has_ssi_u_in = ssi_u_h is not None and year in ssi_u_h.get_input_periods(
                 branch_name=branch_name
             )
             ssi_e_reformed = not _is_unmodified_baseline("ssi_earned_income", year)
@@ -342,34 +340,35 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                     ann_u = np.maximum(
                         _recover_cents(person("ssi_unearned_income", year)), 0.0
                     )
-                elif has_ssi_u_in:
-                    # An entered ssi_unearned_income leaves out the sources SSI
-                    # excludes, so they are added to it as they are summed by
-                    # source.
-                    ann_u = np.maximum(
-                        _recover_cents(person("ssi_unearned_income", year)), 0.0
-                    )
-                    for src in sources_added_to_entered_ssi_unearned_income(
-                        person, year, parameters
-                    ):
-                        ann_u = ann_u + np.maximum(_exact_ann_64(src), 0.0)
                 else:
-                    u_tot = np.zeros_like(unearned_64, dtype=np.float64)
-                    for src in ssi_gross_unearned_sources(parameters, year):
-                        val_u = (
-                            _exact_ann_64(src)
-                            if src in tbs_vars
-                            else np.full_like(
-                                unearned_64,
-                                float(
-                                    person.simulation.tax_benefit_system.parameters.get_child(
-                                        src
-                                    )(year)
-                                ),
+                    entered_ssi = entered_ssi_unearned_income_mask(person, year)
+                    if np.any(use_ann_u & (~entered_ssi)):
+                        for src in ssi_gross_unearned_sources(parameters, year):
+                            val_u = (
+                                _exact_ann_64(src)
+                                if src in tbs_vars
+                                else np.full_like(
+                                    unearned_64,
+                                    float(
+                                        person.simulation.tax_benefit_system.parameters.get_child(
+                                            src
+                                        )(year)
+                                    ),
+                                )
                             )
+                            ann_u = ann_u + np.maximum(val_u, 0.0)
+                    if np.any(use_ann_u & entered_ssi):
+                        entered_total = np.maximum(
+                            _recover_cents(person("ssi_unearned_income", year)), 0.0
                         )
-                        u_tot = u_tot + np.maximum(val_u, 0.0)
-                    ann_u = np.maximum(u_tot, 0.0)
+                        for src in sources_added_to_entered_ssi_unearned_income(
+                            person, year, parameters
+                        ):
+                            added = annualized_ltss_unearned_source(
+                                person, period, src, _exact_ann_64(src), _recover_cents
+                            )
+                            entered_total = entered_total + added
+                        ann_u = where(entered_ssi, entered_total, ann_u)
             exact_e = where(use_ann_e, ann_e / 12.0, earned_64)
             exact_u = where(use_ann_u, ann_u / 12.0, unearned_64)
             earned_64 = exact_e

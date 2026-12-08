@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearne
     ssi_gross_unearned_sources,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
     sources_added_to_entered_ssi_unearned_income,
 )
 from policyengine_us.tools.ltss_inputs import (
@@ -763,7 +764,10 @@ class medicaid_ltss_couple_countable_income(Variable):
             ):
                 ssi_u_val = np.maximum(ssi_u_val, 0.0)
                 for source in ssi_u_added_sources:
-                    ssi_u_val = ssi_u_val + np.maximum(_exact_annual_64(source), 0.0)
+                    added = annualized_ltss_unearned_source(
+                        person, period, source, _exact_annual_64(source), _recover_cents
+                    )
+                    ssi_u_val = ssi_u_val + added
             g_u = np.maximum(
                 where(ssi_u_override_mask, ssi_u_val, raw_u_sum)
                 / float(MONTHS_IN_YEAR),

@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    ltss_reported_unearned_income,
     sources_added_to_entered_ssi_unearned_income,
-)
-from policyengine_us.tools.ltss_inputs import (
-    ltss_formula_returned_none as _ltss_formula_returned_none,
 )
 
 
@@ -24,54 +22,12 @@ class medicaid_ltss_interest_income(Variable):
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340"
 
     def formula(person, period, parameters):
-        state = person.household("state_code", period)
-        states = state.possible_values
-        batch4_state = (
-            (state == states.AZ) | (state == states.TN) | (state == states.NM)
-        )
         sim = getattr(person, "simulation", None)
-        branch_name = (
-            getattr(sim, "branch_name", "default") if sim is not None else "default"
+        reported = ltss_reported_unearned_income(
+            person, period, "medicaid_ltss_reported_interest_income"
         )
-
-        def _b4_rep_scoped(var_name, raw_values):
-            holder = person.get_holder(var_name) if sim is not None else None
-            if sim is not None:
-                v_obj = sim.tax_benefit_system.variables.get(var_name)
-                if v_obj is not None and (
-                    (
-                        v_obj.get_formula(period) is not None
-                        and not _ltss_formula_returned_none(sim, holder, period)
-                    )
-                    or (
-                        v_obj.get_formula(period) is None
-                        and (
-                            getattr(v_obj, "adds", None) is not None
-                            or getattr(v_obj, "subtracts", None) is not None
-                        )
-                    )
-                ):
-                    return raw_values
-            in_ps = (
-                holder.get_input_periods(branch_name=branch_name)
-                if holder is not None
-                else ()
-            )
-            if period in in_ps or period.this_year in in_ps:
-                return raw_values
-            return where(
-                batch4_state,
-                np.full_like(raw_values, -1.0, dtype=np.float64),
-                raw_values,
-            )
-
-        reported = _b4_rep_scoped(
-            "medicaid_ltss_reported_interest_income",
-            person("medicaid_ltss_reported_interest_income", period),
-        )
-        reported_gross = _b4_rep_scoped(
-            "medicaid_ltss_reported_gross_unearned_income",
-            person("medicaid_ltss_reported_gross_unearned_income", period),
+        reported_gross = ltss_reported_unearned_income(
+            person, period, "medicaid_ltss_reported_gross_unearned_income"
         )
         direct_override = person("medicaid_ltss_gross_unearned_income_override", period)
         gu_direct_row = np.zeros(person.count, dtype=bool)

@@ -13949,3 +13949,62 @@
     medicaid_ltss_gross_unearned_income: 3_100
     medicaid_ltss_individual_countable_income: 3_100
     is_medicaid_ltss_income_eligible: true
+
+- name: Texas honors a report of zero monthly investment income beside an entered SSI subtotal.
+  period: 2026-07
+  input:
+    state_code: {2026: TX}
+    age: {2026: 75}
+    immigration_status: {2026: CITIZEN}
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    ssi_unearned_income: {2026: 35_760}
+    bank_account_assets: {2026: 1_200}
+    taxable_interest_income: {2026: 60}
+    qualified_dividend_income: {2026: 36}
+    medicaid_ltss_reported_interest_income: 0
+    medicaid_ltss_reported_dividend_income: 0
+  output:
+    # Only the $2,980 monthly pension is received in July.
+    medicaid_ltss_gross_unearned_income: 2_980
+    medicaid_ltss_individual_countable_income: 2_980
+    is_medicaid_ltss_income_eligible: true
+    is_medicaid_ltss_financial_threshold_eligible: true
+
+- name: Oklahoma checks each trust against its applicant's own income in a mixed batch.
+  period: 2026-07
+  input:
+    people:
+      applicant:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_760}
+        taxable_private_pension_income: {2026: 72_000}
+        taxable_interest_income: {2026: 60}
+        bank_account_assets: {2026: 1_200}
+        medicaid_ltss_earned_income_deposited_to_qit: 2_980
+        medicaid_ltss_unearned_income_deposited_to_qit: 4_000
+      neighbor:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 12_000}
+    marital_units:
+      applicant_unit: {members: [applicant]}
+      neighbor_unit: {members: [neighbor]}
+    households:
+      applicant_home: {members: [applicant], state_code: {2026: OK}}
+      neighbor_home: {members: [neighbor], state_code: {2026: GA}}
+  output:
+    # The Oklahoma applicant has $8,985 of monthly income against a $7,637
+    # trust ceiling. The $6,980 deposit also falls short of full funding.
+    ok_medicaid_ltss_income_trust_invalid: [true, false]
+    medicaid_ltss_individual_countable_income: [8_985, 1_000]
+    is_medicaid_ltss_income_eligible: [false, true]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true]

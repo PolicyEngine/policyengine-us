@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearne
     ssi_gross_unearned_sources,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
     sources_added_to_entered_ssi_unearned_income,
 )
 
@@ -215,7 +216,10 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 if ssi_u_added_sources:
                     annual_u = np.maximum(annual_u, 0.0)
                     for src in ssi_u_added_sources:
-                        annual_u = annual_u + np.maximum(_exact_annual_64(src), 0.0)
+                        added = annualized_ltss_unearned_source(
+                            person, period, src, _exact_annual_64(src), _recover_cents
+                        )
+                        annual_u = annual_u + added
             else:
                 unearned_sources = ssi_gross_unearned_sources(parameters, year)
                 annual_u = np.zeros_like(gross_u, dtype=np.float64)
