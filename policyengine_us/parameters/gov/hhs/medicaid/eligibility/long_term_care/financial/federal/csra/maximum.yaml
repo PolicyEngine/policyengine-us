@@ -1,13 +1,53 @@
 description: The Department of Health and Human Services limits the community spouse resource allowance to this amount under the Medicaid long-term services and supports program.
 values:
-  2026-01-01: 162_660
+  1989-09-30: 60_000
+  1990-01-01: 62_604.34
+  1991-01-01: 66_460.77
+  1992-01-01: 68_714.52
+  1993-01-01: 70_767.95
+  1994-01-01: 72_671.12
+  1995-01-01: 74_824.71
+  1996-01-01: 76_727.88
+  1997-01-01: 79_031.72
+  1998-01-01: 80_734.56
+  1999-01-01: 81_936.56
+  2000-01-01: 84_090.15
+  2001-01-01: 86_994.99
+  2002-01-01: 89_298.83
+  2003-01-01: 90_651.09
+  2004-01-01: 92_754.59
+  2005-01-01: 95_108.51
+  2006-01-01: 99_565.94
+  2007-01-01: 101_619.37
+  2008-01-01: 104_419.03
+  2009-01-01: 109_574.12
+  2010-01-01: 108_164.77
+  2011-01-01: 109_401.84
+  2012-01-01: 113_633.89
+  2013-01-01: 115_896.66
+  2014-01-01: 117_269.95
+  2015-01-01: 119_214.19
+  2016-01-01: 119_171.12
+  2017-01-01: 120_915.53
+  2018-01-01: 123_615.53
+  2019-01-01: 126_430.22
+  2020-01-01: 128_593.82
+  2021-01-01: 130_357.26
+  2022-01-01: 137_383.97
+  2023-01-01: 148_651.75
+  2024-01-01: 154_151.42
+  2025-01-01: 157_913.69
+  2026-01-01: 162_671.12
+  2027-01-01: 168_751.25
 
 metadata:
   unit: currency-USD
   period: year
   label: Federal maximum Medicaid LTSS community spouse resource allowance
   reference:
-    - title: Updated 2026 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, April 27, 2026
-      href: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
-    - title: 42 USC 1396r-5(f)(2)(A)(ii)(II) and (g) - Community spouse resource allowance and indexing
+    - title: 42 USC 1396r-5(f)(2)(A)(ii)(II) and (g) - Community spouse resource allowance and direct CPI-U indexing (initial $60,000 cap eff. September 30, 1989)
       href: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0)
+      href: https://data.bls.gov/timeseries/CUUR0000SA0
+    - title: 2027 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, November 24, 2026
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3

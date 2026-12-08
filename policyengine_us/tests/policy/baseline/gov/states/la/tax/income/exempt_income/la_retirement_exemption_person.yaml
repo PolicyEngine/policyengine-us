@@ -171,3 +171,101 @@
         state_code: LA
   output:
     la_retirement_exemption_person: [0, 12_324]
+
+- name: 2025 aged head with 401(k) and IRA distributions qualifies under Code 06E
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: 1
+        taxable_401k_distributions: 8_000
+        taxable_ira_distributions: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_000
+
+- name: 2026 aged head combining private pension and IRA distributions is capped at $12,324
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 68
+        is_tax_unit_head: 1
+        taxable_private_pension_income: 5_000
+        taxable_ira_distributions: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_324
+
+- name: 2026 head under 65 with IRA distributions gets no Code 06E exemption
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 64
+        is_tax_unit_head: 1
+        taxable_ira_distributions: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 0
+
+- name: 2024 aged head with 401(k) and IRA distributions is capped at $6,000 pre-2025 limit
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: 1
+        taxable_401k_distributions: 4_000
+        taxable_ira_distributions: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 6_000
+
+- name: 2025 aged head with Roth conversion and public/military pensions applies Code 06E cleanly to la_agi
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: 1
+        taxable_public_pension_income: 20_000
+        military_retirement_pay: 15_000
+        taxable_roth_conversions: 10_000
+        taxable_ira_distributions: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    la_retirement_exemption_person: 12_000
+    # 50,000 federal AGI - 20,000 public (02E/03E/05E) - 15,000 military (04E) - 12,000 Code 06E cap
+    la_agi: 3_000

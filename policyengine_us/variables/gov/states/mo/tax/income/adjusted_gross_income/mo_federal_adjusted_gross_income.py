@@ -155,7 +155,7 @@ class mo_federal_adjusted_gross_income(Variable):
         gross_income = person("irs_gross_income", period)
         separate_agi = filer * gross_income - loss_share - adjustments
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            separate_agi = separate_agi + equal_share * tax_unit("basic_income", period)
+            separate_agi = separate_agi + filer * person("basic_income_person", period)
 
         p = parameters(period).gov.states.mo.tax.income.federal_agi
         if not p.negative_floor_applies:
