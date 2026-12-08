@@ -42,9 +42,6 @@ class al_chip_premium(Variable):
             # up to whole dollars. Equality remains in the lower tier.
             # Compare in ratio space at the stored income ratio's precision,
             # following the Medicaid/CHIP eligibility ceiling convention.
-            # The parameter scales have no brackets before 2021.
-            if not scale.amounts:
-                return 0
             amount = scale.amounts[0]
             for threshold, fee in zip(scale.thresholds[1:], scale.amounts[1:]):
                 monthly_limit = np.ceil(
