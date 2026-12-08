@@ -1037,7 +1037,7 @@ def _backfill_state_code_from_str(simulation):
             (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip().upper()
             for v in (array.tolist() if hasattr(array, "tolist") else list(array))
         ]
-        if any(v in ("AA", "AE", "AP") for v in vals):
+        if any(v in ("", "AA", "AE", "AP") for v in vals):
             continue
         simulation.set_input("state_code", known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)

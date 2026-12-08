@@ -6581,3 +6581,137 @@ def test_us_round57_regressions():
                     "axes": [[ax_spec]],
                 }
             )
+
+
+def test_us_round59_regressions():
+    import numpy as np
+    import pandas as pd
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    def _mk_yr(year, *, ids=None, income=100_000.0, **hh_cols):
+        n = len(next(iter(hh_cols.values())))
+        ids_arr = list(ids) if ids is not None else list(range(1, n + 1))
+        units = ["household", "family", "tax_unit", "spm_unit", "marital_unit"]
+        hh_df = pd.DataFrame(
+            {"household_id": ids_arr, "household_weight": [1.0] * n, **hh_cols}
+        )
+        frames = {
+            u: (hh_df if u == "household" else pd.DataFrame({f"{u}_id": ids_arr}))
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": ids_arr,
+                "age": [35.0] * n,
+                "employment_income": [income] * n,
+                **{f"person_{u}_id": ids_arr for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # Round 59 P0 #1: Partial flag edit [None, True] preserves unanchored county-only row 0
+    # without inventing a Yonkers block or Yonkers income tax.
+    ds_west = _mk_yr(2026, county_fips=["36119", "36059"])
+    sim_west = Simulation(dataset=USMultiYearDataset(datasets=[ds_west]))
+    assert sim_west.calculate("block_geoid", 2026).tolist()[0] == ""
+    assert float(sim_west.calculate("ny_yonkers_income_tax", 2026)[0]) == pytest.approx(
+        0.0
+    )
+    sim_west.set_input("in_nyc", 2026, [None, True])
+    assert sim_west.calculate("block_geoid", 2026).tolist()[0] == ""
+    assert bool(sim_west.calculate("in_yonkers", 2026)[0]) is False
+    assert float(sim_west.calculate("ny_yonkers_income_tax", 2026)[0]) == pytest.approx(
+        0.0
+    )
+
+    # Round 59 P0 #2: Stale ZIP 77002 rejected in 2025/2026 stays suppressed in 2027
+    # even after the 2026 Illinois move cleared the 2025 block anchor.
+    ms_3yr_stale = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    bedrooms=[2],
+                    block_geoid=["360610001001001"],
+                    zip_code=["77002"],
+                ),
+                _mk_yr(2026, bedrooms=[2], state_code=["IL"], zip_code=["77002"]),
+                _mk_yr(2027, bedrooms=[2], zip_code=["77002"]),
+            ]
+        )
+    )
+    ms_3yr_clean = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    bedrooms=[2],
+                    block_geoid=["360610001001001"],
+                    zip_code=["77002"],
+                ),
+                _mk_yr(2026, bedrooms=[2], state_code=["IL"]),
+                _mk_yr(2027, bedrooms=[2]),
+            ]
+        )
+    )
+    assert ms_3yr_stale.calculate("state_code", 2027).tolist() == ["IL"]
+    assert float(
+        ms_3yr_stale.calculate("small_area_fair_market_rent", 2027).values[0]
+    ) == pytest.approx(
+        float(ms_3yr_clean.calculate("small_area_fair_market_rent", 2027).values[0]),
+        abs=1.0,
+    )
+
+    # Round 59 P0 #3: Scoping preserves native state_name (7 = DC, FIPS 11) and county_str.
+    out_dc = reconcile_us_household_frame_for_scoping(
+        pd.DataFrame({"household_id": [1], "state_name": [7]}),
+        2026,
+        requested_cols={"state_fips", "state_code"},
+    )
+    assert int(out_dc["state_fips"].iloc[0]) == 11
+    assert str(out_dc["state_code"].iloc[0]) == "DC"
+
+    out_cstr = reconcile_us_household_frame_for_scoping(
+        pd.DataFrame({"household_id": [1], "county_str": ["New York County, NY"]}),
+        2026,
+        requested_cols={"county_fips", "state_fips"},
+    )
+    assert str(out_cstr["county_fips"].iloc[0]) == "36061"
+    assert int(out_cstr["state_fips"].iloc[0]) == 36
+
+    # Round 59 P0 #4: Multi-year scoping aligns frames by household_id when rows reorder.
+    hh_2025 = pd.DataFrame({"household_id": [1, 2], "state_fips": [36, 6]})
+    hh_2026 = pd.DataFrame({"household_id": [2, 1], "state_fips": [36, 6]})
+    out_2025 = reconcile_us_household_frame_for_scoping(
+        hh_2025,
+        2025,
+        requested_cols={"state_fips"},
+        multi_year_hh={2025: hh_2025, 2026: hh_2026},
+    )
+    out_2026 = reconcile_us_household_frame_for_scoping(
+        hh_2026,
+        2026,
+        requested_cols={"state_fips"},
+        multi_year_hh={2025: hh_2025, 2026: hh_2026},
+    )
+    assert out_2025["state_fips"].tolist() == [36, 6]
+    assert out_2026["state_fips"].tolist() == [36, 6]
+
+    # Also verify partial-ID multi-year alignment with state_code (enum without UNKNOWN)
+    hh_obs = pd.DataFrame({"household_id": [1], "state_code": ["NY"]})
+    hh_tgt = pd.DataFrame({"household_id": [1, 2], "state_fips": [0, 6]})
+    out_partial = reconcile_us_household_frame_for_scoping(
+        hh_tgt,
+        2026,
+        requested_cols={"state_fips"},
+        multi_year_hh={2025: hh_obs, 2026: hh_tgt},
+    )
+    assert out_partial["state_fips"].tolist() == [36, 6]

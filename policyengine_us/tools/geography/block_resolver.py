@@ -1700,6 +1700,9 @@ def reconcile_dataset_geography(
     prev_explicit_zip_by_hh: list[str] = [""] * n_hh
     prev_explicit_zcta_by_hh: list[str] = [""] * n_hh
     prev_explicit_zip3_by_hh: list[str] = [""] * n_hh
+    prev_stale_zip_by_hh: list[str] = [""] * n_hh
+    prev_stale_zcta_by_hh: list[str] = [""] * n_hh
+    prev_stale_zip3_by_hh: list[str] = [""] * n_hh
     prev_explicit_districts_by_hh: list[dict[str, Any]] = [{} for _ in range(n_hh)]
     _US_EXTRA_DISTRICT_VARS = (
         "school_district",
@@ -2265,23 +2268,32 @@ def reconcile_dataset_geography(
                     f"Conflicting dataset geography: county_fips={cf_s_v!r} "
                     f"and tract_geoid={tract_s_v!r}."
                 )
-            if prev_bg_by_hh[i]:
-                if zip_s_v and zip_s_v == prev_explicit_zip_by_hh[i]:
-                    zip_terr_sf_v = None
-                    zip_mil_v = None
-                if zcta_s_v and zcta_s_v == prev_explicit_zcta_by_hh[i]:
-                    zcta_terr_sf_v = None
-                    zcta_mil_v = None
-                if zip3_s_v and zip3_s_v == prev_explicit_zip3_by_hh[i]:
-                    zip3_terr_sf_v = None
-                    zip3_mil_v = None
-            for p_label, p_val, p_terr_sf, p_mil, prev_p_val in (
+            if zip_s_v and (
+                (prev_bg_by_hh[i] and zip_s_v == prev_explicit_zip_by_hh[i])
+                or zip_s_v == prev_stale_zip_by_hh[i]
+            ):
+                zip_terr_sf_v = None
+                zip_mil_v = None
+            if zcta_s_v and (
+                (prev_bg_by_hh[i] and zcta_s_v == prev_explicit_zcta_by_hh[i])
+                or zcta_s_v == prev_stale_zcta_by_hh[i]
+            ):
+                zcta_terr_sf_v = None
+                zcta_mil_v = None
+            if zip3_s_v and (
+                (prev_bg_by_hh[i] and zip3_s_v == prev_explicit_zip3_by_hh[i])
+                or zip3_s_v == prev_stale_zip3_by_hh[i]
+            ):
+                zip3_terr_sf_v = None
+                zip3_mil_v = None
+            for p_label, p_val, p_terr_sf, p_mil, prev_p_val, stale_p_val in (
                 (
                     "zip_code",
                     zip_s_v,
                     zip_terr_sf_v,
                     zip_mil_v,
                     prev_explicit_zip_by_hh[i],
+                    prev_stale_zip_by_hh[i],
                 ),
                 (
                     "zcta",
@@ -2289,6 +2301,7 @@ def reconcile_dataset_geography(
                     zcta_terr_sf_v,
                     zcta_mil_v,
                     prev_explicit_zcta_by_hh[i],
+                    prev_stale_zcta_by_hh[i],
                 ),
                 (
                     "three_digit_zip_code",
@@ -2296,9 +2309,12 @@ def reconcile_dataset_geography(
                     zip3_terr_sf_v,
                     zip3_mil_v,
                     prev_explicit_zip3_by_hh[i],
+                    prev_stale_zip3_by_hh[i],
                 ),
             ):
-                if prev_bg_by_hh[i] and p_val and p_val == prev_p_val:
+                if p_val and (
+                    (prev_bg_by_hh[i] and p_val == prev_p_val) or p_val == stale_p_val
+                ):
                     continue
                 if (
                     p_terr_sf is not None
@@ -2710,12 +2726,15 @@ def reconcile_dataset_geography(
                     if stale_zip_repeated:
                         explicit_zip_raw[i] = ""
                         cleared_stale_zip_rows.add(i)
+                        prev_stale_zip_by_hh[i] = zip_s
                     if stale_zcta_repeated:
                         explicit_zcta_raw[i] = ""
                         cleared_stale_zcta_rows.add(i)
+                        prev_stale_zcta_by_hh[i] = zcta_s
                     if stale_zip3_repeated:
                         explicit_zip3_raw[i] = ""
                         cleared_stale_zip3_rows.add(i)
+                        prev_stale_zip3_by_hh[i] = zip3_s
                     prev_bg_by_hh[i] = ""
                     cleared_territory_bg = True
                     explicit_move_slots.setdefault(y_str, set()).add(i)
@@ -2831,12 +2850,15 @@ def reconcile_dataset_geography(
                         if stale_zip_repeated:
                             explicit_zip_raw[i] = ""
                             cleared_stale_zip_rows.add(i)
+                            prev_stale_zip_by_hh[i] = zip_s
                         if stale_zcta_repeated:
                             explicit_zcta_raw[i] = ""
                             cleared_stale_zcta_rows.add(i)
+                            prev_stale_zcta_by_hh[i] = zcta_s
                         if stale_zip3_repeated:
                             explicit_zip3_raw[i] = ""
                             cleared_stale_zip3_rows.add(i)
+                            prev_stale_zip3_by_hh[i] = zip3_s
                         if has_subcounty_move and moved_res.block_geoid:
                             effective_bg[i] = moved_res.block_geoid
                             carried_any = True
@@ -2882,6 +2904,24 @@ def reconcile_dataset_geography(
                                 row_ds_c
                             )
             elif not effective_bg[i] and not prev_bg_by_hh[i]:
+                if (
+                    explicit_zip_raw[i]
+                    and explicit_zip_raw[i] == prev_stale_zip_by_hh[i]
+                ):
+                    explicit_zip_raw[i] = ""
+                    cleared_stale_zip_rows.add(i)
+                if (
+                    explicit_zcta_raw[i]
+                    and explicit_zcta_raw[i] == prev_stale_zcta_by_hh[i]
+                ):
+                    explicit_zcta_raw[i] = ""
+                    cleared_stale_zcta_rows.add(i)
+                if (
+                    explicit_zip3_raw[i]
+                    and explicit_zip3_raw[i] == prev_stale_zip3_by_hh[i]
+                ):
+                    explicit_zip3_raw[i] = ""
+                    cleared_stale_zip3_rows.add(i)
                 zip_s = explicit_zip_raw[i]
                 zcta_s = explicit_zcta_raw[i]
                 zip3_s = explicit_zip3_raw[i]
@@ -3307,10 +3347,25 @@ def reconcile_dataset_geography(
                     prev_explicit_tract_by_hh[i] = explicit_tract_raw[i]
                 if explicit_zip_raw[i]:
                     prev_explicit_zip_by_hh[i] = explicit_zip_raw[i]
+                    prev_stale_zip_by_hh[i] = (
+                        explicit_zip_raw[i]
+                        if explicit_zip_raw[i] != prev_zip_by_hh[i]
+                        else ""
+                    )
                 if explicit_zcta_raw[i]:
                     prev_explicit_zcta_by_hh[i] = explicit_zcta_raw[i]
+                    prev_stale_zcta_by_hh[i] = (
+                        explicit_zcta_raw[i]
+                        if explicit_zcta_raw[i] != prev_zip_by_hh[i]
+                        else ""
+                    )
                 if explicit_zip3_raw[i]:
                     prev_explicit_zip3_by_hh[i] = explicit_zip3_raw[i]
+                    prev_stale_zip3_by_hh[i] = (
+                        explicit_zip3_raw[i]
+                        if explicit_zip3_raw[i] != prev_zip3_by_hh[i]
+                        else ""
+                    )
                 if explicit_districts_raw[i]:
                     prev_explicit_districts_by_hh[i] = dict(explicit_districts_raw[i])
                 continue
@@ -3698,7 +3753,13 @@ def reconcile_dataset_geography(
                     else:
                         need_cf_write = True
             else:
-                if (state_changed or i in unanchored_moved_rows) and sf_arr is None:
+                if (
+                    (state_changed or i in unanchored_moved_rows) and sf_arr is None
+                ) or (
+                    sf_raw_ints is not None
+                    and eff_sf_i > 0
+                    and sf_raw_ints[i] != eff_sf_i
+                ):
                     need_sf_write = True
                 if prev_mil_before and (
                     scs_raw_strs is None or scs_raw_strs[i] != eff_mil_list[i]
@@ -3823,8 +3884,12 @@ def reconcile_dataset_geography(
                 prev_explicit_place_by_hh[i] = raw_place
             if raw_zip:
                 prev_explicit_zip_by_hh[i] = raw_zip
+                prev_stale_zip_by_hh[i] = ""
+                if explicit_zcta_raw[i]:
+                    prev_stale_zcta_by_hh[i] = ""
             if raw_zip3:
                 prev_explicit_zip3_by_hh[i] = raw_zip3
+                prev_stale_zip3_by_hh[i] = ""
             if state_changed or county_changed or place_changed:
                 if not in_nyc_at_p and prior_in_nyc_stored:
                     need_in_nyc_write = True
@@ -5123,30 +5188,32 @@ def prepare_post_init_geography_input(
                 ):
                     cur_cf = f"{cur_sf:02d}{int(cur_cf):03d}"
                 if len(cur_cf) == 5 and cur_cf.isascii() and cur_cf.isdigit():
-                    if cur_place:
-                        try:
-                            resolved_list.append(
-                                resolve_block_geoid(
-                                    {"county_fips": cur_cf, "place_fips": cur_place}
-                                )
-                            )
-                            continue
-                        except GeographyConflictError:
-                            pass
-                    resolved_list.append(resolve_block_geoid({"county_fips": cur_cf}))
+                    # Untouched row without an existing block anchor (e.g. county-only
+                    # dataset row like Westchester 36119): keep unanchored rather than
+                    # inventing a sub-county block (e.g. Yonkers).
+                    sf_cf = int(cur_cf[:2])
+                    resolved_list.append(
+                        ResolvedGeography(
+                            block_geoid="",
+                            state_fips=sf_cf,
+                            state_code=STATE_FIPS_TO_CODE.get(sf_cf, ""),
+                            county_fips=cur_cf,
+                            preserved_zip_code=cur_pz,
+                            preserved_zip3_code=cur_pz3,
+                        )
+                    )
                     continue
             if cur_sf:
-                if cur_place:
-                    try:
-                        resolved_list.append(
-                            resolve_block_geoid(
-                                {"state_fips": cur_sf, "place_fips": cur_place}
-                            )
-                        )
-                        continue
-                    except GeographyConflictError:
-                        pass
-                resolved_list.append(resolve_block_geoid({"state_fips": cur_sf}))
+                resolved_list.append(
+                    ResolvedGeography(
+                        block_geoid="",
+                        state_fips=cur_sf,
+                        state_code=STATE_FIPS_TO_CODE.get(cur_sf, ""),
+                        county_fips="",
+                        preserved_zip_code=cur_pz,
+                        preserved_zip3_code=cur_pz3,
+                    )
+                )
                 continue
         else:
             edited_indices.add(idx)
@@ -7010,36 +7077,145 @@ def reconcile_us_household_frame_for_scoping(
     if n_hh == 0:
         return hh_df.copy()
 
-    us_geo_aliases = {"state_name": "state_code", "county_str": "county"}
     us_geo_vars = (
         set(GEOGRAPHY_CONSTRAINT_VARIABLES)
         | set(COUNTY_FLAG_CONDITIONS)
         | set(PLACE_FLAG_CONDITIONS)
         | set(STATE_FLAG_CONDITIONS)
-        | set(us_geo_aliases.keys())
-        | {"block_geoid", "state_code_str"}
+        | {"block_geoid", "state_code_str", "state_name", "county_str"}
     )
     target_cols = (set(hh_df.columns) | set(requested_cols or ())) & us_geo_vars
     if not target_cols:
         return hh_df.copy()
 
-    def _build_minimal_single(yr: int, frame) -> USSingleYearDataset:
-        df_f = pd.DataFrame(frame).reset_index(drop=True)
-        n_rows = len(df_f)
-        if "household_id" in df_f.columns:
-            ids = df_f["household_id"].to_numpy()
+    def _build_minimal_single(
+        yr: int, frame, aligned_ids: np.ndarray | None = None
+    ) -> USSingleYearDataset:
+        df_f = pd.DataFrame(frame)
+        if aligned_ids is not None and "household_id" in df_f.columns:
+            df_f = df_f.set_index("household_id", drop=False).reindex(aligned_ids)
+            df_f["household_id"] = aligned_ids
+            df_f = df_f.reset_index(drop=True)
+            ids = aligned_ids
         else:
-            ids = np.arange(1, n_rows + 1, dtype=np.int64)
+            df_f = df_f.reset_index(drop=True)
+            if "household_id" in df_f.columns:
+                ids = df_f["household_id"].to_numpy()
+            else:
+                ids = np.arange(1, len(df_f) + 1, dtype=np.int64)
+        n_rows = len(df_f)
         hh_min: dict[str, Any] = {
             "household_id": ids,
             "household_weight": np.ones(n_rows, dtype=np.float64),
         }
         for col in df_f.columns:
-            if col not in us_geo_vars:
+            if col not in us_geo_vars or col not in system.variables:
                 continue
-            live_col = us_geo_aliases.get(col, col)
-            if live_col in system.variables and live_col not in hh_min:
-                hh_min[live_col] = df_f[col]
+            series = df_f[col]
+            if series.isna().all():
+                continue
+            if series.isna().any():
+                var_def = system.variables[col]
+                raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
+                if col in ("state_code", "state_name"):
+                    decoded = []
+                    for v in raw_items:
+                        if v is None or bool(pd.isna(v)):
+                            decoded.append("")
+                        elif isinstance(v, (int, np.integer)) or (
+                            isinstance(v, (float, np.floating))
+                            and float(v).is_integer()
+                        ):
+                            decoded.append(str(decode_us_enum_value(col, int(v))))
+                        elif isinstance(v, bytes):
+                            decoded.append(v.decode("utf-8"))
+                        else:
+                            decoded.append(str(v))
+                    existing_scs = hh_min.get("state_code_str")
+                    if existing_scs is None:
+                        hh_min["state_code_str"] = np.array(decoded, dtype=object)
+                    else:
+                        merged_scs = []
+                        for cur_v, new_v in zip(
+                            list(existing_scs), decoded, strict=True
+                        ):
+                            cur_s = (
+                                cur_v.decode("utf-8")
+                                if isinstance(cur_v, bytes)
+                                else (
+                                    ""
+                                    if cur_v is None or bool(pd.isna(cur_v))
+                                    else str(cur_v)
+                                )
+                            ).strip()
+                            new_s = new_v.strip()
+                            if cur_s and new_s and cur_s.upper() != new_s.upper():
+                                raise GeographyConflictError(
+                                    f"Conflicting {col}={new_s!r} and state_code_str={cur_s!r}."
+                                )
+                            merged_scs.append(cur_s or new_s)
+                        hh_min["state_code_str"] = np.array(merged_scs, dtype=object)
+                    continue
+                if getattr(var_def, "possible_values", None) is not None:
+                    members = getattr(var_def.possible_values, "_member_map_", {})
+                    fill_v = "UNKNOWN" if "UNKNOWN" in members else ""
+                    if pd.api.types.is_numeric_dtype(series.dtype):
+                        unk_idx = (
+                            list(var_def.possible_values._member_names_).index(
+                                "UNKNOWN"
+                            )
+                            if "UNKNOWN" in members
+                            else 0
+                        )
+                        hh_min[col] = np.array(
+                            [
+                                unk_idx if (v is None or bool(pd.isna(v))) else int(v)
+                                for v in raw_items
+                            ],
+                            dtype=np.int64,
+                        )
+                        continue
+                    hh_min[col] = np.array(
+                        [
+                            fill_v
+                            if (v is None or bool(pd.isna(v)))
+                            else (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                            for v in raw_items
+                        ],
+                        dtype=object,
+                    )
+                    continue
+                if var_def.value_type is int:
+                    hh_min[col] = np.array(
+                        [
+                            0
+                            if (v is None or bool(pd.isna(v)))
+                            else (
+                                int(v)
+                                if isinstance(v, (int, np.integer))
+                                or (
+                                    isinstance(v, (float, np.floating))
+                                    and float(v).is_integer()
+                                )
+                                else int(str(v).strip())
+                            )
+                            for v in raw_items
+                        ],
+                        dtype=np.int64,
+                    )
+                    continue
+                if var_def.value_type is str:
+                    hh_min[col] = np.array(
+                        [
+                            ""
+                            if (v is None or bool(pd.isna(v)))
+                            else (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                            for v in raw_items
+                        ],
+                        dtype=object,
+                    )
+                    continue
+            hh_min[col] = series
         return USSingleYearDataset(
             time_period=int(yr),
             person=pd.DataFrame(
@@ -7060,10 +7236,27 @@ def reconcile_us_household_frame_for_scoping(
             marital_unit=pd.DataFrame({"marital_unit_id": ids}),
         )
 
+    hh_ids = (
+        hh_df["household_id"].to_numpy()
+        if "household_id" in hh_df.columns
+        else np.arange(1, n_hh + 1, dtype=np.int64)
+    )
     if multi_year_hh and len(multi_year_hh) > 1 and int(year) in multi_year_hh:
+        # Align every annual frame by household_id before building USMultiYearDataset
+        # so reordered rows across years never cross-contaminate households.
+        all_id_list: list[Any] = []
+        seen_ids: set[Any] = set()
+        for yr_k, frm in sorted(multi_year_hh.items()):
+            frm_pdf = pd.DataFrame(frm)
+            if "household_id" in frm_pdf.columns:
+                for hid in frm_pdf["household_id"].to_numpy().tolist():
+                    if hid not in seen_ids:
+                        seen_ids.add(hid)
+                        all_id_list.append(hid)
+        aligned_ids = np.array(all_id_list) if all_id_list else None
         ds_obj: Any = USMultiYearDataset(
             datasets=[
-                _build_minimal_single(int(yr_k), frm)
+                _build_minimal_single(int(yr_k), frm, aligned_ids=aligned_ids)
                 for yr_k, frm in sorted(multi_year_hh.items())
             ]
         )
@@ -7071,20 +7264,14 @@ def reconcile_us_household_frame_for_scoping(
         ds_obj = USMultiYearDataset(datasets=[_build_minimal_single(int(year), hh_df)])
 
     ms = Microsimulation(dataset=ds_obj)
-    hh_ids = (
-        hh_df["household_id"].to_numpy()
-        if "household_id" in hh_df.columns
-        else np.arange(1, n_hh + 1, dtype=np.int64)
-    )
     order = pd.Index(ms.populations["household"].ids).get_indexer(hh_ids)
     out = hh_df.copy()
     for col in sorted(target_cols):
-        live_var = us_geo_aliases.get(col, col)
-        if live_var not in ms.tax_benefit_system.variables:
+        if col not in ms.tax_benefit_system.variables:
             continue
-        calc = ms.calculate(live_var, int(year))
+        calc = ms.calculate(col, int(year))
         vals = np.asarray(calc)[order]
-        var_def = ms.tax_benefit_system.variables[live_var]
+        var_def = ms.tax_benefit_system.variables[col]
         if (
             col in out.columns
             and pd.api.types.is_integer_dtype(out[col].dtype)
