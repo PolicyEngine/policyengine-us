@@ -1,0 +1,1 @@
+Sourced the Medicaid adult group child coverage age limit from each state's state plan, raising it from 19 to 21 in Connecticut, the District of Columbia, Iowa, Maine, Maryland, Minnesota, North Carolina, North Dakota, Ohio, Pennsylvania, Vermont and Virginia.

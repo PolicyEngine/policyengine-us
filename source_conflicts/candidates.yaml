@@ -19567,3 +19567,110 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11703
   state: ruled
   note: For 2021, Form 40 Standard Deduction Worksheet line 6 expressly took Schedule A line 11 when the taxpayer itemized federally. TY2026 Form 40 instructions are not yet published; revisit when released.
+- id: us-ny:medicaid-adult-group-child-coverage-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does New York's Medicaid adult group child coverage requirement reach a parent or caretaker relative living
+    with an uninsured child aged 19 or 20, as Social Services Law 366 reads, or only a child under 19, as New York's
+    state plan S32 page selects?
+  sources:
+  - kind: statute
+    citation: N.Y. Social Services Law 366(1)(b)(1)(v)
+    url: https://www.nysenate.gov/legislation/laws/SOS/366
+  - kind: statute
+    citation: L. 2013, ch. 56, Part D (S. 2606-D / A. 3006-D, signed March 28, 2013), which added the clause, PDF page 79
+    url: https://legislation.nysenate.gov/pdf/bills/2013/S2606D#page=79
+  - kind: plan
+    citation: New York approved state plan S32 (NY-13-0040-MM1), approved 12/13/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0040-MM1.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 435.119(c)(2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.119#c
+  readings:
+    statute: 'An adult group individual must be "not a parent or other caretaker relative of a dependent child under
+      twenty-one years of age and living with such child, unless such child is receiving benefits under this title or
+      under title 1-A of article twenty-five of the public health law, or otherwise is enrolled in minimum essential
+      coverage."'
+    plan: 'New York''s S32 page: "Parents or other caretaker relatives living with a child under the age specified
+      below are not covered unless the child is receiving benefits under Medicaid, CHIP or through the Exchange, or
+      otherwise enrolled in minimum essential coverage", with "Under age 19" selected. 42 CFR 435.119(c)(2) sets the
+      age at "under age 19, unless the State had elected as of March 23, 2010 to provide Medicaid to individuals
+      under age 20 or 21 under § 435.222 of this part, in which case the age specified is such higher age."'
+  example: A New York parent lives with an uninsured 20-year-old full-time student claimed as a tax dependent. Under
+    Social Services Law 366 the parent fails the child coverage requirement; under the S32 page, which stops at a child
+    under 19, the requirement does not reach the parent.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
+    prs: []
+  state: open
+  note: PE-US keeps New York at 19, the age its S32 page selects, until the project lead rules. Whether New York
+    covered individuals under 20 or 21 under 42 CFR 435.222 on March 23, 2010 was not checked.
+- id: us:medicaid-adult-group-child-coverage-dependent-child
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does the Medicaid adult group child coverage requirement reach every child under the state's age (19, 20
+    or 21), as the statute and the state plan S32 page read, or only a "dependent child" as 42 CFR 435.4 defines the
+    term (under 18, or 18 and a full-time student), as 42 CFR 435.119(c)(1) and several states' rules read?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(k)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#k_3
+  - kind: regulation
+    citation: 42 CFR 435.119(c)(1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.119#c
+  - kind: regulation
+    citation: 42 CFR 435.4, definition of dependent child
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: plan
+    citation: Alaska approved state plan S32 (AK-15-0006), approved 9/24/2015, effective 9/1/2015
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-15-0006.pdf#page=4
+  - kind: manual
+    citation: Alaska MAGI Medicaid Manual 816-1 D, manual change 33 (12/26),
+      http://dpaweb.hss.state.ak.us/manuals/MAGI2/816_magi_medicaid_categories/816-1_magi_category_eligibility_factors.htm
+    url: null
+  - kind: regulation
+    citation: 10 CCR 2505-10 8.100.4.G.4.a and 8.100.1 (Colorado)
+    url: https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100
+  - kind: regulation
+    citation: 16 Del. Admin. Code 15400.3 and 15100.1 (Delaware)
+    url: https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-15000-15400
+  - kind: regulation
+    citation: 477 NAC 29-002.03 and 1-002.24 (Nebraska)
+    url: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-29-SS-002
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual MS B-270 (01/01/22)
+    url: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-4.26.pdf#page=54
+  readings:
+    statute: 'The requirement applies when the individual "is the parent of a child who is under 19 years of age (or
+      such higher age as the State may have elected)". The S32 page reads "Parents or other caretaker relatives living
+      with a child under the age specified below are not covered unless the child is receiving benefits under
+      Medicaid, CHIP or through the Exchange, or otherwise enrolled in minimum essential coverage"; Alaska''s selects
+      "Under age 21".'
+    other: '42 CFR 435.119(c)(1) bars "a parent or other caretaker relative living with a dependent child if the child
+      is under the age specified in paragraph (c)(2)", and 42 CFR 435.4 defines a dependent child as one who "Is under
+      the age of 18, or, at State option, is age 18 and a full-time student in secondary school". Alaska''s manual
+      requires that "Their dependent children (as defined in MAGI MS 816-1 D) are receiving Medicaid benefits or
+      enrolled in minimum essential coverage", where "Dependent child means a child who is under the age of 18, or is
+      age 18 and a full-time student in high school". Colorado: "A dependent child living in the household of a parent
+      or caretaker relative shall have minimum essential coverage". Delaware and Nebraska regulations use the same
+      term, and Arkansas''s manual reads "under eighteen (18) years of age".'
+  example: A Colorado parent lives with an uninsured 18-year-old who has left school and is claimed as a tax
+    dependent. Under the statute and Colorado's S32 page (under 19) the parent fails the child coverage requirement;
+    under 10 CCR 2505-10 8.100.4.G.4.a, which reaches only a dependent child, the requirement does not reach the
+    parent. In Alaska the same split covers an uninsured 19- or 20-year-old.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/adult/meets_medicaid_adult_group_child_coverage_requirement.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
+    prs: []
+  state: open
+  note: PE-US applies the state's age to every tax-unit dependent of the parent or caretaker relative, with no
+    dependent child test. Alaska stays at 19 until the project lead rules, because its S32 page selects under 21 and
+    its manual reaches only a dependent child.
