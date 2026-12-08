@@ -5934,6 +5934,58 @@ candidates:
     Louisiana's care credits, and la_refundable_cdcc matches the federal cdcc_potential, whose IRC 21(b)(1)(B)
     route keeps an incapable child; the eligible-child test adds no qualified-dependent gate. No YAML case yet
     pins the school readiness amount for this case.
+- id: us-la:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2022
+    type: federal-fiscal
+  question: Must a Louisiana SNAP household of three or more that is broad-based categorically eligible have net income
+    at or below the net income standard, or is it denied only when its allotment would be zero?
+  sources:
+  - kind: regulation
+    citation: LAC 67:III.1987.E.5-6, as amended effective July 1, 2022 (Louisiana Register, Vol. 48, No. 6, page 1459;
+      PDF page 18)
+    url: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
+  - kind: rulemaking
+    citation: Louisiana DCFS letter to the Senate and House Committees on Health and Welfare on the SNAP Gross Income
+      Limits rule, May 10, 2022 (archived copy, PDF page 1)
+    url: https://web.archive.org/web/20250306084857/https://www.dcfs.la.gov/assets/docs/searchable/Rulemaking/2022/SNAP_Gross_Income_Limits/Summary-Report.pdf#page=1
+  - kind: manual
+    citation: Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (effective October 1, 2026) (PDF page 3)
+    url: https://public.powerdms.com/LADCFS/documents/399187#page=3
+  - kind: manual
+    citation: Louisiana DCFS Policy Manual, E-280-SNAP, Categorically Eligible Households, E-281-SNAP-PR and
+      E-285-SNAP-PO (effective November 15, 2026) (PDF pages 3 and 4)
+    url: https://public.powerdms.com/LADCFS/documents/398402#page=4
+  readings:
+    net-test: '1987.E.5: "Broad-based categorically eligible households must meet all Supplemental Nutritional
+      Assistance Program eligibility factors except as outlined above", and only resources and the gross limit are
+      outlined. B-640-SNAP: "Three-person and above traditional categorically eligible households and BBCE households
+      over the net income limit are not eligible to receive benefits." E-281-SNAP-PR: "If the income exceeds the net
+      income limit and it is a three or more-person household, the income must be budgeted and the household is no
+      longer eligible for SNAP."'
+    zero-benefit-only: 'The 1987.E.6 note: "Households of three or more shall be denied if net income exceeds the level
+      at which benefits are issued." E-285-SNAP-PO: "Traditional categorically eligible and BBCE households of 3 or more
+      persons for which income exceeds the level at which benefits are paid shall be denied." DCFS told the Legislature
+      that the note ensures BBCE households "are treated the same as" categorically eligible ones and repeats the text
+      of 1987.A.10. At the 100 percent net standard a household of three or more always has a positive allotment, so
+      this denial could not occur if the net test applied.'
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member, under the 200% gross
+    limit, with net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and receives
+    $785 - 30% of $2,500 = $35 under the zero-benefit reading.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine applies the net test to Louisiana BBCE households of three or more (the reading of B-640-SNAP and
+    E-281-SNAP-PR) and exempts one- and two-person households, which every Louisiana source except the general 1987.E.5
+    gives the minimum allotment. The model is left unchanged for larger households until the department's reading is
+    confirmed.
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
@@ -13146,6 +13198,50 @@ candidates:
   note: 'PE-US requires a filer who is both aged 65 or older or disabled and not claimed (ri_property_tax_credit_eligible.py).
     Household members may choose the claimant between themselves, so either spouse may claim. Only the 2025 form was
     read; earlier editions are not checked.'
+- id: us-ri:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must a Rhode Island SNAP household of three or more that is categorically eligible through a TANF-funded
+    service have net income at or below the net income standard, or is it denied only when its benefit would be zero?
+  sources:
+  - kind: regulation
+    citation: 218-RICR-20-00-1, 1.15(E)(1)(b)(2) and (e)(2), Gross and Net Income Eligibility Standards (PDF page 208)
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=208
+  - kind: regulation
+    citation: 218-RICR-20-00-1, 1.5.1(A)(7)(b), Categorical Eligibility (PDF page 63), and 1.15(A)(6) (PDF page 204)
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=63
+  - kind: regulation
+    citation: Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), section
+      1038.25 (PDF page 285)
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=285
+  readings:
+    net-test: '1.15(E)(1)(b)(2): "The agency calculates the household''s total net monthly income and then compares the
+      total net monthly income of the household (after appropriate deductions) to the maximum net monthly income limit
+      for the appropriate household size in Table II below to determine eligibility for SNAP benefits." Paragraph
+      (e)(2) says the same for elderly or disabled households.'
+    zero-benefit-only: '1.5.1(A)(7)(b): TANF-funded service households "must meet the Gross Monthly Income Standards
+      ... in order to be eligible for a TANF-funded service, and will receive a benefit as long as the normal benefit
+      calculation ... results in a positive benefit amount. (1) Households with three (3) or more members which would
+      not receive a benefit will be denied." 1.15(A)(6) says they "must meet the net income standards in order to
+      determine benefit amount". The October 2015 rules: "Households that do not meet the net eligibility standard and
+      would not receive a benefit are denied."'
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member, under the 185% gross
+    limit, with net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and receives
+    $785 - 30% of $2,500 = $35 under the zero-benefit reading.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine applies the net test to Rhode Island BBCE households of three or more (the reading of 1.15(E)) and
+    exempts one- and two-person households, which 1.15(A)(6)(a) expressly exempts. The model is left unchanged for
+    larger households until the department's reading is confirmed.
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
