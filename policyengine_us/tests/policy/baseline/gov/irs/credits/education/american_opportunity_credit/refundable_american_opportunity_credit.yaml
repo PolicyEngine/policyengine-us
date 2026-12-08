@@ -11,3 +11,42 @@
     american_opportunity_credit: 1_000
   output:
     refundable_american_opportunity_credit: 400
+
+- name: Single filer aged 17 is a child to whom IRC 1(g) applies, so no part is refundable (IRC 25A(i))
+  period: 2024
+  input:
+    people:
+      student:
+        age: 17
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [student]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [student]
+        state_code: TX
+  output:
+    refundable_american_opportunity_credit: 0
+    non_refundable_american_opportunity_credit_potential: 2_500
+
+- name: Single filer aged 30 keeps the 40% refundable portion
+  period: 2024
+  input:
+    people:
+      student:
+        age: 30
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [student]
+        filing_status: SINGLE
+        american_opportunity_credit: 2_500
+    households:
+      household:
+        members: [student]
+        state_code: TX
+  output:
+    refundable_american_opportunity_credit: 1_000
