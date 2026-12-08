@@ -3,6 +3,7 @@ from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache, wraps
+from inspect import signature
 from pathlib import Path
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
@@ -72,6 +73,7 @@ from .tools.per_capita_uprating import (
     remove_per_capita_series,
     restore_child_order,
     restore_per_capita_series,
+    stale_per_capita_series,
 )
 from policyengine_us.data.dataset_schema import (
     _DEFAULT_TIME_PERIOD,
@@ -84,6 +86,7 @@ from typing import Annotated
 from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
+    SharedParameterPolicy,
     SPMSimulationMixin,
     bind_private_entities,
     clone_spm_system,
@@ -3362,8 +3365,86 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             add_per_capita_uprating(self)
         return result
 
+    def apply_reform_set(self, reform):
+        result = super().apply_reform_set(reform)
+        # Core applies a dict reform with ``Parameter.update`` rather than
+        # through ``modify_parameters``, so rebuild the per-capita series here
+        # too: a simulation built with ``tax_benefit_system=`` and ``reform=``
+        # gets its reform this way, after construction.
+        refresh_per_capita_series_after_reform(self)
+        return result
+
     def clone(self):
         return clone_spm_system(self)
+
+
+def refresh_per_capita_series_after_reform(policy) -> bool:
+    """Rebuild a built system's derived per-capita series after a reform.
+
+    Construction builds the series last, and ``modify_parameters`` rebuilds
+    them. Two other routes change parameters without either:
+    ``Reform.from_dict`` writes each value with ``Parameter.update``, and
+    ``Simulation.apply_reform`` calls a reform's ``apply`` on the system
+    directly. Both end here. Returns whether any series changed.
+
+    A system that borrows another system's tree (``SharedParameterPolicy``)
+    takes a private copy the first time a reform reads its parameters. One
+    that still shares its tree read none during the reform, so changed none,
+    and is left alone: reading the tree to check would take the copy, which
+    every structural reform a simulation re-applies would then pay for.
+    """
+    if not getattr(policy, "_per_capita_uprating_built", False):
+        return False
+    if isinstance(policy, SharedParameterPolicy) and policy.shares_parameters:
+        return False
+    changed = add_per_capita_uprating(policy)
+    if changed:
+        policy._parameters_at_instant_cache = {}
+    return changed
+
+
+def refresh_stale_per_capita_series(policy) -> bool:
+    """Rebuild a supplied system's derived series if they are out of date.
+
+    Core builds a ``Reform`` instance (``Reform.from_dict(...)(system)``) by
+    writing to a cloned tree without running any policyengine-us code, so the
+    series in that tree keep the values derived before the reform. A shared
+    tree is copied first, so the caller's system is never rewritten. Returns
+    whether the series were rebuilt.
+    """
+    if not getattr(policy, "_per_capita_uprating_built", False):
+        return False
+    if not stale_per_capita_series(policy.parameters):
+        return False
+    if isinstance(policy, SharedParameterPolicy):
+        policy.detach_parameters()
+    add_per_capita_uprating(policy)
+    policy._parameters_at_instant_cache = {}
+    return True
+
+
+def dataset_extension_system(policy, reform, system_supplied, start_instant):
+    """The system that ages a single-year dataset to the years it stores.
+
+    It is the system the simulation runs on, with its reform, as core uses
+    for every later year (issue #10789). With no reform, that is the
+    simulation's own policy. With a reform and no supplied system,
+    ``_prepare_spm_system`` built the policy with the reform applied. With
+    both, it hands core a clone of the caller's system, and core applies the
+    reform only after it loads the dataset; so age the dataset on another
+    clone carrying the reform and the structural reforms its parameters turn
+    on, which the simulation applies after core.
+    """
+    if reform is None or not system_supplied:
+        return policy
+    extension = clone_spm_system(policy, copy_receipts=False)
+    extension.apply_reform_set(reform)
+    structural = create_structural_reforms_from_parameters(
+        extension.parameters, start_instant
+    )
+    if structural is not None:
+        extension.apply_reform_set(structural)
+    return extension
 
 
 system = CountryTaxBenefitSystem()
@@ -4076,6 +4157,12 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _rebuild_baseline_branch(self)
         _fill_ltci_reformed_missing_rows(self, super().set_input)
         self._ltss_init_done = True
+
+    def apply_reform(self, reform):
+        super().apply_reform(reform)
+        # Core calls the reform's ``apply`` on this simulation's system
+        # directly, so a dict reform never reaches ``modify_parameters``.
+        refresh_per_capita_series_after_reform(self.tax_benefit_system)
 
     def set_input(self, variable_name, period, value):
         if _is_ignored_ltss_set_input(self, variable_name, period):
@@ -5986,9 +6073,33 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             "start_instant", DEFAULT_START_DATE
         )
         dataset_end_year: int | None = kwargs.pop("dataset_end_year", None)
-        args, kwargs = self._prepare_spm_system(
-            args, kwargs, kwargs.pop("spm", None), start_instant
+        spm = kwargs.pop("spm", None)
+        system_supplied = (
+            signature(CoreSimulation.__init__)
+            .bind_partial(self, *args, **kwargs)
+            .arguments.get("tax_benefit_system")
+            is not None
         )
+        args, kwargs = self._prepare_spm_system(args, kwargs, spm, start_instant)
+        if system_supplied:
+            refresh_stale_per_capita_series(kwargs["tax_benefit_system"])
+
+        def extend(single):
+            """Age ``single`` on the system this simulation runs on."""
+            from policyengine_us.data.economic_assumptions import (
+                extend_single_year_dataset,
+            )
+
+            return extend_single_year_dataset(
+                single,
+                end_year=dataset_end_year,
+                system=dataset_extension_system(
+                    kwargs["tax_benefit_system"],
+                    kwargs.get("reform"),
+                    system_supplied,
+                    start_instant,
+                ),
+            )
 
         dataset = kwargs.get("dataset")
         # Only the build this model version chose for itself is content-checked
@@ -6018,25 +6129,14 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 # shipped default is certified by DEFAULT_DATASET_SHA256.
                 _verify_default_dataset(local_path)
             if _is_hdfstore_format(local_path):
-                from policyengine_us.data.economic_assumptions import (
-                    extend_single_year_dataset,
-                )
-
-                single = USSingleYearDataset(file_path=local_path)
-                multi = extend_single_year_dataset(single, end_year=dataset_end_year)
-                kwargs["dataset"] = multi
+                kwargs["dataset"] = extend(USSingleYearDataset(file_path=local_path))
             elif dataset_end_year is not None:
                 raise ValueError(
                     "dataset_end_year applies only to entity-level "
                     "single-year datasets."
                 )
         elif isinstance(dataset, USSingleYearDataset):
-            from policyengine_us.data.economic_assumptions import (
-                extend_single_year_dataset,
-            )
-
-            multi = extend_single_year_dataset(dataset, end_year=dataset_end_year)
-            kwargs["dataset"] = multi
+            kwargs["dataset"] = extend(dataset)
         elif dataset_end_year is not None:
             raise ValueError(
                 "dataset_end_year applies only to entity-level single-year datasets."
@@ -6062,6 +6162,12 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _rebuild_baseline_branch(self)
         _fill_ltci_reformed_missing_rows(self, super().set_input)
         self._ltss_init_done = True
+
+    def apply_reform(self, reform):
+        super().apply_reform(reform)
+        # Core calls the reform's ``apply`` on this simulation's system
+        # directly, so a dict reform never reaches ``modify_parameters``.
+        refresh_per_capita_series_after_reform(self.tax_benefit_system)
 
     def set_input(self, variable_name, period, value):
         if _is_ignored_ltss_set_input(self, variable_name, period):

@@ -227,6 +227,15 @@ def _apply_single_year_uprating(current, previous, system):
                     )
             prev_val = param(previous_period)
             curr_val = param(current_period)
+            if prev_val is None or curr_val is None:
+                # An undefined uprating series (a reform can end one with
+                # None) has no growth to apply. Carrying the column forward
+                # would quietly freeze it, so refuse instead.
+                raise ValueError(
+                    f"Cannot age {col} from {previous_year} to {current_year}: "
+                    f"its uprating parameter {param.name} is undefined at "
+                    f"{previous_period if prev_val is None else current_period}."
+                )
             if prev_val == 0:
                 continue
 

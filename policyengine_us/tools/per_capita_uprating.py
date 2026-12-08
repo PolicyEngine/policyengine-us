@@ -80,12 +80,29 @@ def _find(parameters, path: str):
     return node
 
 
-def _per_capita_values(total: Parameter, population: Parameter) -> dict[str, float]:
+def _per_capita_value(total_value, population_value) -> float | None:
+    """Total over population, or None where either is undefined.
+
+    A None total (a reform can end a series with ``None``), a None population
+    or a zero population leaves the per-capita series undefined at that
+    instant. Holding the previous value instead would let an input keep
+    growing on a series that no longer exists.
+    """
+    if total_value is None or not population_value:
+        return None
+    return total_value / population_value
+
+
+def _per_capita_values(
+    total: Parameter, population: Parameter
+) -> dict[str, float | None]:
     """Total divided by population at every instant either series changes.
 
     Instants are limited to the span the total covers. After its last value
     the total is flat only because the projection ends, so the per-capita
     series is held flat there too and amounts per record stop changing.
+    Where the total or population is undefined, so is the series
+    (``_per_capita_value``).
     """
     total_instants = [entry.instant_str for entry in total.values_list]
     first, last = min(total_instants), max(total_instants)
@@ -94,17 +111,23 @@ def _per_capita_values(total: Parameter, population: Parameter) -> dict[str, flo
         for entry in population.values_list
         if first <= entry.instant_str <= last
     }
-    values = {}
-    for instant_str in sorted(instants):
-        total_value = total(instant_str)
-        population_value = population(instant_str)
-        if total_value is None or not population_value:
-            continue
-        values[instant_str] = total_value / population_value
-    return values
+    return {
+        instant_str: _per_capita_value(total(instant_str), population(instant_str))
+        for instant_str in sorted(instants)
+    }
 
 
-def _add_per_capita_parameter(parameters, path: str) -> None:
+def _series_values(series: Parameter) -> dict[str, float | None]:
+    return {entry.instant_str: entry.value for entry in series.values_list}
+
+
+def _add_per_capita_parameter(parameters, path: str) -> bool:
+    """Build or refresh ``<path>_per_capita``; return whether the tree changed.
+
+    A series that already holds the values its total and population give is
+    left in place, so a reform that changes neither keeps every node, and the
+    at-instant caches above it, as they were.
+    """
     total = _find(parameters, path)
     population = _find(parameters, POPULATION_PATH)
     if total is None or population is None:
@@ -123,6 +146,15 @@ def _add_per_capita_parameter(parameters, path: str) -> None:
             f"<national total>{PER_CAPITA_SUFFIX} series itself."
         )
     label = total.metadata.get("label", name)
+    unit = total.metadata.get("unit", "currency-USD")
+    values = _per_capita_values(total, population)
+    if (
+        existing is not None
+        and _series_values(existing) == values
+        and existing.metadata.get("unit") == unit
+        and existing.metadata.get("label") == f"{label} per capita"
+    ):
+        return False
     sibling = Parameter(
         per_capita_path(path),
         {
@@ -132,13 +164,13 @@ def _add_per_capita_parameter(parameters, path: str) -> None:
                 "it to uprate dollar inputs."
             ),
             "metadata": {
-                "unit": total.metadata.get("unit", "currency-USD"),
+                "unit": unit,
                 "label": f"{label} per capita",
                 "economy": False,
                 "household": False,
                 DERIVED_FROM: path,
             },
-            "values": _per_capita_values(total, population),
+            "values": values,
         },
     )
     if existing is not None:
@@ -146,6 +178,7 @@ def _add_per_capita_parameter(parameters, path: str) -> None:
     parent.add_child(sibling_name, sibling)
     # ``add_child`` leaves at-instant views built earlier without the child.
     parent.clear_parent_cache()
+    return True
 
 
 def _uprating_reference(parameter) -> str | None:
@@ -181,13 +214,15 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
         _add_per_capita_parameter(parameters, total_path)
 
 
-def add_per_capita_uprating(system) -> None:
+def add_per_capita_uprating(system) -> bool:
     """Point every input variable that uprates by a national total at its
     per-capita sibling, building or refreshing the sibling parameters.
 
-    Runs at the end of system init and again after every parameter reform, so
-    a reform to a national total or to the population series reaches the
-    series the variables uprate by.
+    Runs at the end of system init and again after every reform a
+    ``CountryTaxBenefitSystem`` or a simulation applies, so a reform to a
+    national total or to the population series reaches the series the
+    variables uprate by. Returns whether any series was added or replaced; a
+    series whose total and population are unchanged is left in place.
     """
     from policyengine_us.data.economic_assumptions import (
         MICRODATA_UPRATING_OVERRIDES,
@@ -212,8 +247,9 @@ def add_per_capita_uprating(system) -> None:
         derived_from = getattr(parameter, "metadata", {}).get(DERIVED_FROM)
         if derived_from:
             totals.add(derived_from)
+    changed = False
     for path in sorted(totals):
-        _add_per_capita_parameter(system.parameters, path)
+        changed |= _add_per_capita_parameter(system.parameters, path)
     for variable in system.variables.values():
         # A reform can replace an input with a computed variable, which inherits
         # the input's uprating. Assigning it would count as declaring uprating
@@ -221,6 +257,28 @@ def add_per_capita_uprating(system) -> None:
         # only in a period the variable has no formula for.
         if variable.is_input_variable() and is_national_total_path(variable.uprating):
             variable.uprating = per_capita_path(variable.uprating)
+    return changed
+
+
+def stale_per_capita_series(parameters) -> list[str]:
+    """The derived series that no longer equal their total over population.
+
+    Core builds a ``Reform`` instance (``Reform.from_dict(...)(system)``, or
+    the YAML test runner's inline reforms) by writing to a cloned tree without
+    running any policyengine-us code, so the series in that tree keep the
+    values derived before the reform.
+    """
+    population = _find(parameters, POPULATION_PATH)
+    stale = []
+    for path, series in sorted(derived_per_capita_series(parameters).items()):
+        total = _find(parameters, series.metadata[DERIVED_FROM])
+        if (
+            total is None
+            or population is None
+            or _series_values(series) != _per_capita_values(total, population)
+        ):
+            stale.append(path)
+    return stale
 
 
 def derived_per_capita_series(parameters) -> dict[str, Parameter]:
@@ -321,15 +379,20 @@ def check_per_capita_series_is_current(parameters, total_path: str, period: str)
     derived = _find(parameters, per_capita_path(total_path))
     if total is None or population is None or derived is None:
         return
-    total_value, population_value = total(period), population(period)
-    if total_value is None or not population_value:
+    expected = _per_capita_value(total(period), population(period))
+    actual = derived(period)
+    if expected is None and actual is None:
         return
-    expected = total_value / population_value
-    if not math.isclose(derived(period), expected, rel_tol=1e-9):
+    if (
+        expected is None
+        or actual is None
+        or not math.isclose(actual, expected, rel_tol=1e-9)
+    ):
         raise ValueError(
             f"{per_capita_path(total_path)} is out of date at {period}: "
-            f"{derived(period)} against {expected}. A parameter changed "
-            "outside modify_parameters; call add_per_capita_uprating(system)."
+            f"{actual} against {expected}. A parameter changed without "
+            "policyengine-us rebuilding the series; call "
+            "add_per_capita_uprating(system)."
         )
 
 
@@ -349,4 +412,5 @@ __all__ = [
     "remove_per_capita_series",
     "restore_child_order",
     "restore_per_capita_series",
+    "stale_per_capita_series",
 ]
