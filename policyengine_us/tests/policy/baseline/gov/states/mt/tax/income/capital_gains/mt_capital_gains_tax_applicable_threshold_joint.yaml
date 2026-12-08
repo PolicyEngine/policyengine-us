@@ -48,3 +48,23 @@
     state_code: MT
   output:
     mt_capital_gains_tax_applicable_threshold_joint: 31_000
+
+- name: The filer nets their own gains when a dependent has a short-term loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 10_000
+        mt_taxable_income_joint: 38_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -8_000
+    household:
+      state_code: MT
+  output:
+    # $31,700 less $28,000 of ordinary income.
+    mt_capital_gains_tax_applicable_threshold_joint: 3_700

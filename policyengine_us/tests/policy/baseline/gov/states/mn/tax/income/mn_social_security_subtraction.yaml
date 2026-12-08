@@ -154,6 +154,40 @@
     # reduced and the full $20,000 of taxable benefits is subtracted.
     mn_social_security_subtraction: 20_000
 
+- name: A dependent's tax-exempt interest and benefits are on the dependent's own return
+  period: 2022
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 70
+        social_security_retirement: 30_000
+        taxable_pension_income: 20_000
+      child:
+        age: 10
+        tax_exempt_interest_income: 50_000
+        social_security_survivors: 10_000
+    household:
+      state_code: MN
+  output:
+    mn_social_security_subtraction: 4_260
+
+- name: Same household without the dependent's income
+  period: 2022
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 70
+        social_security_retirement: 30_000
+        taxable_pension_income: 20_000
+      child:
+        age: 10
+    household:
+      state_code: MN
+  output:
+    mn_social_security_subtraction: 4_260
+
 - name: MN social security subtraction 2020 worksheet step 8 leaves out Form 1040 line 10b
   absolute_error_margin: 0.01
   period: 2020
@@ -185,3 +219,46 @@
     # step 9: 70,000; step 11: 70,000 - 62,090 = 7,910; step 12: 1,582;
     # step 14: 4,090 - 1,582 = 2,508; step 18: min(2,508, 8,500).
     mn_social_security_subtraction: 2_508
+
+- name: A dependent's student loan interest leaves the filer's subtraction unchanged
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        employment_income: 60_000
+        social_security_retirement: 20_000
+      child:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        student_loan_interest_ald: 500
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        above_the_line_deductions: 1_000
+    household:
+      state_code: MN
+  output:
+    # The child's $500 deduction leaves the filer's $1,000 adjustment intact.
+    # $4,260 - 20% * ($60,000 + $10,000 - $1,000 - $64,670) = $3,394.
+    mn_social_security_subtraction: 3_394
+
+- name: Undeducted student loan interest leaves Minnesota worksheet adjustments intact
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    filing_status: SINGLE
+    taxable_pension_income: 60_000
+    social_security_retirement: 30_000
+    student_loan_interest: 2_500
+    student_loan_interest_ald: 0
+    above_the_line_deductions: 3_000
+    state_code: MN
+  output:
+    # Provisional income is 60,000 + 15,000 - (3,000 - 0) = 72,000.
+    # The subtraction is 4,260 - 20% × (72,000 - 64,670) = 2,794.
+    mn_social_security_subtraction: 2_794

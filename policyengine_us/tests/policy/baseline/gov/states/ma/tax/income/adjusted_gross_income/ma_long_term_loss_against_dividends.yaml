@@ -1,0 +1,20 @@
+- name: A dependent's dividends and short-term gains stay off the filer's loss worksheet
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: -3_000
+        dividend_income: 1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: 3_000
+        dividend_income: 3_000
+    household:
+      state_code: MA
+  output:
+    # The filer has $3,000 of long-term loss and $1,000 of dividends.
+    ma_long_term_loss_against_dividends: 1_000
