@@ -974,6 +974,10 @@ def resolve_situation_geography(
                         resolved_county_fips[y] = last_cf
                         if not last_bg and last_cf:
                             territory_cf_years.add(y)
+        elif "__scalar__" in resolved_blocks and sorted_geo_years:
+            if hh_idx in coarse_geo_slots.get("__scalar__", set()):
+                for y in sorted_geo_years:
+                    coarse_geo_slots.setdefault(y, set()).add(hh_idx)
                     if last_pz:
                         resolved_zip_codes[y] = last_pz
                     if last_pz3:
@@ -1849,10 +1853,19 @@ def reconcile_dataset_geography(
         if bg_arr is not None:
             cur_bg_strs = []
             for v in np.asarray(bg_arr).tolist()[:n_hh]:
-                s = _clean_geo_str(v)
-                if s.upper() == "UNKNOWN":
-                    had_unknown_bg = True
-                    s = ""
+                if isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+                    s = str(int(v)).zfill(15) if int(v) > 0 else ""
+                elif (
+                    isinstance(v, (float, np.floating))
+                    and np.isfinite(v)
+                    and float(v).is_integer()
+                ):
+                    s = str(int(v)).zfill(15) if int(v) > 0 else ""
+                else:
+                    s = _clean_geo_str(v)
+                    if s.upper() == "UNKNOWN":
+                        had_unknown_bg = True
+                        s = ""
                 cur_bg_strs.append(s)
         else:
             cur_bg_strs = [""] * n_hh
@@ -2980,25 +2993,54 @@ def reconcile_dataset_geography(
                     or bool(explicit_true_flags_raw[i])
                 )
 
-                def _stale_postal_compat_with_new_loc(p_field: str, p_val: str) -> bool:
-                    if not _has_explicit_new_loc or not p_val.isdigit():
+                def _stale_postal_compat_with_new_loc(
+                    postal_pairs: dict[str, str],
+                ) -> bool:
+                    if not _has_explicit_new_loc or not postal_pairs:
                         return False
-                    p_int = int(p_val)
-                    if explicit_mil_code[i]:
-                        if p_field == "three_digit_zip_code":
-                            return (
-                                _military_state_for_zip3(p_int) == explicit_mil_code[i]
-                            )
-                        return _military_state_for_zip(p_int) == explicit_mil_code[i]
-                    if explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS:
-                        if p_field == "zcta":
+                    for _pf, _pv in postal_pairs.items():
+                        if not _pv.isdigit():
                             return False
-                        if p_field == "three_digit_zip_code":
-                            return p_int in OUTLYING_TERRITORY_ZIP3.get(
-                                explicit_sf[i], frozenset()
-                            )
-                        return _territory_state_for_zip(p_int) == explicit_sf[i]
-                    probe_loc: dict[str, Any] = {p_field: p_val}
+                    if explicit_mil_code[i]:
+                        for _pf, _pv in postal_pairs.items():
+                            p_int = int(_pv)
+                            if _pf == "three_digit_zip_code":
+                                if (
+                                    _military_state_for_zip3(p_int)
+                                    != explicit_mil_code[i]
+                                ):
+                                    return False
+                            elif _military_state_for_zip(p_int) != explicit_mil_code[i]:
+                                return False
+                        if (
+                            "zip_code" in postal_pairs
+                            and "three_digit_zip_code" in postal_pairs
+                            and postal_pairs["zip_code"][:3]
+                            != postal_pairs["three_digit_zip_code"]
+                        ):
+                            return False
+                        return True
+                    if explicit_sf[i] in OUTLYING_TERRITORY_STATE_FIPS:
+                        for _pf, _pv in postal_pairs.items():
+                            p_int = int(_pv)
+                            if _pf == "zcta":
+                                return False
+                            if _pf == "three_digit_zip_code":
+                                if p_int not in OUTLYING_TERRITORY_ZIP3.get(
+                                    explicit_sf[i], frozenset()
+                                ):
+                                    return False
+                            elif _territory_state_for_zip(p_int) != explicit_sf[i]:
+                                return False
+                        if (
+                            "zip_code" in postal_pairs
+                            and "three_digit_zip_code" in postal_pairs
+                            and postal_pairs["zip_code"][:3]
+                            != postal_pairs["three_digit_zip_code"]
+                        ):
+                            return False
+                        return True
+                    probe_loc: dict[str, Any] = dict(postal_pairs)
                     if explicit_sf[i] is not None and explicit_sf[i] > 0:
                         probe_loc["state_fips"] = explicit_sf[i]
                     if explicit_county_alias_name[i]:
@@ -3011,6 +3053,27 @@ def reconcile_dataset_geography(
                         probe_loc.update(explicit_districts_raw[i])
                     if explicit_flags_raw[i]:
                         probe_loc.update(explicit_flags_raw[i])
+                    # Include any non-stale explicit postal fields from this year so a
+                    # repeated stale postal field that conflicts with a fresh postal field
+                    # is also treated as incompatible.
+                    if (
+                        "zip_code" not in probe_loc
+                        and explicit_zip_raw[i]
+                        and explicit_zip_raw[i] != prev_stale_zip_by_hh[i]
+                    ):
+                        probe_loc["zip_code"] = explicit_zip_raw[i]
+                    if (
+                        "zcta" not in probe_loc
+                        and explicit_zcta_raw[i]
+                        and explicit_zcta_raw[i] != prev_stale_zcta_by_hh[i]
+                    ):
+                        probe_loc["zcta"] = explicit_zcta_raw[i]
+                    if (
+                        "three_digit_zip_code" not in probe_loc
+                        and explicit_zip3_raw[i]
+                        and explicit_zip3_raw[i] != prev_stale_zip3_by_hh[i]
+                    ):
+                        probe_loc["three_digit_zip_code"] = explicit_zip3_raw[i]
                     if (
                         len(_cf_probe_raw) == 5
                         and _cf_probe_raw.isascii()
@@ -3034,7 +3097,7 @@ def reconcile_dataset_geography(
                             if expanded_probe_cf:
                                 probe_loc["county_fips"] = expanded_probe_cf
                                 probe_loc["state_fips"] = int(expanded_probe_cf[:2])
-                    if len(probe_loc) <= 1:
+                    if len(probe_loc) <= len(postal_pairs):
                         return False
                     try:
                         _resolve_ds_cached(probe_loc)
@@ -3042,14 +3105,15 @@ def reconcile_dataset_geography(
                     except GeographyConflictError:
                         return False
 
+                compat_stale_postals: dict[str, str] = {}
                 if (
                     explicit_zip_raw[i]
                     and explicit_zip_raw[i] == prev_stale_zip_by_hh[i]
                 ):
                     if _stale_postal_compat_with_new_loc(
-                        "zip_code", explicit_zip_raw[i]
+                        {"zip_code": explicit_zip_raw[i]}
                     ):
-                        prev_stale_zip_by_hh[i] = ""
+                        compat_stale_postals["zip_code"] = explicit_zip_raw[i]
                     else:
                         explicit_zip_raw[i] = ""
                         cleared_stale_zip_rows.add(i)
@@ -3057,8 +3121,10 @@ def reconcile_dataset_geography(
                     explicit_zcta_raw[i]
                     and explicit_zcta_raw[i] == prev_stale_zcta_by_hh[i]
                 ):
-                    if _stale_postal_compat_with_new_loc("zcta", explicit_zcta_raw[i]):
-                        prev_stale_zcta_by_hh[i] = ""
+                    if _stale_postal_compat_with_new_loc(
+                        {"zcta": explicit_zcta_raw[i]}
+                    ):
+                        compat_stale_postals["zcta"] = explicit_zcta_raw[i]
                     else:
                         explicit_zcta_raw[i] = ""
                         cleared_stale_zcta_rows.add(i)
@@ -3067,12 +3133,33 @@ def reconcile_dataset_geography(
                     and explicit_zip3_raw[i] == prev_stale_zip3_by_hh[i]
                 ):
                     if _stale_postal_compat_with_new_loc(
-                        "three_digit_zip_code", explicit_zip3_raw[i]
+                        {"three_digit_zip_code": explicit_zip3_raw[i]}
                     ):
-                        prev_stale_zip3_by_hh[i] = ""
+                        compat_stale_postals["three_digit_zip_code"] = (
+                            explicit_zip3_raw[i]
+                        )
                     else:
                         explicit_zip3_raw[i] = ""
                         cleared_stale_zip3_rows.add(i)
+                if len(
+                    compat_stale_postals
+                ) > 1 and not _stale_postal_compat_with_new_loc(compat_stale_postals):
+                    if "zip_code" in compat_stale_postals:
+                        explicit_zip_raw[i] = ""
+                        cleared_stale_zip_rows.add(i)
+                    if "zcta" in compat_stale_postals:
+                        explicit_zcta_raw[i] = ""
+                        cleared_stale_zcta_rows.add(i)
+                    if "three_digit_zip_code" in compat_stale_postals:
+                        explicit_zip3_raw[i] = ""
+                        cleared_stale_zip3_rows.add(i)
+                else:
+                    if "zip_code" in compat_stale_postals:
+                        prev_stale_zip_by_hh[i] = ""
+                    if "zcta" in compat_stale_postals:
+                        prev_stale_zcta_by_hh[i] = ""
+                    if "three_digit_zip_code" in compat_stale_postals:
+                        prev_stale_zip3_by_hh[i] = ""
                 zip_s = explicit_zip_raw[i]
                 zcta_s = explicit_zcta_raw[i]
                 zip3_s = explicit_zip3_raw[i]
@@ -5945,11 +6032,24 @@ def apply_post_init_geography_input(
             for k, v in (getattr(simulation, "_coarse_geo_slots", None) or {}).items()
         }
         if edited_indices:
-            coarse_slots_post.setdefault(y_str, set())
+            if y_str not in coarse_slots_post:
+                seed_coarse: set[int] = set()
+                if y_str.isdigit():
+                    req_y_int = int(y_str)
+                    prior_years = sorted(
+                        (int(k), k)
+                        for k in coarse_slots_post
+                        if k.isdigit() and int(k) < req_y_int
+                    )
+                    if prior_years:
+                        seed_coarse = set(coarse_slots_post[prior_years[-1][1]])
+                    elif "__scalar__" in coarse_slots_post:
+                        seed_coarse = set(coarse_slots_post["__scalar__"])
+                elif "__scalar__" in coarse_slots_post:
+                    seed_coarse = set(coarse_slots_post["__scalar__"])
+                coarse_slots_post[y_str] = seed_coarse
             if prepared["variable_name"] not in _COARSE_US_GEO_KEYS:
                 coarse_slots_post[y_str] -= edited_indices
-                if "__scalar__" in coarse_slots_post:
-                    coarse_slots_post["__scalar__"] -= edited_indices
             else:
                 coarse_slots_post[y_str].update(edited_indices)
         simulation._coarse_geo_slots = coarse_slots_post
@@ -7375,6 +7475,26 @@ def reconcile_us_household_frame_for_scoping(
             series = df_f[col]
             if series.isna().all():
                 continue
+            if col == "block_geoid":
+                raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
+                norm_bgs = []
+                for v in raw_items:
+                    if v is None or bool(pd.isna(v)):
+                        norm_bgs.append("")
+                    elif isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+                        norm_bgs.append(str(int(v)).zfill(15) if int(v) > 0 else "")
+                    elif (
+                        isinstance(v, (float, np.floating))
+                        and np.isfinite(v)
+                        and float(v).is_integer()
+                    ):
+                        norm_bgs.append(str(int(v)).zfill(15) if int(v) > 0 else "")
+                    elif isinstance(v, bytes):
+                        norm_bgs.append(v.decode("utf-8").strip())
+                    else:
+                        norm_bgs.append(str(v).strip())
+                hh_min[col] = np.array(norm_bgs, dtype=object)
+                continue
             if col == "state_code_str" and "state_code_str" in hh_min:
                 raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
                 merged_scs = []
@@ -7405,8 +7525,12 @@ def reconcile_us_household_frame_for_scoping(
                     merged_scs.append(cur_s or new_s)
                 hh_min["state_code_str"] = np.array(merged_scs, dtype=object)
                 continue
-            if series.isna().any():
-                var_def = system.variables[col]
+            var_def = system.variables[col]
+            is_float_non_float_var = (
+                pd.api.types.is_float_dtype(series.dtype)
+                and var_def.value_type is not float
+            )
+            if series.isna().any() or is_float_non_float_var:
                 raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
                 if col in ("state_code", "state_name"):
                     decoded = []
@@ -7415,6 +7539,7 @@ def reconcile_us_household_frame_for_scoping(
                             decoded.append("")
                         elif isinstance(v, (int, np.integer)) or (
                             isinstance(v, (float, np.floating))
+                            and np.isfinite(v)
                             and float(v).is_integer()
                         ):
                             decoded.append(str(decode_us_enum_value(col, int(v))))
@@ -7461,13 +7586,21 @@ def reconcile_us_household_frame_for_scoping(
                             if "UNKNOWN" in members
                             else 0
                         )
-                        hh_min[col] = np.array(
-                            [
-                                unk_idx if (v is None or bool(pd.isna(v))) else int(v)
-                                for v in raw_items
-                            ],
-                            dtype=np.int64,
-                        )
+                        encoded_ints = []
+                        for v in raw_items:
+                            if v is None or bool(pd.isna(v)):
+                                encoded_ints.append(unk_idx)
+                            elif isinstance(v, (int, np.integer)) or (
+                                isinstance(v, (float, np.floating))
+                                and np.isfinite(v)
+                                and float(v).is_integer()
+                            ):
+                                encoded_ints.append(int(v))
+                            else:
+                                raise GeographyConflictError(
+                                    f"Invalid non-integer ordinal {v!r} for {col}."
+                                )
+                        hh_min[col] = np.array(encoded_ints, dtype=np.int64)
                         continue
                     hh_min[col] = np.array(
                         [
@@ -7480,23 +7613,23 @@ def reconcile_us_household_frame_for_scoping(
                     )
                     continue
                 if var_def.value_type is int:
-                    hh_min[col] = np.array(
-                        [
-                            0
-                            if (v is None or bool(pd.isna(v)))
-                            else (
-                                int(v)
-                                if isinstance(v, (int, np.integer))
-                                or (
-                                    isinstance(v, (float, np.floating))
-                                    and float(v).is_integer()
-                                )
-                                else int(str(v).strip())
+                    int_vals = []
+                    for v in raw_items:
+                        if v is None or bool(pd.isna(v)):
+                            int_vals.append(0)
+                        elif isinstance(v, (int, np.integer)) or (
+                            isinstance(v, (float, np.floating))
+                            and np.isfinite(v)
+                            and float(v).is_integer()
+                        ):
+                            int_vals.append(int(v))
+                        elif isinstance(v, (float, np.floating)):
+                            raise GeographyConflictError(
+                                f"Invalid non-integer value {v!r} for {col}."
                             )
-                            for v in raw_items
-                        ],
-                        dtype=np.int64,
-                    )
+                        else:
+                            int_vals.append(int(str(v).strip()))
+                    hh_min[col] = np.array(int_vals, dtype=np.int64)
                     continue
                 if var_def.value_type is str:
                     hh_min[col] = np.array(
@@ -7622,6 +7755,47 @@ def reconcile_us_household_frame_for_scoping(
     return out
 
 
+def coarse_geo_row_indices(simulation: Any, period: Any) -> set[int]:
+    """Return household row indices whose geography in `period` is coarse-only."""
+    coarse_slots = getattr(simulation, "_coarse_geo_slots", None) or {}
+    if not coarse_slots:
+        return set()
+    req_yr = int(period.start.year)
+    req_yr_str = str(req_yr)
+    if req_yr_str in coarse_slots:
+        return set(coarse_slots[req_yr_str])
+    numeric_coarse_years = sorted(
+        (int(y), y) for y in coarse_slots if y.isdigit() and int(y) <= req_yr
+    )
+    if numeric_coarse_years:
+        return set(coarse_slots[numeric_coarse_years[-1][1]])
+    return set(coarse_slots.get("__scalar__", ()))
+
+
+def effective_fine_block_geoid(entity: Any, period: Any) -> np.ndarray:
+    """Return `block_geoid` blanked for rows whose geography is coarse-only."""
+    is_household = getattr(getattr(entity, "entity", None), "key", None) == "household"
+    blocks = np.asarray(
+        entity("block_geoid", period)
+        if is_household
+        else entity.household("block_geoid", period),
+        dtype=object,
+    ).copy()
+    coarse = coarse_geo_row_indices(entity.simulation, period)
+    if not coarse:
+        return blocks
+    if is_household:
+        for idx in coarse:
+            if 0 <= idx < len(blocks):
+                blocks[idx] = ""
+        return blocks
+    hh_pop = entity.simulation.populations["household"]
+    hh_idx_by_entity = entity.value_from_first_person(hh_pop.members_entity_id)
+    mask = np.isin(hh_idx_by_entity, list(coarse))
+    blocks[mask] = ""
+    return blocks
+
+
 __all__ = [
     "COUNTY_FLAG_CONDITIONS",
     "GEOGRAPHY_CONSTRAINT_VARIABLES",
@@ -7635,9 +7809,11 @@ __all__ = [
     "BlockAttributes",
     "GeographyConflictError",
     "ResolvedGeography",
+    "coarse_geo_row_indices",
     "county_enum_to_fips",
     "decode_us_enum_value",
     "default_ca_block_geoid",
+    "effective_fine_block_geoid",
     "install_geography_spine_sync",
     "load_block_spine",
     "lookup_blocks",

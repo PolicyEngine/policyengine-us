@@ -62,31 +62,18 @@ class hud_fair_market_rent(Variable):
                 ct_hud_fmr_area_for_block,
             )
 
-            coarse_slots = (
-                getattr(household.simulation, "_coarse_geo_slots", None) or {}
+            from policyengine_us.tools.geography.block_resolver import (
+                coarse_geo_row_indices,
             )
-            req_yr = int(period.start.year)
-            req_yr_str = str(req_yr)
-            scalar_coarse = coarse_slots.get("__scalar__", set())
-            numeric_coarse_years = sorted(
-                (int(y), y) for y in coarse_slots if y.isdigit() and int(y) <= req_yr
-            )
-            latest_coarse = (
-                coarse_slots[req_yr_str]
-                if req_yr_str in coarse_slots
-                else (
-                    coarse_slots[numeric_coarse_years[-1][1]]
-                    if numeric_coarse_years
-                    else set()
-                )
-            )
+
+            latest_coarse = coarse_geo_row_indices(household.simulation, period)
             blocks = np.asarray(household("block_geoid", period))
             ct_mask = df["county_fips"].str.startswith("09")
             ct_town_rows = df.loc[ct_mask, ["row_id", "county_fips", "bedrooms"]].copy()
             pr_areas = []
             legacy_areas = []
             for row_id in ct_town_rows["row_id"].to_numpy():
-                if int(row_id) in scalar_coarse or int(row_id) in latest_coarse:
+                if int(row_id) in latest_coarse:
                     pr_areas.append(None)
                     legacy_areas.append(None)
                     continue
@@ -142,12 +129,19 @@ class hud_fair_market_rent(Variable):
             from microcosm.geo.countries.us import (
                 ct_tract_to_planning_region_map,
             )
+            from policyengine_us.tools.geography.block_resolver import (
+                coarse_geo_row_indices,
+            )
 
+            latest_coarse = coarse_geo_row_indices(household.simulation, period)
             blocks = np.asarray(household("block_geoid", period))
             tract_to_pr = ct_tract_to_planning_region_map()
             ct_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
             ct_pr_fips = []
             for row_id in ct_rows["row_id"].to_numpy():
+                if int(row_id) in latest_coarse:
+                    ct_pr_fips.append(None)
+                    continue
                 raw_bg = blocks[row_id]
                 bg_str = (
                     raw_bg.decode("utf-8") if isinstance(raw_bg, bytes) else str(raw_bg)

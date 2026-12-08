@@ -7030,3 +7030,213 @@ def test_us_round61_regressions():
     )
     assert ms_cd_move.calculate("zip_code", 2027).tolist() == ["11362"]
     assert float(ms_cd_move.calculate("nyc_income_tax", 2027).values[0]) > 3_000.0
+
+
+def test_us_round63_regressions():
+    """Round 63 P0 #1 and P1 #1-#4 US regressions."""
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    # Round 63 P0 #1: Partial block_geoid set_input preserves untouched household's inherited 2024 coarse status.
+    sim_partial = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 35},
+                    "employment_income": {2025: 10_000},
+                    "pre_subsidy_rent": {2025: 40_000},
+                },
+                "p2": {
+                    "age": {2025: 35},
+                    "employment_income": {2025: 10_000},
+                    "pre_subsidy_rent": {2025: 40_000},
+                },
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "county_fips": {2024: "09001"},
+                    "bedrooms": {2025: 2},
+                },
+                "h2": {
+                    "members": ["p2"],
+                    "county_fips": {2024: "09001"},
+                    "bedrooms": {2025: 2},
+                },
+            },
+            "spm_units": {
+                "s1": {
+                    "members": ["p1"],
+                    "spm_unit_tenure_type": {2025: "RENTER"},
+                },
+                "s2": {
+                    "members": ["p2"],
+                    "spm_unit_tenure_type": {2025: "RENTER"},
+                },
+            },
+        }
+    )
+    sim_partial.set_input("block_geoid", 2025, ["090010101011000", None])
+    ha_partial = sim_partial.calculate("housing_assistance", 2025)
+    assert float(ha_partial[0]) == pytest.approx(28_320.0, abs=1.0)
+    assert float(ha_partial[1]) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 63 P1 #1: Mutually incompatible repeated stale postal fields (ZIP 11362 + ZCTA 11363) are discarded on CD 3603 move.
+    def _mk_yr(yr, **hh_extra):
+        return USSingleYearDataset(
+            time_period=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_family_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [100_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": [1], "household_weight": [1.0], **hh_extra}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            family=pd.DataFrame({"family_id": [1]}),
+            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+
+    ms_stale_pair = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    block_geoid=["060371011101000"],
+                    zip_code=["11362"],
+                    zcta=["11363"],
+                ),
+                _mk_yr(2026, state_code=["IL"], zip_code=["11362"], zcta=["11363"]),
+                _mk_yr(
+                    2027,
+                    congressional_district_geoid=[3603],
+                    zip_code=["11362"],
+                    zcta=["11363"],
+                ),
+            ]
+        )
+    )
+    assert (
+        int(ms_stale_pair.calculate("congressional_district_geoid", 2027).values[0])
+        == 3603
+    )
+
+    # Round 63 P1 #2: Numeric block_geoid with leading zero (int and float) succeeds in multiyear scoping.
+    hh_2026_ct = pd.DataFrame({"household_id": [1, 2], "state_fips": [0, 48]})
+    for raw_bg_val in (90010101011000, 90010101011000.0):
+        hh_2025_ct = pd.DataFrame(
+            {
+                "household_id": [1],
+                "block_geoid": [raw_bg_val],
+                "state_name": ["CT"],
+                "state_code_str": ["CA"],
+            }
+        )
+        out_ct = reconcile_us_household_frame_for_scoping(
+            hh_2026_ct,
+            2026,
+            requested_cols={"state_fips"},
+            multi_year_hh={2025: hh_2025_ct, 2026: hh_2026_ct},
+        )
+        assert out_ct["state_fips"].tolist() == [9, 48]
+
+    # Round 63 P1 #3: Complete float enum column (no NaNs) succeeds in US scoping.
+    out_flt_enum = reconcile_us_household_frame_for_scoping(
+        pd.DataFrame(
+            {
+                "household_id": [1],
+                "block_geoid": ["360610001001001"],
+                "state_name": [32.0],
+            }
+        ),
+        2026,
+        requested_cols={"state_name"},
+    )
+    assert out_flt_enum["state_name"].tolist() == [32]
+
+    # Round 63 P1 #4: County-only CT 09001 agrees across situation and native dataset in 2026 (FMR & income limits).
+    for inc in (10_000.0, 78_000.0):
+        sim_sit = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {2026: 35},
+                        "employment_income": {2026: inc},
+                        "pre_subsidy_rent": {2026: 40_000},
+                    },
+                },
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "county_fips": {2026: "09001"},
+                        "bedrooms": {2026: 2},
+                    }
+                },
+                "spm_units": {
+                    "s": {
+                        "members": ["p"],
+                        "spm_unit_tenure_type": {2026: "RENTER"},
+                    }
+                },
+            }
+        )
+        ds_ct = USSingleYearDataset(
+            time_period=2026,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_family_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [inc],
+                    "pre_subsidy_rent": [40_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "county_fips": ["09001"],
+                    "bedrooms": [2],
+                }
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            family=pd.DataFrame({"family_id": [1]}),
+            spm_unit=pd.DataFrame(
+                {"spm_unit_id": [1], "spm_unit_tenure_type": ["RENTER"]}
+            ),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+        sim_ds = Microsimulation(dataset=ds_ct)
+        assert float(
+            sim_sit.calculate("hud_fair_market_rent", 2026)[0]
+        ) == pytest.approx(
+            float(sim_ds.calculate("hud_fair_market_rent", 2026).values[0]), abs=1.0
+        )
+        assert float(sim_sit.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+            float(sim_ds.calculate("housing_assistance", 2026).values[0]), abs=1.0
+        )
+        assert bool(
+            sim_sit.calculate("is_eligible_for_housing_assistance", 2026)[0]
+        ) == bool(
+            sim_ds.calculate("is_eligible_for_housing_assistance", 2026).values[0]
+        )
