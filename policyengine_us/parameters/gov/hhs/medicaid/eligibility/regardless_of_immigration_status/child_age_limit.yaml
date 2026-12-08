@@ -1,12 +1,19 @@
 description: States cover children younger than this age under the Medicaid program and the Children's Health Insurance Program regardless of immigration status.
-# A value of 0 means the model records no such coverage. States other than New
-# Jersey read 0 until researched (issue 3654). The District of Columbia, and
-# Oregon from July 1, 2023, read true for undocumented residents of every age
-# in undocumented_immigrant.yaml. The Children's Health Insurance Program is
-# New York's separate route for undocumented children
-# (gov.hhs.chip.undocumented.child), and its Medicaid pregnancy and postpartum
-# route also applies to them. California, Illinois and Washington cover
-# children through their own state program variables.
+# A value of 0 means no such coverage. A positive value means the state gives
+# children below the age its ordinary Medicaid and CHIP coverage whatever their
+# immigration status, with its own funds where there is no federal match. The
+# District of Columbia, and Oregon from July 1, 2023, read true for
+# undocumented residents of every age in undocumented_immigrant.yaml. The
+# Children's Health Insurance Program is New York's separate route for
+# undocumented children (gov.hhs.chip.undocumented.child), and its Medicaid
+# pregnancy and postpartum route also applies to them. California, Illinois and
+# Washington cover children through their own state program variables. A
+# program with its own income limit, an enrollment cap or a freeze stays 0, and
+# its entry names it. Every state was researched in December 2026 (issue 3654):
+# each entry's comment gives the source for its value, and "no state-funded
+# coverage found" means the state's own text limits these residents to
+# emergency services. Both immigration tests read this parameter on January 1,
+# so a value that starts mid-year first applies the next year.
 metadata:
   unit: year
   period: year
@@ -32,68 +39,343 @@ metadata:
       href: https://pub.njleg.state.nj.us/bills/2026/AL26/27_.PDF#page=134
     - title: "New Jersey Department of Human Services, FY 2022-2023 Discussion Points, Cover All Kids #page 12-13"
       href: https://pub.njleg.state.nj.us/publications/budget/governors-budget/2023/DHS_response_2023.pdf#page=12
+    - title: "Alaska Administrative Code, 7 AAC 100.700"
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.100.700&secEnd=7.100.700
+    - title: Alabama Administrative Code r. 560-X-25-.05
+      href: https://admincode.legislature.state.al.us/api/rule/560-X-25-.05#page=2
+    - title: "Arkansas Department of Human Services, Medical Services Policy Manual, sections B-250 and D-220 #page 52,101"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/Medical-Services-Policy-Manual.pdf#page=52
+    - title: Arizona Revised Statutes 36-2903.03
+      href: https://www.azleg.gov/ars/36/02903-03.htm
+    - title: California Welfare and Institutions Code section 14007.8
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=14007.8.
+    - title: "Colorado House Bill 22-1289, section 10 #page 9-10"
+      href: https://leg.colorado.gov/sites/default/files/2022a_1289_signed.pdf#page=9
+    - title: "Colorado House Bill 26-1411, sections 1 and 4 #page 2-5"
+      href: https://leg.colorado.gov/bill_files/117165/download#page=2
+    - title: "Colorado Department of Health Care Policy and Financing, Cover All Coloradans frequently asked questions"
+      href: https://hcpf.colorado.gov/cac-frequently-asked-questions
+    - title: "Connecticut General Statutes, chapter 319v, sections 17b-261(l) and 17b-292(a)"
+      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-261
+    - title: "Connecticut Public Act 22-118, sections 232 and 233 #page 372-373"
+      href: https://www.cga.ct.gov/2022/ACT/PA/PDF/2022PA-00118-R00HB-05506-PA.PDF#page=372
+    - title: "Connecticut Public Act 23-204, sections 283 and 285 #page 508-510"
+      href: https://www.cga.ct.gov/2023/ACT/PA/PDF/2023PA-00204-R00HB-06941-PA.PDF#page=508
+    - title: "D.C. Law 26-55, Fiscal Year 2026 Budget Support Act of 2025, sections 5041 to 5044"
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-55
+    - title: "D.C. Law 26-189, Fiscal Year 2027 Budget Support Act of 2026, sections 5121 to 5123"
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-189
+    - title: "16 Delaware Administrative Code 14000, section 14330.1"
+      href: https://regulations.delaware.gov/AdminCode/title16/14000
+    - title: Florida Statutes section 409.902
+      href: http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0409/Sections/0409.902.html
+    - title: "Georgia Division of Family and Children Services, Medicaid Policy Manual, section 2215"
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2215/
+    - title: "Hawaii Administrative Rules chapter 17-1723.1 #page 3,6"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2015/03/HAR-17-1723.1-EMER-MED-ASST-TO-NON-CITIZENS.pdf#page=3
+    - title: Iowa Administrative Code 441-75.11
+      href: https://www.legis.iowa.gov/docs/iac/rule/441.75.11.pdf#page=6
+    - title: "Idaho Administrative Code, IDAPA 16.03.01.250"
+      href: https://adminrules.idaho.gov/rules/current/16/160301.pdf#page=9
+    - title: 305 ILCS 5/12-4.35
+      href: https://www.ilga.gov/Documents/legislation/ilcs/documents/030500050K12-4.35.htm
+    - title: 89 Illinois Administrative Code 118.500
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001180E05000R.html
+    - title: "Indiana Health Coverage Program Policy Manual, chapter 2400, section 2402.20.50"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_2400.pdf#page=29
+    - title: "Kansas Economic and Employment Services Manual, section 2690 (October 2026)"
+      href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/2000/2600/2690-Other-Protected-Groups.htm
+    - title: "907 KAR 20:100"
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/100/
+    - title: "907 KAR 20:005"
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/005/
+    - title: "Louisiana Medicaid Eligibility Manual, section I-300 #page 1,8"
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-300.pdf#page=1
+    - title: "130 CMR 504.000, MassHealth: Citizenship and Immigration"
+      href: https://www.mass.gov/doc/130-cmr-504000-masshealth-citizenship-and-immigration-1/download#page=13
+    - title: "130 CMR 522.000, MassHealth: Other Division Programs (revised February 13, 2026)"
+      href: https://www.mass.gov/doc/130-cmr-522000-masshealth-other-division-programs-3/download#page=6
+    - title: COMAR 10.09.24.05-2
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.05-2
+    - title: "Maine Revised Statutes, title 22, section 3174-FFF"
+      href: https://legislature.maine.gov/statutes/22/title22sec3174-FFF-1.html
+    - title: "Maine Public Law 2021, chapter 398, part DDD"
+      href: https://www.mainelegislature.org/legis/bills/getPDF.asp?paper=HP0156&item=7&snum=130#page=229
+    - title: "MaineCare Eligibility Manual, 10-144 C.M.R. chapter 332 (effective October 1, 2026)"
+      href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+    - title: "Michigan Bridges Eligibility Manual, BEM 225 (December 1, 2026) #page 12,26,42-43"
+      href: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/225.pdf#page=12
+    - title: "Minnesota Statutes section 256L.04, subdivision 10"
+      href: https://www.revisor.mn.gov/statutes/cite/256L.04
+    - title: Revised Statutes of Missouri 208.009
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.009
+    - title: "Mississippi Administrative Code, title 23, part 102, rules 3.3 and 3.18 #page 24,31"
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000225c.pdf#page=24
+    - title: "Montana Combined Medicaid Manual, CMA 301-3 (July 1, 2016)"
+      href: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA301-3July012016.pdf#page=1
+    - title: North Carolina General Statutes section 108A-54.3A
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-54.3A.pdf#page=3
+    - title: North Dakota Administrative Code 75-02-02.1-18
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=23
+    - title: Nebraska Revised Statutes 4-108
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=4-108
+    - title: "New Hampshire Medical Assistance Manual, section 303.07"
+      href: https://www.dhhs.nh.gov/mam_htm/html/303_07_determining_qualified_alien_status_mam.htm
+    - title: "New Mexico Administrative Code 8.285.400 (archived May 25, 2025)"
+      href: https://web.archive.org/web/20250525043934/https://www.srca.nm.gov/parts/title08/08.285.0400.html
+    - title: "Nevada Division of Welfare and Supportive Services, Medical Assistance Manual, section B-100"
+      href: https://dwss.nv.gov/uploadedFiles/dwssnvgov/content/Medical/B-100%20MAGI%20Medical%20Categories%20Mar%2017.pdf#page=7
+    - title: "New York State Department of Health, documentation guide OHIP-0046, attachment to GIS 26 MA/14"
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma14_att1.pdf#page=36
+    - title: "Ohio Administrative Code 5160:1-2-12"
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-2-12
+    - title: "Oklahoma Administrative Code 317:35-5-25"
+      href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/non-medical-eligibility-requirements/citizenship-alien-status-and-identity-verification-requirements.html
+    - title: "Oregon Senate Bill 558 (2017), sections 2 and 5 #page 1-2"
+      href: https://olis.oregonlegislature.gov/liz/2017R1/Downloads/MeasureDocument/SB558/Enrolled#page=1
+    - title: Oregon Revised Statutes 414.231
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors414.html
+    - title: 55 Pa. Code section 150.11
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter150/s150.11.html&d=reduce
+    - title: Rhode Island General Laws section 42-12.3-4
+      href: https://webserver.rilegislature.gov/Statutes/TITLE42/42-12.3/42-12.3-4.htm
+    - title: "Rhode Island Public Laws 2022, chapter 231, article 12, sections 6 and 11 #page 289,305"
+      href: https://webserver.rilegislature.gov/BillText22/HouseText22/H7123Aaa.pdf#page=289
+    - title: "210-RICR-30-00-1, Medicaid Affordable Care Coverage Groups, section 1.6 #page 6-7"
+      href: https://risos-apa-production-public.s3.amazonaws.com/EOHHS/REG_13314_20250728104245127.pdf#page=6
+    - title: "South Carolina Medicaid Policy and Procedures Manual, chapter 102 (section 102.04.14)"
+      href: https://img1.scdhhs.gov/mppm/SCMPPM/Section_100.docx
+    - title: "South Dakota Medicaid State Plan, Citizenship and Non-Citizen Eligibility (SD-26-0010)"
+      href: https://dss.sd.gov/docs/medicaid/medicaidstateplan/S_MedicaidEligiblity/S89_Non-Financial_Eligibility_Citizenship_and_Non-Citizen_Eligibility.pdf#page=4
+    - title: "Tennessee Rules and Regulations 1200-13-20 #page 20,71,94"
+      href: https://publications.tnsosfiles.com/rules/1200/1200-13/1200-13-20.20260423.pdf#page=20
+    - title: "Texas Works Handbook, section A-340"
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-340-qualified-alien-status-eligibility-charts
+    - title: "Texas Medicaid for the Elderly and People with Disabilities Handbook, section D-8600"
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/d-8600-non-qualified-aliens
+    - title: Utah Code section 26B-3-910
+      href: https://le.utah.gov/xcode/Title26B/Chapter3/26B-3-S910.html
+    - title: "Virginia Medical Assistance Eligibility Manual, transmittal DMAS-20 (July 1, 2021), M0220.411 and M2310.100 #page 16,139"
+      href: https://www.dmas.virginia.gov/media/3597/tn-dmas-20-effective-7-1-2021.pdf#page=16
+    - title: "Vermont Statutes Annotated, title 33, section 2092"
+      href: https://legislature.vermont.gov/statutes/section/33/019/02092
+    - title: "Vermont 2021 Acts and Resolves No. 48, section 4"
+      href: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT048/ACT048%20As%20Enacted.pdf#page=4
+    - title: "Vermont Agency of Human Services, Immigrant Health Insurance Plan rule (effective July 1, 2022) #page 14,19,26-27"
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/MedicaidPolicy/ImmigrantHealthInsurancePlan/IHIP-Act-48-Rule-adopted-clean.pdf#page=14
+    - title: Revised Code of Washington 74.09.470
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=74.09.470
+    - title: Washington Administrative Code 182-503-0535
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=182-503-0535
+    - title: Wisconsin Statutes 49.45(27)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/45/27
+    - title: "West Virginia Income Maintenance Manual, section 15.7.6"
+      href: https://bfa.wv.gov/media/40020/download?inline#page=1317
+    - title: "Wyoming Medicaid Rules, chapter 18, section 12"
+      href: https://health.wyo.gov/wp-content/uploads/2025/12/Chapter-18-1.pdf#page=18
 
 AK:
+  # No state-funded coverage found. 7 AAC 100.700 limits a person who does not
+  # meet the citizenship requirement of 7 AAC 100.050 to treatment of an
+  # emergency medical condition.
   2021-01-01: 0
 AL:
+  # No state-funded coverage found. Ala. Admin. Code r. 560-X-25-.05(2)(d)
+  # makes non-qualifying aliens eligible only for emergency services.
   2021-01-01: 0
 AR:
+  # No state-funded coverage found. Arkansas Medical Services Policy Manual,
+  # section D-220, makes nonqualified aliens eligible for emergency Medicaid
+  # services only.
   2021-01-01: 0
 AZ:
+  # No state-funded coverage found. A.R.S. 36-2903.03 limits a noncitizen who
+  # is not eligible for title XIX to emergency services, and KidsCare requires
+  # citizenship or qualified alien status (A.R.S. 36-2983(E)).
   2021-01-01: 0
 CA:
+  # California covers children under 19 in Medi-Cal from May 1, 2016 (Welfare
+  # and Institutions Code 14007.8, added by Senate Bill 75 of 2015), through
+  # is_ca_medicaid_immigration_status_eligible.
   2021-01-01: 0
 CO:
+  # C.R.S. 25.5-2-104(2), added by House Bill 22-1289, makes a child under 19
+  # eligible for state medical assistance if the child "would be eligible for
+  # medical assistance" but for immigration status, "beginning no later than
+  # January 1, 2025", with the same benefits and cost as Medicaid; 25.5-2-105
+  # did the same for the children's basic health plan. The Department of Health
+  # Care Policy and Financing dates coverage from January 1, 2025. House Bill
+  # 26-1411 repealed 25.5-2-105 and keeps these children in state medical
+  # assistance up to 260% of the poverty line.
+  # Not modeled: House Bill 26-1411 caps enrollment of these children at 25,000
+  # in state fiscal year 2026-27 if enrollment passes 25,000 or a quarter's
+  # spending passes a set share of the appropriation (25.5-2-104(3.5)). No
+  # source found shows whether the cap took effect. The act also limits dental
+  # and long-term services for them.
   2021-01-01: 0
+  2025-01-01: 19
 CT:
+  # C.G.S. 17b-261(l) gives state-funded medical assistance to "any child
+  # twelve years of age and younger, regardless of immigration status" from
+  # January 1, 2023, and to "any child fifteen years of age and younger" from
+  # July 1, 2024, with household income up to 201% of the poverty level. C.G.S.
+  # 17b-292(a) does the same for HUSKY B above 201% and up to 323%. Public Act
+  # 22-118 set age 12 before the program opened (Public Act 21-176 had set age
+  # 8), and Public Act 23-204 set age 15.
+  # Not modeled: a child who enrolled keeps the coverage until 19, and a child
+  # who qualifies for "an offer of affordable, employer-sponsored insurance" is
+  # excluded.
   2021-01-01: 0
+  2023-01-01: 13
+  2024-07-01: 16
 DC:
+  # The District covers residents under 21 at its Medicaid children's income
+  # limits (319% of the poverty level through age 18 and 216% at 19 and 20)
+  # with local funds: the Immigrant Children's Program until September 30, 2025
+  # and the DC Health Care Alliance since (D.C. Law 26-55).
+  # undocumented_immigrant.yaml reads true for every age, so this value stays
+  # 0. Residents aged 21 or older leave the Alliance on October 1, 2027 (D.C.
+  # Law 26-189), after which only this group remains.
   2021-01-01: 0
 DE:
+  # No state-funded coverage found. Delaware Social Services Manual 14330.1
+  # limits "illegally residing nonqualified aliens" to emergency services and
+  # labor and delivery. House Bill 317 (2022) and House Bill 150 (2023), which
+  # would have covered children, stayed in the House Appropriations Committee.
   2021-01-01: 0
 FL:
+  # No state-funded coverage found. Fla. Stat. 409.902(2) restricts Medicaid to
+  # citizens and lawfully admitted noncitizens and allows state funds for
+  # others only for emergency services or pregnant women within 42 CFR 440.255,
+  # the federal emergency services rule. Fla. Stat. 409.814(5)(c) keeps Florida
+  # Kidcare closed to undocumented immigrants.
   2021-01-01: 0
 GA:
+  # No state-funded coverage found. Georgia's Medicaid Policy Manual, section
+  # 2215, requires citizenship or lawful qualified immigrant status and leaves
+  # others Emergency Medical Assistance.
   2021-01-01: 0
 HI:
+  # No state-funded coverage found. Hawaii Administrative Rules 17-1723.1-10
+  # and 17-1723.1-21 limit a person who is not lawfully present to emergency
+  # medical services.
   2021-01-01: 0
 IA:
+  # No state-funded coverage found. Iowa Admin. Code 441-75.11(4) gives
+  # noncitizens outside the eligible groups Medicaid only for care and services
+  # necessary to treat an emergency medical condition.
   2021-01-01: 0
 ID:
+  # No state-funded coverage found. IDAPA 16.03.01.250 limits a person who does
+  # not meet the citizenship requirement to emergency medical services,
+  # including labor and delivery.
   2021-01-01: 0
 IL:
+  # Illinois covers noncitizen children under 19 through All Kids with the
+  # services of its Medicaid program (305 ILCS 5/12-4.35(a); 89 Ill. Adm. Code
+  # 118.500), modeled by il_hbi_eligible. A positive value would move these
+  # children out of that variable, so this value stays 0.
   2021-01-01: 0
 IN:
+  # No state-funded coverage found. Ind. Code 12-15-2.5-3 denies assistance to
+  # a person who does not meet 42 U.S.C. 1396b(v)(5), and the Indiana Health
+  # Coverage Program Policy Manual, section 2402.20.50, gives immigrants who
+  # lack documentation emergency Medicaid coverage only.
   2021-01-01: 0
 KS:
+  # No state-funded coverage found. Kansas Economic and Employment Services
+  # Manual 2691 gives noncitizens who are not documented medical coverage for
+  # an emergency only.
   2021-01-01: 0
 KY:
+  # No state-funded coverage found. 907 KAR 20:100, section 4(3)(b), limits a
+  # nonqualified noncitizen to care "necessary for the treatment of an
+  # emergency medical condition or pregnancy" under 42 CFR 440.255, the federal
+  # emergency services rule, and 907 KAR 20:005, section 2(3)(d), to emergency
+  # care. No source found extends "or pregnancy" to routine prenatal care.
   2021-01-01: 0
 LA:
+  # No state-funded coverage found. Louisiana Medicaid Eligibility Manual,
+  # section I-314, limits non-qualified noncitizens to emergency services or,
+  # if pregnant, LaCHIP Phase IV.
   2021-01-01: 0
 MA:
+  # No state-funded full coverage found for children. 130 CMR 504.006(D) gives
+  # undocumented children MassHealth Limited and the Children's Medical
+  # Security Plan, whose benefits 130 CMR 522.004 caps (prescription drugs at
+  # $200 a year) and whose enrollment the agency may limit. The pregnancy route
+  # is in undocumented/pregnant.yaml.
   2021-01-01: 0
 MD:
+  # No state-funded coverage found. COMAR 10.09.24.05-2 gives an alien without
+  # an eligible status emergency medical services only, which exclude routine
+  # prenatal and postpartum care.
   2021-01-01: 0
 ME:
+  # 22 M.R.S. 3174-FFF(1): "Effective July 1, 2022, a person is eligible for
+  # the same scope of medical assistance provided under section 3174-G if the
+  # person is a child under 21 years of age who would be eligible for
+  # assistance under the federal Medicaid program" but for immigration status.
+  # The MaineCare Eligibility Manual (part 3, section 2.1(V)) applies it with
+  # state funds.
+  # In 2023 this value also opens Maine's separate CHIP income band, which
+  # ended that year. The section's funding sentence names both MaineCare and
+  # the children's health insurance program; its eligibility sentence and the
+  # manual name Medicaid only.
   2021-01-01: 0
+  2022-07-01: 21
 MI:
+  # No state-funded full coverage found. Michigan's Bridges Eligibility Manual,
+  # item 225, limits undocumented noncitizens to emergency services. Its page
+  # 12 puts an exception for a person who is "pregnant, postpartum, or under
+  # age 21" right after that entry and points to page 26, which gives full
+  # coverage to such a person who is "legally residing in the United States in
+  # any immigration status". The two pages do not read the same for
+  # undocumented residents, so the value stays as it was.
   2021-01-01: 0
 MN:
+  # Undocumented children under 18 are eligible for MinnesotaCare, the state's
+  # basic health program, from January 1, 2025, with income up to 200% of the
+  # poverty guidelines (Minn. Stat. 256L.04, subdivision 10). That is not
+  # Medical Assistance and has its own income limit, so this value stays 0.
   2021-01-01: 0
 MO:
+  # No state-funded coverage found. RSMo 208.009 bars state public benefits for
+  # an alien unlawfully present, apart from emergency medical care and prenatal
+  # care, and the MO HealthNet manual makes non-qualified immigrants
+  # ineligible.
   2021-01-01: 0
 MS:
+  # No state-funded coverage found. Miss. Admin. Code title 23, part 102, rule
+  # 3.18(B), entitles people who meet every criterion except citizenship or
+  # noncitizen status to Medicaid only for an emergency medical condition.
   2021-01-01: 0
 MT:
+  # No state-funded coverage found. Montana's Medicaid manual, section CMA
+  # 301-3, gives an otherwise eligible person without qualified alien status
+  # emergency medical coverage only.
   2021-01-01: 0
 NC:
+  # No state-funded coverage found. N.C.G.S. 108A-54.3A(c) limits Medicaid for
+  # noncitizens to coverage that is federally required, and the Family and
+  # Children's Medicaid Manual, section MA-3330, gives immigrants without a
+  # qualifying status emergency services only.
   2021-01-01: 0
 ND:
+  # No state-funded coverage found. N.D. Admin. Code 75-02-02.1-18(5): aliens
+  # who are not lawfully admitted for permanent residence "are not eligible for
+  # Medicaid, except for emergency services".
   2021-01-01: 0
 NE:
+  # No state-funded coverage found. Neb. Rev. Stat. 4-108 bars public benefits
+  # for a person not lawfully present, and 477 NAC 27-009 authorizes emergency
+  # services only for a person eligible except for citizenship or qualified
+  # noncitizen status.
   2021-01-01: 0
 NH:
+  # No state-funded coverage found. New Hampshire's Medical Assistance Manual,
+  # section 303.07, makes noncitizens who are not qualified ineligible for
+  # medical assistance, and the state plan gives them emergency services only.
   2021-01-01: 0
 NJ:
   # N.J.S.A. 30:4J-11 limits NJ FamilyCare to children under 19 who are
@@ -109,40 +391,124 @@ NJ:
   2021-01-01: 0
   2023-01-01: 19
 NM:
+  # No state-funded coverage found. 8.285.400.9 NMAC limits noncitizens who are
+  # undocumented or lack a qualifying status to emergency services.
   2021-01-01: 0
 NV:
+  # No state-funded coverage found. Nevada's Medical Assistance Manual, section
+  # B-140, entitles non-qualified noncitizens to emergency services only.
+  # Senate Bill 419 (2023), which would have added the CHIP unborn-child
+  # option, was vetoed on June 16, 2023.
   2021-01-01: 0
 NY:
+  # New York covers undocumented children through Child Health Plus, held in
+  # gov.hhs.chip.undocumented.child, and pregnancy and people aged 65 or older
+  # through the undocumented flags, so this value stays 0.
   2021-01-01: 0
 OH:
+  # No state-funded coverage found. Ohio Admin. Code 5160:1-2-12(D) leaves a
+  # person without an eligible status non-citizen emergency medical assistance,
+  # which excludes routine prenatal and postpartum care (Ohio Admin. Code
+  # 5160:1-5-06).
   2021-01-01: 0
 OK:
+  # No state-funded coverage found. Okla. Admin. Code 317:35-5-25(c)(4): an
+  # unauthorized resident noncitizen "may receive emergency Medicaid only".
   2021-01-01: 0
 OR:
-  2021-01-01: 0
+  # Senate Bill 558 (2017) struck "is lawfully present" from ORS 414.231(3), so
+  # that a child under 19 is eligible who "resides in this state" with family
+  # income at or below 300% of the poverty guidelines, operative January 1,
+  # 2018 (Cover All Kids). From July 1, 2023 Oregon covers every age:
+  # undocumented_immigrant.yaml reads true and the Healthier Oregon variables
+  # cover the CHIP income band, so this value returns to 0 and no child is
+  # counted twice.
+  2015-01-01: 0
+  2018-01-01: 19
+  2023-07-01: 0
 PA:
+  # No state-funded coverage found. 55 Pa. Code 150.11 limits an undocumented
+  # alien to Medical Assistance for an emergency medical condition, and the
+  # Children's Health Insurance Program requires the citizenship status of
+  # title XXI.
   2021-01-01: 0
 RI:
+  # R.I. Gen. Laws 42-12.3-4(a), as amended by P.L. 2022, chapter 231, article
+  # 12, section 6, effective July 1, 2022, provides RIte Track coverage
+  # "without regard to the availability of federal financial participation to a
+  # noncitizen child who is a resident of Rhode Island, and who is otherwise
+  # eligible". 210-RICR-30-00-1, section 1.6(A)(3)(b), covers "all non-citizen
+  # children not legally present, up to the age of nineteen" in the ordinary
+  # children's group. No source found gives the date enrollment opened; the
+  # state plan notice of October 20, 2022 proposes July 1, 2022.
   2021-01-01: 0
+  2022-07-01: 19
 SC:
+  # No state-funded coverage found. South Carolina Medicaid Policy and
+  # Procedures Manual, section 102.04.14, entitles undocumented and illegal
+  # aliens to emergency services only.
   2021-01-01: 0
 SD:
+  # No state-funded coverage found. South Dakota's Medicaid state plan gives
+  # noncitizens outside the federally matched groups treatment of an emergency
+  # medical condition only.
   2021-01-01: 0
 TN:
+  # No state-funded coverage found. Tenn. Comp. R. & Regs. 1200-13-20-.04(2)
+  # requires citizenship or qualified noncitizen status for TennCare, and rule
+  # 1200-13-20-.08(8)(d) pays for emergency medical services only for those who
+  # meet every other requirement.
   2021-01-01: 0
 TX:
+  # No state-funded coverage found. Texas Works Handbook A-342 and the Medicaid
+  # for the Elderly and People with Disabilities Handbook D-8620 leave
+  # undocumented aliens Medicaid for an emergency medical condition only, and
+  # CHIP requires citizenship or an acceptable alien status (Texas Works
+  # Handbook D-410).
   2021-01-01: 0
 UT:
+  # Utah's State CHIP for children who do not meet the citizenship requirement
+  # (Utah Code 26B-3-910, from January 1, 2024) is limited by the money in its
+  # account and has been closed to new enrollment since January 31, 2026; see
+  # gov.hhs.chip.undocumented.child. It does not reach Medicaid, so this value
+  # stays 0.
   2021-01-01: 0
 VA:
+  # No state-funded coverage found. Virginia Medical Assistance Eligibility
+  # Manual M0220.411 gives unqualified aliens emergency services only, apart
+  # from pregnant women eligible for FAMIS Prenatal Coverage. Senate Bill 231
+  # (2024) and House Bill 280 (2026), which would have covered children, did
+  # not pass.
   2021-01-01: 0
 VT:
+  # 33 V.S.A. 2092(b)(1) gives "children under 19 years of age" whose
+  # immigration status bars Medicaid, and who are otherwise uninsured, coverage
+  # "equivalent to coverage in the Vermont Medicaid State Plan" at the state
+  # plan's income limit, with state funds. 2021 Act 48, section 4(b), starts it
+  # on July 1, 2022. The Immigrant Health Insurance Plan rule sets the limit at
+  # 312% of the poverty level, as for Dr. Dynasaur, with no premiums.
+  # Not modeled: the condition that the child is otherwise uninsured, and the
+  # rule's exclusion of long-term services and supports.
   2021-01-01: 0
+  2022-07-01: 19
 WA:
+  # Washington covers children under 19 whatever their status since July 22,
+  # 2007 (RCW 74.09.470; "state-only funded apple health for kids" in WAC
+  # 182-503-0535(2)(e)), modeled by wa_apple_health_kids_eligible.
   2021-01-01: 0
 WI:
+  # No state-funded coverage found. Wis. Stat. 49.45(27) limits a person
+  # without an eligible status to the benefits of 42 U.S.C. 1396b(v), and the
+  # BadgerCare Plus Handbook, section 39.1, gives undocumented immigrants
+  # Emergency Services.
   2021-01-01: 0
 WV:
+  # No state-funded coverage found. West Virginia Income Maintenance Manual,
+  # section 15.7.6.A: a noncitizen who is not a qualified noncitizen "is not
+  # eligible for Medicaid except in emergency situations".
   2021-01-01: 0
 WY:
+  # No state-funded coverage found. Wyoming Medicaid Rules, chapter 18, section
+  # 12, limit applicants who are not citizens or qualified noncitizens to
+  # emergency services.
   2021-01-01: 0

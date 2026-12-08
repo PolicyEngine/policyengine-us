@@ -1,8 +1,16 @@
 description: States cover undocumented immigrants aged 65 or older under the Medicaid program if this is true.
 # is_medicaid_immigration_status_eligible tests age with is_ssi_aged, the
-# age-65 test of the Medicaid aged group. States that cover undocumented
-# immigrants of every age read true in undocumented_immigrant.yaml and false
-# here. States other than New York read false until researched.
+# age-65 test of the Medicaid aged group. A true value means the state gives
+# undocumented residents aged 65 or older its ordinary Medicaid coverage for
+# the aged with its own funds. States that cover undocumented immigrants of
+# every age read true in undocumented_immigrant.yaml and false here. A program
+# with its own income limit, premiums, an enrollment cap or a freeze stays
+# false, and each such entry names the program and the state variable that
+# models it, if any. Every state was researched in December 2026: each entry's
+# comment gives the source for its value, and "no state-funded coverage found"
+# means the state's own text limits these residents to emergency services. The
+# formula reads this parameter on January 1, so a value that starts mid-year
+# first applies the next year.
 metadata:
   unit: bool
   period: year
@@ -18,70 +26,296 @@ metadata:
       href: https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A03007&term=2023&Summary=Y&Actions=Y&Text=Y
     - title: "New York State Department of Health, 23 OHIP/INF-2 (December 29, 2023)"
       href: https://www.health.ny.gov/health_care/medicaid/publications/docs/inf/23inf-02.pdf
+    - title: Alabama Administrative Code r. 560-X-25-.05
+      href: https://admincode.legislature.state.al.us/api/rule/560-X-25-.05#page=2
+    - title: "Alaska Administrative Code, 7 AAC 100.700"
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.100.700&secEnd=7.100.700
+    - title: Arizona Revised Statutes 36-2903.03
+      href: https://www.azleg.gov/ars/36/02903-03.htm
+    - title: "Arkansas Department of Human Services, Medical Services Policy Manual, sections B-250 and D-220 #page 52,101"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/Medical-Services-Policy-Manual.pdf#page=52
+    - title: California Welfare and Institutions Code section 14007.8
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=14007.8.
+    - title: "Colorado Department of Health Care Policy and Financing, Cover All Coloradans frequently asked questions"
+      href: https://hcpf.colorado.gov/cac-frequently-asked-questions
+    - title: "Connecticut General Statutes, chapter 319v, sections 17b-257e and 17b-261"
+      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-261
+    - title: "D.C. Law 26-55, Fiscal Year 2026 Budget Support Act of 2025, sections 5041 to 5044"
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-55
+    - title: "D.C. Law 26-189, Fiscal Year 2027 Budget Support Act of 2026, sections 5121 to 5123"
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-189
+    - title: "16 Delaware Administrative Code 14000, section 14330.1"
+      href: https://regulations.delaware.gov/AdminCode/title16/14000
+    - title: Florida Statutes section 409.902
+      href: http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0409/Sections/0409.902.html
+    - title: "Georgia Division of Family and Children Services, Medicaid Policy Manual, section 2215"
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2215/
+    - title: "Hawaii Administrative Rules chapter 17-1723.1 #page 3,6"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2015/03/HAR-17-1723.1-EMER-MED-ASST-TO-NON-CITIZENS.pdf#page=3
+    - title: "Idaho Administrative Code, IDAPA 16.03.01.250"
+      href: https://adminrules.idaho.gov/rules/current/16/160301.pdf#page=9
+    - title: 305 ILCS 5/12-4.35
+      href: https://www.ilga.gov/Documents/legislation/ilcs/documents/030500050K12-4.35.htm
+    - title: "Indiana Health Coverage Program Policy Manual, chapter 2400, section 2402.20.50"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_2400.pdf#page=29
+    - title: Iowa Administrative Code 441-75.11
+      href: https://www.legis.iowa.gov/docs/iac/rule/441.75.11.pdf#page=6
+    - title: "Kansas Economic and Employment Services Manual, section 2690 (October 2026)"
+      href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/2000/2600/2690-Other-Protected-Groups.htm
+    - title: "907 KAR 20:100"
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/100/
+    - title: "907 KAR 20:005"
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/005/
+    - title: "Louisiana Medicaid Eligibility Manual, section I-300 #page 1,8"
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-300.pdf#page=1
+    - title: "Maine Revised Statutes, title 22, section 3174-FFF"
+      href: https://legislature.maine.gov/statutes/22/title22sec3174-FFF-1.html
+    - title: COMAR 10.09.24.05-2
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.05-2
+    - title: "130 CMR 504.000, MassHealth: Citizenship and Immigration"
+      href: https://www.mass.gov/doc/130-cmr-504000-masshealth-citizenship-and-immigration-1/download#page=13
+    - title: "Michigan Bridges Eligibility Manual, BEM 225 (December 1, 2026) #page 12,26,42-43"
+      href: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/225.pdf#page=12
+    - title: "Minnesota Statutes section 256L.04, subdivision 10"
+      href: https://www.revisor.mn.gov/statutes/cite/256L.04
+    - title: "Mississippi Administrative Code, title 23, part 102, rules 3.3 and 3.18 #page 24,31"
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000225c.pdf#page=24
+    - title: Revised Statutes of Missouri 208.009
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.009
+    - title: "Montana Combined Medicaid Manual, CMA 301-3 (July 1, 2016)"
+      href: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA301-3July012016.pdf#page=1
+    - title: Nebraska Revised Statutes 4-108
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=4-108
+    - title: "Nevada Division of Welfare and Supportive Services, Medical Assistance Manual, section B-100"
+      href: https://dwss.nv.gov/uploadedFiles/dwssnvgov/content/Medical/B-100%20MAGI%20Medical%20Categories%20Mar%2017.pdf#page=7
+    - title: "New Hampshire Medical Assistance Manual, section 303.07"
+      href: https://www.dhhs.nh.gov/mam_htm/html/303_07_determining_qualified_alien_status_mam.htm
+    - title: "New Jersey Division of Medical Assistance and Health Services, non-citizen frequently asked questions"
+      href: https://nj.gov/humanservices/dmahs/documents/providers-stakeholders/obbba/Non-citizen%20Frequently%20Asked%20Questions%20(FAQs).pdf#page=9
+    - title: "New Mexico Administrative Code 8.285.400 (archived May 25, 2025)"
+      href: https://web.archive.org/web/20250525043934/https://www.srca.nm.gov/parts/title08/08.285.0400.html
+    - title: North Carolina General Statutes section 108A-54.3A
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-54.3A.pdf#page=3
+    - title: North Dakota Administrative Code 75-02-02.1-18
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=23
+    - title: "Ohio Administrative Code 5160:1-2-12"
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-2-12
+    - title: "Oklahoma Administrative Code 317:35-5-25"
+      href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/non-medical-eligibility-requirements/citizenship-alien-status-and-identity-verification-requirements.html
+    - title: "Oregon House Bill 3352 (2021), sections 1, 7, 9 and 10 #page 1,7"
+      href: https://olis.oregonlegislature.gov/liz/2021R1/Downloads/MeasureDocument/HB3352/Enrolled#page=1
+    - title: 55 Pa. Code section 150.11
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter150/s150.11.html&d=reduce
+    - title: "210-RICR-30-00-1, Medicaid Affordable Care Coverage Groups, section 1.7"
+      href: https://risos-apa-production-public.s3.amazonaws.com/EOHHS/REG_13314_20250728104245127.pdf#page=11
+    - title: "South Carolina Medicaid Policy and Procedures Manual, chapter 102 (section 102.04.14)"
+      href: https://img1.scdhhs.gov/mppm/SCMPPM/Section_100.docx
+    - title: "South Dakota Medicaid State Plan, Citizenship and Non-Citizen Eligibility (SD-26-0010)"
+      href: https://dss.sd.gov/docs/medicaid/medicaidstateplan/S_MedicaidEligiblity/S89_Non-Financial_Eligibility_Citizenship_and_Non-Citizen_Eligibility.pdf#page=4
+    - title: "Tennessee Rules and Regulations 1200-13-20 #page 20,71,94"
+      href: https://publications.tnsosfiles.com/rules/1200/1200-13/1200-13-20.20260423.pdf#page=20
+    - title: "Texas Works Handbook, section A-340"
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-340-qualified-alien-status-eligibility-charts
+    - title: "Texas Medicaid for the Elderly and People with Disabilities Handbook, section D-8600"
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/d-8600-non-qualified-aliens
+    - title: "Utah Medicaid Policy Manual, section 205-6 (Emergency Medicaid)"
+      href: https://oepmanuals.dhhs.utah.gov/200/205-6_Emergency_Medicaid.htm
+    - title: "Vermont Statutes Annotated, title 33, section 2092"
+      href: https://legislature.vermont.gov/statutes/section/33/019/02092
+    - title: "Virginia Medical Assistance Eligibility Manual, transmittal DMAS-20 (July 1, 2021), M0220.411 and M2310.100 #page 16,139"
+      href: https://www.dmas.virginia.gov/media/3597/tn-dmas-20-effective-7-1-2021.pdf#page=16
+    - title: "Washington State Register 26-19-077, emergency rules for chapter 182-525 WAC #page 10-11,14"
+      href: https://lawfilesext.leg.wa.gov/law/wsrpdf/2026/19/26-19-077.pdf#page=10
+    - title: "West Virginia Income Maintenance Manual, section 15.7.6"
+      href: https://bfa.wv.gov/media/40020/download?inline#page=1317
+    - title: Wisconsin Statutes 49.45(27)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/45/27
+    - title: "Wyoming Medicaid Rules, chapter 18, section 12"
+      href: https://health.wyo.gov/wp-content/uploads/2025/12/Chapter-18-1.pdf#page=18
 
 AL:
+  # No state-funded coverage found. Ala. Admin. Code r. 560-X-25-.05(2)(d)
+  # makes non-qualifying aliens eligible only for emergency services.
   2021-01-01: false
 AK:
+  # No state-funded coverage found. 7 AAC 100.700 limits a person who does not
+  # meet the citizenship requirement of 7 AAC 100.050 to treatment of an
+  # emergency medical condition.
   2021-01-01: false
 AZ:
+  # No state-funded coverage found. A.R.S. 36-2903.03 limits a noncitizen who
+  # is not eligible for title XIX to emergency services, and KidsCare requires
+  # citizenship or qualified alien status (A.R.S. 36-2983(E)).
   2021-01-01: false
 AR:
+  # No state-funded coverage found. Arkansas Medical Services Policy Manual,
+  # section D-220, makes nonqualified aliens eligible for emergency Medicaid
+  # services only.
   2021-01-01: false
 CA:
+  # California covers this group through
+  # is_ca_medicaid_immigration_status_eligible, which applies Welfare and
+  # Institutions Code 14007.8: full-scope Medi-Cal at age 50 or older from May
+  # 1, 2022, closed to new applicants aged 19 or older from January 1, 2026. A
+  # true value here would bypass that freeze.
   2021-01-01: false
 CO:
+  # No state-funded coverage found for people aged 65 or older. Adults who are
+  # not pregnant and lack legal status get emergency Medicaid, a limited
+  # reproductive health benefit or the OmniSalud marketplace subsidy.
   2021-01-01: false
 CT:
+  # No state-funded coverage found for adults. Chapter 319v of the General
+  # Statutes funds coverage for children (section 17b-261(l)) and for the year
+  # after a pregnancy (section 17b-257e) only.
   2021-01-01: false
 DC:
+  # The District covers undocumented adults through the DC Health Care
+  # Alliance, which undocumented_immigrant.yaml models as coverage at every
+  # age, so this flag stays false.
+  # Not modeled: from October 1, 2025 the Alliance has its own income limit for
+  # adults aged 21 or older (133% of the poverty level before a 5% disregard)
+  # and took no new enrollees aged 26 or older until September 30, 2026 (D.C.
+  # Law 26-55). It never covered people eligible for Medicare. Residents aged
+  # 21 or older leave it on October 1, 2027 (D.C. Law 26-189).
   2021-01-01: false
 DE:
+  # No state-funded coverage found. Delaware Social Services Manual 14330.1
+  # limits "illegally residing nonqualified aliens" to emergency services and
+  # labor and delivery. House Bill 317 (2022) and House Bill 150 (2023), which
+  # would have covered children, stayed in the House Appropriations Committee.
   2021-01-01: false
 FL:
+  # No state-funded coverage found. Fla. Stat. 409.902(2) restricts Medicaid to
+  # citizens and lawfully admitted noncitizens and allows state funds for
+  # others only for emergency services or pregnant women within 42 CFR 440.255,
+  # the federal emergency services rule. Fla. Stat. 409.814(5)(c) keeps Florida
+  # Kidcare closed to undocumented immigrants.
   2021-01-01: false
 GA:
+  # No state-funded coverage found. Georgia's Medicaid Policy Manual, section
+  # 2215, requires citizenship or lawful qualified immigrant status and leaves
+  # others Emergency Medical Assistance.
   2021-01-01: false
 HI:
+  # No state-funded coverage found. Hawaii Administrative Rules 17-1723.1-10
+  # and 17-1723.1-21 limit a person who is not lawfully present to emergency
+  # medical services.
   2021-01-01: false
 ID:
+  # No state-funded coverage found. IDAPA 16.03.01.250 limits a person who does
+  # not meet the citizenship requirement to emergency medical services,
+  # including labor and delivery.
   2021-01-01: false
 IL:
+  # Illinois covers noncitizens aged 65 or older with income at or below 100%
+  # of the poverty level through Health Benefits for Immigrant Seniors from
+  # December 1, 2020 (305 ILCS 5/12-4.35(a-5)), modeled by il_hbi_eligible. The
+  # program has its own income limit and no nursing facility coverage, and new
+  # enrollment has been paused since November 6, 2023. A true value would move
+  # these people out of il_hbi_eligible and into ordinary Medicaid rules, so
+  # this flag stays false.
   2021-01-01: false
 IN:
+  # No state-funded coverage found. Ind. Code 12-15-2.5-3 denies assistance to
+  # a person who does not meet 42 U.S.C. 1396b(v)(5), and the Indiana Health
+  # Coverage Program Policy Manual, section 2402.20.50, gives immigrants who
+  # lack documentation emergency Medicaid coverage only.
   2021-01-01: false
 IA:
+  # No state-funded coverage found. Iowa Admin. Code 441-75.11(4) gives
+  # noncitizens outside the eligible groups Medicaid only for care and services
+  # necessary to treat an emergency medical condition.
   2021-01-01: false
 KS:
+  # No state-funded coverage found. Kansas Economic and Employment Services
+  # Manual 2691 gives noncitizens who are not documented medical coverage for
+  # an emergency only.
   2021-01-01: false
 KY:
+  # No state-funded coverage found. 907 KAR 20:100, section 4(3)(b), limits a
+  # nonqualified noncitizen to care "necessary for the treatment of an
+  # emergency medical condition or pregnancy" under 42 CFR 440.255, the federal
+  # emergency services rule, and 907 KAR 20:005, section 2(3)(d), to emergency
+  # care. No source found extends "or pregnancy" to routine prenatal care.
   2021-01-01: false
 LA:
+  # No state-funded coverage found. Louisiana Medicaid Eligibility Manual,
+  # section I-314, limits non-qualified noncitizens to emergency services or,
+  # if pregnant, LaCHIP Phase IV.
   2021-01-01: false
 ME:
+  # No state-funded coverage found for adults aged 21 or older. 22 M.R.S.
+  # 3174-FFF stops at age 21; L.D. 199 of 2023, which would have added adults,
+  # died between the houses on July 6, 2023.
   2021-01-01: false
 MD:
+  # No state-funded coverage found. COMAR 10.09.24.05-2 gives an alien without
+  # an eligible status emergency medical services only, which exclude routine
+  # prenatal and postpartum care.
   2021-01-01: false
 MA:
+  # No state-funded full coverage found for people aged 65 or older. 130 CMR
+  # 504.006(D) gives "other noncitizens" MassHealth Standard only if they are
+  # pregnant, and otherwise MassHealth Limited (emergency services).
   2021-01-01: false
 MI:
+  # No state-funded full coverage found. Michigan's Bridges Eligibility Manual,
+  # item 225, limits undocumented noncitizens to emergency services. Its page
+  # 12 puts an exception for a person who is "pregnant, postpartum, or under
+  # age 21" right after that entry and points to page 26, which gives full
+  # coverage to such a person who is "legally residing in the United States in
+  # any immigration status". The two pages do not read the same for
+  # undocumented residents, so the value stays as it was.
   2021-01-01: false
 MN:
+  # No Medical Assistance coverage found for people aged 65 or older.
+  # Undocumented adults could enroll in MinnesotaCare, the state's basic health
+  # program, from January 1, 2025; new adult enrollment closed on June 15, 2025
+  # and adults became ineligible on January 1, 2026 (Minn. Stat. 256L.04,
+  # subdivision 10).
   2021-01-01: false
 MS:
+  # No state-funded coverage found. Miss. Admin. Code title 23, part 102, rule
+  # 3.18(B), entitles people who meet every criterion except citizenship or
+  # noncitizen status to Medicaid only for an emergency medical condition.
   2021-01-01: false
 MO:
+  # No state-funded coverage found. RSMo 208.009 bars state public benefits for
+  # an alien unlawfully present, apart from emergency medical care and prenatal
+  # care, and the MO HealthNet manual makes non-qualified immigrants
+  # ineligible.
   2021-01-01: false
 MT:
+  # No state-funded coverage found. Montana's Medicaid manual, section CMA
+  # 301-3, gives an otherwise eligible person without qualified alien status
+  # emergency medical coverage only.
   2021-01-01: false
 NE:
+  # No state-funded coverage found. Neb. Rev. Stat. 4-108 bars public benefits
+  # for a person not lawfully present, and 477 NAC 27-009 authorizes emergency
+  # services only for a person eligible except for citizenship or qualified
+  # noncitizen status.
   2021-01-01: false
 NV:
+  # No state-funded coverage found. Nevada's Medical Assistance Manual, section
+  # B-140, entitles non-qualified noncitizens to emergency services only.
+  # Senate Bill 419 (2023), which would have added the CHIP unborn-child
+  # option, was vetoed on June 16, 2023.
   2021-01-01: false
 NH:
+  # No state-funded coverage found. New Hampshire's Medical Assistance Manual,
+  # section 303.07, makes noncitizens who are not qualified ineligible for
+  # medical assistance, and the state plan gives them emergency services only.
   2021-01-01: false
 NJ:
+  # No state-funded coverage found for adults. New Jersey's emergency payment
+  # program covers emergency services for residents aged 19 or older without an
+  # eligible status.
   2021-01-01: false
 NM:
+  # No state-funded coverage found. 8.285.400.9 NMAC limits noncitizens who are
+  # undocumented or lack a qualifying status to emergency services.
   2021-01-01: false
 NY:
   # Social Services Law section 366(1)(g)(4) covers people "age sixty-five or
@@ -97,38 +331,111 @@ NY:
   2021-01-01: false
   2024-01-01: true
 NC:
+  # No state-funded coverage found. N.C.G.S. 108A-54.3A(c) limits Medicaid for
+  # noncitizens to coverage that is federally required, and the Family and
+  # Children's Medicaid Manual, section MA-3330, gives immigrants without a
+  # qualifying status emergency services only.
   2021-01-01: false
 ND:
+  # No state-funded coverage found. N.D. Admin. Code 75-02-02.1-18(5): aliens
+  # who are not lawfully admitted for permanent residence "are not eligible for
+  # Medicaid, except for emergency services".
   2021-01-01: false
 OH:
+  # No state-funded coverage found. Ohio Admin. Code 5160:1-2-12(D) leaves a
+  # person without an eligible status non-citizen emergency medical assistance,
+  # which excludes routine prenatal and postpartum care (Ohio Admin. Code
+  # 5160:1-5-06).
   2021-01-01: false
 OK:
+  # No state-funded coverage found. Okla. Admin. Code 317:35-5-25(c)(4): an
+  # unauthorized resident noncitizen "may receive emergency Medicaid only".
   2021-01-01: false
 OR:
+  # House Bill 3352 (2021) made an adult eligible who "would be eligible for
+  # medical assistance but for the adult's immigration status", operative July
+  # 1, 2022, and let the Oregon Health Authority restrict the groups until June
+  # 30, 2023. OAR 410-200-0240(1)(c) limited Healthier Oregon through that date
+  # to ages 0 through 25 and 55 or older. From July 1, 2023
+  # undocumented_immigrant.yaml reads true for every age, so this value returns
+  # to false.
+  # Not modeled: ages 19 through 25 and 55 through 64 between July 1, 2022 and
+  # June 30, 2023.
   2021-01-01: false
+  2022-07-01: true
+  2023-07-01: false
 PA:
+  # No state-funded coverage found. 55 Pa. Code 150.11 limits an undocumented
+  # alien to Medical Assistance for an emergency medical condition, and the
+  # Children's Health Insurance Program requires the citizenship status of
+  # title XXI.
   2021-01-01: false
 RI:
+  # No state-funded coverage found for adults. 210-RICR-30-00-1, section
+  # 1.7(A)(5), makes non-qualified noncitizen adults ineligible for Medicaid
+  # except in emergencies.
   2021-01-01: false
 SC:
+  # No state-funded coverage found. South Carolina Medicaid Policy and
+  # Procedures Manual, section 102.04.14, entitles undocumented and illegal
+  # aliens to emergency services only.
   2021-01-01: false
 SD:
+  # No state-funded coverage found. South Dakota's Medicaid state plan gives
+  # noncitizens outside the federally matched groups treatment of an emergency
+  # medical condition only.
   2021-01-01: false
 TN:
+  # No state-funded coverage found. Tenn. Comp. R. & Regs. 1200-13-20-.04(2)
+  # requires citizenship or qualified noncitizen status for TennCare, and rule
+  # 1200-13-20-.08(8)(d) pays for emergency medical services only for those who
+  # meet every other requirement.
   2021-01-01: false
 TX:
+  # No state-funded coverage found. Texas Works Handbook A-342 and the Medicaid
+  # for the Elderly and People with Disabilities Handbook D-8620 leave
+  # undocumented aliens Medicaid for an emergency medical condition only, and
+  # CHIP requires citizenship or an acceptable alien status (Texas Works
+  # Handbook D-410).
   2021-01-01: false
 UT:
+  # No state-funded coverage found. Utah Medicaid Policy 205-6 gives
+  # undocumented noncitizens emergency Medicaid only.
   2021-01-01: false
 VT:
+  # No state-funded coverage found for adults who are not pregnant. 33 V.S.A.
+  # 2092 covers children under 19 and pregnant individuals only; other
+  # residents whose immigration status bars Medicaid get treatment of emergency
+  # medical conditions.
   2021-01-01: false
 VA:
+  # No state-funded coverage found. Virginia Medical Assistance Eligibility
+  # Manual M0220.411 gives unqualified aliens emergency services only, apart
+  # from pregnant women eligible for FAMIS Prenatal Coverage. Senate Bill 231
+  # (2024) and House Bill 280 (2026), which would have covered children, did
+  # not pass.
   2021-01-01: false
 WA:
+  # Apple Health Expansion covers undocumented adults aged 19 or older,
+  # including 65 or older, with income up to 138% of the poverty level from
+  # July 1, 2024. It is not an entitlement, excludes people entitled to
+  # Medicare, and denies applications once its enrollment cap is reached (WAC
+  # 182-525); the cap has been met. wa_apple_health_expansion_eligible models
+  # it without the cap, so this flag stays false.
   2021-01-01: false
 WV:
+  # No state-funded coverage found. West Virginia Income Maintenance Manual,
+  # section 15.7.6.A: a noncitizen who is not a qualified noncitizen "is not
+  # eligible for Medicaid except in emergency situations".
   2021-01-01: false
 WI:
+  # No state-funded coverage found. Wis. Stat. 49.45(27) limits a person
+  # without an eligible status to the benefits of 42 U.S.C. 1396b(v), and the
+  # BadgerCare Plus Handbook, section 39.1, gives undocumented immigrants
+  # Emergency Services.
   2021-01-01: false
 WY:
+  # No state-funded coverage found. Wyoming Medicaid Rules, chapter 18, section
+  # 12, limit applicants who are not citizens or qualified noncitizens to
+  # emergency services.
   2021-01-01: false
