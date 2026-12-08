@@ -6811,6 +6811,30 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify contemporaneous versions and precise years for the report editions.
+- id: us-md:snap-minimum-state-supplement
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: What total monthly SNAP benefit does Maryland's Minimum State Supplement guarantee for qualifying households?
+  sources:
+  - kind: statute
+    citation: Maryland Code, Human Services § 5-501(d)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-501&enactments=false
+  - kind: manual
+    citation: Maryland SNAP Manual § 409.4(F), revised September 2026 (PDF page 4)
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20%28SNAP%29/409%20Income%20Eligibility/409-Income-Standard-rev-September%202026.pdf#page=4
+  readings:
+    statute: Maryland raises the total benefit to $50 for a household with a member age 60 or older that receives less than $50 in federal SNAP per month.
+    other: The manual gives the same age and federal benefit thresholds but says Maryland raises the total to $40 per month.
+  example: A qualifying household with $25 in federal SNAP receives a $25 supplement under the statute and a $15 supplement under the manual's $40 floor.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/md/usda/snap/min_allotment/amount.yaml
+    prs: []
+  state: ruled
+  note: The September 2026 manual conflicts with the $50 minimum that took effect October 1, 2024. Maryland DHS Information Memo 25-02 confirms the statutory date and amount.
 - id: us-md:unmarried-childless-eitc-filing-status
   program: income-tax
   question: Does the statutory term individual permit married separate filers, or may instructions limit this Maryland

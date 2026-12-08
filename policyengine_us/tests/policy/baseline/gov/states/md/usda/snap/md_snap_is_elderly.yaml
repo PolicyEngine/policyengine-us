@@ -6,10 +6,21 @@
   output:
     md_snap_is_elderly: true
 
-- name: Individual, is not MD elderly
+- name: A Maryland SNAP member aged 61 qualifies starting October 2024
   period: 2024
   input:
     age: 61
     state_code: MD
   output:
-    md_snap_is_elderly: false
+    # 2024 Laws of Maryland, Chapter 374, lowers the threshold from 62 to 60.
+    md_snap_is_elderly:
+      2024-09: false
+      2024-10: true
+
+- name: Current Maryland SNAP age threshold includes age 60
+  period: 2026
+  input:
+    age: [59, 60]
+    state_code: [MD, MD]
+  output:
+    md_snap_is_elderly: [false, true]

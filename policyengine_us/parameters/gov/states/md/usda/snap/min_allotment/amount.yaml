@@ -2,6 +2,9 @@ description: Maryland provides the following monthly SNAP minimum allotment amou
 values:
   2016-01-01: 30
   2022-10-01: 40
+  # Candidate: us-md:snap-minimum-state-supplement
+  # Md. Code, Hum. Servs. § 5-501(d) sets the combined benefit at $50.
+  2024-10-01: 50
 metadata:
   period: month
   unit: currency-USD
@@ -13,3 +16,5 @@ metadata:
       href: https://mgaleg.maryland.gov/2022RS/bills/hb/hb0456T.pdf#page=2
     - title: Md. Code, Hum. Servs. § 5-501 (d)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-501&enactments=false
+    - title: 2024 Laws of Maryland, Chapter 374
+      href: https://mgaleg.maryland.gov/2024RS/chapters_noln/Ch_374_sb0035T.pdf#page=2

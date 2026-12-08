@@ -75,6 +75,27 @@
   output:
     snap_min_allotment: 40
 
+- name: Maryland SNAP minimum rises to $50 and starts at age 60 in October 2024
+  period: 2024
+  input:
+    age: [60, 62]
+    state_code: [MD, MD]
+    is_snap_eligible:
+      2024-10: [true, true]
+    snap_expected_contribution:
+      2024-10: [269, 269]
+  output:
+    # USDA's FY2025 COLA memo confirms the federal minimum stayed at $23.
+    # https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-cola-fy25.pdf#page=1
+    # 2024 Laws of Maryland, Chapter 374, changes age 62/$40 to age 60/$50.
+    # https://mgaleg.maryland.gov/2024RS/chapters_noln/Ch_374_sb0035T.pdf#page=2
+    snap_min_allotment:
+      2024-09: [23, 40]
+      2024-10: [50, 50]
+    # The $292 federal maximum minus $269 leaves $23. Maryland adds $27.
+    snap_normal_allotment:
+      2024-10: [50, 50]
+
 - name: Before Maryland's supplement took effect, Maryland follows the federal rules
   period: 2016-01
   input:
