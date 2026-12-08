@@ -47,7 +47,9 @@ def test_dataset_path_naming_cps_2023_keeps_the_default_input_period(monkeypatch
     """The dataset's name no longer chooses the year its values are labelled with.
 
     The constructor stops where it would load the dataset, so no file is read;
-    the input period it has chosen by then is the one core would use.
+    the input period it has chosen by then is the one core would use. The
+    removed code set the period before this point; a special case added
+    after the dataset is resolved would not be caught here.
     """
     import policyengine_us.system as us_system
 

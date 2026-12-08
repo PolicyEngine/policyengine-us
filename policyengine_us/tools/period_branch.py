@@ -2,10 +2,14 @@
 
 A policyengine-core branch starts from every array its parent has cached when
 the branch is created and never sees the parent's later calculations.
-``set_input`` on the branch drops the values stored after the overridden
-variable was first stored anywhere in the simulation, which can include a
-choice the caller wants the branch to keep; pass such a choice as an input
-(as ``get_itemization_branch`` does for the claim of right method). A branch
+``set_input`` on the branch, unless the branch already reads the same value
+as an input, drops every value that is not an input and was stored since
+the overridden variable was first stored for a period overlapping the new
+one or first carried over or uprated from another period (every such
+value, if the variable has values written into storage without going
+through core). That can include a choice the caller wants the branch to
+keep; pass such a choice as an input (as ``get_itemization_branch`` does
+for the claim of right method). A branch
 kept from another period also answers this period from a copy taken before
 any of this period was calculated, unlike the branch a simulation
 calculating only this period would create, so a later year came out

@@ -159,14 +159,9 @@ def test_computed_annual_cache_does_not_replace_monthly_budgets(small_system):
         simulation.calculate(f"{name}_monthly", "2026-07"), [800, 0]
     )
 
-    if hasattr(simulation, "_get_store_history"):
-        # Core 3.33+ invalidates inherited calculations on direct set_input.
-        branch = simulation.get_branch("first_annual_override")
-        branch.set_input(name, YEAR, [24_000, 0])
-    else:
-        branch = get_override_branch(
-            simulation, "first_annual_override", YEAR, {name: np.array([24_000, 0])}
-        )
+    # Setting an input on a branch drops the calculations it inherited.
+    branch = simulation.get_branch("first_annual_override")
+    branch.set_input(name, YEAR, [24_000, 0])
     np.testing.assert_array_equal(
         branch.calculate(f"{name}_monthly", MONTH), [2_000, 0]
     )

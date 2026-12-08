@@ -4294,12 +4294,9 @@ def _ltci_set_input_per_person(
 
     bn = simulation.branch_name
 
-    try:
-        from policyengine_core.holders.helpers import (
-            get_stored_input as _core_get_stored_input,
-        )
-    except ImportError:
-        _core_get_stored_input = None
+    from policyengine_core.holders.helpers import (
+        get_stored_input as _core_get_stored_input,
+    )
 
     def _own_branch_input_periods(holder_obj, b_name):
         refresh_only = getattr(holder_obj, "_ltss_formula_refresh_only", ())
@@ -4321,9 +4318,8 @@ def _ltci_set_input_per_person(
                         and (b_name, sp) not in refresh_only
                         and not (callable(is_der) and is_der(sp, b_name))
                     ):
-                        if _core_get_stored_input is not None:
-                            if _core_get_stored_input(holder_obj, sp, b_name) is None:
-                                continue
+                        if _core_get_stored_input(holder_obj, sp, b_name) is None:
+                            continue
                         out_ps.add(sp)
         if not used_storage:
             if b_name == "default":
@@ -4336,21 +4332,7 @@ def _ltci_set_input_per_person(
         return out_ps
 
     def _own_branch_input_array(holder_obj, p_in, b_name):
-        if _core_get_stored_input is not None:
-            return _core_get_stored_input(holder_obj, p_in, b_name)
-        for storage in (
-            getattr(holder_obj, "_memory_storage", None),
-            getattr(holder_obj, "_disk_storage", None),
-        ):
-            if storage is None:
-                continue
-            is_der = getattr(storage, "is_derived", None)
-            if callable(is_der) and is_der(p_in, b_name):
-                continue
-            arr = storage.get(p_in, b_name)
-            if arr is not None:
-                return arr
-        return None
+        return _core_get_stored_input(holder_obj, p_in, b_name)
 
     after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
     sub_months = []

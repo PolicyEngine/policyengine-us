@@ -19,8 +19,8 @@ later year depend on the years calculated before it.
 
 Each test compares a simulation that calculates the base year first with a
 fresh simulation that calculates only the later year. The branch test gives
-ages for every year so it runs on any core; the age tests skip until the
-installed policyengine-core has the carry-over fix.
+ages for every year, so it checks the branch defect alone; the age tests
+fail if the carry-over defect returns.
 """
 
 import numpy as np
