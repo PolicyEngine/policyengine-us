@@ -1,3 +1,11 @@
+## [2.184.0] - 2026-12-08
+
+### Added
+
+- Added CPI-U less food and energy (BLS CUUR0000SA0L1E with CBO projections) and used it to uprate rent, child care, tuition, insurance, phone, broadband and water, sewage and trash expenses.
+- Model the 2020-2022 federal pandemic waivers that made school meals free for all students.
+
+
 ## [2.183.3] - 2026-12-08
 
 ### Fixed
