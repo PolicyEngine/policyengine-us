@@ -3209,7 +3209,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         # Last, so reforms to a national total or to the population series
         # reach the per-capita series the variables uprate by.
-        add_per_capita_uprating(self)
+        add_per_capita_uprating(self, keep_unchanged=False)
         self._per_capita_uprating_built = True
 
     def can_derive_reform_systems(self) -> bool:

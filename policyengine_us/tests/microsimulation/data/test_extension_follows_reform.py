@@ -1,0 +1,313 @@
+"""A single-year dataset ages on the system its simulation runs on.
+
+``Microsimulation`` extends an entity-level single-year dataset to every year
+it stores before core applies anything else. These tests check that the
+stored years follow the simulation's own uprating series: unchanged with no
+reform, and moved by exactly the reformed growth under a reform to an
+uprating parameter, whichever way the reform arrives (issue #10789).
+
+The dataset is three synthetic people, not survey data.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+from policyengine_core.periods import instant
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
+
+from policyengine_us import Microsimulation
+from policyengine_us.data.dataset_schema import USSingleYearDataset
+from policyengine_us.data.economic_assumptions import extend_single_year_dataset
+from policyengine_us.system import system
+from policyengine_us.tools.per_capita_uprating import (
+    derived_per_capita_series,
+    stale_per_capita_series,
+)
+
+BASE_YEAR = 2024
+LAST_YEAR = 2036
+SOI_SS = "calibration.gov.irs.soi.social_security"
+CBO_AGI = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
+SSA_UPRATING = "gov.ssa.uprating"
+POPULATION = "calibration.gov.census.populations.total"
+WEIGHTS = ("household_weight", "tax_unit_weight", "spm_unit_weight")
+# Columns that age on a national total, through its per-capita series.
+PER_CAPITA_COLUMNS = (
+    "social_security_retirement",
+    "taxable_interest_income",
+    "employment_income",
+    "ssi_reported",
+)
+# Recorded before any test builds a reformed simulation.
+DEFAULT_SERIES = dict(derived_per_capita_series(system.parameters))
+
+
+def _dataset():
+    return USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2, 3],
+                "person_household_id": [1, 1, 2],
+                "person_tax_unit_id": [1, 1, 2],
+                "person_spm_unit_id": [1, 1, 2],
+                "person_family_id": [1, 1, 2],
+                "person_marital_unit_id": [1, 2, 3],
+                "person_weight": [10.0, 10.0, 20.0],
+                "age": [70, 68, 40],
+                "social_security_retirement": [20_000.0, 9_000.0, 0.0],
+                "veterans_benefits": [10_000.0, 0.0, 0.0],
+                "taxable_interest_income": [1_000.0, 0.0, 50.0],
+                "employment_income": [0.0, 0.0, 50_000.0],
+                # No uprating of its own: it follows CBO AGI per capita.
+                "ssi_reported": [0.0, 0.0, 1_200.0],
+                "rent": [0.0, 0.0, 12_000.0],
+            }
+        ),
+        household=pd.DataFrame(
+            {"household_id": [1, 2], "household_weight": [10.0, 20.0]}
+        ),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1, 2], "tax_unit_weight": [10.0, 20.0]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1, 2], "spm_unit_weight": [10.0, 20.0]}),
+        family=pd.DataFrame({"family_id": [1, 2]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1, 2, 3]}),
+        time_period=BASE_YEAR,
+    )
+
+
+def _scaled(path, start, factor):
+    """A dict reform multiplying ``path`` by ``factor`` in each year from
+    ``start``, so its growth changes only from ``start - 1`` to ``start``."""
+    parameter = system.parameters.get_child(path)
+    return {
+        path: {
+            f"{year}-01-01.{year}-12-31": float(parameter(f"{year}-01-01")) * factor
+            for year in range(start, 2101)
+        }
+    }
+
+
+def _values(series):
+    return [(entry.instant_str, entry.value) for entry in series.values_list]
+
+
+def _column(multi, year, column):
+    for table_name, table in zip(multi[year].table_names, multi[year].tables):
+        if column in table:
+            return table[column].to_numpy()
+    raise KeyError(column)
+
+
+def _assert_same(a, b):
+    """Every stored year, table and column holds the same values."""
+    assert a.years == b.years
+    for year in a.years:
+        for name, left, right in zip(
+            a[year].table_names, a[year].tables, b[year].tables
+        ):
+            assert list(left.columns) == list(right.columns), (year, name)
+            for column in left.columns:
+                np.testing.assert_array_equal(
+                    left[column].to_numpy(), right[column].to_numpy(), err_msg=column
+                )
+
+
+def _ratio_to_baseline(multi, baseline, column):
+    """Reformed over baseline values by year, for the rows that hold any."""
+    held = _column(baseline, BASE_YEAR, column) != 0
+    return {
+        year: _column(multi, year, column)[held] / _column(baseline, year, column)[held]
+        for year in multi.years
+    }
+
+
+def _assert_steps(multi, baseline, column, start, factor):
+    """``column`` matches the baseline before ``start`` and is ``factor``
+    times it from ``start`` on, in every row."""
+    for year, ratio in _ratio_to_baseline(multi, baseline, column).items():
+        expected = factor if year >= start else 1.0
+        np.testing.assert_allclose(ratio, expected, rtol=1e-12, err_msg=f"{year}")
+
+
+@pytest.fixture(scope="module")
+def baseline():
+    return extend_single_year_dataset(_dataset(), system=system)
+
+
+def test_no_reform_matches_the_default_system_bit_for_bit(baseline):
+    sim = Microsimulation(dataset=_dataset())
+    assert sim.dataset.years == list(range(BASE_YEAR, LAST_YEAR + 1))
+    _assert_same(sim.dataset, baseline)
+    # The extension's own default (no ``system=``) is that same system.
+    _assert_same(extend_single_year_dataset(_dataset()), baseline)
+
+
+def test_a_policy_reform_leaves_the_stored_years_unchanged(baseline):
+    policy = {
+        "gov.usda.snap.categorical_eligibility": {
+            "2026-01-01.2100-12-31": ["ssi", "tanf"]
+        }
+    }
+    sim = Microsimulation(dataset=_dataset(), reform=policy)
+    _assert_same(sim.dataset, baseline)
+    # Its per-capita series hold the default values.
+    series = derived_per_capita_series(sim.tax_benefit_system.parameters)
+    assert series.keys() == DEFAULT_SERIES.keys()
+    for path, node in series.items():
+        assert _values(node) == _values(DEFAULT_SERIES[path]), path
+
+
+@pytest.mark.parametrize(
+    "path, start, factor, columns",
+    [
+        # Social Security ages on the SOI total's per-capita series.
+        (SOI_SS, 2026, 1.1, ("social_security_retirement",)),
+        # Untagged dollar inputs age on CBO AGI per capita.
+        (CBO_AGI, 2027, 1.1, ("ssi_reported",)),
+        # Veterans' benefits age on the COLA index itself.
+        (SSA_UPRATING, 2027, 1.05, ("veterans_benefits",)),
+    ],
+)
+def test_an_uprating_reform_moves_its_columns_by_the_reformed_growth(
+    baseline, path, start, factor, columns
+):
+    sim = Microsimulation(dataset=_dataset(), reform=_scaled(path, start, factor))
+    for column in columns:
+        _assert_steps(sim.dataset, baseline, column, start, factor)
+    # Every other column and the weights are as without the reform.
+    for year in sim.dataset.years:
+        for table_name, table in zip(
+            sim.dataset[year].table_names, sim.dataset[year].tables
+        ):
+            for column in table.columns:
+                if column not in columns:
+                    np.testing.assert_array_equal(
+                        table[column].to_numpy(),
+                        _column(baseline, year, column),
+                        err_msg=f"{year} {column}",
+                    )
+
+
+def test_a_population_reform_moves_weights_and_per_capita_amounts(baseline):
+    sim = Microsimulation(dataset=_dataset(), reform=_scaled(POPULATION, 2028, 1.02))
+    for column in WEIGHTS + ("person_weight",):
+        _assert_steps(sim.dataset, baseline, column, 2028, 1.02)
+    # Amounts tied to a national total grow per person, so they fall by the
+    # same share as the population rises.
+    for column in PER_CAPITA_COLUMNS:
+        _assert_steps(sim.dataset, baseline, column, 2028, 1 / 1.02)
+    for column in ("veterans_benefits", "rent"):
+        _assert_steps(sim.dataset, baseline, column, 2028, 1.0)
+
+
+class _SocialSecurityTotal(Reform):
+    """A parametric reform class: it edits parameters in ``apply``.
+
+    It sets values rather than scaling the ones it finds, since a reformed
+    simulation applies its reform to a system already built with it.
+    """
+
+    def apply(self):
+        def modify(parameters):
+            for path, values in _scaled(SOI_SS, 2026, 1.1).items():
+                for period, value in values.items():
+                    start, stop = period.split(".")
+                    parameters.get_child(path).update(
+                        start=instant(start), stop=instant(stop), value=value
+                    )
+            return parameters
+
+        self.modify_parameters(modify)
+
+
+class veterans_benefits(Variable):
+    uprating = "gov.bls.cpi.cpi_u"
+
+
+class _VeteransOnCpi(Reform):
+    """A structural reform class: it replaces a variable's uprating path."""
+
+    def apply(self):
+        self.update_variable(veterans_benefits)
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [
+        Reform.from_dict(_scaled(SOI_SS, 2026, 1.1), country_id="us"),
+        _SocialSecurityTotal,
+    ],
+    ids=["from_dict class", "parametric class"],
+)
+def test_reform_classes_reach_the_data(baseline, reform):
+    sim = Microsimulation(dataset=_dataset(), reform=reform)
+    _assert_steps(sim.dataset, baseline, "social_security_retirement", 2026, 1.1)
+
+
+def test_a_structural_reform_class_reaches_the_data(baseline):
+    sim = Microsimulation(dataset=_dataset(), reform=_VeteransOnCpi)
+    cpi = system.parameters.gov.bls.cpi.cpi_u
+    for year in sim.dataset.years:
+        expected = 10_000.0 * cpi(f"{year}-01-01") / cpi(f"{BASE_YEAR}-01-01")
+        assert _column(sim.dataset, year, "veterans_benefits")[0] == pytest.approx(
+            expected, rel=1e-12
+        )
+
+
+def test_a_supplied_system_and_a_reform_age_on_the_reformed_clone(baseline):
+    reform = _scaled(SSA_UPRATING, 2027, 1.05)
+    sim = Microsimulation(tax_benefit_system=system, dataset=_dataset(), reform=reform)
+    _assert_steps(sim.dataset, baseline, "veterans_benefits", 2027, 1.05)
+    # Core applied the reform to the simulation's own system after the load.
+    assert sim.tax_benefit_system.parameters.gov.ssa.uprating(
+        "2030-01-01"
+    ) == pytest.approx(1.05 * system.parameters.gov.ssa.uprating("2030-01-01"))
+
+
+def test_a_supplied_reformed_system_ages_on_its_own_series(baseline):
+    reformed = system.derive_reform_system(_scaled(SOI_SS, 2026, 1.1))
+    sim = Microsimulation(tax_benefit_system=reformed, dataset=_dataset())
+    _assert_steps(sim.dataset, baseline, "social_security_retirement", 2026, 1.1)
+
+
+def test_a_supplied_reform_instance_gets_current_series_on_a_private_copy(baseline):
+    # Core builds the instance without running policyengine-us code, so its
+    # per-capita series still hold the values derived before the reform.
+    instance = Reform.from_dict(_scaled(SOI_SS, 2026, 1.1), country_id="us")(system)
+    stale = stale_per_capita_series(instance.parameters)
+    assert stale == [f"{SOI_SS}_per_capita"]
+    sim = Microsimulation(tax_benefit_system=instance, dataset=_dataset())
+    _assert_steps(sim.dataset, baseline, "social_security_retirement", 2026, 1.1)
+    assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
+    # The caller's instance is left as it was.
+    assert stale_per_capita_series(instance.parameters) == stale
+
+
+def test_the_baseline_branch_shares_the_reformed_stored_inputs():
+    """A reformed simulation's baseline branch reads the stored years the
+    reform aged: it holds the economy fixed and changes only the policy, as
+    the behavioral responses that read it require. A standalone baseline
+    simulation is the comparison for an economic assumption."""
+    sim = Microsimulation(dataset=_dataset(), reform=_scaled(SSA_UPRATING, 2027, 1.05))
+    for year in (2026, 2030):
+        np.testing.assert_array_equal(
+            sim.baseline.calculate("veterans_benefits", year).values,
+            sim.calculate("veterans_benefits", year).values,
+        )
+        # Calculated values are float32.
+        np.testing.assert_allclose(
+            sim.calculate("veterans_benefits", year).values,
+            _column(sim.dataset, year, "veterans_benefits"),
+            rtol=1e-6,
+        )
+
+
+def test_reformed_simulations_leave_the_shared_system_untouched():
+    reform = _scaled(SOI_SS, 2026, 1.1)
+    Microsimulation(dataset=_dataset(), reform=reform)
+    Microsimulation(tax_benefit_system=system, dataset=_dataset(), reform=reform)
+    series = derived_per_capita_series(system.parameters)
+    assert series.keys() == DEFAULT_SERIES.keys()
+    assert all(series[path] is node for path, node in DEFAULT_SERIES.items())
+    assert stale_per_capita_series(system.parameters) == []
+    assert system.can_derive_reform_systems()

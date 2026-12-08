@@ -121,12 +121,14 @@ def _series_values(series: Parameter) -> dict[str, float | None]:
     return {entry.instant_str: entry.value for entry in series.values_list}
 
 
-def _add_per_capita_parameter(parameters, path: str) -> bool:
+def _add_per_capita_parameter(
+    parameters, path: str, keep_unchanged: bool = False
+) -> bool:
     """Build or refresh ``<path>_per_capita``; return whether the tree changed.
 
-    A series that already holds the values its total and population give is
-    left in place, so a reform that changes neither keeps every node, and the
-    at-instant caches above it, as they were.
+    With ``keep_unchanged``, a series that already holds the values its total
+    and population give is left in place, so a reform that changes neither
+    keeps every node, and the at-instant caches above it, as they were.
     """
     total = _find(parameters, path)
     population = _find(parameters, POPULATION_PATH)
@@ -149,7 +151,8 @@ def _add_per_capita_parameter(parameters, path: str) -> bool:
     unit = total.metadata.get("unit", "currency-USD")
     values = _per_capita_values(total, population)
     if (
-        existing is not None
+        keep_unchanged
+        and existing is not None
         and _series_values(existing) == values
         and existing.metadata.get("unit") == unit
         and existing.metadata.get("label") == f"{label} per capita"
@@ -214,15 +217,19 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
         _add_per_capita_parameter(parameters, total_path)
 
 
-def add_per_capita_uprating(system) -> bool:
+def add_per_capita_uprating(system, keep_unchanged: bool = True) -> bool:
     """Point every input variable that uprates by a national total at its
     per-capita sibling, building or refreshing the sibling parameters.
 
     Runs at the end of system init and again after every reform a
     ``CountryTaxBenefitSystem`` or a simulation applies, so a reform to a
     national total or to the population series reaches the series the
-    variables uprate by. Returns whether any series was added or replaced; a
-    series whose total and population are unchanged is left in place.
+    variables uprate by. Returns whether any series was added or replaced.
+
+    A series whose total and population are unchanged is left in place unless
+    ``keep_unchanged`` is false. Construction passes false: it replaces every
+    series it finds, and ``derive_reform_system`` undoes exactly those
+    replacements.
     """
     from policyengine_us.data.economic_assumptions import (
         MICRODATA_UPRATING_OVERRIDES,
@@ -249,7 +256,9 @@ def add_per_capita_uprating(system) -> bool:
             totals.add(derived_from)
     changed = False
     for path in sorted(totals):
-        changed |= _add_per_capita_parameter(system.parameters, path)
+        changed |= _add_per_capita_parameter(
+            system.parameters, path, keep_unchanged=keep_unchanged
+        )
     for variable in system.variables.values():
         # A reform can replace an input with a computed variable, which inherits
         # the input's uprating. Assigning it would count as declaring uprating

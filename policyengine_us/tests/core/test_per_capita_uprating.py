@@ -35,8 +35,11 @@ from policyengine_us.tools.per_capita_uprating import (
     _add_per_capita_parameter,
     _is_unclassified_calibration_path,
     add_per_capita_uprating,
+    check_per_capita_series_is_current,
+    derived_per_capita_series,
     is_national_total_path,
     per_capita_path,
+    stale_per_capita_series,
 )
 
 SOI_EMPLOYMENT = "calibration.gov.irs.soi.employment_income"
@@ -547,3 +550,127 @@ def test_existing_per_capita_series_is_never_overwritten():
     )
     with pytest.raises(ValueError, match="already exists"):
         _add_per_capita_parameter(tree, "calibration.gov.cbo.spending")
+
+
+# Issue #9845: the series follow every reform route, and an undefined total
+# leaves them undefined.
+
+_EMPLOYMENT_2020 = {SOI_EMPLOYMENT: {"year:2020:1": 1}}
+
+
+def _per_capita(parameters, year, path=SOI_EMPLOYMENT):
+    return _value(per_capita_path(path), year, parameters)
+
+
+def test_a_dict_reform_applied_to_a_built_system_rebuilds_the_series():
+    built = system.derive_reform_system(_EMPLOYMENT_2020).parameters
+    afterwards = system.derive_reform_system({})
+    afterwards.apply_reform_set(_EMPLOYMENT_2020)
+    expected = 1 / _value(POPULATION_PATH, 2020)
+    assert _per_capita(built, 2020) == pytest.approx(expected, rel=1e-12)
+    assert _per_capita(afterwards.parameters, 2020) == _per_capita(built, 2020)
+    assert stale_per_capita_series(afterwards.parameters) == []
+    assert stale_per_capita_series(system.parameters) == []
+
+
+def test_a_household_simulation_reform_rebuilds_its_own_series():
+    simulation = Simulation(situation={"people": {"you": {"age": {2025: 40}}}})
+    before = _per_capita(system.parameters, 2020)
+    simulation.apply_reform(_EMPLOYMENT_2020)
+    assert _per_capita(simulation.tax_benefit_system.parameters, 2020) == (
+        pytest.approx(1 / _value(POPULATION_PATH, 2020), rel=1e-12)
+    )
+    # The shared system it borrowed its tree from is untouched.
+    assert _per_capita(system.parameters, 2020) == before
+
+
+def test_a_core_reform_instance_is_reported_stale():
+    """Core builds ``Reform(system)`` without running policyengine-us code.
+    ``Microsimulation`` rebuilds such a system's series on a private copy;
+    ``stale_per_capita_series`` names them for any other caller."""
+    instance = Reform.from_dict(_EMPLOYMENT_2020, country_id="us")(system)
+    assert stale_per_capita_series(instance.parameters) == [
+        per_capita_path(SOI_EMPLOYMENT)
+    ]
+
+
+def test_a_reform_that_changes_no_total_keeps_every_series_node():
+    policy = {
+        "gov.usda.snap.categorical_eligibility": {"2026-01-01.2100-12-31": ["ssi"]}
+    }
+    reformed = system.derive_reform_system(policy)
+    series = derived_per_capita_series(reformed.parameters)
+    reformed.apply_reform_set(policy)
+    assert add_per_capita_uprating(reformed) is False
+    after = derived_per_capita_series(reformed.parameters)
+    assert all(after[path] is node for path, node in series.items())
+
+
+def test_an_undefined_total_leaves_the_series_undefined():
+    reformed = system.derive_reform_system({SOI_EMPLOYMENT: {"year:2020:1": None}})
+    parameters = reformed.parameters
+    assert _value(SOI_EMPLOYMENT, 2020, parameters) is None
+    assert _per_capita(parameters, 2020) is None
+    for year in (2019, 2021):
+        assert _per_capita(parameters, year) == _per_capita(system.parameters, year)
+    assert stale_per_capita_series(parameters) == []
+
+
+def test_extension_refuses_an_undefined_uprating_series():
+    reformed = system.derive_reform_system({SOI_EMPLOYMENT: {"year:2026:1": None}})
+    dataset = USSingleYearDataset(
+        person=pd.DataFrame({"person_id": [1], "employment_income": [1_000.0]}),
+        household=pd.DataFrame({"household_id": [1]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+        time_period=BASE_YEAR,
+    )
+    with pytest.raises(ValueError, match="employment_income from 2025 to 2026"):
+        extend_single_year_dataset(dataset, end_year=2027, system=reformed)
+    extended = extend_single_year_dataset(dataset, end_year=2025, system=reformed)
+    assert 2025 in extended.datasets
+
+
+def test_a_zero_or_undefined_population_leaves_the_series_undefined():
+    from policyengine_core.parameters import ParameterNode
+
+    tree = ParameterNode(
+        "",
+        data={
+            "calibration": {
+                "gov": {
+                    "cbo": {
+                        "spending": {
+                            "values": {
+                                "2024-01-01": 100.0,
+                                "2025-01-01": 110.0,
+                                "2026-01-01": 120.0,
+                            }
+                        }
+                    },
+                    "census": {
+                        "populations": {
+                            "total": {
+                                "values": {
+                                    "2024-01-01": 10.0,
+                                    "2025-01-01": 0.0,
+                                    "2026-01-01": None,
+                                }
+                            }
+                        }
+                    },
+                }
+            }
+        },
+    )
+    path = "calibration.gov.cbo.spending"
+    _add_per_capita_parameter(tree, path)
+    series = tree.get_child(per_capita_path(path))
+    assert series("2024-01-01") == 10.0
+    assert series("2025-01-01") is None
+    assert series("2026-01-01") is None
+    check_per_capita_series_is_current(tree, path, "2025-01-01")
+    # A series still holding a value where its total over population is
+    # undefined is out of date.
+    series.update(period="year:2025:1", value=11.0)
+    with pytest.raises(ValueError, match="out of date"):
+        check_per_capita_series_is_current(tree, path, "2025-01-01")
