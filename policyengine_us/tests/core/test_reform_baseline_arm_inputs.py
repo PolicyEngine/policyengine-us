@@ -67,6 +67,7 @@ from policyengine_core.variables import Variable
 
 from policyengine_us import Microsimulation, Simulation
 from policyengine_us.entities import Person, SPMUnit
+from policyengine_us.spm import BEHAVIORAL_RESPONSE_CACHE_ATTR
 from policyengine_us.tools.social_security_inputs import (
     export_source_inputs,
     holds_dataset_inputs,
@@ -503,6 +504,67 @@ def test_subsample_keeps_each_arms_child_care_and_payroll_inputs(branch):
     np.testing.assert_array_equal(value(baseline, SUBSIDY), [100, 200])
 
 
+def test_attached_baseline_refuses_to_subsample():
+    simulation = Simulation(
+        dataset=two_new_york_earners(reported=1_000), reform=STANDARD_DEDUCTION
+    )
+    arm = simulation.baseline
+    simulation.set_input(SUBSIDY, YEAR, [500, 600])
+    baseline_populations = arm.populations
+
+    with pytest.raises(ValueError, match="subsample an attached baseline arm"):
+        arm.subsample(n=1, seed=0)
+
+    assert simulation.baseline is arm
+    assert arm.populations is baseline_populations
+    assert households(simulation) == households(arm) == [0, 1]
+    # Both units paid $1,000 and gained $400 in aid (500 - 100 or 600 - 200).
+    np.testing.assert_allclose(value(simulation, EXPENSE), [600, 600])
+
+
+def test_dataset_loader_refuses_to_replace_a_paired_population(monkeypatch):
+    source = two_new_york_earners(reported=1_000)
+    simulation = Simulation(dataset=source, reform=STANDARD_DEDUCTION)
+    arm = simulation.baseline
+    simulation.set_input(SUBSIDY, YEAR, [500, 600])
+    replacement = Dataset.from_dataframe(
+        source.load().iloc[1:].assign(**{f"{SUBSIDY}__{YEAR}": 600}),
+        time_period=YEAR,
+    )
+
+    for paired in (simulation, arm):
+        populations = paired.populations
+        with monkeypatch.context() as patch:
+            patch.setattr(paired, "dataset", replacement)
+            with pytest.raises(ValueError, match="replace the dataset of either arm"):
+                paired.build_from_dataset()
+        assert paired.populations is populations
+
+    assert simulation.baseline is arm
+    assert households(simulation) == households(arm) == [0, 1]
+    # Both units paid $1,000 and gained $400 in aid (500 - 100 or 600 - 200).
+    np.testing.assert_allclose(value(simulation, EXPENSE), [600, 600])
+
+
+def test_reported_child_care_refuses_misaligned_spm_populations(monkeypatch):
+    simulation = Simulation(
+        dataset=two_new_york_earners(reported=1_000), reform=STANDARD_DEDUCTION
+    )
+    arm = simulation.baseline
+    arm_spm_unit = arm.populations["spm_unit"]
+    simulation.set_input(SUBSIDY, YEAR, [500, 600])
+
+    for population, attribute in (
+        (arm_spm_unit, "ids"),
+        (arm_spm_unit.members, "ids"),
+        (arm_spm_unit, "members_entity_id"),
+    ):
+        with monkeypatch.context() as patch:
+            patch.setattr(population, attribute, getattr(population, attribute)[::-1])
+            with pytest.raises(ValueError, match="SPM-unit populations do not match"):
+                value(simulation, EXPENSE)
+
+
 REPEAL = Reform.from_dict(
     {"gov.abolitions.child_care_subsidies": {"2026-01-01.2026-12-31": True}},
     country_id="us",
@@ -610,6 +672,44 @@ def test_failed_subsample_after_rebuild_preserves_both_arms(monkeypatch):
     simulation.subsample(n=1, seed=0)
     assert households(simulation) == households(simulation.baseline) == [1]
     np.testing.assert_allclose(value(simulation, EXPENSE), SAMPLED_EXPENSE)
+
+
+def test_failed_subsample_during_trace_setup_preserves_baseline_policy(monkeypatch):
+    simulation = Simulation(dataset=new_york_families(), reform=REPEAL, trace=True)
+    arm = simulation.baseline
+    simulation.get_branch("trial")
+    branches = simulation.branches
+    populations = simulation.populations
+    baseline_populations = arm.populations
+    policy = arm.tax_benefit_system
+    provider = policy.spm_forecast_provider
+    parameters = policy.parameters
+    measurements = {"2026": "original"}
+    setattr(arm, BEHAVIORAL_RESPONSE_CACHE_ATTR, measurements)
+    isolate_parameter_tracing = Simulation._isolate_parameter_tracing
+
+    def fail_after_baseline_trace_setup(candidate):
+        isolate_parameter_tracing(candidate)
+        if candidate is simulation.baseline and candidate is not arm:
+            assert candidate.tax_benefit_system is policy
+            raise RuntimeError("failed during baseline trace setup")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            Simulation, "_isolate_parameter_tracing", fail_after_baseline_trace_setup
+        )
+        with pytest.raises(RuntimeError, match="failed during baseline trace setup"):
+            simulation.subsample(n=1, seed=0)
+
+    assert simulation.branches is branches
+    assert simulation.baseline is branches["baseline"] is arm
+    assert simulation.populations is populations
+    assert arm.populations is baseline_populations
+    assert policy.simulation is arm
+    assert policy.spm_forecast_provider is provider
+    assert policy.parameters is parameters
+    assert getattr(arm, BEHAVIORAL_RESPONSE_CACHE_ATTR) is measurements
+    assert households(simulation) == households(arm) == [0, 1]
 
 
 NAMED_REFUSAL = 'A simulation named "baseline" with a baseline arm cannot subsample'

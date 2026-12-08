@@ -24,6 +24,8 @@ from spm_calculator.policyengine_adapter import (
 )
 from spm_calculator.rolling_forecast import load_forecast
 
+from policyengine_us.tools.social_security_inputs import is_attached_baseline_arm
+
 
 CONFIG_FIELDS = frozenset(
     {
@@ -1178,6 +1180,11 @@ class SPMSimulationMixin:
         self, n=None, frac=None, seed=None, time_period=None, quantize_weights=True
     ):
         baseline = getattr(self, "baseline", None)
+        if is_attached_baseline_arm(self):
+            raise ValueError(
+                "Cannot subsample an attached baseline arm separately. "
+                "Subsample the reform simulation to keep the populations aligned."
+            )
         if self.branch_name == "baseline" and baseline is not None:
             raise ValueError(
                 'A simulation named "baseline" with a baseline arm cannot '
@@ -1195,6 +1202,7 @@ class SPMSimulationMixin:
         system = self.tax_benefit_system
         data_modified = system.data_modified
         forecast = system.spm_forecast_provider
+        baseline_policy = None
         # Core replaces populations before loading the sampled inputs. Keep
         # the original state and county records until both arms have rebuilt.
         self._fast_cache = self._fast_cache.copy()
@@ -1259,19 +1267,24 @@ class SPMSimulationMixin:
                 # An owning simulation keeps the same baseline policy across
                 # samples. An inherited arm stays owned by its original parent.
                 if original["branches"].get("baseline") is baseline:
-                    policy = baseline.tax_benefit_system
-                    policy.spm_forecast_provider = (
+                    baseline_policy = baseline.tax_benefit_system
+                    baseline_policy_state = vars(baseline_policy).copy()
+                    baseline_policy.spm_forecast_provider = (
                         sampled.tax_benefit_system.spm_forecast_provider
                     )
-                    sampled.tax_benefit_system = policy
+                    sampled.tax_benefit_system = baseline_policy
                     sampled._rebind_holders()
-                    vars(baseline).pop(BEHAVIORAL_RESPONSE_CACHE_ATTR, None)
                 sampled._isolate_parameter_tracing()
+                if baseline_policy is not None:
+                    vars(baseline).pop(BEHAVIORAL_RESPONSE_CACHE_ATTR, None)
         except BaseException:
             vars(self).clear()
             vars(self).update(original)
             system.data_modified = data_modified
             system.spm_forecast_provider = forecast
+            if baseline_policy is not None:
+                vars(baseline_policy).clear()
+                vars(baseline_policy).update(baseline_policy_state)
             raise
         return result
 

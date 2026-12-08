@@ -9,6 +9,14 @@ def reported_childcare_expenses(spm_unit, period):
     if baseline is None:
         return reported
     baseline_spm_unit = baseline.populations["spm_unit"]
+    if not (
+        np.array_equal(spm_unit.ids, baseline_spm_unit.ids)
+        and np.array_equal(spm_unit.members.ids, baseline_spm_unit.members.ids)
+        and np.array_equal(
+            spm_unit.members_entity_id, baseline_spm_unit.members_entity_id
+        )
+    ):
+        raise ValueError("The reform and baseline SPM-unit populations do not match.")
     subsidy_change = spm_unit("child_care_subsidies", period) - baseline_spm_unit(
         "child_care_subsidies", period
     )

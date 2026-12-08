@@ -1,1 +1,1 @@
-Counted state child care subsidies once in the Supplemental Poverty Measure from 2024, preserved reported child care deductions and each reform arm's inputs, and applied Tennessee subsidies in the month paid for SNAP.
+Count state child care subsidies once in the Supplemental Poverty Measure from 2024. Keep reported payments in the SPM expense and require a child for the shared child care deduction. Apply effective Tennessee subsidies by payment month for SNAP and reject mismatched populations in paired reforms.

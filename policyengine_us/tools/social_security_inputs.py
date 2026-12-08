@@ -89,6 +89,11 @@ def holds_dataset_inputs(simulation):
     )
 
 
+def is_attached_baseline_arm(simulation):
+    parent = getattr(simulation, "parent_branch", None)
+    return getattr(parent, "baseline", None) is simulation
+
+
 def _dataset_mark(container, source):
     """The dataset mark ``container`` carries: true or false, or false when it
     has none. Any other value raises."""
@@ -1104,7 +1109,17 @@ def install_social_security_input_compatibility():
                 return original(first, *args, **kwargs)
             metadata = None
             from_dataset = False
-            if not dataset:
+            if dataset:
+                rebuilding = _subsampling_social_security_sources.get()
+                if (
+                    getattr(first, "baseline", None) is not None
+                    or is_attached_baseline_arm(first)
+                ) and (rebuilding is None or rebuilding[0] is not first):
+                    raise ValueError(
+                        "Cannot replace the dataset of either arm of a paired "
+                        "simulation. Build a new simulation with the replacement dataset."
+                    )
+            else:
                 input_dict = args[1] if len(args) > 1 else kwargs["input_dict"]
                 metadata = input_dict.get(_PROVENANCE)
                 from_dataset = _dataset_mark(input_dict, "The situation")
