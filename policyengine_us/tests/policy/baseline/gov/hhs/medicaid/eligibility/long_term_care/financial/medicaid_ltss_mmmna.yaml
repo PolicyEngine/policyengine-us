@@ -827,3 +827,58 @@
       h_pa: {members: [pa_exact_shelter], state_code: {2026: PA}}
   output:
     medicaid_ltss_mmmna: [4_066.78, 2_893.50, 2_893.50]
+
+
+- name: Case 22, Batch 9 Michigan & Rhode Island exact federal shelter-formula MMMNA vs Wisconsin 200% FPL MMMNA (Jan-Jun $3,525/$1,057.50 -> Jul-Dec $3,606.66/$1,082.00, cap $4,066.78).
+  input:
+    people:
+      mi_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+      wi_zero_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 0, 2026-07: 0}
+      wi_excess_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_257.50, 2026-07: 1_282.00}
+      wi_capped_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 2_000, 2026-07: 2_000}
+      ri_shelter:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+    marital_units:
+      m1: {members: [mi_shelter]}
+      m2: {members: [wi_zero_shelter]}
+      m3: {members: [wi_excess_shelter]}
+      m4: {members: [wi_capped_shelter]}
+      m5: {members: [ri_shelter]}
+    households:
+      h_mi: {members: [mi_shelter], state_code: {2026: MI}}
+      h_wi: {members: [wi_zero_shelter, wi_excess_shelter, wi_capped_shelter], state_code: {2026: WI}}
+      h_ri: {members: [ri_shelter], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_mmmna:
+      2026-06: [2_850.625, 3_525, 3_725, 4_066.78, 2_850.625]
+      2026-07: [2_893.50, 3_606.66, 3_806.66, 4_066.78, 2_893.50]

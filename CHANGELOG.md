@@ -1,3 +1,17 @@
+## [2.183.0] - 2026-12-08
+
+### Removed
+
+- Colorado voters approved Amendment 87 (Initiative 195) on November 3, 2026, replacing the 4.4% flat income tax from tax year 2027 with graduated rates of 3.7% to $25,000, 4.2% to $100,000, 4.4% to $500,000, 7.4% to $750,000, 7.9% to $1,000,000 and 8.4% above (C.R.S. 39-22-104 (1.8)). The baseline now applies these rates through `gov.states.co.tax.income.graduated_rate`, in income tax and in the withholding approximation. This removes the contributed reform `gov.contrib.states.co.progressive_income_tax` (`in_effect` and `rate`), which applied the same schedule and now has no effect; to model the former flat rate after 2026, set `gov.states.co.tax.income.graduated_rate` to a single 4.4% bracket.
+
+
+## [2.182.0] - 2026-12-08
+
+### Added
+
+- Added primary-law-verified opt-in monthly institutional Medicaid LTSS financial-threshold screens for Michigan (`MI`), Wisconsin (`WI`), and Rhode Island (`RI`), expanding coverage to 30 states.
+
+
 ## [2.181.1] - 2026-12-08
 
 ### Fixed
