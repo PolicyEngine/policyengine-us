@@ -1,0 +1,70 @@
+# Utah Code §59-10-104.1 switched to income modified under §59-10-114 in 2026.
+# https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
+# The basic federal single deduction is $15,750 in 2025 and $16,100 in 2026.
+# https://www.irs.gov/newsroom/working-families-tax-cuts-individuals-and-workers
+- name: 2026 Treasury interest subtraction brings income to the exemption limit
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    employment_income: 16_100
+    taxable_interest_income: 1_000
+    us_govt_interest_person: 1_000
+  output:
+    adjusted_gross_income: 17_100
+    ut_taxable_income: 16_100
+    ut_income_tax_exempt: true
+
+- name: 2025 exemption uses federal AGI before the Treasury interest subtraction
+  period: 2025
+  input:
+    age: 40
+    state_code: UT
+    employment_income: 15_750
+    taxable_interest_income: 1_000
+    us_govt_interest_person: 1_000
+  output:
+    adjusted_gross_income: 16_750
+    ut_taxable_income: 15_750
+    ut_income_tax_exempt: false
+
+- name: 2026 nonreciprocal municipal bond interest addition makes tax due
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    employment_income: 16_000
+    tax_exempt_interest_income: 6_000
+    ut_other_additions: 6_000
+  output:
+    adjusted_gross_income: 16_000
+    ut_taxable_income: 22_000
+    ut_income_tax_exempt: false
+    # $22,000 × 4.45% − ($16,100 × 6% − ($22,000 − $18,696) × 1.3%).
+    ut_income_tax_before_non_refundable_credits: 55.952
+  absolute_error_margin: 0.001
+
+- name: 2026 exemption excludes an equitable addition included in taxable income
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    employment_income: 16_100
+    ut_other_additions: 10_000
+    ut_equitable_adjustment: 10_000
+  output:
+    ut_taxable_income: 26_100
+    ut_income_tax_exempt: true
+    ut_income_tax_before_non_refundable_credits: 0
+
+- name: 2026 exemption excludes an equitable subtraction included in taxable income
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    employment_income: 16_101
+    ut_other_subtractions: 1_000
+    ut_equitable_adjustment: -1_000
+  output:
+    ut_taxable_income: 15_101
+    ut_income_tax_exempt: false
