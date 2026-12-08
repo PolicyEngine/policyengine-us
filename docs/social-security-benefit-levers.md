@@ -70,8 +70,12 @@ denominator (`medicaid_slcsp_state_denominator`), which sums the population
 over a dataset, reads a marked reload as a household. So do Alameda County
 residence for local aid (`in_ala`), the local sales tax's county carryover and
 `county` itself. They can give the reload values that differ from its source's.
-The rule for the months a person receives unemployment compensation reads the
-reload as a dataset simulation does, since it records `person_id` as an input.
+The unemployment calculation reads a marked reload as a household situation.
+It uses a supplied `unemployment_compensation_start_month`. Without that input,
+it starts from the person's household position even when the reload carries
+`person_id`. In a one-person legacy dataset with `person_id=1` and one month of
+benefits, the dataset hash assigns February and the reload assigns January.
+Supplying start month `2` keeps February on reload.
 A reload raises `ValueError` when the snapshot's `_dataset_inputs` key holds
 anything but a Python `bool`. The payload stays at version 1, and a snapshot
 without the key reloads as a household, with its overrides on the reform side
@@ -81,9 +85,9 @@ This keeps later overrides final on reload and preserves their source histories
 and future uprating. Other variables keep Core's usual first known period. A
 situation extracted from a dataset simulation carries the same key, and like
 the provenance envelope it loads only through this package's builders. A
-simulation built from it reads the expense as a dataset simulation does. It
-reads the unemployment months that way too, since the situation carries
-`person_id`. Built with `reform=`, it raises `ValueError`, as a marked reload
+simulation built from it reads the expense as a dataset simulation does.
+It uses household unemployment timing, with the same start-month input as a
+marked reload. Built with `reform=`, it raises `ValueError`, as a marked reload
 does, and so does one built from a situation that `sample_person` takes. A
 builder raises `ValueError` when replacing the situation of a simulation that
 has a baseline arm and either set of inputs comes from a dataset. Build a new
@@ -95,8 +99,10 @@ A dataset simulation without a baseline arm can be dumped through Core's
 `__entities__/dataset_inputs.json`. After restoring, the simulation continues
 to treat its child care expenses as reported payments. Dumping a dataset
 simulation with a baseline arm raises `ValueError` because Core restores only
-one arm. Dump the baseline arm on its own for a baseline-only result, or rebuild
-both arms from the source dataset and reform.
+one arm. A `dump_simulation` alias captured before PolicyEngine US loads reaches
+the refusal after Core creates the destination and its `__entities__` directory.
+Dump the baseline arm on its own for a baseline-only result, or rebuild both
+arms from the source dataset and reform.
 
 Annual benefit inputs retain Core's period normalization. For example, supplying
 `social_security_retirement: {"2024-07": 500}` through a PE-US constructor stores

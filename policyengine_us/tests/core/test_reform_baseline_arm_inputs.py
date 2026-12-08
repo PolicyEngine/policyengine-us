@@ -48,8 +48,11 @@ its branches, and its arm exports. An unmarked situation built under a reform ex
 with its overrides on the reform side alone.
 
 Subsampling keeps each arm's own inputs. A failed rebuild leaves both arms
-on their original populations. A dataset reform's dump raises before writing,
-since Core only restores a single arm.
+on their original populations. The dataset loader and subsampling refuse
+operations that would change only one arm's population. The expense formula
+checks the alignment of the populations before comparing subsidies.
+The dump wrapper rejects a dataset reform before Core creates paths, since
+Core restores a single arm.
 """
 
 import json
@@ -852,6 +855,49 @@ def test_a_dataset_snapshot_reloaded_under_a_reform_raises(new_york_source):
         reload_source_inputs(payload, reform=REPEAL)
 
 
+@pytest.mark.parametrize("store_start_month", [False, True])
+def test_dataset_reload_keeps_an_explicit_unemployment_start_month(store_start_month):
+    columns = {
+        "person_id": [1],
+        "tax_unit_id": [1],
+        "spm_unit_id": [1],
+        "household_id": [1],
+        "family_id": [1],
+        "marital_unit_id": [1],
+        f"unemployment_compensation_months__{YEAR}": [1],
+    }
+    if store_start_month:
+        columns[f"unemployment_compensation_start_month__{YEAR}"] = [2]
+    source = Simulation(
+        dataset=Dataset.from_dataframe(pd.DataFrame(columns), time_period=YEAR)
+    )
+    payload = export_source_inputs(source)
+    extracted = source.extract_person(0)
+    assert payload[DATASET_INPUTS] is True
+    assert extracted[DATASET_INPUTS] is True
+    reloaded = reload_source_inputs(payload)
+    rebuilt = Simulation(situation=extracted)
+    assert source.is_over_dataset
+    assert not reloaded.is_over_dataset
+    assert not rebuilt.is_over_dataset
+
+    # The legacy dataset hashes 1 to 0x5692161D100B05E5, which leaves a
+    # remainder of 1 modulo 12 (February). In a rebuilt household, member 0
+    # starts in January. The explicit month 2 gives February in both paths.
+    rebuilt_month = 2 if store_start_month else 1
+    for simulation, start_month in (
+        (source, 2),
+        (reloaded, rebuilt_month),
+        (rebuilt, rebuilt_month),
+    ):
+        np.testing.assert_array_equal(simulation.calculate("person_id", YEAR), [1])
+        for month in (1, 2):
+            receipt = simulation.calculate(
+                "is_receiving_unemployment_compensation", f"{YEAR}-{month:02d}"
+            )
+            np.testing.assert_array_equal(receipt, [month == start_month])
+
+
 def test_a_reform_over_a_dataset_refuses_export_and_its_arm_exports():
     """The reform side and its branch refuse export. The arm's snapshot
     keeps the dataset reading."""
@@ -1008,6 +1054,23 @@ def test_a_cold_dump_refuses_a_dataset_reform_and_accepts_its_baseline(tmp_path)
         str(directory), arm.tax_benefit_system
     )
     np.testing.assert_allclose(value(restored, EXPENSE), [1_000, 1_000])
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Core creates the destination before calling _dump_entity",
+)
+def test_a_core_dump_alias_refuses_before_creating_a_destination(tmp_path):
+    # __wrapped__ is the Core function an earlier import would capture.
+    dump = simulation_dumper.dump_simulation.__wrapped__
+    source = Simulation(
+        dataset=two_new_york_earners(reported=1_000), reform=STANDARD_DEDUCTION
+    )
+    directory = tmp_path / "dataset"
+    with pytest.raises(ValueError, match="does not yet dump a reform simulation"):
+        dump(source, str(directory))
+    assert not directory.exists()
 
 
 def illinois():
