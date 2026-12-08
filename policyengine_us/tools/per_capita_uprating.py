@@ -289,10 +289,20 @@ def per_capita_targets(variables, parameters) -> dict[str, str]:
     """
     targets = {}
     for name, total in total_uprated_inputs(variables).items():
-        series = _find(parameters, per_capita_path(total))
-        if series is not None and series.metadata.get(DERIVED_FROM) == total:
-            targets[name] = per_capita_path(total)
+        series = derived_series_path(parameters, total)
+        if series is not None:
+            targets[name] = series
     return targets
+
+
+def derived_series_path(parameters, total: str) -> str | None:
+    """The path of the per-capita series this module derived from ``total``,
+    if ``parameters`` holds one, or None."""
+    path = per_capita_path(total)
+    series = _find(parameters, path)
+    if series is not None and series.metadata.get(DERIVED_FROM) == total:
+        return path
+    return None
 
 
 def stale_per_capita_series(parameters) -> list[str]:
@@ -445,6 +455,7 @@ __all__ = [
     "add_per_capita_uprating",
     "check_per_capita_series_is_current",
     "derived_per_capita_series",
+    "derived_series_path",
     "detached_copy",
     "is_national_total_path",
     "per_capita_nodes_unchanged",

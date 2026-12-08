@@ -67,12 +67,12 @@ from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
     derived_per_capita_series,
+    derived_series_path,
     detached_copy,
     is_national_total_path,
     per_capita_nodes_unchanged,
     remove_per_capita_series,
     restore_child_order,
-    per_capita_targets,
     restore_per_capita_series,
     stale_per_capita_series,
     total_uprated_inputs,
@@ -3377,8 +3377,29 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         refresh_per_capita_series_after_reform(self)
         return result
 
+    def load_variable(self, variable_class, update=False):
+        variable = super().load_variable(variable_class, update=update)
+        # Every reform declares its variables through here. On a built
+        # system, point a new input on a national total at the total's
+        # per-capita series, as construction does, rather than scan every
+        # variable after each reform.
+        if getattr(self, "_per_capita_uprating_built", False):
+            _retarget_declared_input(self, variable)
+        return variable
+
     def clone(self):
         return clone_spm_system(self)
+
+
+def _tree_without_detaching(policy):
+    """``policy``'s parameter tree, read without taking a private copy.
+
+    Reading ``parameters`` on a system that borrows a tree takes a private
+    copy while a reform is being applied.
+    """
+    if isinstance(policy, SharedParameterPolicy):
+        return policy.__dict__.get("shared_parameters")
+    return getattr(policy, "parameters", None)
 
 
 def _parameter_children(policy):
@@ -3387,11 +3408,7 @@ def _parameter_children(policy):
     Branch adoption and parameter tracing can give a tree a new root over the
     same children, so the children say whether a reform detached the tree.
     """
-    if isinstance(policy, SharedParameterPolicy):
-        tree = policy.__dict__.get("shared_parameters")
-    else:
-        tree = getattr(policy, "parameters", None)
-    return getattr(tree, "children", None)
+    return getattr(_tree_without_detaching(policy), "children", None)
 
 
 def _own_retargeted_variables(policy) -> None:
@@ -3405,24 +3422,42 @@ def _own_retargeted_variables(policy) -> None:
         policy.variables[name] = policy.variables[name].clone()
 
 
-def _retarget_inputs_in_place(policy) -> None:
-    """Point inputs that still uprate by a national total, such as one a
-    reform declares, at the derived per-capita series already in ``policy``'s
-    tree, writing nothing to the tree.
+def _retarget_declared_input(policy, variable) -> None:
+    """Point ``variable``, just loaded on a built system, at the per-capita
+    series of the national total it uprates by, if it is an input and the
+    tree holds that series.
 
-    It reads a borrowed tree without taking a private copy. An input whose
-    total has no derived series in the tree keeps the total: building one
-    would mean copying a tree that branches may share, and a branch follows
-    its parent onto a copy only while the parent applies a reform.
+    It writes only ``variable``, which ``load_variable`` has just constructed,
+    and reads a borrowed tree without taking a private copy. An input whose
+    total has no derived series keeps the total: building one would mean
+    copying a tree that branches may share, and a branch follows its parent
+    onto a copy only while the parent applies a reform.
     """
-    if isinstance(policy, SharedParameterPolicy):
-        tree = policy.__dict__.get("shared_parameters")
-    else:
-        tree = policy.parameters
-    for name, series in per_capita_targets(policy.variables, tree).items():
+    total = variable.uprating
+    if not is_national_total_path(total) or not variable.is_input_variable():
+        return
+    series = derived_series_path(_tree_without_detaching(policy), total)
+    if series is not None:
+        variable.uprating = series
+
+
+def _retarget_inputs_in_place(policy, inputs) -> dict[str, str]:
+    """Point each of ``inputs`` (name to the national total it uprates by) at
+    the total's derived per-capita series in ``policy``'s tree, on a copy of
+    the variable, writing nothing to the tree. Returns the inputs whose total
+    has no derived series, which keep the total.
+    """
+    tree = _tree_without_detaching(policy)
+    left = {}
+    for name, total in inputs.items():
+        series = derived_series_path(tree, total)
+        if series is None:
+            left[name] = total
+            continue
         variable = policy.variables[name].clone()
         variable.uprating = series
         policy.variables[name] = variable
+    return left
 
 
 def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bool:
@@ -3451,9 +3486,8 @@ def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bo
         if previous_children is None or (
             _parameter_children(policy) is previous_children
         ):
-            # A reform that only declares variables still needs its inputs
-            # pointed at the per-capita series the tree already holds.
-            _retarget_inputs_in_place(policy)
+            # Inputs a reform declares were pointed at the per-capita series
+            # as they loaded (``load_variable``).
             return False
     _own_retargeted_variables(policy)
     changed = add_per_capita_uprating(policy)
@@ -3476,10 +3510,16 @@ def refresh_stale_per_capita_series(policy) -> bool:
     if not getattr(policy, "_per_capita_uprating_built", False):
         return False
     if not stale_per_capita_series(policy.parameters):
-        # The instance's own ``update_variable`` can still have declared an
-        # input that uprates by a national total.
-        _retarget_inputs_in_place(policy)
-        if not total_uprated_inputs(policy.variables):
+        if isinstance(policy, CountryTaxBenefitSystem):
+            # Its reforms' inputs were pointed at the series as they loaded
+            # (``load_variable``).
+            return False
+        # A core ``Reform`` instance's own ``update_variable`` runs no
+        # policyengine-us code, so it can still have declared an input that
+        # uprates by a national total.
+        if not _retarget_inputs_in_place(
+            policy, total_uprated_inputs(policy.variables)
+        ):
             return False
         # One whose total has no series yet gets it on a private copy. Only
         # construction reaches here, before any branch shares this system.

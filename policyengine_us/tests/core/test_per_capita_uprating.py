@@ -1,6 +1,7 @@
 """Dollar inputs uprate by per-capita growth, so weighted totals track the
 national totals they follow instead of counting population growth twice."""
 
+import importlib
 from functools import lru_cache
 
 import numpy as np
@@ -668,6 +669,11 @@ class DeclaresBothInputs(Reform):
         self.update_variable(income_tax_reform_input)
 
 
+class DeclaresNothing(Reform):
+    def apply(self):
+        pass
+
+
 def _growth_between(series, start, end):
     return series(f"{end}-01-01") / series(f"{start}-01-01")
 
@@ -787,6 +793,40 @@ def test_a_supplied_instance_that_declares_inputs_is_retargeted_at_construction(
         )
     assert missing.variables["income_tax_reform_input"].uprating == INCOME_TAX_TOTAL
     assert _find(missing.parameters, expected) is None
+
+
+def test_construction_and_a_reform_after_it_scan_no_variables(monkeypatch):
+    """A reform's inputs are pointed at the per-capita series as they load,
+    so no household construction (which re-applies the structural reform)
+    and no reform applied after it reads every variable's uprating: that scan
+    costs about as much as the construction. Only a supplied core ``Reform``
+    instance, built without policyengine-us code, is scanned."""
+    tools_module = importlib.import_module("policyengine_us.tools.per_capita_uprating")
+    system_module = importlib.import_module("policyengine_us.system")
+    real = tools_module.total_uprated_inputs
+    scans = []
+
+    def counted(variables):
+        scans.append(len(variables))
+        return real(variables)
+
+    monkeypatch.setattr(tools_module, "total_uprated_inputs", counted)
+    monkeypatch.setattr(system_module, "total_uprated_inputs", counted)
+    situation = {"people": {"you": {"age": {2026: 40}}}}
+    simulation = Simulation(situation=situation)
+    simulation.apply_reform(DeclaresNothing)
+    simulation.apply_reform(DeclaresBothInputs)
+    Simulation(situation=situation, tax_benefit_system=system)
+    assert scans == []
+    assert simulation.tax_benefit_system.variables[
+        "per_capita_reform_input"
+    ].uprating == per_capita_path(SOI_EMPLOYMENT)
+    # The counter sees the one scan still needed.
+    assert (
+        refresh_stale_per_capita_series(share_spm_policy(DeclaresInput(system)))
+        is False
+    )
+    assert len(scans) == 1
 
 
 def test_a_branch_reads_the_rebuilt_series_through_the_shared_cache():
