@@ -1,0 +1,35 @@
+- name: Wisconsin uses its frozen limits under federal charitable and dependent care reforms
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    gov.irs.deductions.itemized.charity.ceiling.non_cash: 0.25
+    gov.irs.gross_income.dependent_care_assistance_programs.reduction_amount.SINGLE: 2500
+    state_code: WI
+    filing_status: SINGLE
+    age: 40
+    adjusted_gross_income: 199_000
+    dependent_care_assistance_exclusion: 6_000
+    charitable_cash_donations_50_pct_orgs: 80_000
+    charitable_non_cash_donations_50_pct_orgs: 20_000
+  output:
+    # 199,000 + (6,000 - 5,000) = 200,000.
+    wi_itemized_deduction_credit_contribution_base: 200_000
+    # 80,000 cash + min(20,000, 50% * 200,000 - 80,000) = 100,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+
+- name: Wisconsin applies both Social Security floors with a negative MAGI input
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    taxable_ss_magi: -2_000
+    dependent_care_assistance_exclusion: 6_000
+  output:
+    # 6,000 - 5,000 = 1,000.
+    wi_itemized_deduction_credit_income_adjustment: 1_000
+    # Both -2,000 and -2,000 + 1,000 floor to 0. Both benefits are
+    # 50% * (30,000 - 25,000) = 2,500, so the difference is zero.
+    wi_itemized_deduction_credit_social_security_adjustment: 0

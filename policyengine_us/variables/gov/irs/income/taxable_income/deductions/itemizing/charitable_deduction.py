@@ -125,11 +125,14 @@ def charitable_deduction_before_floor_given_contribution_base(
     positive_agi,
     ceiling_all=None,
     non_50_pct_cash_add_back=None,
+    *,
+    charity_rules=None,
 ):
     """Apply charitable deduction ceilings to the contribution base.
 
     ceiling_all and non_50_pct_cash_add_back replace the federal values that
-    P.L. 119-21 § 70425 changed, for states that follow an earlier section 170.
+    P.L. 119-21 § 70425 changed. A state can supply charity_rules to set
+    all its own ceilings and the qualified cash election.
     """
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
     # interactions, calculated sequentially per IRS Publication 526, Worksheet 2:
@@ -161,7 +164,9 @@ def charitable_deduction_before_floor_given_contribution_base(
         ["resolved_charitable_capital_gain_donations_non_50_pct"],
     )
 
-    p = parameters(period).gov.irs.deductions.itemized.charity
+    p = charity_rules
+    if p is None:
+        p = parameters(period).gov.irs.deductions.itemized.charity
     if ceiling_all is None:
         ceiling_all = p.ceiling.all
     if non_50_pct_cash_add_back is None:
