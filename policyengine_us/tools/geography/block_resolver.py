@@ -2108,6 +2108,7 @@ def reconcile_dataset_geography(
         if v
     }
     dataset_coarse_slots: dict[str, set[int]] = {}
+    dataset_coarse_constraints: dict[str, dict[int, dict[str, Any]]] = {}
     prev_coarse_by_hh: list[bool] = [False] * n_hh
 
     for p in all_periods:
@@ -3229,6 +3230,9 @@ def reconcile_dataset_geography(
                             explicit_move_slots.setdefault(y_str, set()).add(i)
                             if is_coarse_us_geo_constraints(move_constraints):
                                 coarse_rows_y.add(i)
+                                dataset_coarse_constraints.setdefault(y_str, {})[i] = (
+                                    dict(move_constraints)
+                                )
                             else:
                                 fine_rows_y.add(i)
                         else:
@@ -3720,6 +3724,9 @@ def reconcile_dataset_geography(
                             explicit_move_slots.setdefault(y_str, set()).add(i)
                             if is_coarse_us_geo_constraints(move_constraints_z):
                                 coarse_rows_y.add(i)
+                                dataset_coarse_constraints.setdefault(y_str, {})[i] = (
+                                    dict(move_constraints_z)
+                                )
                             else:
                                 fine_rows_y.add(i)
                     elif last_z_err is not None:
@@ -4888,6 +4895,12 @@ def reconcile_dataset_geography(
     simulation._inferred_cf_slots = {}
     if any(dataset_coarse_slots.values()):
         simulation._coarse_geo_slots = dataset_coarse_slots
+    if any(dataset_coarse_constraints.values()):
+        simulation._coarse_geo_constraints = {
+            k: {rk: dict(rv) for rk, rv in v.items() if rv}
+            for k, v in dataset_coarse_constraints.items()
+            if v
+        }
     if hasattr(simulation, "_record_county_input_types"):
         simulation._record_county_input_types()
 
@@ -7020,6 +7033,16 @@ def apply_post_init_geography_input(
                 if not ds_c_copy[y_str]:
                     ds_c_copy.pop(y_str, None)
                 simulation._dataset_year_geo_constraints = ds_c_copy
+            raw_cc = getattr(simulation, "_coarse_geo_constraints", None) or {}
+            if y_str in raw_cc:
+                cc_copy = {
+                    k: {rk: dict(rv) for rk, rv in v.items()} for k, v in raw_cc.items()
+                }
+                for idx in edited_indices:
+                    cc_copy[y_str].pop(idx, None)
+                if not cc_copy[y_str]:
+                    cc_copy.pop(y_str, None)
+                simulation._coarse_geo_constraints = cc_copy
         future_kp_sources = []
         for fut_var in (
             "block_geoid",
@@ -8222,6 +8245,7 @@ def _commit_staged_us_simulation(target, staging) -> None:
         target._store_history = staging._store_history
     target._inferred_geo_slots = getattr(staging, "_inferred_geo_slots", {})
     target._coarse_geo_slots = getattr(staging, "_coarse_geo_slots", {})
+    target._coarse_geo_constraints = getattr(staging, "_coarse_geo_constraints", {})
     target._geo_barrier_slots = getattr(staging, "_geo_barrier_slots", {})
     target._explicit_move_slots = getattr(staging, "_explicit_move_slots", {})
     target._dataset_year_geo_constraints = getattr(

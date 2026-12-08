@@ -9941,3 +9941,100 @@ def test_round78_us_fixes():
         multi_year_hh={2025: hh_2025_dup_norm, 2026: hh_2026_dup_norm},
     )
     assert rec_dup_norm["state_fips"].tolist() == [36, 6]
+
+
+def test_round84_us_fixes():
+    """Round 84 P1 #1 & #2 regressions."""
+    import pandas as pd
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    # Round 84 P1 #1: DataFrame replay preserves person_id across ALL years (not just 2025)
+    # so 2026 wi_cts ($3,300) does not drop to $0 when person_id=[11, 22] and parent_1_id=11.
+    def _mk_r84_wi(y: int) -> USSingleYearDataset:
+        return USSingleYearDataset(
+            time_period=y,
+            person=pd.DataFrame(
+                {
+                    "person_id": [11, 22],
+                    "person_household_id": [1, 1],
+                    "person_family_id": [1, 1],
+                    "person_tax_unit_id": [1, 1],
+                    "person_spm_unit_id": [1, 1],
+                    "person_marital_unit_id": [1, 2],
+                    "age": [40, 8],
+                    "is_disabled": [True, False],
+                    "meets_ssi_disability_criteria": [True, False],
+                    "parent_1_id": [-1, 11],
+                }
+            ),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "county_fips": ["55025"],
+                    "household_weight": [1.0],
+                }
+            ),
+            family=pd.DataFrame({"family_id": [1]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+        )
+
+    ms_r84_wi_orig = Microsimulation(
+        dataset=USMultiYearDataset(datasets=[_mk_r84_wi(2025), _mk_r84_wi(2026)])
+    )
+    orig_wi_26 = float(ms_r84_wi_orig.calculate("wi_cts", 2026).sum())
+    assert orig_wi_26 == pytest.approx(3_300.0, abs=1.0)
+    ms_r84_wi_rep = Microsimulation(dataset=ms_r84_wi_orig.to_input_dataframe())
+    assert ms_r84_wi_rep.calculate("person_id", 2026).tolist() == [11, 22]
+    assert float(ms_r84_wi_rep.calculate("wi_cts", 2026).sum()) == pytest.approx(
+        orig_wi_26, abs=1e-2
+    )
+
+    # Round 84 P1 #2: DataFrame replay preserves coarse CT planning region 09190 semantics
+    # so housing_assistance remains $23,844 in 2025 & 2026 instead of jumping to town FMR.
+    def _mk_r84_ct(y: int) -> USSingleYearDataset:
+        return USSingleYearDataset(
+            time_period=y,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_family_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [10_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "county_fips": ["09190"],
+                    "bedrooms": [2],
+                    "pre_subsidy_rent": [40_000.0],
+                    "receives_housing_assistance": [True],
+                    "household_weight": [1.0],
+                }
+            ),
+            family=pd.DataFrame({"family_id": [1]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+
+    ms_r84_ct_orig = Microsimulation(
+        dataset=USMultiYearDataset(datasets=[_mk_r84_ct(2025), _mk_r84_ct(2026)])
+    )
+    orig_ct_25 = float(ms_r84_ct_orig.calculate("housing_assistance", 2025).iloc[0])
+    orig_ct_26 = float(ms_r84_ct_orig.calculate("housing_assistance", 2026).iloc[0])
+    assert orig_ct_25 == pytest.approx(23_844.0, abs=1.0)
+    assert orig_ct_26 == pytest.approx(23_844.0, abs=1.0)
+    ms_r84_ct_rep = Microsimulation(dataset=ms_r84_ct_orig.to_input_dataframe())
+    assert float(
+        ms_r84_ct_rep.calculate("housing_assistance", 2025).iloc[0]
+    ) == pytest.approx(orig_ct_25, abs=1e-2)
+    assert float(
+        ms_r84_ct_rep.calculate("housing_assistance", 2026).iloc[0]
+    ) == pytest.approx(orig_ct_26, abs=1e-2)
