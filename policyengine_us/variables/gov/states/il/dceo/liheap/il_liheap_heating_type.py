@@ -15,7 +15,7 @@ class il_liheap_heating_type(Variable):
     default_value = ILLIHEAPHeatingType.ALL_ELECTRIC
     definition_period = YEAR
     label = "Household heating type for IL LIHEAP"
-    documentation = "Derived from heat_expense_included_in_rent and the canonical heating_type input: heat in rent is the cash category; electricity and solar are all-electric; propane, fuel oil and kerosene share the propane / fuel oil row; natural gas, wood, coal, other fuels and no heating share the natural gas / other row. UNSPECIFIED keeps the pre-canonical default of all-electric. Setting this directly is deprecated during the vocabulary migration and changes only the matrix row: the expense cap still follows the canonical heating_type."
+    documentation = "Derived from heat_expense_included_in_rent and the canonical heating_type input: heat in rent is the cash category; electricity and solar are all-electric; propane, fuel oil and kerosene share the propane / fuel oil row; natural gas, wood, coal, other fuels and no heating share the natural gas / other row. UNSPECIFIED keeps the pre-canonical default of all-electric. Setting this directly is deprecated during the vocabulary migration and changes only the matrix row: the all-electric expense cap still follows the canonical heating_type."
     defined_for = StateCode.IL
 
     def formula(spm_unit, period, parameters):

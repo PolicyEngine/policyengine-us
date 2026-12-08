@@ -15,6 +15,9 @@ class il_liheap_base_payment(Variable):
         # PDF pages 1-2
         "https://ilvalley-edc.org/wp-content/uploads/2026/06/2027-LIHEAP-Benefit-Matrix-FINAL-20260616.pdf#page=1",
         "https://www.icc.illinois.gov/consumers/utility-energy-assistance",
+        # FY2027 state plan, item 2.5 (benefit variables) and item 2.6
+        # (maximum benefit), PDF page 10
+        "https://dceo.illinois.gov/content/dam/soi/en/web/dceo/communityservices/utilitybillassistance/documents/fy27-liheap-state-plan.pdf#page=10",
     )
 
     def formula(spm_unit, period, parameters):
@@ -71,8 +74,12 @@ class il_liheap_base_payment(Variable):
                 ],
                 default=matrix_amount,
             )
-        # Cap non-cash benefits at actual heating expenses.
-        # Cash (heat in rent) is a direct payment — no expense cap.
+        # Only the all-electric TOTAL is capped at the heating expense.
+        # The natural gas/other and propane/fuel oil TOTAL rows are the sum of
+        # a PRIMARY payment to the heating fuel vendor and a SECONDARY payment
+        # to the electric vendor. The state plan does not use the individual
+        # bill to set the benefit, so the two-vendor TOTAL is not capped at
+        # the heating fuel bill. Cash (heat in rent) is a direct payment.
         # Deprecated adapter: households without a canonical heating_type
         # keep IL's pre-canonical arbitration exactly (person-level total,
         # else heating_cooling_expense).
@@ -84,8 +91,13 @@ class il_liheap_base_payment(Variable):
         heating_expenses = where(
             unspecified, legacy_expense, spm_unit("heating_expense", period)
         )
+        # A household that reports no heating source has no heating fuel to
+        # pay for. It shares the natural gas / other row only as a placeholder,
+        # so it receives no regular heating payment unless heat is in rent.
+        no_heating = canonical_type == canonical_type.possible_values.NONE
+        uncapped_amount = where(no_heating & ~is_cash, 0, matrix_amount)
         return where(
-            is_cash,
-            matrix_amount,
+            is_electric,
             min_(matrix_amount, heating_expenses),
+            uncapped_amount,
         )
