@@ -5780,3 +5780,102 @@ def test_us_round48_regressions():
     )
     assert ms3b.calculate("county_fips", 2026).tolist() == ["44007"]
     assert ms3b.calculate("state_code_str", 2026).tolist() == ["RI"]
+
+
+def test_us_round49_regressions():
+    """Round 49 regressions #1, #2, #4, #5, #6, #7."""
+    import pandas as pd
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import Microsimulation
+
+    # 1. Ambiguous ZIP3 028 + short county_fips='005' (matches MA 25005 and RI 44005) must raise.
+    with pytest.raises(GeographyConflictError):
+        resolve_block_geoid({"three_digit_zip_code": "028", "county_fips": "005"})
+
+    # 2. CT planning region short code '130' with ZIP3 '063' resolves to 090116501001003.
+    res_ct = resolve_block_geoid({"three_digit_zip_code": "063", "county_fips": "130"})
+    assert res_ct.block_geoid == "090116501001003"
+    assert res_ct.county_fips == "09011"
+
+    def _mk_yr(yr: int, **hh_extra) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [40.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=yr, person=person, **frames)
+
+    # 4. Prior coarse state_code="TX" (2025) + 2026 county_fips="061", in_nyc=True -> Manhattan 36061.
+    ms4 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, state_code=["TX"]),
+                _mk_yr(2026, county_fips=["061"], in_nyc=[True]),
+            ]
+        )
+    )
+    assert ms4.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert ms4.calculate("state_code_str", 2026).tolist() == ["NY"]
+
+    # 5. Dallas block + stale state_name="NY" (2025) -> Guam ZIP 96910 + repeated state_name="NY"
+    # (2026) -> empty block + repeated state_name="NY" (2027) stays Guam 66010 with state_code GU.
+    ms5 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], state_name=["NY"]),
+                _mk_yr(2026, block_geoid=[""], zip_code=["96910"], state_name=["NY"]),
+                _mk_yr(2027, block_geoid=[""], state_name=["NY"]),
+            ]
+        )
+    )
+    assert ms5.calculate("state_code", 2026).tolist() == ["GU"]
+    assert ms5.calculate("county_fips", 2026).tolist() == ["66010"]
+    assert ms5.calculate("state_code", 2027).tolist() == ["GU"]
+    assert ms5.calculate("county_fips", 2027).tolist() == ["66010"]
+
+    # 6a. Stale in_nyc=True retired by intervening explicit in_nyc=False -> 2027 in_nyc=True moves to NYC.
+    ms6a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], in_nyc=[True]),
+                _mk_yr(2026, block_geoid=[""], in_nyc=[False]),
+                _mk_yr(2027, block_geoid=[""], in_nyc=[True]),
+            ]
+        )
+    )
+    assert ms6a.calculate("county_fips", 2026).tolist() == ["48113"]
+    assert ms6a.calculate("county_fips", 2027).tolist() == ["36005"]
+
+    # 6b. Stale state_name="NY" retired by intervening explicit state_name="TX" -> 2027 state_name="NY" moves to NY.
+    ms6b = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], state_name=["NY"]),
+                _mk_yr(2026, block_geoid=[""], state_name=["TX"]),
+                _mk_yr(2027, block_geoid=[""], state_name=["NY"]),
+            ]
+        )
+    )
+    assert ms6b.calculate("state_code", 2026).tolist() == ["TX"]
+    assert ms6b.calculate("state_code", 2027).tolist() == ["NY"]
+
+    # 7a. Explicit False locality constraint zip_code="10470", in_nyc=False -> Westchester 361190015031011.
+    ms7a = Microsimulation(dataset=_mk_yr(2026, zip_code=["10470"], in_nyc=[False]))
+    assert ms7a.calculate("block_geoid", 2026).tolist() == ["361190015031011"]
+    assert ms7a.calculate("in_nyc", 2026).tolist() == [False]
+
+    # 7b. Adding conflicting short county "005" (Bronx) with zip_code="10470", in_nyc=False raises.
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_yr(
+                2026, zip_code=["10470"], in_nyc=[False], county_fips=["005"]
+            )
+        )
