@@ -84,3 +84,28 @@
     ssi_countable_income: 16_690
     # 16,930 + 56 - 12 x 20 = 16,746 (89 Ill. Adm. Code 120.330(a)).
     medicaid_medically_needy_ssi_countable_income_monthly: 16_746
+
+- name: Case 7, a supplied monthly SSI countable income is used as given.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 30_000
+    # 12,000 a year is 1,000 for each month.
+    ssi_countable_income_monthly: 12_000
+    state_code: CT
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly: 12_000
+
+- name: Case 8, a supplied SSI marital unearned income is used as given.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    # 20,400 a year is 1,700 for each month.
+    ssi_marital_unearned_income: 20_400
+    state_code: CT
+  output:
+    # 20,400 - 12 x 20 = 20,160.
+    medicaid_medically_needy_ssi_countable_income_monthly: 20_160

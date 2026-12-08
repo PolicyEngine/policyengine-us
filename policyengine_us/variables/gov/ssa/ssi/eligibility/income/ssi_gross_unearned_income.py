@@ -1,3 +1,4 @@
+from policyengine_core.parameters import get_parameter
 from policyengine_us.model_api import *
 
 
@@ -15,4 +16,12 @@ class ssi_gross_unearned_income(Variable):
 
     def formula(person, period, parameters):
         excluded = parameters(period).gov.ssa.ssi.income.exclusions.unearned_sources
-        return add(person, period, ["ssi_unearned_income", *excluded])
+        # Add back only the excluded sources that ssi_unearned_income leaves
+        # out, so a reform that returns one to SSI's sources counts it once.
+        # The sources are read as Core reads them for ssi_unearned_income.
+        system = person.simulation.tax_benefit_system
+        counted = system.variables["ssi_unearned_income"].adds or []
+        if isinstance(counted, str):
+            counted = get_parameter(system.parameters, counted)(period.start)
+        add_back = [source for source in excluded if source not in counted]
+        return add(person, period, ["ssi_unearned_income", *add_back])
