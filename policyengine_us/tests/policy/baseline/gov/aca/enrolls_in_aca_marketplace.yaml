@@ -334,6 +334,8 @@
         state_code: TX
   output:
     monthly_selected_marketplace_plan_premium_proxy: [100, 0]
+    is_aca_marketplace_enrollee:
+      2014: [true, false]
 
 - name: State-only NM Puente Health TPS enrollee enrolls in Marketplace with unsubsidized take-up disabled.
   period: 2027

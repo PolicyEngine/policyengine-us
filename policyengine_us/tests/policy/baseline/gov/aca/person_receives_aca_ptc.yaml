@@ -147,3 +147,26 @@
         state_code: TX
   output:
     person_receives_aca_ptc: [false, true]
+
+- name: 2014 mixed pays_aca_premium evaluates person_receives_aca_ptc without 2015+ Medicaid parameter error.
+  period: 2014
+  input:
+    people:
+      person1:
+        pays_aca_premium: true
+      person2:
+        pays_aca_premium: false
+    tax_units:
+      tax_unit_1:
+        members: [person1]
+        used_aca_ptc: 500
+      tax_unit_2:
+        members: [person2]
+        used_aca_ptc: 500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_aca_marketplace_enrollee: [true, false]
+    person_receives_aca_ptc: [true, false]

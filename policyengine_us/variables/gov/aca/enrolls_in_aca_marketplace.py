@@ -30,7 +30,11 @@ def has_federal_aca_ptc_subsidy(tax_unit, period, parameters):
         # Under the minimum-premium reform, usable credit is zero when the
         # coverage family's selected plan premium does not exceed the minimum.
         unconditional_cfp = coverage_family_selected_plan_premium(
-            tax_unit, period, parameters, use_enrollment_gate=False
+            tax_unit,
+            period,
+            parameters,
+            use_enrollment_gate=False,
+            take_up_variable="effective_takes_up_aca",
         )
         min_prem = tax_unit("aca_ptc_minimum_premium", period)
         has_federal_ptc = has_federal_ptc & (unconditional_cfp > min_prem)
@@ -85,7 +89,7 @@ class enrolls_in_aca_marketplace(Variable):
         else:
             can_enroll = tax_unit.any(person("is_aca_marketplace_enrollee", period))
 
-        takes_up_sub = tax_unit("takes_up_aca_if_eligible", period)
+        takes_up_sub = tax_unit("effective_takes_up_aca", period)
         if not takes_up_sub.any():
             return np.zeros(tax_unit.count, dtype=bool)
 

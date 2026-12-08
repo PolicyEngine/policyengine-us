@@ -14,7 +14,7 @@ class person_receives_aca(Variable):
     defined_for = "is_aca_ptc_eligible"
 
     def formula(person, period, parameters):
-        takes_up_sub = person.tax_unit("takes_up_aca_if_eligible", period)
+        takes_up_sub = person.tax_unit("effective_takes_up_aca", period)
         takes_up_unsub = person.tax_unit(
             "takes_up_unsubsidized_aca_marketplace", period
         )
