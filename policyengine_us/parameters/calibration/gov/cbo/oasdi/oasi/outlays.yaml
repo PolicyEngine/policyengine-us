@@ -1,15 +1,18 @@
 description: CBO's February 2026 baseline projection of Old-Age and Survivors Insurance benefit outlays by beneficiary type, by fiscal year.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf
+# sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
   period: year
   reference:
-    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections
+    # Page 2 holds the table; page 3 defines * and **.
+    - title: "CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections #page 2-3"
       href: https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=2
-    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections (Internet Archive capture, retrieved 2026-12-07)
-      # cbo.gov returns 403 to scripts; values were read from this capture. sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
-      href: https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=2
-# CBO prints * for parents of deceased workers in every year, so it is omitted; total includes it.
+# CBO prints * (between zero and $500 million) for parents of deceased workers
+# in every year, so that row is omitted; the total includes it.
 total:
   metadata:
     label: OASI benefit outlays

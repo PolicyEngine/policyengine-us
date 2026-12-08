@@ -490,14 +490,169 @@ class _StubVariable:
 
 
 class _StubSystem:
-    def __init__(self, uprating):
+    def __init__(self, uprating, parameters=None):
         self.variables = {"stub": _StubVariable(uprating)}
-        self.parameters = None
+        self.parameters = parameters
 
 
 def test_unclassified_calibration_path_is_rejected():
     with pytest.raises(ValueError, match="national-total family"):
         add_per_capita_uprating(_StubSystem("calibration.gov.aca.spending.state.AL"))
+
+
+# CBO's OASI and DI series by beneficiary type sit in a national-total family,
+# but only the outlays are dollar totals. The counts, averages and flows are
+# marked ``national_total: false``: kept for scoring, never divided by
+# population, never an uprating path.
+OASDI = "calibration.gov.cbo.oasdi"
+OASDI_SCORING_ONLY = (
+    f"{OASDI}.oasi.beneficiaries.total",
+    f"{OASDI}.oasi.average_monthly_benefit.survivor_children",
+    f"{OASDI}.di.disabled_worker_flows.awards",
+)
+OASDI_OUTLAYS = f"{OASDI}.oasi.outlays.total"
+OASDI_TEST_POPULATION = 340e6
+
+
+def _oasdi_tree(uprating=None):
+    """The smallest tree the per-capita build runs on: national population,
+    the CBO OASDI series loaded from their YAML files, and, given
+    ``uprating``, one parameter that uprates by it."""
+    from pathlib import Path
+
+    from policyengine_core.parameters import (
+        ParameterNode,
+        propagate_parameter_metadata,
+    )
+
+    directory = (
+        Path(__file__).resolve().parents[2] / "parameters" / OASDI.replace(".", "/")
+    )
+    population = {"values": {"2024-01-01": OASDI_TEST_POPULATION}}
+    data = {"calibration": {"gov": {"census": {"populations": {"total": population}}}}}
+    if uprating is not None:
+        data["threshold"] = {
+            "values": {"2025-01-01": 1.0},
+            "metadata": {"uprating": uprating},
+        }
+    tree = ParameterNode("", data=data)
+    cbo = ParameterNode("calibration.gov.cbo", data={})
+    cbo.add_child("oasdi", ParameterNode(OASDI, directory_path=str(directory)))
+    tree.calibration.gov.add_child("cbo", cbo)
+    return propagate_parameter_metadata(tree)
+
+
+def test_cbo_oasdi_counts_averages_and_flows_are_not_national_totals():
+    from policyengine_core.parameters import Parameter
+
+    from policyengine_us.tools.per_capita_uprating import is_scoring_only_path
+
+    parameters = system.parameters
+    series = {
+        node.name
+        for node in parameters.calibration.gov.cbo.oasdi.get_descendants()
+        if isinstance(node, Parameter)
+    }
+    scoring_only = {path for path in series if ".outlays." not in path}
+    assert len(scoring_only) == 32
+    assert len(series - scoring_only) == 13
+    for path in scoring_only:
+        # The path alone is in a national-total family; the tree says otherwise.
+        assert is_national_total_path(path)
+        assert not is_national_total_path(path, parameters)
+        assert is_scoring_only_path(parameters, path)
+        assert is_scoring_only_path(parameters, per_capita_path(path))
+    for path in series - scoring_only:
+        assert is_national_total_path(path, parameters)
+        assert not is_scoring_only_path(parameters, path)
+
+
+@pytest.mark.parametrize("by_per_capita_name", [False, True])
+@pytest.mark.parametrize("series", OASDI_SCORING_ONLY)
+def test_parameter_uprating_by_a_scoring_only_series_is_rejected(
+    series, by_per_capita_name
+):
+    """Without the marker, a ``<count>_per_capita`` reference would build a
+    count divided by population, and a direct reference would grow the
+    parameter with a count or an average."""
+    from policyengine_us.tools.per_capita_uprating import (
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    uprating = per_capita_path(series) if by_per_capita_name else series
+    tree = _oasdi_tree(uprating)
+    with pytest.raises(ValueError) as error:
+        add_per_capita_parameters_for_parameter_uprating(tree)
+    assert f"Parameter threshold uprates by {uprating}" in str(error.value)
+    assert _find(tree, per_capita_path(series)) is None
+
+
+def test_parameter_uprating_by_cbo_oasdi_outlays_builds_their_per_capita_series():
+    from policyengine_us.tools.per_capita_uprating import (
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    tree = _oasdi_tree(per_capita_path(OASDI_OUTLAYS))
+    add_per_capita_parameters_for_parameter_uprating(tree)
+    derived = _find(tree, per_capita_path(OASDI_OUTLAYS))
+    assert derived.metadata[DERIVED_FROM] == OASDI_OUTLAYS
+    total = _find(tree, OASDI_OUTLAYS)
+    assert derived("2030-01-01") == pytest.approx(
+        total("2030-01-01") / OASDI_TEST_POPULATION, rel=1e-12
+    )
+
+
+@pytest.mark.parametrize("by_per_capita_name", [False, True])
+@pytest.mark.parametrize("user", ["Variable stub", "Dataset column stub"])
+def test_variable_or_dataset_column_uprating_by_a_scoring_only_series_is_rejected(
+    user, by_per_capita_name, monkeypatch
+):
+    """Without the marker, the build would give the series a per-capita
+    sibling and point the variable, or the dataset column, at it."""
+    from policyengine_us.tools.per_capita_uprating import _find
+
+    series = OASDI_SCORING_ONLY[0]
+    uprating = per_capita_path(series) if by_per_capita_name else series
+    tree = _oasdi_tree()
+    if user == "Variable stub":
+        stub = _StubSystem(uprating, parameters=tree)
+    else:
+        monkeypatch.setitem(MICRODATA_UPRATING_OVERRIDES, "stub", uprating)
+        stub = _StubSystem(None, parameters=tree)
+    with pytest.raises(ValueError) as error:
+        add_per_capita_uprating(stub)
+    assert f"{user} uprates by {uprating}" in str(error.value)
+    assert _find(tree, per_capita_path(series)) is None
+
+
+@pytest.mark.parametrize("by_per_capita_name", [False, True])
+@pytest.mark.parametrize("series", OASDI_SCORING_ONLY)
+def test_dataset_extension_rejects_a_scoring_only_series(series, by_per_capita_name):
+    """Extension names the column whose uprating path is marked."""
+    from types import SimpleNamespace
+
+    from policyengine_us.data.economic_assumptions import (
+        _apply_single_year_uprating,
+    )
+
+    uprating = per_capita_path(series) if by_per_capita_name else series
+    stub = SimpleNamespace(
+        variables={"stub": SimpleNamespace(uprating=uprating)},
+        parameters=system.parameters,
+    )
+    frames = [
+        SimpleNamespace(
+            time_period=year,
+            table_names=("person",),
+            tables=(pd.DataFrame({"stub": [1.0]}),),
+        )
+        for year in (2025, 2026)
+    ]
+    with pytest.raises(ValueError) as error:
+        _apply_single_year_uprating(frames[1], frames[0], stub)
+    assert f"Dataset column stub uprates by {uprating}" in str(error.value)
 
 
 @pytest.mark.parametrize("path", [CMS_MOOP, CMS_ESI, CMS_DIRECT_PURCHASE, CMS_PART_B])

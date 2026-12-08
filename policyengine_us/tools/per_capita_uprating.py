@@ -18,6 +18,12 @@ Parameters can follow a per-capita series too: a parameter whose ``uprating``
 metadata names ``<national total>_per_capita`` gets that sibling built before
 parameter uprating runs. Income thresholds projected this way keep pace with
 the incomes they are compared against.
+
+A series in a national-total family that is not a total, such as a head count
+or an average benefit kept for scoring, sets ``national_total: false`` in its
+metadata. It is never divided by population, and a variable, parameter or
+dataset column that uprates by it is rejected rather than grown with a count
+or an average.
 """
 
 import math
@@ -41,6 +47,10 @@ CALIBRATION_PREFIX = "calibration."
 PER_PERSON_MARKERS = ("per_capita", "per_enrollee")
 PER_CAPITA_SUFFIX = "_per_capita"
 DERIVED_FROM = "derived_from"
+# Metadata key. ``false`` marks a series that is not a national total although
+# its path is in a national-total family: a count, an average or a flow kept
+# for scoring. It may sit on the series or on any node above it.
+NATIONAL_TOTAL_MARKER = "national_total"
 
 
 def _is_per_person_rate(path: str) -> bool:
@@ -48,15 +58,73 @@ def _is_per_person_rate(path: str) -> bool:
     return any(marker in name for marker in PER_PERSON_MARKERS)
 
 
-def is_national_total_path(path: str | None) -> bool:
-    """Whether an uprating parameter path names a national total."""
+def is_national_total_path(path: str | None, parameters=None) -> bool:
+    """Whether an uprating parameter path names a national total.
+
+    The path's family decides, except that, given the parameter tree, a series
+    marked ``national_total: false`` is not one (``is_scoring_only_path``).
+    Callers that build or read per-capita series pass the tree.
+    """
     if not path:
         return False
-    return path.startswith(NATIONAL_TOTAL_PREFIXES) and not _is_per_person_rate(path)
+    if not path.startswith(NATIONAL_TOTAL_PREFIXES) or _is_per_person_rate(path):
+        return False
+    return parameters is None or not is_scoring_only_path(parameters, path)
 
 
 def per_capita_path(path: str) -> str:
     return path + PER_CAPITA_SUFFIX
+
+
+def _marked_not_national_total(parameters, path: str) -> bool:
+    node = parameters
+    for part in path.split("."):
+        node = getattr(node, "children", {}).get(part)
+        if node is None:
+            return False
+        metadata = getattr(node, "metadata", None) or {}
+        if metadata.get(NATIONAL_TOTAL_MARKER) is False:
+            return True
+    return False
+
+
+def is_scoring_only_path(parameters, path: str | None) -> bool:
+    """Whether ``path`` names a series marked ``national_total: false``, or
+    the ``_per_capita`` sibling such a series would have.
+
+    The marker counts on the series or on any node above it, such as the file
+    that holds it, so the answer does not depend on metadata propagation.
+    """
+    if not path:
+        return False
+    if _marked_not_national_total(parameters, path):
+        return True
+    return path.endswith(PER_CAPITA_SUFFIX) and _marked_not_national_total(
+        parameters, path[: -len(PER_CAPITA_SUFFIX)]
+    )
+
+
+def check_no_scoring_only_uprating(parameters, uses: dict) -> None:
+    """Raise if anything in ``uses`` uprates by a scoring-only series.
+
+    ``uses`` maps each user (a variable, parameter or dataset column, named
+    for the message) to the path it uprates by.
+    """
+    marked = {
+        path for path in set(uses.values()) if is_scoring_only_path(parameters, path)
+    }
+    if not marked:
+        return
+    offenders = "; ".join(
+        f"{user} uprates by {uses[user]}"
+        for user in sorted(uses)
+        if uses[user] in marked
+    )
+    raise ValueError(
+        f"{offenders}. A series marked '{NATIONAL_TOTAL_MARKER}: false' is a "
+        "count, an average or a flow kept for scoring, not a national total: "
+        "nothing may uprate by it, and it is never divided by population."
+    )
 
 
 def _is_unclassified_calibration_path(path: str | None) -> bool:
@@ -160,14 +228,21 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
 
     Call this before parameter uprating runs. Only totals that are complete
     at that point qualify: a total that is itself extended by parameter
-    uprating would be divided before its projection exists.
+    uprating would be divided before its projection exists. A parameter that
+    uprates by a scoring-only series, or by its per-capita name, is rejected
+    (``is_scoring_only_path``).
     """
-    references = {
-        reference
+    uses = {
+        f"Parameter {parameter.name}": reference
         for parameter in parameters.get_descendants()
         if (reference := _uprating_reference(parameter))
-        and reference.endswith(PER_CAPITA_SUFFIX)
-        and is_national_total_path(reference[: -len(PER_CAPITA_SUFFIX)])
+    }
+    check_no_scoring_only_uprating(parameters, uses)
+    references = {
+        reference
+        for reference in uses.values()
+        if reference.endswith(PER_CAPITA_SUFFIX)
+        and is_national_total_path(reference[: -len(PER_CAPITA_SUFFIX)], parameters)
         and _find(parameters, reference) is None
     }
     for reference in sorted(references):
@@ -195,6 +270,20 @@ def add_per_capita_uprating(system) -> None:
 
     in_use = [variable.uprating for variable in system.variables.values()]
     in_use += list(MICRODATA_UPRATING_OVERRIDES.values())
+    check_no_scoring_only_uprating(
+        system.parameters,
+        {
+            **{
+                f"Variable {name}": variable.uprating
+                for name, variable in system.variables.items()
+                if variable.uprating
+            },
+            **{
+                f"Dataset column {column}": path
+                for column, path in MICRODATA_UPRATING_OVERRIDES.items()
+            },
+        },
+    )
     unclassified = sorted({p for p in in_use if _is_unclassified_calibration_path(p)})
     if unclassified:
         raise ValueError(
@@ -204,7 +293,9 @@ def add_per_capita_uprating(system) -> None:
             "wrong, so add the family explicitly if it is a national total."
         )
 
-    totals = {path for path in in_use if is_national_total_path(path)}
+    totals = {
+        path for path in in_use if is_national_total_path(path, system.parameters)
+    }
     # Series derived earlier, by a previous call or for parameter uprating:
     # refresh them from their totals.
     for path in in_use:
@@ -219,7 +310,9 @@ def add_per_capita_uprating(system) -> None:
         # the input's uprating. Assigning it would count as declaring uprating
         # on a computed variable, which core rejects. The inherited path is read
         # only in a period the variable has no formula for.
-        if variable.is_input_variable() and is_national_total_path(variable.uprating):
+        if variable.is_input_variable() and is_national_total_path(
+            variable.uprating, system.parameters
+        ):
             variable.uprating = per_capita_path(variable.uprating)
 
 
@@ -335,15 +428,18 @@ def check_per_capita_series_is_current(parameters, total_path: str, period: str)
 
 __all__ = [
     "DERIVED_FROM",
+    "NATIONAL_TOTAL_MARKER",
     "NATIONAL_TOTAL_PREFIXES",
     "POPULATION_PATH",
     "PER_CAPITA_SUFFIX",
     "add_per_capita_parameters_for_parameter_uprating",
     "add_per_capita_uprating",
+    "check_no_scoring_only_uprating",
     "check_per_capita_series_is_current",
     "derived_per_capita_series",
     "detached_copy",
     "is_national_total_path",
+    "is_scoring_only_path",
     "per_capita_nodes_unchanged",
     "per_capita_path",
     "remove_per_capita_series",

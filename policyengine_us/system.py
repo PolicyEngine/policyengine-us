@@ -3131,7 +3131,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         total_uprated_variables = {
             name: variable.clone()
             for name, variable in variables_before_reforms.items()
-            if is_national_total_path(variable.uprating)
+            if is_national_total_path(variable.uprating, self.parameters)
         }
         series_before = derived_per_capita_series(self.parameters)
         series_copies = {

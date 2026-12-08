@@ -1,4 +1,8 @@
 description: CBO's February 2026 baseline projection of Old-Age and Survivors Insurance beneficiaries on December 31 by beneficiary type; the value keyed YYYY-01-01 is the count on December 31 of year YYYY.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf
+# sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
 metadata:
   propagate_metadata_to_children: true
   # Counts and averages, not national totals: never an uprating path, and
@@ -7,11 +11,9 @@ metadata:
   unit: person
   period: year
   reference:
-    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections
+    # Page 2 holds the table; page 3 defines * and **.
+    - title: "CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections #page 2-3"
       href: https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=2
-    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections (Internet Archive capture, retrieved 2026-12-07)
-      # cbo.gov returns 403 to scripts; values were read from this capture. sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
-      href: https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=2
 total:
   metadata:
     label: OASI beneficiaries
@@ -152,7 +154,10 @@ survivor_parents:
     2030-01-01: 1_000
     2031-01-01: 1_000
     2032-01-01: 1_000
-    # CBO prints ** (fewer than 500 people) for 2033-2036; 0 in the table's thousands, and Total Beneficiaries sums to it.
+    # CBO prints ** (fewer than 500 people) for 2033-2036, stored as 0 in the
+    # table's thousands. CBO rounds Total Beneficiaries independently of the
+    # rows: the rows shown sum to it in 2033 and 2036, and fall 1,000 short
+    # of it in 2034 and 2,000 short in 2035.
     2033-01-01: 0
     2034-01-01: 0
     2035-01-01: 0

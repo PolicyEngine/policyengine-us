@@ -72,9 +72,9 @@ values:
   # 2023 to 2024 mixes a calendar year with a fiscal year.
   # 2024: fiscal-year actual from CBO's January 2025 projections.
   2024-01-01: 1_454_424_000_000
-  # 2025: fiscal-year actual from CBO's February 2026 projections. 2026 on:
-  # CBO February 2026 baseline projections.
+  # 2025: fiscal-year actual from CBO's February 2026 projections.
   2025-01-01: 1_575_309_000_000
+  # 2026 on: CBO February 2026 baseline projections.
   2026-01-01: 1_665_942_000_000
   2027-01-01: 1_768_983_000_000
   2028-01-01: 1_875_116_000_000

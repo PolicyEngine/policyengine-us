@@ -1,4 +1,8 @@
 description: CBO's February 2026 baseline projection of the average monthly Old-Age and Survivors Insurance benefit on December 31 by beneficiary type; the value keyed YYYY-01-01 is the average on December 31 of year YYYY.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf
+# sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
 metadata:
   propagate_metadata_to_children: true
   # Counts and averages, not national totals: never an uprating path, and
@@ -9,9 +13,6 @@ metadata:
   reference:
     - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections
       href: https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=3
-    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections (Internet Archive capture, retrieved 2026-12-07)
-      # cbo.gov returns 403 to scripts; values were read from this capture. sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
-      href: https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=3
 retired_workers:
   metadata:
     label: Average monthly OASI benefit, retired workers

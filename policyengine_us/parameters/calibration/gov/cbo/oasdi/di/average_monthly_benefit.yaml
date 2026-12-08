@@ -1,4 +1,8 @@
 description: CBO's February 2026 baseline projection of the average monthly Disability Insurance benefit on December 31 by beneficiary type; the value keyed YYYY-01-01 is the average on December 31 of year YYYY.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260310154428/https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf
+# sha256 cce780880e9e16c427c5a9c5afd594da894dc8cd2d00bb79c79958550dd69483
 metadata:
   propagate_metadata_to_children: true
   # Counts and averages, not national totals: never an uprating path, and
@@ -9,9 +13,6 @@ metadata:
   reference:
     - title: CBO, Social Security Disability Insurance, February 2026 baseline projections
       href: https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf#page=2
-    - title: CBO, Social Security Disability Insurance, February 2026 baseline projections (Internet Archive capture, retrieved 2026-12-07)
-      # cbo.gov returns 403 to scripts; values were read from this capture. sha256 cce780880e9e16c427c5a9c5afd594da894dc8cd2d00bb79c79958550dd69483
-      href: https://web.archive.org/web/20260310154428/https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf#page=2
 disabled_workers:
   metadata:
     label: Average monthly DI benefit, disabled workers
