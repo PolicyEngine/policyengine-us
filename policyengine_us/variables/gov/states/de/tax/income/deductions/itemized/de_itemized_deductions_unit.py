@@ -17,7 +17,8 @@ class de_itemized_deductions_unit(Variable):
         sources = parameters(
             period
         ).gov.states.de.tax.income.deductions.itemized.sources
-        deductions = add(tax_unit, period, sources)
+        # add() returns None for an empty source list.
+        deductions = add(tax_unit, period, sources) if len(sources) else 0
         # Under 30 Del. C. 1109(c), exclude income taxes after their share of the reduction.
         allowed_share = tax_unit(
             "itemized_taxable_income_deductions_allowed_share", period
