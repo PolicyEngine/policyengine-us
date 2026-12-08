@@ -1,0 +1,13 @@
+description: Indiana provides a larger additional exemption for a qualifying dependent child in the first taxable year in which the additional exemption is allowed for that child, if this is true.
+values:
+  2021-01-01: false
+  2023-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Indiana first-year additional exemption for dependent children in effect
+  reference:
+    - title: HEA 1001-2023, Section 294 (IC 6-3-1-3.5 as amended applies to taxable years beginning after December 31, 2022)
+      href: https://iga.in.gov/pdf-documents/123/2023/house/bills/HB1001/HB1001.06.ENRS.pdf#page=259
+    - title: Indiana Income Tax Information Bulletin 117, Special Rule for First-Year Qualifying Children
+      href: https://www.in.gov/dor/files/ib117.pdf#page=4
