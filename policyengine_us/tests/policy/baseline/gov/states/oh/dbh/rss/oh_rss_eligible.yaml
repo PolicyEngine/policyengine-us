@@ -1,0 +1,21 @@
+- name: Determined Medicaid eligible without Medicaid take-up
+  period: 2026-01
+  input:
+    state_code:
+      2026: OH
+    age:
+      2026: 65
+    oh_rss_certified: true
+    takes_up_medicaid_if_eligible:
+      2026: false
+  output:
+    is_medicaid_eligible:
+      2026: true
+    medicaid_enrolled:
+      2026: false
+    # No other income: SSI pays the 2026 federal benefit rate of $994.
+    ssi: 994
+    oh_rss_countable_income: 994
+    # $1,600 allowable fee + $200 personal needs allowance - $994 SSI = $806.
+    oh_rss: 806
+    oh_rss_eligible: true

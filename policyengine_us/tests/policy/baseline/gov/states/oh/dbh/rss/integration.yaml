@@ -368,11 +368,11 @@
       person1:
         age: 65
         oh_rss_certified: true
-        medicaid_enrolled: true
+        is_medicaid_eligible: true
         ssi_countable_resources: 1_500
       person2:
         age: 65
-        medicaid_enrolled: true
+        is_medicaid_eligible: true
         ssi_countable_resources: 1_600
     marital_units:
       couple:
