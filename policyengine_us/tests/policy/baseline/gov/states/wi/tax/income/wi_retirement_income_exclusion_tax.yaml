@@ -291,21 +291,42 @@
   output:
     wi_retirement_income_exclusion_tax: 7_340.41
 
-# Line 5 of 53,998.56 enters as 53,999 and line 6 of 23,999.06 as 23,999,
+# Line 5 of 53,998.50 enters as 53,999 and line 6 of 23,999.25 as 23,999,
 # so line 7 after the exclusion is 30,000: the $30,000 to under $30,500
-# single row ($12,276, p. 35). Before the exclusion, line 7 is 53,999, in
-# the $53,500 to under $54,000 row ($9,456, p. 36). Exclusion taxable income
-# is 43,842.56 - 23,999.06 - (12,276 - 9,456) = 17,023.50, and single tax is
-# 14,680 x 3.5% + (17,023.50 - 14,680) x 4.4% = 616.91.
+# single row ($12,276, p. 35). Rounding the 29,999.25 difference instead
+# gives 29,999 and the $12,336 row. Before the exclusion, line 7 is 53,999,
+# in the $53,500 to under $54,000 row ($9,456, p. 35). Exclusion taxable
+# income is 43,842.50 - 23,999.25 - (12,276 - 9,456) = 17,023.25, and single
+# tax is 14,680 x 3.5% + (17,023.25 - 14,680) x 4.4% = 616.90.
 - name: Exclusion path - lines 5 and 6 with cents round before subtracting
   absolute_error_margin: 0.01
   period: 2025
   input:
     state_code: WI
     filing_status: SINGLE
-    wi_agi: 53_998.56
-    wi_taxable_income: 43_842.56
-    wi_retirement_income_exclusion_amount: 23_999.06
+    wi_agi: 53_998.50
+    wi_taxable_income: 43_842.50
+    wi_retirement_income_exclusion_amount: 23_999.25
     wi_retirement_income_exclusion_line17_offset: 0
   output:
-    wi_retirement_income_exclusion_tax: 616.91
+    wi_retirement_income_exclusion_tax: 616.90
+
+# Line 5 is 53,497.75 + 500.75 = 53,998.50, entered as 53,999. Before the
+# exclusion, line 6 of 500.75 enters as 501, so line 7 is 53,498 ($9,516,
+# p. 35). After it, line 6 is 500.75 + 23,999 - 500.50 = 23,999.25, entered
+# as 23,999, so line 7 is 30,000 ($12,276). Exclusion taxable income is
+# 43,031.75 - 23,999 + 500.50 - (12,276 - 9,516) = 16,773.25, and single tax
+# is 14,680 x 3.5% + (16,773.25 - 14,680) x 4.4% = 605.90.
+- name: Exclusion path - line 17 offset with cents rounds in the line 6 total
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    wi_agi: 53_497.75
+    wi_income_subtractions: 500.75
+    wi_taxable_income: 43_031.75
+    wi_retirement_income_exclusion_amount: 23_999
+    wi_retirement_income_exclusion_line17_offset: 500.50
+  output:
+    wi_retirement_income_exclusion_tax: 605.90

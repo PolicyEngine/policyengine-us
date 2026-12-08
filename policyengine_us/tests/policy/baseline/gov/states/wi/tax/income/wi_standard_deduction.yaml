@@ -284,7 +284,7 @@
   input: {state_code: WI, filing_status: HEAD_OF_HOUSEHOLD, wi_agi: 55_780}
   output: {wi_standard_deduction: 8_831}
 
-# 2025 Form 1 instructions, p. 36: the $57,000 to under $57,500 row has its
+# 2025 Form 1 instructions, p. 35: the $57,000 to under $57,500 row has its
 # midpoint, $57,250, above the $57,210 crossover, so the head-of-household
 # column gives the single amount for the whole row.
 - name: WI 2025 head deduction in the row containing the single formula crossover
@@ -340,21 +340,46 @@
   input: {state_code: WI, filing_status: SINGLE, wi_agi: 30_001}
   output: {wi_standard_deduction: 13_327.08}
 
-# Without a published table, income keeps its cents:
-# 14,430 - 12% x (30,001.49 - 20,810) = 13,327.0212.
+# PolicyEngine applies the table only from 2024 to 2026, so 2027 income
+# keeps its cents: 14,430 - 12% x (30,001.49 - 20,810) = 13,327.0212.
 - name: WI 2027 single deduction keeps income cents
   period: 2027
   absolute_error_margin: 0.01
   input: {state_code: WI, filing_status: SINGLE, wi_agi: 30_001.49}
   output: {wi_standard_deduction: 13_327.0212}
 
-# 2022 has no published table either, so the exact joint formula applies
-# at $75,000.49.
+# PolicyEngine applies the table only from 2024 to 2026, so 2022 uses the
+# exact joint formula at $75,000.49.
 - name: WI 2022 joint deduction keeps income cents
   period: 2022
   absolute_error_margin: 0.01
   input: {state_code: WI, filing_status: JOINT, wi_agi: 75_000.49}
   output: {wi_standard_deduction: 11_835.9686878}
+
+# Outside the table years, line 5 less line 6 keeps its cents:
+# 21,820 - 19.778% x (75,500.50 - 500.25 - 24,520) = 11,836.016155.
+- name: WI 2022 joint deduction keeps the cents of lines 5 and 6
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    filing_status: JOINT
+    adjusted_gross_income: 75_500.50
+    wi_additions: 0
+    wi_income_subtractions: 500.25
+  output: {wi_standard_deduction: 11_836.016155}
+
+# 14,430 - 12% x (30,501.50 - 500.25 - 20,810) = 13,327.05.
+- name: WI 2027 single deduction keeps the cents of lines 5 and 6
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    adjusted_gross_income: 30_501.50
+    wi_additions: 0
+    wi_income_subtractions: 500.25
+  output: {wi_standard_deduction: 13_327.05}
 
 - name: "2025 single filer who can be claimed as a dependent: Wisconsin standard deduction limited for a filer who can be claimed"
   period: 2025
