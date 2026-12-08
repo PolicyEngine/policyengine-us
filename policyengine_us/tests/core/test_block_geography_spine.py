@@ -5336,3 +5336,114 @@ def test_us_round44_regressions():
     # 8. Standalone territorial dataset with mismatched island county (78020) and ZIP (00820) raises
     with pytest.raises(GeographyConflictError):
         Microsimulation(dataset=_mk_yr(2026, county_fips=["78020"], zip_code=["00820"]))
+
+
+def test_us_round45_regressions():
+    """Round 45 regressions: grouped enum axis bounds, post-init place/3-digit county, short county alias conflict, authoritative block with state_fips+stale state_code, carried AE/VI + in_nyc=True, and VI zip+zcta conflict."""
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _mk_yr(year: int, **hh_extra) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1. Grouped enum axis with count=1 following a 2-point axis rejects invalid max=65567
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p1": {"age": {"2026": 35}}},
+                "families": {"f": {"members": ["p1"]}},
+                "marital_units": {"m": {"members": ["p1"]}},
+                "tax_units": {"t": {"members": ["p1"]}},
+                "spm_units": {"s": {"members": ["p1"]}},
+                "households": {"h": {"members": ["p1"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "employment_income",
+                            "min": 0,
+                            "max": 1000,
+                            "count": 2,
+                            "period": "2026",
+                        },
+                        {
+                            "name": "state_code",
+                            "min": 4,
+                            "max": 65567,
+                            "count": 1,
+                            "period": "2026",
+                        },
+                    ]
+                ],
+            }
+        )
+
+    # 2. Unanchored 2025 county_fips="36061" -> post-init set_input("place_fips", 2026, ["84000"]) resolves Yonkers 36119 (not Alaska 02198)
+    ms_place = Microsimulation(dataset=_mk_yr(2025, county_fips=["36061"]))
+    ms_place.set_input("place_fips", 2026, ["84000"])
+    assert ms_place.calculate("county_fips", 2026).tolist() == ["36119"]
+    assert ms_place.calculate("state_code_str", 2026).tolist() == ["NY"]
+
+    # 3. Unanchored 2025 Westchester -> post-init set_input("county_fips", 2026, ["061"]) resolves Manhattan 36061
+    ms_3d = Microsimulation(
+        dataset=_mk_yr(2025, state_fips=[36], county_fips=["36119"])
+    )
+    ms_3d.set_input("county_fips", 2026, ["061"])
+    assert ms_3d.calculate("county_fips", 2026).tolist() == ["36061"]
+
+    # 4. Short 3-digit county_fips="061" conflicts with county="WESTCHESTER_COUNTY_NY"
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_yr(
+                2026,
+                state_fips=[36],
+                county_fips=["061"],
+                county=["WESTCHESTER_COUNTY_NY"],
+            )
+        )
+
+    # 5. Authoritative Dallas block with state_fips=48 + stale state_code="GU" resolves TX
+    ms_auth = Microsimulation(
+        dataset=_mk_yr(
+            2026,
+            block_geoid=["481130005021008"],
+            county_fips=["48113"],
+            state_fips=[48],
+            state_code=["GU"],
+        )
+    )
+    assert ms_auth.calculate("state_code_str", 2026).tolist() == ["TX"]
+
+    # 6. Carried Armed Forces / territory row + 2026 in_nyc=True raises GeographyConflictError
+    for postal in ("09012", "00820"):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(
+                dataset=USMultiYearDataset(
+                    datasets=[
+                        _mk_yr(2025, zip_code=[postal]),
+                        _mk_yr(2026, in_nyc=[True]),
+                    ]
+                )
+            )
+
+    # 7. US VI county_fips="78010" + zip_code="00820" + incompatible zcta="00802" raises
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_yr(
+                2026, county_fips=["78010"], zip_code=["00820"], zcta=["00802"]
+            )
+        )

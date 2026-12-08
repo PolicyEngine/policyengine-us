@@ -300,7 +300,10 @@ def _situation_default_year(
     return None
 
 
-def _validate_us_enum_axis(ax: Mapping[str, Any]) -> None:
+def _validate_us_enum_axis(
+    ax: Mapping[str, Any],
+    group_counts: tuple[int, ...] = (),
+) -> None:
     """Reject out-of-range enum axis ordinals BEFORE Core narrows them to int16."""
     name = ax.get("name")
     valid_indices: set[int] | None = None
@@ -318,22 +321,31 @@ def _validate_us_enum_axis(ax: Mapping[str, Any]) -> None:
     hi = ax.get("max")
     cnt = ax.get("count")
     pts: list[float] = []
-    if lo is not None and hi is not None and cnt is not None:
-        try:
-            cnt_i = int(cnt)
-            if cnt_i > 0:
-                pts = [float(x) for x in np.linspace(float(lo), float(hi), cnt_i)]
-        except (TypeError, ValueError):
-            pass
-    else:
-        for raw_v in (lo, hi):
-            if raw_v is not None:
-                try:
-                    pts.append(float(raw_v))
-                except (TypeError, ValueError):
-                    raise GeographyConflictError(
-                        f"Invalid {name} axis bound {raw_v!r}."
-                    )
+    # Always validate explicit min/max bounds directly (Core uses the axis
+    # group's count rather than an individual axis's count=1).
+    for raw_v in (lo, hi):
+        if raw_v is not None:
+            try:
+                pts.append(float(raw_v))
+            except (TypeError, ValueError):
+                raise GeographyConflictError(f"Invalid {name} axis bound {raw_v!r}.")
+    if lo is not None and hi is not None:
+        counts_to_check: set[int] = set()
+        if cnt is not None:
+            try:
+                cnt_i = int(cnt)
+                if cnt_i > 0:
+                    counts_to_check.add(cnt_i)
+            except (TypeError, ValueError):
+                pass
+        for gc in group_counts:
+            if gc > 0:
+                counts_to_check.add(gc)
+        for cnt_i in counts_to_check:
+            try:
+                pts.extend(float(x) for x in np.linspace(float(lo), float(hi), cnt_i))
+            except (TypeError, ValueError):
+                pass
     for pt in pts:
         if (
             not np.isfinite(pt)
@@ -372,11 +384,21 @@ def _extract_us_axis_context(
     if isinstance(axes, list):
         for group in axes:
             if isinstance(group, list):
+                group_counts_list: list[int] = []
+                for g_ax in group:
+                    if isinstance(g_ax, Mapping) and g_ax.get("count") is not None:
+                        try:
+                            gc_i = int(g_ax["count"])
+                            if gc_i > 0:
+                                group_counts_list.append(gc_i)
+                        except (TypeError, ValueError):
+                            pass
+                group_counts = tuple(group_counts_list)
                 for ax in group:
                     if isinstance(ax, Mapping):
                         name = ax.get("name")
                         if name in GEOGRAPHY_CONSTRAINT_VARIABLES:
-                            _validate_us_enum_axis(ax)
+                            _validate_us_enum_axis(ax, group_counts=group_counts)
                             idx = int(ax.get("index", 0))
                             ax_year = (
                                 _period_to_year_str(ax.get("period")) or fallback_year
@@ -1627,6 +1649,8 @@ def reconcile_dataset_geography(
                 if not code_s or code_s == "UNKNOWN":
                     continue
                 if code_s in MILITARY_POSTAL_STATE_NAMES:
+                    if cur_bg_strs[i]:
+                        continue
                     mil_mapped = MILITARY_POSTAL_STATE_NAMES[code_s]
                     if explicit_mil_code[i] and explicit_mil_code[i] != mil_mapped:
                         raise GeographyConflictError(
@@ -1644,17 +1668,43 @@ def reconcile_dataset_geography(
                     code_s
                 ) or STATE_FULL_NAME_TO_FIPS.get(code_s)
                 if sf_mapped is not None:
-                    if explicit_mil_code[i]:
-                        raise GeographyConflictError(
-                            f"Conflicting dataset state aliases: {explicit_mil_code[i]!r} "
-                            f"and {state_alias}={code_s!r}."
-                        )
-                    if explicit_sf[i] is not None and explicit_sf[i] != sf_mapped:
-                        raise GeographyConflictError(
-                            f"Conflicting dataset state aliases: state_fips={explicit_sf[i]} "
-                            f"and {state_alias}={code_s!r} (state_fips={sf_mapped})."
-                        )
+                    if cur_bg_strs[i]:
+                        if (
+                            len(cur_bg_strs[i]) >= 2
+                            and cur_bg_strs[i][:2].isdigit()
+                            and int(cur_bg_strs[i][:2]) != sf_mapped
+                        ):
+                            continue
+                    else:
+                        if explicit_mil_code[i]:
+                            raise GeographyConflictError(
+                                f"Conflicting dataset state aliases: {explicit_mil_code[i]!r} "
+                                f"and {state_alias}={code_s!r}."
+                            )
+                        if explicit_sf[i] is not None and explicit_sf[i] != sf_mapped:
+                            raise GeographyConflictError(
+                                f"Conflicting dataset state aliases: state_fips={explicit_sf[i]} "
+                                f"and {state_alias}={code_s!r} (state_fips={sf_mapped})."
+                            )
                     explicit_sf[i] = sf_mapped
+
+        def _cf_conflicts_with_alias(
+            raw_cf_i: str, sf_i: int | None, alias_cf: str
+        ) -> bool:
+            if not raw_cf_i or not alias_cf:
+                return False
+            if len(raw_cf_i) == 5 and raw_cf_i.isascii() and raw_cf_i.isdigit():
+                return raw_cf_i != alias_cf
+            if (
+                1 <= len(raw_cf_i) <= 3
+                and raw_cf_i.isascii()
+                and raw_cf_i.isdigit()
+                and int(raw_cf_i) > 0
+            ):
+                if sf_i is not None and 1 <= sf_i <= 99:
+                    return f"{sf_i:02d}{int(raw_cf_i):03d}" != alias_cf
+                return f"{int(raw_cf_i):03d}" != alias_cf[2:]
+            return False
 
         cf_arr = cf_holder.get_array(p) if cf_holder is not None else None
         explicit_cf_raw: list[str] = [""] * n_hh
@@ -1668,10 +1718,8 @@ def reconcile_dataset_geography(
                 for i, cf_v in enumerate(c_fips_arr.tolist()[:n_hh]):
                     if cf_v:
                         cf_v_s = str(cf_v)
-                        if (
-                            explicit_cf_raw[i]
-                            and len(explicit_cf_raw[i]) == 5
-                            and explicit_cf_raw[i] != cf_v_s
+                        if not cur_bg_strs[i] and _cf_conflicts_with_alias(
+                            explicit_cf_raw[i], explicit_sf[i], cf_v_s
                         ):
                             raise GeographyConflictError(
                                 f"Conflicting dataset county aliases: county_fips={explicit_cf_raw[i]!r} "
@@ -1698,10 +1746,8 @@ def reconcile_dataset_geography(
                     cf_v = name_to_fips.get(cs_s) or value_to_fips.get(cs_s)
                     if cf_v:
                         cf_v_s = str(cf_v)
-                        if (
-                            explicit_cf_raw[i]
-                            and len(explicit_cf_raw[i]) == 5
-                            and explicit_cf_raw[i] != cf_v_s
+                        if not cur_bg_strs[i] and _cf_conflicts_with_alias(
+                            explicit_cf_raw[i], explicit_sf[i], cf_v_s
                         ):
                             raise GeographyConflictError(
                                 f"Conflicting dataset county aliases: county_fips={explicit_cf_raw[i]!r} "
@@ -2609,27 +2655,38 @@ def reconcile_dataset_geography(
             raw_cf = explicit_cf_raw[i]
             raw_place = explicit_place_raw[i]
             raw_zip = explicit_zip_raw[i] or explicit_zcta_raw[i]
+            raw_postals: list[tuple[str, str]] = [
+                (p_lbl, p_val)
+                for p_lbl, p_val in (
+                    ("zip_code", explicit_zip_raw[i]),
+                    ("zcta", explicit_zcta_raw[i]),
+                )
+                if p_val
+            ]
             raw_zip3 = explicit_zip3_raw[i]
             cf_sf_inferred = (
                 int(raw_cf[:2])
                 if len(raw_cf) == 5 and raw_cf.isascii() and raw_cf.isdigit()
                 else None
             )
-            zip_terr_sf = (
-                _territory_state_for_zip(int(raw_zip))
-                if raw_zip and raw_zip.isdigit()
-                else None
-            )
-            zip_terr_cfs = (
-                _territory_counties_for_zip(int(raw_zip))
-                if raw_zip and raw_zip.isdigit()
-                else None
-            )
-            zip_mil_code = (
-                _military_state_for_zip(int(raw_zip))
-                if raw_zip and raw_zip.isdigit()
-                else None
-            )
+            zip_terr_sf = None
+            zip_terr_cfs: frozenset[str] | None = None
+            zip_mil_code = None
+            for _, p_val in raw_postals:
+                if not p_val.isdigit():
+                    continue
+                p_int = int(p_val)
+                p_tsf = _territory_state_for_zip(p_int)
+                if p_tsf is not None and zip_terr_sf is None:
+                    zip_terr_sf = p_tsf
+                p_tcfs = _territory_counties_for_zip(p_int)
+                if p_tcfs is not None:
+                    zip_terr_cfs = (
+                        p_tcfs if zip_terr_cfs is None else (zip_terr_cfs & p_tcfs)
+                    )
+                p_mil = _military_state_for_zip(p_int)
+                if p_mil is not None and zip_mil_code is None:
+                    zip_mil_code = p_mil
             zip3_terr_sf = (
                 _exclusive_territory_state_for_zip3(int(raw_zip3))
                 if raw_zip3 and raw_zip3.isdigit()
@@ -2683,11 +2740,20 @@ def reconcile_dataset_geography(
                 )
             )
             if eff_mil_i:
-                if raw_zip and _military_state_for_zip(int(raw_zip)) != eff_mil_i:
+                if explicit_true_flags_raw[i]:
                     raise GeographyConflictError(
-                        f"Conflicting dataset geography: zip_code={raw_zip!r} does not "
-                        f"belong to Armed Forces code {eff_mil_i!r}."
+                        f"Conflicting dataset geography: {sorted(explicit_true_flags_raw[i])} "
+                        f"cannot be True for Armed Forces code {eff_mil_i!r}."
                     )
+                for p_lbl, p_val in raw_postals:
+                    if (
+                        not p_val.isdigit()
+                        or _military_state_for_zip(int(p_val)) != eff_mil_i
+                    ):
+                        raise GeographyConflictError(
+                            f"Conflicting dataset geography: {p_lbl}={p_val!r} does not "
+                            f"belong to Armed Forces code {eff_mil_i!r}."
+                        )
                 if raw_zip3 and int(raw_zip3) not in MILITARY_POSTAL_ZIP3.get(
                     eff_mil_i, frozenset()
                 ):
@@ -2696,17 +2762,35 @@ def reconcile_dataset_geography(
                         f"does not belong to Armed Forces code {eff_mil_i!r}."
                     )
             elif eff_sf_i in OUTLYING_TERRITORY_STATE_FIPS:
-                if raw_zip and _territory_state_for_zip(int(raw_zip)) != eff_sf_i:
+                if explicit_true_flags_raw[i]:
                     raise GeographyConflictError(
-                        f"Conflicting dataset geography: zip_code={raw_zip!r} does not "
-                        f"belong to territory {STATE_FIPS_TO_CODE.get(eff_sf_i)!r}."
+                        f"Conflicting dataset geography: {sorted(explicit_true_flags_raw[i])} "
+                        f"cannot be True for territory {STATE_FIPS_TO_CODE.get(eff_sf_i)!r}."
                     )
+                for p_lbl, p_val in raw_postals:
+                    if (
+                        not p_val.isdigit()
+                        or _territory_state_for_zip(int(p_val)) != eff_sf_i
+                    ):
+                        raise GeographyConflictError(
+                            f"Conflicting dataset geography: {p_lbl}={p_val!r} does not "
+                            f"belong to territory {STATE_FIPS_TO_CODE.get(eff_sf_i)!r}."
+                        )
                 if raw_zip3 and int(raw_zip3) not in OUTLYING_TERRITORY_ZIP3.get(
                     eff_sf_i, frozenset()
                 ):
                     raise GeographyConflictError(
                         f"Conflicting dataset geography: three_digit_zip_code={raw_zip3!r} "
                         f"does not belong to territory {STATE_FIPS_TO_CODE.get(eff_sf_i)!r}."
+                    )
+                if (
+                    len(raw_postals) > 1
+                    and zip_terr_cfs is not None
+                    and not zip_terr_cfs
+                ):
+                    raise GeographyConflictError(
+                        f"Conflicting dataset territory geography: {dict(raw_postals)} "
+                        f"belong to different islands in {STATE_FIPS_TO_CODE.get(eff_sf_i)!r}."
                     )
             if eff_sf_i != prev_sf_before or eff_mil_i != prev_mil_before:
                 prev_cf_by_hh[i] = ""
@@ -2736,17 +2820,18 @@ def reconcile_dataset_geography(
                 and len(zip_terr_cfs) == 1
             ):
                 norm_cf = next(iter(zip_terr_cfs))
-            if (
-                eff_sf_i in OUTLYING_TERRITORY_STATE_FIPS
-                and raw_zip
-                and zip_terr_cfs is not None
-                and norm_cf
-                and norm_cf not in zip_terr_cfs
-            ):
-                raise GeographyConflictError(
-                    f"Conflicting dataset territory geography: zip_code={raw_zip!r} "
-                    f"does not belong to county_fips={norm_cf!r}."
-                )
+            if eff_sf_i in OUTLYING_TERRITORY_STATE_FIPS and norm_cf:
+                for p_lbl, p_val in raw_postals:
+                    p_tcfs = (
+                        _territory_counties_for_zip(int(p_val))
+                        if p_val.isdigit()
+                        else None
+                    )
+                    if p_tcfs is not None and norm_cf not in p_tcfs:
+                        raise GeographyConflictError(
+                            f"Conflicting dataset territory geography: {p_lbl}={p_val!r} "
+                            f"does not belong to county_fips={norm_cf!r}."
+                        )
             # If place_fips is explicitly supplied in period p without an explicit
             # county, check whether the prior county is compatible with that place;
             # if not (e.g. 2025 Manhattan 36061 -> 2026 Mount Vernon place 49121),
@@ -4295,7 +4380,17 @@ def prepare_post_init_geography_input(
             "state_code_str",
         ):
             eff_sf = (
-                int(cur_bg[:2]) if len(cur_bg) >= 2 and cur_bg[:2].isdigit() else cur_sf
+                int(cur_bg[:2])
+                if len(cur_bg) >= 2 and cur_bg[:2].isdigit()
+                else (
+                    cur_sf
+                    if cur_sf > 0
+                    else (
+                        int(cur_cf[:2])
+                        if len(cur_cf) == 5 and cur_cf.isascii() and cur_cf.isdigit()
+                        else 0
+                    )
+                )
             )
             eff_cf = cur_bg[:5] if len(cur_bg) >= 5 and cur_bg[:5].isdigit() else ""
             matched_parent = False
@@ -4308,9 +4403,21 @@ def prepare_post_init_geography_input(
                 except GeographyConflictError:
                     pass
             if not matched_parent and eff_sf > 0:
+                v_for_parent = v
+                if variable_name == "county_fips":
+                    cf_clean_v = _clean_county_fips_cell(v)
+                    if (
+                        1 <= len(cf_clean_v) <= 3
+                        and cf_clean_v.isascii()
+                        and cf_clean_v.isdigit()
+                        and int(cf_clean_v) > 0
+                    ):
+                        v_for_parent = f"{eff_sf:02d}{int(cf_clean_v):03d}"
                 try:
                     resolved_list.append(
-                        resolve_block_geoid({"state_fips": eff_sf, variable_name: v})
+                        resolve_block_geoid(
+                            {"state_fips": eff_sf, variable_name: v_for_parent}
+                        )
                     )
                     matched_parent = True
                 except GeographyConflictError:
