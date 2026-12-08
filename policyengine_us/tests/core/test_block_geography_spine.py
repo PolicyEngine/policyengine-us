@@ -9176,3 +9176,233 @@ def test_round76_us_fixes():
     assert sim_re_ae.calculate("state_code_str", 2026).tolist() == ["AE"]
     assert sim_re_ae.calculate("three_digit_zip_code", 2026).tolist() == ["090"]
     assert sim_re_ae.calculate("three_digit_zip_code", 2027).tolist() == ["090"]
+
+
+def test_round77_us_fixes():
+    """Round 77 US regressions (P0 #1-#6)."""
+    import pandas as pd
+
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import system
+
+    # P0 #1: Reasserting AE on HH A beside HH B moving CA->NY keeps HH A in AE with ZIP3 090 and $0 state tax.
+    sim_ae_multi = Simulation(
+        situation={
+            "people": {
+                "pa": {
+                    "age": {"2025": 35, "2027": 35},
+                    "employment_income": {"2027": 100_000},
+                },
+                "pb": {
+                    "age": {"2025": 35, "2027": 35},
+                    "employment_income": {"2027": 100_000},
+                },
+            },
+            "tax_units": {"ta": {"members": ["pa"]}, "tb": {"members": ["pb"]}},
+            "families": {"fa": {"members": ["pa"]}, "fb": {"members": ["pb"]}},
+            "spm_units": {"sa": {"members": ["pa"]}, "sb": {"members": ["pb"]}},
+            "marital_units": {"ma": {"members": ["pa"]}, "mb": {"members": ["pb"]}},
+            "households": {
+                "ha": {
+                    "members": ["pa"],
+                    "state_code_str": {"2025": "AE"},
+                    "three_digit_zip_code": {"2025": "090"},
+                },
+                "hb": {
+                    "members": ["pb"],
+                    "state_code_str": {"2025": "CA", "2027": "NY"},
+                },
+            },
+        }
+    )
+    sim_ae_multi.set_input("state_code_str", 2026, ["AE", None])
+    assert sim_ae_multi.calculate("state_code_str", 2027).tolist() == ["AE", "NY"]
+    assert sim_ae_multi.calculate("three_digit_zip_code", 2027).tolist()[0] == "090"
+    assert float(sim_ae_multi.calculate("state_income_tax", 2027)[0]) == pytest.approx(
+        0.0
+    )
+
+    # P0 #2a/b/c: Consecutive state-only repeats clear on AE, update on ZIP 00820, and clear AE ZIP3 on AP.
+    def _renter_sit(hh_geo):
+        return {
+            "people": {
+                "adult": {
+                    "age": {str(y): 35 for y in range(2025, 2030)},
+                    "employment_income": {str(y): 10_000 for y in range(2026, 2030)},
+                    "pre_subsidy_rent": {str(y): 40_000 for y in range(2026, 2030)},
+                }
+            },
+            "spm_units": {
+                "spm": {
+                    "members": ["adult"],
+                    "spm_unit_tenure_type": {
+                        str(y): "RENTER" for y in range(2026, 2030)
+                    },
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "bedrooms": {str(y): 2 for y in range(2026, 2030)},
+                    **hh_geo,
+                }
+            },
+        }
+
+    sim_chain_ae = Simulation(
+        situation=_renter_sit(
+            {
+                "state_code_str": {"2025": "VI", "2027": "VI", "2028": "VI"},
+                "zip_code": {"2025": "00801"},
+            }
+        )
+    )
+    sim_chain_ae.set_input("state_code_str", 2026, ["AE"])
+    for yr in (2027, 2028, 2029):
+        assert sim_chain_ae.calculate("county_fips", yr).tolist() == [""]
+        assert float(
+            sim_chain_ae.calculate("housing_assistance", yr)[0]
+        ) == pytest.approx(0.0)
+
+    sim_chain_zip = Simulation(
+        situation=_renter_sit(
+            {
+                "state_code_str": {"2025": "VI", "2027": "VI", "2028": "VI"},
+                "zip_code": {"2025": "00801"},
+            }
+        )
+    )
+    sim_chain_zip.set_input("zip_code", 2026, ["00820"])
+    assert sim_chain_zip.calculate("county_fips", 2027).tolist() == ["78010"]
+    assert float(
+        sim_chain_zip.calculate("housing_assistance", 2027)[0]
+    ) == pytest.approx(11_988.0, abs=1.0)
+
+    sim_ap_clear = Simulation(
+        situation={
+            "people": {"adult": {"age": {"2025": 35, "2026": 35, "2027": 35}}},
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "state_code_str": {"2025": "AE", "2027": "AE"},
+                    "three_digit_zip_code": {"2025": "090"},
+                }
+            },
+        }
+    )
+    sim_ap_clear.set_input("state_code_str", 2026, ["AP"])
+    assert sim_ap_clear.calculate("state_code_str", 2027).tolist() == ["AE"]
+    assert sim_ap_clear.calculate("three_digit_zip_code", 2027).tolist() == [""]
+
+    # P0 #3: Numeric county_fips=78030 in 2025 followed by 2026 VI + ZIP3 008 keeps 2026-2027 blank ($0).
+    sim_num_cf = Simulation(
+        situation=_renter_sit(
+            {
+                "state_code_str": {"2025": "VI", "2026": "VI"},
+                "county_fips": {"2025": 78030},
+                "three_digit_zip_code": {"2026": "008"},
+            }
+        )
+    )
+    for yr in (2026, 2027):
+        assert sim_num_cf.calculate("county_fips", yr).tolist() == [""]
+        assert float(
+            sim_num_cf.calculate("housing_assistance", yr)[0]
+        ) == pytest.approx(0.0)
+
+    # P0 #4: Reasserting VI in 2027 behind explicit blank 2026 VI + ZIP3 008 does NOT revive 78030.
+    sim_re_vi = Simulation(
+        situation=_renter_sit(
+            {
+                "state_code_str": {"2025": "VI", "2026": "VI"},
+                "zip_code": {"2025": "00801"},
+                "three_digit_zip_code": {"2026": "008"},
+            }
+        )
+    )
+    sim_re_vi.set_input("state_code_str", 2027, ["VI"])
+    for yr in (2027, 2028):
+        assert sim_re_vi.calculate("county_fips", yr).tolist() == [""]
+        assert float(sim_re_vi.calculate("housing_assistance", yr)[0]) == pytest.approx(
+            0.0
+        )
+
+    # P0 #5: Staged rebuild preserves _inherited_outlying_substate_slots.
+    sim_rebuilt = Simulation(
+        situation={
+            "people": {"adult": {"age": {"2025": 35}}},
+            "households": {"hh": {"members": ["adult"], "state_code": {"2025": "NY"}}},
+        }
+    )
+    SimulationBuilder().build_from_dict(
+        system,
+        _renter_sit(
+            {
+                "state_code_str": {"2025": "VI", "2027": "VI"},
+                "zip_code": {"2025": "00801"},
+            }
+        ),
+        simulation=sim_rebuilt,
+    )
+    sim_rebuilt.set_input("state_code_str", 2026, ["AE"])
+    assert sim_rebuilt.calculate("county_fips", 2027).tolist() == [""]
+    assert float(sim_rebuilt.calculate("housing_assistance", 2027)[0]) == pytest.approx(
+        0.0
+    )
+
+    # P0 #6: Dataset reconciliation preserves explicit blank territory county with ZIP3 008.
+    def _mk_ds_yr(yr, **hh_extra):
+        return USSingleYearDataset(
+            time_period=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_family_id": [1],
+                    "person_tax_unit_id": [1],
+                    "person_spm_unit_id": [1],
+                    "person_marital_unit_id": [1],
+                    "age": [35],
+                    "employment_income": [10_000.0],
+                    "pre_subsidy_rent": [40_000.0],
+                }
+            ),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "bedrooms": [2],
+                    **hh_extra,
+                }
+            ),
+            family=pd.DataFrame({"family_id": [1]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            spm_unit=pd.DataFrame(
+                {
+                    "spm_unit_id": [1],
+                    "spm_unit_tenure_type": ["RENTER"],
+                    "receives_housing_assistance": [True],
+                }
+            ),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        )
+
+    ms_blank_cf = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ds_yr(2025, state_fips=[78], county_fips=["78030"]),
+                _mk_ds_yr(
+                    2026,
+                    state_fips=[78],
+                    three_digit_zip_code=["008"],
+                    county_fips=[""],
+                ),
+            ]
+        )
+    )
+    assert ms_blank_cf.calculate("county_fips", 2026).tolist() == [""]
+    assert float(
+        ms_blank_cf.calculate("housing_assistance", 2026).iloc[0]
+    ) == pytest.approx(0.0)
