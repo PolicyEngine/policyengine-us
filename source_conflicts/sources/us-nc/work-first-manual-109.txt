@@ -1,0 +1,7 @@
+Source: https://policies.ncdhhs.gov/wp-content/uploads/wf109.pdf#page=1
+Retrieved: 2026-12-01
+Source PDF SHA-256: 2d7a988b03019e0a763e51134482f2a59d6cdbf30afe5dcf50714558ea5f035f
+Excerpt from PDF page 1, extracted with pdftotext -layout.
+
+expected to graduate from high school by the month of their 19th
+birthday

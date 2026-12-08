@@ -1,0 +1,6 @@
+Source: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-24.pdf#page=1
+Retrieved: 2026-12-01
+Source PDF SHA-256: 5f15760bdb7400f80a79df17c13b919bd389a86d2ecaa1c78d590c4315eab9cc
+Excerpt from PDF page 1, extracted with pdftotext -layout.
+
+expected to graduate by his or her 19th birthday

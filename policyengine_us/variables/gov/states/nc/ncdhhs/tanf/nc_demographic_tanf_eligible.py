@@ -10,10 +10,6 @@ class nc_demographic_tanf_eligible(Variable):
     defined_for = StateCode.NC
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility
-        person = spm_unit.members
-        is_child = person("age", period) < p.age_limit
-
-        household_size = spm_unit("nc_tanf_household_size", period)
-
-        return spm_unit.any(is_child) & (household_size > 0)
+        return (
+            spm_unit("nc_tanf_monthly_demographic_eligible", period, options=[ADD]) > 0
+        )

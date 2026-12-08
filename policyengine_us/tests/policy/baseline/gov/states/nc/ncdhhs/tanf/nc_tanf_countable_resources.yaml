@@ -94,3 +94,19 @@
     # 9,500 - 6,000 = 3,500, which exceeds the 3,000 limit.
     nc_tanf_countable_resources: 3_500
     nc_tanf_resources_eligible: false
+
+- name: An excluded child's solely owned bank balance does not count.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      sibling: {age: 8, immigration_status: CITIZEN}
+      child: {age: 10, immigration_status: UNDOCUMENTED, bank_account_assets: 3001}
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    # Subtract all $3,001. Two members with $0 countable resources and income
+    # receive $472 * 0.5 * 12 = $2,832.
+    nc_tanf_countable_resources: 0
+    nc_tanf_household_size: 2
+    nc_tanf: 2_832
