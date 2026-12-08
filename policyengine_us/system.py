@@ -71,6 +71,7 @@ from .tools.per_capita_uprating import (
     detached_copy,
     is_national_total_path,
     per_capita_nodes_unchanged,
+    refuse_direct_writes,
     remove_per_capita_series,
     restore_child_order,
     restore_per_capita_series,
@@ -3364,8 +3365,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # Reforms applied after init (core's Simulation applies the reform
         # once more) must reach the derived per-capita series too.
         if getattr(self, "_per_capita_uprating_built", False):
+            refuse_direct_writes(self.parameters)
             _own_retargeted_variables(self)
-            add_per_capita_uprating(self)
+            add_per_capita_uprating(self, add_missing=False)
         return result
 
     def apply_reform_set(self, reform):
@@ -3486,11 +3488,20 @@ def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bo
         if previous_children is None or (
             _parameter_children(policy) is previous_children
         ):
-            # Inputs a reform declares were pointed at the per-capita series
-            # as they loaded (``load_variable``).
+            if not isinstance(policy, CountryTaxBenefitSystem):
+                # A core ``Reform`` instance's class has no ``load_variable``
+                # hook, so point the inputs its reforms declare here.
+                _retarget_inputs_in_place(
+                    policy, total_uprated_inputs(policy.variables)
+                )
+            # A policyengine-us system's inputs were pointed at the
+            # per-capita series as they loaded (``load_variable``).
             return False
+    refuse_direct_writes(_tree_without_detaching(policy))
     _own_retargeted_variables(policy)
-    changed = add_per_capita_uprating(policy)
+    # After construction, refresh only the series the tree holds: branches
+    # share this system's variables but not always its tree.
+    changed = add_per_capita_uprating(policy, add_missing=False)
     if changed:
         # Branches that adopted this tree hold this same cache, so empty it
         # rather than replace it.
@@ -3509,14 +3520,11 @@ def refresh_stale_per_capita_series(policy) -> bool:
     """
     if not getattr(policy, "_per_capita_uprating_built", False):
         return False
+    refuse_direct_writes(_tree_without_detaching(policy))
     if not stale_per_capita_series(policy.parameters):
-        if isinstance(policy, CountryTaxBenefitSystem):
-            # Its reforms' inputs were pointed at the series as they loaded
-            # (``load_variable``).
-            return False
-        # A core ``Reform`` instance's own ``update_variable`` runs no
-        # policyengine-us code, so it can still have declared an input that
-        # uprates by a national total.
+        # A supplied system can hold inputs on a national total that no
+        # ``load_variable`` hook saw (a core ``Reform`` instance's), or that
+        # loaded before the tree had the total's series.
         if not _retarget_inputs_in_place(
             policy, total_uprated_inputs(policy.variables)
         ):

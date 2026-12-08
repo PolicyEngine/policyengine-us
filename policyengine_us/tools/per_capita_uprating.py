@@ -217,7 +217,9 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
         _add_per_capita_parameter(parameters, total_path)
 
 
-def add_per_capita_uprating(system, keep_unchanged: bool = True) -> bool:
+def add_per_capita_uprating(
+    system, keep_unchanged: bool = True, add_missing: bool = True
+) -> bool:
     """Point every input variable that uprates by a national total at its
     per-capita sibling, building or refreshing the sibling parameters.
 
@@ -230,6 +232,12 @@ def add_per_capita_uprating(system, keep_unchanged: bool = True) -> bool:
     ``keep_unchanged`` is false. Construction passes false: it replaces every
     series it finds, and ``derive_reform_system`` undoes exactly those
     replacements.
+
+    With ``add_missing`` false, only series already in the tree are refreshed,
+    and an input on a total with no series keeps the total. A built system
+    passes false: a simulation's branches share its variables but may read
+    other trees, so a series added to one tree would leave an input the
+    others read pointing at a series they lack.
     """
     from policyengine_us.data.economic_assumptions import (
         MICRODATA_UPRATING_OVERRIDES,
@@ -248,12 +256,16 @@ def add_per_capita_uprating(system, keep_unchanged: bool = True) -> bool:
 
     totals = {path for path in in_use if is_national_total_path(path)}
     # Series derived earlier, by a previous call or for parameter uprating:
-    # refresh them from their totals.
-    for path in in_use:
-        parameter = _find(system.parameters, path) if path else None
-        derived_from = getattr(parameter, "metadata", {}).get(DERIVED_FROM)
-        if derived_from:
-            totals.add(derived_from)
+    # refresh them from their totals, whether or not a variable still uprates
+    # by them, since a formula can read one directly.
+    totals.update(
+        series.metadata[DERIVED_FROM]
+        for series in derived_per_capita_series(system.parameters).values()
+    )
+    if not add_missing:
+        totals = {
+            path for path in totals if derived_series_path(system.parameters, path)
+        }
     changed = False
     for path in sorted(totals):
         changed |= _add_per_capita_parameter(
@@ -303,6 +315,26 @@ def derived_series_path(parameters, total: str) -> str | None:
     if series is not None and series.metadata.get(DERIVED_FROM) == total:
         return path
     return None
+
+
+def refuse_direct_writes(parameters) -> None:
+    """Raise if a reform wrote to a derived per-capita series.
+
+    The series are rebuilt from their totals after every reform, so a value a
+    reform sets on one would be replaced without notice. Core marks a
+    parameter it updates as modified; the series this module builds are not.
+    """
+    written = {
+        path: series.metadata[DERIVED_FROM]
+        for path, series in sorted(derived_per_capita_series(parameters).items())
+        if getattr(series, "modified", False)
+    }
+    if written:
+        raise ValueError(
+            f"A reform set {sorted(written)}, which PolicyEngine derives from "
+            f"{sorted(set(written.values()))} over population and rebuilds after "
+            "every reform. Reform the national total instead."
+        )
 
 
 def stale_per_capita_series(parameters) -> list[str]:
@@ -459,6 +491,7 @@ __all__ = [
     "detached_copy",
     "is_national_total_path",
     "per_capita_nodes_unchanged",
+    "refuse_direct_writes",
     "per_capita_path",
     "remove_per_capita_series",
     "restore_child_order",

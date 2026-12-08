@@ -6,6 +6,7 @@ from policyengine_us.data.dataset_schema import (
 )
 from policyengine_us.tools.per_capita_uprating import (
     DERIVED_FROM,
+    PER_CAPITA_SUFFIX,
     check_per_capita_series_is_current,
     is_national_total_path,
     per_capita_path,
@@ -237,6 +238,10 @@ def _apply_single_year_uprating(current, previous, system):
                     f"{previous_period if prev_val is None else current_period}."
                 )
             if prev_val == 0:
+                # No growth is defined from zero. Carry the previous year's
+                # values, as core's uprating does; the frame still holds the
+                # base year's, which a reform that zeroed the series ended.
+                current_df[col] = prev_df[col]
                 continue
 
             factor = curr_val / prev_val
@@ -268,6 +273,20 @@ def _resolve_uprating_parameter(parameters, path):
                 "CountryTaxBenefitSystem, or call add_per_capita_uprating."
             )
         return per_capita
+    if path.endswith(PER_CAPITA_SUFFIX) and is_national_total_path(
+        path[: -len(PER_CAPITA_SUFFIX)]
+    ):
+        # An input already pointed at a derived series. If the total is in
+        # the tree but the series is not, refuse rather than skip the column.
+        series = _resolve_parameter(parameters, path)
+        total = path[: -len(PER_CAPITA_SUFFIX)]
+        if series is None and _resolve_parameter(parameters, total) is not None:
+            raise ValueError(
+                f"{path} is missing from the parameter tree, though {total} is "
+                "in it. Build the system with CountryTaxBenefitSystem, or call "
+                "add_per_capita_uprating."
+            )
+        return series
     return _resolve_parameter(parameters, path)
 
 

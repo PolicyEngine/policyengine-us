@@ -270,6 +270,57 @@ def test_an_open_ended_reform_to_a_national_total_holds_from_its_date(
         np.testing.assert_allclose(ratio, expected, rtol=1e-9, err_msg=f"{year}")
 
 
+def test_an_open_ended_zero_total_keeps_its_columns_at_zero(baseline):
+    """A reform that sets a national total to zero from a date ends growth
+    there. The years after it carry the previous year's zero, as core's
+    uprating does, rather than the base year's values each year's frame
+    starts from."""
+    sim = Microsimulation(dataset=_dataset(), reform={SOI_SS: {"2026-01-01": 0}})
+    column = "social_security_retirement"
+    np.testing.assert_array_equal(
+        _column(sim.dataset, 2025, column), _column(baseline, 2025, column)
+    )
+    for year in range(2026, LAST_YEAR + 1):
+        assert not _column(sim.dataset, year, column).any(), year
+
+
+def test_an_input_on_a_missing_derived_series_fails_closed():
+    """An input already pointed at a total's per-capita series cannot age if
+    the tree holds the total but not the series, so the extension raises
+    rather than carry the column flat."""
+    from policyengine_us.model_api import YEAR, Person
+    from policyengine_us.tools.per_capita_uprating import (
+        per_capita_path,
+        remove_per_capita_series,
+    )
+
+    class probe_soi_employment_input(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Input on the SOI employment total"
+        uprating = "calibration.gov.irs.soi.employment_income"
+
+    class DeclaresProbeInput(Reform):
+        def apply(self):
+            self.update_variable(probe_soi_employment_input)
+
+    derived = system.derive_reform_system(DeclaresProbeInput)
+    path = per_capita_path(probe_soi_employment_input.uprating)
+    assert derived.variables["probe_soi_employment_input"].uprating == path
+    remove_per_capita_series(derived.parameters, path)
+    derived._parameters_at_instant_cache = {}
+    dataset = _dataset()
+    # Its override names the total, which raises on its own.
+    dataset.person = dataset.person.drop(columns=["employment_income"])
+    dataset.person["probe_soi_employment_input"] = [100.0, 0.0, 0.0]
+    with pytest.raises(
+        ValueError, match=f"{path} is missing from the parameter tree, though"
+    ):
+        extend_single_year_dataset(dataset, end_year=2026, system=derived)
+    assert system.parameters.get_child(path)("2026-01-01") > 0
+
+
 def test_a_stale_instance_with_an_open_ended_total_still_fails_closed():
     """Core builds a ``Reform`` instance without rebuilding its series, so an
     open-ended reform to a total leaves the series stale from that date; the
