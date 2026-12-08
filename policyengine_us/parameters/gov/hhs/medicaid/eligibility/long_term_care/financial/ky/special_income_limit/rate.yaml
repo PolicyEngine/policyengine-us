@@ -1,0 +1,11 @@
+description: Kentucky Medicaid institutional special income limit expressed as a multiple of the federal SSI benefit rate (300% of SSI FBR under 907 KAR 20:005 section 1(3)(c)1 and 907 KAR 20:020).
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  label: Kentucky Medicaid LTSS special income limit rate
+  reference:
+    - title: 907 KAR 20:005 section 1(3)(c)1
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/005/
+    - title: 907 KAR 20:020
+      href: https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-020

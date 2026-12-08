@@ -1,0 +1,14 @@
+Source: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html ; https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/icf-iid--hcbw-iid--and-individuals-age-65-or-older-in-mental-hea/determination-of-financial-eligibilitys/determining-financial-eligibility-for-care-in-an-intermediate-care-facility-for-individuals-with-intellectual-disabilities-icf-iid-public-and-private-for-hcbw-iid-services-and-for-persons-age-sixty-five-65-or-older-in-mental-health-hospitals.html ; https://www.ssa.gov/OP_Home/ssact/title19/1924.htm
+Extracted: Verbatim extraction from Oklahoma Health Care Authority (OHCA) OAC 317:35-19-21(a)(3)(B) and OAC 317:35-9-68(a)(3)(B) on 2026-12-05
+
+=== OAC 317:35-19-21(a)(3)(B) (verbatim) ===
+(B) Resource eligibility. To determine resource eligibility, it is necessary to determine the amount of resources for both spouses for the month of the individual's entry into the nursing facility. Of the resources available to the couple (both individual and joint ownership) an amount will be protected for the community spouse which will not be considered available to the spouse in the NF. OKDHS Form 08MA011E, Assessment of Assets, is used for the assessment prior to application for SoonerCare. The amount determined as the spousal share is used for all subsequent applications for SoonerCare, regardless of changes in the couple's resources. The protected spousal share cannot be changed for any reason.
+(i) The first step in the assessment process is to establish the total amount of resources for the couple during the first month of the entry of the spouse into the NF.
+(ii) The community spouse's share is equal to one-half of the total resources of the couple not to exceed the maximum amount of resource value that can be protected for the community spouse, as shown on OKDHS Form 08AX001E (Appendix C-1), Schedule XI.
+...
+(viii) Once the dollar value of the community spouse's share of resources is established for the month of the other spouse's entry into NF, that amount is used when determining resource eligibility for a subsequent SoonerCare application for NF.
+
+=== OAC 317:35-9-68(a)(3)(B) (ICF/IID, verbatim) ===
+(ii) The community spouse's share is equal to one-half of the total resources of the couple not to exceed the maximum amount of resource value that can be protected for the community spouse, as shown on OKDHS Appendix C-1, Section XI.
+...
+(viii) Once the dollar value of the community spouse's share of resources is established for the month of the other spouse's entry into an ICF/IID, that amount is used when determining resource eligibility for a subsequent SoonerCare application for ICF/IID.
