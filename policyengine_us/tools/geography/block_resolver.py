@@ -1920,32 +1920,69 @@ def reconcile_dataset_geography(
                     explicit_sf[i] = sf_mapped
                     explicit_sf_cols[i].add(state_alias)
 
+        def _qualify_cf_for_alias(raw_cf_i: str, sf_i: int | None) -> str:
+            if len(raw_cf_i) == 5 and raw_cf_i.isascii() and raw_cf_i.isdigit():
+                return raw_cf_i
+            if (
+                1 <= len(raw_cf_i) <= 3
+                and raw_cf_i.isascii()
+                and raw_cf_i.isdigit()
+                and int(raw_cf_i) > 0
+                and sf_i is not None
+                and 1 <= sf_i <= 99
+            ):
+                return f"{sf_i:02d}{int(raw_cf_i):03d}"
+            return ""
+
         def _cf_conflicts_with_alias(
             raw_cf_i: str, sf_i: int | None, alias_cf: str
         ) -> bool:
             if not raw_cf_i or not alias_cf:
                 return False
-            if len(raw_cf_i) == 5 and raw_cf_i.isascii() and raw_cf_i.isdigit():
-                return raw_cf_i != alias_cf
+            cand5 = _qualify_cf_for_alias(raw_cf_i, sf_i)
+            if cand5 in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS:
+                # Allow CT 2022 planning-region + 2020 legacy county intersections;
+                # spine validation verifies whether the pair actually overlaps.
+                c_idx = fips_to_county_idx.get(alias_cf)
+                if c_idx is not None:
+                    from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+                        County,
+                    )
+
+                    try:
+                        _resolve_ds_cached(
+                            {
+                                "county_fips": cand5,
+                                "county": County._member_names_[c_idx],
+                            }
+                        )
+                        return False
+                    except GeographyConflictError:
+                        return True
+            if cand5:
+                return cand5 != alias_cf
             if (
                 1 <= len(raw_cf_i) <= 3
                 and raw_cf_i.isascii()
                 and raw_cf_i.isdigit()
                 and int(raw_cf_i) > 0
             ):
-                if sf_i is not None and 1 <= sf_i <= 99:
-                    return f"{sf_i:02d}{int(raw_cf_i):03d}" != alias_cf
                 return f"{int(raw_cf_i):03d}" != alias_cf[2:]
             return False
 
         cf_arr = cf_holder.get_array(p) if cf_holder is not None else None
         explicit_cf_raw: list[str] = [""] * n_hh
+        explicit_county_alias_name: list[str] = [""] * n_hh
         if cf_arr is not None:
             for i, v in enumerate(np.asarray(cf_arr).tolist()[:n_hh]):
                 explicit_cf_raw[i] = _clean_county_fips_cell(v)
         if "county" in simulation.tax_benefit_system.variables:
             c_arr = simulation.get_holder("county").get_array(p)
             if c_arr is not None:
+                from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+                    County,
+                )
+
                 c_fips_arr = county_enum_to_fips(np.asarray(c_arr))
                 for i, cf_v in enumerate(c_fips_arr.tolist()[:n_hh]):
                     if cf_v:
@@ -1957,11 +1994,24 @@ def reconcile_dataset_geography(
                                 f"Conflicting dataset county aliases: county_fips={explicit_cf_raw[i]!r} "
                                 f"and county={cf_v_s!r}."
                             )
-                        if not explicit_cf_raw[i] or len(explicit_cf_raw[i]) < 5:
+                        cand5_i = _qualify_cf_for_alias(
+                            explicit_cf_raw[i], explicit_sf[i]
+                        )
+                        if cand5_i in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS:
+                            c_idx = fips_to_county_idx.get(cf_v_s)
+                            if c_idx is not None:
+                                explicit_county_alias_name[i] = County._member_names_[
+                                    c_idx
+                                ]
+                        elif not explicit_cf_raw[i] or len(explicit_cf_raw[i]) < 5:
                             explicit_cf_raw[i] = cf_v_s
         if "county_str" in simulation.tax_benefit_system.variables:
             cs_arr = simulation.get_holder("county_str").get_array(p)
             if cs_arr is not None:
+                from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+                    County,
+                )
+
                 name_to_fips, value_to_fips, _ = _county_lookup_tables()
                 for i, raw_cs in enumerate(np.asarray(cs_arr).tolist()[:n_hh]):
                     if raw_cs is None:
@@ -1985,7 +2035,16 @@ def reconcile_dataset_geography(
                                 f"Conflicting dataset county aliases: county_fips={explicit_cf_raw[i]!r} "
                                 f"and county_str={cs_s!r}."
                             )
-                        if not explicit_cf_raw[i] or len(explicit_cf_raw[i]) < 5:
+                        cand5_i = _qualify_cf_for_alias(
+                            explicit_cf_raw[i], explicit_sf[i]
+                        )
+                        if cand5_i in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS:
+                            c_idx = fips_to_county_idx.get(cf_v_s)
+                            if c_idx is not None:
+                                explicit_county_alias_name[i] = County._member_names_[
+                                    c_idx
+                                ]
+                        elif not explicit_cf_raw[i] or len(explicit_cf_raw[i]) < 5:
                             explicit_cf_raw[i] = cf_v_s
 
         place_arr = place_holder.get_array(p) if place_holder is not None else None
@@ -2538,6 +2597,8 @@ def reconcile_dataset_geography(
                         move_constraints["state_fips"] = explicit_sf[i]
                     if norm_explicit_cf:
                         move_constraints["county_fips"] = norm_explicit_cf
+                    if explicit_county_alias_name[i]:
+                        move_constraints["county"] = explicit_county_alias_name[i]
                     if place_s:
                         move_constraints["place_fips"] = place_s
                     if tract_s:
@@ -2555,13 +2616,42 @@ def reconcile_dataset_geography(
                     has_ct_pr_move = (
                         norm_explicit_cf in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS
                     )
+                    false_flag_rules_out_target_cf = False
+                    if explicit_flags_raw[i] and any(
+                        not v for v in explicit_flags_raw[i].values()
+                    ):
+                        target_sf_f = (
+                            explicit_sf[i] if explicit_sf[i] is not None else prev_sf
+                        )
+                        if (
+                            target_sf_f
+                            and target_sf_f not in OUTLYING_TERRITORY_STATE_FIPS
+                        ):
+                            target_cf_f = norm_explicit_cf or (
+                                prev_cf
+                                if explicit_sf[i] is None or explicit_sf[i] == prev_sf
+                                else _us_resolver().first_county_fips_for_state(
+                                    target_sf_f
+                                )
+                            )
+                            if target_cf_f:
+                                try:
+                                    _resolve_ds_cached(
+                                        {
+                                            "state_fips": target_sf_f,
+                                            "county_fips": target_cf_f,
+                                            **explicit_flags_raw[i],
+                                        }
+                                    )
+                                except GeographyConflictError:
+                                    false_flag_rules_out_target_cf = True
                     flag_only_subcounty_move = (
                         flag_moved
                         and not (
                             explicit_sf[i] is not None and explicit_sf[i] != prev_sf
                         )
                         and not (bool(norm_explicit_cf) and norm_explicit_cf != prev_cf)
-                    )
+                    ) or false_flag_rules_out_target_cf
                     has_subcounty_move = bool(
                         place_s
                         or tract_s
@@ -2725,6 +2815,37 @@ def reconcile_dataset_geography(
                         or prev_sf_by_hh[i] in OUTLYING_TERRITORY_STATE_FIPS
                     )
                 )
+                has_false_flag_ruling_out_default = False
+                if (
+                    explicit_flags_raw[i]
+                    and any(not v for v in explicit_flags_raw[i].values())
+                    and not cf_s
+                ):
+                    eff_sf_for_flag = (
+                        explicit_sf[i]
+                        if (explicit_sf[i] is not None and explicit_sf[i] > 0)
+                        else prev_sf_by_hh[i]
+                    )
+                    if (
+                        eff_sf_for_flag > 0
+                        and eff_sf_for_flag not in OUTLYING_TERRITORY_STATE_FIPS
+                        and not explicit_mil_code[i]
+                        and not prev_mil_code_by_hh[i]
+                    ):
+                        def_cf_f = _us_resolver().first_county_fips_for_state(
+                            eff_sf_for_flag
+                        )
+                        if def_cf_f:
+                            try:
+                                _resolve_ds_cached(
+                                    {
+                                        "state_fips": eff_sf_for_flag,
+                                        "county_fips": def_cf_f,
+                                        **explicit_flags_raw[i],
+                                    }
+                                )
+                            except GeographyConflictError:
+                                has_false_flag_ruling_out_default = True
                 resolve_by_postal = (
                     (
                         has_postal_continental
@@ -2732,6 +2853,7 @@ def reconcile_dataset_geography(
                         or has_unanchored_place
                         or has_district
                         or has_true_flags
+                        or has_false_flag_ruling_out_default
                         or is_ct_planning_region
                     )
                     and explicit_sf[i] not in OUTLYING_TERRITORY_STATE_FIPS
@@ -2742,6 +2864,7 @@ def reconcile_dataset_geography(
                         or has_unanchored_place
                         or has_district
                         or has_true_flags
+                        or has_false_flag_ruling_out_default
                         or is_ct_planning_region
                         or prev_sf_by_hh[i] == 0
                         or prev_sf_by_hh[i] in OUTLYING_TERRITORY_STATE_FIPS
@@ -2773,6 +2896,8 @@ def reconcile_dataset_geography(
                         move_constraints_z["state_fips"] = explicit_sf[i]
                     if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit():
                         move_constraints_z["county_fips"] = cf_s
+                    if explicit_county_alias_name[i]:
+                        move_constraints_z["county"] = explicit_county_alias_name[i]
                     if place_s_un:
                         move_constraints_z["place_fips"] = place_s_un
                     if dist_c:
@@ -2973,69 +3098,38 @@ def reconcile_dataset_geography(
                 ].endswith("84000")
                 if raw_explicit_sf_all[i]:
                     prev_explicit_sf_by_hh[i] = set(raw_explicit_sf_all[i])
-                if cur_bg_strs[i]:
-                    prev_stale_sf_by_hh[i] = set(cur_stale_sf[i])
-                    prev_stale_mil_by_hh[i] = set(cur_stale_mil[i])
-                    prev_stale_flags_by_hh[i] = set(cur_stale_flags[i])
-                elif i in explicit_move_slots.get(y_str, ()):
-                    # Retain stale entries (including omitted columns) that were NOT
-                    # replaced by a different explicit value and still conflict with
-                    # the newly moved block (e.g. Dallas+stale in_nyc=True -> Oakland -> in_nyc=True).
-                    updated_cols_sf = explicit_sf_cols[i] | explicit_mil_cols[i]
-                    cand_stale_sf = set(cur_stale_sf[i]) | {
-                        (sc, sf_v)
-                        for (sc, sf_v) in prev_stale_sf_by_hh[i]
-                        if sc not in updated_cols_sf
-                    }
-                    prev_stale_sf_by_hh[i] = {
-                        (sc, sf_v)
-                        for (sc, sf_v) in cand_stale_sf
-                        if sf_v != prev_sf_by_hh[i]
-                    }
-                    prev_stale_mil_by_hh[i] = set(cur_stale_mil[i]) | {
-                        (sc, mil_v)
-                        for (sc, mil_v) in prev_stale_mil_by_hh[i]
-                        if sc not in updated_cols_sf
-                    }
-                    cand_stale_flags = set(cur_stale_flags[i]) | {
-                        (fk, fval)
-                        for (fk, fval) in prev_stale_flags_by_hh[i]
-                        if fk not in explicit_flags_raw[i]
-                    }
-                    kept_stale_flags: set[tuple[str, bool]] = set()
-                    for fk, fval in cand_stale_flags:
-                        try:
-                            _resolve_ds_cached(
-                                {"block_geoid": effective_bg[i], fk: fval}
-                            )
-                        except GeographyConflictError:
-                            kept_stale_flags.add((fk, fval))
-                    prev_stale_flags_by_hh[i] = kept_stale_flags
-                else:
-                    # Retire prior stale markers for any column that received a
-                    # different explicit value in this period (e.g. NY -> TX -> NY
-                    # or in_nyc=True -> False -> True).
-                    updated_cols_sf = explicit_sf_cols[i] | explicit_mil_cols[i]
-                    retained_prev_sf = {
-                        (sc, sf_v)
-                        for (sc, sf_v) in prev_stale_sf_by_hh[i]
-                        if sc not in updated_cols_sf
-                    }
-                    retained_prev_mil = {
-                        (sc, mil_v)
-                        for (sc, mil_v) in prev_stale_mil_by_hh[i]
-                        if sc not in updated_cols_sf
-                    }
-                    retained_prev_flags = {
-                        (fk, fval)
-                        for (fk, fval) in prev_stale_flags_by_hh[i]
-                        if fk not in explicit_flags_raw[i]
-                    }
-                    prev_stale_sf_by_hh[i] = set(cur_stale_sf[i]) | retained_prev_sf
-                    prev_stale_mil_by_hh[i] = set(cur_stale_mil[i]) | retained_prev_mil
-                    prev_stale_flags_by_hh[i] = (
-                        set(cur_stale_flags[i]) | retained_prev_flags
-                    )
+                # Unified stale-marker maintenance for explicit blocks, moves, and
+                # carried blocks: keep omitted or repeated stale markers that still
+                # conflict with effective_bg[i], and retire any column replaced by a
+                # different explicit value or now compatible with effective_bg[i].
+                updated_cols_sf = explicit_sf_cols[i] | explicit_mil_cols[i]
+                cand_stale_sf = set(cur_stale_sf[i]) | {
+                    (sc, sf_v)
+                    for (sc, sf_v) in prev_stale_sf_by_hh[i]
+                    if sc not in updated_cols_sf
+                }
+                prev_stale_sf_by_hh[i] = {
+                    (sc, sf_v)
+                    for (sc, sf_v) in cand_stale_sf
+                    if sf_v != prev_sf_by_hh[i]
+                }
+                prev_stale_mil_by_hh[i] = set(cur_stale_mil[i]) | {
+                    (sc, mil_v)
+                    for (sc, mil_v) in prev_stale_mil_by_hh[i]
+                    if sc not in updated_cols_sf
+                }
+                cand_stale_flags = set(cur_stale_flags[i]) | {
+                    (fk, fval)
+                    for (fk, fval) in prev_stale_flags_by_hh[i]
+                    if fk not in explicit_flags_raw[i]
+                }
+                kept_stale_flags: set[tuple[str, bool]] = set()
+                for fk, fval in cand_stale_flags:
+                    try:
+                        _resolve_ds_cached({"block_geoid": effective_bg[i], fk: fval})
+                    except GeographyConflictError:
+                        kept_stale_flags.add((fk, fval))
+                prev_stale_flags_by_hh[i] = kept_stale_flags
                 if explicit_cf_raw[i]:
                     cf_raw_i = explicit_cf_raw[i]
                     if len(cf_raw_i) == 5 and cf_raw_i.isascii() and cf_raw_i.isdigit():

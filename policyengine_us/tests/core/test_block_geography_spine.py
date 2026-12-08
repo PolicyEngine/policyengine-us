@@ -5945,3 +5945,67 @@ def test_us_round50_regressions():
         assert ms5.calculate("county_fips", 2026).tolist() == ["09007"]
         assert ms5.calculate("county", 2026).tolist() == ["MIDDLESEX_COUNTY_CT"]
         assert ms5.calculate("block_geoid", 2026).tolist()[0].startswith("09007")
+
+
+def test_us_round51_regressions():
+    """Round 51 regressions #1, #2, #3."""
+    import pandas as pd
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import Microsimulation
+
+    def _mk_yr(yr: int, **hh_extra) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [40.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=yr, person=person, **frames)
+
+    # 1. Explicit Oakland block in 2026 preserves omitted stale in_nyc=True from 2025.
+    ms1 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], in_nyc=[True]),
+                _mk_yr(2026, block_geoid=["060014061001002"]),
+                _mk_yr(2027, in_nyc=[True]),
+            ]
+        )
+    )
+    assert ms1.calculate("county_fips", 2027).tolist() == ["06001"]
+
+    # 2a. Interstate move from Manhattan to state_code="CA", in_ala=False -> Alpine 06003.
+    ms2a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["360610001001001"]),
+                _mk_yr(2026, state_code=["CA"], in_ala=[False]),
+            ]
+        )
+    )
+    assert ms2a.calculate("county_fips", 2026).tolist() == ["06003"]
+    assert ms2a.calculate("in_ala", 2026).tolist() == [False]
+
+    # 2b. Single-year dataset with state_code="CA", in_ala=False -> Alpine 06003.
+    ms2b = Microsimulation(dataset=_mk_yr(2026, state_code=["CA"], in_ala=[False]))
+    assert ms2b.calculate("county_fips", 2026).tolist() == ["06003"]
+    assert ms2b.calculate("in_ala", 2026).tolist() == [False]
+
+    # 3. CT planning region 09130 + compatible legacy county MIDDLESEX_COUNTY_CT resolves 090075411001004.
+    ms3 = Microsimulation(
+        dataset=_mk_yr(
+            2026,
+            state_code=["CT"],
+            county_fips=["09130"],
+            county=["MIDDLESEX_COUNTY_CT"],
+        )
+    )
+    assert ms3.calculate("block_geoid", 2026).tolist() == ["090075411001004"]
+    assert ms3.calculate("county_fips", 2026).tolist() == ["09007"]
