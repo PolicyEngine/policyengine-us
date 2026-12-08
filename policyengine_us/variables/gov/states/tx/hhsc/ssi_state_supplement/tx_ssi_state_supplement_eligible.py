@@ -50,7 +50,9 @@ class tx_ssi_state_supplement_eligible(Variable):
             person("is_ssi_eligible", period)
             & person("takes_up_ssi_if_eligible", period.this_year)
             & within_reduced_rate
-            & ~p.abolish_ssi
+            # abolish_ssi is a scalar Python bool, so negate it with `not`;
+            # `~` on a bool is integer inversion (~True == -2).
+            & (not p.abolish_ssi)
         )
         receives_ssi = person("receives_ssi", period)
         in_facility = person("is_in_medicaid_facility", period)
