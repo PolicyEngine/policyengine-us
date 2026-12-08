@@ -754,6 +754,7 @@ def resolve_situation_geography(
     inferred_slots_out: dict[str, set[int]] | None = None,
     post_supplied_out: dict[int, set[tuple[str, str]]] | None = None,
     coarse_slots_out: dict[str, set[int]] | None = None,
+    inherited_outlying_slots_out: dict[str, set[int]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a situation dict to ``block_geoid``."""
     import copy
@@ -767,6 +768,8 @@ def resolve_situation_geography(
             post_supplied_out.clear()
         if coarse_slots_out is not None:
             coarse_slots_out.clear()
+        if inherited_outlying_slots_out is not None:
+            inherited_outlying_slots_out.clear()
         return situation
 
     axis_vars_by_hh: dict[int, set[str]] = {}
@@ -840,6 +843,7 @@ def resolve_situation_geography(
     hh_plans: list[dict[str, Any]] = []
     inferred_carry_slots: dict[str, set[int]] = {}
     coarse_geo_slots: dict[str, set[int]] = {}
+    inherited_outlying_substate_slots: dict[str, set[int]] = {}
     territory_sf_years: set[str] = set()
     territory_cf_years: set[str] = set()
     military_sc_years: set[str] = set()
@@ -1040,6 +1044,10 @@ def resolve_situation_geography(
                     cur_cf_val = prev_outlying_cf
                     cur_pz_val = prev_outlying_pz
                     cur_pz3_val = prev_outlying_pz3
+                    if cur_cf_val or cur_pz_val or cur_pz3_val:
+                        inherited_outlying_substate_slots.setdefault(p_str, set()).add(
+                            hh_idx
+                        )
                 elif (
                     resolved.state_code in SUPPORTED_PASSTHROUGH_STATE_CODES
                     and resolved.state_code == prev_outlying_mil
@@ -1048,6 +1056,10 @@ def resolve_situation_geography(
                 ):
                     cur_pz_val = prev_outlying_pz
                     cur_pz3_val = prev_outlying_pz3
+                    if cur_pz_val or cur_pz3_val:
+                        inherited_outlying_substate_slots.setdefault(p_str, set()).add(
+                            hh_idx
+                        )
             if resolved.state_fips is not None:
                 resolved_state_fips[p_str] = resolved.state_fips
             if resolved.state_code:
@@ -1073,6 +1085,10 @@ def resolve_situation_geography(
                     any_territory_county = True
                     if p_str != "__scalar__":
                         territory_cf_years.add(p_str)
+                elif p_str != "__scalar__" and any_territory_county:
+                    # Explicit county-less outlying territory year (e.g. VI + ZIP3 008)
+                    # must emit "" in county_fips so later years do not revive an older county.
+                    territory_cf_years.add(p_str)
                 resolved_blocks[p_str] = ""
                 if p_str != "__scalar__":
                     if resolved.state_code in SUPPORTED_PASSTHROUGH_STATE_CODES:
@@ -1417,6 +1433,10 @@ def resolve_situation_geography(
         coarse_slots_out.clear()
         for y, idxs in coarse_geo_slots.items():
             coarse_slots_out[y] = set(idxs)
+    if inherited_outlying_slots_out is not None:
+        inherited_outlying_slots_out.clear()
+        for y, idxs in inherited_outlying_substate_slots.items():
+            inherited_outlying_slots_out[y] = set(idxs)
 
     if post_supplied_out is not None:
         post_supplied_out.clear()
@@ -6333,6 +6353,37 @@ def prepare_post_init_geography_input(
                         continue
                     except GeographyConflictError:
                         pass
+        cur_mil_code = (
+            existing_military_code[idx] if idx < len(existing_military_code) else ""
+        )
+        if cur_mil_code in SUPPORTED_PASSTHROUGH_STATE_CODES and (
+            variable_name
+            not in ("state_code_str", "state_code", "state_name", "state_fips")
+            or _canon_state_code_for_scoping(str(v)) == cur_mil_code
+            or (variable_name == "state_fips" and str(v).strip() in ("0", "0.0"))
+        ):
+            try:
+                resolved_list.append(
+                    resolve_block_geoid(
+                        {
+                            "state_code_str": cur_mil_code,
+                            variable_name: v,
+                            **_postal_extras(),
+                        }
+                    )
+                )
+                continue
+            except GeographyConflictError:
+                if _postal_extras():
+                    try:
+                        resolved_list.append(
+                            resolve_block_geoid(
+                                {"state_code_str": cur_mil_code, variable_name: v}
+                            )
+                        )
+                        continue
+                    except GeographyConflictError:
+                        pass
         # When editing a sub-state variable (e.g. cross-state ZIP 89439 or
         # multi-state non-ZCTA ZIP 84048) on a household with an explicit
         # existing state/county, preserve the compatible county or state rather
@@ -6673,6 +6724,12 @@ def apply_post_init_geography_input(
         barrier_slots = {k: set(v) for k, v in raw_barriers.items()}
         raw_explicit_moves = getattr(simulation, "_explicit_move_slots", None) or {}
         explicit_move_slots = {k: set(v) for k, v in raw_explicit_moves.items()}
+        raw_inherited_outlying = (
+            getattr(simulation, "_inherited_outlying_substate_slots", None) or {}
+        )
+        inherited_outlying_slots = {
+            k: set(v) for k, v in raw_inherited_outlying.items()
+        }
         edited_indices: set[int] = set(
             prepared.get("edited_indices")
             if prepared.get("edited_indices") is not None
@@ -6939,6 +6996,7 @@ def apply_post_init_geography_input(
             mixed_newly_barred: set[int] = set()
             stopped_here: set[int] = set()
             stopped_explicit_fine_rows: set[int] = set()
+            cleared_inherited_fy_rows: set[int] = set()
             for idx in list(active_rows):
                 if idx in barrier_in_fy or idx in explicit_move_in_fy:
                     # Explicit move barrier at fy stops carry on every edit,
@@ -6985,6 +7043,26 @@ def apply_post_init_geography_input(
                     stopped_explicit_fine_rows.add(idx)
                 elif is_sf_input and sf_fy_arr is not None:
                     # Explicit non-inferred state_fips input (e.g. territory) stops carry.
+                    # If fy had inherited outlying county/ZIP from an earlier year on a
+                    # state-only repeat and the edited year now has a DIFFERENT state (e.g.
+                    # inserting 2026 AE between 2025 VI+00801 and 2027 VI), clear fy's
+                    # stale inherited county/ZIP/ZIP3 while keeping fy's explicit state.
+                    inherited_fy = inherited_outlying_slots.get(fy, set())
+                    if idx in inherited_fy:
+                        fy_sf_i = (
+                            int(np.asarray(sf_fy_arr).tolist()[idx])
+                            if idx < len(np.asarray(sf_fy_arr).tolist())
+                            else -1
+                        )
+                        new_sf_i = (
+                            0
+                            if resolved_list[idx].state_code
+                            in SUPPORTED_PASSTHROUGH_STATE_CODES
+                            else int(resolved_list[idx].state_fips or 0)
+                        )
+                        if fy_sf_i != new_sf_i:
+                            cleared_inherited_fy_rows.add(idx)
+                            inherited_fy.discard(idx)
                     active_rows.discard(idx)
                 elif is_bg_input and bg_fy_arr is not None and not cur_fy_bgs[idx]:
                     # Blank "" slot in a mixed block_geoid column: check explicit
@@ -7002,6 +7080,23 @@ def apply_post_init_geography_input(
             if mixed_newly_barred:
                 barrier_slots.setdefault(fy, set()).update(mixed_newly_barred)
                 simulation._geo_barrier_slots = barrier_slots
+
+            if cleared_inherited_fy_rows:
+                simulation._inherited_outlying_substate_slots = inherited_outlying_slots
+                for clear_var in ("county_fips", "zip_code", "three_digit_zip_code"):
+                    if clear_var not in simulation.tax_benefit_system.variables:
+                        continue
+                    cv_arr = _explicit_input_array(clear_var, fy_period)
+                    if cv_arr is None:
+                        continue
+                    cv_vals = [
+                        _clean_geo_str(v) for v in np.asarray(cv_arr).tolist()[:n_hh]
+                    ]
+                    while len(cv_vals) < n_hh:
+                        cv_vals.append("")
+                    for c_idx in cleared_inherited_fy_rows:
+                        cv_vals[c_idx] = ""
+                    super_set_input(clear_var, fy, np.array(cv_vals, dtype=str))
 
             if not carry_rows:
                 stopped_for_coarse = stopped_here | stopped_explicit_fine_rows
@@ -8146,6 +8241,7 @@ def install_geography_spine_sync() -> None:
         local_inferred_slots: dict[str, set[int]] | None = None
         local_post_supplied: dict[int, set[tuple[str, str]]] | None = None
         local_coarse_slots: dict[str, set[int]] | None = None
+        local_inherited_outlying_slots: dict[str, set[int]] | None = None
         if is_us:
             (
                 axis_targets_by_var_year,
@@ -8159,12 +8255,14 @@ def install_geography_spine_sync() -> None:
                 local_inferred_slots = {}
                 local_post_supplied = {}
                 local_coarse_slots = {}
+                local_inherited_outlying_slots = {}
                 call_input = resolve_situation_geography(
                     input_dict,
                     default_period=self.default_period,
                     inferred_slots_out=local_inferred_slots,
                     post_supplied_out=local_post_supplied,
                     coarse_slots_out=local_coarse_slots,
+                    inherited_outlying_slots_out=local_inherited_outlying_slots,
                 )
         use_staging = is_us and _is_populated_us_simulation(simulation)
         if use_staging:
@@ -8217,6 +8315,25 @@ def install_geography_spine_sync() -> None:
                     else:
                         sim._coarse_geo_slots = {
                             k: set(v) for k, v in local_coarse_slots.items()
+                        }
+                if local_inherited_outlying_slots is not None:
+                    n_hh = sim.household.count
+                    if (
+                        proto_hh_count
+                        and proto_hh_count > 0
+                        and n_hh > proto_hh_count
+                        and n_hh % proto_hh_count == 0
+                    ):
+                        copies = n_hh // proto_hh_count
+                        sim._inherited_outlying_substate_slots = {
+                            k: {
+                                c * proto_hh_count + i for c in range(copies) for i in v
+                            }
+                            for k, v in local_inherited_outlying_slots.items()
+                        }
+                    else:
+                        sim._inherited_outlying_substate_slots = {
+                            k: set(v) for k, v in local_inherited_outlying_slots.items()
                         }
                 if axis_targets_by_var_year or axis_targets_any_year:
                     resolve_simulation_geography(

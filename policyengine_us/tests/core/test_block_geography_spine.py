@@ -9075,3 +9075,104 @@ def test_round75_us_fixes():
     for yr in (2025, 2026, 2027, 2028):
         assert sim_mil_z3.calculate("state_code_str", yr).tolist() == ["AE"]
         assert sim_mil_z3.calculate("three_digit_zip_code", yr).tolist() == ["090"]
+
+
+def test_round76_us_fixes():
+    """Round 76 US regressions:
+    - P0 #1: Inserting 2026 AE via set_input between 2025 VI+00801 and 2027 VI-only
+      clears 2027's inherited county 78030, ZIP 00801, and housing assistance ($0).
+    - P0 #2: 2025 VI+00801 -> 2026 VI+ZIP3 008 -> 2027 unset does NOT revive 78030 in 2027.
+    - P1 #1: Reasserting state_code_str="AE" in 2026 preserves military ZIP3 "090" in 2026-2027.
+    """
+    from policyengine_us import Simulation
+
+    # P0 #1: Post-init 2026 AE clears inherited 2027 VI county/ZIP/assistance.
+    sim_ins_ae = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {"2025": 35, "2026": 35, "2027": 35},
+                    "employment_income": {"2027": 10_000},
+                    "pre_subsidy_rent": {"2027": 40_000},
+                }
+            },
+            "spm_units": {
+                "spm": {
+                    "members": ["adult"],
+                    "spm_unit_tenure_type": {"2027": "RENTER"},
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "bedrooms": {"2027": 2},
+                    "state_code_str": {"2025": "VI", "2027": "VI"},
+                    "zip_code": {"2025": "00801"},
+                }
+            },
+        }
+    )
+    assert float(sim_ins_ae.calculate("housing_assistance", 2027)[0]) == pytest.approx(
+        14_604.0, abs=1.0
+    )
+    sim_ins_ae.set_input("state_code_str", 2026, ["AE"])
+    assert sim_ins_ae.calculate("state_code_str", 2027).tolist() == ["VI"]
+    assert sim_ins_ae.calculate("county_fips", 2027).tolist() == [""]
+    assert sim_ins_ae.calculate("zip_code", 2027).tolist() == [""]
+    assert float(sim_ins_ae.calculate("housing_assistance", 2027)[0]) == pytest.approx(
+        0.0
+    )
+
+    # P0 #2: 2025 VI+00801 -> 2026 VI+ZIP3 008 -> 2027 unset keeps blank county and $0 in 2026-2027.
+    sim_z3_bar = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {"2025": 35, "2026": 35, "2027": 35},
+                    "employment_income": {"2026": 10_000, "2027": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000, "2027": 40_000},
+                }
+            },
+            "spm_units": {
+                "spm": {
+                    "members": ["adult"],
+                    "spm_unit_tenure_type": {"2026": "RENTER", "2027": "RENTER"},
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "bedrooms": {"2026": 2, "2027": 2},
+                    "state_code_str": {"2025": "VI", "2026": "VI"},
+                    "zip_code": {"2025": "00801"},
+                    "three_digit_zip_code": {"2026": "008"},
+                }
+            },
+        }
+    )
+    assert sim_z3_bar.calculate("county_fips", 2026).tolist() == [""]
+    assert float(sim_z3_bar.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        0.0
+    )
+    assert sim_z3_bar.calculate("county_fips", 2027).tolist() == [""]
+    assert float(sim_z3_bar.calculate("housing_assistance", 2027)[0]) == pytest.approx(
+        0.0
+    )
+
+    # P1 #1: Reasserting AE via set_input("state_code_str", 2026, ["AE"]) preserves ZIP3 "090".
+    sim_re_ae = Simulation(
+        situation={
+            "people": {"adult": {"age": {"2025": 35, "2026": 35, "2027": 35}}},
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "state_code_str": {"2025": "AE"},
+                    "three_digit_zip_code": {"2025": "090"},
+                }
+            },
+        }
+    )
+    sim_re_ae.set_input("state_code_str", 2026, ["AE"])
+    assert sim_re_ae.calculate("state_code_str", 2026).tolist() == ["AE"]
+    assert sim_re_ae.calculate("three_digit_zip_code", 2026).tolist() == ["090"]
+    assert sim_re_ae.calculate("three_digit_zip_code", 2027).tolist() == ["090"]

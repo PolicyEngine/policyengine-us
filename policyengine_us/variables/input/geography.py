@@ -328,6 +328,7 @@ class county_fips(Variable):
         )
         if prior_periods:
             blocked_rows: set[int] = set()
+            inferred_slots = getattr(simulation, "_inferred_geo_slots", None) or {}
             for kp in prior_periods:
                 kp_sf = np.asarray(household("state_fips", kp), dtype=np.int64)
                 for idx in np.flatnonzero(missing).tolist():
@@ -337,6 +338,8 @@ class county_fips(Variable):
                     if kp_sf_i != int(cur_sf[idx]):
                         blocked_rows.add(idx)
 
+                kp_y = str(kp.start.year)
+                kp_inferred = inferred_slots.get(kp_y, set())
                 cf_arr = _stored_holder_input(cf_holder, "county_fips", kp)
                 if cf_arr is not None:
                     cf_list = np.asarray(cf_arr).tolist()
@@ -348,10 +351,22 @@ class county_fips(Variable):
                         sf_i = int(cur_sf[idx])
                         raw = cf_list[idx]
                         if raw is None:
+                            if (
+                                idx not in kp_inferred
+                                and sf_i in OUTLYING_TERRITORY_STATE_FIPS
+                            ):
+                                blocked_rows.add(idx)
                             continue
                         text = (
                             raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                         ).strip()
+                        if not text:
+                            if (
+                                idx not in kp_inferred
+                                and sf_i in OUTLYING_TERRITORY_STATE_FIPS
+                            ):
+                                blocked_rows.add(idx)
+                            continue
                         if "." in text:
                             lead, _, frac = text.partition(".")
                             if (
