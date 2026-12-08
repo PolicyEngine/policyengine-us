@@ -412,3 +412,50 @@
     ssi_countable_income: [0, 0]
     # The switch is used as given, so Hawaii's rule adds nothing back.
     medicaid_medically_needy_ssi_countable_income_monthly: [0, 0]
+
+- name: Case 18, Connecticut counts a parent's interest in each blind child's assistance unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 11
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        other_medical_expenses: 13_541
+      person2:
+        age: 12
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        other_medical_expenses: 13_541
+      person3:
+        age: 45
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 120_000
+        bank_account_assets: 1_200
+        taxable_interest_income: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    ssi_countable_income: [23_541, 23_541, 0]
+    # With the model's SSI deductions, the interest adds 30 to each unit.
+    # 23,571 - 13,541 = 10,030, above Connecticut's 10,020 model limit.
+    medicaid_medically_needy_ssi_countable_income_monthly: [23_571, 23_571, 0]
+    is_medically_needy_for_medicaid: [false, false, false]
