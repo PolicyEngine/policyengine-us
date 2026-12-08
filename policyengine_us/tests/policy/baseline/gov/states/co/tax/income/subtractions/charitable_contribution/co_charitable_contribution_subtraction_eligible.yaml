@@ -72,6 +72,10 @@
     separate_filer_itemizes: true
     employment_income: 20_000
     charitable_cash_donations: 800
+    # No other itemized deductions, including imputed sales taxes.
+    state_sales_tax: 0
+    local_sales_tax: 0
+    state_withheld_income_tax: 0
   output:
     # Section 63(c)(6)(A) sets the basic standard deduction to zero.
     basic_standard_deduction: 0
