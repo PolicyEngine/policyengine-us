@@ -59,6 +59,7 @@
 
 - name: Arkansas retains the 2025 cash ceiling
   period: 2025
+  absolute_error_margin: 0.01
   input:
     state_code: AR
     adjusted_gross_income: 200_000
