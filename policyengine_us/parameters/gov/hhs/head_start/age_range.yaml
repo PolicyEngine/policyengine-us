@@ -1,4 +1,4 @@
-description: The Administration for Children and Families limits Head Start participants to children within this age range.
+description: PolicyEngine approximates the Head Start Preschool age range with these brackets when the applicable compulsory school age is unavailable.
 
 brackets:
   - threshold:

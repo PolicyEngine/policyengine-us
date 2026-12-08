@@ -60,3 +60,54 @@
     is_head_start_income_eligible: true
   output:
     is_head_start_eligible: true
+
+- name: Washington Head Start Preschool includes children who turn three by August 31
+  period: 2026
+  input:
+    people:
+      turns_three_august_31:
+        age: 2
+        # WAC 392-335-010 sets the ordinary kindergarten cutoff at August 31.
+        head_start_age_at_public_school_cutoff: 3
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      turns_three_september_1:
+        age: 2
+        head_start_age_at_public_school_cutoff: 2
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+    households:
+      household:
+        members: [turns_three_august_31, turns_three_september_1]
+        state_code: WA
+  output:
+    # 45 CFR 1302.12(b)(2)(i) includes children who turn three on the cutoff date.
+    is_head_start_eligible: [true, false]
+
+- name: Washington Head Start Preschool includes children up to the compulsory attendance age
+  period: 2026
+  input:
+    people:
+      unenrolled_six_year_old:
+        age: 6
+        # RCW 28A.225.010 and .015 generally require attendance from age eight.
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      eight_year_old:
+        age: 8
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      nine_year_old:
+        age: 9
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+    households:
+      household:
+        members: [unenrolled_six_year_old, eight_year_old, nine_year_old]
+        state_code: WA
+  output:
+    # 45 CFR 1302.12(b)(2)(ii) includes children at the compulsory age.
+    is_head_start_eligible: [true, true, false]
