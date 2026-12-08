@@ -8,6 +8,15 @@ AL:
 AR:
   2010-01-01: 0
   2021-10-01: 138
+  # FY 2025 Appendix D sets the expense allowance at $190 before the $35 disregard.
+  2024-10-01:
+    value: 155
+    metadata:
+      reference:
+        - title: Arkansas SNAP certification manual, Appendix D, FY 2025 standards
+          href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-04.05.2025.pdf#page=42
+        - title: Arkansas SNAP policy directives, standard medical deduction budgeting
+          href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Directives.pdf#page=119
 AZ:
   2010-01-01: 0
   2021-10-01: 0
@@ -16,7 +25,14 @@ AZ:
     metadata:
       reference:
         - title: Arizona Department of Economic Security | CNAP Manual, NA Medical Expenses and Deduction
-          href: https://dbmefaapolicy.azdes.gov/index.html#page/FAA5/NA_Medical_Expenses_and_Deduction.html
+          href: https://dbmefaapolicy.azdes.gov/Archived_Policy/baggage/FAA5.I03E_MedicalExpenses_PS.pdf#page=1
+  # Arizona raises the expense allowance to $195 before the $35 disregard.
+  2026-10-01:
+    value: 160
+    metadata:
+      reference:
+        - title: Arizona DES, Nutrition Assistance frequently asked questions, medical expense deduction
+          href: https://des.az.gov/services/basic-needs/food-assistance/nutrition-assistance-na/nutrition-assistance-frequently-asked
 CA:
   2010-01-01: 0
   2021-10-01: 120
@@ -49,7 +65,13 @@ FL:
 GA:
   2010-01-01: 0
   2021-10-01: 150
-  2023-10-01: 136
+  # Georgia DFCS section 3614 gives $196 less the $35 disregard.
+  2023-10-01:
+    value: 161
+    metadata:
+      reference:
+        - title: Georgia DFCS SNAP policy manual, section 3614
+          href: https://pamms.dhs.ga.gov/dfcs/snap/3614/
 GU:
   2010-01-01: 0
   2021-10-01: 0
@@ -59,24 +81,59 @@ HI:
 IA:
   2010-01-01: 0
   2021-10-01: 110
-  2023-10-01: 125
+  # The Iowa manual gives the net deduction after the $35 disregard.
+  2023-10-01:
+    value: 140
+    metadata:
+      reference:
+        - title: "Iowa HHS General Letter 7-E-123 and SNAP Income manual #page 1,5"
+          href: https://hhs.iowa.gov/media/3635/download#page=1
+  2025-10-01:
+    value: 175
+    metadata:
+      reference:
+        - title: "Iowa HHS General Letter 7-E-126 and SNAP Income manual #page 1,12"
+          href: https://hhs.iowa.gov/media/18790/download?inline=#page=1
 ID:
   2010-01-01: 0
   2021-10-01: 144
 IL:
   2010-01-01: 0
   2021-10-01: 200
-  2023-10-01: 185
+  # The ordinary-household standard is $150 after the $35 disregard.
+  2023-10-01:
+    value: 150
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2024 Quality Control technical documentation, table F.4
+          href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
+        - title: Illinois Register, 89 Ill. Adm. Code 121.63(h)
+          href: https://www.ilsos.gov/content/dam/departments/index/register/volume48/register_volume48_29.pdf#page=167
 IN:
   2010-01-01: 0
   2021-10-01: 0
 KS:
   2010-01-01: 0
   2021-10-01: 140
-  2023-10-01: 175
+  # The $175 standard expense yields a net $140 deduction after the $35 disregard.
+  2023-10-01:
+    value: 140
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2024 Quality Control technical documentation, table F.4
+          href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
+        - title: Kansas DCF EES Policy Memo 25-12-10, Standard Medical Deduction
+          href: https://content.dcf.ks.gov/EES/KEESM/Policy_Memo/25-12-10%20Standard%20Medical%20Deduction.htm
 KY:
   2010-01-01: 0
   2021-10-01: 0
+  # The August 2025 manual specifies one $137 deduction per household ($172 - $35).
+  2025-08-01:
+    value: 137
+    metadata:
+      reference:
+        - title: Kentucky DCBS SNAP operations manual, MS 5420
+          href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=201
 LA:
   2010-01-01: 0
   2021-10-01: 0
@@ -104,6 +161,13 @@ MI:
       reference:
         - title: Michigan Department of Health & Human Services | FAP ALLOWABLE EXPENSES AND EXPENSE BUDGETING | MEDICAL EXPENSES | Standard Medical Deduction (SMD)
           href: https://dhhs.michigan.gov/olmweb/ex/BP/Public/BEM/554.pdf#page=9
+  # BPB 2026-025 raises the net standard from $165 to $205.
+  2026-10-01:
+    value: 205
+    metadata:
+      reference:
+        - title: Michigan MDHHS Bridges Policy Bulletin 2026-025
+          href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BPB/2026-025.pdf#page=4
 MN:
   2010-01-01: 0
   2021-10-01: 0
@@ -122,8 +186,17 @@ NC:
   2021-10-01: 0
 ND:
   2010-01-01: 0
-  2021-10-01: 165
-  2023-10-01: 200
+  # The state budgeting example subtracts $35 from the $175 standard expense.
+  2021-10-01:
+    value: 140
+    metadata:
+      reference:
+        - title: North Dakota SNAP policy manual, section 430-05-55-20-07
+          href: https://www.nd.gov/dhs/policymanuals/43005/Content/430_05_55_20_07.htm
+        - title: North Dakota SNAP Manual Letter 3858, calculating income and benefit level
+          href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=28
+        - title: North Dakota SNAP policy manual, section 802
+          href: https://www.nd.gov/dhs/policymanuals/SNAP/Content/802%20Medical.htm
 NE:
   2010-01-01: 0
   2021-10-01: 0
@@ -170,7 +243,15 @@ SC:
 SD:
   2010-01-01: 0
   2021-10-01: 165
-  2023-10-01: 180
+  # South Dakota DSS budgets $200 less the $35 disregard.
+  2023-10-01:
+    value: 165
+    metadata:
+      reference:
+        - title: USDA SNAP FY 2024 Quality Control technical documentation, table F.4
+          href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
+        - title: South Dakota DSS SNAP policy and procedure manual, section 10210
+          href: https://dss.sd.gov/docs/economicassistance/snap/snapmanual.pdf#page=189
 TN:
   2010-01-01: 0
   2021-10-01: 0
@@ -204,6 +285,15 @@ WY:
   2010-01-01: 0
   2021-10-01: 0
   2023-01-01: 138
+  # Wyoming DFS section 907(P) gives $175 less the $35 disregard.
+  2025-10-01:
+    value: 140
+    metadata:
+      reference:
+        - title: Wyoming DFS SNAP and POWER policy manual, section 907(P)
+          href: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+        - title: Wyoming DFS SNAP income limits, Table I
+          href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-i-snap-income-limits/
 metadata:
   label: SNAP standard medical deduction
   reference:
