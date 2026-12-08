@@ -1,3 +1,10 @@
+## [2.180.7] - 2026-12-08
+
+### Fixed
+
+- Correct Alabama ALL Kids premium tier income limits and charge only for enrolled children.
+
+
 ## [2.180.6] - 2026-12-08
 
 ### Changed
