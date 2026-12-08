@@ -67,12 +67,17 @@ class tax_unit_itemizes(Variable):
         if parameters(period).gov.simulation.branch_to_determine_itemization:
             itemizing_tax = tax_unit("tax_liability_if_itemizing", period)
             standard_tax = tax_unit("tax_liability_if_not_itemizing", period)
-            if period.start.year >= 2025:
-                # C.R.S. 39-22-104(4)(m)(I) ties the Colorado charitable
-                # subtraction to claiming the federal basic standard deduction.
+            if period.start.year >= 2022:
+                # C.R.S. 39-22-104(4)(m)(I) gives the Colorado charitable
+                # subtraction only to filers who claim the federal basic
+                # standard deduction, so the election changes Colorado tax.
+                # Colorado's guidance also bars dependents. The 2021 return
+                # barred filers who deducted gifts federally, so start in 2022.
                 colorado = (
-                    tax_unit.household("state_code", period) == StateCode.CO
-                ) & (tax_unit("basic_standard_deduction", period) > 0)
+                    (tax_unit.household("state_code", period) == StateCode.CO)
+                    & (tax_unit("basic_standard_deduction", period) > 0)
+                    & ~tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+                )
                 if colorado.any():
                     co_itemizing_tax = get_itemization_branch(
                         tax_unit, period, itemizes=True

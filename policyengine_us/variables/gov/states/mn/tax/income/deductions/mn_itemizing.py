@@ -21,7 +21,7 @@ class mn_itemizing(Variable):
         itm_ded = tax_unit("mn_itemized_deductions", period)
         return itm_ded > std_ded
 
-    def formula_2026(tax_unit, period, parameters):
+    def formula_2021(tax_unit, period, parameters):
         standard = add(
             tax_unit,
             period,

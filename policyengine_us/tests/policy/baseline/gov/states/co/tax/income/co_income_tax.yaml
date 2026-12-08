@@ -2,14 +2,15 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     state_code: CO
     age: 30
     employment_income: 25_532
     real_estate_taxes: 6_000
     charitable_cash_donations: 9_320
   output:
-    # Itemizing saves $0.04 federally. The state adds back $0.408 of SALT,
-    # so itemizing costs $9,782 * 4.4% - $19 = $411.41 in Colorado.
+    # Itemizing saves $0.04 federally but raises Colorado tax from $23.33
+    # to $9,782 * 4.4% - $19 = $411.41, after a $0.408 SALT addback.
     tax_unit_itemizes: false
     income_tax: 978.20  # ($25,532 - $15,750) * 10%
     co_charitable_contribution_subtraction: 8_820  # $9,320 - $500
@@ -20,6 +21,7 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     state_code: CO
     age: 30
     employment_income: 25_532
@@ -34,18 +36,53 @@
     co_taxable_income: 6_532  # $25,532 - $19,000 after the SALT addback
     co_income_tax: 268.41  # $6,532 * 4.4% - $19
 
-- name: Colorado filer keeps the federal election in 2024
+- name: Colorado subtraction makes the federal standard deduction cheaper in 2024
   period: 2024
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     state_code: CO
     age: 30
     employment_income: 25_532
     real_estate_taxes: 6_000
     charitable_cash_donations: 9_320
   output:
-    # Itemized deductions of $15,784.61 exceed the $14,600 standard deduction.
+    # Itemizing ($15,784.61) gives $974.74 + $257.01 = $1,231.75 in combined
+    # tax. The standard deduction gives $1,093.20 - $87.24 = $1,005.96.
+    tax_unit_itemizes: false
+    income_tax: 1_093.20  # ($25,532 - $14,600) * 10%
+    co_charitable_contribution_subtraction: 8_820  # $9,320 - $500
+    co_taxable_income: 2_112  # $25,532 - $14,600 - $8,820
+    co_income_tax: -87.24  # $2,112 * 4.25% - $177
+
+- name: Colorado tax doesn't enter the 2021 federal election
+  period: 2021
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    state_code: CO
+    age: 30
+    employment_income: 25_532
+    real_estate_taxes: 6_000
+    charitable_cash_donations: 9_320
+  output:
+    # Itemized deductions of at least $15,320 exceed the $12,550 standard
+    # deduction, so the federal comparison alone decides.
     tax_unit_itemizes: true
     co_charitable_contribution_subtraction: 0
-    co_taxable_income: 10_212  # $25,532 - $15,320 after the SALT addback
-    co_income_tax: 257.01  # $10,212 * 4.25% - $177
+
+- name: Colorado subtraction doesn't enter a dependent filer's federal election
+  period: 2025
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    state_code: CO
+    age: 22
+    employment_income: 25_532
+    real_estate_taxes: 6_000
+    charitable_cash_donations: 9_320
+    head_or_spouse_is_dependent_elsewhere: true
+  output:
+    # The dependent standard deduction is min($15,750, $25,532 + $450) =
+    # $15,750. Itemizing $15,750.41 saves $0.04 federally, so the filer
+    # itemizes and takes no Colorado subtraction.
+    tax_unit_itemizes: true
+    co_charitable_contribution_subtraction: 0
