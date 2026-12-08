@@ -13595,6 +13595,7 @@
       2026-01: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false]
 
 - name: "Case 95, Batch 9 Round-20 regressions (AL $262,144.07 QIT deposit residual tie, WI June 15 birthday couple SEIE, WI blank-day historical receipt-order later-month cap, MI/RI explicit $7,085 adjusted wages + $131,072.02 reported gross wages ties, and RI inline July companion preserving June $6,000 source)."
+  keywords: [ltss-followup-wi]
   input:
     people:
       al_qit_262144_07_tie_pass:
@@ -13630,7 +13631,9 @@
         is_full_time_student: {2026: true}
         medicaid_ltss_reported_gross_earned_income: {2026-06: 1_000}
       wi_hist_blank_day_later_cap_app_fail:
-        # Historical receipt-order comparator (Jan blank non-student vs student day 15): non-student gets Jan $30 irregular -> student uses full $2,410 in Jan -> May has $90 SEIE left -> deductible $11,701.68 > $11,700 -> False (buggy student-first would give $11,686.68 -> True).
+        # Blank receipt day gives the non-student the $30 January exclusion.
+        # The student uses $2,410 in January, leaving $90 of SEIE in May.
+        # The $11,716.68 deductible exceeds $11,710 in expenses.
         age: {2026: 75}
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_setting:
@@ -13671,7 +13674,7 @@
           2026-06: 3_500
         medicaid_ltss_reported_gross_earned_income: {2026-01: 30}
         medicaid_ltss_infrequent_or_irregular_earned_income: {2026-01: 30}
-        medicaid_ltss_medically_needy_expenses: {2026-06: 11_700}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 11_710}
       wi_hist_blank_day_later_cap_sp:
         age: {2026: 20}
         is_full_time_student: {2026: true}
@@ -13727,6 +13730,148 @@
     is_medicaid_ltss_income_eligible:
       2026-06: [false, false, false, false, false, false, false]
       2026-07: [true, true, false, false, false, true, true]
+
+# Five couple months and the November individual month contribute $10,533.35.
+# The June birthday allows the spouse's June wages to use $2,410 of SEIE.
+# October adds ($2,410 - $90 - $65) / 2 = $1,127.50 to the deductible.
+- name: Wisconsin June birthday consumes SEIE in later-month history
+  keywords: [ltss-followup-wi]
+  input:
+    people:
+      applicant:
+        age: {2026: 64}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 6}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting:
+          {2026-06: UNKNOWN, 2026-07: UNKNOWN, 2026-08: UNKNOWN, 2026-09: UNKNOWN, 2026-10: UNKNOWN, 2026-11: INSTITUTIONAL}
+        medicaid_ltss_waiver:
+          {2026-06: NONE, 2026-07: NONE, 2026-08: NONE, 2026-09: NONE, 2026-10: NONE, 2026-11: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          {2026-06: 2, 2026-07: 2, 2026-08: 2, 2026-09: 2, 2026-10: 2, 2026-11: 1}
+        medicaid_ltss_has_community_spouse:
+          {2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: true}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-11: 5}
+        medicaid_ltss_reported_gross_unearned_income:
+          {2026-06: 3_500, 2026-07: 3_500, 2026-08: 3_500, 2026-09: 3_500, 2026-10: 3_500, 2026-11: 3_500}
+        medicaid_ltss_medically_needy_expenses: {2026-11: 11_000}
+      spouse:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_reported_gross_earned_income:
+          {2026-06: 2_410, 2026-07: 2_410, 2026-08: 2_410, 2026-09: 2_410, 2026-10: 2_410, 2026-11: 0}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: WI}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-11: [false, false]
+
+# The July birthday leaves the applicant below 65 in June.
+# June wages add ($1,000 - $65) / 2 = $467.50 to the $12,426.67 deductible.
+- name: Wisconsin July birthday cannot exclude June spouse wages
+  keywords: [ltss-followup-wi]
+  input:
+    people:
+      applicant:
+        age: {2026: 65}
+        birth_year: {2026: 1961}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        medicaid_ltss_setting: {2026-06: UNKNOWN, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 2, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: false, 2026-07: true}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-07: 1}
+        medicaid_ltss_reported_gross_unearned_income:
+          {2026-06: 3_500, 2026-07: 3_500, 2026-08: 3_500, 2026-09: 3_500, 2026-10: 3_500, 2026-11: 3_500}
+        medicaid_ltss_medically_needy_expenses: {2026-07: 12_427}
+      spouse:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_reported_gross_earned_income: {2026-06: 1_000}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: WI}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-07: [false, false]
+
+# The May wages use $2,410 of SEIE after four one-person months.
+# The $12,452.50 deductible falls below $12,453 in expenses.
+- name: Wisconsin earlier one-person group preserves May SEIE with prior spouse wages
+  keywords: [ltss-followup-wi]
+  input:
+    people:
+      applicant:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          {2026-01: UNKNOWN, 2026-02: UNKNOWN, 2026-03: UNKNOWN, 2026-04: UNKNOWN, 2026-05: UNKNOWN, 2026-06: INSTITUTIONAL}
+        medicaid_ltss_waiver:
+          {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 2, 2026-06: 1}
+        medicaid_ltss_has_community_spouse:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: true}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-06: 5}
+        medicaid_ltss_reported_gross_unearned_income:
+          {2026-01: 3_500, 2026-02: 3_500, 2026-03: 3_500, 2026-04: 3_500, 2026-05: 3_500, 2026-06: 3_500}
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 30}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-01: 30}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 12_453}
+      spouse:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_reported_gross_earned_income:
+          {2026-01: 2_410, 2026-02: 2_410, 2026-03: 2_410, 2026-04: 2_410, 2026-05: 2_410, 2026-06: 0}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-01: 30}
+        medicaid_ltss_infrequent_or_irregular_earned_income_receipt_day: {2026-01: 15}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: WI}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, false]
+
+- name: Wisconsin earlier one-person group preserves May SEIE without prior spouse wages
+  keywords: [ltss-followup-wi]
+  input:
+    people:
+      applicant:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting:
+          {2026-01: UNKNOWN, 2026-02: UNKNOWN, 2026-03: UNKNOWN, 2026-04: UNKNOWN, 2026-05: UNKNOWN, 2026-06: INSTITUTIONAL}
+        medicaid_ltss_waiver:
+          {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size:
+          {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 2, 2026-06: 1}
+        medicaid_ltss_has_community_spouse:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: true}
+        wi_medicaid_ltss_deductible_budget_start_offset: {2026-06: 5}
+        medicaid_ltss_reported_gross_unearned_income:
+          {2026-01: 3_500, 2026-02: 3_500, 2026-03: 3_500, 2026-04: 3_500, 2026-05: 3_500, 2026-06: 3_500}
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 30}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-01: 30}
+        medicaid_ltss_medically_needy_expenses: {2026-06: 12_453}
+      spouse:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        medicaid_ltss_reported_gross_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 2_410, 2026-06: 0}
+        medicaid_ltss_infrequent_or_irregular_earned_income: {2026-01: 30}
+        medicaid_ltss_infrequent_or_irregular_earned_income_receipt_day: {2026-01: 15}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: WI}}
+  output:
+    is_medicaid_ltss_income_eligible:
+      2026-06: [true, false]
 
 - name: Batch 9 Round-21 MI/WI/RI policy P1 regressions (MI $131,072.04 adjusted-wage tie, RI $3,002.01 pathway residual isolation, RI $150,000.02 explicit CSRA tie, WI/RI covering hospital span, WI pre-65 July-15 DOB couple SEIE)
   input:

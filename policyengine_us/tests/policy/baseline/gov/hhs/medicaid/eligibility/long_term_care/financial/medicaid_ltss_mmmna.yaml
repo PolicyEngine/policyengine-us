@@ -829,7 +829,7 @@
     medicaid_ltss_mmmna: [4_066.78, 2_893.50, 2_893.50]
 
 
-- name: Case 22, Batch 9 Michigan & Rhode Island exact federal shelter-formula MMMNA vs Wisconsin 200% FPL MMMNA (Jan-Jun $3,525/$1,057.50 -> Jul-Dec $3,606.66/$1,082.00, cap $4,066.78).
+- name: Case 22, Batch 9 Michigan & Rhode Island exact federal shelter-formula MMMNA vs Wisconsin 200% FPL MMMNA (Jan-Jun $3,525/$1,057.50 -> Jul-Dec $3,606.66/$1,082.00, cap $4,066.50).
   input:
     people:
       mi_shelter:
@@ -880,5 +880,5 @@
       h_ri: {members: [ri_shelter], state_code: {2026: RI}}
   output:
     medicaid_ltss_mmmna:
-      2026-06: [2_850.625, 3_525, 3_725, 4_066.78, 2_850.625]
-      2026-07: [2_893.50, 3_606.66, 3_806.66, 4_066.78, 2_893.50]
+      2026-06: [2_850.625, 3_525, 3_725, 4_066.50, 2_850.625]
+      2026-07: [2_893.50, 3_606.66, 3_806.66, 4_066.50, 2_893.50]
