@@ -5407,6 +5407,7 @@ def prepare_post_init_geography_input(
     existing_state_fips: list[int] = [0] * n_hh
     existing_military_code: list[str] = [""] * n_hh
     state_at_period_by_kp: dict[Any, list[int]] = {}
+    military_at_period_by_kp: dict[Any, list[str]] = {}
     alias_holders_pre = [
         (alias, simulation.get_holder(alias))
         for alias in ("state_code", "state_name", "state_code_str")
@@ -5422,6 +5423,7 @@ def prepare_post_init_geography_input(
     )
     for kp in sf_cands:
         kp_sfs = [0] * n_hh
+        kp_mils = [""] * n_hh
         sf_arr = _explicit_pre_array("state_fips", sf_holder, kp)
         if sf_arr is not None:
             for idx, v_sf in enumerate(np.asarray(sf_arr).tolist()[:n_hh]):
@@ -5458,17 +5460,20 @@ def prepare_post_init_geography_input(
                     .strip()
                     .upper()
                 )
-                if not existing_military_code[idx] and not existing_state_fips[idx]:
-                    mil_m = MILITARY_POSTAL_STATE_NAMES.get(code_s)
-                    if mil_m is not None:
+                mil_m = MILITARY_POSTAL_STATE_NAMES.get(code_s)
+                if mil_m is not None:
+                    if not kp_mils[idx]:
+                        kp_mils[idx] = mil_m
+                    if not existing_military_code[idx] and not existing_state_fips[idx]:
                         existing_military_code[idx] = mil_m
-                        continue
+                    continue
                 sf_m = STATE_CODE_TO_FIPS.get(code_s) or STATE_FULL_NAME_TO_FIPS.get(
                     code_s
                 )
                 if sf_m is not None:
                     kp_sfs[idx] = sf_m
         state_at_period_by_kp[kp] = kp_sfs
+        military_at_period_by_kp[kp] = kp_mils
         for idx in range(n_hh):
             if (
                 not existing_state_fips[idx]
@@ -5507,14 +5512,20 @@ def prepare_post_init_geography_input(
     blocked_county_rows: set[int] = set()
     for kp in county_cands:
         kp_sfs = state_at_period_by_kp.get(kp)
-        if kp_sfs is not None and kp.start < p_obj.start:
-            for idx in range(n_hh):
-                if (
-                    existing_state_fips[idx]
-                    and kp_sfs[idx]
-                    and kp_sfs[idx] != existing_state_fips[idx]
-                ):
-                    blocked_county_rows.add(idx)
+        kp_mils = military_at_period_by_kp.get(kp)
+        if kp.start < p_obj.start:
+            if kp_sfs is not None:
+                for idx in range(n_hh):
+                    if (
+                        existing_state_fips[idx]
+                        and kp_sfs[idx]
+                        and kp_sfs[idx] != existing_state_fips[idx]
+                    ):
+                        blocked_county_rows.add(idx)
+            if kp_mils is not None:
+                for idx in range(n_hh):
+                    if kp_mils[idx] and not existing_military_code[idx]:
+                        blocked_county_rows.add(idx)
 
         def _cf_state_ok(row_i: int, cf_val: str) -> bool:
             if row_i in blocked_county_rows or not cf_val:
@@ -7446,7 +7457,8 @@ def carry_preserved_zip_codes(
                 if idx in kp_inf:
                     continue
                 try:
-                    if int(raw_sf) in OUTLYING_TERRITORY_STATE_FIPS:
+                    sf_int = int(raw_sf)
+                    if sf_int in OUTLYING_TERRITORY_STATE_FIPS or sf_int == 0:
                         _bump_source(idx, kp.start)
                 except (TypeError, ValueError):
                     pass
@@ -7462,6 +7474,7 @@ def carry_preserved_zip_codes(
                     _bump_source(idx, p_s.start)
 
     from microcosm.geo.countries.us import (
+        _military_state_for_zip,
         _territory_state_for_zip,
         _unpopulated_zcta_jurisdictions,
     )
@@ -7499,6 +7512,8 @@ def carry_preserved_zip_codes(
             elif (
                 _territory_state_for_zip(int(z_pad))
                 in SUPPORTED_OUTLYING_TERRITORY_STATE_FIPS
+                or _military_state_for_zip(int(z_pad))
+                in SUPPORTED_PASSTHROUGH_STATE_CODES
             ):
                 out[idx] = z_pad
                 changed = True
@@ -8161,8 +8176,19 @@ def reconcile_us_household_frame_for_scoping(
                         norm_bgs.append(str(v).strip())
                 hh_min[col] = np.array(norm_bgs, dtype=object)
                 continue
-            if col == "state_code_str" and "state_code_str" in hh_min:
+            if col == "state_code_str":
                 raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
+                if "state_code_str" not in hh_min:
+                    canon_scs = []
+                    for v in raw_items:
+                        s_v = (
+                            v.decode("utf-8")
+                            if isinstance(v, bytes)
+                            else ("" if v is None or bool(pd.isna(v)) else str(v))
+                        ).strip()
+                        canon_scs.append(_canon_state_code_for_scoping(s_v))
+                    hh_min["state_code_str"] = np.array(canon_scs, dtype=object)
+                    continue
                 merged_scs = []
                 for row_idx, (cur_v, new_v) in enumerate(
                     zip(list(hh_min["state_code_str"]), raw_items, strict=True)
@@ -8233,7 +8259,10 @@ def reconcile_us_household_frame_for_scoping(
                             decoded.append(str(v))
                     existing_scs = hh_min.get("state_code_str")
                     if existing_scs is None:
-                        hh_min["state_code_str"] = np.array(decoded, dtype=object)
+                        hh_min["state_code_str"] = np.array(
+                            [_canon_state_code_for_scoping(s) for s in decoded],
+                            dtype=object,
+                        )
                     else:
                         merged_scs = []
                         for row_idx, (cur_v, new_v) in enumerate(

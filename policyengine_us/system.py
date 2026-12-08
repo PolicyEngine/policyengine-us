@@ -1029,17 +1029,31 @@ def _backfill_state_code_from_str(simulation):
         # An explicit state_code (e.g. from a dataset or situation) wins.
         return
     state_code_str = simulation.get_holder("state_code_str")
+    import numpy as np
+
+    from policyengine_us.tools.geography.block_resolver import (
+        _canon_state_code_for_scoping,
+    )
+
+    valid_state_codes = set(StateCode._member_map_.keys())
     for known_period in list(state_code_str.get_known_periods()):
         array = state_code_str.get_array(known_period)
         if array is None:
             continue
+        raw_vals = array.tolist() if hasattr(array, "tolist") else list(array)
         vals = [
-            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip().upper()
-            for v in (array.tolist() if hasattr(array, "tolist") else list(array))
+            _canon_state_code_for_scoping(
+                v.decode("utf-8")
+                if isinstance(v, bytes)
+                else ("" if v is None else str(v))
+            )
+            for v in raw_vals
         ]
-        if any(v in ("", "AA", "AE", "AP") for v in vals):
+        if any(v in ("", "AA", "AE", "AP") or v not in valid_state_codes for v in vals):
             continue
-        simulation.set_input("state_code", known_period, StateCode.encode(array))
+        simulation.set_input(
+            "state_code", known_period, StateCode.encode(np.array(vals, dtype=str))
+        )
         state_code_str.delete_arrays(known_period)
 
 

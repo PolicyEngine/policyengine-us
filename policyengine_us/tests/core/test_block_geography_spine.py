@@ -8822,3 +8822,116 @@ def test_round73_us_fixes():
     )
     rec_ord = reconcile_us_household_frame_for_scoping(df_order, 2026, ["state_fips"])
     assert rec_ord["state_fips"].tolist() == [36]
+
+
+def test_round74_us_fixes():
+    """Round 74 regressions:
+    - P0 #1: Managed scoping and Microsimulation load valid state aliases (`state_name=["New York"]`,
+      and `state_name=["New York"], state_code_str=[36.0]`) without raising ValueError.
+    - P0 #2: Reasserting state_code_str="VI" in 2026 after intervening 2025 AE military period
+      does NOT resurrect 2024 county_fips=78030 or St. Thomas housing assistance.
+    - P1 #6: Military ZIP 09012 set in 2026 alongside state_code_str="AE" carries into 2027
+      for both zip_code and three_digit_zip_code.
+    """
+    import pandas as pd
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USSingleYearDataset
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    # P0 #1a: state_name=["New York"] alone reconciles cleanly for scoping.
+    df_name_only = pd.DataFrame({"household_id": [1], "state_name": ["New York"]})
+    rec_name = reconcile_us_household_frame_for_scoping(
+        df_name_only, 2026, ["state_fips"]
+    )
+    assert rec_name["state_fips"].tolist() == [36]
+
+    # P0 #1b: state_name=["New York"] + state_code_str=[36.0] reconciles and loads in Microsimulation.
+    ds_float_scs = USSingleYearDataset(
+        time_period=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_household_id": [1],
+                "person_family_id": [1],
+                "person_tax_unit_id": [1],
+                "person_spm_unit_id": [1],
+                "person_marital_unit_id": [1],
+                "age": [35],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "state_name": ["New York"],
+                "state_code_str": [36.0],
+            }
+        ),
+        family=pd.DataFrame({"family_id": [1]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+    )
+    rec_float = reconcile_us_household_frame_for_scoping(
+        ds_float_scs.household, 2026, ["state_fips"]
+    )
+    assert rec_float["state_fips"].tolist() == [36]
+    ms_float = Microsimulation(dataset=ds_float_scs)
+    assert ms_float.calculate("state_fips", 2026).tolist() == [36]
+    assert ms_float.calculate("state_code", 2026).tolist() == ["NY"]
+
+    # P0 #2: Intervening 2025 AE military move blocks resurrecting 2024 county_fips=78030
+    # when reasserting state_code_str="VI" in 2026.
+    sim_apo = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {"2024": 35, "2025": 35, "2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "spm_units": {
+                "spm": {
+                    "members": ["adult"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "bedrooms": {"2026": 2},
+                    "county_fips": {"2024": 78030},
+                    "state_code_str": {"2025": "AE", "2026": "VI"},
+                }
+            },
+        }
+    )
+    ha_before = float(sim_apo.calculate("housing_assistance", 2026)[0])
+    assert ha_before == pytest.approx(0.0)
+    assert sim_apo.calculate("county_fips", 2026).tolist() == [""]
+    sim_apo.set_input("state_code_str", 2026, ["VI"])
+    assert sim_apo.calculate("county_fips", 2026).tolist() == [""]
+    assert float(sim_apo.calculate("housing_assistance", 2026)[0]) == pytest.approx(0.0)
+
+    # P1 #6: Military ZIP 09012 set in 2026 with AE carries into 2027 (both zip_code and ZIP3).
+    sim_mil = Simulation(
+        situation={
+            "people": {"adult": {"age": {"2025": 35, "2026": 35, "2027": 35}}},
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "county_fips": {"2025": 36061},
+                    "state_code_str": {"2026": "AE"},
+                    "zip_code": {"2026": "09012"},
+                }
+            },
+        }
+    )
+    assert sim_mil.calculate("state_code_str", 2027).tolist() == ["AE"]
+    assert sim_mil.calculate("state_fips", 2027).tolist() == [0]
+    assert sim_mil.calculate("zip_code", 2027).tolist() == ["09012"]
+    assert sim_mil.calculate("three_digit_zip_code", 2027).tolist() == ["090"]
