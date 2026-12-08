@@ -141,7 +141,17 @@
     # 12,280 - (14,000 - 13,780) * 19.778%.
     wi_standard_deduction: 12_236.4884
 
-- name: WI 2026 surviving spouse shares joint schedule
+- name: WI 2024 qualifying surviving spouse gets the head-of-household maximum
+  period: 2024
+  input:
+    state_code: WI
+    filing_status: SURVIVING_SPOUSE
+    wi_agi: 10_000
+  output:
+    # 2024 Form 1 instructions, PDF pages 13 and 35.
+    wi_standard_deduction: 17_090
+
+- name: WI 2026 qualifying surviving spouse uses the head-of-household phase-out
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -149,13 +159,19 @@
     filing_status: SURVIVING_SPOUSE
     wi_agi: 30_000
   output:
-    wi_standard_deduction: 25_650.1312
+    # 2026 Form 1-ES instructions, PDF page 2.
+    wi_standard_deduction: 18_030 - (30_000 - 20_120) * 0.22515
 
-- name: WI 2026 head uses the exact single formula above published crossover
+- name: WI 2026 head of household and qualifying surviving spouse use the single formula above the crossover
   period: 2026
   absolute_error_margin: 0.001
-  input: {state_code: WI, filing_status: HEAD_OF_HOUSEHOLD, wi_agi: 60_000}
-  output: {wi_standard_deduction: 9_174.4}
+  input:
+    state_code: [WI, WI]
+    filing_status: [HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+    wi_agi: [60_000, 60_000]
+  output:
+    # 2026 Form 1-ES, PDF page 2: $13,960 - 12% of income over $20,120.
+    wi_standard_deduction: [9_174.4, 9_174.4]
 
 - name: "2025 single filer who can be claimed as a dependent: Wisconsin standard deduction limited for a filer who can be claimed"
   period: 2025

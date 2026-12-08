@@ -264,3 +264,23 @@
     # 3,080 x 3.5% = 107.80.
     wi_medical_care_insurance_subtraction: 2_220
     wi_retirement_income_exclusion_tax: 107.80
+
+- name: WI 2026 qualifying surviving spouse uses head-of-household schedules after the retirement exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    taxable_pension_income: 24_000
+    is_tax_unit_head: true
+    filing_status: SURVIVING_SPOUSE
+    state_code: WI
+    wi_agi: 144_000
+    wi_exemption: 1_650
+    wi_retirement_income_subtraction: 0
+  output:
+    wi_retirement_income_exclusion_amount: 24_000
+    # Reduced income is $120,000. Above the $58,827 crossover, the 2026
+    # Form 1-ES schedule on page 2 gives a deduction of $1,974.40.
+    # Taxable income is $120,000 - $1,974.40 - $1,650 = $116,375.60.
+    # Schedule A on page 3 gives $2,149.81 plus 5.3% over $51,950.
+    wi_retirement_income_exclusion_tax: 5_564.37

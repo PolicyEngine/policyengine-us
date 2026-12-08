@@ -10,17 +10,19 @@ def wi_standard_deduction_for_income(income, filing_status, parameters, period):
     deduction = parameters(period).gov.states.wi.tax.income.deductions
     statuses = filing_status.possible_values
     max_amount = deduction.standard.max[filing_status]
+    # Wis. Stat. 71.01(5m) includes qualifying surviving spouses in head of household.
+    uses_head_schedule = (filing_status == statuses.HEAD_OF_HOUSEHOLD) | (
+        filing_status == statuses.SURVIVING_SPOUSE
+    )
     phase_out_amount = select(
         [
             filing_status == statuses.SINGLE,
             filing_status == statuses.JOINT,
-            filing_status == statuses.SURVIVING_SPOUSE,
             filing_status == statuses.SEPARATE,
-            filing_status == statuses.HEAD_OF_HOUSEHOLD,
+            uses_head_schedule,
         ],
         [
             deduction.standard.phase_out.single.calc(income),
-            deduction.standard.phase_out.joint.calc(income),
             deduction.standard.phase_out.joint.calc(income),
             deduction.standard.phase_out.separate.calc(income),
             deduction.standard.phase_out.head_of_household.calc(income),
@@ -35,7 +37,7 @@ def wi_standard_deduction_for_income(income, filing_status, parameters, period):
         deduction.standard.max.SINGLE - deduction.standard.phase_out.single.calc(income)
     )
     amount = where(
-        (filing_status == statuses.HEAD_OF_HOUSEHOLD) & (income > hoh_switch),
+        uses_head_schedule & (income > hoh_switch),
         single_amount,
         amount,
     )
