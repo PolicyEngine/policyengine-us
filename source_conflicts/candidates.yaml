@@ -3775,6 +3775,53 @@ candidates:
   note: Employers already covered before May 1 use the 2.7% rate assigned in January. The statute sets 2.64% for
     employers first covered on or after May 1. When the first coverage month is unknown, PE-US uses January's rate.
     The readings differ by at most 0.06% of the $9,500 base, $5.70 a worker.
+- id: us-ga:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must a Georgia SNAP assistance unit of three or more that is categorically eligible through TANF Community
+    Outreach Services (TCOS) have net income at or below the net income limit to receive benefits?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS SNAP Policy Manual, section 3210, Categorical Eligibility (effective January 2025, MT-80)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/3210/
+  - kind: manual
+    citation: Georgia DFCS SNAP Policy Manual, section 3610, SNAP Budgeting (effective January 2025, MT-80)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/3610/
+  - kind: manual
+    citation: "Georgia DFCS SNAP Manual, section 3210 (September 2019, MT-55), archived March 2022 #page 2-3"
+    url: https://web.archive.org/web/20220307203325/http://odis.dhs.state.ga.us/ViewDocument.aspx?docId=4000837&amp%3Bamp%3Bamp%3BverId=1#page=2
+  - kind: regulation
+    citation: 7 CFR 273.9(a)
+    url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.9
+  readings:
+    net-test: '3210, under "Benefit Allotment Levels TANF/SSI and TCOS": "Categorically eligible AUs of three or more
+      individuals whose income is above the net income limit will not receive benefits. The Gateway system will
+      automatically close these cases." 3610: "Categorically eligible AUs containing three or more members and whose net
+      monthly income exceeds the net income limit will have their cases denied or closed in the Gateway system." The
+      September 2019 text has the first sentence, closing with "These cases will be closed in the system."'
+    no-net-test: '3210, under the TCOS heading: "TCOS categorically eligible AUs must meet the non-financial eligibility
+      criteria but are not subject to gross or net income limits." 7 CFR 273.9(a): "Households which are categorically
+      eligible as defined in § 273.2(j)(2) or 273.2(j)(4) do not have to meet either the gross or net income eligibility
+      standards."'
+  example: In January 2026 a three-person TCOS assistance unit without an elderly or disabled member, under the 130%
+    gross limit, with net income of $2,500 against the $2,221 net standard, gets nothing under the net-test reading and
+    $785 - 30% of $2,500 = $35 under the other.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine applies the net test to Georgia TCOS assistance units of three or more, the reading of the 3210
+    and 3610 passages on benefits, which name TCOS and key on the net income limit rather than a zero benefit (3810
+    states the zero-benefit rule separately). One- and two-member units get the minimum allotment under both readings.
+    The no-net-test passage concerns categorical status, which 3210 sets by gross income. The model is left this way
+    until the department's reading of the two passages together is confirmed.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -10793,6 +10840,50 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:snap-bbce-net-income-test-small-households
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Does a New Mexico one- or two-person SNAP household that is broad-based categorically eligible get the
+    minimum allotment when its net income exceeds the net income standard?
+  sources:
+  - kind: regulation
+    citation: 8.139.520.8(C) NMAC (replacement effective November 21, 2023), archived August 2024 (PDF page 1)
+    url: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
+  - kind: regulation
+    citation: 8.139.420.8 NMAC, archived March 2025 (PDF page 1)
+    url: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
+  - kind: agency-practice
+    citation: New Mexico HCA, ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), case 747 (PDF page 23)
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-26-FFY-2022-SNAP-Performance-Report.pdf#page=23
+  - kind: agency-practice
+    citation: New Mexico HCA, ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final, cases 899 and 900 (PDF page 19)
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-04-FFY-2022-SNAP-Performance-Report-Final.pdf#page=19
+  readings:
+    net-test: '520.8(C): "Households that are entitled to broad/based categorically eligibility must meet gross and net
+      income eligibility."'
+    minimum: '520.8(C) ends: "All categorically eligible one/ and two/person households are entitled to the minimum food
+      stamp benefit amount, except in an initial month if the prorated benefit is less than ten dollars." ISD-GI 22-26,
+      case 747: "even though HH income exceeded the BBCE net limits, HH is entitled to minimum allotment as a 2 person
+      HH". ISD-GI 23-04, case 899, an application that the notice "denied HH on net income": "QC determined HH qualified
+      under BBCE at time of certification and is therefore subject to minimum allotment of $20 as a 2 person HH."'
+  example: In January 2026 a one-person BBCE household with net income of $1,500 against the $1,305 net standard is
+    denied under the net-test reading and gets the $24 minimum allotment under the other.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine exempts New Mexico's one- and two-person BBCE households from the net test, the reading the state's
+    SNAP quality control applies in the FFY 2022 and 2023 reviews. The April 1, 2010 amendment wrote both sentences into
+    the same subsection, the minimum-allotment one for "All categorically eligible one- and two-person households".
+    Households of three or more keep the net test. No source before FFY 2022 shows how the department read the two
+    sentences together.
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:

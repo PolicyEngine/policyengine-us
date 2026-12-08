@@ -1,1 +1,1 @@
-Rhode Island's and Louisiana's SNAP broad-based categorical eligibility no longer applies the net income test to one- and two-person households, which the states' rules give the minimum allotment.
+SNAP broad-based categorical eligibility now applies the net income test to Georgia and New Mexico households of three or more, and no longer applies it to one- and two-person households in Georgia, Louisiana (from July 2022), New Mexico and Rhode Island, which the states' rules give the minimum allotment.

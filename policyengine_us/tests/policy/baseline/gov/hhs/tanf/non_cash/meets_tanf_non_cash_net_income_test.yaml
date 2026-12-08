@@ -1080,6 +1080,210 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
+# Georgia gives one- and two-member TCOS households over the net income
+# limit the minimum allotment, and larger ones "will not receive benefits"
+# (DFCS SNAP Policy Manual 3210 and 3610).
+- name: Georgia three-person BBCE household without an elderly or disabled member above the FY 2026 net standard fails the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: false
+        # $279 above the three-person FY 2026 net standard of $2,221.
+        snap_net_income: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: GA
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Georgia three-person BBCE household at the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 2_221
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: GA
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Georgia three-person elderly or disabled BBCE household above the FY 2016 net standard fails the net income test.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: true
+        # $125 above the three-person FY 2016 net standard of $1,675.
+        snap_net_income: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: GA
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Georgia one-person BBCE household above the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $195 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: GA
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Georgia two-person elderly or disabled BBCE household above the FY 2016 net standard meets the net income test.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # $172 above the two-person FY 2016 net standard of $1,328.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: GA
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+# New Mexico BBCE households "must meet gross and net income eligibility"
+# (8.139.520.8(C) NMAC), and all categorically eligible one- and two-person
+# households get the minimum allotment.
+- name: New Mexico three-person BBCE household without an elderly or disabled member above the FY 2016 net standard fails the net income test.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: false
+        # $125 above the three-person FY 2016 net standard of $1,675.
+        snap_net_income: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: NM
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: New Mexico three-person elderly or disabled BBCE household above the FY 2026 net standard fails the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: true
+        # $279 above the three-person FY 2026 net standard of $2,221.
+        snap_net_income: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: NM
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: New Mexico three-person BBCE household at the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 2_221
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: NM
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: New Mexico one-person BBCE household above the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $195 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: NM
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: New Mexico two-person BBCE household without an elderly or disabled member above the FY 2016 net standard meets the net income test.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: false
+        # $172 above the two-person FY 2016 net standard of $1,328.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: NM
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
 - name: Oklahoma BBCE household without an elderly or disabled member above the FY 2016 net standard meets the net income test before September 15, 2017.
   period: 2016-01
   input:

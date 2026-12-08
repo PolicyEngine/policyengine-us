@@ -45,7 +45,19 @@ DE:
 FL:
   2015-10-01: false
 GA:
-  2015-10-01: false
+  # Households authorized to receive TANF Community Outreach Services
+  # (TCOS) are categorically eligible, but "Categorically eligible AUs of
+  # three or more individuals whose income is above the net income limit
+  # will not receive benefits. The Gateway system will automatically close
+  # these cases" (DFCS SNAP Policy Manual 3210, under "Benefit Allotment
+  # Levels TANF/SSI and TCOS", January 2025; 3610 likewise). One- and
+  # two-member AUs get the minimum allotment "even if their income is over
+  # the net income limit" (minimum_allotment_size_exempt.yaml). The same
+  # section also has TCOS AUs "not subject to gross or net income limits".
+  # The September 2019 text (MT-55) has all three sentences; the MT-55
+  # cover letter lists only a font and system-name update to 3210, whose
+  # previous version was MT-31 (July 2011).
+  2015-10-01: true
 GU:
   2015-10-01: false
 HI:
@@ -134,7 +146,14 @@ NH:
 NJ:
   2015-10-01: false
 NM:
-  2015-10-01: false
+  # "Households that are entitled to broad/based categorically eligibility
+  # must meet gross and net income eligibility. Households that are
+  # categorically eligible, due to receipt of financial assistance do not
+  # need to meet the gross or net income eligibility standard"
+  # (8.139.520.8(C) NMAC). The April 1, 2010 amendment wrote this text, and
+  # the November 21, 2023 replacement kept it. One- and two-person
+  # households get the minimum allotment (minimum_allotment_size_exempt.yaml).
+  2015-10-01: true
 NV:
   2015-10-01: false
 NY:
@@ -256,5 +275,17 @@ metadata:
       href: https://web.archive.org/web/20260611135627/https://oklahoma.gov/okdhs/library/ris/26-50.html
     - title: OKDHS Appendix C-3, Maximum Food Benefit Allotments and Standards for Income and Deductions
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-3.pdf#page=1
+    - title: Georgia DFCS SNAP Policy Manual, section 3210, Categorical Eligibility (January 2025, MT-80)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3210/
+    - title: Georgia DFCS SNAP Policy Manual, section 3610, SNAP Budgeting (January 2025, MT-80)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3610/
+    - title: "Georgia DFCS SNAP Manual, section 3210, Categorically Eligible Assistance Units (September 2019, MT-55), archived March 2022 #page 2-3"
+      href: https://web.archive.org/web/20220307203325/http://odis.dhs.state.ga.us/ViewDocument.aspx?docId=4000837&amp%3Bamp%3Bamp%3BverId=1#page=2
+    - title: Georgia DFCS SNAP Manual Transmittal MT-55, cover letter (August 9, 2019)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-55.pdf#page=2
+    - title: 8.139.520.8(C) NMAC, Eligibility Policy - Income and Deductions (replacement effective November 21, 2023), archived August 2024
+      href: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
+    - title: New Mexico Register, Vol. XXI, No. 6 (March 31, 2010), amendment to 8.139.520 NMAC section 8, effective April 1, 2010
+      href: https://www.srca.nm.gov/nmac/nmregister/pdf/xxi06.pdf#page=86
   breakdown:
   - state_code
