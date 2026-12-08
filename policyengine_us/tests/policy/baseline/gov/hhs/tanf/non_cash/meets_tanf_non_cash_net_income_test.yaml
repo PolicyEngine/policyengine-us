@@ -725,8 +725,9 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $519 above the one-person FY 2016 net standard of $981.
-        snap_net_income: 1_500
+        # $69 above the one-person FY 2016 net standard of $981, and below
+        # the $1,276 gross standard (130%), as a BBCE applicant's could be.
+        snap_net_income: 1_050
     households:
       household:
         members: [person1]
@@ -790,8 +791,9 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $519 above the one-person FY 2016 net standard of $981.
-        snap_net_income: 1_500
+        # $69 above the one-person FY 2016 net standard of $981, and below
+        # the $1,276 gross standard (130%), as a BBCE applicant's could be.
+        snap_net_income: 1_050
     households:
       household:
         members: [person1]
@@ -855,8 +857,9 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $519 above the one-person FY 2016 net standard of $981.
-        snap_net_income: 1_500
+        # $69 above the one-person FY 2016 net standard of $981, and below
+        # the $1,276 gross standard (130%), as a BBCE applicant's could be.
+        snap_net_income: 1_050
     households:
       household:
         members: [person1]
@@ -868,6 +871,52 @@
     # 340:50-11-113(b), revised 6-1-11).
     meets_tanf_non_cash_net_income_test: true
 
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2017 net standard meets the net income test in August 2017.
+  period: 2017-08
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $60 above the one-person FY 2017 net standard of $990, and below
+        # the $1,287 gross standard (130%).
+        snap_net_income: 1_050
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2017: OK
+  output:
+    # The 6-1-11 text of OAC 340:50-11-113(b) applied until the 9-15-17
+    # revision: "Maximum gross income standards" only.
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2018 net standard fails the net income test in October 2017.
+  period: 2017-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $95 above the one-person FY 2018 net standard of $1,005, and below
+        # the $1,307 gross standard (130%).
+        snap_net_income: 1_100
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2017: OK
+  output:
+    # From 9-15-17, 2-1-1 Oklahoma households are "subject to the income
+    # limits per OAC 340:50-9-1(b)" (OAC 340:50-11-113(b)).
+    meets_tanf_non_cash_net_income_test: false
+
 - name: Oklahoma BBCE household without an elderly or disabled member above the FY 2018 net standard fails the net income test from September 15, 2017.
   period: 2018-01
   input:
@@ -878,8 +927,9 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
+        # $95 above the one-person FY 2018 net standard of $1,005, and below
+        # the $1,307 gross standard (130%).
+        snap_net_income: 1_100
     households:
       household:
         members: [person1]
