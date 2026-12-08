@@ -12,7 +12,8 @@ class al_charitable_deduction(Variable):
     definition_period = YEAR
     defined_for = StateCode.AL
     documentation = (
-        "Uses Alabama adjusted gross income for section 170 limits from 2026."
+        "Applies the section 170 limits, and from 2026 the 0.5% floor, "
+        "to Alabama adjusted gross income."
     )
     reference = (
         "https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15",
@@ -20,9 +21,8 @@ class al_charitable_deduction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        return tax_unit("charitable_deduction", period)
-
-    def formula_2026(tax_unit, period, parameters):
+        # Rule 810-3-15-.17 makes Alabama AGI the contribution base, and the
+        # 2025 Form 40 instructions apply it to every limitation.
         contribution_base = max_(tax_unit("al_agi", period), 0)
         return charitable_deduction_given_contribution_base(
             tax_unit, period, parameters, contribution_base

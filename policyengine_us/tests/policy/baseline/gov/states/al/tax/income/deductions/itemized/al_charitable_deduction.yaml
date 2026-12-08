@@ -61,7 +61,7 @@
     al_charitable_deduction: 625
     charitable_deduction: 625
 
-- name: Alabama retains the prior-year charitable deduction
+- name: Alabama measures the 2025 cash ceiling against its own AGI, with no floor
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -71,7 +71,22 @@
     taxable_public_pension_income: 40_000
     charitable_cash_donations: 40_000
   output:
-    # The prior-year model allows $40,000 under its $60,000 ceiling.
-    al_charitable_deduction: 40_000
-    # $40,000 + 7.65% × $60,000 in employee FICA.
-    al_itemized_deductions: 44_590
+    # Alabama limits the gift to 60% × $60,000. The 0.5% floor starts in 2026.
+    al_charitable_deduction: 36_000
+    # The federal limit is 60% × $100,000, so the full gift counts.
+    charitable_deduction: 40_000
+    # $36,000 + 7.65% × $60,000 in employee FICA.
+    al_itemized_deductions: 40_590
+
+- name: Alabama and federal deductions agree in 2025 when no ceiling binds
+  period: 2025
+  input:
+    state_code: AL
+    age: 40
+    employment_income: 60_000
+    taxable_public_pension_income: 40_000
+    charitable_cash_donations: 2_000
+  output:
+    # $2,000 is under both ceilings, and no floor applies before 2026.
+    al_charitable_deduction: 2_000
+    charitable_deduction: 2_000
