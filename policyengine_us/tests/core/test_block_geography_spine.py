@@ -5447,3 +5447,137 @@ def test_us_round45_regressions():
                 2026, county_fips=["78010"], zip_code=["00820"], zcta=["00802"]
             )
         )
+
+
+def test_us_round46_regressions():
+    """Round 46 regressions: repeated stale US state alias on authoritative block, short county alias conflict & state carry, unanchored locality flag, Armed Forces short county/zip3 conflict, USVI zip+zcta rejection, flat UT+84048, and tuple axes."""
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _mk_yr(year: int, **hh_extra) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1. Repeated stale state_code="NY" beside authoritative Dallas block in 2025 carries Dallas into 2026 ($0 state tax)
+    ms1 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], state_code=["NY"]),
+                _mk_yr(2026, block_geoid=[""], state_code=["NY"]),
+            ]
+        )
+    )
+    assert ms1.calculate("state_code_str", 2026).tolist() == ["TX"]
+    assert float(ms1.calculate("state_income_tax", 2026).iloc[0]) == pytest.approx(0.0)
+
+    # 2a. Short county_fips="061" + conflicting county + county_str aliases raises
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_yr(
+                2026,
+                county_fips=["061"],
+                county=["NEW_YORK_COUNTY_NY"],
+                county_str=["PLACER_COUNTY_CA"],
+            )
+        )
+
+    # 2b. Short county_fips="061" + county="NEW_YORK_COUNTY_NY" in 2025 carries NY into 2026 place_fips="84000" -> Yonkers 36119
+    ms2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, county_fips=["061"], county=["NEW_YORK_COUNTY_NY"]),
+                _mk_yr(2026, place_fips=["84000"]),
+            ]
+        )
+    )
+    assert ms2.calculate("county_fips", 2026).tolist() == ["36119"]
+
+    # 3a. Unanchored US dataset with state_fips=36 + in_nyc=True resolves Bronx (matching nested situation)
+    ms3 = Microsimulation(
+        dataset=_mk_yr(2026, state_fips=[36], in_nyc=[True], bedrooms=[2])
+    )
+    assert ms3.calculate("county_fips", 2026).tolist() == ["36005"]
+    assert float(ms3.calculate("hud_fair_market_rent", 2026).iloc[0]) > 30_000.0
+
+    # 3b. Unanchored US dataset with state_fips=48 + in_nyc=True raises
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_yr(2026, state_fips=[48], in_nyc=[True]))
+
+    # 4. Armed Forces zip_code="09012" rejects short county_fips="061" and mismatched three_digit_zip_code="091"
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_yr(2026, zip_code=["09012"], county_fips=["061"]))
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_yr(2026, zip_code=["09012"], three_digit_zip_code=["091"])
+        )
+
+    # 5. USVI dataset row rejects unsupported zcta even on same island
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_yr(
+                2026, county_fips=["78010"], zip_code=["00820"], zcta=["00823"]
+            )
+        )
+
+    # 6. Flat US situation with state_code="UT" + zip_code="84048" resolves UT and preserves 84048
+    sim_flat = Simulation(
+        situation={
+            "age": {"2026": 40},
+            "state_code": {"2026": "UT"},
+            "zip_code": {"2026": "84048"},
+        }
+    )
+    assert sim_flat.calculate("state_code_str", 2026).tolist() == ["UT"]
+    assert sim_flat.calculate("zip_code", 2026).tolist() == ["84048"]
+
+    # 7a. Tuple axes validate invalid bounds and resolve valid NY axis properly
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {"2026": 40}}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": (
+                    (
+                        {
+                            "name": "state_code",
+                            "min": 65540,
+                            "max": 65540,
+                            "count": 2,
+                            "period": "2026",
+                        },
+                    ),
+                ),
+            }
+        )
+    sim_tup = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 40}}},
+            "households": {"h": {"members": ["p"]}},
+            "axes": (
+                (
+                    {
+                        "name": "state_code",
+                        "min": 31,
+                        "max": 31,
+                        "count": 2,
+                        "period": "2026",
+                    },
+                ),
+            ),
+        }
+    )
+    assert sim_tup.calculate("state_code_str", 2026).tolist() == ["NY", "NY"]
