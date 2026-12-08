@@ -5630,6 +5630,49 @@ candidates:
   state: unreviewed
   note: PE-US follows the workbooks for heating and cooling; verify actual agency payments and reconcile the
     FY2025-FY2026 ordering with the regulation.
+- id: us-ky:snap-ece-net-income-test
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: Must a Kentucky SNAP household that is expanded categorically eligible (ECE) through the TANF-funded
+    information sheet have net income under the net income standard?
+  sources:
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, MS 3160(A)(3), Categorical Eligibility (R. 6/30/26, OMTL-630)
+      (PDF page 100)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, MS 5200(C)(4), Income Eligibility Scale, and MS 5800(K),
+      Calculation of Allotment (both R. 10/1/26, OMTL-715) (PDF pages 165 and 236)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=165
+  - kind: guidance
+    citation: Kentucky DCBS Operation Manual Transmittal Letter 660, Volume II revisions (Volume 9, PDF page 85)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=85
+  readings:
+    net-test: 'MS 3160(A)(3): "ECE households must be under the net income for their household size." Transmittal
+      660 says MS 5200 was revised "to remove expanded categorically eligible households as not subject to net income
+      limits" and MS 5800 "to update that when an ECE household exceeds the net income standard, the case is
+      denied/discontinued."'
+    no-net-test: 'The current MS 5200(C)(4) still reads "Net income limits may not be imposed on CE or ECE households",
+      with a worked example in which a three-person household with net income of $2,763 is denied only because its
+      allotment calculates to zero. MS 5800(K) still reads "ECE households are denied only when 30 percent of the net
+      monthly income is more than the monthly SNAP allotment for that household size." Transmittal 715, which last
+      revised both sections, describes only cost-of-living changes.'
+  example: In October 2026 a one-person household without an elderly or disabled member, under the 130% gross limit,
+    with net income of $1,400 against the $1,330 net standard, is denied under MS 3160 and receives the minimum
+    allotment under MS 5200 and MS 5800.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11904
+  state: open
+  note: PolicyEngine applies no net income test to Kentucky ECE households (the reading of MS 5200 and MS 5800). The
+    sections disagree and the transmittal's stated change does not appear in the current text, so the model is left
+    unchanged until the department's reading is confirmed.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
