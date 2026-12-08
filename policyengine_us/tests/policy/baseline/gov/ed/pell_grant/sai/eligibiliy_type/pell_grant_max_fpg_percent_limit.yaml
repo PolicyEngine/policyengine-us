@@ -28,3 +28,43 @@
         members: [head, spouse, child]
   output:
     pell_grant_max_fpg_percent_limit: [1.75, 1.75, 1.75]
+
+# The 2026–27 award year uses the 2024 poverty guideline of $15,060
+# for one person in California. The 175% limit is $26,355.
+- name: Independent student with no dependents at the maximum Pell income limit
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+    tax_units:
+      tax_unit:
+        members: [student]
+        adjusted_gross_income: 26_355
+    households:
+      household:
+        members: [student]
+        state_code:
+          2024: CA
+  output:
+    pell_grant_max_fpg_percent_limit: 1.75
+    pell_grant_eligibility_type: MAXIMUM
+
+- name: Independent student with no dependents one dollar above the maximum Pell income limit
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+    tax_units:
+      tax_unit:
+        members: [student]
+        adjusted_gross_income: 26_356
+    households:
+      household:
+        members: [student]
+        state_code:
+          2024: CA
+  output:
+    pell_grant_max_fpg_percent_limit: 1.75
+    pell_grant_eligibility_type: MINIMUM
