@@ -1436,3 +1436,46 @@
     # Income threshold: 92,300 * 0.10 = 9,230; 12,000 - 9,230 = 2,770;
     # credit: min(2,770, 2,820) = 2,770.
     ma_senior_circuit_breaker: 2_770
+
+# Massachusetts DOR TIR 26-6, sections II–IV, and M.G.L. c. 62, § 6(k).
+- name: 2026 single filers at and one dollar above the income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MA, MA]
+    age: [70, 70]
+    filing_status: [SINGLE, SINGLE]
+    ma_scb_total_income: [77_000, 77_001]
+    real_estate_taxes: [10_000, 10_000]
+    assessed_property_value: [500_000, 500_000]
+  output:
+    # At the limit, $10,000 - 10% of $77,000 = $2,300.
+    ma_senior_circuit_breaker: [2_300, 0]
+
+- name: 2026 joint filers at and one dollar above the income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MA, MA]
+    age: [70, 70]
+    filing_status: [JOINT, JOINT]
+    ma_scb_total_income: [115_000, 115_001]
+    real_estate_taxes: [14_000, 14_000]
+    assessed_property_value: [500_000, 500_000]
+  output:
+    # At the limit, $14,000 - 10% of $115,000 = $2,500.
+    ma_senior_circuit_breaker: [2_500, 0]
+
+- name: 2026 homeowners at and one dollar above the assessed value limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MA, MA]
+    age: [70, 70]
+    filing_status: [SINGLE, SINGLE]
+    ma_scb_total_income: [50_000, 50_000]
+    real_estate_taxes: [8_000, 8_000]
+    assessed_property_value: [1_371_000, 1_371_001]
+  output:
+    # At the limit, $8,000 - 10% of $50,000 = $3,000, capped at $2,890.
+    ma_senior_circuit_breaker: [2_890, 0]
