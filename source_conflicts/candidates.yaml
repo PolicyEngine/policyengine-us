@@ -23409,3 +23409,61 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Controlling federal spenddown regulation (42 C.F.R. § 435.831(g)(1)) and CMS-approved State Plan SPA RI-19-0002 p. 5 govern projected spenddown expense deductions (deducting medicaid_ltss_cost_of_care at the Medicaid rate), while 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A)'s projected private-pay rate (ri_medicaid_ltss_private_pay_rate, defaulting to $10,190/mo for nursing facilities) continues to operate as the separate § 2.5(A) medically needy private-pay income ceiling.
+- id: us-ma:charitable-deduction-federal-schedule-a
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does Massachusetts apply the January 1, 2024 version of section 170 or
+    use the charitable contribution deduction from the current federal Schedule A?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 62, section 1(c)
+    url: https://www.mass.gov/info-details/mass-general-laws-c62-ss-1
+  - kind: statute
+    citation: Massachusetts General Laws chapter 62, section 3(B)(a)(13)
+    url: https://www.mass.gov/info-details/mass-general-laws-c62-ss-3
+  - kind: regulation
+    citation: 830 CMR 62.3.2(4)(a)
+    url: https://www.mass.gov/regulations/830-CMR-6232-charitable-contribution-deduction
+  - kind: statute
+    citation: 26 U.S.C. section 170(b)(1)(A), (B) and (G), 2023 edition
+    url: https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+  - kind: statute
+    citation: Public Law 119-21, section 70425
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - kind: instructions
+    citation: Draft 2026 Massachusetts Form 1 instructions, December 3, 2026, page 22, Schedule Y line 9c
+    url: https://www.mass.gov/doc/draft-2026-form-1-instructions/download#page=22
+  - kind: form
+    citation: Draft 2026 federal Schedule A, lines 13 to 15
+    url: https://www.irs.gov/pub/irs-dft/f1040sa--dft.pdf
+  - kind: guidance
+    citation: Massachusetts TIR 26-4, personal income tax conformity table, section 70425
+    url: https://www.mass.gov/technical-information-release/tir-26-4-massachusetts-conformity-to-certain-provisions-in-public-law-no-119-21
+  readings:
+    statute: >-
+      Apply the 50% cash ceiling from the January 1, 2024 Code. The 60%
+      cash ceiling in that Code expires after 2025. The federal cash
+      add-back and 0.5% floor come from later amendments.
+    other: >-
+      Copy the current federal Schedule A charitable deduction, which
+      reflects the 60% ceiling, cash add-back and 0.5% floor, with the
+      adjustments stated in the draft Massachusetts instructions.
+  example: >-
+    For a $120,000 cash gift to a public charity and $200,000 of adjusted
+    gross income, the statute allows $100,000. Copying Schedule A would
+    allow $119,000 after the federal $1,000 floor.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/tax/income/deductions/ma_charitable_deduction.py
+    - policyengine_us/parameters/gov/states/ma/tax/income/deductions/charity/ceiling/all.yaml
+    - policyengine_us/parameters/gov/states/ma/tax/income/deductions/charity/ceiling/non_50_pct_cash_add_back.yaml
+    prs: []
+  state: ruled
+  note: >-
+    TIR 26-4 lists section 70425 as nonconforming for the personal income
+    tax. The draft Form 1 instructions refer to federal Schedule A line 15
+    for itemizers and nonitemizers. Check the final 2026 instructions.
