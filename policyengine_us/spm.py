@@ -1508,6 +1508,28 @@ class SPMSimulationMixin:
         )
         if include_computed_variables:
             return frame
+        if (
+            "person" in self.populations
+            and not any(
+                str(c) == "person_id" or str(c).startswith("person_id__")
+                for c in frame.columns
+            )
+            and len(frame) == len(self.populations["person"].ids)
+        ):
+            year_suffixes = sorted(
+                {
+                    str(c).split("__", 1)[1][:4]
+                    for c in frame.columns
+                    if "__" in str(c) and str(c).split("__", 1)[1][:4].isdigit()
+                }
+            )
+            id_year = (
+                year_suffixes[0]
+                if year_suffixes
+                else str(self.default_calculation_period)[:4]
+            )
+            frame = frame.copy()
+            frame[f"person_id__{id_year}"] = self.populations["person"].ids
         inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
         inherited_outlying_slots = (
             getattr(self, "_inherited_outlying_substate_slots", None) or {}

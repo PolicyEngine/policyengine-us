@@ -9908,3 +9908,36 @@ def test_round78_us_fixes():
         multi_year_hh={2025: hh_2025_mix, 2026: hh_2026_mix},
     )
     assert rec_mix["state_fips"].tolist() == [36, 6]
+
+    # Round 83 P1 #1: Microsimulation(dataset=original.to_input_dataframe()) reloads directly
+    # without manual person_id__2025 patching and preserves inherited USVI county 78030 ($14,604).
+    ms_r83_direct_df = Microsimulation(dataset=ms_r82_orig.to_input_dataframe())
+    assert ms_r83_direct_df.calculate("county_fips", 2026).tolist() == [
+        "78030",
+        "78010",
+    ]
+    assert float(
+        ms_r83_direct_df.calculate("housing_assistance", 2026).iloc[0]
+    ) == pytest.approx(
+        float(ms_r82_orig.calculate("housing_assistance", 2026).iloc[0]), abs=1e-2
+    )
+
+    # Round 83 P1 #2: reconcile_us_household_frame_for_scoping keeps distinct ["1", "001"] separate.
+    hh_2025_dup_norm = pd.DataFrame(
+        {
+            "household_id": pd.Series(["1", "001"], dtype=object),
+            "block_geoid": ["360610001001000", "060371011101000"],
+        }
+    )
+    hh_2026_dup_norm = pd.DataFrame(
+        {
+            "household_id": pd.Series(["1", "001"], dtype=object),
+        }
+    )
+    rec_dup_norm = reconcile_us_household_frame_for_scoping(
+        hh_2026_dup_norm,
+        2026,
+        {"state_fips"},
+        multi_year_hh={2025: hh_2025_dup_norm, 2026: hh_2026_dup_norm},
+    )
+    assert rec_dup_norm["state_fips"].tolist() == [36, 6]

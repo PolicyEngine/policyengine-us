@@ -9163,21 +9163,37 @@ def reconcile_us_household_frame_for_scoping(
     if multi_year_hh and len(multi_year_hh) > 1 and int(year) in multi_year_hh:
         # Align every annual frame by household_id before building USMultiYearDataset
         # so reordered or mixed-type IDs across years never cross-contaminate households.
+        # Only collapse distinct raw IDs via numeric normalization when every year has
+        # unique normalized IDs (so distinct ["1", "001"] in the same year stay separate).
+        year_id_lists: list[list[Any]] = []
+        for _, frm in sorted(multi_year_hh.items()):
+            frm_pdf = pd.DataFrame(frm)
+            if "household_id" in frm_pdf.columns:
+                year_id_lists.append(
+                    frm_pdf["household_id"].to_numpy(dtype=object).tolist()
+                )
+        can_use_norm = bool(year_id_lists) and all(
+            len({_norm_us_id_key(v) for v in ys}) == len(ys) for ys in year_id_lists
+        )
         all_id_list: list[Any] = []
         seen_exact: set[Any] = set()
         seen_norm: set[Any] = set()
-        for yr_k, frm in sorted(multi_year_hh.items()):
-            frm_pdf = pd.DataFrame(frm)
-            if "household_id" in frm_pdf.columns:
-                for hid in frm_pdf["household_id"].to_numpy(dtype=object).tolist():
+        for ys in year_id_lists:
+            for hid in ys:
+                if hid in seen_exact:
+                    continue
+                if can_use_norm:
                     nk = _norm_us_id_key(hid)
-                    if hid not in seen_exact and nk not in seen_norm:
-                        seen_exact.add(hid)
-                        seen_norm.add(nk)
-                        all_id_list.append(hid)
+                    if nk in seen_norm:
+                        continue
+                    seen_norm.add(nk)
+                seen_exact.add(hid)
+                all_id_list.append(hid)
         if all_id_list:
             aligned_id_list = all_id_list
-            aligned_norm_list = [_norm_us_id_key(v) for v in all_id_list]
+            aligned_norm_list = (
+                [_norm_us_id_key(v) for v in all_id_list] if can_use_norm else None
+            )
         ds_obj: Any = USMultiYearDataset(
             datasets=[
                 _build_minimal_single(
@@ -9195,10 +9211,17 @@ def reconcile_us_household_frame_for_scoping(
     ms = Microsimulation(dataset=ds_obj)
     if aligned_id_list is not None:
         exact_pos = {hid: idx + 1 for idx, hid in enumerate(aligned_id_list)}
-        norm_pos = {nk: idx + 1 for idx, nk in enumerate(aligned_norm_list or [])}
+        norm_pos = (
+            {nk: idx + 1 for idx, nk in enumerate(aligned_norm_list)}
+            if aligned_norm_list is not None
+            else {}
+        )
         target_surrogate = np.array(
             [
-                exact_pos.get(hid, norm_pos.get(_norm_us_id_key(hid), -1))
+                exact_pos.get(
+                    hid,
+                    norm_pos.get(_norm_us_id_key(hid), -1) if norm_pos else -1,
+                )
                 for hid in hh_ids_raw
             ],
             dtype=np.int64,
