@@ -62,11 +62,13 @@ class census_money_income(Variable):
         family_id = person.family.members_entity_id
         common_recipient = person("census_group_income_recipient", period)
         sources_received = person("census_group_income_sources_received", period)
-        has_source_recipients = np.any(sources_received != "")
-        if has_source_recipients:
+        # A shortcut, not a population-wide rule: with no reported payee
+        # anywhere, every payment keeps the share set below.
+        delimited_sources = None
+        if np.any(sources_received != ""):
             # Delimit each name so a substring cannot match another source.
             names = np.char.replace(sources_received.astype(str), " ", "")
-            sources_received = np.char.add(np.char.add(",", names), ",")
+            delimited_sources = np.char.add(np.char.add(",", names), ",")
         age = person("age", period)
         for entity_key, group_sources in group_level.items():
             group = person.simulation.populations[entity_key]
@@ -98,8 +100,8 @@ class census_money_income(Variable):
                         person.get_rank(group, -age, caregiver) == 0,
                         share,
                     )
-                if has_source_recipients:
-                    reported = np.char.find(sources_received, f",{name},") >= 0
+                if delimited_sources is not None:
+                    reported = np.char.find(delimited_sources, f",{name},") >= 0
                     share = where(
                         group.project(group.any(reported)),
                         person.get_rank(group, -age, reported) == 0,
