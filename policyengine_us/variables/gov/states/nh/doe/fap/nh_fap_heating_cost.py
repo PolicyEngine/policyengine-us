@@ -30,13 +30,13 @@ class nh_fap_heating_cost(Variable):
         # Preserve the existing county input's geographic fallback. Explicit
         # unknown/non-NH counties cannot establish an estimated heating cost.
         county_key = where(
-            np.isin(county, list(p.heating_degree_days._children)),
+            np.isin(county, list(p.heating_degree_days)),
             county,
             "UNAVAILABLE",
         )
         fuel = spm_unit("heating_type", period).decode_to_str()
         fuel_key = where(
-            np.isin(fuel, list(p.fuel_cost_per_mbtu._children)),
+            np.isin(fuel, list(p.fuel_cost_per_mbtu)),
             fuel,
             "UNAVAILABLE",
         )

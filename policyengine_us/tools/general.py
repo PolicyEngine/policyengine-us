@@ -276,8 +276,6 @@ def sum_contained_tax_units(var, population, period):
 
 
 infinity = np.inf
-select = np.select
-where = np.where
 
 PERCENT = "/1"
 
