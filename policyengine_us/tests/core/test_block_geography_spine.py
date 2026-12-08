@@ -9718,3 +9718,61 @@ def test_round78_us_fixes():
         ) == pytest.approx(
             float(ms_r79_2_ref.calculate("housing_assistance", yr).iloc[0]), abs=1e-2
         )
+
+    # Round 80 P1 #1: Subsampling remaps _inherited_outlying_substate_slots to retained row indices.
+    def _mk_two_hh_ds_yr(yr, cf_vals=None):
+        hh_dict = {
+            "household_id": [1, 2],
+            "household_weight": [0.0, 1.0],
+            "bedrooms": [2, 2],
+            "state_fips": [48, 78],
+        }
+        if cf_vals is not None:
+            hh_dict["county_fips"] = cf_vals
+        return USSingleYearDataset(
+            time_period=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2],
+                    "person_household_id": [1, 2],
+                    "person_family_id": [1, 2],
+                    "person_tax_unit_id": [1, 2],
+                    "person_spm_unit_id": [1, 2],
+                    "person_marital_unit_id": [1, 2],
+                    "age": [35, 35],
+                    "employment_income": [10_000.0, 10_000.0],
+                    "pre_subsidy_rent": [40_000.0, 40_000.0],
+                }
+            ),
+            household=pd.DataFrame(hh_dict),
+            family=pd.DataFrame({"family_id": [1, 2]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+            spm_unit=pd.DataFrame(
+                {
+                    "spm_unit_id": [1, 2],
+                    "spm_unit_tenure_type": ["RENTER", "RENTER"],
+                    "receives_housing_assistance": [True, True],
+                }
+            ),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+        )
+
+    ms_sub_r80 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_two_hh_ds_yr(2025, cf_vals=["48113", "78030"]),
+                _mk_two_hh_ds_yr(2026),
+                _mk_two_hh_ds_yr(2027),
+            ]
+        )
+    )
+    ms_sub_r80.subsample(1, seed=7, time_period="2025")
+    ms_sub_r80.set_input("zip_code", 2025, ["00820"])
+    for yr in (2025, 2026, 2027):
+        assert ms_sub_r80.calculate("county_fips", yr).tolist() == ["78010"]
+        assert ms_sub_r80.calculate("zip_code", yr).tolist() == ["00820"]
+        assert float(
+            ms_sub_r80.calculate("housing_assistance", yr).iloc[0]
+        ) == pytest.approx(
+            float(ms_r79_2_ref.calculate("housing_assistance", yr).iloc[0]), abs=1e-2
+        )

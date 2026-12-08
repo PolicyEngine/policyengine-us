@@ -1144,6 +1144,9 @@ class SPMSimulationMixin:
         pre_coarse = getattr(self, "_coarse_geo_slots", None)
         pre_barriers = getattr(self, "_geo_barrier_slots", None)
         pre_explicit_moves = getattr(self, "_explicit_move_slots", None)
+        pre_inherited_outlying = getattr(
+            self, "_inherited_outlying_substate_slots", None
+        )
         pre_ds_constraints = getattr(self, "_dataset_year_geo_constraints", None)
         saved_inferred_blocks = {}
         saved_inferred_geo_cols = []
@@ -1151,6 +1154,7 @@ class SPMSimulationMixin:
         coarse_hh_ids = {}
         barrier_hh_ids = {}
         explicit_move_hh_ids = {}
+        inherited_outlying_hh_ids = {}
         ds_constraint_hh_ids = {}
         hh_id_holder = (
             self.get_holder("household_id")
@@ -1159,6 +1163,7 @@ class SPMSimulationMixin:
                 or pre_coarse
                 or pre_barriers
                 or pre_explicit_moves
+                or pre_inherited_outlying
                 or pre_ds_constraints
             )
             and "household_id" in self.tax_benefit_system.variables
@@ -1169,6 +1174,7 @@ class SPMSimulationMixin:
             or pre_coarse
             or pre_barriers
             or pre_explicit_moves
+            or pre_inherited_outlying
             or pre_ds_constraints
         ) and hh_id_holder is not None:
             import numpy as np
@@ -1202,6 +1208,7 @@ class SPMSimulationMixin:
             coarse_hh_ids = _capture_slot_hh_ids(pre_coarse, keep_empty_keys=True)
             barrier_hh_ids = _capture_slot_hh_ids(pre_barriers)
             explicit_move_hh_ids = _capture_slot_hh_ids(pre_explicit_moves)
+            inherited_outlying_hh_ids = _capture_slot_hh_ids(pre_inherited_outlying)
             for y_str, row_map in (pre_ds_constraints or {}).items():
                 if not row_map:
                     continue
@@ -1327,6 +1334,8 @@ class SPMSimulationMixin:
                     self._geo_barrier_slots = pre_barriers
                 if pre_explicit_moves is not None:
                     self._explicit_move_slots = pre_explicit_moves
+                if pre_inherited_outlying is not None:
+                    self._inherited_outlying_substate_slots = pre_inherited_outlying
                 if pre_ds_constraints is not None:
                     self._dataset_year_geo_constraints = pre_ds_constraints
                 raise
@@ -1334,12 +1343,14 @@ class SPMSimulationMixin:
             remapped_coarse = {}
             remapped_barriers = {}
             remapped_explicit_moves = {}
+            remapped_inherited_outlying = {}
             remapped_ds_constraints = {}
             if (
                 inferred_hh_ids
                 or coarse_hh_ids
                 or barrier_hh_ids
                 or explicit_move_hh_ids
+                or inherited_outlying_hh_ids
                 or ds_constraint_hh_ids
             ) and "household_id" in self.tax_benefit_system.variables:
                 import numpy as np
@@ -1377,6 +1388,9 @@ class SPMSimulationMixin:
                 )
                 remapped_barriers = _remap_slot_hh_ids(barrier_hh_ids)
                 remapped_explicit_moves = _remap_slot_hh_ids(explicit_move_hh_ids)
+                remapped_inherited_outlying = _remap_slot_hh_ids(
+                    inherited_outlying_hh_ids
+                )
                 for y_str, cap_y in ds_constraint_hh_ids.items():
                     p_obj = periods_.period(y_str)
                     new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
@@ -1397,12 +1411,14 @@ class SPMSimulationMixin:
                 self._coarse_geo_slots = remapped_coarse
             self._geo_barrier_slots = remapped_barriers
             self._explicit_move_slots = remapped_explicit_moves
+            self._inherited_outlying_substate_slots = remapped_inherited_outlying
             self._dataset_year_geo_constraints = remapped_ds_constraints
             if (
                 saved_inferred_blocks
                 or saved_inferred_geo_cols
                 or remapped_barriers
                 or remapped_explicit_moves
+                or remapped_inherited_outlying
                 or remapped_ds_constraints
             ):
                 from policyengine_us.tools.geography.block_resolver import (
