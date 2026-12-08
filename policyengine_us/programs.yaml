@@ -1363,7 +1363,7 @@ programs:
         full_name: Ohio Home Energy Assistance Program
         variable: oh_liheap
         parameter_prefix: gov.states.oh.odjfs.liheap
-        notes: Regular heating only, without the PIPP reduction; payment coefficients after 2023 are estimates from workbook covers and published benefit ranges, so no full benefit year is verified. Ohio has no regular cooling payment, and cooling help comes only through the Summer Crisis Program and weatherization; crisis and weatherization assistance are out of scope.
+        notes: Regular heating only, including the PIPP Plus reduction for households marked as enrolled; payment coefficients after 2023 are estimates from workbook covers and published benefit ranges, so no full benefit year is verified. Ohio has no regular cooling payment, and cooling help comes only through the Summer Crisis Program and weatherization; crisis and weatherization assistance are out of scope.
       - state: OK
         status: partial
         name: Oklahoma LIHEAP
