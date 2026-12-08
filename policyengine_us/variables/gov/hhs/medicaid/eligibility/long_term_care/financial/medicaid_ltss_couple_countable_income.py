@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
@@ -730,9 +733,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                                 ~np.signbit(arr_u_f32)
                             )
                 if np.any(used_annual_unearned & (~ssi_u_override_mask)):
-                    unearned_sources = parameters(
-                        year
-                    ).gov.ssa.ssi.income.sources.unearned
+                    unearned_sources = ssi_gross_unearned_sources(parameters, year)
                     for source in unearned_sources:
                         val = (
                             _exact_annual_64(source)

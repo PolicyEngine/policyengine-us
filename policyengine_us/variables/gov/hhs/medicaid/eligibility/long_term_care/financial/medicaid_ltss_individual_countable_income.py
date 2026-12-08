@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
@@ -792,9 +795,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     if not ssi_u_reformed_adds and not ssi_u_opaque and np.any(used_annual_unearned):
         need_unearned_sources = True
     unearned_sources_list = (
-        parameters(year).gov.ssa.ssi.income.sources.unearned
-        if need_unearned_sources
-        else ()
+        ssi_gross_unearned_sources(parameters, year) if need_unearned_sources else ()
     )
     effective_unearned_sources = (
         resolved_ssi_u_adds if ssi_u_reformed_adds else unearned_sources_list
@@ -1625,7 +1626,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             has_tn_nm = True
         ssi_u_override_mask = _ssi_direct_override_mask("ssi_unearned_income", year)
         if np.any(in_used_annual_unearned & (~ssi_u_override_mask)):
-            unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+            unearned_sources = ssi_gross_unearned_sources(parameters, year)
             for source in unearned_sources:
                 if source in tbs_vars:
                     val = _exact_annual_64(source)

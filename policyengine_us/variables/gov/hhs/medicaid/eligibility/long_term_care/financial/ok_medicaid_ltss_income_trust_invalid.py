@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 
 
 class ok_medicaid_ltss_income_trust_invalid(Variable):
@@ -338,7 +341,7 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                     )
                 else:
                     u_tot = np.zeros_like(unearned_64, dtype=np.float64)
-                    for src in parameters(year).gov.ssa.ssi.income.sources.unearned:
+                    for src in ssi_gross_unearned_sources(parameters, year):
                         val_u = (
                             _exact_ann_64(src)
                             if src in tbs_vars
