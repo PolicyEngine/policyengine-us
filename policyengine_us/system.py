@@ -1217,13 +1217,10 @@ def _record_loading_null_flag_rows(
             return np.array(decoded_e, dtype=np.int64)
         if arr_e.ndim > 0 and not is_already_enum_arr and not is_numeric_enum_input:
             obj_vals_e = np.asarray(arr_e, dtype=object).tolist()
-            has_na_text_e = any(
+            has_na_or_num_e = any(
                 v is None
-                or (isinstance(v, (float, np.floating)) and bool(pd.isna(v)))
-                or (
-                    not isinstance(v, (str, bytes, int, np.integer, bool, np.bool_))
-                    and bool(pd.isna(v))
-                )
+                or isinstance(v, (int, np.integer, float, np.floating, bool, np.bool_))
+                or (not isinstance(v, (str, bytes)) and bool(pd.isna(v)))
                 or (
                     isinstance(v, (str, bytes))
                     and (v.decode("utf-8") if isinstance(v, bytes) else v)
@@ -1233,7 +1230,7 @@ def _record_loading_null_flag_rows(
                 )
                 for v in obj_vals_e
             )
-            if has_na_text_e:
+            if has_na_or_num_e:
                 enum_cls = sim.tax_benefit_system.variables[
                     variable_name
                 ].possible_values
@@ -1264,6 +1261,26 @@ def _record_loading_null_flag_rows(
                         if unk_name is None:
                             na_text_rows.add(row_i)
                         continue
+                    if isinstance(v, (bool, np.bool_)):
+                        raise GeographyConflictError(
+                            f"Invalid ordinal value {v!r} for {variable_name}."
+                        )
+                    if isinstance(v, (int, np.integer)) or (
+                        isinstance(v, (float, np.floating))
+                        and np.isfinite(v)
+                        and float(v).is_integer()
+                    ):
+                        iv = int(v)
+                        if not (0 <= iv < len(member_names)):
+                            raise GeographyConflictError(
+                                f"Out-of-range ordinal {v!r} for {variable_name}."
+                            )
+                        cleaned_strs_e.append(member_names[iv])
+                        continue
+                    if isinstance(v, (float, np.floating)):
+                        raise GeographyConflictError(
+                            f"Invalid non-integer ordinal {v!r} for {variable_name}."
+                        )
                     s_v = (
                         v.decode("utf-8")
                         if isinstance(v, bytes)
@@ -1286,7 +1303,7 @@ def _record_loading_null_flag_rows(
                 return np.array(cleaned_strs_e, dtype=str)
 
     if (
-        variable_name != "state_fips"
+        variable_name not in ("state_fips", "congressional_district_geoid")
         and variable_name not in COUNTY_FLAG_CONDITIONS
         and variable_name not in PLACE_FLAG_CONDITIONS
         and variable_name not in STATE_FLAG_CONDITIONS
@@ -1366,6 +1383,91 @@ def _record_loading_null_flag_rows(
                     continue
             raise GeographyConflictError(f"Invalid state_fips={v!r}.")
         return np.array(decoded_sf, dtype=np.int64)
+
+    if variable_name == "congressional_district_geoid":
+        if not getattr(sim, "_loading_dataset", False):
+            return value
+        from policyengine_us.tools.geography.block_resolver import resolve_block_geoid
+
+        validated_cds: set[int] = {0}
+
+        def _validate_cd_int(iv: int, raw_v: Any) -> int:
+            if iv in validated_cds:
+                return iv
+            if iv < 0 or iv > 9999:
+                raise GeographyConflictError(
+                    f"Unknown or invalid congressional_district_geoid={raw_v!r}."
+                )
+            resolve_block_geoid({"congressional_district_geoid": iv})
+            validated_cds.add(iv)
+            return iv
+
+        is_pd_ext = isinstance(
+            value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+        )
+        if not is_pd_ext and isinstance(value, (int, np.integer)):
+            if isinstance(value, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid congressional_district_geoid={value!r}."
+                )
+            return _validate_cd_int(int(value), value)
+        arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
+        if arr.ndim == 0:
+            item = arr.item()
+            if pd.isna(item):
+                return 0
+            if isinstance(item, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid congressional_district_geoid={item!r}."
+                )
+            if isinstance(item, (int, np.integer)):
+                return _validate_cd_int(int(item), item)
+            if isinstance(item, (float, np.floating)):
+                if not np.isfinite(item) or not float(item).is_integer():
+                    raise GeographyConflictError(
+                        f"Invalid congressional_district_geoid={item!r}."
+                    )
+                return _validate_cd_int(int(item), item)
+            return value
+        if (
+            not is_pd_ext
+            and np.issubdtype(arr.dtype, np.integer)
+            and not np.issubdtype(arr.dtype, np.bool_)
+        ):
+            for u_v in np.unique(arr).tolist():
+                _validate_cd_int(int(u_v), u_v)
+            return value
+        na_mask = pd.isna(arr)
+        obj_vals = np.asarray(arr, dtype=object).tolist()
+        decoded_cd: list[int] = []
+        for is_na, v in zip(na_mask.tolist(), obj_vals):
+            if is_na:
+                decoded_cd.append(0)
+                continue
+            if isinstance(v, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid congressional_district_geoid={v!r}."
+                )
+            if isinstance(v, (int, np.integer)):
+                decoded_cd.append(_validate_cd_int(int(v), v))
+                continue
+            if isinstance(v, (float, np.floating)):
+                if not np.isfinite(v) or not float(v).is_integer():
+                    raise GeographyConflictError(
+                        f"Invalid congressional_district_geoid={v!r}."
+                    )
+                decoded_cd.append(_validate_cd_int(int(v), v))
+                continue
+            if isinstance(v, (str, bytes)):
+                text = (v.decode("utf-8") if isinstance(v, bytes) else v).strip()
+                if not text or text.upper() == "UNKNOWN":
+                    decoded_cd.append(0)
+                    continue
+                if text.isascii() and text.isdigit():
+                    decoded_cd.append(_validate_cd_int(int(text), v))
+                    continue
+            raise GeographyConflictError(f"Invalid congressional_district_geoid={v!r}.")
+        return np.array(decoded_cd, dtype=np.int32)
 
     if (
         variable_name not in COUNTY_FLAG_CONDITIONS

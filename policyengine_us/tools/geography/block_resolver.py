@@ -498,6 +498,7 @@ def _validate_us_enum_axis(
         lo = ax.get("min")
         hi = ax.get("max")
         cnt = ax.get("count")
+        pts_cd: list[int] = []
         for raw_v in (lo, hi):
             if raw_v is not None:
                 if isinstance(raw_v, bool):
@@ -514,6 +515,12 @@ def _validate_us_enum_axis(
                     raise GeographyConflictError(
                         f"Non-integral {name} axis bound {raw_v!r}."
                     )
+                iv = int(f_v)
+                if iv > 9999:
+                    raise GeographyConflictError(
+                        f"Unknown {name} axis value {raw_v!r}."
+                    )
+                pts_cd.append(iv)
         if lo is not None and hi is not None:
             lo_i = int(float(lo))
             hi_i = int(float(hi))
@@ -533,6 +540,12 @@ def _validate_us_enum_axis(
                     raise GeographyConflictError(
                         f"Non-integral {name} axis step from {lo!r} to {hi!r} with count={cnt_i}."
                     )
+                step = 0 if cnt_i <= 1 else (hi_i - lo_i) // (cnt_i - 1)
+                for k in range(cnt_i):
+                    pts_cd.append(lo_i + k * step)
+        for cd_pt in set(pts_cd):
+            if cd_pt != 0:
+                resolve_block_geoid({"congressional_district_geoid": cd_pt})
         return
     if not valid_indices:
         return
@@ -3108,6 +3121,8 @@ def reconcile_dataset_geography(
                             dataset_year_geo_constraints.setdefault(y_str, {})[i] = (
                                 row_ds_c
                             )
+                            if not is_coarse_us_geo_constraints(row_ds_c):
+                                fine_rows_y.add(i)
             elif not effective_bg[i] and not prev_bg_by_hh[i]:
                 _cf_probe_raw = explicit_cf_raw[i]
                 _has_explicit_new_loc = (
@@ -5689,7 +5704,20 @@ def prepare_post_init_geography_input(
                 extras["three_digit_zip_code"] = cur_pz3
             return extras
 
-        if v is None:
+        is_sentinel_v = v is None or (isinstance(v, str) and not v.strip())
+        if not is_sentinel_v and variable_name in GEOGRAPHY_CONSTRAINT_VARIABLES:
+            from microcosm.geo.countries.us import _normalize_us_constraints
+
+            try:
+                if not _normalize_us_constraints(
+                    {variable_name: decode_us_enum_value(variable_name, v)},
+                    county_resolver=_us_resolver()._county_resolver,
+                ):
+                    is_sentinel_v = True
+            except Exception:
+                pass
+
+        if is_sentinel_v:
             if idx in prev_inferred_y or not has_explicit_bg_at_p:
                 inferred_indices.add(idx)
             if cur_bg:

@@ -7982,3 +7982,187 @@ def test_round67_us_geography_regressions() -> None:
                 ],
             }
         )
+
+
+def test_round68_us_geography_regressions() -> None:
+    """Round 68 US P0 #1-#4 regressions."""
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo import GeographyConflictError
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _mk_single(
+        year: int,
+        *,
+        employment_income: list[float] | None = None,
+        pre_subsidy_rent: list[float] | None = None,
+        spm_tenure: str | None = None,
+        **hh_cols,
+    ) -> USSingleYearDataset:
+        n = len(next(iter(hh_cols.values()))) if hh_cols else 1
+        person_dict: dict[str, object] = {
+            "person_id": list(range(1, n + 1)),
+            "person_household_id": list(range(1, n + 1)),
+            "person_tax_unit_id": list(range(1, n + 1)),
+            "person_family_id": list(range(1, n + 1)),
+            "person_spm_unit_id": list(range(1, n + 1)),
+            "person_marital_unit_id": list(range(1, n + 1)),
+            "age": [35] * n,
+        }
+        if employment_income is not None:
+            person_dict["employment_income"] = employment_income
+        if pre_subsidy_rent is not None:
+            person_dict["pre_subsidy_rent"] = pre_subsidy_rent
+        spm_dict: dict[str, object] = {"spm_unit_id": list(range(1, n + 1))}
+        if spm_tenure is not None:
+            spm_dict["spm_unit_tenure_type"] = [spm_tenure] * n
+        return USSingleYearDataset(
+            time_period=year,
+            person=pd.DataFrame(person_dict),
+            household=pd.DataFrame(
+                {
+                    "household_id": list(range(1, n + 1)),
+                    "household_weight": [1.0] * n,
+                    **hh_cols,
+                }
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": list(range(1, n + 1))}),
+            family=pd.DataFrame({"family_id": list(range(1, n + 1))}),
+            spm_unit=pd.DataFrame(spm_dict),
+            marital_unit=pd.DataFrame({"marital_unit_id": list(range(1, n + 1))}),
+        )
+
+    # Round 68 P0 #1: Post-init sentinel edits (block_geoid="", zcta="UNKNOWN") preserve existing location & postal ZIP.
+    sim_nyc = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 100_000},
+                }
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "block_geoid": {"2025": "360610001001000"},
+                }
+            },
+        }
+    )
+    nyc_tax_before = float(sim_nyc.calculate("nyc_income_tax", 2026)[0])
+    assert nyc_tax_before > 3_000.0
+    sim_nyc.set_input("block_geoid", 2026, [""])
+    assert float(sim_nyc.calculate("nyc_income_tax", 2026)[0]) == pytest.approx(
+        nyc_tax_before, abs=0.01
+    )
+
+    sim_ks = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "zip_code": {"2026": "66036"},
+                    "bedrooms": {"2026": 2},
+                }
+            },
+            "spm_units": {
+                "s": {
+                    "members": ["p"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+        }
+    )
+    assert float(sim_ks.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        12_120.0, abs=1.0
+    )
+    sim_ks.set_input("zcta", 2026, ["UNKNOWN"])
+    assert float(sim_ks.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        12_120.0, abs=1.0
+    )
+
+    # Round 68 P0 #2: Coarse 2025 CT planning region followed by fine 2026 zip_code or tract_geoid upgrades HUD to $27,132.
+    for fine_col in ({"zip_code": ["06831"]}, {"tract_geoid": ["09001010101"]}):
+        ds_up = USMultiYearDataset(
+            datasets=[
+                _mk_single(
+                    2025,
+                    employment_income=[10_000.0],
+                    pre_subsidy_rent=[40_000.0],
+                    spm_tenure="RENTER",
+                    bedrooms=[2],
+                    county_fips=["09190"],
+                ),
+                _mk_single(
+                    2026,
+                    employment_income=[10_000.0],
+                    pre_subsidy_rent=[40_000.0],
+                    spm_tenure="RENTER",
+                    bedrooms=[2],
+                    **fine_col,
+                ),
+            ]
+        )
+        ms_up = Microsimulation(dataset=ds_up)
+        assert float(
+            ms_up.calculate("housing_assistance", 2026).values[0]
+        ) == pytest.approx(27_132.0, abs=1.0)
+
+    # Round 68 P0 #3: Fractional/out-of-range congressional_district_geoid rejected in datasets AND axes with GeographyConflictError.
+    for bad_cd in ([2408.5], [4294969704]):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(
+                dataset=_mk_single(2026, congressional_district_geoid=bad_cd)
+            )
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {"2026": 30}}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "congressional_district_geoid",
+                            "min": 4294969704,
+                            "max": 4294969704,
+                            "count": 1,
+                            "period": "2026",
+                        },
+                        {
+                            "name": "age",
+                            "min": 30,
+                            "max": 31,
+                            "count": 2,
+                            "period": "2026",
+                        },
+                    ]
+                ],
+            }
+        )
+
+    # Round 68 P0 #4: Nullable object column containing pd.NA + integer ordinal 38 (PA.index) derives ["NY", "PA"].
+    from policyengine_us.variables.household.demographic.geographic.state_name import (
+        StateName,
+    )
+
+    ms_obj_ord = Microsimulation(
+        dataset=_mk_single(
+            2026,
+            county_fips=["36061", "42101"],
+            state_name=np.array([pd.NA, StateName.PA.index], dtype=object),
+        )
+    )
+    assert ms_obj_ord.calculate("state_name", 2026).tolist() == ["NY", "PA"]
+    assert ms_obj_ord.calculate("state_fips", 2026).tolist() == [36, 42]
