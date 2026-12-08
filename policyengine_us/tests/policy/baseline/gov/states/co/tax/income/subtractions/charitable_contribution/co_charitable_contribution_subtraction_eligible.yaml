@@ -100,3 +100,55 @@
     co_charitable_contribution_subtraction_eligible: true
     # 800 - 0.005 x 20,000 - 500 = 200.
     co_charitable_contribution_subtraction: 200
+
+- name: Claimable minor filing their own return is ineligible
+  period: 2026
+  input:
+    state_code: CO
+    age: 17
+    filing_status: SINGLE
+    is_tax_unit_dependent: false
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: false
+    employment_income: 3_000
+    adjusted_gross_income: 3_000
+    tax_unit_itemizes: false
+    charitable_cash_donations: 1_000
+  output:
+    # Rule (1)(a) excludes the claimable filer.
+    co_charitable_contribution_subtraction_eligible: false
+    # 1,000 is below the 1,800 ceiling. Eligibility gates 1,000 - 15 - 500.
+    co_charitable_contribution_subtraction: 0
+
+- name: Separate filer is eligible when only other spouse is claimable
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        employment_income: 20_000
+        charitable_cash_donations: 800
+      spouse:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        separate_filer_itemizes: false
+        tax_unit_itemizes: false
+        adjusted_gross_income: 20_000
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: CO
+  output:
+    # Only the other spouse is claimable. Neither spouse itemizes.
+    co_charitable_contribution_subtraction_eligible: true
+    # min(800, 0.60 x 20,000) - 0.005 x 20,000 - 500 = 200.
+    co_charitable_contribution_subtraction: 200
