@@ -554,10 +554,6 @@ def test_benefit_totals_sum_the_baseline_lists_and_own_additions(policy, househo
         + additions(name, SPM, year)
         + SPM_FORMULA_BENEFITS
     )
-    if year >= 2024:
-        spm_programs = [
-            name for name in spm_programs if name not in CHILD_CARE_SUBSIDIES
-        ]
     assert float(simulation.calculate("spm_unit_benefits", year).sum()) == (
         pytest.approx(summed(simulation, spm_programs, year), abs=ROUNDING)
     )

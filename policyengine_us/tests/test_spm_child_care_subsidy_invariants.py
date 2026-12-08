@@ -238,9 +238,12 @@ def test_no_subsidy_is_a_spm_resource(monkeypatch):
         "wa_child_care_subsidies",
         "wv_child_care_subsidies",
     ]
-    # Observe the formula's list after it applies the deduction start date.
+    benefits = system.parameters.gov.household.spm_unit_benefits
     variable = system.variables["spm_unit_benefits"]
     for year in (2023, 2024, YEAR):
+        expected = historical_subsidies if year == 2023 else []
+        members = benefits(f"{year}-01-01")
+        assert sorted(name for name in members if name in subsidy_variables) == expected
         tax_year = period(year)
         formula = variable.get_formula(tax_year)
         monkeypatch.setitem(
@@ -250,7 +253,7 @@ def test_no_subsidy_is_a_spm_resource(monkeypatch):
         subsidies_in_resources = sorted(
             name for name in members if name in subsidy_variables
         )
-        assert subsidies_in_resources == (historical_subsidies if year == 2023 else [])
+        assert subsidies_in_resources == expected
 
 
 def test_household_measure_counts_each_subsidy_once():
@@ -281,6 +284,7 @@ def test_every_state_subsidy_is_in_the_programs_list():
     assert "2024-01-01" in blocks
     for start, programs in blocks.items():
         if start >= "2024":
+            assert len(programs) == len(set(programs)), f"Duplicate subsidy in {start}"
             assert defined == set(programs), start
     assert len(defined) == 51
 

@@ -104,6 +104,84 @@ values:
     - state_property_tax_refunds  # Paid outside the income tax.
     - ny_drive_clean_rebate
 
+  # From 2024, child care subsidies reduce out-of-pocket expenses.
+  2024-01-01:
+    - social_security
+    - ssi
+    - in_ssp
+    - ct_ssp
+    - ga_ssp
+    - al_ssp
+    - ak_ssp
+    - dc_ossp
+    - id_aabd
+    - vt_aabd
+    - ky_ssp
+    - de_ssp
+    - fl_oss
+    - nj_ssp
+    - nh_ssp
+    - pa_ssp
+    - wy_ssp
+    - or_ssp
+    - nc_sa
+    - mt_ssp
+    - ok_ssp
+    - oh_rss
+    - ny_ssp
+    - ri_ssp
+    - ut_ssp
+    - sd_ssp
+    - va_ag
+    - ia_ssa
+    - ks_sspp
+    - hi_oss
+    - la_oss
+    - ma_state_supplement
+    - md_paa
+    - wa_ssp
+    - wi_ssp
+    - mi_ssp
+    - me_ssp
+    - mo_ssp
+    - mn_msa
+    - ne_aabd
+    - nv_oss
+    - ca_cvrp
+    - ca_state_supplement
+    - co_state_supplement
+    - co_oap
+    - nm_ssi_state_supplement
+    - sc_ssi_state_supplement
+    - tx_ssi_state_supplement
+    - snap
+    - wic
+    - free_school_meals
+    - reduced_price_school_meals
+    - child_support_received
+    - workers_compensation
+    - educational_assistance
+    - financial_assistance
+    - survivor_benefits
+    - spm_unit_energy_subsidy
+    - tanf
+    - wa_sfa
+    - wa_rca
+    - high_efficiency_electric_home_rebate
+    - residential_efficiency_electrification_rebate
+    - total_unemployment_compensation
+    - ak_energy_relief
+    - basic_income
+    - trump_dividend
+    - ca_capi
+    - ca_la_expectant_parent_payment
+    - ca_la_infant_supplement
+    - co_denver_property_tax_relief
+    - ma_eaedc
+    - nj_property_tax_relief
+    - state_property_tax_refunds
+    - ny_drive_clean_rebate
+
 metadata:
   unit: list
   period: year
