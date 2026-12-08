@@ -3,11 +3,12 @@
 The series under ``calibration/gov/cbo/oasdi`` transcribe CBO 51308 (OASI)
 and 51307 (DI), 2025-2036. CBO rounds each published figure, so its totals
 differ from the sums of its rows by rounding; each check allows half a
-published unit per rounded figure in the identity, and no more. Anchor cells,
-one or more per series, guard against an edit that moves a row by a year, and
-every average benefit must rise each year, as CBO's do.
-Nothing in the model reads these series, which the last test checks, so
-adding them cannot change any output.
+published unit per rounded figure in the identity, plus, for OASI outlays,
+the range CBO's footnote gives for the omitted parents' row. Anchor cells,
+one or more per series, guard against an edit that moves a row by a year,
+and every average benefit must rise each year, as CBO's do. No Python or
+YAML file in the package outside the tests names their path, which the last
+test checks.
 
 What each step builds:
 
@@ -47,6 +48,8 @@ JANUARY_FIRSTS = [date(year, 1, 1) for year in YEARS]
 # within half a unit of its exact value: $50 million, or 500 people.
 HALF_TENTH_OF_A_BILLION = 50_000_000
 HALF_THOUSAND = 500
+# CBO 51308, page 3: "* = between zero and $500 million".
+STAR_CEILING = 500_000_000
 FILES = (
     "oasi/outlays.yaml",
     "oasi/beneficiaries.yaml",
@@ -105,21 +108,42 @@ def test_every_series_covers_2025_through_2036(name):
         assert all(isinstance(v, int) and v >= 0 for v in series(node).values())
 
 
+def oasi_outlay_residual_is_possible(residual):
+    """Whether the OASI outlay total less its eight stored rows can take this
+    value. Nine figures are rounded, each to within $50 million: the total,
+    seven types and the lump-sum death benefit. The rest is the parents' row,
+    which CBO prints as * and defines as "between zero and $500 million"."""
+    rounding = (len(OASI_TYPES) + 2) * HALF_TENTH_OF_A_BILLION
+    return -rounding <= residual < rounding + STAR_CEILING
+
+
+@pytest.mark.parametrize(
+    "residual, possible",
+    [
+        (-450_000_000, True),
+        (-450_000_001, False),
+        (600_000_000, True),
+        (950_000_000, False),
+    ],
+)
+def test_oasi_outlay_residual_bound_follows_the_footnote(residual, possible):
+    """A $400 million parents' row plus $200 million of rounding gives $600
+    million, which the footnote allows."""
+    assert oasi_outlay_residual_is_possible(residual) is possible
+
+
 def test_oasi_outlay_rows_sum_to_the_total():
-    """Nine figures are rounded: the total, seven types and the lump-sum death
-    benefit. Parents of deceased workers print as * and are omitted, so the
-    total minus the rows shown is the parents' outlays plus rounding. CBO's
-    footnote reads "between zero and $500 million", but in a table printed in
-    billions to one decimal a * cell is under $50 million (the row's 2027-2031
-    and 2027-2036 sums print as 0.1 and 0.2), so the residual is at least
-    -$450 million and less than $500 million."""
+    """Parents of deceased workers print as * in every year and are omitted,
+    so the total minus the eight rows shown is the parents' outlays plus
+    rounding: at least -$450 million and less than $950 million. This table
+    prints rows of $0.2 billion as numbers, so each * is probably under $50
+    million, but the test uses the bound CBO states."""
     data = load("oasi/outlays.yaml")
     rows = OASI_TYPES + ("lump_sum_death_benefit",)
     total = series(data["total"])
-    rounding = (len(rows) + 1) * HALF_TENTH_OF_A_BILLION
     for year in YEARS:
         residual = total[year] - sum(series(data[row])[year] for row in rows)
-        assert -rounding <= residual < rounding + HALF_TENTH_OF_A_BILLION, year
+        assert oasi_outlay_residual_is_possible(residual), year
 
 
 def test_oasi_beneficiary_rows_sum_to_the_total():
@@ -269,6 +293,8 @@ ANCHORS = {
 
 def test_every_series_has_an_anchor():
     assert set(ANCHORS) == set(all_series())
+    empty = sorted(path for path, cells in ANCHORS.items() if not cells)
+    assert empty == [], empty
 
 
 def moved(values, step):
@@ -342,14 +368,24 @@ def test_counts_and_averages_are_marked_as_not_national_totals(propagated_tree, 
         assert node.metadata.get("national_total") is False, path
 
 
-def test_nothing_in_the_model_reads_these_series():
-    """Tests name these series; nothing else in the package does."""
-    needle = "calibration.gov.cbo.oasdi"
+def test_readme_cites_ssa_december_2025_outturn():
+    text = (ROOT / "README.md").read_text()
+    assert "statcomps/supplement/2026/5a.html#table5.a1" in text
+    assert "once published" not in text
+
+
+def test_no_package_file_outside_tests_names_the_oasdi_path():
+    """No .py or .yaml file in the package outside ``tests`` contains
+    ``cbo.oasdi`` or ``cbo/oasdi``. That catches the dotted path, written in
+    full or from ``cbo``, and a file path to the folder. A reader that builds
+    the path some other way, or lives in another repository, would pass."""
+    needles = ("cbo.oasdi", "cbo/oasdi")
     tests = PACKAGE / "tests"
     readers = [
         path.relative_to(PACKAGE)
         for suffix in ("*.py", "*.yaml")
         for path in PACKAGE.rglob(suffix)
-        if not path.is_relative_to(tests) and needle in path.read_text(errors="ignore")
+        if not path.is_relative_to(tests)
+        and any(needle in path.read_text(errors="ignore") for needle in needles)
     ]
     assert readers == []

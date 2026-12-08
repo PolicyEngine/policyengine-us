@@ -1,6 +1,7 @@
 """Dollar inputs uprate by per-capita growth, so weighted totals track the
 national totals they follow instead of counting population growth twice."""
 
+from copy import copy
 from functools import lru_cache
 
 import numpy as np
@@ -9,7 +10,9 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
+from policyengine_core.periods import YEAR
 from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
@@ -21,6 +24,7 @@ from policyengine_us.data.economic_assumptions import (
 from policyengine_us.parameters.uprating_extensions import (
     round_social_security_amount,
 )
+from policyengine_us.entities import Person
 from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
 from policyengine_us.system import system
 from policyengine_us.tests.microsimulation.data.fixtures.test_extend_single_year_dataset import (  # noqa: E501
@@ -653,6 +657,165 @@ def test_dataset_extension_rejects_a_scoring_only_series(series, by_per_capita_n
     with pytest.raises(ValueError) as error:
         _apply_single_year_uprating(frames[1], frames[0], stub)
     assert f"Dataset column stub uprates by {uprating}" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "name, uprating",
+    [
+        ("threshold", "beneficiaries.total"),
+        ("threshold", "beneficiaries.total_per_capita"),
+        (
+            "gov.contrib.scoring.threshold",
+            "gov.contrib.scoring.beneficiaries.total",
+        ),
+    ],
+)
+def test_relocated_parameter_uprating_by_a_scoring_only_series_is_rejected(
+    name, uprating
+):
+    """Core resolves the uprating of a parameter whose name differs from its
+    path relative to where it sits before trying it from the root, so the
+    check reads the path core resolves, not the string as written."""
+    from policyengine_core.parameters import Parameter
+
+    from policyengine_us.tools.per_capita_uprating import (
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    tree = _oasdi_tree()
+    tree.calibration.gov.cbo.oasdi.oasi.add_child(
+        "threshold",
+        Parameter(
+            name,
+            data={"values": {"2025-01-01": 100.0}, "metadata": {"uprating": uprating}},
+        ),
+    )
+    with pytest.raises(ValueError) as error:
+        add_per_capita_parameters_for_parameter_uprating(tree)
+    assert f"uprates by {OASDI}.oasi.beneficiaries.total" in str(error.value)
+
+
+def test_scoring_only_series_extended_by_itself_is_rejected():
+    """``uprating: self`` would extend a marked series past CBO's last year
+    with its own growth."""
+    from policyengine_us.tools.per_capita_uprating import (
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    series = OASDI_SCORING_ONLY[0]
+    tree = _oasdi_tree()
+    tree.calibration.gov.cbo.oasdi.oasi.beneficiaries.total.metadata["uprating"] = (
+        "self"
+    )
+    with pytest.raises(ValueError) as error:
+        add_per_capita_parameters_for_parameter_uprating(tree)
+    assert f"Parameter {series} (uprating: self) uprates by {series}" in str(
+        error.value
+    )
+
+
+def test_relocated_or_self_uprating_by_an_unmarked_series_is_accepted():
+    from policyengine_core.parameters import Parameter
+
+    from policyengine_us.tools.per_capita_uprating import (
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    tree = _oasdi_tree()
+    tree.calibration.gov.cbo.oasdi.oasi.add_child(
+        "threshold",
+        Parameter(
+            "threshold",
+            data={
+                "values": {"2025-01-01": 100.0},
+                "metadata": {"uprating": "outlays.total"},
+            },
+        ),
+    )
+    tree.calibration.gov.cbo.oasdi.oasi.outlays.total.metadata["uprating"] = "self"
+    add_per_capita_parameters_for_parameter_uprating(tree)
+    assert _find(tree, per_capita_path(OASDI_OUTLAYS)) is None
+
+
+@pytest.mark.parametrize("marked_first", [True, False])
+def test_each_path_core_may_read_for_a_reference_is_checked(marked_first, monkeypatch):
+    """Core lists the scoped name, then the reference as written. Were it to
+    list two paths that both differ from the reference, the check must still
+    see each of them, whichever comes first."""
+    import policyengine_us.tools.per_capita_uprating as per_capita_uprating
+
+    marked = OASDI_SCORING_ONLY[0]
+    candidates = [marked, OASDI_OUTLAYS] if marked_first else [OASDI_OUTLAYS, marked]
+    monkeypatch.setattr(
+        per_capita_uprating,
+        "get_scoped_uprating_dependency_names",
+        lambda parameter, reference, paths: candidates,
+    )
+    tree = _oasdi_tree("beneficiaries.total")
+    with pytest.raises(ValueError) as error:
+        per_capita_uprating.add_per_capita_parameters_for_parameter_uprating(tree)
+    assert f"uprates by {marked}" in str(error.value)
+
+
+class scoring_only_uprated_income(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    label = "Income a test reform uprates by a scoring-only CBO count"
+    uprating = OASDI_SCORING_ONLY[0]
+
+
+class _UprateByScoringOnlyCount(Reform):
+    def apply(self):
+        self.update_variable(scoring_only_uprated_income)
+
+
+class _NeutralizeIncomeTax(Reform):
+    def apply(self):
+        self.neutralize_variable("income_tax")
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [_UprateByScoringOnlyCount, (_NeutralizeIncomeTax, _UprateByScoringOnlyCount)],
+    ids=["reform", "tuple"],
+)
+def test_reform_on_a_running_simulation_cannot_uprate_by_a_scoring_only_series(
+    reform,
+):
+    """``Simulation.apply_reform`` registers a reform's variables after the
+    build's checks have run. The check must still reject a scoring-only
+    series, and must not clone the shared tree to do it."""
+    simulation = Simulation(
+        situation={
+            "people": {"adult": {"age": {BASE_YEAR: 40}}},
+            "households": {"household": {"members": ["adult"]}},
+        }
+    )
+    policy = simulation.tax_benefit_system
+    with pytest.raises(ValueError) as error:
+        simulation.apply_reform(reform)
+    assert (
+        f"Variable scoring_only_uprated_income uprates by {OASDI_SCORING_ONLY[0]}"
+        in str(error.value)
+    )
+    assert "scoring_only_uprated_income" not in policy.variables
+    # A variable-only reform keeps sharing the imported tree.
+    assert policy.parameters is system.parameters
+
+
+def test_reform_set_on_a_built_system_cannot_uprate_by_a_scoring_only_series():
+    policy = copy(system)
+    policy.variables = dict(system.variables)
+    with pytest.raises(ValueError) as error:
+        policy.apply_reform_set(_UprateByScoringOnlyCount)
+    assert (
+        f"Variable scoring_only_uprated_income uprates by {OASDI_SCORING_ONLY[0]}"
+        in str(error.value)
+    )
+    assert "scoring_only_uprated_income" not in policy.variables
+    assert "scoring_only_uprated_income" not in system.variables
 
 
 @pytest.mark.parametrize("path", [CMS_MOOP, CMS_ESI, CMS_DIRECT_PURCHASE, CMS_PART_B])

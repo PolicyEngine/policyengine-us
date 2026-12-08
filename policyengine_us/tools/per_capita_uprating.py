@@ -21,14 +21,29 @@ the incomes they are compared against.
 
 A series in a national-total family that is not a total, such as a head count
 or an average benefit kept for scoring, sets ``national_total: false`` in its
-metadata. It is never divided by population, and a variable, parameter or
-dataset column that uprates by it is rejected rather than grown with a count
-or an average.
+metadata. It is never divided by population, and nothing may uprate by it:
+
+- building the system rejects a parameter whose ``uprating`` names it, read as
+  core reads the reference, so a relative reference or ``self`` counts too.
+  The check runs in the build, as parameter uprating does, so it does not see
+  ``uprating`` metadata a reform sets later;
+- registering a variable that uprates by it raises, during the build or after
+  it, as when a reform is applied to a running simulation
+  (``CountryTaxBenefitSystem.load_variable``);
+- dataset extension rejects a column that uprates by it.
+
+Assigning ``uprating`` to a variable already registered bypasses these checks,
+as does registering a variable on a core ``Reform(baseline)`` instance, which
+uses core's own ``load_variable``.
 """
 
 import math
 
 from policyengine_core.parameters import Parameter
+from policyengine_core.parameters.operations.uprate_parameters import (
+    get_parameter_paths,
+    get_scoped_uprating_dependency_names,
+)
 
 POPULATION_PATH = "calibration.gov.census.populations.total"
 # Families of national totals. A path elsewhere under ``calibration`` may be a
@@ -223,6 +238,39 @@ def _uprating_reference(parameter) -> str | None:
     return meta if isinstance(meta, str) else None
 
 
+def _resolved_uprating_uses(parameters) -> dict[str, str]:
+    """Each path core's ``uprate_parameters`` may read for a parameter's
+    ``uprating``, keyed by a label that names the parameter.
+
+    Core looks a reference up relative to a parameter whose path in the tree
+    differs from its name (a cloned or grafted subtree) before it tries the
+    reference from the root, and ``self`` names the parameter itself. Only
+    the scoring-only check reads these; per-capita series are built for the
+    references as written.
+    """
+    paths = get_parameter_paths(parameters)
+    uses = {}
+    for node in parameters.get_descendants():
+        reference = _uprating_reference(node)
+        if not reference:
+            continue
+        own_path = paths.get(id(node), node.name)
+        if reference == "self":
+            candidates = [own_path]
+        else:
+            candidates = get_scoped_uprating_dependency_names(node, reference, paths)
+        for candidate in candidates:
+            label = f"Parameter {own_path}"
+            if candidate != reference:
+                label += f" (uprating: {reference})"
+            if uses.get(label, candidate) != candidate:
+                # Another path holds this label. Name this one in its label,
+                # so that neither hides the other from the check.
+                label += f" (candidate {candidate})"
+            uses[label] = candidate
+    return uses
+
+
 def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
     """Build the per-capita series that parameters uprate by.
 
@@ -230,14 +278,15 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
     at that point qualify: a total that is itself extended by parameter
     uprating would be divided before its projection exists. A parameter that
     uprates by a scoring-only series, or by its per-capita name, is rejected
-    (``is_scoring_only_path``).
+    (``is_scoring_only_path``), for every path core may read for its
+    ``uprating`` (``_resolved_uprating_uses``).
     """
     uses = {
         f"Parameter {parameter.name}": reference
         for parameter in parameters.get_descendants()
         if (reference := _uprating_reference(parameter))
     }
-    check_no_scoring_only_uprating(parameters, uses)
+    check_no_scoring_only_uprating(parameters, _resolved_uprating_uses(parameters))
     references = {
         reference
         for reference in uses.values()

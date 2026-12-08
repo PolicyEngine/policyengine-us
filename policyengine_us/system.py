@@ -65,6 +65,7 @@ from .tools.unemployment_compensation_inputs import install_start_month_validati
 from .tools.per_capita_uprating import (
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
+    check_no_scoring_only_uprating,
     derived_per_capita_series,
     detached_copy,
     is_national_total_path,
@@ -88,6 +89,7 @@ from policyengine_us.spm import (
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    parameters_without_detaching,
     plain_policy_copy,
 )
 
@@ -3353,6 +3355,39 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         derived._per_capita_uprating_built = False
         derived._apply_reforms(reform, start_instant)
         return derived
+
+    def load_variable(self, variable_class, update=False):
+        """Register a variable, and reject one that uprates by a scoring-only
+        series (``check_no_scoring_only_uprating``).
+
+        Every registration passes through here, including a reform applied to
+        a running simulation or with ``apply_reform_set`` after the build,
+        neither of which reaches ``add_per_capita_uprating``. The check reads
+        the tree without the copy-on-write barrier, so a variable-only reform
+        still clones nothing. A rejected variable leaves the registry as it
+        was.
+        """
+        name = variable_class.__name__
+        replaced = self.variables.get(name)
+        variable = super().load_variable(variable_class, update)
+        if not variable.uprating:
+            return variable
+        parameters = parameters_without_detaching(self)
+        if parameters is None:
+            # Variables load before parameters during construction;
+            # ``add_per_capita_uprating`` checks them at the end of the build.
+            return variable
+        try:
+            check_no_scoring_only_uprating(
+                parameters, {f"Variable {name}": variable.uprating}
+            )
+        except ValueError:
+            if replaced is None:
+                del self.variables[name]
+            else:
+                self.variables[name] = replaced
+            raise
+        return variable
 
     def modify_parameters(self, modifier_function):
         result = super().modify_parameters(modifier_function)
