@@ -99,13 +99,16 @@
     meets_tanf_non_cash_asset_test: false
 
 - name: Non-Texas BBCE asset tests do not use the Texas vehicle rule
+  # Indiana's $5,000 BBCE limit applies through June 2026; Senate Enrolled
+  # Act 1 (2026) ends BBCE there from July 2026.
   period: 2026
   input:
     state_code_str: IN
     snap_assets: 4_000
     household_vehicles_value: 18_000
   output:
-    meets_tanf_non_cash_asset_test: true
+    meets_tanf_non_cash_asset_test:
+      2026-06: true
 
 # Arkansas adopted BBCE with a $5,500 resource limit by emergency rule
 # effective April 4, 2025 (SNAP Certification Manual 1919, Appendix D and
@@ -159,3 +162,51 @@
     meets_tanf_non_cash_asset_test:
       2026-01: true
       2026-07: false
+
+# Indiana Senate Enrolled Act 1 (2026), Section 5, ends BBCE from July 1, 2026
+# (IC 12-14-30-4). Before that date the BBCE resource limit is $5,000.
+- name: Indiana household with $4,000 in assets meets the BBCE asset test until June 2026, and fails it from July 2026, when BBCE ends.
+  period: 2026
+  input:
+    state_code_str: IN
+    snap_assets: 4_000
+  output:
+    meets_tanf_non_cash_asset_test:
+      2026-06: true
+      2026-07: false
+
+# Louisiana SNAP Policy Manual E-280 (effective November 15, 2026) compares BBCE
+# households' resources with the SNAP resource limits: $3,000, or $4,750 with a
+# member aged 60 or over or disabled (B-1030, from October 1, 2026). The new
+# rule applies from the first full month, December 2026.
+- name: Louisiana household with $3,500 in assets and no elderly or disabled member meets the BBCE asset test through November 2026 and fails it from December 2026.
+  period: 2026
+  input:
+    state_code_str: LA
+    snap_assets: 3_500
+    has_snap_elderly_disabled_member: false
+  output:
+    meets_tanf_non_cash_asset_test:
+      2026-11: true
+      2026-12: false
+
+- name: Louisiana household with $4,700 in assets and an elderly or disabled member meets the BBCE asset test in December 2026, under the $4,750 limit (the limit was $4,500 before October 2026).
+  period: 2026
+  input:
+    state_code_str: LA
+    snap_assets: 4_700
+    has_snap_elderly_disabled_member: true
+  output:
+    meets_tanf_non_cash_asset_test:
+      2026-12: true
+
+- name: Louisiana household with $5,000 in assets and an elderly or disabled member meets the BBCE asset test through November 2026 and fails it from December 2026, above the $4,750 limit.
+  period: 2026
+  input:
+    state_code_str: LA
+    snap_assets: 5_000
+    has_snap_elderly_disabled_member: true
+  output:
+    meets_tanf_non_cash_asset_test:
+      2026-11: true
+      2026-12: false

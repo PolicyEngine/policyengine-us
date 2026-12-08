@@ -1,0 +1,68 @@
+Source: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=3
+Page 3, text extracted with pdftotext -layout (poppler) from the official PDF (created November 18, 2026).
+
+                                                                          Page 3 of 4
+
+
+
+                                                                     Gross Income
+                                                  Asset Limit of
+                    TANF/MOE Program                                    Limit of
+  States (44)                                      TANF/MOE
+                       Description                                    TANF/MOE
+                                                    Program
+                                                                       Program 1
+                 All households are eligible
+  Minnesota           (domestic violence        No limit on assets      200%
+                             brochure)
+                 All households are eligible
+   Montana                                      No limit on assets      200%
+                            (brochure)
+                 All households are eligible
+                                                $25,000 for liquid
+  Nebraska        (pamphlet, statement on                               165%
+                                                     assets
+                  notices and applications)
+                 All households are eligible
+                   (pregnancy prevention
+   Nevada                                       No limit on assets      200%
+                         information on
+                           application)
+                 All households are eligible
+New Hampshire                                   No limit on assets      200%
+                            (brochure)
+                 All households are eligible
+ New Jersey                                     No limit on assets      185%
+                            (brochure)
+                 All households are eligible
+ New Mexico                                     No limit on assets      200%
+                            (brochure)
+                        Households with
+                 dependent care expenses
+  New York          are eligible (“Helping      No limit on assets      200%
+                  Hands” brochure mailed
+                              yearly)
+                  Households with earned
+                      income are eligible
+  New York                                      No limit on assets      150%
+                       (“Helping Hands”
+                   brochure mailed yearly)
+                 All households are eligible
+                          (statement on
+North Carolina                                  No limit on assets      200%
+                  application/recertification
+                              forms)
+                 All households are eligible
+                 (Statement on application/
+ North Dakota                                   No limit on assets      200%
+                  recertification forms and
+                            pamphlet)
+                 All households are eligible
+    Ohio         (Ohio Benefit Bank info on     No limit on assets      130%
+                        approval notice)
+                 All households are eligible
+                       (2-1-1 number for
+  Oklahoma                                      No limit on assets      130%
+                 information and referral to
+                     community services)
+
