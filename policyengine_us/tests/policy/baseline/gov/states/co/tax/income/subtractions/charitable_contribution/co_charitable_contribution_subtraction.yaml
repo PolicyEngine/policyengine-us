@@ -186,3 +186,48 @@
   output:
     # min(6,000, 0.20 x 20,000) - 100 - 500 = 3,400.
     co_charitable_contribution_subtraction: 3_400
+
+- name: Zero contribution base prevents Colorado subtraction
+  period: 2026
+  input:
+    state_code: CO
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 0
+    charitable_cash_donations: 1_000
+  output:
+    # max(min(1,000, 0.60 x 0) - 500, 0) = 0.
+    co_charitable_contribution_subtraction: 0
+
+- name: Negative contribution base prevents Colorado subtraction
+  period: 2026
+  input:
+    state_code: CO
+    co_charitable_contribution_subtraction_eligible: true
+    adjusted_gross_income: -1_000
+    charitable_cash_donations: 1_000
+  output:
+    # The ceiling on a nonpositive contribution base leaves no deduction.
+    # max(0 - 500, 0) = 0.
+    co_charitable_contribution_subtraction: 0
+
+- name: Negative gift produces no Colorado subtraction
+  period: 2026
+  input:
+    state_code: CO
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 20_000
+    charitable_cash_donations: -1_000
+  output:
+    # The taxpayer paid no positive gift. max(0 - 100 - 500, 0) = 0.
+    co_charitable_contribution_subtraction: 0
+
+- name: Gift one dollar above floor plus Colorado adjustment
+  period: 2026
+  input:
+    state_code: CO
+    co_charitable_contribution_subtraction_eligible: true
+    employment_income: 20_000
+    charitable_cash_donations: 601
+  output:
+    # min(601, 0.60 x 20,000) - 0.005 x 20,000 - 500 = 1.
+    co_charitable_contribution_subtraction: 1
