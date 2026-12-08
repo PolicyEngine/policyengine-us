@@ -9,15 +9,17 @@ class ms_liheap(Variable):
     label = "Mississippi LIHEAP regular energy assistance"
     documentation = (
         "Regular assistance with the main heating fuel bill and, for homes not "
-        "heated by electricity, the electric bill. Verified for FY2026 and "
-        "FY2027. Earlier years use model parameter backfilling and are "
-        "unverified historical estimates."
+        "heated by electricity, the electric bill, and energy included in the "
+        "rent. Verified for FY2026 and FY2027. Earlier years use model "
+        "parameter backfilling and are unverified historical estimates."
     )
     defined_for = "ms_liheap_eligible"
     reference = (
         # Rule 7.4 A (page 36), Rule 7.8 A-D (page 39) and the Appendix benefit
         # matrix (pages 59-64).
         "https://www.sos.ms.gov/adminsearch/ACCode/00000693c.pdf#page=39",
+        # Rule 6.4 A-B (page 24), energy included in the rent.
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000693c.pdf#page=24",
         # FY2027 benefit matrix, Revision 1. PDF pages 49-52
         "https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=49",
     )
@@ -78,11 +80,30 @@ class ms_liheap(Variable):
         electric_payment = where(
             receives_electric_column, min_(electric_cap, electricity), 0
         )
-        # A household with heat included in rent is eligible but receives $0 for
-        # the heating column: Rule 6.4 A (manual PDF page 24) pays the energy
-        # charge itemized in the lease and Rule 6.4 B pays $100 per intake up to
-        # the matrix amount, and neither the itemized charge nor the number of
-        # intakes is an input.
+        bill_payment = heating_payment + electric_payment
+        # Energy included in the rent, Rule 6.4 (manual PDF page 24). Rule 6.4 A
+        # pays "all energy-related costs" itemized in the lease agreement or the
+        # Landlord Verification Form. Rule 6.4 B: when no amount is stated, "the
+        # LIHEAP program will pay $100 per intake until the amount of the
+        # benefit matrix has been met". The matrix amount is the Rule 7.8 D
+        # total for the household's fuel: the Total Electric column for a total
+        # electric household, otherwise the main heating fuel column plus the
+        # Electric column. An unspecified fuel has no fuel column, so it is
+        # capped at the Electric column. The in-rent payment fills the room the
+        # household's own bills leave under that amount.
+        matrix_amount = where(
+            fuel == types.ELECTRICITY, fuel_cap, fuel_cap + electric_cap
+        )
+        itemized = max_(spm_unit("ms_liheap_rent_energy_charge", period), 0)
+        intakes = max_(spm_unit("ms_liheap_rent_energy_intakes", period), 0)
+        rent_energy_amount = where(
+            itemized > 0, itemized, intakes * p.energy_in_rent_intake_payment
+        )
+        rent_energy_payment = where(
+            heat_in_rent,
+            min_(rent_energy_amount, max_(matrix_amount - bill_payment, 0)),
+            0,
+        )
         # FY2026 source gaps (sizes 11/15 and upper ranges for 10/18/20) and
         # sizes above 20 also return zero as coverage gaps, not legal
         # ineligibility. The FY2027 matrix has no gaps through size 20.
@@ -93,4 +114,4 @@ class ms_liheap(Variable):
         # household eligible, and no other payment amount is published for it.
         # From FY2027 this also pays sizes 18 and 20, where the FY2026 matrix
         # printed no band above 84,849 and 60,075.
-        return where(band > 0, heating_payment + electric_payment, 0)
+        return where(band > 0, bill_payment + rent_energy_payment, 0)
