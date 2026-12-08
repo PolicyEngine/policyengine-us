@@ -5581,3 +5581,108 @@ def test_us_round46_regressions():
         }
     )
     assert sim_tup.calculate("state_code_str", 2026).tolist() == ["NY", "NY"]
+
+
+def test_us_round47_regressions():
+    """Round 47 regressions: repeated stale state aliases with new ZIP/territory/mixed aliases, prior block + later in_nyc=True, short county_fips upgrade for HUD FMR, conflicting short county_fips with in_nyc=True, and flat state_fips+short county_fips."""
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _mk_yr(year: int, **hh_extra) -> USSingleYearDataset:
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [60_000.0],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1a. Repeated stale state_code="NY" beside new Houston ZIP 77002 resolves Harris County 48201
+    ms1a = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], state_code=["NY"]),
+                _mk_yr(2026, block_geoid=[""], state_code=["NY"], zip_code=["77002"]),
+            ]
+        )
+    )
+    assert ms1a.calculate("county_fips", 2026).tolist() == ["48201"]
+
+    # 1b. Repeated stale state_code="GU" beside Manhattan block keeps Manhattan (no Guam move)
+    ms1b = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["360610001001001"], state_code=["GU"]),
+                _mk_yr(2026, block_geoid=[""], state_code=["GU"]),
+            ]
+        )
+    )
+    assert ms1b.calculate("state_code_str", 2026).tolist() == ["NY"]
+    assert float(ms1b.calculate("nyc_income_tax", 2026).iloc[0]) > 1_000.0
+
+    # 1c. Repeated mixed aliases (TX + stale NY) beside Dallas block do not raise
+    ms1c = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    block_geoid=["481130005021008"],
+                    state_code=["TX"],
+                    state_name=["NY"],
+                ),
+                _mk_yr(2026, block_geoid=[""], state_code=["TX"], state_name=["NY"]),
+            ]
+        )
+    )
+    assert ms1c.calculate("state_code_str", 2026).tolist() == ["TX"]
+
+    # 2. Prior Dallas block -> 2026 state_fips=36 + in_nyc=True resolves Bronx 36005 ($34,920 FMR)
+    ms2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], bedrooms=[2]),
+                _mk_yr(
+                    2026,
+                    block_geoid=[""],
+                    state_fips=[36],
+                    in_nyc=[True],
+                    bedrooms=[2],
+                ),
+            ]
+        )
+    )
+    assert ms2.calculate("county_fips", 2026).tolist() == ["36005"]
+    assert float(ms2.calculate("hud_fair_market_rent", 2026).iloc[0]) > 30_000.0
+
+    # 3. Short county_fips="061" + county="NEW_YORK_COUNTY_NY" upgrades current year to "36061" for HUD FMR
+    ms3 = Microsimulation(
+        dataset=_mk_yr(
+            2026, county_fips=["061"], county=["NEW_YORK_COUNTY_NY"], bedrooms=[2]
+        )
+    )
+    assert ms3.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert float(ms3.calculate("hud_fair_market_rent", 2026).iloc[0]) > 30_000.0
+
+    # 4. Short county_fips="119" (Westchester) + in_nyc=True raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_yr(2026, county_fips=["119"], in_nyc=[True]))
+
+    # 5. Flat situation with state_fips=36 + short county_fips="061" resolves Manhattan 36061
+    sim5 = Simulation(
+        situation={
+            "age": {"2026": 40},
+            "state_fips": {"2026": 36},
+            "county_fips": {"2026": "061"},
+        }
+    )
+    assert sim5.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert sim5.calculate("state_code_str", 2026).tolist() == ["NY"]
