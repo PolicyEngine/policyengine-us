@@ -12,13 +12,19 @@ case cannot:
   model.
 - The switch is off at every date, so no year projects by default.
 - The same records give the same amounts on every route into the model: a
-  household situation, a dataset extended from its data year, and a year file
-  for the scoring year that holds only the data-year inputs. Each is checked
+  household situation, a dataset extended from its data year, a year file
+  for the scoring year that holds only the data-year inputs, a multi-year
+  dataset, and an annual family as policyengine.py loads one (the base year,
+  then year files with every earlier year as history). Each is checked
   against amounts from an independent calculation. Extension carries the
-  data-year amount unchanged.
+  data-year amount unchanged, and a dataset that holds the data year pays its
+  public amount with the switch off.
 - A record with inconsistent or incomplete data-year inputs, or one the
   projection must pay and cannot, fails rather than paying zero or one of two
-  amounts. YAML cases cannot expect an error.
+  amounts. So does a fixed-age record from an earlier data year that carries
+  any calendar-year input the Social Security levers read, each checked on
+  its own, and a dataset run that would project into a year not marked
+  reweighted. YAML cases cannot expect an error.
 """
 
 from fractions import Fraction
@@ -111,7 +117,9 @@ def switched_system():
     return CountryTaxBenefitSystem(reform=switch_on())
 
 
-def single_year(year, person_columns):
+def single_year(year, person_columns, reweighted=False):
+    """One year of the three records. ``reweighted`` marks a projected year
+    whose weights were reweighted, as the projection requires on datasets."""
     from policyengine_us.data import USSingleYearDataset
 
     ids = list(range(1, len(AGES) + 1))
@@ -124,7 +132,13 @@ def single_year(year, person_columns):
                 **person_columns,
             }
         ),
-        household=pd.DataFrame({"household_id": ids, "household_weight": 1.0}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": 1.0,
+                **({"projected_year_reweighted": True} if reweighted else {}),
+            }
+        ),
         **{
             entity: pd.DataFrame({f"{entity}_id": ids}) for entity in GROUP_ENTITIES[1:]
         },
@@ -140,6 +154,7 @@ DATA_YEAR_COLUMNS = {
 
 def test_every_route_projects_the_same_amounts_from_the_data_year(switched_system):
     from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset
     from policyengine_us.data.economic_assumptions import extend_single_year_dataset
     from policyengine_us.system import system
 
@@ -166,6 +181,11 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
         system=system,
     )
     from_data_year = Microsimulation(dataset=extended, reform=switch_on())
+    # Extended years are not reweighted, so extension never marks them; the
+    # test marks 2026 here, as a reweighted year file would.
+    from_data_year.set_input(
+        "projected_year_reweighted", 2026, np.ones(len(AGES), dtype=bool)
+    )
     assert list(
         values(from_data_year, "social_security_retirement_data_year_reported", 2026)
     ) == [20_000] * len(AGES)
@@ -185,7 +205,7 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     # A year file for 2026, as policyengine.py builds one, holds no input for
     # earlier years, so it carries only the data-year inputs.
     year_file = Microsimulation(
-        dataset=single_year(2026, DATA_YEAR_COLUMNS),
+        dataset=single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
         reform=switch_on(),
         dataset_end_year=2026,
     )
@@ -205,10 +225,135 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
         },
         tax_benefit_system=switched_system,
     )
-    for route in (from_data_year, year_file, situation):
+
+    # A multi-year dataset whose years each store a public amount beside the
+    # data-year inputs, as reweighted years would; and an annual family as
+    # policyengine.py loads one, the base year file and then year files that
+    # hold only the data-year inputs, with every earlier year as history.
+    def multi_year():
+        return USMultiYearDataset(
+            datasets=[
+                single_year(
+                    year,
+                    {
+                        "social_security_retirement": [amount] * len(AGES),
+                        **DATA_YEAR_COLUMNS,
+                    },
+                    reweighted=year > 2024,
+                )
+                for year, amount in (
+                    (2024, 20_000.0),
+                    (2025, 21_000.0),
+                    (2026, 22_000.0),
+                )
+            ]
+        )
+
+    def family():
+        return USMultiYearDataset(
+            datasets=[
+                single_year(
+                    2024,
+                    {
+                        "social_security_retirement": [20_000.0] * len(AGES),
+                        **DATA_YEAR_COLUMNS,
+                    },
+                ),
+                single_year(2025, DATA_YEAR_COLUMNS, reweighted=True),
+                single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+            ]
+        )
+
+    routes = [from_data_year, year_file, situation]
+    routes += [
+        Microsimulation(dataset=d(), reform=switch_on()) for d in (multi_year, family)
+    ]
+    for route in routes:
         assert values(route, "social_security_retirement", 2026) == pytest.approx(
             EXPECTED_2026, abs=0.01
         )
+    # Both hold the data year, so with the switch off each pays its public
+    # amount rather than raising: the multi-year dataset its 2026 amount, the
+    # family its 2024 amount grown as extension grows it.
+    off = Microsimulation(dataset=multi_year())
+    assert values(off, "social_security_retirement", 2026) == pytest.approx(
+        [22_000] * len(AGES), abs=0.01
+    )
+    off = Microsimulation(dataset=family())
+    assert values(off, "social_security_retirement", 2026) == pytest.approx(
+        reported_2026, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "case, year, message",
+    [
+        ("no_reweighted_year", 2026, "does not declare 2026 reweighted"),
+        ("marker_carried_by_extension", 2027, "does not declare 2027 reweighted"),
+        ("marker_past_last_year", 2026, "does not declare 2026 reweighted"),
+        (
+            "public_amount_in_a_year_file",
+            2026,
+            "covers but no social_security_retirement_data_year",
+        ),
+        ("carried_birth_year", 2026, "calendar-year input in 2026"),
+    ],
+)
+def test_projected_year_datasets_fail_closed(case, year, message):
+    """With the switch on, a dataset that would project records from an
+    earlier data year must declare the scoring year reweighted. The marker
+    holds only for a year whose file sets it: extension does not copy it into
+    generated years, and a multi-year dataset does not carry it past its last
+    year. A year file for t with a public amount Stage 1 covers and no
+    data-year inputs raises. Whatever the switch, a fixed-age record from an
+    earlier data year must not carry a calendar year: here extension carries
+    the base year's birth_year into 2026."""
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset
+
+    public = {"social_security_retirement": [20_000.0] * len(AGES)}
+    if case == "no_reweighted_year":
+        sim = Microsimulation(
+            dataset=single_year(2026, DATA_YEAR_COLUMNS),
+            reform=switch_on(),
+            dataset_end_year=2026,
+        )
+    elif case == "marker_carried_by_extension":
+        sim = Microsimulation(
+            dataset=single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+            reform=switch_on(),
+            dataset_end_year=2027,
+        )
+    elif case == "marker_past_last_year":
+        sim = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(2024, {**public, **DATA_YEAR_COLUMNS}),
+                    single_year(2025, DATA_YEAR_COLUMNS, reweighted=True),
+                ]
+            ),
+            reform=switch_on(),
+        )
+    elif case == "public_amount_in_a_year_file":
+        sim = Microsimulation(
+            dataset=single_year(2026, public, reweighted=True),
+            reform=switch_on(),
+            dataset_end_year=2026,
+        )
+    else:
+        sim = Microsimulation(
+            dataset=single_year(
+                2024,
+                {
+                    **public,
+                    "birth_year": [2024 - age for age in AGES],
+                    **DATA_YEAR_COLUMNS,
+                },
+            ),
+            dataset_end_year=2026,
+        )
+    with pytest.raises(ValueError, match=message):
+        sim.calculate("social_security_retirement", year)
 
 
 DATA_YEAR_ONLY = {
@@ -274,10 +419,37 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
             "amount without social_security_retirement_data_year",
         ),
         (
+            # The amount reported in 2024 is one number in every year.
+            {
+                "p": {
+                    "age": {2024: 65, 2029: 70},
+                    "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
+                    "social_security_retirement_data_year_reported": {
+                        2024: 20_000,
+                        2029: 21_000,
+                    },
+                }
+            },
+            False,
+            "data-year amount in 2029 that differs",
+        ),
+        (
             {
                 "p": {
                     **DATA_YEAR_ONLY,
                     "social_security_retirement_data_year_reported": {2029: -1},
+                }
+            },
+            False,
+            "data-year amounts must be finite",
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_data_year_reported": {
+                        2029: float("inf")
+                    },
                 }
             },
             False,
@@ -338,6 +510,22 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
             True,
             "covers but no social_security_retirement_data_year",
         ),
+        (
+            # Age 70 in 2029 is the 1959 cohort; 1954 is the 2024 record's.
+            {"p": {**DATA_YEAR_ONLY, "birth_year": {2029: 1954}}},
+            False,
+            "calendar-year input in 2029",
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_entitlement_year": {2029: 2016},
+                }
+            },
+            True,
+            "calendar-year input in 2029",
+        ),
     ],
     ids=[
         "both_forms_in_a_year_file",
@@ -345,7 +533,9 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
         "different_amount_in_the_data_year",
         "neighbour_does_not_clear",
         "amount_without_year",
+        "data_year_amount_changed",
         "negative_amount",
+        "infinite_amount",
         "negative_year",
         "switch_off",
         "not_projected",
@@ -353,6 +543,8 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
         "data_year_after_scoring_year",
         "claim_age_after_data_year_age",
         "covered_without_data_year",
+        "birth_year_in_a_projected_year",
+        "entitlement_year_in_a_projected_year",
     ],
 )
 def test_inconsistent_or_unpayable_data_year_inputs_fail(
@@ -372,3 +564,68 @@ def test_inconsistent_or_unpayable_data_year_inputs_fail(
         simulation = Simulation(situation=situation)
     with pytest.raises(ValueError, match=message):
         simulation.calculate("social_security_retirement", 2029)
+
+
+DATE_INPUTS = (
+    "ss_calculator_birth_date",
+    "ss_calculator_worker_birth_date",
+    "ss_calculator_entitlement_month",
+    "ss_calculator_death_date",
+)
+GUARDED_CALENDAR_INPUTS = (
+    *(
+        f"social_security_{component}_{field}"
+        for component in ("retirement", "survivors", "dependents", "disability")
+        for field in ("worker_eligibility_year", "entitlement_year", "first_cola_year")
+    ),
+    "social_security_worker_computation_year",
+    "ss_calculator_eligibility_year",
+    "ss_calculator_worker_birth_year",
+    "ss_calculator_death_year",
+    *DATE_INPUTS,
+)
+
+
+@pytest.mark.parametrize("name", GUARDED_CALENDAR_INPUTS)
+def test_every_calendar_year_input_is_guarded(name, switched_system):
+    """A fixed-age record from an earlier data year stands in for a later
+    cohort, so each calendar-year input the Social Security levers read
+    raises on its own. The household calculator's inputs are fixed for all
+    years."""
+    from policyengine_us import Simulation
+
+    value = "2016-01-02" if name in DATE_INPUTS else 2016
+    supplied = (
+        {"eternity": value} if name.startswith("ss_calculator_") else {2029: value}
+    )
+    simulation = Simulation(
+        situation={
+            "people": {"p": {"age": {2029: 70}, **DATA_YEAR_ONLY, name: supplied}},
+            "households": {"h": {"members": ["p"]}},
+        },
+        tax_benefit_system=switched_system,
+    )
+    with pytest.raises(ValueError, match="calendar-year input in 2029"):
+        simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2029
+        )
+
+
+def test_missing_dates_do_not_count_as_supplied():
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _supplied_dates,
+    )
+
+    values = np.array(
+        ["1954-03-01", "", "  ", None, float("nan"), b"", b"1960-01-02"],
+        dtype=object,
+    )
+    assert list(_supplied_dates(values)) == [
+        True,
+        False,
+        False,
+        False,
+        False,
+        False,
+        True,
+    ]

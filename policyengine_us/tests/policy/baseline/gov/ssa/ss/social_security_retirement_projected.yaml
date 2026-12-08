@@ -217,3 +217,39 @@
     social_security_retirement: [23_246.87, 22_893.19, 26_390.27]
     # Other components keep per-capita growth: 5,000 x 26,390.27 / 20,000.
     social_security_survivors: [0, 0, 6_597.57]
+
+- name: A survivor amount in the data year keeps the record on the reported route
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      survivor_in_data_year_only:
+        # Both forms, consistent in 2024, with a survivor amount in 2024 and
+        # none in 2029: its 2024 retirement amount is mixed.
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_survivors_reported: {2024: 5_000, 2029: 0}
+  output:
+    social_security_retirement_projected_from_data_year: false
+    social_security_retirement: 26_390.27
+    social_security_survivors: 0
+
+- name: A record that ages may carry its birth year
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      aging_with_birth_year:
+        # 2029 - 75 = 1954, the cohort of age 70 in 2024, so the birth year
+        # belongs to 2029 too.
+        age: {2024: 70, 2029: 75}
+        birth_year: 1954
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year: true
+    social_security_retirement: 22_893.19
