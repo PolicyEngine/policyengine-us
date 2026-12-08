@@ -9822,3 +9822,89 @@ def test_round78_us_fixes():
         ) == pytest.approx(
             float(ms_r81_2_orig.calculate("housing_assistance", yr).iloc[0]), abs=1e-2
         )
+
+    # Round 82 P1 #1: Mixed 2-HH USVI DataFrame replay keeps HH 0's inherited 78030
+    # county ($14,604) when HH 1 supplies ZIP 00820 in 2026.
+    def _mk_r82_two_hh_yr(yr, cf_vals=None, zip_vals=None):
+        hh_dict = {
+            "household_id": [1, 2],
+            "household_weight": [1.0, 1.0],
+            "bedrooms": [2, 2],
+            "state_fips": [78, 78],
+        }
+        if cf_vals is not None:
+            hh_dict["county_fips"] = cf_vals
+        if zip_vals is not None:
+            hh_dict["zip_code"] = zip_vals
+        return USSingleYearDataset(
+            time_period=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2],
+                    "person_household_id": [1, 2],
+                    "person_family_id": [1, 2],
+                    "person_tax_unit_id": [1, 2],
+                    "person_spm_unit_id": [1, 2],
+                    "person_marital_unit_id": [1, 2],
+                    "age": [35, 35],
+                    "employment_income": [10_000.0, 10_000.0],
+                    "pre_subsidy_rent": [40_000.0, 40_000.0],
+                }
+            ),
+            household=pd.DataFrame(hh_dict),
+            family=pd.DataFrame({"family_id": [1, 2]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+            spm_unit=pd.DataFrame(
+                {
+                    "spm_unit_id": [1, 2],
+                    "spm_unit_tenure_type": ["RENTER", "RENTER"],
+                    "receives_housing_assistance": [True, True],
+                }
+            ),
+            marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+        )
+
+    ms_r82_orig = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_r82_two_hh_yr(2025, cf_vals=["78030", "78030"]),
+                _mk_r82_two_hh_yr(2026, zip_vals=["", "00820"]),
+                _mk_r82_two_hh_yr(2027),
+            ]
+        )
+    )
+    df_r82 = ms_r82_orig.to_input_dataframe()
+    df_r82["person_id__2025"] = [1, 2]
+    ms_r82_replay = Microsimulation(dataset=df_r82)
+    assert ms_r82_replay.calculate("county_fips", 2026).tolist() == ["78030", "78010"]
+    assert float(
+        ms_r82_replay.calculate("housing_assistance", 2026).iloc[0]
+    ) == pytest.approx(
+        float(ms_r82_orig.calculate("housing_assistance", 2026).iloc[0]), abs=1e-2
+    )
+    assert float(ms_r82_replay.calculate("housing_assistance", 2026).iloc[0]) > 14_000.0
+
+    # Round 82 P1 #5: reconcile_us_household_frame_for_scoping handles mixed-type
+    # household IDs [1, "002"] across years without losing NY household 1.
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    hh_2025_mix = pd.DataFrame(
+        {
+            "household_id": pd.Series([1, "002"], dtype=object),
+            "block_geoid": ["360610001001000", "060371011101000"],
+        }
+    )
+    hh_2026_mix = pd.DataFrame(
+        {
+            "household_id": pd.Series([1, "002"], dtype=object),
+        }
+    )
+    rec_mix = reconcile_us_household_frame_for_scoping(
+        hh_2026_mix,
+        2026,
+        {"state_fips"},
+        multi_year_hh={2025: hh_2025_mix, 2026: hh_2026_mix},
+    )
+    assert rec_mix["state_fips"].tolist() == [36, 6]
