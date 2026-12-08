@@ -9,6 +9,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
+from policyengine_core.periods import instant
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
@@ -35,6 +36,7 @@ from policyengine_us.tools.per_capita_uprating import (
     PER_CAPITA_SUFFIX,
     POPULATION_PATH,
     _add_per_capita_parameter,
+    _find,
     _is_unclassified_calibration_path,
     add_per_capita_uprating,
     check_per_capita_series_is_current,
@@ -634,39 +636,207 @@ def test_refreshing_a_borrowed_system_leaves_the_lenders_variables_alone():
     assert stale_per_capita_series(borrower.parameters) == []
 
 
+INCOME_TAX_TOTAL = "calibration.gov.cbo.income_tax"
+
+
+class per_capita_reform_input(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    label = "Reform input uprated by a national total"
+    uprating = SOI_EMPLOYMENT
+
+
+class income_tax_reform_input(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    label = "Reform input uprated by a total no other variable uprates by"
+    uprating = INCOME_TAX_TOTAL
+
+
+class DeclaresInput(Reform):
+    def apply(self):
+        # Core applies a reform more than once, so update (which adds a
+        # variable that is not there yet) rather than add.
+        self.update_variable(per_capita_reform_input)
+
+
+class DeclaresBothInputs(Reform):
+    def apply(self):
+        self.update_variable(per_capita_reform_input)
+        self.update_variable(income_tax_reform_input)
+
+
+def _growth_between(series, start, end):
+    return series(f"{end}-01-01") / series(f"{start}-01-01")
+
+
 def test_a_reform_declared_input_uprates_per_capita_on_every_entry_point():
     """A reform that declares an input uprated by a national total gets the
-    total's per-capita series from a household ``Simulation`` too, as from
-    the system build. Core applies the reform once more after the build;
-    before the refresh after that step, the simulation kept the total, which
-    counted population growth that the dataset extension leaves out."""
+    total's per-capita series however it reaches a household simulation, as
+    from the system build. Core applies the reform once more after the build,
+    ``Simulation.apply_reform`` applies one that reads no parameter, and core
+    builds a ``Reform`` instance without policyengine-us code; each had kept
+    the total, which counts population growth that the dataset extension
+    leaves out."""
+    expected = per_capita_path(SOI_EMPLOYMENT)
+    derived = system.derive_reform_system(DeclaresInput)
+    assert derived.variables["per_capita_reform_input"].uprating == expected
 
-    class per_capita_reform_input(Variable):
+    with_input = {"people": {"you": {"per_capita_reform_input": {2024: 100.0}}}}
+    without_input = {"people": {"you": {}}}
+    applied_later = Simulation(situation=without_input)
+    applied_later.apply_reform(DeclaresInput)
+    # Core builds the situation before it applies a reform to a supplied
+    # system, so the reform's input is set afterwards.
+    supplied_and_reform = Simulation(
+        situation=without_input, tax_benefit_system=system, reform=DeclaresInput
+    )
+    policy = {
+        "gov.irs.credits.ctc.amount.adult_dependent": {"2026-01-01.2100-12-31": 600}
+    }
+    simulations = {
+        "reform=": Simulation(situation=with_input, reform=DeclaresInput),
+        "reform= tuple": Simulation(
+            situation=with_input, reform=(policy, DeclaresInput)
+        ),
+        "apply_reform": applied_later,
+        "tax_benefit_system= and reform=": supplied_and_reform,
+        "Reform instance": Simulation(
+            situation=with_input, tax_benefit_system=DeclaresInput(system)
+        ),
+    }
+    for simulation in (applied_later, supplied_and_reform):
+        simulation.set_input("per_capita_reform_input", 2024, [100.0])
+    for entry_point, simulation in simulations.items():
+        variables = simulation.tax_benefit_system.variables
+        assert variables["per_capita_reform_input"].uprating == expected, entry_point
+        series = get_parameter(simulation.tax_benefit_system.parameters, expected)
+        assert simulation.calculate("per_capita_reform_input", 2026)[0] == (
+            pytest.approx(100.0 * _growth_between(series, 2024, 2026), rel=1e-6)
+        ), entry_point
+    # The simulation that applied the reform later still borrows the shared
+    # instance's tree, and the shared instance has no such variable.
+    assert applied_later.tax_benefit_system.shares_parameters
+    assert "per_capita_reform_input" not in system.variables
+
+
+def test_a_variable_only_reform_after_construction_writes_no_shared_tree():
+    """A reform applied after construction that only declares inputs points
+    them at the per-capita series the borrowed tree already holds. An input on
+    a total with no series keeps the total, as before: building the series
+    would mean copying a tree that a branch made earlier also reads, and the
+    branch follows its parent onto a copy only while the parent applies a
+    reform. Whichever of the two applies the reform, both still calculate."""
+    assert _find(system.parameters, per_capita_path(INCOME_TAX_TOTAL)) is None
+    for applier in ("parent", "branch"):
+        parent = Simulation(situation={"people": {"you": {}}})
+        branch = parent.get_branch("scenario")
+        (parent if applier == "parent" else branch).apply_reform(DeclaresBothInputs)
+        for simulation in (parent, branch):
+            policy = simulation.tax_benefit_system
+            assert policy.shares_parameters, applier
+            assert policy.variables["per_capita_reform_input"].uprating == (
+                per_capita_path(SOI_EMPLOYMENT)
+            ), applier
+            assert policy.variables["income_tax_reform_input"].uprating == (
+                INCOME_TAX_TOTAL
+            ), applier
+            per_capita = get_parameter(
+                policy.parameters, per_capita_path(SOI_EMPLOYMENT)
+            )
+            total = get_parameter(policy.parameters, INCOME_TAX_TOTAL)
+            for name, series in (
+                ("per_capita_reform_input", per_capita),
+                ("income_tax_reform_input", total),
+            ):
+                simulation.set_input(name, 2024, [100.0])
+                assert simulation.calculate(name, 2026)[0] == pytest.approx(
+                    100.0 * _growth_between(series, 2024, 2026), rel=1e-6
+                ), (applier, name)
+    assert _find(system.parameters, per_capita_path(INCOME_TAX_TOTAL)) is None
+    assert "income_tax_reform_input" not in system.variables
+
+
+def test_a_supplied_instance_that_declares_inputs_is_retargeted_at_construction():
+    """Core builds a ``Reform`` instance without policyengine-us code. Its
+    inputs on a total the tree has a series for are pointed at it on the
+    borrowed tree; one on a total with no series gets a series on a private
+    copy, before any branch can share the system. The instance keeps its
+    own variables and tree."""
+    current = DeclaresInput(system)
+    borrower = share_spm_policy(current)
+    assert refresh_stale_per_capita_series(borrower) is False
+    assert borrower.shares_parameters
+    assert borrower.variables["per_capita_reform_input"].uprating == (
+        per_capita_path(SOI_EMPLOYMENT)
+    )
+    assert current.variables["per_capita_reform_input"].uprating == SOI_EMPLOYMENT
+
+    missing = DeclaresBothInputs(system)
+    borrower = share_spm_policy(missing)
+    assert refresh_stale_per_capita_series(borrower) is True
+    assert not borrower.shares_parameters
+    expected = per_capita_path(INCOME_TAX_TOTAL)
+    assert borrower.variables["income_tax_reform_input"].uprating == expected
+    series = get_parameter(borrower.parameters, expected)
+    for year in (2024, 2026):
+        assert series(f"{year}-01-01") == pytest.approx(
+            _value(INCOME_TAX_TOTAL, year) / _value(POPULATION_PATH, year), rel=1e-12
+        )
+    assert missing.variables["income_tax_reform_input"].uprating == INCOME_TAX_TOTAL
+    assert _find(missing.parameters, expected) is None
+
+
+def test_a_branch_reads_the_rebuilt_series_through_the_shared_cache():
+    """A branch that follows its parent onto a reformed tree shares the
+    parent's at-instant cache. A reform that reads that cache before the
+    series are rebuilt fills it with the old series, so the rebuild empties
+    the shared cache rather than give the parent a new one."""
+    path = "calibration.gov.irs.soi.social_security"
+    raised = _value(path, 2026) * 1.5
+
+    class ReadsThenUpdates(Reform):
+        def apply(self):
+            self.parameters.get_child(path).update(
+                start=instant("2026-01-01"), stop=instant("2100-12-31"), value=raised
+            )
+            self.get_parameters_at_instant("2027-01-01")
+
+    parent = Simulation(situation={"people": {"you": {}}})
+    branch = parent.get_branch("scenario")
+    parent.apply_reform(ReadsThenUpdates)
+    expected = raised / _value(POPULATION_PATH, 2027)
+    for simulation in (parent, branch):
+        at = simulation.tax_benefit_system.get_parameters_at_instant("2027-01-01")
+        assert at.calibration.gov.irs.soi.social_security_per_capita == (
+            pytest.approx(expected, rel=1e-12)
+        )
+
+
+def test_modify_parameters_copies_a_borrowed_input_before_retargeting_it():
+    """``modify_parameters`` rebuilds the series and points inputs at them.
+    A system that borrows another's policy shares its variable objects, so
+    it copies each input first and the lender's input keeps its uprating."""
+
+    class per_capita_borrowed_input(Variable):
         value_type = float
         entity = Person
         definition_period = YEAR
-        label = "Reform input uprated by a national total"
+        label = "Borrowed input uprated by a national total"
         uprating = SOI_EMPLOYMENT
 
-    class DeclaresInput(Reform):
-        def apply(self):
-            # Core applies the reform a second time, so update (which adds a
-            # variable that is not there yet) rather than add.
-            self.update_variable(per_capita_reform_input)
-
-    derived = system.derive_reform_system(DeclaresInput)
-    simulation = Simulation(
-        situation={"people": {"you": {"per_capita_reform_input": {2024: 100.0}}}},
-        reform=DeclaresInput,
-    )
-    expected = per_capita_path(SOI_EMPLOYMENT)
-    assert derived.variables["per_capita_reform_input"].uprating == expected
-    variables = simulation.tax_benefit_system.variables
-    assert variables["per_capita_reform_input"].uprating == expected
-    series = get_parameter(simulation.tax_benefit_system.parameters, expected)
-    growth = series("2026-01-01") / series("2024-01-01")
-    assert simulation.calculate("per_capita_reform_input", 2026)[0] == (
-        pytest.approx(100.0 * growth, rel=1e-6)
+    lender = share_spm_policy(system)
+    lender.update_variable(per_capita_borrowed_input)
+    original = lender.variables["per_capita_borrowed_input"]
+    borrower = share_spm_policy(lender)
+    assert borrower.variables["per_capita_borrowed_input"] is original
+    borrower.modify_parameters(lambda parameters: parameters)
+    assert lender.variables["per_capita_borrowed_input"] is original
+    assert original.uprating == SOI_EMPLOYMENT
+    assert borrower.variables["per_capita_borrowed_input"].uprating == (
+        per_capita_path(SOI_EMPLOYMENT)
     )
 
 
@@ -777,3 +947,45 @@ def test_a_zero_or_undefined_population_leaves_the_series_undefined():
     series.update(period="year:2025:1", value=11.0)
     with pytest.raises(ValueError, match="out of date"):
         check_per_capita_series_is_current(tree, path, "2025-01-01")
+
+
+def test_the_check_compares_a_series_after_its_total_ends_at_the_last_value():
+    """After the total's last value the series holds the value it had there,
+    so the check compares a later period with that value, and still fails
+    when the series no longer matches it."""
+    from policyengine_core.parameters import ParameterNode
+
+    def tree_with(total_values):
+        return ParameterNode(
+            "",
+            data={
+                "calibration": {
+                    "gov": {
+                        "cbo": {"spending": {"values": total_values}},
+                        "census": {
+                            "populations": {
+                                "total": {
+                                    "values": {
+                                        "2024-01-01": 10.0,
+                                        "2026-01-01": 20.0,
+                                        "2028-01-01": 40.0,
+                                    }
+                                }
+                            }
+                        },
+                    }
+                }
+            },
+        )
+
+    path = "calibration.gov.cbo.spending"
+    tree = tree_with({"2024-01-01": 100.0, "2026-01-01": 300.0})
+    _add_per_capita_parameter(tree, path)
+    series = tree.get_child(per_capita_path(path))
+    # Held at 300 / 20, not 300 / 40, after the total's last value.
+    assert series("2030-01-01") == 15.0
+    check_per_capita_series_is_current(tree, path, "2030-01-01")
+    # The total changes from its last instant on, behind the system's back.
+    tree.get_child(path).update(start=instant("2026-01-01"), value=600.0)
+    with pytest.raises(ValueError, match="out of date at 2030-01-01"):
+        check_per_capita_series_is_current(tree, path, "2030-01-01")

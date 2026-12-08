@@ -72,8 +72,10 @@ from .tools.per_capita_uprating import (
     per_capita_nodes_unchanged,
     remove_per_capita_series,
     restore_child_order,
+    per_capita_targets,
     restore_per_capita_series,
     stale_per_capita_series,
+    total_uprated_inputs,
 )
 from policyengine_us.data.dataset_schema import (
     _DEFAULT_TIME_PERIOD,
@@ -3362,6 +3364,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # Reforms applied after init (core's Simulation applies the reform
         # once more) must reach the derived per-capita series too.
         if getattr(self, "_per_capita_uprating_built", False):
+            _own_retargeted_variables(self)
             add_per_capita_uprating(self)
         return result
 
@@ -3398,9 +3401,28 @@ def _own_retargeted_variables(policy) -> None:
     It retargets those variables in place, and a system that borrows another
     system's policy shares that system's variable objects.
     """
-    for name, variable in list(policy.variables.items()):
-        if variable.is_input_variable() and is_national_total_path(variable.uprating):
-            policy.variables[name] = variable.clone()
+    for name in total_uprated_inputs(policy.variables):
+        policy.variables[name] = policy.variables[name].clone()
+
+
+def _retarget_inputs_in_place(policy) -> None:
+    """Point inputs that still uprate by a national total, such as one a
+    reform declares, at the derived per-capita series already in ``policy``'s
+    tree, writing nothing to the tree.
+
+    It reads a borrowed tree without taking a private copy. An input whose
+    total has no derived series in the tree keeps the total: building one
+    would mean copying a tree that branches may share, and a branch follows
+    its parent onto a copy only while the parent applies a reform.
+    """
+    if isinstance(policy, SharedParameterPolicy):
+        tree = policy.__dict__.get("shared_parameters")
+    else:
+        tree = policy.parameters
+    for name, series in per_capita_targets(policy.variables, tree).items():
+        variable = policy.variables[name].clone()
+        variable.uprating = series
+        policy.variables[name] = variable
 
 
 def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bool:
@@ -3429,11 +3451,16 @@ def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bo
         if previous_children is None or (
             _parameter_children(policy) is previous_children
         ):
+            # A reform that only declares variables still needs its inputs
+            # pointed at the per-capita series the tree already holds.
+            _retarget_inputs_in_place(policy)
             return False
     _own_retargeted_variables(policy)
     changed = add_per_capita_uprating(policy)
     if changed:
-        policy._parameters_at_instant_cache = {}
+        # Branches that adopted this tree hold this same cache, so empty it
+        # rather than replace it.
+        policy._parameters_at_instant_cache.clear()
     return changed
 
 
@@ -3449,12 +3476,18 @@ def refresh_stale_per_capita_series(policy) -> bool:
     if not getattr(policy, "_per_capita_uprating_built", False):
         return False
     if not stale_per_capita_series(policy.parameters):
-        return False
+        # The instance's own ``update_variable`` can still have declared an
+        # input that uprates by a national total.
+        _retarget_inputs_in_place(policy)
+        if not total_uprated_inputs(policy.variables):
+            return False
+        # One whose total has no series yet gets it on a private copy. Only
+        # construction reaches here, before any branch shares this system.
     if isinstance(policy, SharedParameterPolicy):
         policy.detach_parameters()
     _own_retargeted_variables(policy)
     add_per_capita_uprating(policy)
-    policy._parameters_at_instant_cache = {}
+    policy._parameters_at_instant_cache.clear()
     return True
 
 

@@ -259,14 +259,40 @@ def add_per_capita_uprating(system, keep_unchanged: bool = True) -> bool:
         changed |= _add_per_capita_parameter(
             system.parameters, path, keep_unchanged=keep_unchanged
         )
-    for variable in system.variables.values():
-        # A reform can replace an input with a computed variable, which inherits
-        # the input's uprating. Assigning it would count as declaring uprating
-        # on a computed variable, which core rejects. The inherited path is read
-        # only in a period the variable has no formula for.
-        if variable.is_input_variable() and is_national_total_path(variable.uprating):
-            variable.uprating = per_capita_path(variable.uprating)
+    for name, series in per_capita_targets(system.variables, system.parameters).items():
+        system.variables[name].uprating = series
     return changed
+
+
+def total_uprated_inputs(variables) -> dict[str, str]:
+    """The input variables that uprate by a national total, with that total.
+
+    A reform can replace an input with a computed variable, which inherits the
+    input's uprating. Assigning it would count as declaring uprating on a
+    computed variable, which core rejects, so only inputs are listed. The
+    inherited path is read only in a period the variable has no formula for.
+    """
+    return {
+        name: variable.uprating
+        for name, variable in variables.items()
+        if is_national_total_path(variable.uprating) and variable.is_input_variable()
+    }
+
+
+def per_capita_targets(variables, parameters) -> dict[str, str]:
+    """The inputs that uprate by a national total whose derived per-capita
+    series is in ``parameters``, with the path of that series.
+
+    A node at ``<total>_per_capita`` that this module did not derive from the
+    total is not a target: building over it is refused
+    (``_add_per_capita_parameter``).
+    """
+    targets = {}
+    for name, total in total_uprated_inputs(variables).items():
+        series = _find(parameters, per_capita_path(total))
+        if series is not None and series.metadata.get(DERIVED_FROM) == total:
+            targets[name] = per_capita_path(total)
+    return targets
 
 
 def stale_per_capita_series(parameters) -> list[str]:
@@ -388,7 +414,12 @@ def check_per_capita_series_is_current(parameters, total_path: str, period: str)
     derived = _find(parameters, per_capita_path(total_path))
     if total is None or population is None or derived is None:
         return
-    expected = _per_capita_value(total(period), population(period))
+    # After the total's last value the series holds the value it had there
+    # (``_per_capita_values``), so a total that a reform ends early, such as
+    # ``{total: {"2026-01-01": v}}``, is compared at that last instant.
+    last = max(entry.instant_str for entry in total.values_list)
+    at = min(str(period), last)
+    expected = _per_capita_value(total(at), population(at))
     actual = derived(period)
     if expected is None and actual is None:
         return
@@ -420,6 +451,8 @@ __all__ = [
     "per_capita_path",
     "remove_per_capita_series",
     "restore_child_order",
+    "per_capita_targets",
     "restore_per_capita_series",
     "stale_per_capita_series",
+    "total_uprated_inputs",
 ]

@@ -21,6 +21,7 @@ from policyengine_us.data.dataset_schema import USSingleYearDataset
 from policyengine_us.data.economic_assumptions import extend_single_year_dataset
 from policyengine_us.system import system
 from policyengine_us.tools.per_capita_uprating import (
+    check_per_capita_series_is_current,
     derived_per_capita_series,
     stale_per_capita_series,
 )
@@ -236,6 +237,56 @@ def test_a_population_reform_moves_weights_and_per_capita_amounts(baseline):
         _assert_steps(sim.dataset, baseline, column, 2028, 1.0)
 
 
+@pytest.mark.parametrize(
+    "path, column",
+    [(SOI_SS, "social_security_retirement"), (CBO_AGI, "ssi_reported")],
+)
+def test_an_open_ended_reform_to_a_national_total_holds_from_its_date(
+    baseline, path, column
+):
+    """A dict reform that sets a national total from one date with no end
+    ends the total there. Its per-capita series then holds the value it had
+    at that date, so the stored amounts stop growing, as they do after the
+    projection's last year. The check that a series is current compares it
+    at that date too."""
+    value = 1.1 * float(system.parameters.get_child(path)("2026-01-01"))
+    sim = Microsimulation(dataset=_dataset(), reform={path: {"2026-01-01": value}})
+    population = system.parameters.get_child(POPULATION)
+    held = value / population("2026-01-01")
+    reformed = sim.tax_benefit_system.parameters.get_child(f"{path}_per_capita")
+    default = DEFAULT_SERIES[f"{path}_per_capita"]
+    for year, ratio in _ratio_to_baseline(sim.dataset, baseline, column).items():
+        at = f"{year}-01-01"
+        if year < 2026:
+            expected = 1.0
+        else:
+            assert reformed(at) == pytest.approx(held, rel=1e-12), year
+            expected = held / default(at)
+            np.testing.assert_array_equal(
+                _column(sim.dataset, year, column),
+                _column(sim.dataset, 2026, column),
+                err_msg=f"{year}",
+            )
+        np.testing.assert_allclose(ratio, expected, rtol=1e-9, err_msg=f"{year}")
+
+
+def test_a_stale_instance_with_an_open_ended_total_still_fails_closed():
+    """Core builds a ``Reform`` instance without rebuilding its series, so an
+    open-ended reform to a total leaves the series stale from that date; the
+    extension refuses it rather than age on the old values."""
+    value = 1.1 * float(system.parameters.get_child(SOI_SS)("2026-01-01"))
+    instance = Reform.from_dict({SOI_SS: {"2026-01-01": value}}, country_id="us")(
+        system
+    )
+    assert stale_per_capita_series(instance.parameters) == [f"{SOI_SS}_per_capita"]
+    with pytest.raises(ValueError, match="social_security_per_capita is out of date"):
+        extend_single_year_dataset(_dataset(), system=instance)
+    # Past the total's last value too, where the check compares the series
+    # with the value the total ends on.
+    with pytest.raises(ValueError, match="out of date at 2030-01-01"):
+        check_per_capita_series_is_current(instance.parameters, SOI_SS, "2030-01-01")
+
+
 class _SocialSecurityTotal(Reform):
     """A parametric reform class: it edits parameters in ``apply``.
 
@@ -335,27 +386,45 @@ def test_a_supplied_reform_instance_and_a_reform_both_reach_the_data(baseline):
     assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
 
 
-def test_a_reform_applied_after_construction_reaches_only_unstored_years(baseline):
+def test_a_reform_applied_after_construction_reaches_only_unstored_years():
     """``apply_reform`` rebuilds the series, so years after the stored ones
     uprate on the reform; the stored years keep the aging they were built
-    with."""
+    with, even where the reform changes their series."""
+    reform = _scaled(SOI_SS, 2030, 1.1)
+    reform[SOI_SS].update(_scaled(SOI_SS, 2038, 1.2)[SOI_SS])
     unreformed = Microsimulation(dataset=_dataset())
     sim = Microsimulation(dataset=_dataset())
-    sim.apply_reform(_scaled(SOI_SS, 2038, 1.1))
-    _assert_same(sim.dataset, baseline)
+    sim.apply_reform(reform)
     assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
-    reformed = sim.calculate("social_security_retirement", 2040).values
-    default = unreformed.calculate("social_security_retirement", 2040).values
+    column = "social_security_retirement"
+    for year in (2030, LAST_YEAR):
+        np.testing.assert_array_equal(
+            sim.calculate(column, year).values,
+            unreformed.calculate(column, year).values,
+            err_msg=f"{year}",
+        )
+    # 2040 uprates from the last stored year, where the reformed series is
+    # 1.1 times the default, to 2040, where it is 1.2 times.
+    reformed = sim.calculate(column, 2040).values
+    default = unreformed.calculate(column, 2040).values
     held = default != 0
-    np.testing.assert_allclose(reformed[held] / default[held], 1.1, rtol=1e-6)
+    np.testing.assert_allclose(reformed[held] / default[held], 1.2 / 1.1, rtol=1e-6)
 
 
-def test_the_baseline_branch_shares_the_reformed_stored_inputs():
+def test_the_baseline_branch_shares_the_reformed_stored_inputs(baseline):
     """A reformed simulation's baseline branch reads the stored years the
     reform aged: it holds the economy fixed and changes only the policy, as
     the behavioral responses that read it require. A standalone baseline
     simulation is the comparison for an economic assumption."""
     sim = Microsimulation(dataset=_dataset(), reform=_scaled(SSA_UPRATING, 2027, 1.05))
+    held = _column(baseline, BASE_YEAR, "veterans_benefits") != 0
+    # The branch's 2030 values are the reform's aging, not the default's.
+    np.testing.assert_allclose(
+        sim.baseline.calculate("veterans_benefits", 2030).values[held]
+        / _column(baseline, 2030, "veterans_benefits")[held],
+        1.05,
+        rtol=1e-6,
+    )
     for year in (2026, 2030):
         np.testing.assert_array_equal(
             sim.baseline.calculate("veterans_benefits", year).values,
