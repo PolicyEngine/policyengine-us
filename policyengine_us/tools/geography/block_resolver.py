@@ -1005,20 +1005,58 @@ def resolve_situation_geography(
         any_territory_county = False
         any_military = False
         all_outlying = True
-        for p_str, p_constraints in period_constraints.items():
+        state_only_keys = {"state_fips", "state_code", "state_name", "state_code_str"}
+        prev_outlying_sf: int | None = None
+        prev_outlying_mil: str = ""
+        prev_outlying_cf: str = ""
+        prev_outlying_pz: str = ""
+        prev_outlying_pz3: str = ""
+        ordered_p_items = (
+            list(period_constraints.items())
+            if "__scalar__" in period_constraints
+            else sorted(period_constraints.items(), key=lambda kv: kv[0])
+        )
+        for p_str, p_constraints in ordered_p_items:
             coarse_geo_slots.setdefault(p_str, set())
             if is_coarse_us_geo_constraints(p_constraints):
                 coarse_geo_slots[p_str].add(hh_idx)
             resolved = resolve_block_geoid(p_constraints)
+            cur_cf_val = resolved.county_fips
+            cur_pz_val = resolved.preserved_zip_code
+            cur_pz3_val = resolved.preserved_zip3_code
+            if (
+                p_str != "__scalar__"
+                and resolved.is_outlying_territory
+                and bool(p_constraints)
+                and set(p_constraints.keys()) <= state_only_keys
+            ):
+                if (
+                    resolved.state_fips in OUTLYING_TERRITORY_STATE_FIPS
+                    and resolved.state_fips == prev_outlying_sf
+                    and not cur_cf_val
+                    and not cur_pz_val
+                    and not cur_pz3_val
+                ):
+                    cur_cf_val = prev_outlying_cf
+                    cur_pz_val = prev_outlying_pz
+                    cur_pz3_val = prev_outlying_pz3
+                elif (
+                    resolved.state_code in SUPPORTED_PASSTHROUGH_STATE_CODES
+                    and resolved.state_code == prev_outlying_mil
+                    and not cur_pz_val
+                    and not cur_pz3_val
+                ):
+                    cur_pz_val = prev_outlying_pz
+                    cur_pz3_val = prev_outlying_pz3
             if resolved.state_fips is not None:
                 resolved_state_fips[p_str] = resolved.state_fips
             if resolved.state_code:
                 resolved_state_codes[p_str] = resolved.state_code
-            resolved_county_fips[p_str] = resolved.county_fips
-            if resolved.preserved_zip_code:
-                resolved_zip_codes[p_str] = resolved.preserved_zip_code
-            if resolved.preserved_zip3_code:
-                resolved_zip3_codes[p_str] = resolved.preserved_zip3_code
+            resolved_county_fips[p_str] = cur_cf_val
+            if cur_pz_val:
+                resolved_zip_codes[p_str] = cur_pz_val
+            if cur_pz3_val:
+                resolved_zip3_codes[p_str] = cur_pz3_val
             if resolved.is_outlying_territory:
                 any_territory = True
                 if p_str == "__scalar__":
@@ -1031,11 +1069,21 @@ def resolve_situation_geography(
                         any_scalar_military = True
                     else:
                         military_sc_years.add(p_str)
-                if resolved.county_fips:
+                if cur_cf_val:
                     any_territory_county = True
                     if p_str != "__scalar__":
                         territory_cf_years.add(p_str)
                 resolved_blocks[p_str] = ""
+                if p_str != "__scalar__":
+                    if resolved.state_code in SUPPORTED_PASSTHROUGH_STATE_CODES:
+                        prev_outlying_sf = 0
+                        prev_outlying_mil = resolved.state_code
+                    else:
+                        prev_outlying_sf = resolved.state_fips
+                        prev_outlying_mil = ""
+                    prev_outlying_cf = cur_cf_val
+                    prev_outlying_pz = cur_pz_val
+                    prev_outlying_pz3 = cur_pz3_val
             else:
                 all_outlying = False
                 if p_str == "__scalar__":
@@ -1043,6 +1091,12 @@ def resolve_situation_geography(
                 else:
                     non_territory_years.add(p_str)
                 resolved_blocks[p_str] = resolved.block_geoid
+                if p_str != "__scalar__":
+                    prev_outlying_sf = None
+                    prev_outlying_mil = ""
+                    prev_outlying_cf = ""
+                    prev_outlying_pz = ""
+                    prev_outlying_pz3 = ""
 
         # Carry forward each household's latest prior-year geography into later
         # years where ANOTHER household explicitly supplied geography, recording
@@ -2143,9 +2197,10 @@ def reconcile_dataset_geography(
                     explicit_mil_code[i] = mil_mapped
                     explicit_mil_cols[i].add(state_alias)
                     continue
+                code_canon = _canon_state_code_for_scoping(code_s)
                 sf_mapped = STATE_CODE_TO_FIPS.get(
-                    code_s
-                ) or STATE_FULL_NAME_TO_FIPS.get(code_s)
+                    code_canon
+                ) or STATE_FULL_NAME_TO_FIPS.get(code_canon)
                 if sf_mapped is not None:
                     raw_explicit_sf_all[i].add((state_alias, sf_mapped))
                     if cur_bg_strs[i]:
@@ -4205,8 +4260,13 @@ def reconcile_dataset_geography(
             elif eff_sf_i in OUTLYING_TERRITORY_STATE_FIPS:
                 if sf_raw_ints is None or sf_raw_ints[i] != eff_sf_i:
                     need_sf_write = True
-                if prev_mil_before and (
-                    scs_raw_strs is None or scs_raw_strs[i] != eff_mil_list[i]
+                if (
+                    prev_mil_before
+                    and (scs_raw_strs is None or scs_raw_strs[i] != eff_mil_list[i])
+                ) or (
+                    scs_raw_strs is not None
+                    and eff_mil_list[i]
+                    and scs_raw_strs[i] != eff_mil_list[i]
                 ):
                     need_scs_write = True
                 if eff_cf_list[i]:
@@ -4219,15 +4279,25 @@ def reconcile_dataset_geography(
                         need_cf_write = True
             else:
                 if (
-                    (state_changed or i in unanchored_moved_rows) and sf_arr is None
+                    (
+                        state_changed
+                        or i in unanchored_moved_rows
+                        or explicit_sf[i] is not None
+                    )
+                    and sf_arr is None
                 ) or (
                     sf_raw_ints is not None
                     and eff_sf_i > 0
                     and sf_raw_ints[i] != eff_sf_i
                 ):
                     need_sf_write = True
-                if prev_mil_before and (
-                    scs_raw_strs is None or scs_raw_strs[i] != eff_mil_list[i]
+                if (
+                    prev_mil_before
+                    and (scs_raw_strs is None or scs_raw_strs[i] != eff_mil_list[i])
+                ) or (
+                    scs_raw_strs is not None
+                    and eff_mil_list[i]
+                    and scs_raw_strs[i] != eff_mil_list[i]
                 ):
                     need_scs_write = True
                 if state_changed and not eff_cf_list[i] and eff_sf_i > 0:
@@ -5659,6 +5729,27 @@ def prepare_post_init_geography_input(
 
     existing_preserved_zips: list[str] = [""] * n_hh
     existing_preserved_zip3s: list[str] = [""] * n_hh
+    postal_blocked_at_or_before: list[Any] = [None] * n_hh
+    for kp in sf_cands:
+        if kp.start >= p_obj.start:
+            continue
+        kp_sfs = state_at_period_by_kp.get(kp)
+        kp_mils = military_at_period_by_kp.get(kp)
+        for idx in range(n_hh):
+            if postal_blocked_at_or_before[idx] is not None:
+                continue
+            if existing_state_fips[idx]:
+                if (
+                    kp_sfs and kp_sfs[idx] and kp_sfs[idx] != existing_state_fips[idx]
+                ) or (kp_mils and kp_mils[idx]):
+                    postal_blocked_at_or_before[idx] = kp.start
+            elif existing_military_code[idx]:
+                if (kp_sfs and kp_sfs[idx]) or (
+                    kp_mils
+                    and kp_mils[idx]
+                    and kp_mils[idx] != existing_military_code[idx]
+                ):
+                    postal_blocked_at_or_before[idx] = kp.start
     has_bg_or_terr = (
         any(existing_blocks)
         or any(existing_territory_sf)
@@ -5682,10 +5773,15 @@ def prepare_post_init_geography_input(
             reverse=True,
         ):
             for idx in range(n_hh):
-                if (
-                    not zip_search_done[idx]
-                    and existing_block_source_periods[idx] is not None
-                    and kp.start < existing_block_source_periods[idx].start
+                if not zip_search_done[idx] and (
+                    (
+                        existing_block_source_periods[idx] is not None
+                        and kp.start < existing_block_source_periods[idx].start
+                    )
+                    or (
+                        postal_blocked_at_or_before[idx] is not None
+                        and kp.start <= postal_blocked_at_or_before[idx]
+                    )
                 ):
                     zip_search_done[idx] = True
             if all(zip_search_done):
@@ -5766,6 +5862,18 @@ def prepare_post_init_geography_input(
             key=lambda kp: kp.start,
             reverse=True,
         ):
+            for idx in range(n_hh):
+                if not z3_done[idx] and (
+                    (
+                        existing_block_source_periods[idx] is not None
+                        and kp.start < existing_block_source_periods[idx].start
+                    )
+                    or (
+                        postal_blocked_at_or_before[idx] is not None
+                        and kp.start <= postal_blocked_at_or_before[idx]
+                    )
+                ):
+                    z3_done[idx] = True
             if all(z3_done):
                 break
             z3_arr = None
@@ -7521,6 +7629,172 @@ def carry_preserved_zip_codes(
             break
 
     return np.array(out, dtype=str) if changed else zcta
+
+
+def carry_preserved_zip3_codes(
+    simulation,
+    period,
+    zip3: np.ndarray,
+    block_geoids: np.ndarray,
+) -> np.ndarray:
+    """Preserve explicit territory/military ``three_digit_zip_code`` across later years."""
+    if (
+        simulation is None
+        or "three_digit_zip_code" not in simulation.tax_benefit_system.variables
+    ):
+        return zip3
+
+    z3_holder = simulation.get_holder("three_digit_zip_code")
+    prior_z3_periods = sorted(
+        (kp for kp in z3_holder.get_known_periods() if kp.start < period.start),
+        key=lambda kp: kp.start,
+        reverse=True,
+    )
+    if not prior_z3_periods:
+        return zip3
+
+    from policyengine_core import periods as pe_periods
+    from policyengine_us.tools.period_branch import _input_keys
+
+    input_keys = _input_keys(simulation)
+    visible_branches = list(simulation._get_visible_branch_names())
+    z3_is_input = getattr(z3_holder, "_is_input", None)
+
+    explicit_z3_by_period: list[tuple[Any, list[Any]]] = []
+    for kp in prior_z3_periods:
+        z3_arr = None
+        for vb in visible_branches:
+            cand = z3_holder._get_array_from_storage(kp, vb)
+            if cand is None:
+                continue
+            if ("three_digit_zip_code", vb, kp) in input_keys and (
+                z3_is_input is None or z3_is_input(kp, vb)
+            ):
+                z3_arr = cand
+            break
+        if z3_arr is not None:
+            explicit_z3_by_period.append((kp, np.asarray(z3_arr).tolist()))
+    if not explicit_z3_by_period:
+        return zip3
+
+    n_hh = len(zip3)
+    bg_strs = [_clean_geo_str(v) for v in np.asarray(block_geoids).tolist()[:n_hh]]
+    z3_strs = [_clean_geo_str(v) for v in np.asarray(zip3).tolist()[:n_hh]]
+
+    inferred_slots = getattr(simulation, "_inferred_geo_slots", None) or {}
+    barrier_slots = getattr(simulation, "_geo_barrier_slots", None) or {}
+    explicit_move_slots = getattr(simulation, "_explicit_move_slots", None) or {}
+    source_start: list[Any] = [None] * n_hh
+
+    def _bump_source(row_i: int, start_date: Any) -> None:
+        if 0 <= row_i < n_hh and (
+            source_start[row_i] is None or start_date > source_start[row_i]
+        ):
+            source_start[row_i] = start_date
+
+    if "block_geoid" in simulation.tax_benefit_system.variables:
+        bg_h = simulation.get_holder("block_geoid")
+        bg_is_inp = getattr(bg_h, "_is_input", None)
+        for kp in bg_h.get_known_periods():
+            if kp.start > period.start:
+                continue
+            kp_y = _period_to_year_str(kp)
+            kp_inf = inferred_slots.get(kp_y, set()) if kp_y else set()
+            arr = None
+            for vb in visible_branches:
+                cand = bg_h._get_array_from_storage(kp, vb)
+                if cand is None:
+                    continue
+                if ("block_geoid", vb, kp) in input_keys and (
+                    bg_is_inp is None or bg_is_inp(kp, vb)
+                ):
+                    arr = cand
+                break
+            if arr is None:
+                continue
+            for idx, raw_b in enumerate(np.asarray(arr).tolist()[:n_hh]):
+                if idx not in kp_inf and _clean_geo_str(raw_b):
+                    _bump_source(idx, kp.start)
+
+    if "state_fips" in simulation.tax_benefit_system.variables:
+        sf_h = simulation.get_holder("state_fips")
+        sf_is_inp = getattr(sf_h, "_is_input", None)
+        for kp in sf_h.get_known_periods():
+            if kp.start > period.start:
+                continue
+            kp_y = _period_to_year_str(kp)
+            kp_inf = inferred_slots.get(kp_y, set()) if kp_y else set()
+            arr = None
+            for vb in visible_branches:
+                cand = sf_h._get_array_from_storage(kp, vb)
+                if cand is None:
+                    continue
+                if ("state_fips", vb, kp) in input_keys and (
+                    sf_is_inp is None or sf_is_inp(kp, vb)
+                ):
+                    arr = cand
+                break
+            if arr is None:
+                continue
+            for idx, raw_sf in enumerate(np.asarray(arr).tolist()[:n_hh]):
+                if idx in kp_inf:
+                    continue
+                try:
+                    sf_int = int(raw_sf)
+                    if sf_int in OUTLYING_TERRITORY_STATE_FIPS or sf_int == 0:
+                        _bump_source(idx, kp.start)
+                except (TypeError, ValueError):
+                    pass
+
+    for slot_map in (barrier_slots, explicit_move_slots):
+        for y_s, idxs in slot_map.items():
+            try:
+                p_s = pe_periods.period(y_s)
+            except Exception:
+                continue
+            if p_s.start <= period.start:
+                for idx in idxs:
+                    _bump_source(idx, p_s.start)
+
+    from microcosm.geo.countries.us import (
+        MILITARY_POSTAL_ZIP3,
+        OUTLYING_TERRITORY_ZIP3,
+    )
+
+    supported_z3s = {
+        z3_i
+        for sf in SUPPORTED_OUTLYING_TERRITORY_STATE_FIPS
+        for z3_i in OUTLYING_TERRITORY_ZIP3.get(sf, ())
+    } | {
+        z3_i
+        for mc in SUPPORTED_PASSTHROUGH_STATE_CODES
+        for z3_i in MILITARY_POSTAL_ZIP3.get(mc, ())
+    }
+
+    out = list(z3_strs)
+    done = [bool(z3_strs[i]) or bool(bg_strs[i]) for i in range(n_hh)]
+    changed = False
+    for kp, z3_vals in explicit_z3_by_period:
+        for idx, raw_z3 in enumerate(z3_vals[:n_hh]):
+            if done[idx]:
+                continue
+            if source_start[idx] is not None and kp.start < source_start[idx]:
+                done[idx] = True
+                continue
+            z3_s = _clean_geo_str(raw_z3)
+            if not (
+                z3_s and z3_s.isascii() and z3_s.isdigit() and 1 <= int(z3_s) <= 999
+            ):
+                continue
+            z3_pad = z3_s.zfill(3)
+            done[idx] = True
+            if int(z3_pad) in supported_z3s:
+                out[idx] = z3_pad
+                changed = True
+        if all(done):
+            break
+
+    return np.array(out, dtype=str) if changed else zip3
 
 
 def _is_populated_us_simulation(simulation) -> bool:

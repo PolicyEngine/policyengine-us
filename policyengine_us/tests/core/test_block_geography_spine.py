@@ -8935,3 +8935,143 @@ def test_round74_us_fixes():
     assert sim_mil.calculate("state_fips", 2027).tolist() == [0]
     assert sim_mil.calculate("zip_code", 2027).tolist() == ["09012"]
     assert sim_mil.calculate("three_digit_zip_code", 2027).tolist() == ["090"]
+
+
+def test_round75_us_fixes():
+    """Round 75 US regressions:
+    - P0 #1: Mixed dataset state_code_str=[36.0, "AE"] canonicalizes 36.0 -> NY (FIPS 36),
+      computes NY income tax, and does not crash household_net_income on child_support.36.0.
+    - P0 #2: Repeating territory state_code_str="VI" in 2026 after 2025 VI + ZIP 00801
+      in the initial situation preserves county 78030, ZIP 00801, and $14,604 housing assistance.
+    - P0 #3: Post-init set_input("state_code_str", 2026, ["VI"]) after 2024 VI + 00801
+      and intervening 2025 AE does NOT resurrect ZIP 00801, county 78030, or housing assistance.
+    - P1 #1: Situation with 2025 state_code_str="AE" and three_digit_zip_code="090" carries
+      "090" into 2026-2028.
+    """
+    import pandas as pd
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USSingleYearDataset
+
+    # P0 #1: Mixed state_code_str=[36.0, "AE"] in 2026 USSingleYearDataset.
+    ds_mixed = USSingleYearDataset(
+        time_period=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_household_id": [1, 2],
+                "person_family_id": [1, 2],
+                "person_tax_unit_id": [1, 2],
+                "person_spm_unit_id": [1, 2],
+                "person_marital_unit_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [75_000.0, 75_000.0],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "state_code_str": [36.0, "AE"],
+            }
+        ),
+        family=pd.DataFrame({"family_id": [1, 2]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1, 2]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1, 2]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
+    )
+    ms_mixed = Microsimulation(dataset=ds_mixed)
+    assert ms_mixed.calculate("state_fips", 2026).tolist() == [36, 0]
+    assert ms_mixed.calculate("state_code_str", 2026).tolist() == ["NY", "AE"]
+    net_inc = ms_mixed.calculate("household_net_income", 2026).tolist()
+    assert len(net_inc) == 2
+    assert float(ms_mixed.calculate("state_income_tax", 2026).iloc[0]) > 3_000.0
+
+    # P0 #2: Repeating VI in 2026 in initial situation preserves 2025 VI ZIP 00801 & $14,604 assistance.
+    sim_rep_vi = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {"2025": 35, "2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "spm_units": {
+                "spm": {
+                    "members": ["adult"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "bedrooms": {"2026": 2},
+                    "state_code_str": {"2025": "VI", "2026": "VI"},
+                    "zip_code": {"2025": "00801"},
+                }
+            },
+        }
+    )
+    assert sim_rep_vi.calculate("county_fips", 2026).tolist() == ["78030"]
+    assert sim_rep_vi.calculate("zip_code", 2026).tolist() == ["00801"]
+    assert float(sim_rep_vi.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        14_604.0, abs=1.0
+    )
+
+    # P0 #3: Post-init state_code_str="VI" in 2026 does NOT resurrect 2024 00801 across 2025 AE.
+    sim_apo_zip = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {"2024": 35, "2025": 35, "2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "spm_units": {
+                "spm": {
+                    "members": ["adult"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "bedrooms": {"2026": 2},
+                    "state_code_str": {"2024": "VI", "2025": "AE", "2026": "VI"},
+                    "zip_code": {"2024": "00801"},
+                }
+            },
+        }
+    )
+    assert sim_apo_zip.calculate("county_fips", 2026).tolist() == [""]
+    assert sim_apo_zip.calculate("zip_code", 2026).tolist() == [""]
+    assert float(sim_apo_zip.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        0.0
+    )
+    sim_apo_zip.set_input("state_code_str", 2026, ["VI"])
+    assert sim_apo_zip.calculate("county_fips", 2026).tolist() == [""]
+    assert sim_apo_zip.calculate("zip_code", 2026).tolist() == [""]
+    assert float(sim_apo_zip.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        0.0
+    )
+
+    # P1 #1: Military ZIP3 carries into 2026-2028 when set in 2025 without 5-digit zip_code.
+    sim_mil_z3 = Simulation(
+        situation={
+            "people": {
+                "adult": {"age": {"2025": 35, "2026": 35, "2027": 35, "2028": 35}}
+            },
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "state_code_str": {"2025": "AE"},
+                    "three_digit_zip_code": {"2025": "090"},
+                }
+            },
+        }
+    )
+    for yr in (2025, 2026, 2027, 2028):
+        assert sim_mil_z3.calculate("state_code_str", yr).tolist() == ["AE"]
+        assert sim_mil_z3.calculate("three_digit_zip_code", yr).tolist() == ["090"]
