@@ -1,0 +1,75 @@
+description: CBO's February 2026 baseline projection of Disability Insurance outlays by component, by fiscal year.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  reference:
+    - title: CBO, Social Security Disability Insurance, February 2026 baseline projections
+      href: https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf#page=2
+    - title: CBO, Social Security Disability Insurance, February 2026 baseline projections (Internet Archive capture, retrieved 2026-12-07)
+      # cbo.gov returns 403 to scripts; values were read from this capture. sha256 cce780880e9e16c427c5a9c5afd594da894dc8cd2d00bb79c79958550dd69483
+      href: https://web.archive.org/web/20260310154428/https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf#page=2
+total:
+  metadata:
+    label: DI outlays
+  values:
+    2025-01-01: 157_400_000_000
+    2026-01-01: 163_400_000_000
+    2027-01-01: 171_300_000_000
+    2028-01-01: 178_400_000_000
+    2029-01-01: 184_600_000_000
+    2030-01-01: 191_100_000_000
+    2031-01-01: 197_900_000_000
+    2032-01-01: 204_700_000_000
+    2033-01-01: 212_300_000_000
+    2034-01-01: 220_600_000_000
+    2035-01-01: 229_700_000_000
+    2036-01-01: 239_300_000_000
+regular_benefits:
+  metadata:
+    label: DI outlays for regular benefits
+  values:
+    2025-01-01: 141_900_000_000
+    2026-01-01: 147_400_000_000
+    2027-01-01: 155_700_000_000
+    2028-01-01: 160_100_000_000
+    2029-01-01: 166_000_000_000
+    2030-01-01: 171_800_000_000
+    2031-01-01: 178_000_000_000
+    2032-01-01: 184_400_000_000
+    2033-01-01: 191_100_000_000
+    2034-01-01: 198_800_000_000
+    2035-01-01: 207_100_000_000
+    2036-01-01: 216_000_000_000
+retroactive_benefits:
+  metadata:
+    label: DI outlays for retroactive benefits
+  values:
+    2025-01-01: 15_500_000_000
+    2026-01-01: 15_900_000_000
+    2027-01-01: 15_500_000_000
+    2028-01-01: 18_100_000_000
+    2029-01-01: 18_500_000_000
+    2030-01-01: 19_100_000_000
+    2031-01-01: 19_700_000_000
+    2032-01-01: 20_200_000_000
+    2033-01-01: 21_000_000_000
+    2034-01-01: 21_600_000_000
+    2035-01-01: 22_400_000_000
+    2036-01-01: 23_200_000_000
+vocational_rehabilitation_and_other:
+  metadata:
+    label: DI outlays for vocational rehabilitation, demonstration projects and other
+  values:
+    2025-01-01: 200_000_000
+    2026-01-01: 200_000_000
+    2027-01-01: 200_000_000
+    2028-01-01: 200_000_000
+    2029-01-01: 200_000_000
+    2030-01-01: 200_000_000
+    2031-01-01: 200_000_000
+    2032-01-01: 200_000_000
+    2033-01-01: 200_000_000
+    2034-01-01: 200_000_000
+    2035-01-01: 200_000_000
+    2036-01-01: 300_000_000

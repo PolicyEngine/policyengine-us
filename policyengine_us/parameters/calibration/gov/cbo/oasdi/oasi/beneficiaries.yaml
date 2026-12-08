@@ -1,0 +1,156 @@
+description: CBO's February 2026 baseline projection of Old-Age and Survivors Insurance beneficiaries on December 31 by beneficiary type; the value keyed YYYY-01-01 is the count on December 31 of year YYYY.
+metadata:
+  propagate_metadata_to_children: true
+  unit: person
+  period: year
+  reference:
+    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections
+      href: https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=2
+    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections (Internet Archive capture, retrieved 2026-12-07)
+      # cbo.gov returns 403 to scripts; values were read from this capture. sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
+      href: https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=2
+total:
+  metadata:
+    label: OASI beneficiaries
+  values:
+    2025-01-01: 62_461_000
+    2026-01-01: 63_815_000
+    2027-01-01: 65_284_000
+    2028-01-01: 66_655_000
+    2029-01-01: 67_929_000
+    2030-01-01: 69_095_000
+    2031-01-01: 70_161_000
+    2032-01-01: 71_135_000
+    2033-01-01: 71_935_000
+    2034-01-01: 72_608_000
+    2035-01-01: 73_199_000
+    2036-01-01: 73_725_000
+retired_workers:
+  metadata:
+    label: OASI beneficiaries, retired workers
+  values:
+    2025-01-01: 53_841_000
+    2026-01-01: 55_267_000
+    2027-01-01: 56_763_000
+    2028-01-01: 58_170_000
+    2029-01-01: 59_488_000
+    2030-01-01: 60_709_000
+    2031-01-01: 61_837_000
+    2032-01-01: 62_862_000
+    2033-01-01: 63_700_000
+    2034-01-01: 64_399_000
+    2035-01-01: 65_009_000
+    2036-01-01: 65_583_000
+retired_worker_spouses:
+  metadata:
+    label: OASI beneficiaries, wives and husbands of retired workers
+  values:
+    2025-01-01: 2_120_000
+    2026-01-01: 2_088_000
+    2027-01-01: 2_058_000
+    2028-01-01: 2_028_000
+    2029-01-01: 1_997_000
+    2030-01-01: 1_966_000
+    2031-01-01: 1_931_000
+    2032-01-01: 1_898_000
+    2033-01-01: 1_865_000
+    2034-01-01: 1_834_000
+    2035-01-01: 1_806_000
+    2036-01-01: 1_776_000
+retired_worker_children:
+  metadata:
+    label: OASI beneficiaries, children of retired workers
+  values:
+    2025-01-01: 711_000
+    2026-01-01: 718_000
+    2027-01-01: 726_000
+    2028-01-01: 733_000
+    2029-01-01: 739_000
+    2030-01-01: 742_000
+    2031-01-01: 745_000
+    2032-01-01: 746_000
+    2033-01-01: 745_000
+    2034-01-01: 741_000
+    2035-01-01: 740_000
+    2036-01-01: 743_000
+survivor_children:
+  metadata:
+    label: OASI beneficiaries, children of deceased workers
+  values:
+    2025-01-01: 2_012_000
+    2026-01-01: 2_001_000
+    2027-01-01: 1_994_000
+    2028-01-01: 1_990_000
+    2029-01-01: 1_984_000
+    2030-01-01: 1_975_000
+    2031-01-01: 1_966_000
+    2032-01-01: 1_955_000
+    2033-01-01: 1_945_000
+    2034-01-01: 1_936_000
+    2035-01-01: 1_929_000
+    2036-01-01: 1_925_000
+survivor_mothers_and_fathers:
+  metadata:
+    label: OASI beneficiaries, mothers and fathers of surviving children
+  values:
+    2025-01-01: 98_000
+    2026-01-01: 93_000
+    2027-01-01: 89_000
+    2028-01-01: 85_000
+    2029-01-01: 81_000
+    2030-01-01: 78_000
+    2031-01-01: 74_000
+    2032-01-01: 71_000
+    2033-01-01: 68_000
+    2034-01-01: 64_000
+    2035-01-01: 62_000
+    2036-01-01: 59_000
+aged_widows_and_widowers:
+  metadata:
+    label: OASI beneficiaries, aged widows and widowers
+  values:
+    2025-01-01: 3_486_000
+    2026-01-01: 3_464_000
+    2027-01-01: 3_477_000
+    2028-01-01: 3_478_000
+    2029-01-01: 3_474_000
+    2030-01-01: 3_462_000
+    2031-01-01: 3_447_000
+    2032-01-01: 3_445_000
+    2033-01-01: 3_457_000
+    2034-01-01: 3_480_000
+    2035-01-01: 3_501_000
+    2036-01-01: 3_490_000
+disabled_widows_and_widowers:
+  metadata:
+    label: OASI beneficiaries, disabled widows and widowers
+  values:
+    2025-01-01: 191_000
+    2026-01-01: 183_000
+    2027-01-01: 175_000
+    2028-01-01: 169_000
+    2029-01-01: 165_000
+    2030-01-01: 163_000
+    2031-01-01: 160_000
+    2032-01-01: 158_000
+    2033-01-01: 155_000
+    2034-01-01: 153_000
+    2035-01-01: 150_000
+    2036-01-01: 149_000
+survivor_parents:
+  metadata:
+    label: OASI beneficiaries, parents of deceased workers
+  values:
+    2025-01-01: 1_000
+    2026-01-01: 1_000
+    2027-01-01: 1_000
+    2028-01-01: 1_000
+    2029-01-01: 1_000
+    2030-01-01: 1_000
+    2031-01-01: 1_000
+    2032-01-01: 1_000
+    # CBO prints ** (fewer than 500 people) for 2033-2036; 0 in the table's thousands, and Total Beneficiaries sums to it.
+    2033-01-01: 0
+    2034-01-01: 0
+    2035-01-01: 0
+    2036-01-01: 0
