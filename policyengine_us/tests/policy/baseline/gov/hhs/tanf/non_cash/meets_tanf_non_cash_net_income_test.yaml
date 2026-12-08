@@ -850,8 +850,8 @@
 # Rhode Island exempts one- and two-person BBCE households from its net
 # test: they "do not have to meet the net income standard in order to be
 # eligible for the minimum monthly benefit" (218-RICR-20-00-1, 1.15(A)(6)(a);
-# section 1008.05 of the October 2015 rules). Households of three or more
-# keep it.
+# section 1008.05 of the October 2010 and October 2015 rules). Households of
+# three or more keep it.
 - name: Rhode Island one-person BBCE household above the FY 2016 net standard meets the net income test.
   period: 2016-01
   input:
@@ -912,9 +912,11 @@
   output:
     meets_tanf_non_cash_net_income_test: false
 
-# Louisiana gives one- and two-person BBCE households over the net income
-# limit the minimum allotment (DCFS Policy Manual B-640-SNAP and
-# E-281-SNAP-PR; LAC 67:III.1987.E.6), and denies larger households over it.
+# From July 1, 2022, Louisiana gives one- and two-person BBCE households
+# over the net income limit the minimum allotment (DCFS Policy Manual
+# B-640-SNAP and E-281-SNAP-PR; LAC 67:III.1987.E as amended in June 2022),
+# and denies larger households over it. Before then, 1987.E.4 required BBCE
+# households to meet every SNAP eligibility factor except resources.
 - name: Louisiana one-person BBCE household above the FY 2026 net standard meets the net income test.
   period: 2026-01
   input:
@@ -935,7 +937,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana two-person elderly or disabled BBCE household above the FY 2021 net standard meets the net income test.
+- name: Louisiana two-person elderly or disabled BBCE household above the FY 2021 net standard fails the net income test before July 2022.
   period: 2021-01
   input:
     people:
@@ -952,6 +954,86 @@
         members: [person1]
         state_code:
           2021: LA
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard fails the net income test in June 2022.
+  period: 2022-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # $148 above the two-person FY 2022 net standard of $1,452.
+        snap_net_income: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: LA
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard meets the net income test from July 2022.
+  period: 2022-07
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # $148 above the two-person FY 2022 net standard of $1,452.
+        snap_net_income: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: LA
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard fails the net income test in June 2022.
+  period: 2022-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $126 above the one-person FY 2022 net standard of $1,074.
+        snap_net_income: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: LA
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard meets the net income test from July 2022.
+  period: 2022-07
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $126 above the one-person FY 2022 net standard of $1,074.
+        snap_net_income: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: LA
   output:
     meets_tanf_non_cash_net_income_test: true
 
