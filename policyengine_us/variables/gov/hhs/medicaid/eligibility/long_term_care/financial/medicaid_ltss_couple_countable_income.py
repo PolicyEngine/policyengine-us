@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class medicaid_ltss_couple_countable_income(Variable):
@@ -215,6 +216,12 @@ class medicaid_ltss_couple_countable_income(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
 
         def _month_scoped_batch3(var_name, raw_values):
@@ -254,6 +261,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 )
                 == -1
             )
+            & (person("medicaid_ltss_gross_earned_income_override", period) < 0)
             & (not direct_earned_override)
         )
         used_annual_unearned = (
@@ -265,6 +273,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                 )
                 == -1
             )
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
             & (not direct_unearned_override)
         )
         if np.any(used_annual_earned):
@@ -815,7 +824,9 @@ class medicaid_ltss_couple_countable_income(Variable):
                         & (
                             _month_scoped_batch3(
                                 "medicaid_ltss_is_hospital_inpatient",
-                                person("medicaid_ltss_is_hospital_inpatient", period),
+                                ltss_is_hospital_inpatient_at(
+                                    person, period, parameters
+                                ),
                             )
                             > 0
                         )
@@ -827,7 +838,7 @@ class medicaid_ltss_couple_countable_income(Variable):
                             "ms_medicaid_ltss_is_acute_care_only_hospital_stay",
                             period,
                         )
-                        & person("medicaid_ltss_is_hospital_inpatient", period)
+                        & ltss_is_hospital_inpatient_at(person, period, parameters)
                     )
                 )
                 | (state == states.WA)
