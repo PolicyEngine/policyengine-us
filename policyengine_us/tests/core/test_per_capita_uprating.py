@@ -634,6 +634,42 @@ def test_refreshing_a_borrowed_system_leaves_the_lenders_variables_alone():
     assert stale_per_capita_series(borrower.parameters) == []
 
 
+def test_a_reform_declared_input_uprates_per_capita_on_every_entry_point():
+    """A reform that declares an input uprated by a national total gets the
+    total's per-capita series from a household ``Simulation`` too, as from
+    the system build. Core applies the reform once more after the build;
+    before the refresh after that step, the simulation kept the total, which
+    counted population growth that the dataset extension leaves out."""
+
+    class per_capita_reform_input(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Reform input uprated by a national total"
+        uprating = SOI_EMPLOYMENT
+
+    class DeclaresInput(Reform):
+        def apply(self):
+            # Core applies the reform a second time, so update (which adds a
+            # variable that is not there yet) rather than add.
+            self.update_variable(per_capita_reform_input)
+
+    derived = system.derive_reform_system(DeclaresInput)
+    simulation = Simulation(
+        situation={"people": {"you": {"per_capita_reform_input": {2024: 100.0}}}},
+        reform=DeclaresInput,
+    )
+    expected = per_capita_path(SOI_EMPLOYMENT)
+    assert derived.variables["per_capita_reform_input"].uprating == expected
+    variables = simulation.tax_benefit_system.variables
+    assert variables["per_capita_reform_input"].uprating == expected
+    series = get_parameter(simulation.tax_benefit_system.parameters, expected)
+    growth = series("2026-01-01") / series("2024-01-01")
+    assert simulation.calculate("per_capita_reform_input", 2026)[0] == (
+        pytest.approx(100.0 * growth, rel=1e-6)
+    )
+
+
 def test_the_irmaa_lookback_refuses_an_undefined_deflator():
     """Ending the AGI total with None leaves its per-capita series undefined;
     the lookback deflates by that series, so it refuses rather than use the

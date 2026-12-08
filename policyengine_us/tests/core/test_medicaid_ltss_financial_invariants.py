@@ -10791,6 +10791,12 @@ def test_batch4_round43_regressions():
             self.parameters.calibration.gov.irs.soi.farm_income.update(
                 start="2026-07-01", value=1.02
             )
+            # An input that uprates by a national total uprates by its
+            # per-capita series (total over population), so hold population
+            # flat to keep the index at exactly 1.0, then 1.02.
+            self.parameters.calibration.gov.census.populations.total.update(
+                start="2025-01-01", value=350_000_000
+            )
 
             class medicaid_ltss_individual_countable_resources(Variable):
                 uprating = "calibration.gov.irs.soi.farm_income"
