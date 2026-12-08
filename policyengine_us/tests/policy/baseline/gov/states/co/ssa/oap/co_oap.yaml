@@ -612,3 +612,76 @@
     co_oap_own_countable_income: [3_480, 2_280, 4_560]
     co_oap_deemed_income: [0, 0, 0]
     co_oap: [2_838, 4_038, 2_268]
+
+- name: Colorado Old Age Pension pays the grant for each month
+  period: 2026
+  input:
+    people:
+      changing_income:
+        age: 62
+        # Set OAP income directly to isolate the grant in SNAP income.
+        co_oap_unearned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 2_020
+          2026-08: 2_020
+          2026-09: 2_020
+          2026-10: 2_020
+          2026-11: 2_020
+          2026-12: 2_020
+      no_income:
+        age:
+          2025: 62
+          2026: 62
+      wages:
+        age: 62
+        employment_income: 25_788
+    households:
+      changing_income_household:
+        members: [changing_income]
+        state_code: CO
+      no_income_household:
+        members: [no_income]
+        state_code:
+          2025: CO
+          2026: CO
+      wages_household:
+        members: [wages]
+        state_code: CO
+  output:
+    people:
+      changing_income:
+        # 3.533(A)(2): $2,020 - $20 disregard = $2,000 in July-December.
+        co_oap_countable_income:
+          2026-01: 0
+          2026-10: 2_000
+        # 9 CCR 2503-5 3.530(A), 3.533(B): six months at $1,032 and
+        # six at $0 because $2,000 exceeds the standard. 6 x $1,032 = $6,192.
+        co_oap:
+          2026: 6_192
+          2026-01: 1_032
+          2026-10: 0
+        # 7 CFR 273.9(b)(2)(i), 273.10(c)(2)(i): SNAP counts the month's grant.
+        snap_unearned_income_person:
+          2026-01: 1_032
+          2026-10: 0
+      no_income:
+        # 9 CCR 2503-5 3.530(A): 12 x $1,005 in 2025 and 12 x $1,032 in 2026.
+        co_oap:
+          2025: 12_060
+          2025-12: 1_005
+          2026: 12_384
+          2026-01: 1_032
+        co_oap_unearned_income:
+          2025-12: 0
+          2026-01: 0
+      wages:
+        # 3.533(A): ($25,788 / 12 - $65 - $20) / 2 = $1,032, so the
+        # countable income equals the grant standard and the grant is $0.
+        co_oap_countable_income:
+          2026-01: 1_032
+        co_oap: 0
