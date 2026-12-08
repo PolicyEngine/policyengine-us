@@ -22,7 +22,9 @@ from policyengine_us.parameters.uprating_extensions import (
     round_social_security_amount,
 )
 from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
-from policyengine_us.system import system
+from policyengine_us.model_api import YEAR, Person, Variable
+from policyengine_us.spm import share_spm_policy
+from policyengine_us.system import refresh_stale_per_capita_series, system
 from policyengine_us.tests.microsimulation.data.fixtures.test_extend_single_year_dataset import (  # noqa: E501
     MockSystem,
     MockVariable,
@@ -599,6 +601,54 @@ def test_a_simulation_with_a_branch_rebuilds_the_series_its_branch_adopts():
     assert _per_capita(branch.tax_benefit_system.parameters, 2020) == expected
     assert _per_capita(system.parameters, 2020) == before
     assert stale_per_capita_series(system.parameters) == []
+
+
+def test_refreshing_a_borrowed_system_leaves_the_lenders_variables_alone():
+    """A system that borrows another system's policy shares its variable
+    objects; the refresh copies any input it points at a per-capita series."""
+
+    class per_capita_probe_input(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Probe input uprated by a national total"
+        uprating = SOI_EMPLOYMENT
+
+    class AddsProbe(Reform):
+        def apply(self):
+            self.add_variable(per_capita_probe_input)
+            self.parameters.get_child(SOI_EMPLOYMENT).update(
+                period="year:2020:1", value=1
+            )
+
+    lender = AddsProbe(system)
+    borrower = share_spm_policy(lender)
+    assert refresh_stale_per_capita_series(borrower)
+    assert lender.variables["per_capita_probe_input"].uprating == SOI_EMPLOYMENT
+    assert borrower.variables["per_capita_probe_input"].uprating == (
+        per_capita_path(SOI_EMPLOYMENT)
+    )
+    assert stale_per_capita_series(lender.parameters) == [
+        per_capita_path(SOI_EMPLOYMENT)
+    ]
+    assert stale_per_capita_series(borrower.parameters) == []
+
+
+def test_the_irmaa_lookback_refuses_an_undefined_deflator():
+    """Ending the AGI total with None leaves its per-capita series undefined;
+    the lookback deflates by that series, so it refuses rather than use the
+    series' first value."""
+    agi = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
+    situation = {
+        "people": {"p": {"age": {2031: 70}, "employment_income": {2031: 300_000}}},
+        "households": {"h": {"members": ["p"], "state_name": {2031: "TX"}}},
+    }
+    simulation = Simulation(
+        situation=situation,
+        reform=Reform.from_dict({agi: {"2031-01-01": None}}, country_id="us"),
+    )
+    with pytest.raises(ValueError, match="undefined at 2031-01-01"):
+        simulation.calculate("medicare_irmaa_magi_two_years_prior", 2031)
 
 
 def test_a_core_reform_instance_is_reported_stale():

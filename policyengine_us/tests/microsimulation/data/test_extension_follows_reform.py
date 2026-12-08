@@ -319,6 +319,37 @@ def test_a_supplied_reform_instance_gets_current_series_on_a_private_copy(baseli
     assert stale_per_capita_series(instance.parameters) == stale
 
 
+def test_a_supplied_reform_instance_and_a_reform_both_reach_the_data(baseline):
+    # A clone of the instance keeps its core class, whose ``apply_reform_set``
+    # rebuilds no series; the extension and the simulation rebuild them.
+    instance = Reform.from_dict(_scaled(SOI_SS, 2026, 1.1), country_id="us")(system)
+    sim = Microsimulation(
+        tax_benefit_system=instance,
+        dataset=_dataset(),
+        reform=_scaled(SOI_SS, 2030, 1.2),
+    )
+    ratios = _ratio_to_baseline(sim.dataset, baseline, "social_security_retirement")
+    for year, ratio in ratios.items():
+        expected = 1.0 if year < 2026 else 1.1 if year < 2030 else 1.2
+        np.testing.assert_allclose(ratio, expected, rtol=1e-12, err_msg=f"{year}")
+    assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
+
+
+def test_a_reform_applied_after_construction_reaches_only_unstored_years(baseline):
+    """``apply_reform`` rebuilds the series, so years after the stored ones
+    uprate on the reform; the stored years keep the aging they were built
+    with."""
+    unreformed = Microsimulation(dataset=_dataset())
+    sim = Microsimulation(dataset=_dataset())
+    sim.apply_reform(_scaled(SOI_SS, 2038, 1.1))
+    _assert_same(sim.dataset, baseline)
+    assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
+    reformed = sim.calculate("social_security_retirement", 2040).values
+    default = unreformed.calculate("social_security_retirement", 2040).values
+    held = default != 0
+    np.testing.assert_allclose(reformed[held] / default[held], 1.1, rtol=1e-6)
+
+
 def test_the_baseline_branch_shares_the_reformed_stored_inputs():
     """A reformed simulation's baseline branch reads the stored years the
     reform aged: it holds the economy fixed and changes only the policy, as

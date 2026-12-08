@@ -3391,6 +3391,18 @@ def _parameter_children(policy):
     return getattr(tree, "children", None)
 
 
+def _own_retargeted_variables(policy) -> None:
+    """Give ``policy`` its own copy of each input variable that
+    ``add_per_capita_uprating`` will point at a per-capita series.
+
+    It retargets those variables in place, and a system that borrows another
+    system's policy shares that system's variable objects.
+    """
+    for name, variable in list(policy.variables.items()):
+        if variable.is_input_variable() and is_national_total_path(variable.uprating):
+            policy.variables[name] = variable.clone()
+
+
 def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bool:
     """Rebuild a built system's derived per-capita series after a reform.
 
@@ -3418,6 +3430,7 @@ def refresh_per_capita_series_after_reform(policy, previous_children=None) -> bo
             _parameter_children(policy) is previous_children
         ):
             return False
+    _own_retargeted_variables(policy)
     changed = add_per_capita_uprating(policy)
     if changed:
         policy._parameters_at_instant_cache = {}
@@ -3439,9 +3452,21 @@ def refresh_stale_per_capita_series(policy) -> bool:
         return False
     if isinstance(policy, SharedParameterPolicy):
         policy.detach_parameters()
+    _own_retargeted_variables(policy)
     add_per_capita_uprating(policy)
     policy._parameters_at_instant_cache = {}
     return True
+
+
+def _supplies_system(args, kwargs) -> bool:
+    """Whether a simulation's caller passed a ``tax_benefit_system`` of its own,
+    by keyword or in its first positional place."""
+    try:
+        bound = signature(CoreSimulation.__init__).bind_partial(None, *args, **kwargs)
+    except TypeError:
+        # Core rejects the arguments itself; this check need not.
+        return kwargs.get("tax_benefit_system") is not None
+    return bound.arguments.get("tax_benefit_system") is not None
 
 
 def dataset_extension_system(policy, reform, system_supplied, start_instant):
@@ -3465,6 +3490,9 @@ def dataset_extension_system(policy, reform, system_supplied, start_instant):
     )
     if structural is not None:
         extension.apply_reform_set(structural)
+    # A clone of a core ``Reform`` instance keeps that instance's class, whose
+    # ``apply_reform_set`` is core's and rebuilds no series.
+    refresh_stale_per_capita_series(extension)
     return extension
 
 
@@ -4155,9 +4183,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
-        args, kwargs = self._prepare_spm_system(
-            args, kwargs, kwargs.pop("spm", None), start_instant
-        )
+        spm = kwargs.pop("spm", None)
+        system_supplied = _supplies_system(args, kwargs)
+        args, kwargs = self._prepare_spm_system(args, kwargs, spm, start_instant)
         validate_section_911_batch_inputs(
             kwargs.get("situation"),
             kwargs.get("default_input_period") or self.default_input_period,
@@ -4169,6 +4197,11 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         )
         if reform is not None:
             self.apply_reform(reform)
+        if system_supplied:
+            # A supplied core ``Reform`` instance was built, and has any reform
+            # passed with it applied, by core code that rebuilds no series, so
+            # check them here: years with no stored input uprate on them.
+            refresh_stale_per_capita_series(self.tax_benefit_system)
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
@@ -6098,12 +6131,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         )
         dataset_end_year: int | None = kwargs.pop("dataset_end_year", None)
         spm = kwargs.pop("spm", None)
-        system_supplied = (
-            signature(CoreSimulation.__init__)
-            .bind_partial(self, *args, **kwargs)
-            .arguments.get("tax_benefit_system")
-            is not None
-        )
+        system_supplied = _supplies_system(args, kwargs)
         args, kwargs = self._prepare_spm_system(args, kwargs, spm, start_instant)
         if system_supplied:
             refresh_stale_per_capita_series(kwargs["tax_benefit_system"])
@@ -6175,6 +6203,11 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         )
         if reform is not None:
             self.apply_reform(reform)
+        if system_supplied:
+            # A supplied core ``Reform`` instance was built, and has any reform
+            # passed with it applied, by core code that rebuilds no series, so
+            # check them here: years with no stored input uprate on them.
+            refresh_stale_per_capita_series(self.tax_benefit_system)
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
