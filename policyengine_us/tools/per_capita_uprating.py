@@ -121,6 +121,26 @@ def _series_values(series: Parameter) -> dict[str, float | None]:
     return {entry.instant_str: entry.value for entry in series.values_list}
 
 
+def _series_metadata(total_path: str, total: Parameter) -> dict[str, str]:
+    """The unit and label a series derived from ``total`` carries."""
+    name = total_path.rpartition(".")[2]
+    return {
+        "unit": total.metadata.get("unit", "currency-USD"),
+        "label": f"{total.metadata.get('label', name)} per capita",
+    }
+
+
+def _series_is_current(
+    series: Parameter, total_path: str, total: Parameter, population: Parameter
+) -> bool:
+    """Whether ``series`` holds what ``total`` over ``population`` gives: its
+    values, unit and label."""
+    return _series_values(series) == _per_capita_values(total, population) and all(
+        series.metadata.get(key) == value
+        for key, value in _series_metadata(total_path, total).items()
+    )
+
+
 def _add_per_capita_parameter(
     parameters, path: str, keep_unchanged: bool = False
 ) -> bool:
@@ -147,17 +167,13 @@ def _add_per_capita_parameter(
             f"{path}. Rename one of them; PolicyEngine derives "
             f"<national total>{PER_CAPITA_SUFFIX} series itself."
         )
-    label = total.metadata.get("label", name)
-    unit = total.metadata.get("unit", "currency-USD")
-    values = _per_capita_values(total, population)
     if (
         keep_unchanged
         and existing is not None
-        and _series_values(existing) == values
-        and existing.metadata.get("unit") == unit
-        and existing.metadata.get("label") == f"{label} per capita"
+        and _series_is_current(existing, path, total, population)
     ):
         return False
+    metadata = _series_metadata(path, total)
     sibling = Parameter(
         per_capita_path(path),
         {
@@ -167,13 +183,13 @@ def _add_per_capita_parameter(
                 "it to uprate dollar inputs."
             ),
             "metadata": {
-                "unit": unit,
-                "label": f"{label} per capita",
+                "unit": metadata["unit"],
+                "label": metadata["label"],
                 "economy": False,
                 "household": False,
                 DERIVED_FROM: path,
             },
-            "values": values,
+            "values": _per_capita_values(total, population),
         },
     )
     if existing is not None:
@@ -338,7 +354,8 @@ def refuse_direct_writes(parameters) -> None:
 
 
 def stale_per_capita_series(parameters) -> list[str]:
-    """The derived series that no longer equal their total over population.
+    """The derived series that no longer equal their total over population,
+    in values, unit or label (``_series_is_current``).
 
     Core builds a ``Reform`` instance (``Reform.from_dict(...)(system)``, or
     the YAML test runner's inline reforms) by writing to a cloned tree without
@@ -348,11 +365,12 @@ def stale_per_capita_series(parameters) -> list[str]:
     population = _find(parameters, POPULATION_PATH)
     stale = []
     for path, series in sorted(derived_per_capita_series(parameters).items()):
-        total = _find(parameters, series.metadata[DERIVED_FROM])
+        total_path = series.metadata[DERIVED_FROM]
+        total = _find(parameters, total_path)
         if (
             total is None
             or population is None
-            or _series_values(series) != _per_capita_values(total, population)
+            or not _series_is_current(series, total_path, total, population)
         ):
             stale.append(path)
     return stale

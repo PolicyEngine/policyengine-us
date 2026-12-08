@@ -976,6 +976,26 @@ def test_a_series_no_variable_reads_any_more_still_follows_its_total():
     )
 
 
+def test_a_series_whose_total_changed_only_its_label_is_stale():
+    """The staleness check and the refresh share one test of a current
+    series: its values, unit and label. A supplied core instance that only
+    relabels a total gets the series rebuilt rather than reported current."""
+    instance = Reform.from_dict({}, country_id="us")(system)
+    total = instance.parameters.get_child(SOI_EMPLOYMENT)
+    total.metadata = {**total.metadata, "label": "Renamed employment income"}
+    series_path = per_capita_path(SOI_EMPLOYMENT)
+    assert stale_per_capita_series(instance.parameters) == [series_path]
+    assert system.parameters.get_child(SOI_EMPLOYMENT).metadata["label"] != (
+        "Renamed employment income"
+    )
+    policy = share_spm_policy(instance)
+    assert refresh_stale_per_capita_series(policy) is True
+    assert policy.parameters.get_child(series_path).metadata["label"] == (
+        "Renamed employment income per capita"
+    )
+    assert stale_per_capita_series(policy.parameters) == []
+
+
 def test_a_reform_that_writes_a_derived_series_raises_on_every_path():
     """The derived series are rebuilt from their totals after every reform,
     so a value a reform writes to one would be replaced without notice.

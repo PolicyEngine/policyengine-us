@@ -3207,6 +3207,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         if reform is not None:
             self.apply_reform_set(reform)
+        # Parameter uprating built some derived series before any reform, and
+        # the step below replaces them, so a reform's write to one would be
+        # lost without notice. Only this application's writes are marked.
+        refuse_direct_writes(self.parameters)
 
         self.add_variables(*create_50_state_variables())
 
