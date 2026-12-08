@@ -2532,35 +2532,58 @@ def reconcile_dataset_geography(
                         for sc in explicit_mil_cols[i]
                     )
                 )
-                zip_zcta_mismatch = bool(zip_s and zcta_s and zip_s != zcta_s)
-                zip_moved = (
-                    bool(zip_s)
+                stale_zip_repeated = bool(
+                    zip_s
+                    and prev_explicit_zip_by_hh[i]
+                    and zip_s == prev_explicit_zip_by_hh[i]
                     and zip_s != prev_zip_by_hh[i]
+                )
+                stale_zcta_repeated = bool(
+                    zcta_s
+                    and prev_explicit_zcta_by_hh[i]
+                    and zcta_s == prev_explicit_zcta_by_hh[i]
+                    and zcta_s != prev_zip_by_hh[i]
+                )
+                stale_zip3_repeated = bool(
+                    zip3_s
+                    and prev_explicit_zip3_by_hh[i]
+                    and zip3_s == prev_explicit_zip3_by_hh[i]
+                    and zip3_s != prev_zip3_by_hh[i]
+                )
+                eff_zip_s = "" if stale_zip_repeated else zip_s
+                eff_zcta_s = "" if stale_zcta_repeated else zcta_s
+                eff_zip3_s = "" if stale_zip3_repeated else zip3_s
+                zip_zcta_mismatch = bool(
+                    eff_zip_s and eff_zcta_s and eff_zip_s != eff_zcta_s
+                )
+                zip_moved = (
+                    bool(eff_zip_s)
+                    and eff_zip_s != prev_zip_by_hh[i]
                     and (
                         not prev_explicit_zip_by_hh[i]
-                        or zip_s != prev_explicit_zip_by_hh[i]
+                        or eff_zip_s != prev_explicit_zip_by_hh[i]
                     )
                 )
                 zcta_moved = zip_zcta_mismatch or (
-                    bool(zcta_s)
-                    and zcta_s != prev_zip_by_hh[i]
+                    bool(eff_zcta_s)
+                    and eff_zcta_s != prev_zip_by_hh[i]
                     and (
                         not prev_explicit_zcta_by_hh[i]
-                        or zcta_s != prev_explicit_zcta_by_hh[i]
+                        or eff_zcta_s != prev_explicit_zcta_by_hh[i]
                     )
                 )
                 zip3_conflicts_zip = bool(
-                    (zip_s and zip3_s and zip_s[:3] != zip3_s)
-                    or (zcta_s and zip3_s and zcta_s[:3] != zip3_s)
+                    (eff_zip_s and eff_zip3_s and eff_zip_s[:3] != eff_zip3_s)
+                    or (eff_zcta_s and eff_zip3_s and eff_zcta_s[:3] != eff_zip3_s)
                 )
                 zip3_moved = zip3_conflicts_zip or (
-                    bool(zip3_s)
-                    and not zip_s
-                    and not zcta_s
-                    and zip3_s != prev_zip3_by_hh[i]
+                    bool(eff_zip3_s)
+                    and not eff_zip_s
+                    and not eff_zcta_s
+                    and eff_zip3_s != prev_zip3_by_hh[i]
                     and (
                         not prev_explicit_zip3_by_hh[i]
-                        or zip3_s != prev_explicit_zip3_by_hh[i]
+                        or eff_zip3_s != prev_explicit_zip3_by_hh[i]
                     )
                 )
                 tract_s = explicit_tract_raw[i]
@@ -2654,12 +2677,12 @@ def reconcile_dataset_geography(
                         terr_move_c["place_fips"] = place_s
                     if tract_s:
                         terr_move_c["tract_geoid"] = tract_s
-                    if zip_s:
-                        terr_move_c["zip_code"] = zip_s
-                    if zcta_s:
-                        terr_move_c["zcta"] = zcta_s
-                    if zip3_s:
-                        terr_move_c["three_digit_zip_code"] = zip3_s
+                    if eff_zip_s:
+                        terr_move_c["zip_code"] = eff_zip_s
+                    if eff_zcta_s:
+                        terr_move_c["zcta"] = eff_zcta_s
+                    if eff_zip3_s:
+                        terr_move_c["three_digit_zip_code"] = eff_zip3_s
                     if dist_c:
                         terr_move_c.update(dist_c)
                     if explicit_flags_raw[i]:
@@ -2681,12 +2704,12 @@ def reconcile_dataset_geography(
                         move_constraints["place_fips"] = place_s
                     if tract_s:
                         move_constraints["tract_geoid"] = tract_s
-                    if zip_s:
-                        move_constraints["zip_code"] = zip_s
-                    if zcta_s:
-                        move_constraints["zcta"] = zcta_s
-                    if zip3_s:
-                        move_constraints["three_digit_zip_code"] = zip3_s
+                    if eff_zip_s:
+                        move_constraints["zip_code"] = eff_zip_s
+                    if eff_zcta_s:
+                        move_constraints["zcta"] = eff_zcta_s
+                    if eff_zip3_s:
+                        move_constraints["three_digit_zip_code"] = eff_zip3_s
                     if dist_c:
                         move_constraints.update(dist_c)
                     if explicit_flags_raw[i]:
@@ -2733,9 +2756,9 @@ def reconcile_dataset_geography(
                     has_subcounty_move = bool(
                         place_s
                         or tract_s
-                        or zip_s
-                        or zcta_s
-                        or zip3_s
+                        or eff_zip_s
+                        or eff_zcta_s
+                        or eff_zip3_s
                         or dist_c
                         or explicit_true_flags_raw[i]
                         or flag_only_subcounty_move

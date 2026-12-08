@@ -1075,10 +1075,10 @@ def _collect_dataset_null_flag_rows(
             if na_mask.any():
                 out[(yr_str, str(col))] = set(np.flatnonzero(na_mask).tolist())
 
-    if hasattr(dataset, "datasets") and isinstance(dataset.datasets, dict):
+    if isinstance(dataset, USMultiYearDataset) and isinstance(dataset.datasets, dict):
         for yr_k, ds_yr in dataset.datasets.items():
             _scan_df(str(yr_k), getattr(ds_yr, "household", None))
-    elif hasattr(dataset, "household") and hasattr(dataset, "time_period"):
+    elif isinstance(dataset, USSingleYearDataset):
         _scan_df(str(dataset.time_period), getattr(dataset, "household", None))
     return out
 
@@ -1086,15 +1086,78 @@ def _collect_dataset_null_flag_rows(
 def _record_loading_null_flag_rows(
     sim: Any, variable_name: str, period: Any, value: Any
 ) -> Any:
-    """Track null/NA rows when a US geo flag column is loaded via set_input during dataset loading,
-    returning a numpy bool ndarray with NA replaced by False so Core never casts pd.NA to bool."""
-    if not getattr(sim, "_loading_dataset", False):
-        return value
+    """Normalize US geography flag booleans and nullable state_fips before Core set_input.
+
+    - Decodes text/integer/nullable boolean geo flags via the shared geography
+      boolean parser (so ``"False"`` is False, never Python-truthy True), and
+      records NA row indices during dataset loading before substituting False.
+    - Normalizes nullable ``state_fips`` (e.g. pandas ``Int64`` with ``pd.NA``)
+      to int64 with the existing ``0`` unspecified sentinel before Core loads it.
+    """
+    from microcosm.geo import GeographyConflictError
     from microcosm.geo.countries.us import (
         COUNTY_FLAG_CONDITIONS,
         PLACE_FLAG_CONDITIONS,
         STATE_FLAG_CONDITIONS,
+        _parse_bool_flag,
     )
+
+    if (
+        variable_name != "state_fips"
+        and variable_name not in COUNTY_FLAG_CONDITIONS
+        and variable_name not in PLACE_FLAG_CONDITIONS
+        and variable_name not in STATE_FLAG_CONDITIONS
+    ):
+        return value
+
+    import numpy as np
+    import pandas as pd
+
+    if variable_name == "state_fips":
+        if not getattr(sim, "_loading_dataset", False):
+            return value
+        is_pd_ext = isinstance(
+            value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+        )
+        if not is_pd_ext and isinstance(value, (int, np.integer)):
+            return value
+        arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
+        if arr.ndim == 0:
+            item = arr.item()
+            if pd.isna(item):
+                return 0
+            return value
+        if not is_pd_ext and np.issubdtype(arr.dtype, np.integer):
+            return value
+        na_mask = pd.isna(arr)
+        if not na_mask.any() and not is_pd_ext:
+            return value
+        obj_vals = np.asarray(arr, dtype=object).tolist()
+        decoded_sf: list[int] = []
+        for is_na, v in zip(na_mask.tolist(), obj_vals):
+            if is_na:
+                decoded_sf.append(0)
+                continue
+            if isinstance(v, (bool, np.bool_)):
+                raise GeographyConflictError(f"Invalid state_fips={v!r}.")
+            if isinstance(v, (int, np.integer)):
+                decoded_sf.append(int(v))
+                continue
+            if isinstance(v, (float, np.floating)):
+                if not np.isfinite(v) or float(v) != int(v):
+                    raise GeographyConflictError(f"Invalid state_fips={v!r}.")
+                decoded_sf.append(int(v))
+                continue
+            if isinstance(v, (str, bytes)):
+                text = (v.decode("utf-8") if isinstance(v, bytes) else v).strip()
+                if not text:
+                    decoded_sf.append(0)
+                    continue
+                if text.isascii() and text.isdigit():
+                    decoded_sf.append(int(text))
+                    continue
+            raise GeographyConflictError(f"Invalid state_fips={v!r}.")
+        return np.array(decoded_sf, dtype=np.int64)
 
     if (
         variable_name not in COUNTY_FLAG_CONDITIONS
@@ -1102,32 +1165,41 @@ def _record_loading_null_flag_rows(
         and variable_name not in STATE_FLAG_CONDITIONS
     ):
         return value
-    import numpy as np
-    import pandas as pd
 
-    arr = np.asarray(value)
+    def _parse_flag(raw: Any) -> bool:
+        if isinstance(raw, (float, np.floating)):
+            if np.isfinite(raw) and raw in (0.0, 1.0):
+                raw = int(raw)
+        return _parse_bool_flag(variable_name, raw)
+
+    is_pd_ext = isinstance(
+        value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+    )
+    arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
     if arr.ndim == 0:
-        return value
-    if arr.dtype == bool or np.issubdtype(arr.dtype, np.bool_):
+        item = arr.item()
+        if isinstance(item, (bool, np.bool_)):
+            return value
+        if pd.isna(item):
+            return False
+        return _parse_flag(item)
+    if not is_pd_ext and (arr.dtype == bool or np.issubdtype(arr.dtype, np.bool_)):
         return value
     na_mask = pd.isna(arr)
-    if na_mask.any():
+    if na_mask.any() and getattr(sim, "_loading_dataset", False):
         yr_str = str(period)[:4]
         null_map = getattr(sim, "_dataset_null_flag_rows", None)
         if null_map is None:
             null_map = {}
             sim._dataset_null_flag_rows = null_map
         null_map[(yr_str, variable_name)] = set(np.flatnonzero(na_mask).tolist())
-        obj_vals = np.asarray(arr, dtype=object).tolist()
-        return np.array(
-            [
-                False if is_na else bool(v)
-                for is_na, v in zip(na_mask.tolist(), obj_vals)
-            ],
-            dtype=bool,
-        )
+    obj_vals = np.asarray(arr, dtype=object).tolist()
     return np.array(
-        [bool(v) for v in np.asarray(arr, dtype=object).tolist()], dtype=bool
+        [
+            False if is_na else _parse_flag(v)
+            for is_na, v in zip(na_mask.tolist(), obj_vals)
+        ],
+        dtype=bool,
     )
 
 

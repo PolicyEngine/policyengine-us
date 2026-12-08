@@ -912,15 +912,44 @@ def test_us_round5_multi_hh_carry_scalar_axis_dataset_and_aliases():
         )
 
     d25 = _single_ds(
-        2025, {"block_geoid": ["481130005021008"], "state_fips": [36], "bedrooms": [2]}
+        2025,
+        {
+            "block_geoid": ["481130005021008"],
+            "state_fips": [36],
+            "zip_code": ["10001"],
+            "bedrooms": [2],
+        },
     )
     d26 = _single_ds(
         2026,
-        {"state_fips": [36], "zip_code": ["10001"], "in_nyc": [True], "bedrooms": [2]},
+        {"state_fips": [36], "zip_code": ["10001"], "bedrooms": [2]},
     )
     ms_multi = Microsimulation(dataset=USMultiYearDataset(datasets=[d25, d26]))
     assert float(ms_multi.calculate("state_income_tax", 2026).values[0]) == 0.0
     assert float(ms_multi.calculate("nyc_income_tax", 2026).values[0]) == 0.0
+
+    # Newly introduced NY ZIP + in_nyc in 2026 (absent in 2025) acts as move evidence.
+    d26_move = _single_ds(
+        2026,
+        {"state_fips": [36], "zip_code": ["10001"], "in_nyc": [True], "bedrooms": [2]},
+    )
+    ms_move = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _single_ds(
+                    2025,
+                    {
+                        "block_geoid": ["481130005021008"],
+                        "state_fips": [36],
+                        "bedrooms": [2],
+                    },
+                ),
+                d26_move,
+            ]
+        )
+    )
+    assert float(ms_move.calculate("state_income_tax", 2026).values[0]) > 0.0
+    assert float(ms_move.calculate("nyc_income_tax", 2026).values[0]) > 0.0
 
     ms_warm = Microsimulation(dataset=d25)
     fmr_dallas = float(ms_warm.calculate("hud_fair_market_rent", 2025).values[0])
@@ -1127,6 +1156,7 @@ def test_us_round6_axes_subsample_blank_intervening_null_branch_and_territories(
                     "household_weight": [1.0],
                     "block_geoid": ["481130005021008"],
                     "state_fips": [36],
+                    "zip_code": ["10001"],
                     "bedrooms": [2],
                 }
             ),
@@ -1145,7 +1175,6 @@ def test_us_round6_axes_subsample_blank_intervening_null_branch_and_territories(
                     "block_geoid": pd.Series([null_val], dtype=object),
                     "state_fips": [36],
                     "zip_code": ["10001"],
-                    "in_nyc": [True],
                     "bedrooms": [2],
                 }
             ),
@@ -6347,3 +6376,104 @@ def test_us_round55_regressions():
         ez = ms2.calculate("ca_la_ez_save", "2026-01").tolist()
         assert ez[0] > 0.0
         assert ez[1] == 0.0
+
+
+def test_us_round57_regressions():
+    """Round 57 US regressions: CT historical town FMR, text bool flags, stale postal move, nullable state_fips."""
+    import pandas as pd
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _mk_yr(year, n=1, income=100_000.0, **hh_cols):
+        ids = list(range(1, n + 1))
+        return USSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35] * n,
+                    "employment_income": [income] * n,
+                    "person_household_id": ids,
+                    "person_tax_unit_id": ids,
+                    "person_family_id": ids,
+                    "person_spm_unit_id": ids,
+                    "person_marital_unit_id": ids,
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": ids, "household_weight": [1.0] * n, **hh_cols}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+            family=pd.DataFrame({"family_id": ids}),
+            spm_unit=pd.DataFrame({"spm_unit_id": ids}),
+            marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+            time_period=year,
+        )
+
+    # P0 #1: FY2025 CT Oxford town FMR uses exact town 0900958300 ($3,182*12 = $38,184) before county median.
+    sim_ct = Simulation(
+        situation={
+            "people": {"adult": {"age": {"2025": 35}}},
+            "households": {
+                "hh": {
+                    "members": ["adult"],
+                    "block_geoid": {"2025": "090093461011001"},
+                    "bedrooms": {"2025": 4},
+                }
+            },
+        }
+    )
+    assert float(sim_ct.calculate("hud_fair_market_rent", 2025)[0]) == pytest.approx(
+        38_184.0
+    )
+
+    # P0 #2: Dataset text flag in_yonkers="False" parses as False (no Yonkers income tax).
+    ds_yonk = _mk_yr(
+        2026,
+        income=100_000.0,
+        county_fips=["36119"],
+        in_yonkers=["False"],
+    )
+    ms_yonk = Microsimulation(dataset=USMultiYearDataset(datasets=[ds_yonk]))
+    assert bool(ms_yonk.calculate("in_yonkers", 2026).values[0]) is False
+    assert float(ms_yonk.calculate("ny_yonkers_income_tax", 2026).values[0]) == 0.0
+
+    # P1 #1: Repeating stale territorial ZIP 96910 alongside a genuine 2026 tract move
+    # resolves to the new Manhattan tract without reintroducing Guam.
+    ms_tract_move = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    block_geoid=["360610001001001"],
+                    state_code=["NY"],
+                    zip_code=["96910"],
+                ),
+                _mk_yr(
+                    2026,
+                    state_code=["NY"],
+                    zip_code=["96910"],
+                    tract_geoid=["36061005800"],
+                ),
+            ]
+        )
+    )
+    assert (
+        ms_tract_move.calculate("block_geoid", 2026)
+        .tolist()[0]
+        .startswith("36061005800")
+    )
+    assert ms_tract_move.calculate("state_code", 2026).tolist() == ["NY"]
+
+    # P1 #2: Nullable Int64 state_fips=[pd.NA, 48] loads cleanly and reconciles from blocks.
+    ds_na_sf = _mk_yr(
+        2026,
+        n=2,
+        block_geoid=["360610001001001", "481130005021008"],
+        state_fips=pd.Series([pd.NA, 48], dtype="Int64"),
+    )
+    ms_na_sf = Microsimulation(dataset=USMultiYearDataset(datasets=[ds_na_sf]))
+    assert ms_na_sf.calculate("state_fips", 2026).tolist() == [36, 48]

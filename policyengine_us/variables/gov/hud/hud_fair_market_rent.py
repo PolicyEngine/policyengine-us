@@ -52,72 +52,98 @@ class hud_fair_market_rent(Variable):
             .str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
             .str.zfill(5)
         )
-        matched = df.merge(
-            FMR_LOOKUP,
-            on=["county_fips", "bedrooms", "year"],
-            how="left",
-        )
-        monthly_fmr = matched["value"].copy()
-        # Same-year Connecticut town-level FMR lookup (HUD switched CT from
-        # legacy counties 09001-09015 to town-level FMR areas keyed by 2022
-        # planning region + COUSUB in FY2026), falling back to planning region.
-        missing = monthly_fmr.isna()
-        if missing.any() and df.loc[missing, "county_fips"].str.startswith("09").any():
+        monthly_fmr = pd.Series(np.nan, index=df.index, dtype=float)
+        # Connecticut uses town-level FMRs across HUD years (keyed by legacy
+        # county FIPS + COUSUB through FY2025, and by 2022 planning region +
+        # COUSUB starting in FY2026). Look up the exact town before falling
+        # back to county or planning-region medians.
+        if df["county_fips"].str.startswith("09").any():
             from microcosm.geo.countries.us import (
                 ct_hud_fmr_area_for_block,
-                ct_tract_to_planning_region_map,
             )
 
             blocks = np.asarray(household("block_geoid", period))
-            ct_town_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
-            town_areas = []
+            ct_mask = df["county_fips"].str.startswith("09")
+            ct_town_rows = df.loc[ct_mask, ["row_id", "county_fips", "bedrooms"]].copy()
+            pr_areas = []
+            legacy_areas = []
             for row_id in ct_town_rows["row_id"].to_numpy():
                 raw_bg = blocks[row_id]
                 bg_str = (
                     raw_bg.decode("utf-8") if isinstance(raw_bg, bytes) else str(raw_bg)
                 ).strip()
-                town_areas.append(ct_hud_fmr_area_for_block(bg_str))
-            ct_town_rows["area10"] = town_areas
-            ct_town_rows = ct_town_rows.dropna(subset=["area10"]).assign(year=year)
-            if not ct_town_rows.empty:
-                town_matched = ct_town_rows.merge(
-                    RAW_AREA_FMR_LOOKUP,
-                    on=["area10", "bedrooms", "year"],
-                    how="left",
-                ).dropna(subset=["value"])
-                monthly_fmr.iloc[town_matched["row_id"].to_numpy()] = town_matched[
-                    "value"
-                ].to_numpy()
-
-            missing = monthly_fmr.isna()
-            if (
-                missing.any()
-                and df.loc[missing, "county_fips"].str.startswith("09").any()
-            ):
-                tract_to_pr = ct_tract_to_planning_region_map()
-                ct_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
-                ct_pr_fips = []
-                for row_id in ct_rows["row_id"].to_numpy():
-                    raw_bg = blocks[row_id]
-                    bg_str = (
-                        raw_bg.decode("utf-8")
-                        if isinstance(raw_bg, bytes)
-                        else str(raw_bg)
-                    ).strip()
-                    ct_pr_fips.append(
-                        tract_to_pr.get(bg_str[:11]) if len(bg_str) >= 11 else None
-                    )
-                ct_rows["county_fips"] = ct_pr_fips
-                ct_rows = ct_rows.dropna(subset=["county_fips"]).assign(year=year)
-                if not ct_rows.empty:
-                    ct_matched = ct_rows.merge(
-                        FMR_LOOKUP,
-                        on=["county_fips", "bedrooms", "year"],
+                pr_area = ct_hud_fmr_area_for_block(bg_str)
+                pr_areas.append(pr_area)
+                if pr_area and len(pr_area) == 10 and len(bg_str) >= 5:
+                    legacy_areas.append(bg_str[:5] + pr_area[5:])
+                else:
+                    legacy_areas.append(None)
+            ct_town_rows["pr_area10"] = pr_areas
+            ct_town_rows["legacy_area10"] = legacy_areas
+            for area_col in ("pr_area10", "legacy_area10"):
+                still_missing = monthly_fmr.iloc[
+                    ct_town_rows["row_id"].to_numpy()
+                ].isna()
+                candidates = (
+                    ct_town_rows.loc[still_missing.to_numpy()]
+                    .dropna(subset=[area_col])
+                    .rename(columns={area_col: "area10"})
+                    .assign(year=year)
+                )
+                if not candidates.empty:
+                    town_matched = candidates.merge(
+                        RAW_AREA_FMR_LOOKUP,
+                        on=["area10", "bedrooms", "year"],
                         how="left",
                     ).dropna(subset=["value"])
-                    monthly_fmr.iloc[ct_matched["row_id"].to_numpy()] = ct_matched[
+                    monthly_fmr.iloc[town_matched["row_id"].to_numpy()] = town_matched[
                         "value"
                     ].to_numpy()
+
+        missing = monthly_fmr.isna()
+        if missing.any():
+            matched = (
+                df.loc[missing, ["row_id", "county_fips", "bedrooms", "year"]]
+                .merge(
+                    FMR_LOOKUP,
+                    on=["county_fips", "bedrooms", "year"],
+                    how="left",
+                )
+                .dropna(subset=["value"])
+            )
+            monthly_fmr.iloc[matched["row_id"].to_numpy()] = matched["value"].to_numpy()
+
+        # Fallback to Connecticut planning-region median if town and legacy
+        # county lookups did not match in the selected HUD year.
+        missing = monthly_fmr.isna()
+        if missing.any() and df.loc[missing, "county_fips"].str.startswith("09").any():
+            from microcosm.geo.countries.us import (
+                ct_tract_to_planning_region_map,
+            )
+
+            blocks = np.asarray(household("block_geoid", period))
+            tract_to_pr = ct_tract_to_planning_region_map()
+            ct_rows = df.loc[missing, ["row_id", "county_fips", "bedrooms"]].copy()
+            ct_pr_fips = []
+            for row_id in ct_rows["row_id"].to_numpy():
+                raw_bg = blocks[row_id]
+                bg_str = (
+                    raw_bg.decode("utf-8") if isinstance(raw_bg, bytes) else str(raw_bg)
+                ).strip()
+                ct_pr_fips.append(
+                    tract_to_pr.get(bg_str[:11]) if len(bg_str) >= 11 else None
+                )
+            ct_rows["county_fips"] = ct_pr_fips
+            ct_rows = ct_rows.dropna(subset=["county_fips"]).assign(year=year)
+            if not ct_rows.empty:
+                ct_matched = ct_rows.merge(
+                    FMR_LOOKUP,
+                    on=["county_fips", "bedrooms", "year"],
+                    how="left",
+                ).dropna(subset=["value"])
+                monthly_fmr.iloc[ct_matched["row_id"].to_numpy()] = ct_matched[
+                    "value"
+                ].to_numpy()
         # Same-year historical predecessor county lookup (e.g. Chugach 02063 ->
         # Valdez-Cordova 02261 for FY2022) before falling back across years.
         missing = monthly_fmr.isna()
