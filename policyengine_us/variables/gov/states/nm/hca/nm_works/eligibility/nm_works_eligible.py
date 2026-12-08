@@ -10,9 +10,11 @@ class nm_works_eligible(Variable):
     defined_for = StateCode.NM
 
     def formula(spm_unit, period, parameters):
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        demographic_eligible = spm_unit("nm_works_demographic_eligible", period)
+        person = spm_unit.members
+        member = person("nm_works_benefit_group_member", period)
+        immigration_eligible = spm_unit.any(
+            member & person("is_citizen_or_legal_immigrant", period.this_year)
         )
         resources_eligible = spm_unit("nm_works_resources_eligible", period)
         gross_income_eligible = spm_unit("nm_works_gross_income_eligible", period)
