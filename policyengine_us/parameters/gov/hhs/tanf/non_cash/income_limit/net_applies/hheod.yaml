@@ -118,10 +118,13 @@ ND:
   2024-11-01: false
 NE:
   # "Households which are ERP eligible must meet both the ERP gross and net
-  # income standards" (475 NAC 3-003.02, item 4, effective 7/17/2013). Neb.
-  # Rev. Stat. 68-1017.02(3)(b)(ii) raises the gross limit for the
-  # TANF-funded program "but shall not increase the net income eligibility
-  # limit".
+  # income standards" (475 NAC 3-003.02, item 4, effective 7/17/2013). The
+  # rewritten chapter (07-28-2026) keeps "must meet the Expanded Resource
+  # Program income standards" (3-003.02(4)), and Neb. Rev. Stat.
+  # 68-1017.02(3)(b)(ii) raises the gross limit for the TANF-funded program
+  # "but shall not increase the net income eligibility limit". DHHS's
+  # December 2022 report: "ERP households are subject to the gross and net
+  # income tests".
   2015-10-01: true
 NH:
   2015-10-01: false
@@ -207,10 +210,12 @@ metadata:
       href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=4
     - title: "North Dakota SNAP Manual Letter 3878, Broad Based Categorically Eligible Households #page 1,3"
       href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=1
-    - title: "Nebraska 475 NAC 3-003.02, Income Eligibility Standards, item 4 (ERP)"
+    - title: Nebraska 475 NAC 3-003.02, Income Eligibility Standards, item 4 (ERP), Manual Letter 20-2016
       href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
-    - title: Nebraska DHHS SNAP manual 475 NAC 2-004, Processing Applications Under Special Circumstances (Expanded Resource Program)
-      href: https://public-dhhs.ne.gov/nfocus/Manuals/NAC475/nac475/2_004_processing_applications_under_special_circumstances.htm
+    - title: Nebraska 475 NAC 3-003.02(4), Income Eligibility Standards (07-28-2026)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=57
+    - title: Nebraska DHHS Supplemental Nutrition Assistance Program Report, December 31, 2022
+      href: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
     - title: Neb. Rev. Stat. 68-1017.02(3)(b)(ii)
       href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1017.02
     - title: "Alabama DHR Food Assistance Program Policy Manual, Chapter 2, section 210, Public Assistance and Categorically Eligible Households #page 29-31"
