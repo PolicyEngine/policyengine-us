@@ -51,3 +51,85 @@
     count_529_contribution_beneficiaries: 0
   output:
     ut_529_plan_credit: 0
+
+# Utah S.B. 60 applies the 4.45% rate from tax year 2026. The my529 Program
+# Description lists the 2026 caps of $2,560 for individuals and $5,120 for
+# spouses filing jointly, per beneficiary.
+- name: 2026 single filer below the cap
+  period: 2026
+  input:
+    state_code: UT
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 1_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 1_000 * 0.0445
+    ut_529_plan_credit: 44.50
+
+- name: 2026 single filer above the individual cap
+  period: 2026
+  input:
+    state_code: UT
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_560 * 0.0445
+    ut_529_plan_credit: 113.92
+
+- name: 2026 married joint filers above the joint cap
+  period: 2026
+  input:
+    state_code: UT
+    filing_status: JOINT
+    investment_in_529_plan_indv: 10_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 5_120 * 0.0445
+    ut_529_plan_credit: 227.84
+
+- name: 2026 head of household just above the individual cap
+  period: 2026
+  input:
+    state_code: UT
+    filing_status: HEAD_OF_HOUSEHOLD
+    investment_in_529_plan_indv: 2_561
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_560 * 0.0445
+    ut_529_plan_credit: 113.92
+
+- name: 2026 married separate filer just above the individual cap
+  period: 2026
+  input:
+    state_code: UT
+    filing_status: SEPARATE
+    investment_in_529_plan_indv: 2_561
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_560 * 0.0445
+    ut_529_plan_credit: 113.92
+
+# The TC-40 instructions direct qualifying surviving spouses to TC-675H
+# box 1A, which uses the individual cap.
+- name: 2025 qualifying surviving spouse above the individual cap
+  period: 2025
+  input:
+    state_code: UT
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_490 * 0.045
+    ut_529_plan_credit: 112.05
+
+- name: 2026 qualifying surviving spouse above the individual cap
+  period: 2026
+  input:
+    state_code: UT
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_560 * 0.0445
+    ut_529_plan_credit: 113.92
