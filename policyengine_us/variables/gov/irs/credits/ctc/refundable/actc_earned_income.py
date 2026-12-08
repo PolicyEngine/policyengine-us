@@ -24,10 +24,22 @@ class actc_earned_income(Variable):
 
     def formula(tax_unit, period, parameters):
         # IRC 24(d)(1)(B)(i) uses earned income "within the meaning of
-        # section 32". Worksheet line 4 removes excluded Medicaid waiver
-        # payments unless the person elects to include them.
-        earned_income = earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
-        excluded = tax_unit_non_dep_sum(
+        # section 32", so this matches EITC earned income whenever both
+        # worksheets leave out the same excluded Medicaid waiver payments,
+        # including when there are none.
+        eitc_earned_income = tax_unit("eitc_earned_income", period)
+        eitc_excluded = tax_unit_non_dep_sum(
+            "eitc_excluded_medicaid_waiver_payments", tax_unit, period
+        )
+        # Worksheet line 4 removes excluded Medicaid waiver payments unless
+        # the person elects to include them, separately from the EIC
+        # worksheet.
+        actc_excluded = tax_unit_non_dep_sum(
             "actc_excluded_medicaid_waiver_payments", tax_unit, period
         )
-        return max_(0, earned_income - excluded)
+        own_worksheet = max_(
+            0,
+            earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
+            - actc_excluded,
+        )
+        return where(actc_excluded == eitc_excluded, eitc_earned_income, own_worksheet)
