@@ -1175,25 +1175,36 @@ def _record_loading_null_flag_rows(
     is_pd_ext = isinstance(
         value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
     )
+    is_loading = getattr(sim, "_loading_dataset", False)
     arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
     if arr.ndim == 0:
         item = arr.item()
         if isinstance(item, (bool, np.bool_)):
             return value
         if pd.isna(item):
-            return False
+            return False if is_loading else None
         return _parse_flag(item)
     if not is_pd_ext and (arr.dtype == bool or np.issubdtype(arr.dtype, np.bool_)):
         return value
     na_mask = pd.isna(arr)
-    if na_mask.any() and getattr(sim, "_loading_dataset", False):
+    obj_vals = np.asarray(arr, dtype=object).tolist()
+    if na_mask.any():
+        if not is_loading:
+            # Post-init partial edits (e.g. set_input("in_nyc", 2026, [None, True]))
+            # preserve missing cells as None so untouched rows keep their geography.
+            return np.array(
+                [
+                    None if is_na else _parse_flag(v)
+                    for is_na, v in zip(na_mask.tolist(), obj_vals)
+                ],
+                dtype=object,
+            )
         yr_str = str(period)[:4]
         null_map = getattr(sim, "_dataset_null_flag_rows", None)
         if null_map is None:
             null_map = {}
             sim._dataset_null_flag_rows = null_map
         null_map[(yr_str, variable_name)] = set(np.flatnonzero(na_mask).tolist())
-    obj_vals = np.asarray(arr, dtype=object).tolist()
     return np.array(
         [
             False if is_na else _parse_flag(v)
@@ -1239,26 +1250,30 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         self._dataset_null_flag_rows = _collect_dataset_null_flag_rows(
             kwargs.get("dataset")
         )
-        super().__init__(*args, **kwargs)
+        self._loading_dataset = kwargs.get("dataset") is not None
+        try:
+            super().__init__(*args, **kwargs)
 
-        reform = create_structural_reforms_from_parameters(
-            self.tax_benefit_system.parameters, start_instant
-        )
-        if reform is not None:
-            self.apply_reform(reform)
+            reform = create_structural_reforms_from_parameters(
+                self.tax_benefit_system.parameters, start_instant
+            )
+            if reform is not None:
+                self.apply_reform(reform)
 
-        migrate_social_security_inputs(self)
-        _move_inputs_to_pre_response_variables(self)
-        # Geography resolution for flat (build_from_variables) situations, plus
-        # legacy state_code_str backfill if needed.
-        from policyengine_us.tools.geography.block_resolver import (
-            resolve_simulation_geography,
-        )
+            migrate_social_security_inputs(self)
+            _move_inputs_to_pre_response_variables(self)
+            # Geography resolution for flat (build_from_variables) situations, plus
+            # legacy state_code_str backfill if needed.
+            from policyengine_us.tools.geography.block_resolver import (
+                resolve_simulation_geography,
+            )
 
-        resolve_simulation_geography(self)
-        _backfill_state_code_from_str(self)
-        _sync_input_variables(self)
-        _rebuild_baseline_branch(self)
+            resolve_simulation_geography(self)
+            _backfill_state_code_from_str(self)
+            _sync_input_variables(self)
+            _rebuild_baseline_branch(self)
+        finally:
+            self._loading_dataset = False
         self._ltss_init_done = True
 
     def set_input(self, variable_name, period, value):

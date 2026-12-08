@@ -6477,3 +6477,107 @@ def test_us_round57_regressions():
     )
     ms_na_sf = Microsimulation(dataset=USMultiYearDataset(datasets=[ds_na_sf]))
     assert ms_na_sf.calculate("state_fips", 2026).tolist() == [36, 48]
+
+    # Round 58 P0 #1: Post-init partial flag edit [None, True] preserves untouched Manhattan row.
+    sim_flag_partial = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2026: 35}, "employment_income": {2026: 100_000}},
+                "p1": {"age": {2026: 35}, "employment_income": {2026: 100_000}},
+            },
+            "households": {
+                "h0": {"members": ["p0"], "county_fips": {2026: "36061"}},
+                "h1": {"members": ["p1"], "county_fips": {2026: "36059"}},
+            },
+            "tax_units": {"t0": {"members": ["p0"]}, "t1": {"members": ["p1"]}},
+            "families": {"f0": {"members": ["p0"]}, "f1": {"members": ["p1"]}},
+            "spm_units": {"s0": {"members": ["p0"]}, "s1": {"members": ["p1"]}},
+            "marital_units": {"m0": {"members": ["p0"]}, "m1": {"members": ["p1"]}},
+        }
+    )
+    nyc_before = float(sim_flag_partial.calculate("nyc_income_tax", 2026)[0])
+    assert nyc_before > 3_000.0
+    sim_flag_partial.set_input("in_nyc", 2026, [None, True])
+    assert sim_flag_partial.calculate("county_fips", 2026).tolist()[0] == "36061"
+    assert float(
+        sim_flag_partial.calculate("nyc_income_tax", 2026)[0]
+    ) == pytest.approx(nyc_before)
+
+    # Round 58 P0 #2: Simulation(dataset=...) also handles nullable Int64 state_fips=[pd.NA, 48].
+    sim_na_sf = Simulation(dataset=USMultiYearDataset(datasets=[ds_na_sf]))
+    assert sim_na_sf.calculate("state_fips", 2026).tolist() == [36, 48]
+
+    # Round 58 P0 #3: Repeated stale Houston ZIP 77002 does not poison Illinois move FMR/housing assistance,
+    # repeated stale 06001 does not reject a Guam move, and short county 019 resolves to AZ 04019.
+    def _mk_renter_yr(year, **hh_cols):
+        ds_r = _mk_yr(year, income=12_000.0, bedrooms=[2], **hh_cols)
+        ds_r.person["pre_subsidy_rent"] = [22_000.0]
+        ds_r.spm_unit["spm_unit_tenure_type"] = ["RENTER"]
+        ds_r.spm_unit["takes_up_housing_assistance_if_eligible"] = [True]
+        return ds_r
+
+    ms_il_stale = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_renter_yr(
+                    2025, block_geoid=["360610001001001"], zip_code=["77002"]
+                ),
+                _mk_renter_yr(2026, state_code=["IL"], zip_code=["77002"]),
+            ]
+        )
+    )
+    ms_il_clean = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_renter_yr(
+                    2025, block_geoid=["360610001001001"], zip_code=["77002"]
+                ),
+                _mk_renter_yr(2026, state_code=["IL"]),
+            ]
+        )
+    )
+    assert float(
+        ms_il_stale.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(
+        float(ms_il_clean.calculate("housing_assistance", 2026).values[0]), abs=1.0
+    )
+
+    ms_gu_stale = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["360610001001001"], zip_code=["06001"]),
+                _mk_yr(2026, state_code=["GU"], zip_code=["06001"]),
+            ]
+        )
+    )
+    assert ms_gu_stale.calculate("state_code", 2026).tolist() == ["GU"]
+
+    ms_az_short = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["360610001001001"], zip_code=["77002"]),
+                _mk_yr(
+                    2026,
+                    tract_geoid=["04019000100"],
+                    county_fips=["019"],
+                    zip_code=["77002"],
+                ),
+            ]
+        )
+    )
+    assert ms_az_short.calculate("county_fips", 2026).tolist() == ["04019"]
+
+    # Round 58 P1 #1: Fractional US geography axes (min=10, max=11, count=3 and bound 10.5) raise.
+    for ax_spec in (
+        {"name": "state_code", "min": 10, "max": 11, "count": 3, "period": 2026},
+        {"name": "state_code", "min": 10.5, "max": 11, "count": 2, "period": 2026},
+        {"name": "state_fips", "min": 36, "max": 37, "count": 3, "period": 2026},
+    ):
+        with pytest.raises(GeographyConflictError):
+            Simulation(
+                situation={
+                    "people": {"p": {"age": {2026: 35}}},
+                    "households": {"h": {"members": ["p"]}},
+                    "axes": [[ax_spec]],
+                }
+            )

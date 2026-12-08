@@ -492,6 +492,8 @@ def _validate_us_enum_axis(
         enum_cls = _us_state_enum_classes().get(name)
         if enum_cls is not None:
             valid_indices = {item.index for item in enum_cls}
+    elif name == "state_fips":
+        valid_indices = {0, *(k for k in STATE_FIPS_TO_CODE if k != 60)}
     if not valid_indices:
         return
     max_idx = max(valid_indices)
@@ -503,10 +505,17 @@ def _validate_us_enum_axis(
     # group's count rather than an individual axis's count=1).
     for raw_v in (lo, hi):
         if raw_v is not None:
+            if isinstance(raw_v, bool):
+                raise GeographyConflictError(f"Invalid {name} axis bound {raw_v!r}.")
             try:
-                pts.append(float(raw_v))
+                f_v = float(raw_v)
             except (TypeError, ValueError):
                 raise GeographyConflictError(f"Invalid {name} axis bound {raw_v!r}.")
+            if not np.isfinite(f_v) or not f_v.is_integer():
+                raise GeographyConflictError(
+                    f"Non-integral {name} axis bound {raw_v!r} (expected integer 0..{max_idx})."
+                )
+            pts.append(f_v)
     if lo is not None and hi is not None:
         counts_to_check: set[int] = set()
         if cnt is not None:
@@ -519,20 +528,26 @@ def _validate_us_enum_axis(
         for gc in group_counts:
             if gc > 0:
                 counts_to_check.add(gc)
+        lo_i = int(float(lo))
+        hi_i = int(float(hi))
         for cnt_i in counts_to_check:
-            try:
-                pts.extend(float(x) for x in np.linspace(float(lo), float(hi), cnt_i))
-            except (TypeError, ValueError):
-                pass
+            if cnt_i > 1 and (hi_i - lo_i) % (cnt_i - 1) != 0:
+                raise GeographyConflictError(
+                    f"Non-integral {name} axis step from {lo!r} to {hi!r} with count={cnt_i}."
+                )
+            step = 0 if cnt_i <= 1 else (hi_i - lo_i) // (cnt_i - 1)
+            for k in range(cnt_i):
+                pts.append(float(lo_i + k * step))
     for pt in pts:
         if (
             not np.isfinite(pt)
+            or not pt.is_integer()
             or pt < 0
             or pt > max_idx
             or int(pt) not in valid_indices
         ):
             raise GeographyConflictError(
-                f"Unknown {name} axis ordinal {pt!r} (valid 0..{max_idx})."
+                f"Unknown {name} axis ordinal {pt!r} (valid integer 0..{max_idx})."
             )
 
 
@@ -2408,6 +2423,9 @@ def reconcile_dataset_geography(
                     f"state_fips={terr_sf_row} ({STATE_FIPS_TO_CODE.get(terr_sf_row)!r}) "
                     f"cannot be paired with {dk}={dv!r}."
                 )
+        cleared_stale_zip_rows: set[int] = set()
+        cleared_stale_zcta_rows: set[int] = set()
+        cleared_stale_zip3_rows: set[int] = set()
         for i in range(n_hh):
             if i in barred_at_y and not effective_bg[i]:
                 prev_bg_by_hh[i] = ""
@@ -2426,6 +2444,27 @@ def reconcile_dataset_geography(
                 zip_s = explicit_zip_raw[i]
                 zcta_s = explicit_zcta_raw[i]
                 zip3_s = explicit_zip3_raw[i]
+                stale_zip_repeated = bool(
+                    zip_s
+                    and prev_explicit_zip_by_hh[i]
+                    and zip_s == prev_explicit_zip_by_hh[i]
+                    and zip_s != prev_zip_by_hh[i]
+                )
+                stale_zcta_repeated = bool(
+                    zcta_s
+                    and prev_explicit_zcta_by_hh[i]
+                    and zcta_s == prev_explicit_zcta_by_hh[i]
+                    and zcta_s != prev_zip_by_hh[i]
+                )
+                stale_zip3_repeated = bool(
+                    zip3_s
+                    and prev_explicit_zip3_by_hh[i]
+                    and zip3_s == prev_explicit_zip3_by_hh[i]
+                    and zip3_s != prev_zip3_by_hh[i]
+                )
+                eff_zip_s = "" if stale_zip_repeated else zip_s
+                eff_zcta_s = "" if stale_zcta_repeated else zcta_s
+                eff_zip3_s = "" if stale_zip3_repeated else zip3_s
                 dist_c = explicit_districts_raw[i]
                 if len(cf_s) == 5 and cf_s.isascii() and cf_s.isdigit():
                     norm_explicit_cf = cf_s
@@ -2442,12 +2481,12 @@ def reconcile_dataset_geography(
                         other_c_row["place_fips"] = explicit_place_raw[i]
                     if explicit_tract_raw[i]:
                         other_c_row["tract_geoid"] = explicit_tract_raw[i]
-                    if zip_s:
-                        other_c_row["zip_code"] = zip_s
-                    if zcta_s:
-                        other_c_row["zcta"] = zcta_s
-                    if zip3_s:
-                        other_c_row["three_digit_zip_code"] = zip3_s
+                    if eff_zip_s:
+                        other_c_row["zip_code"] = eff_zip_s
+                    if eff_zcta_s:
+                        other_c_row["zcta"] = eff_zcta_s
+                    if eff_zip3_s:
+                        other_c_row["three_digit_zip_code"] = eff_zip3_s
                     if dist_c:
                         other_c_row.update(dist_c)
                     if explicit_flags_raw[i]:
@@ -2460,33 +2499,33 @@ def reconcile_dataset_geography(
                 else:
                     norm_explicit_cf = ""
                 zip_terr_sf = (
-                    _territory_state_for_zip(int(zip_s))
-                    if zip_s and zip_s.isdigit()
+                    _territory_state_for_zip(int(eff_zip_s))
+                    if eff_zip_s and eff_zip_s.isdigit()
                     else None
                 )
                 zip_mil_code = (
-                    _military_state_for_zip(int(zip_s))
-                    if zip_s and zip_s.isdigit()
+                    _military_state_for_zip(int(eff_zip_s))
+                    if eff_zip_s and eff_zip_s.isdigit()
                     else None
                 )
                 zcta_terr_sf = (
-                    _territory_state_for_zip(int(zcta_s))
-                    if zcta_s and zcta_s.isdigit()
+                    _territory_state_for_zip(int(eff_zcta_s))
+                    if eff_zcta_s and eff_zcta_s.isdigit()
                     else None
                 )
                 zcta_mil_code = (
-                    _military_state_for_zip(int(zcta_s))
-                    if zcta_s and zcta_s.isdigit()
+                    _military_state_for_zip(int(eff_zcta_s))
+                    if eff_zcta_s and eff_zcta_s.isdigit()
                     else None
                 )
                 zip3_terr_sf = (
-                    _exclusive_territory_state_for_zip3(int(zip3_s))
-                    if zip3_s and zip3_s.isdigit()
+                    _exclusive_territory_state_for_zip3(int(eff_zip3_s))
+                    if eff_zip3_s and eff_zip3_s.isdigit()
                     else None
                 )
                 zip3_mil_code = (
-                    _military_state_for_zip3(int(zip3_s))
-                    if zip3_s and zip3_s.isdigit()
+                    _military_state_for_zip3(int(eff_zip3_s))
+                    if eff_zip3_s and eff_zip3_s.isdigit()
                     else None
                 )
                 place_s = explicit_place_raw[i]
@@ -2532,27 +2571,6 @@ def reconcile_dataset_geography(
                         for sc in explicit_mil_cols[i]
                     )
                 )
-                stale_zip_repeated = bool(
-                    zip_s
-                    and prev_explicit_zip_by_hh[i]
-                    and zip_s == prev_explicit_zip_by_hh[i]
-                    and zip_s != prev_zip_by_hh[i]
-                )
-                stale_zcta_repeated = bool(
-                    zcta_s
-                    and prev_explicit_zcta_by_hh[i]
-                    and zcta_s == prev_explicit_zcta_by_hh[i]
-                    and zcta_s != prev_zip_by_hh[i]
-                )
-                stale_zip3_repeated = bool(
-                    zip3_s
-                    and prev_explicit_zip3_by_hh[i]
-                    and zip3_s == prev_explicit_zip3_by_hh[i]
-                    and zip3_s != prev_zip3_by_hh[i]
-                )
-                eff_zip_s = "" if stale_zip_repeated else zip_s
-                eff_zcta_s = "" if stale_zcta_repeated else zcta_s
-                eff_zip3_s = "" if stale_zip3_repeated else zip3_s
                 zip_zcta_mismatch = bool(
                     eff_zip_s and eff_zcta_s and eff_zip_s != eff_zcta_s
                 )
@@ -2689,6 +2707,15 @@ def reconcile_dataset_geography(
                         terr_move_c.update(explicit_flags_raw[i])
                     if terr_move_c:
                         _resolve_ds_cached(terr_move_c)
+                    if stale_zip_repeated:
+                        explicit_zip_raw[i] = ""
+                        cleared_stale_zip_rows.add(i)
+                    if stale_zcta_repeated:
+                        explicit_zcta_raw[i] = ""
+                        cleared_stale_zcta_rows.add(i)
+                    if stale_zip3_repeated:
+                        explicit_zip3_raw[i] = ""
+                        cleared_stale_zip3_rows.add(i)
                     prev_bg_by_hh[i] = ""
                     cleared_territory_bg = True
                     explicit_move_slots.setdefault(y_str, set()).add(i)
@@ -2801,6 +2828,15 @@ def reconcile_dataset_geography(
                         prev_bg_by_hh[i] = ""
                         cleared_territory_bg = True
                     elif moved_res is not None:
+                        if stale_zip_repeated:
+                            explicit_zip_raw[i] = ""
+                            cleared_stale_zip_rows.add(i)
+                        if stale_zcta_repeated:
+                            explicit_zcta_raw[i] = ""
+                            cleared_stale_zcta_rows.add(i)
+                        if stale_zip3_repeated:
+                            explicit_zip3_raw[i] = ""
+                            cleared_stale_zip3_rows.add(i)
                         if has_subcounty_move and moved_res.block_geoid:
                             effective_bg[i] = moved_res.block_geoid
                             carried_any = True
@@ -2833,12 +2869,12 @@ def reconcile_dataset_geography(
                             row_ds_c["place_fips"] = place_s
                         if tract_s and tract_s == prev_bg[:11]:
                             row_ds_c["tract_geoid"] = tract_s
-                        if zip_s:
-                            row_ds_c["zip_code"] = zip_s
-                        if zcta_s:
-                            row_ds_c["zcta"] = zcta_s
-                        if zip3_s:
-                            row_ds_c["three_digit_zip_code"] = zip3_s
+                        if eff_zip_s:
+                            row_ds_c["zip_code"] = eff_zip_s
+                        if eff_zcta_s:
+                            row_ds_c["zcta"] = eff_zcta_s
+                        if eff_zip3_s:
+                            row_ds_c["three_digit_zip_code"] = eff_zip3_s
                         if dist_c:
                             row_ds_c.update(dist_c)
                         if row_ds_c:
@@ -3550,21 +3586,57 @@ def reconcile_dataset_geography(
                 )
                 else ""
             )
-            eff_zip_i = raw_zip or prev_zip_by_hh[i]
+            zip_moved_reset = (
+                (prev_sf_before > 0 and eff_sf_i > 0 and eff_sf_i != prev_sf_before)
+                or (
+                    eff_mil_i != prev_mil_before
+                    and (bool(eff_mil_i) or bool(prev_mil_before))
+                )
+                or i in unanchored_moved_rows
+                or (
+                    bool(prev_cf_before)
+                    and bool(eff_cf_list[i])
+                    and eff_cf_list[i] != prev_cf_before
+                )
+            )
+            eff_zip_i = (
+                raw_zip
+                if (
+                    raw_zip
+                    or zip_moved_reset
+                    or i in cleared_stale_zip_rows
+                    or i in cleared_stale_zcta_rows
+                )
+                else prev_zip_by_hh[i]
+            )
             eff_zip3_i = (
                 raw_zip3
                 or (eff_zip_i[:3] if len(eff_zip_i) >= 3 else "")
-                or prev_zip3_by_hh[i]
+                or (
+                    ""
+                    if (
+                        zip_moved_reset
+                        or i in cleared_stale_zip3_rows
+                        or i in cleared_stale_zip_rows
+                        or i in cleared_stale_zcta_rows
+                    )
+                    else prev_zip3_by_hh[i]
+                )
             )
             prev_zip_by_hh[i] = eff_zip_i
             prev_zip3_by_hh[i] = eff_zip3_i
-            if updated_zip_list is not None and not updated_zip_list[i] and eff_zip_i:
+            if updated_zip_list is not None and (
+                (i in cleared_stale_zip_rows and updated_zip_list[i] != eff_zip_i)
+                or (not updated_zip_list[i] and eff_zip_i)
+            ):
                 updated_zip_list[i] = eff_zip_i
                 zip_carried_any = True
-            if (
-                updated_zip3_list is not None
-                and not updated_zip3_list[i]
-                and eff_zip3_i
+            if updated_zip3_list is not None and (
+                (
+                    (i in cleared_stale_zip3_rows or i in cleared_stale_zip_rows)
+                    and updated_zip3_list[i] != eff_zip3_i
+                )
+                or (not updated_zip3_list[i] and eff_zip3_i)
             ):
                 updated_zip3_list[i] = eff_zip3_i
                 zip3_carried_any = True
@@ -3791,6 +3863,17 @@ def reconcile_dataset_geography(
             simulation.set_input(
                 "three_digit_zip_code", p, np.array(updated_zip3_list, dtype=str)
             )
+
+        if cleared_stale_zcta_rows and zcta_holder is not None:
+            zcta_cur = zcta_holder.get_array(p)
+            if zcta_cur is not None:
+                zcta_vals = [
+                    _clean_geo_str(v) for v in np.asarray(zcta_cur).tolist()[:n_hh]
+                ]
+                for idx_z in cleared_stale_zcta_rows:
+                    if idx_z < len(zcta_vals):
+                        zcta_vals[idx_z] = ""
+                simulation.set_input("zcta", p, np.array(zcta_vals, dtype=str))
 
         if need_place_write and place_holder is not None:
             simulation.set_input("place_fips", p, np.array(eff_place_list, dtype=str))
@@ -6898,6 +6981,120 @@ def install_geography_spine_sync() -> None:
     SimulationBuilder.build_from_variables = wrapped_build_from_variables
     SimulationBuilder.build_from_entities = wrapped_build_from_entities
     _GEOGRAPHY_SYNC_INSTALLED = True
+
+
+def reconcile_us_household_frame_for_scoping(
+    hh_df,
+    year: int,
+    requested_cols: Iterable[str] | None = None,
+    *,
+    multi_year_hh: Mapping[int, Any] | None = None,
+):
+    """Return a shallow copy of ``hh_df`` with US geography columns reconciled natively.
+
+    Runs policyengine-us's own dataset loader + ``reconcile_dataset_geography`` on a
+    minimal geography-only dataset (no tax/benefit formulas), guaranteeing 100% parity
+    with native calculations for ``zip_code`` vs ``zcta``, ``three_digit_zip_code``,
+    locality flags (``in_nyc``, etc.), ``county``/``state_code``, and anchorless
+    military/territory rows.
+    """
+    import pandas as pd
+
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.system import Microsimulation, system
+
+    n_hh = len(hh_df)
+    if n_hh == 0:
+        return hh_df.copy()
+
+    us_geo_aliases = {"state_name": "state_code", "county_str": "county"}
+    us_geo_vars = (
+        set(GEOGRAPHY_CONSTRAINT_VARIABLES)
+        | set(COUNTY_FLAG_CONDITIONS)
+        | set(PLACE_FLAG_CONDITIONS)
+        | set(STATE_FLAG_CONDITIONS)
+        | set(us_geo_aliases.keys())
+        | {"block_geoid", "state_code_str"}
+    )
+    target_cols = (set(hh_df.columns) | set(requested_cols or ())) & us_geo_vars
+    if not target_cols:
+        return hh_df.copy()
+
+    def _build_minimal_single(yr: int, frame) -> USSingleYearDataset:
+        df_f = pd.DataFrame(frame).reset_index(drop=True)
+        n_rows = len(df_f)
+        if "household_id" in df_f.columns:
+            ids = df_f["household_id"].to_numpy()
+        else:
+            ids = np.arange(1, n_rows + 1, dtype=np.int64)
+        hh_min: dict[str, Any] = {
+            "household_id": ids,
+            "household_weight": np.ones(n_rows, dtype=np.float64),
+        }
+        for col in df_f.columns:
+            if col not in us_geo_vars:
+                continue
+            live_col = us_geo_aliases.get(col, col)
+            if live_col in system.variables and live_col not in hh_min:
+                hh_min[live_col] = df_f[col]
+        return USSingleYearDataset(
+            time_period=int(yr),
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_household_id": ids,
+                    "person_tax_unit_id": ids,
+                    "person_family_id": ids,
+                    "person_spm_unit_id": ids,
+                    "person_marital_unit_id": ids,
+                    "age": np.full(n_rows, 35, dtype=np.int32),
+                }
+            ),
+            household=pd.DataFrame(hh_min),
+            tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+            family=pd.DataFrame({"family_id": ids}),
+            spm_unit=pd.DataFrame({"spm_unit_id": ids}),
+            marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+        )
+
+    if multi_year_hh and len(multi_year_hh) > 1 and int(year) in multi_year_hh:
+        ds_obj: Any = USMultiYearDataset(
+            datasets=[
+                _build_minimal_single(int(yr_k), frm)
+                for yr_k, frm in sorted(multi_year_hh.items())
+            ]
+        )
+    else:
+        ds_obj = USMultiYearDataset(datasets=[_build_minimal_single(int(year), hh_df)])
+
+    ms = Microsimulation(dataset=ds_obj)
+    hh_ids = (
+        hh_df["household_id"].to_numpy()
+        if "household_id" in hh_df.columns
+        else np.arange(1, n_hh + 1, dtype=np.int64)
+    )
+    order = pd.Index(ms.populations["household"].ids).get_indexer(hh_ids)
+    out = hh_df.copy()
+    for col in sorted(target_cols):
+        live_var = us_geo_aliases.get(col, col)
+        if live_var not in ms.tax_benefit_system.variables:
+            continue
+        calc = ms.calculate(live_var, int(year))
+        vals = np.asarray(calc)[order]
+        var_def = ms.tax_benefit_system.variables[live_var]
+        if (
+            col in out.columns
+            and pd.api.types.is_integer_dtype(out[col].dtype)
+            and getattr(var_def, "possible_values", None) is not None
+        ):
+            encoded = var_def.possible_values.encode(vals)
+            out[col] = np.asarray(encoded.view(np.ndarray), dtype=np.int64)
+        else:
+            out[col] = vals
+    return out
 
 
 __all__ = [
