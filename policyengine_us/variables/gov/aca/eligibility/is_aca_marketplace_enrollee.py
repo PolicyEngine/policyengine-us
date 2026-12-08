@@ -30,6 +30,10 @@ class is_aca_marketplace_enrollee(Variable):
     )
 
     def formula(person, period, parameters):
+        if has_input_for_period(person.simulation, "pays_aca_premium", period):
+            supplied_pays = person("pays_aca_premium", period)
+            if supplied_pays.all():
+                return supplied_pays
         immigration_eligible = person("is_aca_ptc_immigration_status_eligible", period)
         taxpayer_has_tin = person.tax_unit("taxpayer_has_tin", period)
         is_status_eligible = taxpayer_has_tin & immigration_eligible

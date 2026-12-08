@@ -52,6 +52,10 @@ def test_legacy_marketplace_coverage_is_not_active_input_variable():
         "has_marketplace_health_coverage_at_interview"
     ].is_input_variable()
     assert system.variables["takes_up_aca_if_eligible"].is_input_variable()
+    unsub = system.variables["takes_up_unsubsidized_aca_marketplace"]
+    assert unsub.is_input_variable()
+    assert unsub.default_value is True
+    assert not system.variables["enrolls_in_aca_marketplace"].is_input_variable()
 
 
 def test_service_connected_disabled_veteran_is_an_input_variable():
