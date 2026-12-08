@@ -248,3 +248,12 @@ def test_mi_2026_income_tax_rate_uses_official_annual_determination():
     assert parameter["metadata"]["reference"][-1]["href"].endswith(
         "425-income-tax-rate-for-individuals-and-fiduciaries-in-2026-tax-year"
     )
+
+
+def test_nm_aca_spending_matches_legislative_finance_committee_report():
+    path = PARAMETERS_DIR / "gov/aca/spending/state.yaml"
+    values = yaml.safe_load(path.read_text())["NM"]
+
+    # New Mexico Legislative Finance Committee, Chart 28 and accompanying text.
+    assert values.get(date(2025, 1, 1)) == 443_000_000
+    assert values.get(date(2026, 1, 1)) == 494_400_000
