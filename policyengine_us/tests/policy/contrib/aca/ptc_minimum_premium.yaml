@@ -557,3 +557,108 @@
     aca_ptc_slcsp: 6_000
     aca_ptc_minimum_premium: 0
     aca_ptc: 5_310.6
+
+- name: Subsidized-only unit does not enroll when selected plan premium is below minimum premium
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 6_000
+        selected_marketplace_plan_category: BRONZE
+        lcbp: 30
+        aca_magi: 20_000
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
+    used_aca_ptc: 0
+    marketplace_net_premium: 0
+    person_receives_aca_ptc: false
+
+- name: Non-take-up filer retains legacy available credit calculation under minimum premium
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 6_000
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        aca_magi: 20_000
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    aca_ptc: 5_940
+    assigned_aca_ptc: 0
+    enrolls_in_aca_marketplace: false
+    used_aca_ptc: 0
+
+- name: Supplied coverage-family premium above benchmark is honored under minimum premium
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 6_000
+        aca_ptc_coverage_family_premium: 7_000
+        aca_magi: 20_000
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    aca_ptc: 6_000
+    used_aca_ptc: 6_000
