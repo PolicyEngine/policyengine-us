@@ -79,7 +79,7 @@ from policyengine_us.data.dataset_schema import (
     USMultiYearDataset,
 )
 
-from typing import Annotated
+from typing import Annotated, Any
 from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
