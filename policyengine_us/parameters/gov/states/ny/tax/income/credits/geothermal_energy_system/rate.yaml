@@ -1,18 +1,13 @@
-description: New York provides a geothermal energy systems credit of this percentage of total solar geothermal systems equipment expenditures.
+description: New York limits the geothermal energy systems credit to this share of qualified purchase costs or aggregate qualified lease payments.
 metadata:
-  unit: /1 
+  unit: /1
   period: year
   label: New York geothermal energy system equipment credit rate
   reference:
-    - title: New York State Law § 606 (g)(2)(C)(9)(g-4)
+    - title: New York Tax Law § 606(g-4)(1) and (2)(D)
       href: https://www.nysenate.gov/legislation/laws/TAX/606
-    - title: New York State Department of Taxation and Finance, Geothermal energy systems credit
-      href: https://www.tax.ny.gov/pit/credits/geothermal-energy-system-credit.htm
-    - title: 2024 Instructions for Form IT-267
-      href: https://www.tax.ny.gov/pdf/2024/inc/it267i_2024.pdf#page=1
-    - title: 2025 Geothermal energy system credit
-      href: https://www.tax.ny.gov/pit/credits/geothermal-energy-system-credit.htm
+    - title: 2025 Instructions for Form IT-267
+      href: https://www.tax.ny.gov/pdf/2025/inc/it267i_2025.pdf#page=1
 
 values:
   2022-01-01: 0.25
-  

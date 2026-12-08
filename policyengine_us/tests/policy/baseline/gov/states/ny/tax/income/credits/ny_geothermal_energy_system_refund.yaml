@@ -1,0 +1,87 @@
+# Tax Law § 606(g-4)(9), confirmed by NY DTF FY 2027 tax expenditure report item 42.
+- name: A New York filer with zero liability receives the full credit in 2026
+  period: 2026
+  input:
+    state_code: NY
+    age: 45
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    adjusted_gross_income: 0
+    ny_income_tax_before_credits: 0
+    ny_geothermal_energy_system_credit: 0
+    ny_geothermal_energy_system_refund: 10_000
+    ny_refundable_credits: 10_000
+    ny_income_tax: -10_000
+
+- name: The refund election is unavailable for the 2025 tax year
+  period: 2025
+  input:
+    state_code: NY
+    age: 45
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+    ny_geothermal_energy_system_service_date: "2025-07-01"
+    ny_geothermal_energy_system_refund_elected: true
+  output:
+    ny_geothermal_energy_system_credit_potential: 10_000
+    ny_geothermal_energy_system_refund: 0
+    ny_refundable_credits: 0
+
+- name: A single filer at $90,000 of federal AGI can refund only the excess over liability
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    adjusted_gross_income: 90_000
+    ny_income_tax_before_credits: 4_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit: 4_000
+    ny_geothermal_energy_system_refund: 6_000
+    ny_income_tax: -6_000
+
+- name: A single filer at $90,001 of federal AGI gets no geothermal refund
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    adjusted_gross_income: 90_001
+    ny_income_tax_before_credits: 4_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit: 4_000
+    ny_geothermal_energy_system_refund: 0
+
+- name: Joint filers at $180,000 of federal AGI can refund an unused carryover
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: JOINT
+    adjusted_gross_income: 180_000
+    ny_income_tax_before_credits: 2_000
+    ny_geothermal_energy_system_credit_carryover: 5_000
+  output:
+    ny_geothermal_energy_system_credit: 2_000
+    ny_geothermal_energy_system_refund: 3_000
+
+- name: Joint filers at $180,001 of federal AGI get no geothermal refund
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: JOINT
+    adjusted_gross_income: 180_001
+    ny_income_tax_before_credits: 4_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit: 4_000
+    ny_geothermal_energy_system_refund: 0
+
+- name: An eligible filer may decline the refund election
+  period: 2026
+  input:
+    state_code: NY
+    age: 45
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+    ny_geothermal_energy_system_refund_elected: false
+  output:
+    ny_geothermal_energy_system_refund: 0
+    ny_refundable_credits: 0

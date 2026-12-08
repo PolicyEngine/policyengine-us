@@ -61,6 +61,8 @@ values:
     - ny_cdcc
     - ny_real_property_tax_credit
     - ny_college_tuition_credit
+    # Candidate: us-ny:geothermal-credit-refund-election
+    - ny_geothermal_energy_system_refund
 
 metadata:
   unit: list
