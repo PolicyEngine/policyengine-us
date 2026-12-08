@@ -282,3 +282,31 @@
     md_tca_eligible: true
 
     md_tca: 1_599
+
+- name: Verified child support paid outside the assistance unit reduces countable income.
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age:
+          "2025": 30
+        taxable_pension_income:
+          "2025": 3_600
+        child_support_expense:
+          "2025": 1_200
+      child:
+        age:
+          "2025": 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        state_code:
+          "2025": MD
+  output:
+    # Monthly pension of $3,600 / 12 less verified support of $1,200 / 12.
+    md_tca_countable_income: 200
+    # Two-person standard of $596 less $200 in countable income.
+    md_tca: 396

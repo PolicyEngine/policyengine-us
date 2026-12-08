@@ -9,7 +9,10 @@ class md_tca_eligible(Variable):
     defined_for = StateCode.MD
     reference = (
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.03.aspx",
+        "https://dsd.maryland.gov/regulations/Pages/07.03.03.11.aspx",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.12.aspx",
+        "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0903%20Unearned%20Income%2011.22.doc",
+        "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0904%20Deductions%20and%20Expenses%20rev%2011.22.1.doc",
     )
 
     def formula(spm_unit, period, parameters):
@@ -29,3 +32,10 @@ class md_tca_eligible(Variable):
         # from TCA eligibility, so no resource test is required.
 
         return has_children & income_eligible & immigration_eligible
+
+    def formula_2022_12_01(spm_unit, period, parameters):
+        eligible = md_tca_eligible.formula(spm_unit, period, parameters)
+        countable_income = spm_unit("md_tca_countable_income", period)
+        grant_standard = spm_unit("md_tca_maximum_benefit", period)
+        # Deny or close the case when net countable income equals the standard.
+        return eligible & (countable_income != grant_standard)

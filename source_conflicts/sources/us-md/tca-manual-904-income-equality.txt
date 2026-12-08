@@ -1,0 +1,7 @@
+Source: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0904%20Deductions%20and%20Expenses%20rev%2011.22.1.doc
+Retrieved: 2026-11-30
+SHA-256 (downloaded Word document): 76a0fb646ce8fd2f6c337257890d106b44740149eee74b27f3be2efce2fef090
+Maryland Temporary Cash Assistance Manual 904.3 C(2), page 2, revised November 2022.
+LibreOffice converted the Word document to PDF. pdftotext extracted the excerpt with line breaks joined.
+
+equals or exceeds the TCA benefit amount for the family size, deny the application or close an active case after appropriate adverse action.
