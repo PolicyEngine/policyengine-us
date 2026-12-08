@@ -1,0 +1,1 @@
+Add interest and dividends to an entered ssi_unearned_income in the Medicaid long-term care screen, so it gives the same gross unearned income, countable income and eligibility as the same income entered by source.

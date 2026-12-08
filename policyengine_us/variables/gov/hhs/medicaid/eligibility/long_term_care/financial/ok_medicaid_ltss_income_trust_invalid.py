@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    sources_added_to_entered_ssi_unearned_income,
+)
 
 
 class ok_medicaid_ltss_income_trust_invalid(Variable):
@@ -335,10 +338,21 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                     ann_e = np.maximum(e_tot, 0.0)
             ann_u = np.zeros_like(unearned_64, dtype=np.float64)
             if np.any(use_ann_u):
-                if has_ssi_u_in or ssi_u_reformed:
+                if ssi_u_reformed:
                     ann_u = np.maximum(
                         _recover_cents(person("ssi_unearned_income", year)), 0.0
                     )
+                elif has_ssi_u_in:
+                    # An entered ssi_unearned_income leaves out the sources SSI
+                    # excludes, so they are added to it as they are summed by
+                    # source.
+                    ann_u = np.maximum(
+                        _recover_cents(person("ssi_unearned_income", year)), 0.0
+                    )
+                    for src in sources_added_to_entered_ssi_unearned_income(
+                        person, year, parameters
+                    ):
+                        ann_u = ann_u + np.maximum(_exact_ann_64(src), 0.0)
                 else:
                     u_tot = np.zeros_like(unearned_64, dtype=np.float64)
                     for src in ssi_gross_unearned_sources(parameters, year):

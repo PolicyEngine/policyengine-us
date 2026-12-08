@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    sources_added_to_entered_ssi_unearned_income,
+)
 
 
 class medicaid_ltss_assistance_unit_size(Variable):
@@ -441,6 +444,17 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                     _raw_u_sum = _raw_u_sum + np.maximum(_v, 0.0)
                 _ssi_u_ov = not _var_is_unmod_for_period("ssi_unearned_income", year)
                 _ssi_u_val = _recover_cents_local(person("ssi_unearned_income", year))
+                # An entered ssi_unearned_income leaves out the sources SSI
+                # excludes, so they are added to it as they are summed by source.
+                _ssi_u_added = sources_added_to_entered_ssi_unearned_income(
+                    person, year, parameters
+                )
+                if _ssi_u_added:
+                    _ssi_u_val = np.maximum(_ssi_u_val, 0.0)
+                    for _src in _ssi_u_added:
+                        _ssi_u_val = _ssi_u_val + np.maximum(
+                            _exact_annual_64_local(_src), 0.0
+                        )
                 _ann_g_u = np.maximum(
                     (_ssi_u_val if _ssi_u_ov else _raw_u_sum) / float(MONTHS_IN_YEAR),
                     0.0,

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    sources_added_to_entered_ssi_unearned_income,
+)
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
@@ -154,6 +157,15 @@ def _annual_unearned_total64(person, year, parameters, shape_ref):
         and year in unearned_holder.get_input_periods(branch_name=branch_name)
     ) or ssi_reformed
     ssi_unearned_value = _recover_cents_unearned(person("ssi_unearned_income", year))
+    added_sources = sources_added_to_entered_ssi_unearned_income(
+        person, year, parameters
+    )
+    if added_sources:
+        ssi_unearned_value = np.maximum(ssi_unearned_value, 0.0)
+        for source in added_sources:
+            ssi_unearned_value = ssi_unearned_value + np.maximum(
+                _exact_annual_64(source), 0.0
+            )
     if ssi_overridden or not all_sources_are_vars:
         return ssi_unearned_value
     return component_total
@@ -545,6 +557,17 @@ class medicaid_ltss_gross_unearned_income(Variable):
         ssi_unearned_value = _recover_cents_unearned(
             person("ssi_unearned_income", year)
         )
+        # An entered ssi_unearned_income leaves out the sources SSI excludes,
+        # so they are added to it as they are summed by source.
+        added_sources = sources_added_to_entered_ssi_unearned_income(
+            person, year, parameters
+        )
+        if added_sources and np.any(use_annual & ssi_override_mask):
+            ssi_unearned_value = np.maximum(ssi_unearned_value, 0.0)
+            for source in added_sources:
+                ssi_unearned_value = ssi_unearned_value + np.maximum(
+                    _exact_annual_64(source), 0.0
+                )
         annual_total = where(ssi_override_mask, ssi_unearned_value, component_total)
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
         return where(

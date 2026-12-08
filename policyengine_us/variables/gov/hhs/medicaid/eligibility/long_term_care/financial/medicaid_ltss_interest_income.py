@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    sources_added_to_entered_ssi_unearned_income,
+)
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
@@ -114,7 +117,14 @@ class medicaid_ltss_interest_income(Variable):
             if ssi_u_h is not None and period.this_year in ssi_u_h.get_input_periods(
                 branch_name=bn
             ):
-                ssi_u_direct_in = True
+                # Interest added to an entered ssi_unearned_income is in gross
+                # unearned income, so the annual default still applies.
+                ssi_u_direct_in = (
+                    "interest_income"
+                    not in sources_added_to_entered_ssi_unearned_income(
+                        person, period.this_year, parameters
+                    )
+                )
         use_annual = (
             (reported == -1)
             & (reported_gross == -1)
