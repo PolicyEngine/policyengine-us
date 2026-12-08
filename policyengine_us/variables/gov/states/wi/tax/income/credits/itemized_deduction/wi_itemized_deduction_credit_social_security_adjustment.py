@@ -67,11 +67,14 @@ class wi_itemized_deduction_credit_social_security_adjustment(Variable):
             0,
             min_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters)),
         )
+        # Section 86 adds half the benefits to signed modified AGI, so a loss
+        # lowers combined income on both sides of the difference.
+        signed_magi = magi + shortfall
         adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
-        wi_magi = max_(0, magi + shortfall + adjustment)
+        wi_magi = signed_magi + adjustment
         # A zero direct difference returns exactly zero even if rounding differs.
         return where(
             adjustment == 0,
             0,
-            taxable_social_security(wi_magi) - taxable_social_security(max_(0, magi)),
+            taxable_social_security(wi_magi) - taxable_social_security(signed_magi),
         )

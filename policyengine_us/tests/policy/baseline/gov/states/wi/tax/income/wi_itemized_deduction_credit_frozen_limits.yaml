@@ -17,7 +17,7 @@
     # 80,000 cash + min(20,000, 50% * 200,000 - 80,000) = 100,000.
     wi_itemized_deduction_credit_charitable_deduction: 100_000
 
-- name: Wisconsin applies both Social Security floors with a negative MAGI input
+- name: Wisconsin keeps a negative MAGI input signed in the Social Security adjustment
   period: 2026
   absolute_error_margin: 0.1
   input:
@@ -30,6 +30,7 @@
   output:
     # 6,000 - 5,000 = 1,000.
     wi_itemized_deduction_credit_income_adjustment: 1_000
-    # Both -2,000 and -2,000 + 1,000 floor to 0. Both benefits are
-    # 50% * (30,000 - 25,000) = 2,500, so the difference is zero.
-    wi_itemized_deduction_credit_social_security_adjustment: 0
+    # Combined income: 30,000 - 2,000 = 28,000 federally and
+    # 30,000 - 1,000 = 29,000 for Wisconsin. Taxable benefits:
+    # 50% * (28,000 - 25,000) = 1,500 and 50% * (29,000 - 25,000) = 2,000.
+    wi_itemized_deduction_credit_social_security_adjustment: 500

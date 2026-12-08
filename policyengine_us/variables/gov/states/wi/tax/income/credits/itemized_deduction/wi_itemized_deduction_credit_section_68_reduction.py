@@ -48,7 +48,14 @@ class wi_itemized_deduction_credit_section_68_reduction(Variable):
         limited_deductions = (
             limited_credit_deductions + tax_unit("salt", period) + misc_deduction
         )
-        agi_excess = max_(0, agi - limitation.applicable_amount[filing_status])
+        # Section 68(b)(1)(D) gives separate filers half the joint amount.
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        applicable_amount = where(
+            separate,
+            limitation.applicable_amount["JOINT"] / 2,
+            limitation.applicable_amount[filing_status],
+        )
+        agi_excess = max_(0, agi - applicable_amount)
         reduction = min_(
             agi_excess * limitation.agi_rate,
             limited_deductions * limitation.itemized_deduction_rate,
