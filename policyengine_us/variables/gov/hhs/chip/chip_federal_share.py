@@ -9,17 +9,15 @@ class chip_federal_share(Variable):
         "Enhanced federal medical assistance percentage (eFMAP) applied to "
         "CHIP expenditures: regular state FMAP plus 30 percent of the gap "
         "between regular FMAP and 100 percent, capped at 85 percent "
-        "(42 U.S.C. 1397ee(b)(1)). An undocumented child whom CHIP enrolls in "
-        "its child category through the route that "
-        "gov.hhs.chip.undocumented.child opens gets no federal share "
-        "(8 U.S.C. 1611). An undocumented child whom New Jersey's "
-        "all-children route admits keeps the match here."
+        "(42 U.S.C. 1397ee(b)). Coverage in the child category is entirely "
+        "state-funded when the child fails the federal CHIP immigration test."
     )
     unit = "/1"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1397ee#b",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXXI-sec1397ee.htm",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title8/html/USCODE-2024-title8-chap14-subchapI-sec1611.htm",
+        "https://www.nj.gov/humanservices/dmahs/documents/boards/maac/MAAC_Meeting_Presentation_1-15-26.pdf#page=28",
     )
     defined_for = "chip_enrolled"
 
@@ -29,22 +27,11 @@ class chip_federal_share(Variable):
         state = person.household("state_code", period)
         regular_fmap = fmap[state]
         efmap = min_(regular_fmap + 0.30 * (1 - regular_fmap), 0.85)
-        # 8 U.S.C. 1611 bars federal payment for a child with no federal
-        # immigration route. The state alone funds an undocumented child whom
-        # CHIP enrolls in its child category through the route that
-        # gov.hhs.chip.undocumented.child opens, so that child gets no match.
-        # This formula does not apply that to other state routes: an
-        # undocumented child whom New Jersey admits through
-        # regardless_of_immigration_status.child_age_limit keeps the match.
-        # The unborn-child route tests no immigration status and keeps its
-        # match.
-        status = person("immigration_status", period)
-        state_str = person.household("state_code_str", period)
+        # Apply 8 U.S.C. 1611 across state-funded child routes, including
+        # New Jersey's Cover All Kids. FCEP covers the unborn child under
+        # 42 CFR 457.10 regardless of the parent's immigration status.
         category = person("chip_category", period)
-        state_funded_child = (
-            (category == category.possible_values.CHILD)
-            & (status == status.possible_values.UNDOCUMENTED)
-            & p.chip.undocumented.child[state_str].astype(bool)
-            & ~person("is_federal_chip_immigration_status_eligible", period)
+        state_funded_child = (category == category.possible_values.CHILD) & ~person(
+            "is_federal_chip_immigration_status_eligible", period
         )
         return where(state_funded_child, 0, where(regular_fmap > 0, efmap, 0))
