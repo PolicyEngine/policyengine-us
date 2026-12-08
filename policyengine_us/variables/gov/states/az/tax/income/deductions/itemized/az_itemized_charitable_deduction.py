@@ -21,15 +21,55 @@ class az_itemized_charitable_deduction(Variable):
         credit = tax_unit("az_charitable_contributions_credit_potential", period)
         return max_(federal_deduction - credit, 0)
 
+    def formula_2025(tax_unit, period):
+        credit = tax_unit("az_charitable_contributions_credit_for_payment_year", period)
+        federal_reduction = tax_unit(
+            "charitable_deduction_state_credit_reduction", period
+        )
+        federal_deduction = tax_unit("charitable_deduction", period)
+        return max_(federal_deduction - max_(credit - federal_reduction, 0), 0)
+
     def formula_2026(tax_unit, period, parameters):
         credit = tax_unit("az_charitable_contributions_credit_for_payment_year", period)
-        federal_exclusion = tax_unit(
-            "az_prior_year_charitable_credit_federal_reduction", period
+        federal_reduction = tax_unit(
+            "charitable_deduction_state_credit_reduction", period
         )
         federal_deduction = tax_unit("charitable_deduction", period)
         positive_agi = tax_unit("positive_agi", period)
-        # The Arizona and federal deductions agree when their exclusions match.
-        arizona_deduction = charitable_deduction_given_contribution_base(
-            tax_unit, period, parameters, positive_agi, cash_exclusion=credit
+        cash_gifts = add(
+            tax_unit,
+            period,
+            [
+                "resolved_charitable_cash_donations_50_pct",
+                "resolved_charitable_cash_donations_non_50_pct",
+            ],
         )
-        return where(credit == federal_exclusion, federal_deduction, arizona_deduction)
+        arizona_from_gifts = charitable_deduction_given_contribution_base(
+            tax_unit,
+            period,
+            parameters,
+            positive_agi,
+            cash_exclusion=credit,
+            cash_exclusion_non_50_pct=tax_unit(
+                "az_charitable_credit_exclusion_non_50_pct", period
+            ),
+        )
+        federal_from_gifts = charitable_deduction_given_contribution_base(
+            tax_unit,
+            period,
+            parameters,
+            positive_agi,
+            cash_exclusion=federal_reduction,
+            cash_exclusion_non_50_pct=tax_unit(
+                "charitable_deduction_state_credit_reduction_non_50_pct",
+                period,
+            ),
+        )
+        # Use the difference after ceilings and the floor when gifts are known.
+        # With a federal total alone, subtract the remaining Arizona adjustment.
+        adjustment = where(
+            cash_gifts > 0,
+            federal_from_gifts - arizona_from_gifts,
+            max_(credit - federal_reduction, 0),
+        )
+        return max_(federal_deduction - adjustment, 0)

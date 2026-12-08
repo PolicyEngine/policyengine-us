@@ -158,21 +158,23 @@
     # A.R.S. 43-1042(B) removes the floor, while retaining federal eligible expenses.
     az_itemized_deductions: 5_500
 
-- name: 2026 itemized deductions exclude a gift credited on the 2025 return
+- name: A gift credited on the 2025 return reduces only 2026 itemized deductions
   period: 2026
   input:
     state_code: {'2025': AZ, '2026': AZ}
-    employment_income: 60_000
-    charitable_cash_donations: 1_400
-    interest_deduction: 20_000
-    salt: 0
+    employment_income: {'2025': 60_000, '2026': 60_000}
+    charitable_cash_donations: {'2025': 600, '2026': 1_400}
+    interest_deduction: {'2025': 20_000, '2026': 20_000}
+    salt: {'2025': 0, '2026': 0}
     az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 400}
     az_charitable_credit_contributions_paid_after_year_end: {'2025': 400}
   output:
-    # $1,400 gifts - $400 credited - (0.5% * $60,000) = $700.
-    charitable_deduction: 700
-    # $20,000 mortgage interest + $700 allowable gifts = $20,700.
-    az_itemized_deductions: 20_700
+    charitable_deduction:
+      '2025': 600 # All $600 of gifts paid in 2025 are deductible.
+      '2026': 700 # $1,400 - $400 credited - (0.5% * $60,000) = $700.
+    az_itemized_deductions:
+      '2025': 20_600 # $20,000 interest + $600 of unrelated gifts.
+      '2026': 20_700 # $20,000 interest + $700 of allowable gifts.
 
 - name: 2026 prior-return credit leaves the federal cash ceiling binding
   period: 2026
@@ -216,6 +218,7 @@
     salt: 0
     az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 5_000}
     az_charitable_credit_contributions_paid_after_year_end: {'2025': 495}
+    # Supply the federal reduction calculated using the single payment.
     az_prior_year_charitable_credit_federal_reduction: 0
   output:
     # $495 / $5,000 = 9.9%, so federal deducts $5,000 - $300 = $4,700.
@@ -223,7 +226,7 @@
     # Arizona deducts $20,000 + ($5,000 - $495 - $300) = $24,205.
     az_itemized_deductions: 24_205
 
-- name: 2025 itemized deductions keep the earlier charitable calculation
+- name: 2025 fully credited gift reduces the federal and Arizona deductions once
   period: 2025
   input:
     state_code: AZ
@@ -233,7 +236,104 @@
     salt: 0
     az_charitable_contributions_to_qualifying_charitable_organizations: 400
   output:
-    # The federal 0.5% floor starts in 2026, leaving $1,400 in 2025.
-    charitable_deduction: 1_400
-    # $20,000 mortgage interest + ($1,400 - $400 credit) = $21,000.
+    # $400 / $400 = 100%, so federal deducts $1,400 - $400 = $1,000.
+    charitable_deduction: 1_000
+    # $20,000 interest + $1,000 allowable gifts = $21,000.
     az_itemized_deductions: 21_000
+
+- name: 2026 fully credited same-year gift reduces both itemized deductions
+  period: 2026
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_cash_donations: 1_400
+    interest_deduction: 20_000
+    salt: 0
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+  output:
+    # $400 / $400 = 100%, so the $400 credit reduces the federal gift.
+    # $1,400 - $400 credit - (0.5% * $60,000) = $700.
+    charitable_deduction: 700
+    # $20,000 interest + $700 allowable gifts = $20,700.
+    az_itemized_deductions: 20_700
+
+- name: 2026 same-year credit within the federal 15 percent exception
+  period: 2026
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_cash_donations: 5_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: 5_000
+    charitable_deduction_state_credit_reduction: 0
+  output:
+    # $506 / $5,000 = 10.12%, so federal deducts $5,000 - $300 = $4,700.
+    charitable_deduction: 4_700
+    # Arizona deducts $5,000 - $506 - $300 = $4,194.
+    az_itemized_charitable_deduction: 4_194
+
+- name: 2026 aggregate federal deduction with a larger Arizona credit exclusion
+  period: 2026
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_deduction: 4_700
+    az_charitable_contributions_credit_potential: 506
+  output:
+    # $506 / $5,000 = 10.12%. The supplied federal amount includes the full
+    # gift less the $300 floor. Arizona deducts $4,700 - $506 = $4,194.
+    az_itemized_charitable_deduction: 4_194
+
+- name: 2026 exclusion from cash gifts subject to the 30 percent limit
+  period: 2026
+  input:
+    state_code: AZ
+    employment_income: 100_000
+    charitable_cash_donations: 60_000
+    charitable_cash_donations_non_50_pct_orgs: 40_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+    charitable_deduction_state_credit_reduction_non_50_pct: 400
+    az_charitable_credit_exclusion_non_50_pct: 400
+  output:
+    # $20,000 + min($40,000 - $400, $30,000) - $500 floor = $49,500.
+    charitable_deduction: 49_500
+    az_itemized_charitable_deduction: 49_500
+
+- name: 2026 exclusion from cash gifts subject to the 60 percent limit
+  period: 2026
+  input:
+    state_code: AZ
+    employment_income: 100_000
+    charitable_cash_donations: 60_000
+    charitable_cash_donations_non_50_pct_orgs: 40_000
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+  output:
+    # ($20,000 - $400) + min($40,000, $30,000) - $500 floor = $49,100.
+    charitable_deduction: 49_100
+    az_itemized_charitable_deduction: 49_100
+
+- name: 2024 Arizona itemizers still exclude their same-year credit
+  period: 2024
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_cash_donations: 1_400
+    interest_deduction: 20_000
+    salt: 0
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+  output:
+    # $20,000 interest + ($1,400 gifts - $400 credit) = $21,000.
+    az_itemized_deductions: 21_000
+
+- name: A prior Arizona credit reduces the federal deduction after a move
+  period: 2026
+  input:
+    state_code: {'2025': AZ, '2026': OR}
+    employment_income: 60_000
+    charitable_cash_donations: 1_400
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2025': 400}
+    az_charitable_credit_contributions_paid_after_year_end: {'2025': 400}
+  output:
+    # $1,400 - $400 credited = $1,000 before the 0.5% federal floor.
+    charitable_deduction_before_floor: 1_000
+    # $1,000 - (0.5% * $60,000) = $700.
+    charitable_deduction: 700

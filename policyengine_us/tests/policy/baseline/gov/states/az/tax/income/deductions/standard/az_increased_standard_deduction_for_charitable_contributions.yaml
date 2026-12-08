@@ -411,6 +411,21 @@
     # 34% * ($600 paid - $400 credited in 2025) = $68.
     az_increased_standard_deduction_for_charitable_contributions: 68
 
+- name: 2025 standard deduction restores a federal credit reduction near the ceiling
+  period: 2025
+  input:
+    state_code: {'2024': AZ, '2025': AZ}
+    employment_income: 25_000
+    charitable_cash_donations: 15_200
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2024': 400}
+    az_charitable_credit_contributions_paid_after_year_end: {'2024': 400}
+  output:
+    # min($15,200 - $400, 60% * $25,000) = $14,800.
+    charitable_deduction: 14_800
+    # Form 140 worksheet line 1C adds back $400 and line 5C subtracts $400.
+    # 34% * ($14,800 + $400 - $400) = $5,032.
+    az_increased_standard_deduction_for_charitable_contributions: 5_032
+
 - name: 2024 standard deduction applies the earlier percentage to a same-year credit
   period: 2024
   input:

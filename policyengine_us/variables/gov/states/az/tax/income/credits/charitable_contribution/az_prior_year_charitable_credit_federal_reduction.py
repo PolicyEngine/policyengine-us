@@ -16,7 +16,7 @@ class az_prior_year_charitable_credit_federal_reduction(Variable):
         "The 15% test applies separately to each payment."
     )
 
-    def formula_2026(tax_unit, period):
+    def formula_2025(tax_unit, period):
         return max_(
             tax_unit(
                 "az_charitable_credit_contributions_paid_after_year_end",

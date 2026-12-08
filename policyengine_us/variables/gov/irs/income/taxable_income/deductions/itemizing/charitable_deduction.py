@@ -125,13 +125,14 @@ def charitable_deduction_before_floor_given_contribution_base(
     positive_agi,
     ceiling_all=None,
     non_50_pct_cash_add_back=None,
-    cash_exclusion=None,
+    cash_exclusion=0,
+    cash_exclusion_non_50_pct=0,
 ):
     """Apply charitable deduction ceilings to the contribution base.
 
     ceiling_all and non_50_pct_cash_add_back replace the federal values that
     P.L. 119-21 § 70425 changed, for states that follow an earlier section 170.
-    States may replace the federal cash exclusion with their own amount.
+    Callers may specify total excluded cash and the amount for non-50% organizations.
     """
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
     # interactions, calculated sequentially per IRS Publication 526, Worksheet 2:
@@ -144,15 +145,18 @@ def charitable_deduction_before_floor_given_contribution_base(
     cash_non_50 = add(
         tax_unit, period, ["resolved_charitable_cash_donations_non_50_pct"]
     )
-    if cash_exclusion is None:
-        cash_exclusion = tax_unit(
-            "az_prior_year_charitable_credit_federal_reduction", period
-        )
-    # Credit inputs combine cash gifts. Allocate the exclusion to the 50% group
-    # first, then to other cash gifts if there is a remainder.
+    # Use the reported category first. Allocate unclassified exclusions to
+    # 50% organizations, then to other cash gifts if there is a remainder.
     cash_exclusion = max_(cash_exclusion, 0)
-    cash_non_50 = max_(cash_non_50 - max_(cash_exclusion - cash_50, 0), 0)
-    cash_50 = max_(cash_50 - cash_exclusion, 0)
+    excluded_non_50 = min_(
+        max_(cash_exclusion_non_50_pct, 0),
+        min_(cash_exclusion, max_(cash_non_50, 0)),
+    )
+    unclassified = cash_exclusion - excluded_non_50
+    excluded_50 = min_(max_(cash_50, 0), unclassified)
+    spill = min_(max_(cash_non_50 - excluded_non_50, 0), unclassified - excluded_50)
+    cash_50 = cash_50 - excluded_50
+    cash_non_50 = cash_non_50 - excluded_non_50 - spill
     ordinary_50 = add(
         tax_unit, period, ["resolved_charitable_non_cash_donations_50_pct"]
     )
@@ -197,12 +201,23 @@ def charitable_deduction_before_floor_given_contribution_base(
 
 
 def charitable_deduction_given_contribution_base(
-    tax_unit, period, parameters, positive_agi, *, cash_exclusion=None
+    tax_unit,
+    period,
+    parameters,
+    positive_agi,
+    *,
+    cash_exclusion=0,
+    cash_exclusion_non_50_pct=0,
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
-        tax_unit, period, parameters, positive_agi, cash_exclusion=cash_exclusion
+        tax_unit,
+        period,
+        parameters,
+        positive_agi,
+        cash_exclusion=cash_exclusion,
+        cash_exclusion_non_50_pct=cash_exclusion_non_50_pct,
     )
     p = parameters(period).gov.irs.deductions.itemized.charity
 
@@ -222,10 +237,20 @@ class charitable_deduction(Variable):
     unit = USD
     documentation = "Deduction from taxable income for charitable donations."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/170"
+    reference = "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec170.htm"
 
     def formula(tax_unit, period, parameters):
         positive_agi = tax_unit("positive_agi", period)
         return charitable_deduction_given_contribution_base(
-            tax_unit, period, parameters, positive_agi
+            tax_unit,
+            period,
+            parameters,
+            positive_agi,
+            cash_exclusion=tax_unit(
+                "charitable_deduction_state_credit_reduction", period
+            ),
+            cash_exclusion_non_50_pct=tax_unit(
+                "charitable_deduction_state_credit_reduction_non_50_pct",
+                period,
+            ),
         )

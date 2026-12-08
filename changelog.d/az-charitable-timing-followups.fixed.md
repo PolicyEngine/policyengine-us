@@ -1,1 +1,1 @@
-Match Arizona charitable credit exclusions to the year taxpayers paid their gifts and apply the exclusions before the 2026 itemized charitable floor.
+Match Arizona qualifying charity and foster care credit exclusions to the gift payment year for 2025 and later. Apply the federal credit adjustment before the charitable ceilings and the 2026 itemized floor.

@@ -9,7 +9,7 @@ class az_increased_standard_deduction_for_charitable_contributions(Variable):
     reference = (
         "https://www.azleg.gov/ars/43/01041.htm",
         "https://www.azleg.gov/ars/43/01088.htm",
-        "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140_f.pdf#page=3",
+        "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_BookletX_Vol1.pdf#page=26",
         # 2020 Form 140 booklet, Standard Deduction Increase for Charitable
         # Contributions worksheet, Note 1 and line 5C.
         "https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2020_140BOOKLET.pdf#page=25",
@@ -40,11 +40,12 @@ class az_increased_standard_deduction_for_charitable_contributions(Variable):
         p = parameters(period).gov.states.az.tax.income.deductions.standard.increased
         charitable_deduction = tax_unit("charitable_deduction", period)
         credit = tax_unit("az_charitable_contributions_credit_for_payment_year", period)
-        federal_non_itemizer_deduction = tax_unit(
-            "charitable_contributions_ald", period
+        # Worksheet Note 2 adds back the federal adjustment before line 5C.
+        federal_reduction = tax_unit(
+            "charitable_deduction_state_credit_reduction", period
         )
         return p.rate * max_(
-            charitable_deduction - federal_non_itemizer_deduction - credit, 0
+            charitable_deduction - max_(credit - federal_reduction, 0), 0
         )
 
     def formula_2026(tax_unit, period, parameters):
