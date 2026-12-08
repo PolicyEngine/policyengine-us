@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def il_tanf_monthly_fpg(period, parameters, size, state_group, update_month):
+    year = period.start.year - (period.start.month < update_month)
+    fpg = parameters(f"{year}-{update_month:02}-01").gov.hhs.fpg
+    return (
+        fpg.first_person[state_group] + fpg.additional_person[state_group] * (size - 1)
+    ) / MONTHS_IN_YEAR
+
+
 class il_tanf_assistance_unit_fpg(Variable):
     value_type = float
     entity = SPMUnit
@@ -11,14 +19,4 @@ class il_tanf_assistance_unit_fpg(Variable):
     def formula(spm_unit, period, parameters):
         n = spm_unit("il_tanf_assistance_unit_size", period)
         state_group = spm_unit.household("state_group_str", period)
-        p_fpg = parameters(period).gov.hhs.fpg
-        year = period.start.year
-        month = period.start.month
-        if month >= 10:
-            instant_str = f"{year}-10-01"
-        else:
-            instant_str = f"{year - 1}-10-01"
-        p_fpg = parameters(instant_str).gov.hhs.fpg
-        p1 = p_fpg.first_person[state_group]
-        pn = p_fpg.additional_person[state_group]
-        return (p1 + pn * (n - 1)) / MONTHS_IN_YEAR
+        return il_tanf_monthly_fpg(period, parameters, n, state_group, 10)
