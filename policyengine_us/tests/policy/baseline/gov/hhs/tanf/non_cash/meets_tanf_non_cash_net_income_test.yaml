@@ -1004,3 +1004,112 @@
     # Households with an elderly or disabled member met the "Maximum net
     # income standards" (OAC 340:50-11-113(b), revised 6-1-11).
     meets_tanf_non_cash_net_income_test: false
+
+- name: Kentucky ECE household without an elderly or disabled member above the FY 2025 net standard meets the net income test in October 2024.
+  period: 2024-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $145 above the one-person FY 2025 net standard of $1,255.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: KY
+  output:
+    # MS 5200 (R. 10/1/23): "Do not impose a net income limit on households
+    # which are categorically eligible or expanded categorically eligible."
+    # Transmittal 660 removed the sentence from November 1, 2024.
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Kentucky ECE household without an elderly or disabled member above the FY 2025 net standard fails the net income test in November 2024.
+  period: 2024-11
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $145 above the one-person FY 2025 net standard of $1,255.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: KY
+  output:
+    # From Transmittal 660, every Volume II section required ECE households
+    # to meet the net standard.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Kentucky ECE household without an elderly or disabled member at the FY 2025 net standard meets the net income test in January 2025.
+  period: 2025-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # The one-person FY 2025 net standard.
+        snap_net_income: 1_255
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: KY
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Kentucky ECE elderly or disabled household above the FY 2025 net standard fails the net income test in September 2025.
+  period: 2025-09
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $145 above the one-person FY 2025 net standard of $1,255.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: KY
+  output:
+    # MS 3160(A)(3) covers every ECE household, and from Transmittal 660
+    # MS 5800(K) excused only CE households from the net standard.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Kentucky ECE household without an elderly or disabled member above the FY 2026 net standard meets the net income test from October 2025.
+  period: 2025-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $95 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: KY
+  output:
+    # Transmittal 681 (October 1, 2025) brought back "Net income limits may
+    # not be imposed on CE or ECE households" (MS 5200(C)(4)).
+    meets_tanf_non_cash_net_income_test: true
