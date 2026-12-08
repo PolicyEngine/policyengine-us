@@ -1148,6 +1148,7 @@ class SPMSimulationMixin:
             self, "_inherited_outlying_substate_slots", None
         )
         pre_ds_constraints = getattr(self, "_dataset_year_geo_constraints", None)
+        pre_coarse_constraints = getattr(self, "_coarse_geo_constraints", None)
         saved_inferred_blocks = {}
         saved_inferred_geo_cols = []
         inferred_hh_ids = {}
@@ -1156,6 +1157,7 @@ class SPMSimulationMixin:
         explicit_move_hh_ids = {}
         inherited_outlying_hh_ids = {}
         ds_constraint_hh_ids = {}
+        coarse_constraint_hh_ids = {}
         hh_id_holder = (
             self.get_holder("household_id")
             if (
@@ -1165,6 +1167,7 @@ class SPMSimulationMixin:
                 or pre_explicit_moves
                 or pre_inherited_outlying
                 or pre_ds_constraints
+                or pre_coarse_constraints
             )
             and "household_id" in self.tax_benefit_system.variables
             else None
@@ -1176,6 +1179,7 @@ class SPMSimulationMixin:
             or pre_explicit_moves
             or pre_inherited_outlying
             or pre_ds_constraints
+            or pre_coarse_constraints
         ) and hh_id_holder is not None:
             import numpy as np
 
@@ -1226,6 +1230,23 @@ class SPMSimulationMixin:
                 }
                 if cap_y:
                     ds_constraint_hh_ids[y_str] = cap_y
+            for y_str, row_map in (pre_coarse_constraints or {}).items():
+                if not row_map:
+                    continue
+                p_obj = periods_.period(y_str)
+                hh_arr = hh_id_holder.get_array(p_obj, self.branch_name)
+                if hh_arr is None and known_hh_ps:
+                    hh_arr = hh_id_holder.get_array(known_hh_ps[0], self.branch_name)
+                if hh_arr is None:
+                    continue
+                hh_list = np.asarray(hh_arr).tolist()
+                cap_y = {
+                    hh_list[i]: dict(c_dict)
+                    for i, c_dict in row_map.items()
+                    if 0 <= i < len(hh_list) and c_dict
+                }
+                if cap_y:
+                    coarse_constraint_hh_ids[y_str] = cap_y
         bg_holder = (
             self.get_holder("block_geoid")
             if pre_slots and "block_geoid" in self.tax_benefit_system.variables
@@ -1338,6 +1359,8 @@ class SPMSimulationMixin:
                     self._inherited_outlying_substate_slots = pre_inherited_outlying
                 if pre_ds_constraints is not None:
                     self._dataset_year_geo_constraints = pre_ds_constraints
+                if pre_coarse_constraints is not None:
+                    self._coarse_geo_constraints = pre_coarse_constraints
                 raise
             remapped_inferred = {}
             remapped_coarse = {}
@@ -1345,6 +1368,7 @@ class SPMSimulationMixin:
             remapped_explicit_moves = {}
             remapped_inherited_outlying = {}
             remapped_ds_constraints = {}
+            remapped_coarse_constraints = {}
             if (
                 inferred_hh_ids
                 or coarse_hh_ids
@@ -1352,6 +1376,7 @@ class SPMSimulationMixin:
                 or explicit_move_hh_ids
                 or inherited_outlying_hh_ids
                 or ds_constraint_hh_ids
+                or coarse_constraint_hh_ids
             ) and "household_id" in self.tax_benefit_system.variables:
                 import numpy as np
 
@@ -1407,8 +1432,26 @@ class SPMSimulationMixin:
                     }
                     if new_map:
                         remapped_ds_constraints[y_str] = new_map
+                for y_str, cap_y in coarse_constraint_hh_ids.items():
+                    p_obj = periods_.period(y_str)
+                    new_arr = new_hh_holder.get_array(p_obj, self.branch_name)
+                    if new_arr is None and new_hh_ps:
+                        new_arr = new_hh_holder.get_array(
+                            new_hh_ps[0], self.branch_name
+                        )
+                    if new_arr is None:
+                        continue
+                    new_map = {
+                        i: dict(cap_y[hid])
+                        for i, hid in enumerate(np.asarray(new_arr).tolist())
+                        if hid in cap_y
+                    }
+                    if new_map:
+                        remapped_coarse_constraints[y_str] = new_map
             if pre_coarse is not None:
                 self._coarse_geo_slots = remapped_coarse
+            if pre_coarse_constraints is not None:
+                self._coarse_geo_constraints = remapped_coarse_constraints
             self._geo_barrier_slots = remapped_barriers
             self._explicit_move_slots = remapped_explicit_moves
             self._inherited_outlying_substate_slots = remapped_inherited_outlying
@@ -1460,6 +1503,12 @@ class SPMSimulationMixin:
                 baseline._coarse_geo_slots = {
                     k: set(v)
                     for k, v in (getattr(self, "_coarse_geo_slots", None) or {}).items()
+                }
+                baseline._coarse_geo_constraints = {
+                    k: {rk: dict(rv) for rk, rv in v.items()}
+                    for k, v in (
+                        getattr(self, "_coarse_geo_constraints", None) or {}
+                    ).items()
                 }
                 baseline._geo_barrier_slots = {
                     k: set(v)
@@ -1540,7 +1589,9 @@ class SPMSimulationMixin:
                 for id_year in missing_id_years:
                     pid_vals = None
                     if pid_holder is not None:
-                        pid_vals = pid_holder.get_array(id_year)
+                        pid_vals = pid_holder.get_array(id_year, self.branch_name)
+                        if pid_vals is None:
+                            pid_vals = pid_holder.get_array(id_year)
                     if pid_vals is None or len(pid_vals) != len(frame):
                         pid_vals = self.populations["person"].ids
                     frame[f"person_id__{id_year}"] = pid_vals
@@ -1688,82 +1739,149 @@ class SPMSimulationMixin:
         if coarse_slots:
             import numpy as np
 
+            _coarse_keep_vars = frozenset(
+                {
+                    "state_fips",
+                    "state_code",
+                    "state_name",
+                    "state_code_str",
+                    "county_fips",
+                    "county",
+                    "county_str",
+                }
+            )
+            stripped_periods: dict[str, set[int]] = {}
+            fallback_cf_by_period: dict[str, dict[int, str]] = {}
             for col in list(frame.columns):
                 col_s = str(col)
                 if "__" not in col_s:
                     continue
                 base_var, period_part = col_s.split("__", 1)
-                if base_var != "block_geoid":
+                if (
+                    base_var not in GEOGRAPHY_CONSTRAINT_VARIABLES
+                    or base_var in _coarse_keep_vars
+                ):
                     continue
                 y_str = period_part[:4]
                 c_idxs = coarse_slots.get(y_str)
                 if not c_idxs:
                     continue
-                vals = frame[col].to_numpy(dtype=object).copy()
-                changed = False
+                var_def = self.tax_benefit_system.variables.get(base_var)
                 row_cc_map = coarse_constraints.get(y_str) or {}
-                fallback_cf: dict[int, str] = {}
-                for p_i, hh_i in enumerate(hh_idx_list):
-                    if hh_i not in c_idxs:
-                        continue
-                    bg_s = str(vals[p_i] or "").strip()
-                    if not bg_s or bg_s.upper() == "UNKNOWN":
-                        continue
-                    vals[p_i] = ""
-                    changed = True
-                    if hh_i not in row_cc_map and len(bg_s) >= 5 and bg_s[:5].isdigit():
-                        fallback_cf[p_i] = bg_s[:5]
-                if changed:
-                    if all(not str(v or "").strip() for v in vals.tolist()):
-                        frame = frame.drop(columns=[col])
-                    else:
-                        frame[col] = vals
-                    if row_cc_map:
-                        cc_vars = sorted(
-                            {
-                                k
-                                for hh_k, c_dict in row_cc_map.items()
-                                if hh_k in c_idxs
-                                for k in c_dict
-                            }
-                        )
-                        for c_var in cc_vars:
-                            if c_var not in self.tax_benefit_system.variables:
-                                continue
-                            c_col = f"{c_var}__{period_part}"
-                            is_int_var = c_var in (
-                                "state_fips",
-                                "congressional_district_geoid",
+                changed = False
+                if base_var == "congressional_district_geoid":
+                    vals = frame[col].to_numpy().copy()
+                    for p_i, hh_i in enumerate(hh_idx_list):
+                        if hh_i in c_idxs and vals[p_i] != 0:
+                            vals[p_i] = 0
+                            changed = True
+                            stripped_periods.setdefault(period_part, set()).add(hh_i)
+                    if changed:
+                        if all(int(v) == 0 for v in vals.tolist()):
+                            frame = frame.drop(columns=[col])
+                        else:
+                            frame[col] = vals
+                elif getattr(var_def, "value_type", None) is bool:
+                    vals = frame[col].to_numpy(dtype=bool).copy()
+                    for p_i, hh_i in enumerate(hh_idx_list):
+                        if hh_i in c_idxs and vals[p_i]:
+                            vals[p_i] = False
+                            changed = True
+                            stripped_periods.setdefault(period_part, set()).add(hh_i)
+                    if changed:
+                        if not any(vals.tolist()):
+                            frame = frame.drop(columns=[col])
+                        else:
+                            frame[col] = vals
+                elif getattr(var_def, "possible_values", None) is not None and (
+                    "UNKNOWN" in getattr(var_def.possible_values, "_member_map_", {})
+                ):
+                    vals = frame[col].to_numpy(dtype=object).copy()
+                    for p_i, hh_i in enumerate(hh_idx_list):
+                        if hh_i in c_idxs and str(vals[p_i] or "") != "UNKNOWN":
+                            vals[p_i] = "UNKNOWN"
+                            changed = True
+                            stripped_periods.setdefault(period_part, set()).add(hh_i)
+                    if changed:
+                        if all(str(v or "") == "UNKNOWN" for v in vals.tolist()):
+                            frame = frame.drop(columns=[col])
+                        else:
+                            frame[col] = vals
+                else:
+                    vals = frame[col].to_numpy(dtype=object).copy()
+                    for p_i, hh_i in enumerate(hh_idx_list):
+                        if hh_i not in c_idxs:
+                            continue
+                        val_s = str(vals[p_i] or "").strip()
+                        if not val_s or val_s.upper() == "UNKNOWN":
+                            continue
+                        vals[p_i] = ""
+                        changed = True
+                        stripped_periods.setdefault(period_part, set()).add(hh_i)
+                        if (
+                            base_var == "block_geoid"
+                            and hh_i not in row_cc_map
+                            and len(val_s) >= 5
+                            and val_s[:5].isdigit()
+                        ):
+                            fallback_cf_by_period.setdefault(period_part, {})[p_i] = (
+                                val_s[:5]
                             )
-                            if c_col in frame.columns:
-                                c_vals = (
-                                    frame[c_col].to_numpy().copy()
-                                    if is_int_var
-                                    else frame[c_col].to_numpy(dtype=object).copy()
-                                )
-                            else:
-                                c_vals = (
-                                    np.zeros(len(frame), dtype=np.int64)
-                                    if is_int_var
-                                    else np.full(len(frame), "", dtype=object)
-                                )
-                            for p_i, hh_i in enumerate(hh_idx_list):
-                                if hh_i in c_idxs:
-                                    rc = row_cc_map.get(hh_i)
-                                    if rc and c_var in rc:
-                                        c_vals[p_i] = rc[c_var]
-                            frame[c_col] = c_vals
-                    if fallback_cf:
-                        cf_col = f"county_fips__{period_part}"
-                        cf_vals = (
-                            frame[cf_col].to_numpy(dtype=object).copy()
-                            if cf_col in frame.columns
-                            else np.full(len(frame), "", dtype=object)
+                    if changed:
+                        if all(not str(v or "").strip() for v in vals.tolist()):
+                            frame = frame.drop(columns=[col])
+                        else:
+                            frame[col] = vals
+            for period_part, stripped_hhs in stripped_periods.items():
+                y_str = period_part[:4]
+                row_cc_map = coarse_constraints.get(y_str) or {}
+                if row_cc_map:
+                    cc_vars = sorted(
+                        {
+                            k
+                            for hh_k, c_dict in row_cc_map.items()
+                            if hh_k in stripped_hhs
+                            for k in c_dict
+                        }
+                    )
+                    for c_var in cc_vars:
+                        if c_var not in self.tax_benefit_system.variables:
+                            continue
+                        c_col = f"{c_var}__{period_part}"
+                        is_int_var = c_var in (
+                            "state_fips",
+                            "congressional_district_geoid",
                         )
-                        for p_i, cf5 in fallback_cf.items():
-                            if not str(cf_vals[p_i] or "").strip():
-                                cf_vals[p_i] = cf5
-                        frame[cf_col] = cf_vals
+                        if c_col in frame.columns:
+                            c_vals = (
+                                frame[c_col].to_numpy().copy()
+                                if is_int_var
+                                else frame[c_col].to_numpy(dtype=object).copy()
+                            )
+                        else:
+                            c_vals = (
+                                np.zeros(len(frame), dtype=np.int64)
+                                if is_int_var
+                                else np.full(len(frame), "", dtype=object)
+                            )
+                        for p_i, hh_i in enumerate(hh_idx_list):
+                            if hh_i in stripped_hhs:
+                                rc = row_cc_map.get(hh_i)
+                                if rc and c_var in rc:
+                                    c_vals[p_i] = rc[c_var]
+                        frame[c_col] = c_vals
+                fallback_cf = fallback_cf_by_period.get(period_part)
+                if fallback_cf:
+                    cf_col = f"county_fips__{period_part}"
+                    cf_vals = (
+                        frame[cf_col].to_numpy(dtype=object).copy()
+                        if cf_col in frame.columns
+                        else np.full(len(frame), "", dtype=object)
+                    )
+                    for p_i, cf5 in fallback_cf.items():
+                        if not str(cf_vals[p_i] or "").strip():
+                            cf_vals[p_i] = cf5
+                    frame[cf_col] = cf_vals
         if ds_constraints:
             import numpy as np
 
