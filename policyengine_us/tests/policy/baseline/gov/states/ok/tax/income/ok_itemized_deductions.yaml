@@ -92,3 +92,20 @@
   output:
     itemized_taxable_income_deductions_reduction: 0
     ok_itemized_deductions: 117_000  # $100,000 gifts plus $17,000 capped interest
+
+- name: Oklahoma applies section 68 after the 2026 SALT cap phase-down
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OK
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    salt_deduction: 10_000
+    real_estate_taxes: 20_000
+  output:
+    # At $1 million the phased SALT cap is the $10,000 floor, so Oklahoma
+    # counts $10,000 of the $20,000 property tax. Section 68 cuts
+    # $105,000 × 2/37 = $5,675.68: $95,000 + $10,000 − $5,675.68 = $99,324.32.
+    itemized_taxable_income_deductions_reduction: 5_675.68
+    ok_itemized_deductions: 99_324.32
