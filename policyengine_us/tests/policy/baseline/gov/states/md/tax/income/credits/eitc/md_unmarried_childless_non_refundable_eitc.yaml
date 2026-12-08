@@ -24,3 +24,99 @@
     state_code: MD
   output:
     md_unmarried_childless_non_refundable_eitc: 0
+
+# Md. Code Tax-Gen. § 10-704(c)(3)(iii) caps the childless credit at $530 only
+# for tax years 2020 through 2022. From 2023 the credit is 100% of the federal
+# EITC with no cap (Form 502 Worksheet 18A.1, line 2: "Enter your federal earned
+# income credit"). The federal amounts below come from the IRS EITC tables for a
+# filer with no qualifying children: 7.65% phase-in rate and maximum credit of
+# $560 (2022, Rev. Proc. 2021-45), $600 (2023, Rev. Proc. 2022-38), $632 (2024,
+# Rev. Proc. 2023-34) and $649 (2025, Rev. Proc. 2024-40). $9,000 of earnings is
+# on the plateau in every year: 7.65% x $9,000 = $688.50 exceeds each maximum,
+# and $9,000 is below each single phase-out start ($9,160, $9,800, $10,330,
+# $10,620). With no child care credit ahead of it, the non-refundable part
+# (limited to Maryland tax) plus the refundable excess equals the full credit.
+
+- name: Case 4, 2022 childless filer on the federal plateau is still capped at $530.
+  period: 2022
+  input:
+    age: 30
+    employment_income: 9_000
+    state_code: MD
+  output:
+    eitc: 560
+    federal_eitc_without_age_minimum: 560
+    md_unmarried_childless_non_refundable_eitc: 530 # min(100% x 560, 530)
+    md_eitc: 530
+
+- name: Case 5, 2023 childless filer on the federal plateau gets the full federal credit.
+  period: 2023
+  input:
+    age: 30
+    employment_income: 9_000
+    state_code: MD
+  output:
+    eitc: 600
+    federal_eitc_without_age_minimum: 600
+    md_unmarried_childless_non_refundable_eitc: 600 # 100% x 600, no $530 cap
+    md_eitc: 600
+
+- name: Case 6, 2023 childless filer in the federal phase-in.
+  period: 2023
+  input:
+    age: 30
+    employment_income: 2_000
+    state_code: MD
+  output:
+    eitc: 153 # 7.65% x 2,000
+    federal_eitc_without_age_minimum: 153
+    md_unmarried_childless_non_refundable_eitc: 153 # 100% x 153
+    md_eitc: 153
+
+- name: Case 7, 2024 childless filer on the federal plateau gets the full federal credit.
+  period: 2024
+  input:
+    age: 30
+    employment_income: 9_000
+    state_code: MD
+  output:
+    eitc: 632
+    federal_eitc_without_age_minimum: 632
+    md_unmarried_childless_non_refundable_eitc: 632 # 100% x 632, no $530 cap
+    md_eitc: 632
+
+- name: Case 8, 2024 childless filer in the federal phase-in.
+  period: 2024
+  input:
+    age: 30
+    employment_income: 2_000
+    state_code: MD
+  output:
+    eitc: 153 # 7.65% x 2,000
+    federal_eitc_without_age_minimum: 153
+    md_unmarried_childless_non_refundable_eitc: 153 # 100% x 153
+    md_eitc: 153
+
+- name: Case 9, 2025 childless filer on the federal plateau gets the full federal credit.
+  period: 2025
+  input:
+    age: 30
+    employment_income: 9_000
+    state_code: MD
+  output:
+    eitc: 649
+    federal_eitc_without_age_minimum: 649
+    md_unmarried_childless_non_refundable_eitc: 649 # 100% x 649, no $530 cap
+    md_eitc: 649
+
+- name: Case 10, 2025 childless filer in the federal phase-in.
+  period: 2025
+  input:
+    age: 30
+    employment_income: 2_000
+    state_code: MD
+  output:
+    eitc: 153 # 7.65% x 2,000
+    federal_eitc_without_age_minimum: 153
+    md_unmarried_childless_non_refundable_eitc: 153 # 100% x 153
+    md_eitc: 153
