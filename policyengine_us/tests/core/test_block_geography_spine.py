@@ -6814,3 +6814,161 @@ def test_us_round60_regressions():
         hh_float_cf, 2026, requested_cols={"county_fips"}
     )
     assert out_cf["county_fips"].tolist() == ["18097", "18089"]
+
+
+def test_us_round61_regressions():
+    import pandas as pd
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    def _mk_yr(year, *, ids=None, income=50_000.0, **hh_cols):
+        n = len(next(iter(hh_cols.values())))
+        ids_arr = list(ids) if ids is not None else list(range(1, n + 1))
+        units = ["household", "family", "tax_unit", "spm_unit", "marital_unit"]
+        hh_df = pd.DataFrame(
+            {"household_id": ids_arr, "household_weight": [1.0] * n, **hh_cols}
+        )
+        frames = {
+            u: (hh_df if u == "household" else pd.DataFrame({f"{u}_id": ids_arr}))
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": ids_arr,
+                "age": [35.0] * n,
+                "employment_income": [income] * n,
+                **{f"person_{u}_id": ids_arr for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # Round 61 P1 #1: Repeated ZIP 75201 with short-county "113" in 2027 moves to Dallas County TX (48113).
+    ms_short = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    bedrooms=[2],
+                    block_geoid=["360610001001001"],
+                    zip_code=["75201"],
+                ),
+                _mk_yr(2026, bedrooms=[2], state_code=["IL"], zip_code=["75201"]),
+                _mk_yr(2027, bedrooms=[2], county_fips=["113"], zip_code=["75201"]),
+            ]
+        )
+    )
+    assert ms_short.calculate("county_fips", 2027).tolist() == ["48113"]
+    assert float(
+        ms_short.calculate("hud_fair_market_rent", 2027).values[0]
+    ) == pytest.approx(23_172.0, abs=10.0)
+
+    # Round 61 P1 #2: Partial edit preserves military ZIP+4 ("09012-1234"), float ZIP5 (9012.0), float ZIP3 (90.0).
+    for kw, exp_zip, exp_zip3 in (
+        ({"zip_code": ["09012-1234", None]}, "09012", "090"),
+        ({"zip_code": [9012.0, None]}, "09012", "090"),
+        ({"three_digit_zip_code": [90.0, None]}, "", "090"),
+    ):
+        ms_mil_fmt = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_yr(
+                        2026,
+                        state_code_str=["AE", "NY"],
+                        county_fips=["", "36059"],
+                        **kw,
+                    )
+                ]
+            )
+        )
+        ms_mil_fmt.set_input("in_nyc", 2026, [None, True])
+        if exp_zip:
+            assert ms_mil_fmt.calculate("zip_code", 2026).tolist()[0] == exp_zip
+        assert (
+            ms_mil_fmt.calculate("three_digit_zip_code", 2026).tolist()[0] == exp_zip3
+        )
+
+    # Round 61 P1 #3: Nullable float county_fips=[18097.0, None] canonicalizes to ["18097", ""].
+    out_null_cf = reconcile_us_household_frame_for_scoping(
+        pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "state_fips": [18, 18],
+                "county_fips": [18097.0, None],
+            }
+        ),
+        2026,
+        requested_cols={"county_fips"},
+    )
+    assert out_null_cf["county_fips"].tolist() == ["18097", ""]
+
+    # Round 61 P1 #4: Unmatched target ID does not break carried authoritative block over stale state_code_str.
+    hh_2025_blk = pd.DataFrame(
+        {
+            "household_id": [1],
+            "block_geoid": ["360610001001001"],
+            "state_name": ["NY"],
+            "state_code_str": ["CA"],
+        }
+    )
+    hh_2026_blk = pd.DataFrame({"household_id": [1, 2], "state_fips": [0, 48]})
+    out_blk = reconcile_us_household_frame_for_scoping(
+        hh_2026_blk,
+        2026,
+        requested_cols={"state_fips"},
+        multi_year_hh={2025: hh_2025_blk, 2026: hh_2026_blk},
+    )
+    assert out_blk["state_fips"].tolist() == [36, 48]
+
+    # Round 61 P1 #5: Kings County county_fips="36047", county_fips=36047.0, and county_str="KINGS_COUNTY_NY"
+    # all compute identical local_sales_tax ($502.12).
+    lst_vals = []
+    for kw in (
+        {"county_fips": ["36047"]},
+        {"county_fips": [36047.0]},
+        {"state_code": ["NY"], "county_str": ["KINGS_COUNTY_NY"]},
+    ):
+        ms_k = Microsimulation(
+            dataset=USMultiYearDataset(datasets=[_mk_yr(2025, **kw)])
+        )
+        lst_vals.append(float(ms_k.calculate("local_sales_tax", 2025).values[0]))
+    assert lst_vals[1] == pytest.approx(lst_vals[0], abs=0.05)
+    assert lst_vals[2] == pytest.approx(lst_vals[0], abs=0.05)
+
+    # Round 61 P1 #6: Coarse county_fips="09001" uses Fairfield County FMR ($26,844 FY25, $16,524 FY17).
+    for yr, exp_fmr in ((2025, 26_844.0), (2017, 16_524.0)):
+        sim_ct = Simulation(
+            situation={
+                "people": {"p": {"age": {yr: 35}}},
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "county_fips": {yr: "09001"},
+                        "bedrooms": {yr: 2},
+                    }
+                },
+            }
+        )
+        assert float(sim_ct.calculate("hud_fair_market_rent", yr)[0]) == pytest.approx(
+            exp_fmr, abs=1.0
+        )
+
+    # Round 61 P1 #7: CT block 090035001001000 in 2015/2016 falls back to FY2017 Hartford County ($89,700 AMI / $47,600 LIL).
+    from policyengine_us.parameters.gov.hud.income_limits import (
+        lookup_income_limit,
+        lookup_sized_income_limit,
+    )
+
+    for yr in (2015, 2016):
+        ami = lookup_income_limit(["09003"], yr, "ami", block_geoid=["090035001001000"])
+        lil = lookup_sized_income_limit(
+            ["09003"], [1], yr, "low_income", block_geoid=["090035001001000"]
+        )
+        assert float(ami[0]) == pytest.approx(89_700.0, abs=1.0)
+        assert float(lil[0]) == pytest.approx(47_600.0, abs=1.0)

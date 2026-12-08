@@ -642,12 +642,26 @@ class _PreprocessedUSSituation(dict):
     """Marker dict subclass preventing double geography resolution on one build."""
 
 
+_COARSE_US_GEO_KEYS: frozenset[str] = frozenset(
+    {
+        "state_fips",
+        "state_code",
+        "state_name",
+        "state_code_str",
+        "county_fips",
+        "county",
+        "county_str",
+    }
+)
+
+
 def resolve_situation_geography(
     situation: dict[str, Any],
     default_period: Any = None,
     *,
     inferred_slots_out: dict[str, set[int]] | None = None,
     post_supplied_out: dict[int, set[tuple[str, str]]] | None = None,
+    coarse_slots_out: dict[str, set[int]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a situation dict to ``block_geoid``."""
     import copy
@@ -659,6 +673,8 @@ def resolve_situation_geography(
             inferred_slots_out.clear()
         if post_supplied_out is not None:
             post_supplied_out.clear()
+        if coarse_slots_out is not None:
+            coarse_slots_out.clear()
         return situation
 
     axis_vars_by_hh: dict[int, set[str]] = {}
@@ -717,6 +733,7 @@ def resolve_situation_geography(
     # territory/non-territory interactions in the same year can be aligned.
     hh_plans: list[dict[str, Any]] = []
     inferred_carry_slots: dict[str, set[int]] = {}
+    coarse_geo_slots: dict[str, set[int]] = {}
     territory_sf_years: set[str] = set()
     territory_cf_years: set[str] = set()
     military_sc_years: set[str] = set()
@@ -769,6 +786,7 @@ def resolve_situation_geography(
                 non_territory_years.update(default_years)
                 for y in default_years:
                     inferred_carry_slots.setdefault(y, set()).add(hh_idx)
+                    coarse_geo_slots.setdefault(y, set()).add(hh_idx)
                 hh_plans.append(
                     {
                         "hh_data": hh_data,
@@ -849,6 +867,7 @@ def resolve_situation_geography(
                 non_territory_years.update(default_years)
                 for y in default_years:
                     inferred_carry_slots.setdefault(y, set()).add(hh_idx)
+                    coarse_geo_slots.setdefault(y, set()).add(hh_idx)
                 hh_plans.append(
                     {
                         "hh_data": hh_data,
@@ -879,6 +898,8 @@ def resolve_situation_geography(
         any_military = False
         all_outlying = True
         for p_str, p_constraints in period_constraints.items():
+            if all(k in _COARSE_US_GEO_KEYS for k in p_constraints):
+                coarse_geo_slots.setdefault(p_str, set()).add(hh_idx)
             resolved = resolve_block_geoid(p_constraints)
             if resolved.state_fips is not None:
                 resolved_state_fips[p_str] = resolved.state_fips
@@ -924,6 +945,7 @@ def resolve_situation_geography(
             last_cf: str | None = None
             last_pz: str | None = None
             last_pz3: str | None = None
+            last_coarse = False
             for y in sorted_geo_years:
                 if y in resolved_blocks:
                     last_bg = resolved_blocks[y]
@@ -932,9 +954,12 @@ def resolve_situation_geography(
                     last_cf = resolved_county_fips.get(y)
                     last_pz = resolved_zip_codes.get(y)
                     last_pz3 = resolved_zip3_codes.get(y)
+                    last_coarse = hh_idx in coarse_geo_slots.get(y, set())
                 elif last_bg is not None:
                     resolved_blocks[y] = last_bg
                     inferred_carry_slots.setdefault(y, set()).add(hh_idx)
+                    if last_coarse:
+                        coarse_geo_slots.setdefault(y, set()).add(hh_idx)
                     if last_sf is not None:
                         resolved_state_fips[y] = last_sf
                         if not last_bg:
@@ -1172,6 +1197,10 @@ def resolve_situation_geography(
         inferred_slots_out.clear()
         for y, idxs in inferred_carry_slots.items():
             inferred_slots_out[y] = set(idxs)
+    if coarse_slots_out is not None:
+        coarse_slots_out.clear()
+        for y, idxs in coarse_geo_slots.items():
+            coarse_slots_out[y] = set(idxs)
 
     if post_supplied_out is not None:
         post_supplied_out.clear()
@@ -2973,6 +3002,23 @@ def reconcile_dataset_geography(
                         and _cf_probe_raw.isdigit()
                     ):
                         probe_loc["county_fips"] = _cf_probe_raw
+                    elif (
+                        1 <= len(_cf_probe_raw) <= 3
+                        and _cf_probe_raw.isascii()
+                        and _cf_probe_raw.isdigit()
+                        and int(_cf_probe_raw) > 0
+                    ):
+                        if explicit_sf[i] is not None and explicit_sf[i] > 0:
+                            probe_loc["county_fips"] = (
+                                f"{explicit_sf[i]:02d}{int(_cf_probe_raw):03d}"
+                            )
+                        else:
+                            expanded_probe_cf = _expand_short_county_for_constraints(
+                                _cf_probe_raw, probe_loc, fallback_sf=None
+                            )
+                            if expanded_probe_cf:
+                                probe_loc["county_fips"] = expanded_probe_cf
+                                probe_loc["state_fips"] = int(expanded_probe_cf[:2])
                     if explicit_tract_raw[i]:
                         probe_loc["tract_geoid"] = explicit_tract_raw[i]
                     if explicit_place_raw[i]:
@@ -4487,6 +4533,11 @@ def _resolve_simulation_geography_impl(
     inferred_slots: dict[str, set[int]] = dict(
         getattr(simulation, "_inferred_geo_slots", None) or {}
     )
+    coarse_slots: dict[str, set[int]] = {
+        k: set(v)
+        for k, v in (getattr(simulation, "_coarse_geo_slots", None) or {}).items()
+    }
+    prev_coarse_by_row: list[bool] = [True] * n_households
 
     for y_str in sorted(row_constraints_by_year):
         rows = row_constraints_by_year[y_str]
@@ -4510,9 +4561,17 @@ def _resolve_simulation_geography_impl(
                 )
                 prev_resolved_by_row[idx] = res
                 inferred_slots.setdefault(y_str, set()).add(idx)
+                if prev_coarse_by_row[idx]:
+                    coarse_slots.setdefault(y_str, set()).add(idx)
             else:
                 res = resolve_block_geoid(row_dict)
                 prev_resolved_by_row[idx] = res
+                is_coarse_row = all(k in _COARSE_US_GEO_KEYS for k in row_dict)
+                prev_coarse_by_row[idx] = is_coarse_row
+                if is_coarse_row:
+                    coarse_slots.setdefault(y_str, set()).add(idx)
+                elif y_str in coarse_slots:
+                    coarse_slots[y_str].discard(idx)
             if res.is_outlying_territory:
                 any_territory = True
                 if res.state_code in SUPPORTED_PASSTHROUGH_STATE_CODES:
@@ -4673,6 +4732,7 @@ def _resolve_simulation_geography_impl(
                         delete_input_values(holder, p)
 
     simulation._inferred_geo_slots = inferred_slots
+    simulation._coarse_geo_slots = coarse_slots
 
 
 def prepare_post_init_geography_input(
@@ -5129,7 +5189,23 @@ def prepare_post_init_geography_input(
             for idx, raw_z in enumerate(np.asarray(zc_arr).tolist()[:n_hh]):
                 if zip_search_done[idx]:
                     continue
-                z_s = _clean_geo_str(raw_z)
+                if (
+                    isinstance(raw_z, (float, np.floating))
+                    and np.isfinite(raw_z)
+                    and float(raw_z).is_integer()
+                ):
+                    z_s = str(int(raw_z))
+                else:
+                    z_s = _clean_geo_str(raw_z)
+                    if (
+                        len(z_s) == 10
+                        and z_s[5] == "-"
+                        and z_s[:5].isascii()
+                        and z_s[:5].isdigit()
+                        and z_s[6:].isascii()
+                        and z_s[6:].isdigit()
+                    ):
+                        z_s = z_s[:5]
                 if z_s and z_s.isascii() and z_s.isdigit() and 1 <= int(z_s) <= 99950:
                     z_pad = z_s.zfill(5)
                     bg_zcta = str(cur_bg_zctas[idx] or "")
@@ -5191,7 +5267,14 @@ def prepare_post_init_geography_input(
             for idx, raw_z3 in enumerate(np.asarray(z3_arr).tolist()[:n_hh]):
                 if z3_done[idx]:
                     continue
-                z3_s = _clean_geo_str(raw_z3)
+                if (
+                    isinstance(raw_z3, (float, np.floating))
+                    and np.isfinite(raw_z3)
+                    and float(raw_z3).is_integer()
+                ):
+                    z3_s = str(int(raw_z3))
+                else:
+                    z3_s = _clean_geo_str(raw_z3)
                 if z3_s and z3_s.isascii() and z3_s.isdigit() and 1 <= int(z3_s) <= 999:
                     existing_preserved_zip3s[idx] = z3_s.zfill(3)
                     z3_done[idx] = True
@@ -5845,6 +5928,19 @@ def apply_post_init_geography_input(
         else:
             inferred_slots.pop(y_str, None)
         simulation._inferred_geo_slots = inferred_slots
+        coarse_slots_post = {
+            k: set(v)
+            for k, v in (getattr(simulation, "_coarse_geo_slots", None) or {}).items()
+        }
+        if edited_indices:
+            if prepared["variable_name"] not in _COARSE_US_GEO_KEYS:
+                if y_str in coarse_slots_post:
+                    coarse_slots_post[y_str] -= edited_indices
+                if "__scalar__" in coarse_slots_post:
+                    coarse_slots_post["__scalar__"] -= edited_indices
+            else:
+                coarse_slots_post.setdefault(y_str, set()).update(edited_indices)
+        simulation._coarse_geo_slots = coarse_slots_post
         simulation._geo_barrier_slots = barrier_slots
         simulation._explicit_move_slots = explicit_move_slots
         if edited_indices:
@@ -6708,6 +6804,7 @@ def _commit_staged_us_simulation(target, staging) -> None:
     if hasattr(target, "_store_history") and hasattr(staging, "_store_history"):
         target._store_history = staging._store_history
     target._inferred_geo_slots = getattr(staging, "_inferred_geo_slots", {})
+    target._coarse_geo_slots = getattr(staging, "_coarse_geo_slots", {})
     target._geo_barrier_slots = getattr(staging, "_geo_barrier_slots", {})
     target._explicit_move_slots = getattr(staging, "_explicit_move_slots", {})
     target._dataset_year_geo_constraints = getattr(
@@ -7026,6 +7123,7 @@ def install_geography_spine_sync() -> None:
         call_input = input_dict
         local_inferred_slots: dict[str, set[int]] | None = None
         local_post_supplied: dict[int, set[tuple[str, str]]] | None = None
+        local_coarse_slots: dict[str, set[int]] | None = None
         if is_us:
             (
                 axis_targets_by_var_year,
@@ -7038,11 +7136,13 @@ def install_geography_spine_sync() -> None:
             ):
                 local_inferred_slots = {}
                 local_post_supplied = {}
+                local_coarse_slots = {}
                 call_input = resolve_situation_geography(
                     input_dict,
                     default_period=self.default_period,
                     inferred_slots_out=local_inferred_slots,
                     post_supplied_out=local_post_supplied,
+                    coarse_slots_out=local_coarse_slots,
                 )
         use_staging = is_us and _is_populated_us_simulation(simulation)
         if use_staging:
@@ -7076,6 +7176,25 @@ def install_geography_spine_sync() -> None:
                     else:
                         sim._inferred_geo_slots = {
                             k: set(v) for k, v in local_inferred_slots.items()
+                        }
+                if local_coarse_slots is not None:
+                    n_hh = sim.household.count
+                    if (
+                        proto_hh_count
+                        and proto_hh_count > 0
+                        and n_hh > proto_hh_count
+                        and n_hh % proto_hh_count == 0
+                    ):
+                        copies = n_hh // proto_hh_count
+                        sim._coarse_geo_slots = {
+                            k: {
+                                c * proto_hh_count + i for c in range(copies) for i in v
+                            }
+                            for k, v in local_coarse_slots.items()
+                        }
+                    else:
+                        sim._coarse_geo_slots = {
+                            k: set(v) for k, v in local_coarse_slots.items()
                         }
                 if axis_targets_by_var_year or axis_targets_any_year:
                     resolve_simulation_geography(
@@ -7207,6 +7326,22 @@ def reconcile_us_household_frame_for_scoping(
             else:
                 ids = np.arange(1, len(df_f) + 1, dtype=np.int64)
         n_rows = len(df_f)
+        bg_states_by_row: list[str] = [""] * n_rows
+        if "block_geoid" in df_f.columns:
+            for row_idx, raw_bg_v in enumerate(
+                df_f["block_geoid"].to_numpy(dtype=object, na_value=None).tolist()
+            ):
+                if raw_bg_v is None or bool(pd.isna(raw_bg_v)):
+                    continue
+                bg_s = (
+                    raw_bg_v.decode("utf-8")
+                    if isinstance(raw_bg_v, bytes)
+                    else str(raw_bg_v)
+                ).strip()
+                if len(bg_s) == 15 and bg_s.isascii() and bg_s.isdigit():
+                    bg_states_by_row[row_idx] = STATE_FIPS_TO_CODE.get(
+                        int(bg_s[:2]), ""
+                    )
         hh_min: dict[str, Any] = {
             "household_id": ids,
             "household_weight": np.ones(n_rows, dtype=np.float64),
@@ -7220,8 +7355,8 @@ def reconcile_us_household_frame_for_scoping(
             if col == "state_code_str" and "state_code_str" in hh_min:
                 raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
                 merged_scs = []
-                for cur_v, new_v in zip(
-                    list(hh_min["state_code_str"]), raw_items, strict=True
+                for row_idx, (cur_v, new_v) in enumerate(
+                    zip(list(hh_min["state_code_str"]), raw_items, strict=True)
                 ):
                     cur_s = (
                         cur_v.decode("utf-8")
@@ -7238,6 +7373,9 @@ def reconcile_us_household_frame_for_scoping(
                         )
                     ).strip()
                     if cur_s and new_s and cur_s.upper() != new_s.upper():
+                        if bg_states_by_row[row_idx]:
+                            merged_scs.append(bg_states_by_row[row_idx])
+                            continue
                         raise GeographyConflictError(
                             f"Conflicting state_code_str={new_s!r} and {cur_s!r}."
                         )
@@ -7266,8 +7404,8 @@ def reconcile_us_household_frame_for_scoping(
                         hh_min["state_code_str"] = np.array(decoded, dtype=object)
                     else:
                         merged_scs = []
-                        for cur_v, new_v in zip(
-                            list(existing_scs), decoded, strict=True
+                        for row_idx, (cur_v, new_v) in enumerate(
+                            zip(list(existing_scs), decoded, strict=True)
                         ):
                             cur_s = (
                                 cur_v.decode("utf-8")
@@ -7280,6 +7418,9 @@ def reconcile_us_household_frame_for_scoping(
                             ).strip()
                             new_s = new_v.strip()
                             if cur_s and new_s and cur_s.upper() != new_s.upper():
+                                if bg_states_by_row[row_idx]:
+                                    merged_scs.append(bg_states_by_row[row_idx])
+                                    continue
                                 raise GeographyConflictError(
                                     f"Conflicting {col}={new_s!r} and state_code_str={cur_s!r}."
                                 )
@@ -7339,7 +7480,17 @@ def reconcile_us_household_frame_for_scoping(
                         [
                             ""
                             if (v is None or bool(pd.isna(v)))
-                            else (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                            else (
+                                str(int(v))
+                                if isinstance(v, (float, np.floating))
+                                and np.isfinite(v)
+                                and float(v).is_integer()
+                                else (
+                                    v.decode("utf-8")
+                                    if isinstance(v, bytes)
+                                    else str(v)
+                                )
+                            )
                             for v in raw_items
                         ],
                         dtype=object,

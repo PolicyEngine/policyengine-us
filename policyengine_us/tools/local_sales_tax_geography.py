@@ -132,7 +132,12 @@ def sales_tax_location(household, period):
     state_fips = state.map(state_fips_by_state_code()).fillna("")
     supplied_county_fips = _supplied_input(household, period, "county_fips")
     if supplied_county_fips is not None:
-        county = pd.Series(np.asarray(supplied_county_fips)).astype(str)
+        county = (
+            pd.Series(np.asarray(supplied_county_fips))
+            .astype(str)
+            .str.strip()
+            .str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
+        )
     else:
         county = pd.Series([""] * len(state), index=state.index, dtype=str)
     county = county.where(county.str.fullmatch(r"\d{1,5}"), "").str.zfill(5)
@@ -158,6 +163,36 @@ def sales_tax_location(household, period):
             )
             enum_county = enum_county.where(enum_county.str[:2] == state_fips, "")
             county = county.where(county != "", enum_county)
+
+    if (county == "").any():
+        supplied_county_str = _supplied_input(household, period, "county_str")
+        if supplied_county_str is not None:
+            from policyengine_us.tools.geography.block_resolver import (
+                _county_lookup_tables,
+            )
+
+            name_to_fips, value_to_fips, _ = _county_lookup_tables()
+            str_counties = []
+            for raw_cs in np.asarray(supplied_county_str).tolist():
+                cs_s = (
+                    raw_cs.decode("utf-8")
+                    if isinstance(raw_cs, bytes)
+                    else str(raw_cs or "")
+                ).strip()
+                upper = cs_s.upper()
+                mapped = (
+                    name_to_fips.get(upper) or value_to_fips.get(upper)
+                    if upper and upper != "UNKNOWN"
+                    else None
+                )
+                str_counties.append(mapped or "")
+            str_county_series = pd.Series(str_counties, index=state.index, dtype=str)
+            str_county_series = str_county_series.where(
+                (str_county_series.str[:2] == state_fips)
+                & str_county_series.isin(valid_counties),
+                "",
+            )
+            county = county.where(county != "", str_county_series)
 
     place = pd.Series(household("place_fips", period)).astype(str)
     is_geoid = place.str.fullmatch(r"\d{7}")

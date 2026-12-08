@@ -124,12 +124,14 @@ def _resolve_income_limit_rows(
                 ].to_numpy()
 
     # Fallback across years (preferring latest year <= requested, then earliest > requested),
-    # checking CT planning region and historical predecessor codes for rows still missing.
+    # checking CT planning region (for FY2025+ post-transition years) and historical
+    # predecessor codes for rows still missing.
     missing = result[columns[0]].isna()
     if missing.any():
         fallback_table = _income_limits_for_year(year)[["county_fips", *columns]]
         if (
-            block_geoid is not None
+            year >= 2025
+            and block_geoid is not None
             and df.loc[missing, "county_fips"].str.startswith("09").any()
         ):
             from microcosm.geo.countries.us import ct_tract_to_planning_region_map
