@@ -451,7 +451,11 @@ def install_ltss_input_sync():
                         np.asarray(array, dtype=prev_arr.dtype), prev_arr.shape
                     ).copy()
         result = orig_holder_set_input(holder, period, orig_arg, branch_name)
-        if init_unchanged or _IN_SYNC.get():
+        if (
+            init_unchanged
+            or _IN_SYNC.get()
+            or getattr(holder.variable, "is_neutralized", False)
+        ):
             return result
         if sim is None or not _ltss_enabled(sim):
             return result

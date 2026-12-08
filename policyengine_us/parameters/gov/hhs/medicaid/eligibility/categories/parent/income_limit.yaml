@@ -291,7 +291,7 @@ UT:
   # Source conflict: Utah set 55% FPL; CMS's 2018 table reports 44%.
   # Add the five-point MAGI disregard to Utah's state standard.
   2018-01-01: 0.60
-  # Utah's household-size dollar schedule overrides this entry in 2020.
+  # Utah's household-size dollar schedule overrides the fallback from 2020 onward.
   2021-01-01: 0.46
 VA:
   # The state dollar schedule overrides this entry in 2018-2020.

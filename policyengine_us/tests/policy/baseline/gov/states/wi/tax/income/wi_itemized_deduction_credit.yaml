@@ -954,12 +954,12 @@
     # Line 10: 17,000 - 5,100 = 11,900. Line 12: 5,100 - 6,000 < 0, so 0.
     # Line 15: 11,900 + 0 = 11,900.
     wi_itemized_deduction_credit_medical_expense_deduction: 11_900
-    # Standard deduction on Wisconsin income of 40,000 - 6,000 = 34,000:
-    # 13,560 - 12% x (34,000 - 19,550) = 11,826.
-    wi_standard_deduction: 11_826
-    # (11,900 - 11,826) x 5% = 3.70. With the full 17,000: 258.70.
-    wi_itemized_deduction_credit_potential: 3.7
-    wi_itemized_deduction_credit: 3.7
-    # Taxable income 40,000 - 6,000 - 11,826 - 700 = 21,474; tax
-    # 14,680 x 3.5% + (21,474 - 14,680) x 4.4% = 812.736; less 3.70.
-    wi_income_tax: 809.036
+    # Wisconsin income is 40,000 - 6,000 = 34,000. The 2025 row midpoint
+    # gives 13,560 - 12% x (34,250 - 19,550) = 11,796.
+    wi_standard_deduction: 11_796
+    # (11,900 - 11,796) x 5% = 5.20.
+    wi_itemized_deduction_credit_potential: 5.2
+    wi_itemized_deduction_credit: 5.2
+    # Taxable income is 34,000 - 11,796 - 700 = 21,504.
+    # Tax is 14,680 x 3.5% + (21,504 - 14,680) x 4.4% - 5.20 = 808.856.
+    wi_income_tax: 808.856
