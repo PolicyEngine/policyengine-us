@@ -4,3 +4,5 @@ Source SHA-256: 28d4ec98debc9afc1d8504fea73292b445f0869671c58c76c2621c2283baad2f
 Extraction: Selected text from Family Size Adjustments, PDF page 7.
 
 HUD rounds income limits up to the nearest $50. Local agencies may round income limits for nine or more persons to the nearest $50,
+
+Review paraphrase of the rest of the sentence: Local agencies may also use the unrounded limits for families of nine or more. The live PDF returned an empty response during the follow-up review.

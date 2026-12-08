@@ -1,0 +1,6 @@
+Source: https://www.govinfo.gov/content/pkg/FR-2026-09-01/pdf/2026-17891.pdf#page=1
+Retrieved: 2026-12-08
+Source SHA-256: a4e7b5688bf970e0daccbe7372466f7fda74ae857ab7bd9b1b22377694e0bab4
+Extraction: Effective date from PDF page 1 (91 FR 56156).
+
+Effective Date of FY 2027 FMRs: October 1, 2026, unless HUD receives a valid request for reevaluation of specific area FMRs as described below.

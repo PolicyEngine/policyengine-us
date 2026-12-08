@@ -1,0 +1,14 @@
+Source: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+Retrieved: 2026-12-03
+Source SHA-256: 2614623c6d6b4c8199ed0771cab02b493377e9c18c40cae3227e09d8be7b2862
+Extraction: Selected cells and formula excerpts from the official workbook, read as XLSX XML.
+
+Calculator!G11 and G12 (family size argument): IF(Household_Size>8,8,Household_Size)
+Calculator!G13 (bedroom argument): IF(Household_Size>4,4,Household_Size)
+Calculator!G14: MIN(G10*10%,2500)
+Calculator!G17 (credit before sharing): ROUND(IF(G8="YES",Base_Credit_Subsidized*(G9/G7)+(G7-G9)/G7*Base_Credit,Base_Rebate_Amount)*Percent_Rebate_Claimable,0)
+Defined names: Base_Credit_Subsidized = Calculator!$G$14, Percent_Rebate_Claimable = Calculator!$G$15
+Base Credit Amounts!B9: Chittenden
+Base Credit Amounts!F9 (four exemptions): 2500
+2025 Income Limits!J8 (eight-person Chittenden ELI): 54150
+2025 Income Limits!J27 (eight-person Chittenden partial-credit limit): 111410
