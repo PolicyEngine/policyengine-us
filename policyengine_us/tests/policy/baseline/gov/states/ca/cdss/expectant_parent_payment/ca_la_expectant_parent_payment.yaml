@@ -10,6 +10,17 @@
   input:
     ca_la_expectant_parent_payment_eligible: False
   output:
+    ca_la_expectant_parent_payment: 0  # 12 ineligible months * $0 per month.
+
+- name: Foster youth who never becomes eligible receives no annual payment
+  period: 2022
+  input:
+    state_code: CA
+    age: 19
+    is_in_foster_care: {2022-01: true}
+    current_pregnancy_month: {2022-01: 6, 2022-02: 0}
+  output:
+    # Month 6 is below 7. Zero eligible months yield $0 for the year.
     ca_la_expectant_parent_payment: 0
 
 - name: San Diego foster parent receives the home-based expectant rate
@@ -45,7 +56,7 @@
     is_in_foster_care: true
     current_pregnancy_month: 8
   output:
-    ca_la_expectant_parent_payment: 0  # $0 * 1 month; program starts January 2022.
+    ca_la_expectant_parent_payment: 0  # $0 for 0 eligible months before January 2022.
 
 
 - name: Home-based expectant parent payment in 2021-12
@@ -57,7 +68,7 @@
     is_in_foster_care: true
     current_pregnancy_month: 8
   output:
-    ca_la_expectant_parent_payment: 0  # $0 * 1 month; program starts January 2022.
+    ca_la_expectant_parent_payment: 0  # $0 for 0 eligible months before January 2022.
 
 
 - name: Home-based expectant parent payment in 2022-01
@@ -118,7 +129,7 @@
     is_in_foster_care_group_home: true
     current_pregnancy_month: 8
   output:
-    ca_la_expectant_parent_payment: 0  # $0 * 1 month; program starts January 2022.
+    ca_la_expectant_parent_payment: 0  # $0 for 0 eligible months before January 2022.
 
 
 - name: Group home expectant parent payment in 2026-06
