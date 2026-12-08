@@ -23,7 +23,9 @@ class pell_grant_dependent_other_allowances(Variable):
     def formula(person, period, parameters):
         if not parameters(period).gov.ed.pell_grant.uses_sai:
             return 0
-        return add(
+        # Both lines come from a dependent student's own return.
+        is_dependent = person("is_tax_unit_dependent", period)
+        allowances = add(
             person,
             period,
             [
@@ -31,3 +33,4 @@ class pell_grant_dependent_other_allowances(Variable):
                 "pell_grant_dependent_payroll_tax_allowance",
             ],
         )
+        return where(is_dependent, allowances, 0)

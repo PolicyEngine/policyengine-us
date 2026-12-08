@@ -10,10 +10,10 @@ class pell_grant_dependent_income_tax_paid(Variable):
         "Federal income tax paid on a dependent student's own return (Form "
         "1040 line 24), Formula A line 23 of the Student Aid Index formula. "
         "The model does not compute a dependent's own return tax, so this is "
-        "an input."
+        "an input. Only a tax unit dependent's value counts, applied in "
+        "pell_grant_dependent_other_allowances."
     )
     definition_period = YEAR
-    defined_for = "is_tax_unit_dependent"
     reference = (
         "https://www.law.cornell.edu/uscode/text/20/1087oo#g",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=13",
