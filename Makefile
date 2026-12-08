@@ -250,13 +250,10 @@ test-yaml-no-structural-other-household:
 test-yaml-no-structural-other-contrib:
 	# ubi_center is microsim-heavy → per-file, one ~4 GB peak at a time.
 	$(BATCH) $(TESTS)/policy/baseline/contrib/ubi_center --mode per-file --workers 1
-	# baseline/contrib/states peaked 12.2 GB as a single per-subdir batch on
-	# CI run 28698452678, and its yamls sit two levels deep (states/ri/*/),
-	# so per-subdir here would still yield one big "ri" batch — per-file
-	# gives each reform yaml its own subprocess instead.
-	$(BATCH) $(TESTS)/policy/baseline/contrib/states --mode per-file --workers 1
-	# Other contrib subdirs (biden + any future folder) auto-fan out.
-	$(BATCH) $(TESTS)/policy/baseline/contrib --exclude ubi_center,states --mode per-subdir --workers 1
+	# Other baseline/contrib subdirs (trump + any future folder) auto-fan out.
+	# Tests that apply a structural reform belong under policy/contrib, where
+	# the selective runner maps reform changes and the structural shards run them.
+	$(BATCH) $(TESTS)/policy/baseline/contrib --exclude ubi_center --mode per-subdir --workers 1
 test-yaml-reform:
 	# Reforms are force-applied and deepcopy the full parameter tree
 	# (~5.5 GB peak/file for ctc_linear_phase_out and winship, measured).

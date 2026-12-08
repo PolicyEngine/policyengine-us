@@ -1,13 +1,53 @@
 description: The Department of Health and Human Services sets this minimum community spouse resource allowance under the Medicaid long-term services and supports program.
 values:
-  2026-01-01: 32_532
+  1989-09-30: 12_000
+  1990-01-01: 12_520.87
+  1991-01-01: 13_292.15
+  1992-01-01: 13_742.9
+  1993-01-01: 14_153.59
+  1994-01-01: 14_534.22
+  1995-01-01: 14_964.94
+  1996-01-01: 15_345.58
+  1997-01-01: 15_806.34
+  1998-01-01: 16_146.91
+  1999-01-01: 16_387.31
+  2000-01-01: 16_818.03
+  2001-01-01: 17_399
+  2002-01-01: 17_859.77
+  2003-01-01: 18_130.22
+  2004-01-01: 18_550.92
+  2005-01-01: 19_021.7
+  2006-01-01: 19_913.19
+  2007-01-01: 20_323.87
+  2008-01-01: 20_883.81
+  2009-01-01: 21_914.82
+  2010-01-01: 21_632.95
+  2011-01-01: 21_880.37
+  2012-01-01: 22_726.78
+  2013-01-01: 23_179.33
+  2014-01-01: 23_453.99
+  2015-01-01: 23_842.84
+  2016-01-01: 23_834.22
+  2017-01-01: 24_183.11
+  2018-01-01: 24_723.11
+  2019-01-01: 25_286.04
+  2020-01-01: 25_718.76
+  2021-01-01: 26_071.45
+  2022-01-01: 27_476.79
+  2023-01-01: 29_730.35
+  2024-01-01: 30_830.28
+  2025-01-01: 31_582.74
+  2026-01-01: 32_534.22
+  2027-01-01: 33_750.25
 
 metadata:
   unit: currency-USD
   period: year
   label: Federal minimum Medicaid LTSS community spouse resource allowance
   reference:
-    - title: Updated 2026 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, April 27, 2026
-      href: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
-    - title: 42 USC 1396r-5(f)(2)(A)(i) and (g) - Community spouse resource allowance and indexing
+    - title: 42 USC 1396r-5(f)(2)(A)(i) and (g) - Community spouse resource allowance and direct CPI-U indexing (initial $12,000 floor eff. September 30, 1989)
       href: https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2
+    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0)
+      href: https://data.bls.gov/timeseries/CUUR0000SA0
+    - title: 2027 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, November 24, 2026
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3

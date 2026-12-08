@@ -104,7 +104,6 @@ EXPECTED = {
     "after_school_expenses": CPI_U,
     "care_and_support_costs": CPI_U,
     "qualified_tuition_expenses": CPI_U,
-    "tuition_and_fees": CPI_U,
     "k12_tuition_and_fees": CPI_U,
     "pre_subsidy_electricity_expense": CPI_U,
     "gas_expense": CPI_U,

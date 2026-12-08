@@ -1,7 +1,58 @@
-description: The US limits the itemized deductions to filers with adjusted gross income over this amount, based on filing status.
+description: The US limits itemized deductions, and phases out personal exemptions, for filers with adjusted gross income over this amount, based on filing status.
+metadata:
+  label: Itemized deductions and personal exemptions applicable amount
+  period: year
+  unit: currency-USD
+  breakdown:
+    - filing_status
+  # Section 151(d)(3) has phased out personal exemptions above this amount
+  # since 2013. Before 2010 it had its own thresholds, which the model does not
+  # hold; the personal exemption parameters start in 2013.
+  # Keep CBO's legacy forecasts for counterfactual reforms; section 68 no
+  # longer uses this amount from 2026 and personal exemptions stay suspended.
+  # Project from the final forecast year. Section 68(b)(2) rounds the indexed
+  # amounts down to $50, and 68(b)(1)(D) gives separate filers half the joint
+  # amount after that rounding, so separate filers round down to $25.
+  uprating: gov.irs.uprating
+  reference:
+    - title: 26 U.S.C. 68(b) (2024 edition), applicable amount and inflation adjustment
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec68.htm
+    - title: 26 U.S. Code § 151(d)(3)(A) - Phaseout above the section 68(b) applicable amount
+      href: https://www.law.cornell.edu/uscode/text/26/151#d_3_A
+    - title: 2009 Instructions for Schedule A (Form 1040), Itemized Deductions Worksheet—Line 29
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2009.pdf#page=11
+    - title: 2013 Instruction 1040 Schedule A
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2013.pdf#page=13
+    - title: 2014 Instruction 1040 Schedule A
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2014.pdf#page=12
+    - title: 2015 Instruction 1040 Schedule A
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2015.pdf#page=12
+    - title: 2016 Instructions for Schedule A (Form 1040)
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2016.pdf#page=12
+    - title: 2017 Instructions for Schedule A (Form 1040)
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2017.pdf#page=1
+    # Personal exemption phaseout thresholds for 2014-2017, section 3.24 (3.23
+    # in 2014).
+    - title: Rev. Proc. 2013-35, section 3.23(2) (2014)
+      href: https://www.irs.gov/pub/irs-drop/rp-13-35.pdf#page=16
+    - title: Rev. Proc. 2014-61, section 3.24(2) (2015)
+      href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=16
+    - title: "Rev. Proc. 2015-53, section 3.24(2) (2016) #page 16-17"
+      href: https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=16
+    - title: Rev. Proc. 2016-55, section 3.24(2) (2017)
+      href: https://www.irs.gov/pub/irs-drop/rp-16-55.pdf#page=18
+    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
+      # 1. Tax Parameters.
+      href: https://www.cbo.gov/system/files/2024-02/53724-2024-02-Tax-Parameters.xlsx
+    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Jan 2025
+      # 1. Tax Parameters.
+      href: https://www.cbo.gov/system/files/2025-01/53724-2025-01-Tax-Parameters.xlsx
+    - title: CBO January 2025 tax parameter forecasts
+      href: https://raw.githubusercontent.com/US-CBO/cbo-data/main/data/budget/tax_parameters/annual_cy_2025-01.csv
+
 JOINT:
   values:
-    2009-01-01: 250_200
+    2009-01-01: 166_800
     2010-01-01: .inf
     2013-01-01: 300_000
     2014-01-01: 305_050
@@ -20,6 +71,14 @@ JOINT:
     2033-01-01: 468_600
     2034-01-01: 477_900
     2035-01-01: 487_400
+  metadata:
+    unit: currency-USD
+    uprating:
+      parameter: gov.irs.uprating
+      rounding:
+        type: downwards
+        interval: 50
+
 SINGLE:
   values:
     2009-01-01: 166_800
@@ -41,9 +100,17 @@ SINGLE:
     2033-01-01: 390_500
     2034-01-01: 398_250
     2035-01-01: 406_200
+  metadata:
+    unit: currency-USD
+    uprating:
+      parameter: gov.irs.uprating
+      rounding:
+        type: downwards
+        interval: 50
+
 SEPARATE:
   values:
-    2009-01-01: 125_100
+    2009-01-01: 83_400
     2010-01-01: .inf
     2013-01-01: 150_000
     2014-01-01: 152_525
@@ -62,9 +129,17 @@ SEPARATE:
     2033-01-01: 234_300
     2034-01-01: 238_950
     2035-01-01: 243_700
+  metadata:
+    unit: currency-USD
+    uprating:
+      parameter: gov.irs.uprating
+      rounding:
+        type: downwards
+        interval: 25
+
 HEAD_OF_HOUSEHOLD:
   values:
-    2009-01-01: 208_500
+    2009-01-01: 166_800
     2010-01-01: .inf
     2013-01-01: 275_000
     2014-01-01: 279_650
@@ -83,9 +158,17 @@ HEAD_OF_HOUSEHOLD:
     2033-01-01: 429_550
     2034-01-01: 438_100
     2035-01-01: 446_800
-SURVIVING_SPOUSE: # Same as joint
+  metadata:
+    unit: currency-USD
+    uprating:
+      parameter: gov.irs.uprating
+      rounding:
+        type: downwards
+        interval: 50
+
+SURVIVING_SPOUSE:
   values:
-    2009-01-01: 250_200
+    2009-01-01: 166_800
     2010-01-01: .inf
     2013-01-01: 300_000
     2014-01-01: 305_050
@@ -104,37 +187,10 @@ SURVIVING_SPOUSE: # Same as joint
     2033-01-01: 468_600
     2034-01-01: 477_900
     2035-01-01: 487_400
-metadata:
-  propagate_metadata_to_children: true
-  uprating:
-    parameter: gov.irs.uprating
-    rounding:
-      type: downwards
-      interval: 50
-  label: Itemized deductions applicable amount
-  period: year
-  unit: currency-USD
-  breakdown:
-  - filing_status
-  reference:
-    # This section of the legal code was repealed between 2010-2012 and 2018-2025.
-  - title: 26 U.S. Code § 68 - Overall limitation on itemized deductions (b)(1)
-    href: https://www.law.cornell.edu/uscode/text/26/68#b_1
-  - title: 2009 Form 1040 - Limit on Itemized Deductions
-    href: https://www.irs.gov/pub/irs-prior/i1040gi--2009.pdf#page=6
-  - title: 2013 Instruction 1040 Schedule A
-    href: https://www.irs.gov/pub/irs-prior/i1040sca--2013.pdf#page=13
-  - title: 2014 Instruction 1040 Schedule A
-    href: https://www.irs.gov/pub/irs-prior/i1040sca--2014.pdf#page=12
-  - title: 2015 Instruction 1040 Schedule A
-    href: https://www.irs.gov/pub/irs-prior/i1040sca--2015.pdf#page=12
-  - title: 2016 Instructions for Schedule A (Form 1040)
-    href: https://www.irs.gov/pub/irs-prior/i1040sca--2016.pdf#page=12
-  - title: 2017 Instructions for Schedule A (Form 1040)
-    href: https://www.irs.gov/pub/irs-prior/i1040sca--2017.pdf#page=1
-  - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
-      # 1. Tax Parameters.
-    href: https://www.cbo.gov/system/files/2024-02/53724-2024-02-Tax-Parameters.xlsx
-  - title: CBO Tax Parameters and Effective Marginal Tax Rates | Jan 2025
-      # 1. Tax Parameters.
-    href: https://www.cbo.gov/system/files/2025-01/53724-2025-01-Tax-Parameters.xlsx
+  metadata:
+    unit: currency-USD
+    uprating:
+      parameter: gov.irs.uprating
+      rounding:
+        type: downwards
+        interval: 50

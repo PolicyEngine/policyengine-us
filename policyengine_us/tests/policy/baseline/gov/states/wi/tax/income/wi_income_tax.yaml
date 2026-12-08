@@ -3,7 +3,7 @@
 # Verifies that state_income_tax equals wi_income_tax when the
 # retirement income exclusion path produces a lower tax.
 - name: WI retirement exclusion reflected in state_income_tax
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -23,9 +23,22 @@
         members: [person1]
         state_code: WI
   output:
+    # The modeled Medicare Part B premium with its income-related adjustment
+    # is subtracted on Schedule SB line 6. Federal AGI of about 203,450
+    # (186,935 plus 85% of the 19,429 of Social Security), deflated to two
+    # years prior (about 178,604), falls in the 2025 single 167,001-200,000
+    # tier: (185 + 295.90) x 12 = 5,770.80. Wisconsin income leaves out
+    # Social Security and 30% of the long-term gain:
+    # 18,145 + 11,677 + 85,655 x 70% + 71,458 - 5,770.80 = 155,467.70.
+    # At 155,467.70 the deduction is 0. Line 16 reduces income to
+    # 155,467.70 - 24,000 = 131,467.70. The 2025 table midpoint of
+    # 131,250 gives a deduction of 13,560 - 12% x (131,250 - 19,550) = 156.
+    # Exclusion taxable income is 131,467.70 - 156 - 950 = 130,361.70.
+    # Tax = 14,680 x 3.5% + 35,800 x 4.4% + (130,361.70 - 50,480) x 5.3%
+    # = 6,322.73 rounded to cents.
     # Both variables must agree (#7805).
-    wi_income_tax: 6_636.85
-    state_income_tax: 6_636.85
+    wi_income_tax: 6_322.73
+    state_income_tax: 6_322.73
 
 # Household inputs match the PolicyBench scenario conversion, including
 # takeup defaults. Filing status is inferred from the supplied person facts.
@@ -85,10 +98,14 @@
   output:
     state_income_tax_before_refundable_credits: 0
     wi_capital_gain_loss_subtraction: 1125.90
-    # 2026 Form 1 instructions, p. 35: $32,608.81 of Wisconsin income
-    # gives a $12,444 deduction. After the $950 exemption, taxable income
-    # is $19,214.81 and tax is 15,110 * 0.035 + 4,104.81 * 0.044 = $709.46.
-    wi_income_tax_before_credits: 709.46
+    # The 2026 Part B premium is 202.90 x 12 = 2,434.80. Wisconsin income
+    # is 32,608.81 - 2,434.80 = 30,174.01 after the Schedule SB subtraction.
+    # The row midpoint of 30,250 gives 13,960 - 12% x (30,250 - 20,120)
+    # = 12,744. Taxable income is 30,174.01 - 12,744 - 950 = 16,480.01.
+    # Before credits, tax is 15,110 x 3.5% + (16,480.01 - 15,110) x 4.4%
+    # = 589.13 rounded to cents. The retirement election still reduces tax to 0.
+    wi_medical_care_insurance_subtraction: 2_434.8
+    wi_income_tax_before_credits: 589.13
     wi_non_refundable_credits: 300
     state_refundable_credits: 0
     state_income_tax: 0
@@ -153,13 +170,16 @@
         members: [head]
         state_code: WI
   output:
-    # 2026 Form 1 instructions, p. 35: $35,831.56 of Wisconsin income
-    # gives a $12,084 deduction. After the $700 exemption, taxable income
-    # is $23,047.56 and tax is 15,110 * 0.035 + 7,937.56 * 0.044 = $878.10.
-    state_income_tax_before_refundable_credits: 878.10
+    # Wisconsin income is 35,831.56 - 1,800 in premiums = 34,031.56.
+    # The 2026 row midpoint of 34,250 gives 13,960 - 12% x (34,250 - 20,120)
+    # = 12,264. Taxable income is 34,031.56 - 12,264 - 700 = 21,067.56.
+    # Tax is 15,110 x 3.5% + (21,067.56 - 15,110) x 4.4% = 790.98
+    # rounded to cents.
+    wi_medical_care_insurance_subtraction: 1_800
+    state_income_tax_before_refundable_credits: 790.98
     wi_capital_gain_loss_subtraction: 351
     state_refundable_credits: 0
-    state_income_tax: 878.10
+    state_income_tax: 790.98
 
 - name: Minimal retirement election is reflected before refundable credits
   absolute_error_margin: 0.01
@@ -170,6 +190,8 @@
     is_tax_unit_head: true
     state_code: WI
   output:
+    # Line 16 leaves 30,000 - 2,220 in Part B premiums - 24,000 = 3,780.
+    # The 13,560 standard deduction reduces taxable income and tax to 0.
     wi_retirement_income_exclusion_amount: 24000
     state_income_tax_before_refundable_credits: 0
     state_refundable_credits: 0

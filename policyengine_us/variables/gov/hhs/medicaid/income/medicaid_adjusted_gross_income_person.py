@@ -34,9 +34,6 @@ class medicaid_adjusted_gross_income_person(Variable):
         agi = gross_income - deductions
 
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            basic_income = person.tax_unit("basic_income", period)
-            # Divided equally between the head and spouse, as in
-            # adjusted_gross_income_person.
-            agi += basic_income * filer_share(person, period, 0 * basic_income)
+            agi += person("basic_income_person", period)
 
         return agi
