@@ -13,4 +13,13 @@ class de_itemized_deductions_unit(Variable):
     )
     defined_for = StateCode.DE
 
-    adds = "gov.states.de.tax.income.deductions.itemized.sources"
+    def formula(tax_unit, period, parameters):
+        sources = parameters(
+            period
+        ).gov.states.de.tax.income.deductions.itemized.sources
+        deductions = add(tax_unit, period, sources)
+        # Under 30 Del. C. 1109(c), exclude income taxes after their share of the reduction.
+        allowed_share = tax_unit(
+            "itemized_taxable_income_deductions_allowed_share", period
+        )
+        return deductions * allowed_share
