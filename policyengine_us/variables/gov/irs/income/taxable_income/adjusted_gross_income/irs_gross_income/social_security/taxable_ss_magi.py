@@ -29,8 +29,10 @@ def taxable_ss_magi_amount(tax_unit, period, parameters):
     # (Form 2555 lines 45 and 50).
     gross_income += tax_unit("section_911_excluded_income", period)
     # Taxable basic income is in adjusted gross income, so it is in MAGI too.
+    # Only the filers' share counts, as in adjusted_gross_income. A tax unit
+    # dependent's basic income is on their own return.
     if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-        gross_income += add(tax_unit, period, ["basic_income"])
+        gross_income += add(tax_unit, period, ["filer_basic_income"])
     above_the_line_deductions = irs.ald.deductions
     revoked_deductions = ss_magi.revoked_deductions
     deductions = [

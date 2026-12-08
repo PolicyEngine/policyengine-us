@@ -140,6 +140,38 @@
     tax_unit_taxable_social_security: 2_500
     ira_219g_taxable_social_security: 2_500
 
+- name: A dependent's taxable basic income stays out of the filer's section 86 MAGI
+  period: 2026
+  input:
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 3_000
+    gov.contrib.ubi_center.basic_income.taxable: true
+    people:
+      filer:
+        age: 68
+        social_security_retirement: 50_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: TX
+  output:
+    basic_income: 6_000
+    filer_basic_income: 3_000
+    # Only the filer's 3,000 counts, as in adjusted gross income. Combined
+    # income 3,000 + 25,000 = 28,000 is over the 25,000 base by 3,000, so
+    # 1,500 of benefits are taxable. Counting the child's 3,000 too would
+    # give 6,000 of MAGI and 3,000 of taxable benefits.
+    taxable_ss_magi: 3_000
+    tax_unit_taxable_social_security: 1_500
+    ira_219g_taxable_social_security: 1_500
+    adjusted_gross_income: 4_500
+
 - name: Section 86 disregards the tuition and fees deduction in 2020
   period: 2020
   input:
