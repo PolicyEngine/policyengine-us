@@ -14,8 +14,8 @@ metadata:
       href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/UPMs/UPM5---Treatment-of-Income-Income-Eligibility/5020_75.doc
     - title: Connecticut Uniform Policy Manual 5020.65 C - Deeming from the parents of a blind child
       href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/UPMs/UPM5---Treatment-of-Income-Income-Eligibility/5020_65.doc
-    - title: "HAR 17-1724.1-16(5)(A) and 17-1724.1-38(14) (Hawaii) #page 5,18"
-      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=5
+    - title: "CMS-approved Hawaii Medicaid State Plan Amendment HI-19-0001, Non-MAGI Methodologies A and C and More Restrictive Requirements C and D #page 11-12,17-18"
+      href: https://www.medicaid.gov/sites/default/files/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=11
     - title: 89 Ill. Adm. Code 120.10(b) - Eligibility for medical assistance (Illinois)
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.10
     - title: 89 Ill. Adm. Code 120.330(a) - Unearned income (Illinois)
@@ -50,10 +50,9 @@ FL:
 GA:
   2015-01-01: false
 HI:
-  # HAR 17-1724.1-16(5)(A) makes a parent's income available to a blind or
-  # disabled child under 18, and 17-1724.1-38(14) counts dividends and
-  # interest.
-  2015-01-01: true
+  # The approved plan retains the SSI exclusion for parental deeming.
+  # Candidate: us-hi:medicaid-abd-interest-and-dividends until registered.
+  2015-01-01: false
 IA:
   2015-01-01: false
 ID:

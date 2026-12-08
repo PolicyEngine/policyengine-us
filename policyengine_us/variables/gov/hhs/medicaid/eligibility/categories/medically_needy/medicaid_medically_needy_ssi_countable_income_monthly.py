@@ -31,6 +31,8 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.831",
         # Connecticut UPM 2015.05 A and C: separate assistance units.
         "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2015_05.doc?rev=964cdf0a191e40a3b794f57a90f6f74f",
+        # 89 Ill. Adm. Code 120.390(b): individual AABD assistance units.
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.390",
     )
 
     def formula(person, period, parameters):
@@ -69,14 +71,13 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 p.blind_child[state],
                 p.disabled_child[state],
             ).astype(bool)
-            # Connecticut deems a parent's income to a blind child
-            # (UPM 5020.75 A.1.b). Each child has a separate assistance unit
-            # (UPM 2015.05 A and C), so each unit gets the full increment.
             recipients = (
                 ssi_parental_deeming_recipients(person, period)
                 & counts_parent_interest_and_dividends
             )
-            split_between_children = state != "CT"
+            # Connecticut and Illinois budget each eligible child in a
+            # separate assistance unit, so each gets the full increment.
+            split_between_children = (state != "CT") & (state != "IL")
             with_interest_and_dividends = ssi_parental_deemed_income(
                 person,
                 period,
