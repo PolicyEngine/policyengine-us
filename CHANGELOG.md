@@ -1,3 +1,10 @@
+## [2.180.2] - 2026-12-08
+
+### Changed
+
+- Apply Medicaid third-party liability (TPL) secondary-payer cost multiplier (`calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier`, calibrated modeling assumption default `0.22`) for non-LTSS, non-Medicare enrollees with employer-sponsored insurance (`has_esi`), and update `docs/gov/hhs/medicaid.md` to document the trait-group, dual-wraparound, CMS NHE-uprated, and secondary-payer valuation model.
+
+
 ## [2.180.1] - 2026-12-07
 
 ### Changed
