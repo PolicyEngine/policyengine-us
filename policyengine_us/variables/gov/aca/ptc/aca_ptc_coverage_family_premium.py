@@ -18,6 +18,10 @@ def coverage_family_selected_plan_premium(
     reforms and subsidy checks that feed into ``enrolls_in_aca_marketplace``.
     """
     sim = tax_unit.simulation
+    if not use_enrollment_gate and has_input_for_period(
+        sim, "aca_ptc_coverage_family_premium", period
+    ):
+        return tax_unit("aca_ptc_coverage_family_premium", period)
     months = period.get_subperiods(MONTH)
     annual_supplied = has_input_for_period(
         sim, "selected_marketplace_plan_premium_proxy", period

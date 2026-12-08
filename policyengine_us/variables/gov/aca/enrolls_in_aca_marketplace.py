@@ -22,8 +22,8 @@ STATE_MARKETPLACE_PREMIUM_SUBSIDIES = (
 )
 
 
-def has_aca_marketplace_subsidy(tax_unit, period, parameters):
-    """Return whether each tax unit receives a positive federal or state Marketplace subsidy."""
+def has_federal_aca_ptc_subsidy(tax_unit, period, parameters):
+    """Return whether each tax unit receives a usable federal ACA PTC."""
     assigned_ptc = tax_unit("assigned_aca_ptc", period)
     has_federal_ptc = assigned_ptc > 0
     if parameters(period).gov.contrib.aca.minimum_premium.in_effect:
@@ -34,13 +34,14 @@ def has_aca_marketplace_subsidy(tax_unit, period, parameters):
         )
         min_prem = tax_unit("aca_ptc_minimum_premium", period)
         has_federal_ptc = has_federal_ptc & (unconditional_cfp > min_prem)
-
-    if period.start.year >= 2015:
-        has_state_subsidy = (
-            add(tax_unit, period, STATE_MARKETPLACE_PREMIUM_SUBSIDIES) > 0
-        )
-        return has_federal_ptc | has_state_subsidy
     return has_federal_ptc
+
+
+def has_state_marketplace_subsidy(tax_unit, period):
+    """Return whether each tax unit receives a positive state Marketplace subsidy."""
+    if period.start.year < 2015:
+        return np.zeros(tax_unit.count, dtype=bool)
+    return add(tax_unit, period, STATE_MARKETPLACE_PREMIUM_SUBSIDIES) > 0
 
 
 class enrolls_in_aca_marketplace(Variable):
@@ -49,10 +50,12 @@ class enrolls_in_aca_marketplace(Variable):
     label = "Tax unit enrolls in ACA Marketplace coverage"
     documentation = (
         "Derived indicator for whether a tax unit enrolls in ACA Marketplace "
-        "coverage. Requires at least one Marketplace-eligible member "
-        "(is_aca_marketplace_enrollee), subsidized take-up "
-        "(takes_up_aca_if_eligible), and either a positive federal or state "
-        "Marketplace premium subsidy or unsubsidized take-up "
+        "coverage. Requires subsidized take-up (takes_up_aca_if_eligible) and "
+        "either a positive state Marketplace premium subsidy (including "
+        "state-only exchange pathways such as NM Puente Health and WA Cascade "
+        "Care Savings) or at least one federally eligible Marketplace member "
+        "(is_aca_marketplace_enrollee) with either a usable federal premium "
+        "tax credit or unsubsidized take-up "
         "(takes_up_unsubsidized_aca_marketplace). To control Marketplace "
         "take-up in inputs, set takes_up_aca_if_eligible and "
         "takes_up_unsubsidized_aca_marketplace."
@@ -70,19 +73,37 @@ class enrolls_in_aca_marketplace(Variable):
         person = tax_unit.members
         if has_input_for_period(tax_unit.simulation, "pays_aca_premium", period):
             supplied_pays = tax_unit.any(person("pays_aca_premium", period))
+            # In 2014, Medicaid categories and Basic Health Program parameters
+            # are not defined yet, so supplied pays_aca_premium directly
+            # determines enrollment eligibility without evaluating them.
             can_enroll = (
                 supplied_pays
-                if supplied_pays.all()
+                if (period.start.year == 2014 or supplied_pays.all())
                 else supplied_pays
                 | tax_unit.any(person("is_aca_marketplace_enrollee", period))
             )
         else:
             can_enroll = tax_unit.any(person("is_aca_marketplace_enrollee", period))
-        takes_up_sub = tax_unit("takes_up_aca_if_eligible", period)
-        takes_up_unsub = tax_unit("takes_up_unsubsidized_aca_marketplace", period)
-        needs_subsidy_gate = can_enroll & takes_up_sub & ~takes_up_unsub
-        if not needs_subsidy_gate.any():
-            return can_enroll & takes_up_sub
 
-        has_subsidy = has_aca_marketplace_subsidy(tax_unit, period, parameters)
-        return can_enroll & takes_up_sub & (takes_up_unsub | has_subsidy)
+        takes_up_sub = tax_unit("takes_up_aca_if_eligible", period)
+        if not takes_up_sub.any():
+            return np.zeros(tax_unit.count, dtype=bool)
+
+        takes_up_unsub = tax_unit("takes_up_unsubsidized_aca_marketplace", period)
+        ordinary_unsub = can_enroll & takes_up_sub & takes_up_unsub
+        needs_federal_check = can_enroll & takes_up_sub & ~takes_up_unsub
+        needs_state_check = takes_up_sub & ~ordinary_unsub
+
+        has_federal_ptc = (
+            has_federal_aca_ptc_subsidy(tax_unit, period, parameters)
+            if needs_federal_check.any()
+            else np.zeros(tax_unit.count, dtype=bool)
+        )
+        has_state_subsidy = (
+            has_state_marketplace_subsidy(tax_unit, period)
+            if needs_state_check.any()
+            else np.zeros(tax_unit.count, dtype=bool)
+        )
+        return takes_up_sub & (
+            has_state_subsidy | (can_enroll & (takes_up_unsub | has_federal_ptc))
+        )

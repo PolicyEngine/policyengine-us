@@ -308,6 +308,86 @@
   output:
     monthly_selected_marketplace_plan_premium_proxy: 100
 
+- name: 2014 mixed pays_aca_premium across two tax units prices only the paying unit without parameter error.
+  period: 2014-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        pays_aca_premium:
+          2014: true
+      person2:
+        pays_aca_premium:
+          2014: false
+    tax_units:
+      tax_unit_1:
+        members: [person1]
+        slcsp:
+          2014-01: 100
+      tax_unit_2:
+        members: [person2]
+        slcsp:
+          2014-01: 100
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    monthly_selected_marketplace_plan_premium_proxy: [100, 0]
+
+- name: State-only NM Puente Health TPS enrollee enrolls in Marketplace with unsubsidized take-up disabled.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 39_900
+        immigration_status: TPS
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+        county_str: BERNALILLO_COUNTY_NM
+  output:
+    is_aca_marketplace_enrollee: false
+    assigned_nm_puente_health_premium_assistance: 6_900.1248
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 0
+
+- name: State-only NM Puente Health below-100%-FPL enrollee enrolls in Marketplace with unsubsidized take-up disabled.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 10_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+        county_str: BERNALILLO_COUNTY_NM
+  output:
+    is_aca_marketplace_enrollee: false
+    assigned_nm_puente_health_premium_assistance: 6_294.8208
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 0
+
 - name: Pre-2014 Marketplace enrollment is false without parameter error.
   period: 2013
   input:
