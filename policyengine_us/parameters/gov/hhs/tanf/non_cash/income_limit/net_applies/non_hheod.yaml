@@ -140,7 +140,22 @@ NY:
 OH:
   2015-10-01: false
 OK:
+  # Households authorized for Oklahoma Marriage Initiative services were
+  # subject to "Maximum gross income standards without elderly/disabled
+  # members or Maximum net income standards for households with
+  # elderly/disabled members" (OAC 340:50-11-113(b), revised 6-1-11). The
+  # 9-15-17 revision names 2-1-1 Oklahoma and makes these households
+  # "subject to the income limits per OAC 340:50-9-1(b)", which compares
+  # gross income and then net income for households without an elderly or
+  # disabled member (the 7-1-12, 9-16-19 and 10-02-23 texts). Since 10-2-23
+  # a household is categorically eligible "upon certification" (OAC
+  # 340:50-11-111(c)), and households categorically eligible through 2-1-1
+  # "obtain categorical eligibility when they receive the SNAP
+  # certification notice" (Appendix C-3), so applicants still meet both
+  # standards. The minimum allotment for one- and two-person households
+  # over the standards applies during the certification period only.
   2015-10-01: false
+  2017-09-15: true
 OR:
   2015-10-01: false
 PA:
@@ -227,5 +242,17 @@ metadata:
       href: https://www.law.cornell.edu/cfr/text/7/273.2#j_2_xi
     - title: 7 CFR 273.9(a), income eligibility standards
       href: https://www.law.cornell.edu/cfr/text/7/273.9#a
+    - title: Oklahoma Register, Vol. 28, No. 17 (May 16, 2011), OAC 340:50-11-113, permanent final adoption
+      href: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/415915/download#page=1
+    - title: OKDHS policy, OAC 340:50-11-113, Financial eligibility factors (revised 9-15-17), archived December 2023
+      href: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
+    - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 7-1-12), archived October 2015
+      href: https://web.archive.org/web/20151029222023/http://www.okdhs.org/library/policy/oac340/050/09/0001000.htm
+    - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 10-02-23), archived June 2025
+      href: https://web.archive.org/web/20250615214724/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-9/determining-the-food-benefit-allotment.html
+    - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household (revised 10-02-23), archived June 2025
+      href: https://web.archive.org/web/20250616182837/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/parts-12/categorically-eligible-household.html
+    - title: OKDHS Appendix C-3, Maximum Food Benefit Allotments and Standards for Income and Deductions
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-3.pdf#page=1
   breakdown:
   - state_code

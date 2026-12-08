@@ -995,3 +995,113 @@
           2026: LA
   output:
     meets_tanf_non_cash_net_income_test: true
+
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2016 net standard meets the net income test before September 15, 2017.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $519 above the one-person FY 2016 net standard of $981.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: OK
+  output:
+    # Oklahoma Marriage Initiative households without an elderly or disabled
+    # member met only the "Maximum gross income standards" (OAC
+    # 340:50-11-113(b), revised 6-1-11).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2018 net standard fails the net income test from September 15, 2017.
+  period: 2018-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: OK
+  output:
+    # 2-1-1 Oklahoma households are "subject to the income limits per OAC
+    # 340:50-9-1(b)" (OAC 340:50-11-113(b), revised 9-15-17), which
+    # compares net income after gross income.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Oklahoma one-person 2-1-1 household above the FY 2026 net standard fails the net income test at certification.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $195 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: OK
+  output:
+    # A 2-1-1 household is categorically eligible only "upon certification"
+    # (OAC 340:50-11-111(c)); the minimum allotment for one- and two-person
+    # households over the standards applies during the certification period.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Oklahoma one-person 2-1-1 household at the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 1_305
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: OK
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Oklahoma BBCE elderly or disabled household above the FY 2016 net standard fails the net income test.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $519 above the one-person FY 2016 net standard of $981.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: OK
+  output:
+    # Households with an elderly or disabled member met the "Maximum net
+    # income standards" (OAC 340:50-11-113(b), revised 6-1-11).
+    meets_tanf_non_cash_net_income_test: false
