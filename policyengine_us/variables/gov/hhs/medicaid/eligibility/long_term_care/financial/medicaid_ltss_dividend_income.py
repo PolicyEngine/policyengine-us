@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    entered_ssi_unearned_income_mask,
     ltss_reported_unearned_income,
     sources_added_to_entered_ssi_unearned_income,
 )
@@ -24,8 +25,21 @@ class medicaid_ltss_dividend_income(Variable):
 
     def formula(person, period, parameters):
         sim = getattr(person, "simulation", None)
+        restores_dividends = (
+            "dividend_income"
+            in sources_added_to_entered_ssi_unearned_income(
+                person, period.this_year, parameters
+            )
+        )
         reported = ltss_reported_unearned_income(
-            person, period, "medicaid_ltss_reported_dividend_income"
+            person,
+            period,
+            "medicaid_ltss_reported_dividend_income",
+            assessment_month_only=(
+                entered_ssi_unearned_income_mask(person, period.this_year)
+                if restores_dividends
+                else False
+            ),
         )
         reported_gross = ltss_reported_unearned_income(
             person, period, "medicaid_ltss_reported_gross_unearned_income"
@@ -76,12 +90,7 @@ class medicaid_ltss_dividend_income(Variable):
             ):
                 # Dividends added to an entered ssi_unearned_income are in
                 # gross unearned income, so the annual default still applies.
-                ssi_u_direct_in = (
-                    "dividend_income"
-                    not in sources_added_to_entered_ssi_unearned_income(
-                        person, period.this_year, parameters
-                    )
-                )
+                ssi_u_direct_in = not restores_dividends
         use_annual = (
             (reported == -1)
             & (reported_gross == -1)

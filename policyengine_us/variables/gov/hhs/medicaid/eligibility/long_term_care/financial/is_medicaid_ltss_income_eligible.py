@@ -4,6 +4,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearne
     ssi_gross_unearned_sources,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    entered_ssi_unearned_income_mask,
+    ltss_reported_unearned_income,
     sources_added_to_entered_ssi_unearned_income,
 )
 from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
@@ -1259,13 +1261,24 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 elif div_v_direct_in:
                     div_v_direct_row = np.ones(person.count, dtype=bool)
-            rep_int_t = np.asarray(
-                person("medicaid_ltss_reported_interest_income", target_period),
-                dtype=np.float32,
+            entered_ssi = (
+                entered_ssi_unearned_income_mask(person, target_period.this_year)
+                if ssi_u_added_sources
+                else False
             )
-            rep_div_t = np.asarray(
-                person("medicaid_ltss_reported_dividend_income", target_period),
-                dtype=np.float32,
+            rep_int_t = ltss_reported_unearned_income(
+                person,
+                target_period,
+                "medicaid_ltss_reported_interest_income",
+                assessment_month_only=entered_ssi
+                & ("interest_income" in ssi_u_added_sources),
+            )
+            rep_div_t = ltss_reported_unearned_income(
+                person,
+                target_period,
+                "medicaid_ltss_reported_dividend_income",
+                assessment_month_only=entered_ssi
+                & ("dividend_income" in ssi_u_added_sources),
             )
             qit_u_direct_row = qit_u_row_direct
             pa_va_use_annual_u = (

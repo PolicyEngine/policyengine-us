@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.ltss_inputs import ltss_formula_returned_none
-from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+from policyengine_us.tools.ltss_mn_inputs import (
+    SPARSE_EXPLICIT_MARKER_MAP,
+    _is_var_reformed,
+)
 
 
 def sources_added_to_entered_ssi_unearned_income(
@@ -184,7 +187,9 @@ def entered_ssi_unearned_income_mask(person, year):
     return (arr_f32 != 0.0) | (~np.signbit(arr_f32))
 
 
-def ltss_reported_unearned_income(person, period, var_name):
+def ltss_reported_unearned_income(
+    person, period, var_name, *, assessment_month_only=False
+):
     """Read a monthly income report using the same scope as the LTSS components."""
     raw_values = person(var_name, period)
     state = person.household("state_code", period)
@@ -217,7 +222,7 @@ def ltss_reported_unearned_income(person, period, var_name):
     if period in in_ps or period.this_year in in_ps:
         return raw_values
     return where(
-        batch4_state,
+        batch4_state | assessment_month_only,
         np.full_like(raw_values, -1.0, dtype=np.float64),
         raw_values,
     )
@@ -235,8 +240,25 @@ def annualized_ltss_unearned_source(
     if source not in reports:
         return annual_amount
     reported = recover_cents(
-        ltss_reported_unearned_income(person, period, reports[source])
+        ltss_reported_unearned_income(
+            person, period, reports[source], assessment_month_only=True
+        )
     )
+    # A direct component input overrides the report for its own person and month.
+    component = f"medicaid_ltss_{source}"
+    sim = getattr(person, "simulation", None)
+    if sim is not None and component in sim.tax_benefit_system.variables:
+        branch_name = getattr(sim, "branch_name", "default")
+        holder = person.get_holder(component)
+        if period in holder.get_input_periods(branch_name=branch_name):
+            explicit = True
+            marker_name = SPARSE_EXPLICIT_MARKER_MAP[component]
+            if marker_name in sim.tax_benefit_system.variables:
+                marker_holder = person.get_holder(marker_name)
+                if period in marker_holder.get_input_periods(branch_name=branch_name):
+                    explicit = person(marker_name, period)
+            direct = recover_cents(holder.get_array(period, branch_name=branch_name))
+            reported = where(explicit, np.maximum(direct, 0.0), reported)
     return where(
         reported == -1,
         annual_amount,

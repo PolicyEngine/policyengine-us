@@ -14008,3 +14008,64 @@
     medicaid_ltss_individual_countable_income: [8_985, 1_000]
     is_medicaid_ltss_income_eligible: [false, true]
     is_medicaid_ltss_financial_threshold_eligible: [false, true]
+
+- name: Texas applies direct monthly investment inputs to each person's entered SSI subtotal.
+  period: 2026-07
+  input:
+    people:
+      direct:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 35_760}
+        bank_account_assets: {2026: 1_200}
+        taxable_interest_income: {2026: 60}
+        qualified_dividend_income: {2026: 36}
+        medicaid_ltss_interest_income: 0
+        medicaid_ltss_dividend_income: 0
+      annual:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 35_760}
+        bank_account_assets: {2026: 1_200}
+        taxable_interest_income: {2026: 60}
+        qualified_dividend_income: {2026: 36}
+    marital_units:
+      m1: {members: [direct]}
+      m2: {members: [annual]}
+    households:
+      h1: {members: [direct], state_code: {2026: TX}}
+      h2: {members: [annual], state_code: {2026: TX}}
+  output:
+    medicaid_ltss_interest_income: [0, 5]
+    medicaid_ltss_dividend_income: [0, 3]
+    medicaid_ltss_gross_unearned_income: [2_980, 2_988]
+    medicaid_ltss_individual_countable_income: [2_980, 2_980]
+    is_medicaid_ltss_income_eligible: [true, true]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true]
+
+- name: Oklahoma limits investment reports beside an entered SSI subtotal to their own month.
+  period: 2026
+  input:
+    state_code: OK
+    age: 75
+    immigration_status: CITIZEN
+    medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+    medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+    medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+    ssi_unearned_income: 35_760
+    bank_account_assets: 1_200
+    taxable_interest_income: 12
+    medicaid_ltss_reported_interest_income: {2026-07: 10}
+  output:
+    # Actual July receipt, then the $12 / 12 fallback in August.
+    medicaid_ltss_interest_income: {2026-07: 10, 2026-08: 1}
+    medicaid_ltss_gross_unearned_income: {2026-07: 2_990, 2026-08: 2_981}
+    medicaid_ltss_individual_countable_income: {2026-07: 2_990, 2026-08: 2_981}
+    is_medicaid_ltss_income_eligible: {2026-07: false, 2026-08: true}
+    is_medicaid_ltss_financial_threshold_eligible: {2026-07: false, 2026-08: true}
