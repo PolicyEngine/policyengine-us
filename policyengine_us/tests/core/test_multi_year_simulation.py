@@ -140,21 +140,6 @@ def _assert_same(result, fresh, year):
         )
 
 
-@pytest.fixture(scope="module")
-def requires_core_carry_over_fix():
-    """Skip the age cases on a policyengine-core that still carries a month's
-    twelfth into a later year (3.24.0 through 3.32.12). Remove this guard once
-    the core minimum includes the fix: until then a core that brought the bug
-    back would show here as skips, not failures."""
-    simulation = Simulation(situation=_situation())
-    simulation.calculate("monthly_age", f"{BASE_YEAR}-12")
-    if not np.array_equal(simulation.calculate("age", BASE_YEAR + 1), _input_ages()):
-        pytest.skip(
-            "needs a policyengine-core release with the auto-carry-over fix "
-            "(PolicyEngine/policyengine-core#557 or #562)"
-        )
-
-
 @pytest.mark.parametrize("year", LATER_YEARS)
 def test_formula_branches_are_created_again_for_a_later_year(year):
     """The branch defect alone, on any core: ages are given for every year."""
@@ -173,7 +158,6 @@ def test_formula_branches_are_created_again_for_a_later_year(year):
         assert simulation.branches[name].branch_period == period(year)
 
 
-@pytest.mark.usefixtures("requires_core_carry_over_fix")
 @pytest.mark.parametrize("month", ["2024-01", "2024-06", "2024-12"])
 def test_monthly_age_does_not_change_later_age(month):
     simulation = Simulation(situation=_situation())
@@ -184,7 +168,6 @@ def test_monthly_age_does_not_change_later_age(month):
         np.testing.assert_array_equal(simulation.calculate("age", year), _input_ages())
 
 
-@pytest.mark.usefixtures("requires_core_carry_over_fix")
 @pytest.mark.parametrize("year", LATER_YEARS)
 def test_later_year_matches_single_year_simulation(year):
     fresh = _later_year_values(Simulation(situation=_situation()), year)

@@ -67,8 +67,8 @@ def _baseline_measurement_branch(simulation):
     simulation's own policy to them. ``simulation.baseline`` has the baseline
     policy, but its inputs need not be the simulation's:
 
-    - A branch shares its parent's baseline, and on policyengine-core before
-      #587 so does a clone, so their baseline holds the parent's inputs.
+    - A branch shares its parent's baseline, so that baseline holds the
+      parent's inputs.
     - A reform simulation's baseline is a branch taken while it was built,
       before this package moved ``employment_income`` and the other
       pre-response inputs to their ``_before_lsr`` variables, so a household

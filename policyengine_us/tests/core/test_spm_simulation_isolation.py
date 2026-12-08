@@ -303,8 +303,7 @@ def test_traced_simulations_record_their_own_parameter_accesses(period):
     ``test_system_parameter_lookup_does_not_cache_tracer`` assert that case;
     both fail against this mechanism and are not carried, because passing them
     means rebinding the memo at lookup, which is #9448's mechanism rather than
-    this one. The only bare tracer write left in this package is
-    ``tools/branched_simulation.py``, which nothing constructs.
+    this one. No code in this package writes a tracer that way.
     """
     # Untraced requests normally fill the shared root's at-instant cache before
     # a traced one arrives, so a private root must not reuse those entries.

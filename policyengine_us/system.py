@@ -6075,11 +6075,10 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_tax_benefit_system = CountryTaxBenefitSystem
     default_tax_benefit_system_instance = system
     default_dataset = DEFAULT_DATASET
-    # Microdata stays in its base year: core labels a dataset without its own
-    # year with the default input period, and values are not uprated for it.
-    default_dataset_year = _DEFAULT_TIME_PERIOD
     default_role = "member"
     default_calculation_period = _DEFAULT_TIME_PERIOD
+    # Microdata stays in its base year: core labels a dataset without its own
+    # year with the default input period, and values are not uprated for it.
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
@@ -6104,8 +6103,6 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             # variable-centric loader.
             dataset = self.default_dataset
             kwargs["dataset"] = dataset
-        if dataset is not None and isinstance(dataset, str) and "cps_2023" in dataset:
-            self.default_input_period = 2023
 
         # Dataset interception for entity-level HDFStore format.
         #

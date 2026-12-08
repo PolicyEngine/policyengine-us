@@ -2,7 +2,6 @@ from policyengine_core.model_api import *
 from policyengine_core.periods import period as to_period
 from policyengine_core.projectors import Projector
 from policyengine_us.entities import *
-from policyengine_us.tools.branched_simulation import BranchedSimulation
 from policyengine_us.tools.period_branch import (
     get_branch_for_period,
     get_override_branch,
@@ -21,9 +20,8 @@ def has_input_for_period(simulation, variable, period):
     branches or other periods do not apply. Only finite definition periods
     are supported.
 
-    Core versions before 3.32.27 can retain an input key after deletion. If
-    that value has already been recalculated, this read-only check cannot
-    distinguish it from a supplied value. Core 3.32.27 fixes this in #561.
+    A deleted input stops counting as one, so a value calculated later for
+    the same period is not taken for a supplied value.
     """
     period = to_period(period)
     holder = simulation.get_holder(variable)
@@ -62,11 +60,9 @@ def earliest_input_year(simulation):
     ``social_security_survivors_cola_override`` and
     ``social_security_dependents_cola_override`` are excluded by exact name
     for the same reason. Legacy ``social_security_*_cola_withheld`` inputs
-    still count, preserving their existing income-history behavior. As with
-    ``has_input_for_period``, core versions before 3.32.27 can keep
-    an input key after the input is deleted, and a value recalculated for
-    that period then still counts. Formulas that read this cache their
-    result, so inputs set after they have run do not change it.
+    still count, preserving their existing income-history behavior. Formulas
+    that read this cache their result, so inputs set after they have run do
+    not change it.
     """
     visible_branches = set(simulation._get_visible_branch_names())
     variables = simulation.tax_benefit_system.variables
@@ -279,21 +275,6 @@ infinity = np.inf
 select = np.select
 where = np.where
 
-PERCENT = "/1"
-
-
-def variable_alias(name: str, variable_cls: type) -> type:
-    """
-    Copy a variable class and return a new class.
-    """
-    class_dict = dict(variable_cls.__dict__)
-    class_dict["formula"] = lambda entity, period: entity(variable_cls.__name__, period)
-    return type(
-        name,
-        variable_cls.__bases__,
-        class_dict,
-    )
-
 
 def sum_among_non_dependents(variable: str) -> Callable:
     def formula(tax_unit, period, parameters):
@@ -312,14 +293,6 @@ def in_state(state):
         return population("state_code_str", period) == state
 
     return is_eligible
-
-
-def get_next_threshold(values: ArrayLike, thresholds: ArrayLike) -> ArrayLike:
-    """
-    Return the next threshold in the sequence of thresholds.
-    """
-    t = np.array(thresholds)
-    return t[min_((t <= values.reshape((1, len(values))).T).sum(axis=1), len(t) - 1)]
 
 
 def get_previous_threshold(values: ArrayLike, thresholds: ArrayLike) -> ArrayLike:
