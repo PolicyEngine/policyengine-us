@@ -1217,25 +1217,40 @@ def _record_loading_null_flag_rows(
             return np.array(decoded_e, dtype=np.int64)
         if arr_e.ndim > 0 and not is_already_enum_arr and not is_numeric_enum_input:
             obj_vals_e = np.asarray(arr_e, dtype=object).tolist()
+            enum_cls_pre = sim.tax_benefit_system.variables[
+                variable_name
+            ].possible_values
+            members_pre = getattr(enum_cls_pre, "_member_map_", {})
             has_na_or_num_e = any(
                 v is None
                 or isinstance(v, (int, np.integer, float, np.floating, bool, np.bool_))
                 or (not isinstance(v, (str, bytes)) and bool(pd.isna(v)))
                 or (
                     isinstance(v, (str, bytes))
-                    and (v.decode("utf-8") if isinstance(v, bytes) else v)
-                    .strip()
-                    .upper()
-                    in ("", "UNKNOWN")
+                    and (
+                        (v.decode("utf-8") if isinstance(v, bytes) else v)
+                        .strip()
+                        .upper()
+                        in ("", "UNKNOWN")
+                        or (
+                            variable_name in ("state_name", "state_code")
+                            and (
+                                v.decode("utf-8") if isinstance(v, bytes) else v
+                            ).strip()
+                            not in members_pre
+                        )
+                    )
                 )
                 for v in obj_vals_e
             )
             if has_na_or_num_e:
-                enum_cls = sim.tax_benefit_system.variables[
-                    variable_name
-                ].possible_values
+                from policyengine_us.tools.geography.block_resolver import (
+                    _canon_state_code_for_scoping,
+                )
+
+                enum_cls = enum_cls_pre
                 member_names = list(enum_cls._member_names_)
-                members = getattr(enum_cls, "_member_map_", {})
+                members = members_pre
                 unk_name = "UNKNOWN" if "UNKNOWN" in members else None
                 default_name = (
                     unk_name
@@ -1291,6 +1306,13 @@ def _record_loading_null_flag_rows(
                         if unk_name is None:
                             na_text_rows.add(row_i)
                         continue
+                    if (
+                        variable_name in ("state_name", "state_code")
+                        and s_v not in members
+                    ):
+                        canon_st = _canon_state_code_for_scoping(s_v)
+                        if canon_st in members:
+                            s_v = canon_st
                     cleaned_strs_e.append(s_v)
                 if na_text_rows:
                     null_enum_map = getattr(sim, "_dataset_null_enum_rows", None)

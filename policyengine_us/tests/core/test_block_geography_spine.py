@@ -8723,3 +8723,102 @@ def test_round72_us_fixes():
     )
     rec_num = reconcile_us_household_frame_for_scoping(df_num_scs, 2026, ["state_fips"])
     assert rec_num["state_fips"].tolist() == [36]
+
+
+def test_round73_us_fixes():
+    """Regressions for Round 73 US findings (P0 #1, #3, #4; P1 #6)."""
+    import pandas as pd
+
+    from policyengine_us.data.dataset_schema import USSingleYearDataset
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    # Round 73 P0 #1: Guam multi-year county_fips={2025: 66010, 2026: 10} resolves to 66010 and pays $16,068.
+    sim_gu = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "spm_units": {
+                "s": {
+                    "members": ["p"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {"2025": "GU", "2026": "GU"},
+                    "county_fips": {"2025": 66010, "2026": 10},
+                    "bedrooms": {"2026": 2},
+                }
+            },
+        }
+    )
+    assert sim_gu.calculate("county_fips", 2026).tolist() == ["66010"]
+    assert float(sim_gu.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        16_068.0, abs=1.0
+    )
+
+    # Round 73 P0 #3: Prior-year numeric county_fips=36061 + 2026 AE allows set_input("state_fips", 2026, [0]).
+    sim_cf_mil = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "county_fips": {"2025": 36061},
+                    "state_code_str": {"2026": "AE"},
+                }
+            },
+        }
+    )
+    sim_cf_mil.set_input("state_fips", 2026, [0])
+    assert sim_cf_mil.calculate("state_code_str", 2026).tolist() == ["AE"]
+    assert sim_cf_mil.calculate("state_fips", 2026).tolist() == [0]
+
+    # Round 73 P0 #4: Native Microsimulation loads full state name "New York" in state_name without ValueError.
+    ds_ny = USSingleYearDataset(
+        time_period=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_household_id": [1],
+                "person_family_id": [1],
+                "person_tax_unit_id": [1],
+                "person_spm_unit_id": [1],
+                "person_marital_unit_id": [1],
+                "age": [35],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "state_name": ["New York"],
+                "state_code_str": ["NY"],
+            }
+        ),
+        family=pd.DataFrame({"family_id": [1]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+    )
+    ms_ny = Microsimulation(dataset=ds_ny)
+    assert ms_ny.calculate("state_fips", 2026).tolist() == [36]
+
+    # Round 73 P1 #6: Column order state_name=["New York"], state_code_str=[36.0] reconciles cleanly to FIPS 36.
+    df_order = pd.DataFrame(
+        {
+            "household_id": [1],
+            "state_name": ["New York"],
+            "state_code_str": [36.0],
+        }
+    )
+    rec_ord = reconcile_us_household_frame_for_scoping(df_order, 2026, ["state_fips"])
+    assert rec_ord["state_fips"].tolist() == [36]

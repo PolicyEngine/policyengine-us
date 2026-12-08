@@ -1177,6 +1177,30 @@ def resolve_situation_geography(
                     if "__scalar__" in resolved_county_fips
                     else resolved_county_fips
                 )
+            elif (
+                needs_county_fips
+                and non_text_county_fips_periods
+                and isinstance(hh_data.get("county_fips"), dict)
+            ):
+                cleaned_terr_cf: dict[Any, Any] = {}
+                for p_k_cf, p_v_cf in hh_data["county_fips"].items():
+                    y_cf = _period_to_year_str(p_k_cf) or str(p_k_cf)
+                    if y_cf in non_text_county_fips_periods:
+                        cleaned_terr_cf[p_k_cf] = p_v_cf
+                    elif y_cf in resolved_county_fips and resolved_county_fips[y_cf]:
+                        cleaned_terr_cf[p_k_cf] = resolved_county_fips[y_cf]
+                for y_rcf, rcf_val in resolved_county_fips.items():
+                    if (
+                        y_rcf != "__scalar__"
+                        and rcf_val
+                        and y_rcf not in cleaned_terr_cf
+                        and not any(
+                            (_period_to_year_str(pk) or str(pk)) == y_rcf
+                            for pk in cleaned_terr_cf
+                        )
+                    ):
+                        cleaned_terr_cf[y_rcf] = rcf_val
+                hh_data["county_fips"] = cleaned_terr_cf
             if resolved_zip_codes:
                 hh_data["zip_code"] = (
                     resolved_zip_codes["__scalar__"]
@@ -5028,6 +5052,32 @@ def _resolve_simulation_geography_impl(
                         y_str,
                         np.array([r.county_fips for r in resolved_results], dtype=str),
                     )
+                elif any_territory_county and y_str in non_text_county_fips_years:
+                    cf_holder_terr = simulation.get_holder("county_fips")
+                    for p_cf in known_by_var.get("county_fips", ()):
+                        if _period_to_year_str(p_cf) != y_str:
+                            continue
+                        cur_cf_arr = cf_holder_terr.get_array(p_cf)
+                        if cur_cf_arr is None:
+                            continue
+                        raw_cf_list = np.asarray(cur_cf_arr, dtype=object).tolist()
+                        repaired_cf: list[Any] = []
+                        cf_changed = False
+                        for raw_cell, res_i in zip(raw_cf_list, resolved_results):
+                            cleaned_cell = _clean_county_fips_cell(raw_cell)
+                            if (
+                                not cleaned_cell or len(cleaned_cell) < 4
+                            ) and res_i.county_fips:
+                                repaired_cf.append(res_i.county_fips)
+                                cf_changed = True
+                            else:
+                                repaired_cf.append(raw_cell)
+                        if cf_changed:
+                            simulation.set_input(
+                                "county_fips",
+                                p_cf,
+                                np.array(repaired_cf, dtype=object),
+                            )
                 if any(bool(r.preserved_zip_code) for r in resolved_results):
                     simulation.set_input(
                         "zip_code",
@@ -5468,6 +5518,8 @@ def prepare_post_init_geography_input(
 
         def _cf_state_ok(row_i: int, cf_val: str) -> bool:
             if row_i in blocked_county_rows or not cf_val:
+                return False
+            if existing_military_code[row_i]:
                 return False
             if len(cf_val) == 5 and cf_val.isascii() and cf_val.isdigit():
                 return (
@@ -7960,6 +8012,10 @@ def _canon_state_code_for_scoping(val: str) -> str:
         return ""
     if t in MILITARY_POSTAL_STATE_NAMES:
         return MILITARY_POSTAL_STATE_NAMES[t]
+    if "." in t:
+        lead_s, _, frac_s = t.partition(".")
+        if lead_s.isascii() and lead_s.isdigit() and frac_s and set(frac_s) == {"0"}:
+            t = lead_s
     if t.isascii() and t.isdigit():
         return STATE_FIPS_TO_CODE.get(int(t), t)
     sf_m = STATE_CODE_TO_FIPS.get(t) or STATE_FULL_NAME_TO_FIPS.get(t.replace("_", " "))
