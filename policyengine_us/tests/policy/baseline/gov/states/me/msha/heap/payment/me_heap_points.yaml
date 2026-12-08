@@ -15,9 +15,11 @@
 #   under, disabled) 5, "Points for the first in the house"; heating subsidized -3:
 #   https://www.mainehousing.org/docs/default-source/msha-rules/ch24-home-energy-assistance-program-rule.pdf#page=16
 # Modeling assumptions: SOLAR uses the electricity row (a grid-tied home with electric
-# heat) and WOOD the cordwood row. Pellets, corn, bio-fuel and biobricks have no
-# heating_type value, so OTHER stands for them and takes the lowest of their rows:
-# 5 in 2026 (wood pellets and corn) and 3 in 2027 (biobrick). Unless stated,
+# heat) and WOOD the cordwood row. Wood pellets have no heating_type value: a WOOD or
+# OTHER household with me_heap_heats_with_wood_pellets takes the wood pellet row.
+# Corn, bio-fuel and biobricks have no heating_type value either, so OTHER stands for
+# them and takes the lowest of their rows: 5 in 2026 (corn) and 3 in 2027
+# (biobrick). Unless stated,
 # households are unsubsidized, heat is not in the rent, and the income multiplier
 # is set to 1 so the points equal the matrix total. Cases 10 and 11 also assert the
 # benefit, so they pay an oil bill: EIA's U.S. average winter heating-oil
@@ -63,7 +65,7 @@
   output:
     # Stick-built 9 + Kennebec 2 = 11, plus electricity 14, solar 14 (electricity
     # row), LP gas 10, kerosene 8, oil 7, coal 5, natural gas 5, wood 4, OTHER 5
-    # (wood pellets and corn, the lowest of its rows): 11 + 5 = 16.
+    # (corn, the lowest of its rows): 11 + 5 = 16.
     me_heap_points: [25, 25, 21, 19, 18, 16, 16, 15, 16]
 
 - name: Case 4, fuel points in 2027.
@@ -339,3 +341,48 @@
   output:
     # Stick-built 9 + no county row 0 + oil 7 = 16.
     me_heap_points: 16
+
+- name: Case 13, wood pellet households take the wood pellet row in 2026.
+  period: 2026
+  input:
+    state_code: [ME, ME, ME, ME]
+    age: [40, 40, 40, 40]
+    county: [KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME]
+    heating_type: [WOOD, OTHER, WOOD, ELECTRICITY]
+    me_heap_heats_with_wood_pellets: [true, true, false, true]
+    me_heap_income_multiplier: [1, 1, 1, 1]
+  output:
+    # Stick-built 9 + Kennebec 2 = 11, plus: wood pellets 5 = 16 (reported as WOOD
+    # or OTHER); cordwood 4 = 15; electricity 14 = 25, since the pellet input is
+    # ignored when the primary fuel is not WOOD or OTHER.
+    me_heap_points: [16, 16, 15, 25]
+
+- name: Case 14, wood pellet households take the 4-point wood pellet row, not the 3-point wood or biobrick row, in 2027.
+  period: 2027
+  input:
+    state_code: [ME, ME, ME, ME, ME]
+    age: [40, 40, 40, 40, 40]
+    county: [KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME]
+    heating_type: [WOOD, OTHER, WOOD, OTHER, FUEL_OIL]
+    me_heap_heats_with_wood_pellets: [true, true, false, false, true]
+    me_heap_income_multiplier: [1, 1, 1, 1, 1]
+  output:
+    # Base 8 + stick-built 3 + Kennebec 1 = 12, plus: wood pellet 4 = 16 (reported
+    # as WOOD or OTHER); cordwood 3 = 15; OTHER without pellets, biobrick 3 = 15;
+    # oil 4 = 16, since the pellet input is ignored for FUEL_OIL.
+    me_heap_points: [16, 16, 15, 15, 16]
+
+- name: Case 15, the pellet row raises fractional adjusted points across a rounding boundary in 2027.
+  period: 2027
+  input:
+    state_code: [ME, ME]
+    age: [40, 40]
+    county: [KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME]
+    heating_type: [WOOD, WOOD]
+    me_heap_heats_with_wood_pellets: [true, false]
+    me_heap_income_multiplier: [1.8, 1.8]
+  output:
+    # Base 8 + stick-built 3 + Kennebec 1 = 12. Pellets: (12 + 4) x 1.8 = 28.8,
+    # rounded up to 29. Cordwood: (12 + 3) x 1.8 = 27. The one raw point is worth
+    # two adjusted points at the top multiplier.
+    me_heap_points: [29, 27]
