@@ -220,7 +220,8 @@
         state_code: VA
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [false, true]
-    medicaid_optional_senior_or_disabled_income_limit: [12_768, 17_312]
+    # Two-person limit: ceil(0.8 x 21,640 / 12) = ceil(1,442.67) = 1,443 monthly
+    medicaid_optional_senior_or_disabled_income_limit: [12_768, 17_316]
     is_209b_ssi_recipient_income_eligible_for_medicaid: [true, true]
     is_209b_ssi_recipient_for_medicaid: [true, false]
     medicaid_category: [SSI_RECIPIENT, ADULT]
@@ -258,7 +259,7 @@
     medicaid_category: [SSI_RECIPIENT, ADULT]
 
 # 20 CFR 416.414(b)(3): SSI computes each spouse on their own income. Hawaii's limit is
-# then the one-person 18,360, not the two-person 24,890. person1 has no income, and
+# then the one-person 18,360, not the two-person 24,900. person1 has no income, and
 # person2's 9,600 - 240 = 9,360 is within the limit and below 11,928, so both receive SSI.
 - name: Case 13, Hawaii SSI recipients split by a facility are each tested alone.
   period: 2026

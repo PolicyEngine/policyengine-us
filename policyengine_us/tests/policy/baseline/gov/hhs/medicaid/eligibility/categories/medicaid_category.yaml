@@ -218,7 +218,7 @@
     medicaid_category: [NONE, ADULT]
     is_medicaid_eligible: [false, true]
 
-# AHCCCS MA611 tests the couple: 16,800 is within 21,640 and above the one-person 15,960.
+# AHCCCS MA611 tests the couple: 16,800 is within 21,648 and above the one-person 15,960.
 - name: Case 16, Arizona senior with a spouse who has no income is within the couple limit.
   period: 2026
   input:

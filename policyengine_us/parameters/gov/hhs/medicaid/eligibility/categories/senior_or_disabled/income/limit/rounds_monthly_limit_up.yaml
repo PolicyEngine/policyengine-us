@@ -1,0 +1,154 @@
+description: The state rounds the monthly Medicaid income limit for aged, blind, or disabled people who do not receive SSI up to the next whole dollar, if this is true.
+metadata:
+  unit: bool
+  period: year
+  label: Medicaid senior or disabled monthly income limit rounds up
+  breakdown:
+  - state_code
+  reference:
+    - title: AHCCCS Eligibility Policy Manual MA615, SSI-MAO Standards, 100% of FPL ($1,305.00 / $1,763.00 effective 2/1/2025; $1,330.00 / $1,804.00 effective 2/1/2026)
+      href: https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_600_Income_Eligibility/MA0615.htm
+    - title: California DHCS All County Welfare Directors Letter 26-01, Enclosure 1, 2026 FPL Calculation Chart, "MONTHLY FPL VALUES (Rounded up to next higher dollar)" (monthly FPL $1,330 / $1,804; 138% $1,836 / $2,490)
+      href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Pages/ACWDL2601-Enclosure1.aspx
+    - title: DC Department of Health Care Finance, Aged, Blind and Disabled (ABD) Individuals, monthly income thresholds ($1,330 / $1,804 in 2026)
+      href: https://dhcf.dc.gov/node/892152
+    - title: Florida DCF ESS Program Policy Manual, Appendix A-9, SSI-Related Programs Financial Eligibility Standards, July 2026, MEDS-AD 88% FPL ($1,171 / $1,588)
+      href: https://ffic.myflfamilies.com/manual/essfiles/30451.pdf
+    - title: Hawaii Med-QUEST 2026 MAGI-Excepted Income Standards (Effective 01/13/2026), Optional Categorically Needy (Aged, Disabled) 100% ($1,530 / $2,075)
+      href: https://medquest.hawaii.gov/content/dam/formsanddocuments/resources/magi-and-magi-excepted-income-standard-charts/2026%20PPDO%20MAGI%20and%20MAGI-Excepted%20Income%20Standards%20CHART.pdf#page=2
+    - title: Indiana Health Coverage Program Policy Manual, Chapter 3000, Section 3010.20.05, Eligibility Income Standards (MED 1) ($1,330 / $1,804 effective March 1, 2026)
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=9
+    - title: 130 CMR 520.009(B) - Countable-income Amount ("Round up to the next whole dollar to arrive at the monthly income standards")
+      href: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19
+    - title: Maine DHHS Office for Family Independence, 2026 MaineCare Eligibility Guidelines, Age 65 or Older and Individuals with a Disability, 100% FPL ($1,330 / $1,804)
+      href: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26_0.pdf#page=3
+    - title: Missouri DSS MO HealthNet for the Aged, Blind, and Disabled Manual, Appendix J, monthly income standards in whole dollars
+      href: https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=1
+    - title: North Carolina DHHS MA-2252, Non-MAGI Medicaid Income/Reserve Limits, Effective April 1, 2026, MAABD-N (1330 / 1804)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income-2.pdf
+    - title: Nebraska DHHS 477-000-012, Income Levels/Federal Poverty Levels and Resources, 100% ABD/OMB (1,330 / 1,804 effective 1/1/2026)
+      href: https://dhhs.ne.gov/Documents/477-000-012.pdf#page=2
+    - title: Oklahoma Human Services Appendix C-1, Maximum Income, Resource, and Payment Standards, Schedule VI, 100 percent of Federal Poverty Guidelines plus $20 ($1,350 / $1,824 effective 7/1/2026)
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=2
+    - title: Pennsylvania DHS Medical Assistance Eligibility Handbook, 319 Appendix A, Income and Resource Limits for Healthy Horizons, 100% of the Federal Poverty Guidelines ($1,305.00 / $1,763.00 effective 1/12/2025; $1,330.00 / $1,804.00 effective 1/13/2026)
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/ma/319_Healthy_Horizons/319_Appendix_A.htm
+    - title: South Carolina Medicaid Policy and Procedures Manual, Section 103.05, ABD and QMB 100% FPL income limit (1,330.00 / 1,804.00 effective 03/01/26)
+      href: https://img1.scdhhs.gov/mppm/SCMPPM/Section_100.docx
+    - title: Utah Medicaid Policy Manual, Table VII - Income Limits for Medical & Medicare Cost-Sharing Programs, ABD 100% FPL ($1,330 / $1,804 effective March 1, 2026)
+      href: https://oepmanuals.dhhs.utah.gov/Tables/TABLE_VII_-_Income_Limits_for_Medical_%26_Medicare_Cost-Sharing_Programs.htm
+    - title: Virginia Medical Assistance Eligibility Manual, Chapter M00 Appendix, income chart Aged, Blind, Disabled (ABD) Categorically Needy for 80% FPL ($1,044 / $1,410 in 2025; $1,064 / $1,443 in 2026)
+      href: https://www.dmas.virginia.gov/media/ff1bdyne/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=21
+
+# rounds_monthly_limit_down.yaml lists every state's method, its basis and the
+# years checked. Only Massachusetts has a written rule (130 CMR 520.009(B));
+# the other values follow the monthly dollars the state publishes. At a 100%
+# share a rounded-up standard is up to 99 cents a month above 1/12 of the
+# guideline.
+AK:
+  2018-01-01: false
+AL:
+  2018-01-01: false
+AR:
+  2018-01-01: false
+AZ:
+  2018-01-01: true
+CA:
+  2018-01-01: true
+CO:
+  2018-01-01: false
+CT:
+  2018-01-01: false
+DC:
+  2018-01-01: false
+  2025-01-01: true
+DE:
+  2018-01-01: false
+FL:
+  2018-01-01: true
+  2023-01-01: false
+  2024-01-01: true
+GA:
+  2018-01-01: false
+HI:
+  2018-01-01: false
+  2025-01-01: true
+IA:
+  2018-01-01: false
+ID:
+  2018-01-01: false
+IL:
+  2018-01-01: false
+IN:
+  2018-01-01: true
+KS:
+  2018-01-01: false
+KY:
+  2018-01-01: false
+LA:
+  2018-01-01: false
+MA:
+  2018-01-01: true
+MD:
+  2018-01-01: false
+ME:
+  2018-01-01: true
+MI:
+  2018-01-01: false
+MN:
+  2018-01-01: false
+MO:
+  2018-01-01: true
+MS:
+  2018-01-01: false
+MT:
+  2018-01-01: false
+NC:
+  2018-01-01: true
+ND:
+  2018-01-01: false
+NE:
+  2018-01-01: true
+NH:
+  2018-01-01: false
+NJ:
+  2018-01-01: false
+NM:
+  2018-01-01: false
+NV:
+  2018-01-01: false
+NY:
+  2018-01-01: false
+OH:
+  2018-01-01: false
+OK:
+  2018-01-01: true
+  2021-01-01: false
+  2024-01-01: true
+OR:
+  2018-01-01: false
+PA:
+  2018-01-01: true
+RI:
+  2018-01-01: false
+SC:
+  2018-01-01: true
+SD:
+  2018-01-01: false
+TN:
+  2018-01-01: false
+TX:
+  2018-01-01: false
+UT:
+  2018-01-01: true
+VA:
+  2018-01-01: true
+VT:
+  2018-01-01: false
+WA:
+  2018-01-01: false
+WI:
+  2018-01-01: false
+WV:
+  2018-01-01: false
+WY:
+  2018-01-01: false

@@ -383,7 +383,7 @@
 # child allocation "for each of the customer's children and the customer's spouse's
 # children living in the home". The child's allocation is 12 x 497 = 5,964, so the
 # spouse's 6,000 of interest leaves 36: 16,000 + 36 - 240 = 15,796, within the
-# two-person 21,640. With no allocation, 16,000 + 6,000 - 240 = 21,760 would be above it.
+# two-person 21,648. With no allocation, 16,000 + 6,000 - 240 = 21,760 would be above it.
 - name: Case 7, Arizona subtracts a child allocation from spouse income budgeted together.
   period: 2026
   absolute_error_margin: 0.01
@@ -413,5 +413,6 @@
     ssi_ineligible_child_allocation: [0, 0, 5_964]
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [36, 0, 0]
     medicaid_optional_senior_or_disabled_countable_income: [15_796, 0, 0]
-    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640, 15_960]
+    # Two-person limit: ceil(21,640 / 12) = ceil(1,803.33) = 1,804 monthly
+    medicaid_optional_senior_or_disabled_income_limit: [21_648, 21_648, 15_960]
     is_optional_senior_or_disabled_income_eligible: [true, true, true]

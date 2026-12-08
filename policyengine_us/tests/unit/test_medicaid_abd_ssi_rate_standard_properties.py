@@ -42,9 +42,10 @@ every year from 2018 to 2026:
   of income gets Medicaid without SSI at or above the rate.
 
 A last test checks that states which are not flagged keep the share of the
-poverty guideline that their parameter gives, with New Jersey's monthly
-amount rounded down to the whole dollar. States with a dollar standard
-of their own (`uses_state_standard`) are tested in
+poverty guideline that their parameter gives, with the monthly amount put in
+whole dollars the way each state's rule or published standard does (rounded
+down, up or to the nearest dollar; `ROUNDING_METHODS` below). States with a
+dollar standard of their own (`uses_state_standard`) are tested in
 medicaid_optional_senior_or_disabled_income_limit.yaml.
 """
 
@@ -113,9 +114,36 @@ OFFSETS = [-6_000, -12, -1, 0, 1, 12, 42, 600, 6_000]
 # "their allowances ... are more than their income" (IDAPA 16.03.05.500).
 STATE_STANDARD_STATES = ["AK", "ID", "NH", "VT", "WI"]
 STATE_STANDARD_BELOW_ONLY_STATES = ["ID"]
-# States that round the monthly poverty-guideline standard down to the whole
-# dollar (rounds_monthly_limit_down.yaml).
-ROUNDS_DOWN_STATES = ["NJ"]
+# How each state puts its share of the monthly poverty guideline in whole
+# dollars, keyed by the first year of each method (sources cited in
+# rounds_monthly_limit_down.yaml, rounds_monthly_limit_up.yaml and
+# rounds_monthly_limit_to_nearest.yaml). New Jersey rounds down (N.J.A.C.
+# 10:72-4.1(a)) and Massachusetts up (130 CMR 520.009(B)); the other entries
+# follow the monthly dollars each state publishes. States not listed keep the
+# cents.
+ROUNDING_METHODS = {
+    "AZ": {2018: "up"},
+    "CA": {2018: "up"},
+    "DC": {2018: "cents", 2022: "down", 2023: "nearest", 2025: "up"},
+    "FL": {2018: "up", 2023: "nearest", 2024: "up"},
+    "HI": {2018: "nearest", 2025: "up"},
+    "IL": {2018: "nearest", 2025: "down"},
+    "IN": {2018: "up"},
+    "MA": {2018: "up"},
+    "ME": {2018: "up"},
+    "MO": {2018: "up"},
+    "NC": {2018: "up"},
+    "NE": {2018: "up"},
+    "NJ": {2018: "down"},
+    "OK": {2018: "up", 2021: "nearest", 2024: "up"},
+    "PA": {2018: "up"},
+    "SC": {2018: "up"},
+    "UT": {2018: "up"},
+    "VA": {2018: "up"},
+}
+# States that round the monthly guideline up before applying their share, by
+# first year (rounds_monthly_guideline_up.yaml).
+ROUNDS_GUIDELINE_UP_FROM = {"CA": 2022, "FL": 2025}
 
 SYSTEM = CountryTaxBenefitSystem()
 
@@ -128,6 +156,16 @@ def limit_parameters(year):
 
 def states_where(flags):
     return sorted(state for state in STATES if flags[state])
+
+
+def rounding_method(state, year):
+    methods = ROUNDING_METHODS.get(state, {})
+    starts = [start for start in methods if start <= year]
+    return methods[max(starts)] if starts else "cents"
+
+
+def rounds_guideline_up(state, year):
+    return ROUNDS_GUIDELINE_UP_FROM.get(state, year + 1) <= year
 
 
 def unit_simulation(year, states, couple, per_person_inputs=None):
@@ -174,9 +212,19 @@ def test_below_only_states_match_their_rules(year):
 def test_state_standard_states_match_their_rules(year):
     flags = limit_parameters(year).uses_state_standard
     assert states_where(flags) == STATE_STANDARD_STATES
-    # The rounding list used by the poverty-guideline test below.
-    rounds_down = limit_parameters(year).rounds_monthly_limit_down
-    assert states_where(rounds_down) == ROUNDS_DOWN_STATES
+    # The rounding lists used by the poverty-guideline test below.
+    p = limit_parameters(year)
+    for method, flags in (
+        ("down", p.rounds_monthly_limit_down),
+        ("up", p.rounds_monthly_limit_up),
+        ("nearest", p.rounds_monthly_limit_to_nearest),
+    ):
+        assert states_where(flags) == sorted(
+            state for state in STATES if rounding_method(state, year) == method
+        )
+    assert states_where(p.rounds_monthly_guideline_up) == sorted(
+        state for state in STATES if rounds_guideline_up(state, year)
+    )
 
 
 @pytest.mark.parametrize("couple", [False, True])
@@ -281,12 +329,12 @@ def test_no_medicaid_without_ssi_above_the_ssi_rate(year):
 @pytest.mark.parametrize("year", YEARS)
 def test_unflagged_states_keep_their_share_of_the_poverty_guideline(year, couple):
     p = limit_parameters(year)
-    # Missouri publishes whole-dollar monthly standards and is tested in
-    # medicaid_optional_senior_or_disabled_income_limit.yaml.
+    # Missouri's higher share for blind people is tested in
+    # medicaid_optional_senior_or_disabled_income_limit.yaml; nobody here is blind.
     states = [
         state
         for state in STATES
-        if state not in SSI_RATE_STATES + STATE_STANDARD_STATES and state != "MO"
+        if state not in SSI_RATE_STATES + STATE_STANDARD_STATES
     ]
     # States without a group for people who do not receive SSI use the SSI
     # rate for the noncitizens their pathway still reaches.
@@ -300,20 +348,35 @@ def test_unflagged_states_keep_their_share_of_the_poverty_guideline(year, couple
     )[:: 2 if couple else 1]
     fpg = SYSTEM.parameters(f"{year}-01-01").gov.hhs.fpg
     group = {"AK": "AK", "HI": "HI"}
-    expected = np.array(
+    share = np.array(
+        [(p.couple if couple else p.individual)[state] for state in states]
+    )
+    guideline = np.array(
         [
-            (p.couple if couple else p.individual)[state]
-            * (
-                fpg.first_person[group.get(state, "CONTIGUOUS_US")]
-                + couple * fpg.additional_person[group.get(state, "CONTIGUOUS_US")]
-            )
+            fpg.first_person[group.get(state, "CONTIGUOUS_US")]
+            + couple * fpg.additional_person[group.get(state, "CONTIGUOUS_US")]
             for state in states
         ]
     )
-    # New Jersey's monthly standard is 1/12 of the guideline "rounded down to
-    # the next whole dollar amount" (N.J.A.C. 10:72-4.1(a)).
-    rounds_down = np.isin(states, ROUNDS_DOWN_STATES)
-    expected = np.where(rounds_down, np.floor(expected / 12) * 12, expected)
+    # Each monthly amount is taken to the cent before it is put in whole
+    # dollars, so an exact dollar or half dollar is not moved by float noise.
+    monthly_guideline = guideline / 12
+    guideline_first = np.array([rounds_guideline_up(state, year) for state in states])
+    monthly_guideline = np.where(
+        guideline_first, np.ceil(np.round(monthly_guideline, 2)), monthly_guideline
+    )
+    monthly = np.round(share * monthly_guideline, 2)
+    method = np.array([rounding_method(state, year) for state in states])
+    expected = np.select(
+        [method == "down", method == "up", method == "nearest"],
+        [
+            np.floor(monthly) * 12,
+            np.ceil(monthly) * 12,
+            # Half a dollar rounds up.
+            np.floor(monthly + 0.5) * 12,
+        ],
+        default=share * guideline,
+    )
     np.testing.assert_allclose(limit, expected, rtol=1e-6)
 
 

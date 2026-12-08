@@ -6,14 +6,69 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: Arkansas DHS Medical Services Policy Manual, Appendix F, Federal Poverty Levels, Monthly Levels April 1, 2026 through March 31, 2027, ARSeniors Equal to or Below 80% (1,064.00 / 1,442.67)
+      href: https://humanservices.arkansas.gov/wp-content/uploads/Medical-Services-Appendices-8-26.pdf#page=37
+    - title: Connecticut DSS Program Standards Chart effective March 1, 2026, HUSKY C Medically Needy Income Limit (MNIL) (851 / 1,153)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf
+    - title: DC Department of Health Care Finance, Aged, Blind and Disabled (ABD) Individuals, 2022 monthly income thresholds ($1,132 / $1,525) (archived July 6, 2022)
+      href: https://web.archive.org/web/20220706032511/https://dhcf.dc.gov/node/892152
+    - title: Illinois DHS Workers' Action Guide WAG 25-03-02(2), Medical FPLs, 2026 Monthly Income Standards, AABD 100% FPL ($1,330 / $1,803)
+      href: https://www.dhs.state.il.us/page.aspx?item=21741
+    - title: Michigan MDHHS Reference Tables Manual RFT 242, AD-Care and Medicare Savings Program Income Limits, Table 1 ($1275.00 / $1723.50 effective 4/1/2024; $1325.00 / $1783.00 effective 4/1/2025, each with the $20 disregard)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/242.pdf
+    - title: Minnesota DHS-3461A, Insurance Affordability Programs Income and Asset Guidelines, MA Elderly, Blind, Disabled 100% FPG ($1,330 / $1,804, effective 7/1/26)
+      href: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-3461A-ENG#page=2
     - title: N.J.A.C. 10:72-4.1(a) - Income eligibility limits ("rounded down to the next whole dollar amount for household unit sizes of one and two")
       href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-72-4-1
+    - title: New York DOH GIS 26 MA/05, Attachment I, SSI-Related Medicaid Income Level $1,836 / $2,489 (138% FPL)
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=2
+    - title: Rhode Island EOHHS, Federal Poverty Level (FPL) Guidelines and Eligibility Information, 2026 FPL Values (100%) ($1,330 / $1,803)
+      href: https://eohhs.ri.gov/consumer/federal-poverty-level-and-eligibility-information
 
-# Sourced values only: New Jersey (N.J.A.C. 10:72-4.1(a)). Every other
-# state's false is an unverified default, not a finding that the state
-# keeps cents; those states use the unrounded share of the annual
-# guideline pending a source. Missouri rounds its monthly limit up, which
-# the formula applies separately from this parameter.
+# How each state turns its share of the annual poverty guideline into the
+# monthly limit. It matters only where the limit is a share of the guideline,
+# the formula's default path: AR, AZ, CA, CT, DC, FL, HI, IL, IN, MA, ME, MI,
+# MN, MO, NC, NE, NJ, NY, OK, PA, RI, SC, UT and VA. On any date a state is
+# true in at most one of rounds_monthly_limit_down, rounds_monthly_limit_up
+# and rounds_monthly_limit_to_nearest; false in all three keeps the cents.
+#
+# Written rule:
+#   NJ rounds down (N.J.A.C. 10:72-4.1(a)).
+#   MA rounds up (130 CMR 520.009(B)).
+# No written rule found for the other states. Where the state publishes the
+# monthly standard, the value follows the published dollars (years checked):
+#   Rounds up: AZ (2018-2026), CA (2020-2026), IN (2020-2026), ME (2019-2020,
+#     2022, 2024-2026), MO (2025-2026), NC (2016, 2019-2026), NE (2020-2021,
+#     2023, 2025-2026), PA (2023-2026), SC (2022, 2025-2026), UT (2020-2026)
+#     and VA (2020-2026).
+#   Keeps cents: AR (2023-2026).
+#   Changed method:
+#     DC kept cents through 2021, rounded down in 2022, to the nearest dollar
+#       in 2023-2024 and up from 2025.
+#     FL rounds up (2021, 2024-2026). Its 2023 chart fits the nearest dollar
+#       and rounding down alike; the two give the same limits for one and
+#       two people, and the value records the nearest dollar.
+#     HI rounded to the nearest dollar through 2024 (the 2024 chart; the 2022
+#       and 2023 charts fit rounding up too) and up from 2025.
+#     IL rounded to the nearest dollar through 2024 (2019-2024 checked) and
+#       drops the cents from 2025.
+#     OK rounded up in 2020, to the nearest dollar in 2021-2023 and up from
+#       2024.
+#   California from 2022 and Florida from 2025 round the monthly guideline up
+#   before applying the share (rounds_monthly_guideline_up).
+# The earliest method found applies back to 2018, and years before the first
+# one checked are unverified.
+# Not settled, so the value stays false and the limit keeps the cents:
+#   CT: the limit is 159% of the TFA payment standard, rounded up at each
+#     step, and not a share of the poverty guideline.
+#   MI: RFT 242 kept cents in 2015, printed whole dollars in 2022 and 2025,
+#     and in 2023 and 2024 a couple figure 17 cents above the exact amount.
+#   MN: the only figures are in a chart labelled approximate, whose couple
+#     figure adds a rounded-up increment to the rounded-up one-person figure.
+#   NY: the level has been 138% of the guideline since 2023 and its charts
+#     round up, but individual.yaml and couple.yaml still hold 82%.
+#   RI: no chart names the pathway. EOHHS's general 100% table rounded to the
+#     nearest dollar in 2021 and 2025 and dropped the cents in 2026.
 AK:
   2018-01-01: false
 AL:
@@ -30,6 +85,8 @@ CT:
   2018-01-01: false
 DC:
   2018-01-01: false
+  2022-01-01: true
+  2023-01-01: false
 DE:
   2018-01-01: false
 FL:
@@ -44,6 +101,7 @@ ID:
   2018-01-01: false
 IL:
   2018-01-01: false
+  2025-01-01: true
 IN:
   2018-01-01: false
 KS:

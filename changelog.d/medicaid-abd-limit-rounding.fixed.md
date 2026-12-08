@@ -1,0 +1,1 @@
+Medicaid's income limit for aged, blind, and disabled people who do not receive SSI now uses each state's whole-dollar monthly standard: rounded up in Arizona, California, Indiana, Maine, Massachusetts, Nebraska, North Carolina, Pennsylvania, South Carolina, Utah and Virginia, and by year in DC, Florida, Hawaii, Illinois and Oklahoma.

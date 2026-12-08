@@ -17774,7 +17774,7 @@ candidates:
       for either or both spouses". 42 CFR 435.602(a)(2)(i) itself lets a state consider a spouse''s income as
       available to an individual.'
   example: An applicant, 70, has Social Security of $16,200 a year and a spouse, 50, has interest of $5,964, which is
-    exactly SSI's threshold. In Arizona the couple's $21,924 is above the two-person $21,640 and the applicant is not
+    exactly SSI's threshold. In Arizona the couple's $21,924 is above the two-person $21,648 and the applicant is not
     eligible. Under SSI's rule the applicant is tested alone, and $15,960 is within the one-person $15,960.
   pe_us:
     follows: conflicting-source
@@ -17791,6 +17791,61 @@ candidates:
     Massachusetts, Maryland, Michigan, Nebraska, Vermont and Wisconsin in medically needy. The stricter result arises
     only in a narrow band, for example a spouse''s income between $473 and $497 a month against poverty-level
     standards. Ruled by the project lead, 2026-11-10: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6812820779'
+- id: us:medicaid-abd-monthly-limit-whole-dollar-rounding
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Where a state sets its Medicaid income level for aged, blind and disabled people at 100 percent of the
+    poverty line, the cap of 42 U.S.C. 1396a(m)(2)(A), may its monthly standard be 1/12 of the annual guideline rounded up
+    to the next whole dollar, as Massachusetts's regulation directs and other states' published standards print, or must
+    it stay within 1/12 of the guideline to the cent?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
+  - kind: regulation
+    citation: 130 CMR 520.009(B)
+    url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA615, SSI-MAO Standards, 100% of FPL
+    url: https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_600_Income_Eligibility/MA0615.htm
+  - kind: guidance
+    citation: SSA POMS HI 00815.023 B and C.1, Medicare Savings Programs Income and Resource Limits
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0600815023
+  readings:
+    statute: 'The income level "may not exceed a percentage (not more than 100 percent) of the official poverty line ...
+      applicable to a family of the size involved". The poverty line is an annual amount, and the statute does not say how
+      a state turns it into a monthly standard. Read to the cent, a monthly standard above 1/12 of the guideline is above
+      the cap; the ruled entry us-nj:medicaid-abd-income-limit-rounding reads New Jersey''s rounded-up chart amounts that
+      way, where New Jersey''s own regulation rounds down.'
+    other: '130 CMR 520.009(B) has MassHealth divide the annual standard by 12, multiply by the percentage, and "Round
+      up to the next whole dollar to arrive at the monthly income standards". Arizona''s MA615 prints $1,305.00 for one
+      person from February 2025, where 1/12 of $15,650 is $1,304.17. California (2020), DC (from 2025), Hawaii (from
+      2025), Indiana, Maine, Missouri (blind people), Nebraska, North Carolina, Oklahoma, Pennsylvania, South Carolina and
+      Utah also publish a rounded-up standard at a 100 percent share. POMS HI 00815.023 B says of the Medicare Savings
+      Programs that "CMS rounds up to the nearest dollar when computing the monthly income limits", and its table of "QMB
+      Monthly Income Limits (100% FPL+ $20)" prints $1,824.00 for a couple in 2026, where 1/12 of $21,640 is $1,803.33.'
+  example: In 2025, a single aged person in Arizona with $1,304.50 of countable income a month ($15,654 a year) is
+    within the $1,305.00 standard that MA615 prints and over 1/12 of the $15,650 guideline ($1,304.17).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_up.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_to_nearest.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_guideline_up.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+  state: unreviewed
+  note: 'PE-US follows each state''s own rule or, where it has none, the monthly standard the state publishes.
+    rounds_monthly_limit_up.yaml, rounds_monthly_limit_to_nearest.yaml and rounds_monthly_guideline_up.yaml hold the
+    states and years, and the comment in rounds_monthly_limit_down.yaml records the basis and the years checked for each.
+    Only Massachusetts and New Jersey have a written rule. A rounded-up standard at a 100 percent share is up to 99 cents
+    a month above 1/12 of the guideline, and a standard rounded to the nearest dollar is above it in the years it rounds
+    up (Illinois, $1,133 for $1,132.50 in 2022). Reading the cap to the cent would set those states to false in the three
+    files, which returns them to the unrounded share. Pinning cases: the 2025 one-person case for the round-up states and
+    the Hawaii, Illinois, Oklahoma, DC, Florida and California cases in
+    medicaid_optional_senior_or_disabled_income_limit.yaml. Not yet reviewed by the project lead.'
 - id: us:medicaid-adult-group-child-coverage-requirement
   program: medicaid
   years:

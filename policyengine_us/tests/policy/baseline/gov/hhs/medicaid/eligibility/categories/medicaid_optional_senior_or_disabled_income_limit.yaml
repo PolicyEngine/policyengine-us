@@ -161,8 +161,10 @@
         members: [person1]
         state_code: FL
   output:
-    # Florida's ordinary individual percentage, 0.88 x 15,650
-    medicaid_optional_senior_or_disabled_income_limit: [13_772]
+    # Florida's ordinary individual percentage, applied to the monthly
+    # guideline rounded up: ceil(15,650 / 12) = 1,305; ceil(0.88 x 1,305) =
+    # ceil(1,148.40) = 1,149 monthly
+    medicaid_optional_senior_or_disabled_income_limit: [13_788]
 
 # The standard follows the applicant's marital status, not the tax unit's
 # size: a disabled child in a family of four is tested against the
@@ -271,8 +273,9 @@
         members: [person1, person2]
         state_code: FL
   output:
-    # 0.88 x 21,150
-    medicaid_optional_senior_or_disabled_income_limit: [18_612, 18_612]
+    # ceil(21,150 / 12) = 1,763; ceil(0.88 x 1,763) = ceil(1,551.44) = 1,552
+    # monthly
+    medicaid_optional_senior_or_disabled_income_limit: [18_624, 18_624]
 
 - name: Florida disabled child in a family of four gets the individual standard
   period: 2025
@@ -303,8 +306,9 @@
         members: [person1, person2, person3, person4]
         state_code: FL
   output:
-    # child: 0.88 x 15,650; parents: 0.88 x 21,150
-    medicaid_optional_senior_or_disabled_income_limit: [13_772, 18_612, 18_612, 13_772]
+    # child: ceil(0.88 x 1,305) = 1,149 monthly; parents: ceil(0.88 x 1,763) =
+    # 1,552 monthly
+    medicaid_optional_senior_or_disabled_income_limit: [13_788, 18_624, 18_624, 13_788]
 
 # Montana has not elected the poverty-level group of 42 U.S.C. 1396a(m). Its
 # categorically needy income standards for aged, blind, and disabled
@@ -774,3 +778,263 @@
     # floor(1.00 x 17,420 / 12) = floor(1,451.67) = 1,451 monthly; 1,451 x 12.
     # Rounding to the nearest dollar would give 1,452 x 12 = 17,424.
     medicaid_optional_senior_or_disabled_income_limit: [17_412, 17_412]
+
+# Besides New Jersey, only Massachusetts has a written conversion rule (130 CMR
+# 520.009(B): "Round up to the next whole dollar to arrive at the monthly income
+# standards"). Every other state here follows the monthly dollars it publishes
+# for the pathway. The 2025 one-person guideline is 15,650 / 12 = 1,304.17 a
+# month: rounding down or to the nearest dollar gives 1,304, rounding up 1,305.
+- name: States that round the monthly standard up give one person 1,305 a month in 2025, and Arkansas keeps the cents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 70}
+      person3: {age: 70}
+      person4: {age: 70}
+      person5: {age: 70}
+      person6: {age: 70}
+      person7: {age: 70}
+      person8: {age: 70}
+      person9: {age: 70}
+      person10: {age: 70}
+      person11: {age: 70}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+      tax_unit4: {members: [person4]}
+      tax_unit5: {members: [person5]}
+      tax_unit6: {members: [person6]}
+      tax_unit7: {members: [person7]}
+      tax_unit8: {members: [person8]}
+      tax_unit9: {members: [person9]}
+      tax_unit10: {members: [person10]}
+      tax_unit11: {members: [person11]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+      marital_unit7: {members: [person7]}
+      marital_unit8: {members: [person8]}
+      marital_unit9: {members: [person9]}
+      marital_unit10: {members: [person10]}
+      marital_unit11: {members: [person11]}
+    households:
+      household1: {members: [person1], state_code: AZ}
+      household2: {members: [person2], state_code: IN}
+      household3: {members: [person3], state_code: MA}
+      household4: {members: [person4], state_code: ME}
+      household5: {members: [person5], state_code: NC}
+      household6: {members: [person6], state_code: NE}
+      household7: {members: [person7], state_code: PA}
+      household8: {members: [person8], state_code: SC}
+      household9: {members: [person9], state_code: UT}
+      household10: {members: [person10], state_code: VA}
+      household11: {members: [person11], state_code: AR}
+  output:
+    # AZ, IN, MA, ME, NC, NE, PA, SC and UT, at 100%: 1,305 x 12 = 15,660.
+    # VA, at 80%: 0.8 x 1,304.17 = 1,043.33, published as 1,044; 1,044 x 12.
+    # AR, at 80%: Appendix F prints 1,043.33, so 0.8 x 15,650.
+    medicaid_optional_senior_or_disabled_income_limit:
+      [15_660, 15_660, 15_660, 15_660, 15_660, 15_660, 15_660, 15_660, 15_660, 12_528, 12_520]
+
+# Med-QUEST's MAGI-excepted income standards charts print whole dollars: to the
+# nearest dollar through 2024 and rounded up from 2025. Hawaii's guideline is
+# 17,310 for one and 23,500 for two in 2024, and 17,990 and 24,320 in 2025.
+- name: Hawaii rounds the monthly standard to the nearest dollar in 2024 and up in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 68}
+      person3: {age: 74}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2024: HI, 2025: HI}
+  output:
+    # Outputs are [couple, couple, individual].
+    # 2024: 23,500 / 12 = 1,958.33 to 1,958; 17,310 / 12 = 1,442.50 to 1,443.
+    # 2025: 24,320 / 12 = 2,026.67 to 2,027; 17,990 / 12 = 1,499.17 to 1,500.
+    medicaid_optional_senior_or_disabled_income_limit:
+      2024: [23_496, 23_496, 17_316]
+      2025: [24_324, 24_324, 18_000]
+
+# WAG 25-03-02(2), AABD 100% FPL: Illinois printed the monthly standard to the
+# nearest dollar through 2024 and has dropped the cents since 2025.
+- name: Illinois rounds the monthly standard to the nearest dollar through 2024 and drops the cents from 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 68}
+      person3: {age: 74}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2021: IL, 2025: IL}
+  output:
+    # Outputs are [couple, couple, individual].
+    # 2021: 17,420 / 12 = 1,451.67 to 1,452; 12,880 / 12 = 1,073.33 to 1,073.
+    # 2025: 21,150 / 12 = 1,762.50, cents dropped, 1,762; 15,650 / 12 = 1,304.17
+    # to 1,304.
+    medicaid_optional_senior_or_disabled_income_limit:
+      2021: [17_424, 17_424, 12_876]
+      2025: [21_144, 21_144, 15_648]
+
+# Appendix C-1, Schedule VI: Oklahoma rounded the monthly standard up in 2020,
+# to the nearest dollar from 2021 to 2023, and up again from 2024.
+- name: Oklahoma rounds the monthly standard up in 2020, to the nearest dollar in 2021 and up again in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 68}
+      person3: {age: 74}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2020: OK, 2021: OK, 2024: OK}
+  output:
+    # Outputs are [couple, couple, individual].
+    # 2020: 17,240 / 12 = 1,436.67 to 1,437; 12,760 / 12 = 1,063.33 to 1,064.
+    # 2021: 17,420 / 12 = 1,451.67 to 1,452; 12,880 / 12 = 1,073.33 to 1,073.
+    # 2024: 20,440 / 12 = 1,703.33 to 1,704; 15,060 / 12 = 1,255 exactly.
+    medicaid_optional_senior_or_disabled_income_limit:
+      2020: [17_244, 17_244, 12_768]
+      2021: [17_424, 17_424, 12_876]
+      2024: [20_448, 20_448, 15_060]
+
+# The Department of Health Care Finance page for aged, blind and disabled
+# individuals printed the 2021 limits with cents and the 2022 limits with the
+# cents dropped, rounded to the nearest dollar in 2023 and 2024, and rounds up
+# from 2025.
+- name: DC keeps the cents in 2021, drops them in 2022, rounds to the nearest dollar in 2024 and up in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 68}
+      person3: {age: 74}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2021: DC, 2022: DC, 2024: DC, 2025: DC}
+  output:
+    # Outputs are [couple, couple, individual].
+    # 2021: 17,420 and 12,880, printed as 1,451.67 and 1,073.33 a month.
+    # 2022: 18,310 / 12 = 1,525.83 to 1,525; 13,590 / 12 = 1,132.50 to 1,132.
+    # 2024: 20,440 / 12 = 1,703.33 to 1,703; 15,060 / 12 = 1,255 exactly.
+    # 2025: 21,150 / 12 = 1,762.50 to 1,763; 15,650 / 12 = 1,304.17 to 1,305.
+    medicaid_optional_senior_or_disabled_income_limit:
+      2021: [17_420, 17_420, 12_880]
+      2022: [18_300, 18_300, 13_584]
+      2024: [20_436, 20_436, 15_060]
+      2025: [21_156, 21_156, 15_660]
+
+# Florida's MEDS-AD standard is 88% of the guideline. Rule 65A-1.716 and
+# Appendix A-9 print it in whole dollars: rounded up in 2021 and 2024, to the
+# nearest dollar in 2023, and from 2025 as 88% of the monthly guideline already
+# rounded up (the 2025 cases above).
+- name: Florida rounds 88% of the monthly guideline up in 2021 and 2024, to the nearest dollar in 2023, and rounds the guideline first in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 68}
+      person3: {age: 74}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2021: FL, 2023: FL, 2024: FL, 2026: FL}
+  output:
+    # Outputs are [couple, couple, individual].
+    # 2021: 0.88 x 17,420 / 12 = 1,277.47 to 1,278; 0.88 x 12,880 / 12 = 944.53
+    # to 945.
+    # 2023: 0.88 x 19,720 / 12 = 1,446.13 to 1,446; 0.88 x 14,580 / 12 =
+    # 1,069.20 to 1,069.
+    # 2024: 0.88 x 20,440 / 12 = 1,498.93 to 1,499; 0.88 x 15,060 / 12 =
+    # 1,104.40 to 1,105.
+    # 2026: 21,640 / 12 = 1,803.33 to 1,804, and 0.88 x 1,804 = 1,587.52 to
+    # 1,588 (0.88 x 1,803.33 = 1,586.93 would give 1,587); 0.88 x 1,330 =
+    # 1,170.40 to 1,171.
+    medicaid_optional_senior_or_disabled_income_limit:
+      2021: [15_336, 15_336, 11_340]
+      2023: [17_352, 17_352, 12_828]
+      2024: [17_988, 17_988, 13_260]
+      2026: [19_056, 19_056, 14_052]
+
+# California's Aged and Disabled Federal Poverty Level program limit is 138% of
+# the guideline from December 2020. The All County Welfare Directors Letter
+# charts round it up: once in 2021, and from the 2022 chart on as 138% of the
+# monthly guideline already rounded up.
+- name: California rounds 138% of the monthly guideline up in 2021 and rounds the guideline first from 2022.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 68}
+      person3: {age: 74}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2021: CA, 2025: CA, 2026: CA}
+  output:
+    # Outputs are [couple, couple, individual].
+    # 2021: 1.38 x 17,420 / 12 = 2,003.30 to 2,004; 1.38 x 12,880 / 12 =
+    # 1,481.20 to 1,482 (1.38 x 1,074 = 1,482.12 would give 1,483).
+    # 2025: 1.38 x 1,763 = 2,432.94 to 2,433; 1.38 x 1,305 = 1,800.90 to 1,801
+    # (1.38 x 15,650 / 12 = 1,799.75 would give 1,800).
+    # 2026: 1.38 x 1,804 = 2,489.52 to 2,490 (1.38 x 21,640 / 12 = 2,488.60
+    # would give 2,489); 1.38 x 1,330 = 1,835.40 to 1,836.
+    medicaid_optional_senior_or_disabled_income_limit:
+      2021: [24_048, 24_048, 17_784]
+      2025: [29_196, 29_196, 21_612]
+      2026: [29_880, 29_880, 22_032]

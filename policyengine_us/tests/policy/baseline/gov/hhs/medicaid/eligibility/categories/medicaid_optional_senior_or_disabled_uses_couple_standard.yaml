@@ -19,7 +19,8 @@
         state_code: PA
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [true, true]
-    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640]
+    # ceil(21,640 / 12) = ceil(1,803.33) = 1,804 monthly
+    medicaid_optional_senior_or_disabled_income_limit: [21_648, 21_648]
 
 # 20 CFR 416.1163(d)(1): with nothing to deem, the applicant is tested alone. West
 # Virginia's limit is the SSI rate: 12 x 994 = 11,928 rather than 12 x 1,491 = 17,892.
@@ -116,7 +117,7 @@
         state_code: PA
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [false, true]
-    medicaid_optional_senior_or_disabled_income_limit: [15_960, 21_640]
+    medicaid_optional_senior_or_disabled_income_limit: [15_960, 21_648]
 
 # DSS Manual 0805.015.05 has no deeming threshold, so Missouri keeps the couple standard.
 - name: Case 6, Missouri budgets a couple together whatever the spouse earns.
@@ -171,7 +172,8 @@
     is_optional_senior_or_disabled_income_eligible: [true, true]
 
 # AHCCCS MA611 tests a 70-year-old with a 50-year-old spouse against the couple
-# limit: 12 x 1,580 - 240 = 18,720 is within 21,640 and above the one-person 15,960.
+# limit: 12 x 1,580 - 240 = 18,720 is within 21,648 (12 x 1,804, the two-person
+# guideline rounded up to the whole dollar a month) and above the one-person 15,960.
 - name: Case 8, Arizona budgets a couple together when the spouse has no income.
   period: 2026
   input:
@@ -192,11 +194,12 @@
         state_code: AZ
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [true, true]
-    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640]
+    # ceil(21,640 / 12) = ceil(1,803.33) = 1,804 monthly
+    medicaid_optional_senior_or_disabled_income_limit: [21_648, 21_648]
     is_optional_senior_or_disabled_income_eligible: [true, true]
 
 
-# 16,800 + 5,400 - 240 = 21,960 is above 21,640. SSI's threshold is 12 x 497 = 5,964.
+# 16,800 + 5,400 - 240 = 21,960 is above 21,648. SSI's threshold is 12 x 497 = 5,964.
 - name: Case 9, Arizona counts spouse income below SSI's deeming threshold.
   period: 2026
   input:
@@ -359,8 +362,8 @@
 
 # HAR 17-1724.1-16(1) makes the income of spouses in the same residence available to
 # each other, and HAR 17-1719-11.1(a)(3) sets the limit at the poverty level for a
-# household of the applicable size. 21,000 - 240 = 20,760 is within 24,890 for two and
-# above 18,360 for one.
+# household of the applicable size. 21,000 - 240 = 20,760 is within 24,900 for two
+# (24,890 / 12 = 2,074.17, published as 2,075 a month) and above 18,360 for one.
 - name: Case 14, Hawaii budgets a couple together when the spouse has no income.
   period: 2026
   absolute_error_margin: 0.01
@@ -382,7 +385,7 @@
         state_code: HI
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [true, true]
-    medicaid_optional_senior_or_disabled_income_limit: [24_890, 24_890]
+    medicaid_optional_senior_or_disabled_income_limit: [24_900, 24_900]
     medicaid_optional_senior_or_disabled_countable_income: [20_760, 0]
     is_optional_senior_or_disabled_income_eligible: [true, true]
     medicaid_category: [SENIOR_OR_DISABLED, ADULT]
@@ -422,7 +425,7 @@
 # equal to or less than the QMBP standards for a couple." Budgeting together keeps
 # only the second test, so Oklahoma follows SSI's rule, which tests this applicant
 # alone: 16,800 - 240 = 16,560 is above the one-person 15,960, though within the
-# two-person 21,640.
+# two-person 21,648.
 - name: Case 16, Oklahoma applicant with a spouse who has no income is tested against the individual standard.
   period: 2026
   input:
@@ -443,7 +446,7 @@
         state_code: OK
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [false, true]
-    medicaid_optional_senior_or_disabled_income_limit: [15_960, 21_640]
+    medicaid_optional_senior_or_disabled_income_limit: [15_960, 21_648]
     medicaid_optional_senior_or_disabled_countable_income: [16_560, 0]
     is_optional_senior_or_disabled_income_eligible: [false, true]
 
@@ -742,10 +745,10 @@
 # The example in us:medicaid-abd-budgeting-together-stricter-than-ssi. The spouse's
 # interest of 5,964 equals SSI's threshold, 12 x 497 = 5,964, so SSI deems nothing
 # (20 CFR 416.1163(d)(1)). Arizona budgets the couple together (AHCCCS MA611 A):
-# 16,200 + 5,964 - 240 = 21,924 is above the two-person 21,640. Pennsylvania follows
+# 16,200 + 5,964 - 240 = 21,924 is above the two-person 21,648. Pennsylvania follows
 # SSI's rule and tests the applicant alone: 16,200 - 240 = 15,960 is within the
 # one-person 15,960. The Pennsylvania spouse's couple total is 15,960 + 0, within
-# 21,640.
+# 21,648.
 - name: Case 19, budgeting together denies an applicant whom SSI's rule tests alone and finds eligible.
   period: 2026
   absolute_error_margin: 0.01
@@ -788,7 +791,7 @@
     # Each pair is the applicant, then the spouse: Arizona, then Pennsylvania.
     is_ssi_spousal_deeming_applies: [false, false, false, false]
     medicaid_optional_senior_or_disabled_uses_couple_standard: [true, true, false, true]
-    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640, 15_960, 21_640]
+    medicaid_optional_senior_or_disabled_income_limit: [21_648, 21_648, 15_960, 21_648]
     medicaid_optional_senior_or_disabled_countable_income: [21_924, 0, 15_960, 0]
     is_optional_senior_or_disabled_income_eligible: [false, false, true, true]
 

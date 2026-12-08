@@ -1,0 +1,123 @@
+description: The state rounds the monthly federal poverty guideline up to the next whole dollar before applying the share of it that sets the Medicaid income limit for aged, blind, or disabled people who do not receive SSI, if this is true.
+metadata:
+  unit: bool
+  period: year
+  label: Medicaid senior or disabled income limit applies its share to the rounded-up monthly guideline
+  breakdown:
+  - state_code
+  reference:
+    - title: California DHCS All County Welfare Directors Letter 26-01, Enclosure 1, 2026 FPL Calculation Chart, "MONTHLY FPL VALUES (Rounded up to next higher dollar)" (monthly FPL $1,330 / $1,804; 138% $1,836 / $2,490)
+      href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Pages/ACWDL2601-Enclosure1.aspx
+    - title: Florida DCF ESS Program Policy Manual, Appendix A-9, SSI-Related Programs Financial Eligibility Standards, July 2026, MEDS-AD 88% FPL ($1,171 / $1,588)
+      href: https://ffic.myflfamilies.com/manual/essfiles/30451.pdf
+
+# California's charts apply each percentage to the monthly guideline already
+# rounded up from the 2022 chart on (2025, one person: 1.38 x 1,305 = 1,800.90,
+# printed 1,801; 1.38 x 15,650 / 12 = 1,799.75 would print 1,800). The 2020 and
+# 2021 charts round once. Florida's Appendix A-9 does the same from April 2025
+# (2025, couple: 0.88 x 1,763 = 1,551.44, printed $1,552; 0.88 x 21,150 / 12 =
+# 1,551.00). Neither state announced the change.
+AK:
+  2018-01-01: false
+AL:
+  2018-01-01: false
+AR:
+  2018-01-01: false
+AZ:
+  2018-01-01: false
+CA:
+  2018-01-01: false
+  2022-01-01: true
+CO:
+  2018-01-01: false
+CT:
+  2018-01-01: false
+DC:
+  2018-01-01: false
+DE:
+  2018-01-01: false
+FL:
+  2018-01-01: false
+  2025-01-01: true
+GA:
+  2018-01-01: false
+HI:
+  2018-01-01: false
+IA:
+  2018-01-01: false
+ID:
+  2018-01-01: false
+IL:
+  2018-01-01: false
+IN:
+  2018-01-01: false
+KS:
+  2018-01-01: false
+KY:
+  2018-01-01: false
+LA:
+  2018-01-01: false
+MA:
+  2018-01-01: false
+MD:
+  2018-01-01: false
+ME:
+  2018-01-01: false
+MI:
+  2018-01-01: false
+MN:
+  2018-01-01: false
+MO:
+  2018-01-01: false
+MS:
+  2018-01-01: false
+MT:
+  2018-01-01: false
+NC:
+  2018-01-01: false
+ND:
+  2018-01-01: false
+NE:
+  2018-01-01: false
+NH:
+  2018-01-01: false
+NJ:
+  2018-01-01: false
+NM:
+  2018-01-01: false
+NV:
+  2018-01-01: false
+NY:
+  2018-01-01: false
+OH:
+  2018-01-01: false
+OK:
+  2018-01-01: false
+OR:
+  2018-01-01: false
+PA:
+  2018-01-01: false
+RI:
+  2018-01-01: false
+SC:
+  2018-01-01: false
+SD:
+  2018-01-01: false
+TN:
+  2018-01-01: false
+TX:
+  2018-01-01: false
+UT:
+  2018-01-01: false
+VA:
+  2018-01-01: false
+VT:
+  2018-01-01: false
+WA:
+  2018-01-01: false
+WI:
+  2018-01-01: false
+WV:
+  2018-01-01: false
+WY:
+  2018-01-01: false

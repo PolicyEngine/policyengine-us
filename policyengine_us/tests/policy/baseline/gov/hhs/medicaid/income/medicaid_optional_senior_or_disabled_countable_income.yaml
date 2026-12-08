@@ -467,7 +467,7 @@
         members: [person1, person2]
         state_code: CA
   output:
-    # 28,765.20 of countable income is under the 29,863.20 limit.
+    # 28,765.20 of countable income is under the 29,880 limit (2,490 a month).
     is_optional_senior_or_disabled_income_eligible: [true, true]
 
 - name: California countable income does not go below zero when premiums exceed income.
@@ -604,8 +604,8 @@
     # 22 CCR 50555.2(c) and MC 176 line 17: Part B counts in the months that
     # the person pays it (135.50 a month in 2019). The person's income is over
     # the QI limit, so no Medicare Savings Program pays it.
-    # (1,450 - 20 - 230 - 100 - 135.50) x 12 = 11,574, under the 12,490 limit.
-    # Without the Part B deduction, 13,200 would be over it.
+    # (1,450 - 20 - 230 - 100 - 135.50) x 12 = 11,574, under the 12,492 limit
+    # (1,041 a month). Without the Part B deduction, 13,200 would be over it.
     medicaid_optional_senior_or_disabled_countable_income: 11_574
 
 - name: California gives an applicant whose spouse is not aged or disabled the 230-dollar individual disregard in 2019.
@@ -747,8 +747,9 @@
     # Monthly, 1,100 + 790 - 100 = 1,790, or 21,480 a year split between
     # the spouses.
     medicaid_optional_senior_or_disabled_countable_income: [10_740, 10_740]
-    # 21,480 is under the 2026 guideline for two (21,640). A 75-dollar
-    # disregard would leave 21,780, over the guideline.
+    # 21,480 is under the 2026 limit for two, 21,648 (the 21,640 guideline is
+    # 1,803.33 a month, rounded up to 1,804). A 75-dollar disregard would
+    # leave 21,780, over the limit.
     is_optional_senior_or_disabled_income_eligible: [true, true]
 
 # Omitted marital units form one default group. 22 CCR 50555.2(a) deducts
@@ -846,7 +847,7 @@
         state_code: CA
   output:
     # (24,120 + 12,120 - 240) / 2 = 18,000 each. The couple's 36,000 exceeds
-    # the 29,863.20 couple limit. Deducting the third adult's 15,000 would
+    # the 29,880 couple limit. Deducting the third adult's 15,000 would
     # leave 10,500 each, and the 21,000 sum would pass the individual limit.
     medicaid_optional_senior_or_disabled_countable_income: [18_000, 18_000, 0]
     is_optional_senior_or_disabled_for_medicaid: [false, false, false]
@@ -1015,10 +1016,10 @@
     # (24,120 + 12,120 - 240) / 2 = 18,000 each. The child shares no tax unit
     # with the first couple, so the reader does not deduct their 15,000 of
     # premiums from that couple's budget, and 36,000 exceeds the couple limit
-    # of 29,863.20 (1.38 x 21,640).
+    # of 29,880 (1.38 x 1,804 = 2,489.52, rounded up to 2,490 a month).
     medicaid_optional_senior_or_disabled_countable_income: [18_000, 18_000, 0, 0, 0]
     # The second couple's income test totals only the two spouses: 0 + 0 is
-    # within 29,863.20. Summing the whole default unit would add the first
+    # within 29,880. Summing the whole default unit would add the first
     # couple's 36,000 and fail them.
     is_optional_senior_or_disabled_for_medicaid: [false, false, true, true, false]
 
