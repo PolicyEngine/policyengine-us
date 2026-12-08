@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizin
 from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.charitable_deduction_for_non_itemizers import (
     charitable_deduction_eligible_members,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions_reduction import (
+    section_68_reduction_given_itemized_deductions,
+)
 
 
 class or_itemized_deductions(Variable):
@@ -51,10 +54,50 @@ class or_itemized_deductions(Variable):
             period,
             parameters,
             positive_agi,
-            eligible_members=charitable_deduction_eligible_members(tax_unit, period),
+            eligible_members=charitable_deduction_eligible_members(
+                tax_unit, period, require_eligible_head=True
+            ),
         )
-        deductions -= all_gifts - filer_gifts
         allowed_share = tax_unit(
             "itemized_taxable_income_deductions_allowed_share", period
         )
+        # Correct only a subtotal built from the computed whole-unit gifts,
+        # not a deduction or subtotal supplied as an input.
+        simulation = tax_unit.simulation
+
+        def computed(*variables):
+            return all(
+                simulation.get_holder(variable).is_derived(
+                    period, simulation.branch_name
+                )
+                for variable in variables
+            )
+
+        if not computed("charitable_deduction", "itemized_deductions_less_salt"):
+            return deductions * allowed_share
+        gift_correction = all_gifts - filer_gifts
+        deductions -= gift_correction
+        limitation = parameters(period).gov.irs.deductions.itemized.limitation
+        if (
+            limitation.applies
+            and limitation.obbb.applies
+            and (gift_correction != 0).any()
+            and computed(
+                "total_itemized_taxable_income_deductions",
+                "itemized_taxable_income_deductions_reduction",
+            )
+        ):
+            # Section 68 reduces the filers' own itemized deductions, so
+            # recompute the allowed share without the gifts they cannot deduct.
+            total = (
+                tax_unit("total_itemized_taxable_income_deductions", period)
+                - gift_correction
+            )
+            reduction = section_68_reduction_given_itemized_deductions(
+                tax_unit, period, parameters, total
+            )
+            filer_share = np.ones_like(total)
+            mask = total > 0
+            filer_share[mask] = 1 - reduction[mask] / total[mask]
+            allowed_share = where(gift_correction != 0, filer_share, allowed_share)
         return deductions * allowed_share
