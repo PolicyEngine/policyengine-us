@@ -6231,10 +6231,13 @@ def _install_ltss_core_delete_hook():
                 sim = getattr(holder, "simulation", None)
                 if sim is not None:
                     derived = kwargs.get("derived", False)
-                    if not derived and len(args) >= 4:
-                        derived = bool(args[3])
+                    if not derived and len(args) >= 5:
+                        derived = bool(args[4])
                     if derived:
                         sim._ltss_ever_computed = True
+                        sim._ltss_derived_cache_epoch = (
+                            getattr(sim, "_ltss_derived_cache_epoch", 0) + 1
+                        )
                     else:
                         sim._ltss_has_any_input = True
             return orig_holder_set(holder, *args, **kwargs)

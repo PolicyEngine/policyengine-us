@@ -10,18 +10,11 @@ from policyengine_core.reforms import Reform
 from policyengine_us import Simulation
 from policyengine_us.system import system
 
-_RELEASE_MEM_COUNTER = 0
-
 
 @pytest.fixture(autouse=True)
 def _release_simulation_memory():
-    global _RELEASE_MEM_COUNTER
     yield
-    _RELEASE_MEM_COUNTER += 1
-    if _RELEASE_MEM_COUNTER % 16 == 0:
-        gc.collect()
-    else:
-        gc.collect(1)
+    gc.collect()
 
 
 PERIOD = "2026-07"
@@ -3219,6 +3212,11 @@ def test_batch10_round10_regressions():
     ).astype(bool)
     assert (not bool(res_cent_arr[499])) and bool(res_cent_arr[500])
 
+
+def test_batch10_round13_14_regressions():
+    """Verify Batch 10 Round-13 & Round-14 Core-parity reform regressions."""
+    from policyengine_core.variables import Variable
+
     # R13 P1 #1a: Mixed-row adds with household-level term evaluates cleanly via map_to.
     class _HhAddsCiReform(Reform):
         def apply(self):
@@ -3867,6 +3865,11 @@ def test_batch10_round10_regressions():
 
     # (Static MD/LA/WV policy vectors migrated to YAML Cases 95-97.)
 
+
+def test_batch10_round15_16_regressions():
+    """Verify Batch 10 Round-15 & Round-16 sparse reform and carryover regressions."""
+    from policyengine_core.variables import Variable
+
     # R15 P1 #12 & R14 P1 #13: Direct August care/MMMNA input on row 0 must NOT suppress
     # reformed August medicaid_ltss_cost_of_care ($3,491) or medicaid_ltss_mmmna ($3,000) on row 1.
     class _R15AugCocMmmnaReform(Reform):
@@ -4346,6 +4349,15 @@ def test_batch10_round10_regressions():
     assert list(
         sim_r16_5.calculate("is_medicaid_ltss_income_eligible", PERIOD).astype(bool)
     ) == [True, True]
+
+
+def test_batch10_round17_18_regressions():
+    """Verify Batch 10 Round-17 & Round-18 uprating, neutralization, and multi-month ADD regressions."""
+    from policyengine_core.variables import Variable
+
+    class _R15NeutralizeCiReform(Reform):
+        def apply(self):
+            self.neutralize_variable("medicaid_ltss_countable_income")
 
     # R17 P1 #1: Input-only uprating reform carries over & uprates even when
     # auto_carry_over_input_variables=False and source period precedes the index's

@@ -1696,7 +1696,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         # cancellation (e.g. $150,000.02 - $148,000.01 = $2,000.01) matches
         # community-spouse precision.
         b4_no_cs_resources64 = where(
-            is_batch4_state & (~has_res_cents),
+            (
+                is_batch4_state
+                | ((agg_res_reformed and not agg_res_direct) & (~id_non_fsi_couple))
+            )
+            & (~has_res_cents),
             exact_ind_resources64,
             no_cs_resources64,
         )

@@ -10,18 +10,11 @@ from policyengine_core.reforms import Reform
 from policyengine_us import Simulation
 from policyengine_us.system import system
 
-_RELEASE_MEM_COUNTER = 0
-
 
 @pytest.fixture(autouse=True)
 def _release_simulation_memory():
-    global _RELEASE_MEM_COUNTER
     yield
-    _RELEASE_MEM_COUNTER += 1
-    if _RELEASE_MEM_COUNTER % 16 == 0:
-        gc.collect()
-    else:
-        gc.collect(1)
+    gc.collect()
 
 
 PERIOD = "2026-07"

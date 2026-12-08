@@ -343,7 +343,7 @@ _LTSS_BRANCH_UPSTREAM_NON_LTSS = frozenset(
 )
 
 
-def _should_invalidate_ltss(var_name, sim=None):
+def _should_invalidate_ltss(var_name, sim=None, *, is_delete=False):
     if var_name.endswith("_precision_residual") or var_name.endswith(
         "_explicit_marker"
     ):
@@ -362,7 +362,8 @@ def _should_invalidate_ltss(var_name, sim=None):
     except Exception:
         pass
     if (
-        getattr(sim, "parent_branch", None) is not None
+        not is_delete
+        and getattr(sim, "parent_branch", None) is not None
         and "medicaid_ltss" not in var_name
         and var_name not in _LTSS_BRANCH_UPSTREAM_NON_LTSS
     ):
@@ -5260,26 +5261,6 @@ def install_ltss_mn_input_hooks():
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
     Holder.set_input = set_input_with_ltss_precision
 
-    orig_put_in_cache = Holder.put_in_cache
-    if not getattr(orig_put_in_cache, "_tracks_ltss_derived_cache", False):
-
-        @wraps(orig_put_in_cache)
-        def put_in_cache_tracking_ltss(
-            holder, value, period, branch_name="default", derived=False
-        ):
-            if derived and "medicaid_ltss" in holder.variable.name:
-                sim = getattr(holder, "simulation", None)
-                if sim is not None:
-                    sim._ltss_ever_computed = True
-                    sim._ltss_derived_cache_epoch = (
-                        getattr(sim, "_ltss_derived_cache_epoch", 0) + 1
-                    )
-            return orig_put_in_cache(
-                holder, value, period, branch_name=branch_name, derived=derived
-            )
-
-        put_in_cache_tracking_ltss._tracks_ltss_derived_cache = True
-        Holder.put_in_cache = put_in_cache_tracking_ltss
     orig_delete_arrays = Holder.delete_arrays
     if not getattr(orig_delete_arrays, "_cleans_ltss_mn_companion", False):
 
@@ -6219,7 +6200,7 @@ def install_ltss_mn_input_hooks():
                                         _reconcile_setting_bit_branch(
                                             t_sim_s, t_bn_s, bm_p
                                         )
-                    if _should_invalidate_ltss(var_name, sim):
+                    if _should_invalidate_ltss(var_name, sim, is_delete=True):
                         inv_del_p = (
                             None
                             if getattr(holder.variable, "definition_period", None)
