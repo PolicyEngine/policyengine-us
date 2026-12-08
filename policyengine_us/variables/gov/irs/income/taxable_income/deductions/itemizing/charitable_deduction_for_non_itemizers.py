@@ -33,6 +33,25 @@ def non_itemizer_charitable_deduction(tax_unit, period, parameters, agi_variable
         return dollar_cap
 
     person = tax_unit.members
+    eligible = charitable_deduction_eligible_members(tax_unit, period)
+
+    # Section 170(p) covers current-year cash gifts to section 170(b)(1)(A)
+    # organizations. The inputs cannot distinguish supporting organizations
+    # or donor-advised funds, which the statute excludes.
+    cash = person("resolved_charitable_cash_donations_50_pct", period)
+    eligible_cash = tax_unit.sum(where(eligible, cash, 0))
+    # Candidate: us:2021-non-itemizer-charity-cash-ceiling
+    # Candidate: us:non-itemizer-charity-cash-ceiling
+    # The 2021 rate assumes the temporary election for qualified cash.
+    # Section 170(p) excludes the itemized floor and carryovers.
+    contribution_base = max_(0, tax_unit(agi_variable, period))
+    return min_(min_(dollar_cap, eligible_cash), p.ceiling.all * contribution_base)
+
+
+def charitable_deduction_eligible_members(tax_unit, period):
+    """Identify the taxpayers whose gifts belong on the return."""
+    filing_status = tax_unit("filing_status", period)
+    person = tax_unit.members
     head = person("is_tax_unit_head", period)
     joint = filing_status == filing_status.possible_values.JOINT
     joint_spouse = tax_unit.project(joint) & person("is_tax_unit_spouse", period)
@@ -49,15 +68,4 @@ def non_itemizer_charitable_deduction(tax_unit, period, parameters, agi_variable
         if not holder.is_derived(period, simulation.branch_name):
             candidates &= ~dependent
         eligible |= person.get_rank(tax_unit, -person("age", period), candidates) == 0
-
-    # Section 170(p) covers current-year cash gifts to section 170(b)(1)(A)
-    # organizations. The inputs cannot distinguish supporting organizations
-    # or donor-advised funds, which the statute excludes.
-    cash = person("resolved_charitable_cash_donations_50_pct", period)
-    eligible_cash = tax_unit.sum(where(eligible, cash, 0))
-    # Candidate: us:2021-non-itemizer-charity-cash-ceiling
-    # Candidate: us:non-itemizer-charity-cash-ceiling
-    # The 2021 rate assumes the temporary election for qualified cash.
-    # Section 170(p) excludes the itemized floor and carryovers.
-    contribution_base = max_(0, tax_unit(agi_variable, period))
-    return min_(min_(dollar_cap, eligible_cash), p.ceiling.all * contribution_base)
+    return eligible
