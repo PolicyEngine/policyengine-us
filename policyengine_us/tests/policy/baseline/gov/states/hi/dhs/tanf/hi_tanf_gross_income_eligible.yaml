@@ -188,7 +188,7 @@
     # 1737 < 1737.15 = eligible (just below limit)
     hi_tanf_gross_income_eligible: true
 
-- name: Case 9, single person just over threshold ($0.01 over).
+- name: Case 9, single person with fractional earnings at the rounded gross boundary.
   period: 2024-01
   input:
     people:
@@ -204,5 +204,5 @@
         members: [person1]
         state_code: HI
   output:
-    # 1737.16 > 1737.15 = ineligible
-    hi_tanf_gross_income_eligible: false
+    # floor(1737.16) = 1737, below 1737.15.
+    hi_tanf_gross_income_eligible: true

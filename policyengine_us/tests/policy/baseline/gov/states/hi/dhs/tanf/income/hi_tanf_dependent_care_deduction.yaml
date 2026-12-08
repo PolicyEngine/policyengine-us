@@ -3,7 +3,7 @@
 # adult in the household, capped per adult per month.
 # Child care is not deducted.
 # Rate: $175 (full-time, 32+ hrs) or $165 (part-time, <32 hrs)
-# Uses MAX of adult hours - if either parent is full-time, use full-time rate
+# Use the hours of the worker who pays for the adult's care.
 # Per HAR 17-676-54.1(c)(4) and (d)(4), HAR 17-676-2 and the Hawaii TANF
 # State Plan section 10.2.2
 
@@ -91,10 +91,13 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 25
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 1_200
     spm_units:
       spm_unit:
@@ -115,10 +118,13 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 25
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
     spm_units:
       spm_unit:
@@ -138,10 +144,13 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 20
       person2:
         age: 25
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
     spm_units:
       spm_unit:
@@ -154,20 +163,25 @@
     # 20 hrs = part-time, $165 cap: min(300, 165) = 165
     hi_tanf_dependent_care_deduction: 165
 
-- name: Case 7, two parents one part-time, uses full-time rate (MAX).
+- name: Case 7, full-time payer with another part-time worker.
   period: 2024-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
+        person_id: 101
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 28
         weekly_hours_worked_before_lsr: 20
       person3:
+        hi_tanf_adult_care_payer_id: 101
         age: 60
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
     spm_units:
       spm_unit:
@@ -177,7 +191,7 @@
         members: [person1, person2, person3]
         state_code: HI
   output:
-    # MAX(40, 20, 0) = 40 hrs = full-time, $175 cap
+    # The payer works 40 hrs = full-time, $175 cap
     # $300/month > $175 cap, capped at $175
     hi_tanf_dependent_care_deduction: 175
 
@@ -187,14 +201,19 @@
   input:
     people:
       person1:
+        person_id: 101
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 25
       person2:
         age: 28
         weekly_hours_worked_before_lsr: 20
       person3:
+        hi_tanf_adult_care_payer_id: 101
         age: 60
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
     spm_units:
       spm_unit:
@@ -204,7 +223,7 @@
         members: [person1, person2, person3]
         state_code: HI
   output:
-    # MAX(25, 20, 0) = 25 hrs = part-time, $165 cap
+    # The payer works 25 hrs = part-time, $165 cap
     hi_tanf_dependent_care_deduction: 165
 
 - name: Case 9, exactly 32 hours (boundary between part-time and full-time).
@@ -214,10 +233,13 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 32
       person2:
         age: 25
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
     spm_units:
       spm_unit:
@@ -237,10 +259,13 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 31
       person2:
         age: 25
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
     spm_units:
       spm_unit:
@@ -260,14 +285,19 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 60
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
       person3:
         age: 62
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 3_600
     spm_units:
       spm_unit:
@@ -288,12 +318,15 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5
       person3:
         age: 60
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 1_200
     spm_units:
       spm_unit:
@@ -339,15 +372,20 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 60
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         # $300/month
         care_expenses: 3_600
       person3:
         age: 62
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         # $50/month
         care_expenses: 600
     spm_units:
@@ -371,15 +409,20 @@
     people:
       person1:
         age: 30
+        tanf_gross_earned_income: 1_500
         weekly_hours_worked_before_lsr: 20
       person2:
         age: 60
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         # $165/month
         care_expenses: 1_980
       person3:
         age: 62
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         # $166/month
         care_expenses: 1_992
     spm_units:
@@ -407,6 +450,8 @@
       person2:
         age: 60
         is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
         care_expenses: 0
     spm_units:
       spm_unit:
@@ -419,3 +464,37 @@
     # The disabled adult has no care cost: min(0, 175) = 0.
     # Person1 is not disabled, so person1's care cost does not count.
     hi_tanf_dependent_care_deduction: 0
+
+- name: The part-time payer's own earnings and hours limit the care deduction.
+  period: 2026-01
+  input:
+    people:
+      payer:
+        age: 30
+        person_id: 101
+        tanf_gross_earned_income: 500
+        weekly_hours_worked_before_lsr: 20
+      other_worker:
+        age: 32
+        tanf_gross_earned_income: 1_500
+        weekly_hours_worked_before_lsr: 40
+      care_recipient:
+        age: 45
+        is_disabled: true
+        hi_tanf_adult_care_recipient_receives_assistance: true
+        takes_up_ssi_if_eligible: false
+        care_expenses: 2_100
+        hi_tanf_adult_care_payer_id: 101
+    households:
+      household:
+        members: [payer, other_worker, care_recipient]
+        state_code: HI
+  output:
+    # Cost is 175, capped at 165 for the 20-hour payer.
+    # The deduction cannot exceed the payer's own countable earnings.
+    # Grant: 500 - 100 - 200 - 110 = 90 deductible; the other worker has 450.
+    hi_tanf_adult_care_expense_by_payer: [165, 0, 0]
+    hi_tanf_dependent_care_deduction: 90
+    hi_tanf_countable_earned_income: 450
+    # Initial test: 500 - 100 - 200 - 72 = 128 deductible; the other worker has 640.
+    hi_tanf_applicant_net_income: 640

@@ -1,20 +1,20 @@
 # Unit tests for hi_tanf variable
-# Tests benefit calculation: SOA - Countable Income (floor at 0)
+# Tests benefit calculation: whole-dollar SOA less countable income, subject to the $10 minimum
 # SOA = 48% of Standard of Need
 # Source: HRS Section 346-53; Hawaii TANF State Plan
 
 # SOA values by household size (48% of SON):
-# 1 person: $450.72
-# 2 people: $607.20
-# 3 people: $763.20
-# 4 people: $919.68
+# 1 person: $450
+# 2 people: $607
+# 3 people: $763
+# 4 people: $919
 
 - name: Case 1, ineligible gets zero benefit.
   period: 2024-01
   input:
     state_code: HI
     hi_tanf_eligible: false
-    hi_tanf_maximum_benefit: 607.2
+    hi_tanf_payment_standard: 607
     hi_tanf_countable_income: 0
   output:
     hi_tanf: 0
@@ -24,32 +24,32 @@
   input:
     state_code: HI
     hi_tanf_eligible: true
-    hi_tanf_maximum_benefit: 607.2
+    hi_tanf_payment_standard: 607
     hi_tanf_countable_income: 0
   output:
-    # Benefit = 607.2 - 0 = 607.2
-    hi_tanf: 607.2
+    # Benefit = 607 - 0 = 607
+    hi_tanf: 607
 
 - name: Case 3, eligible with some income gets partial benefit.
   period: 2024-01
   input:
     state_code: HI
     hi_tanf_eligible: true
-    hi_tanf_maximum_benefit: 763.2
+    hi_tanf_payment_standard: 763
     hi_tanf_countable_income: 300
   output:
-    # Benefit = 763.2 - 300 = 463.2
-    hi_tanf: 463.2
+    # Benefit = 763 - 300 = 463
+    hi_tanf: 463
 
 - name: Case 4, eligible but income equals SOA gets zero.
   period: 2024-01
   input:
     state_code: HI
     hi_tanf_eligible: true
-    hi_tanf_maximum_benefit: 607.2
-    hi_tanf_countable_income: 607.2
+    hi_tanf_payment_standard: 607
+    hi_tanf_countable_income: 607
   output:
-    # Benefit = 607.2 - 607.2 = 0
+    # Benefit = 607 - 607 = 0
     hi_tanf: 0
 
 - name: Case 5, eligible but income exceeds SOA gets zero.
@@ -57,10 +57,10 @@
   input:
     state_code: HI
     hi_tanf_eligible: true
-    hi_tanf_maximum_benefit: 450.72
+    hi_tanf_payment_standard: 450
     hi_tanf_countable_income: 500
   output:
-    # Benefit = max(450.72 - 500, 0) = 0
+    # Benefit = max(450 - 500, 0) = 0
     hi_tanf: 0
 
 - name: Case 6, single person maximum benefit.
@@ -68,19 +68,30 @@
   input:
     state_code: HI
     hi_tanf_eligible: true
-    hi_tanf_maximum_benefit: 450.72
+    hi_tanf_payment_standard: 450
     hi_tanf_countable_income: 100
   output:
-    # Benefit = 450.72 - 100 = 350.72
-    hi_tanf: 350.72
+    # Benefit = 450 - 100 = 350
+    hi_tanf: 350
 
 - name: Case 7, family of four with partial benefit.
   period: 2024-01
   input:
     state_code: HI
     hi_tanf_eligible: true
-    hi_tanf_maximum_benefit: 919.68
+    hi_tanf_payment_standard: 919
     hi_tanf_countable_income: 400
   output:
-    # Benefit = 919.68 - 400 = 519.68
-    hi_tanf: 519.68
+    # Benefit = 919 - 400 = 519
+    hi_tanf: 519
+
+- name: A computed payment of ten dollars meets the payment minimum.
+  period: 2026-01
+  input:
+    state_code: HI
+    hi_tanf_eligible: true
+    hi_tanf_payment_standard: 627
+    hi_tanf_countable_income: 617
+  output:
+    # 627 - 617 = 10, which is payable in full.
+    hi_tanf: 10
