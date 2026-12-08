@@ -1,0 +1,49 @@
+- name: Bar allocation in the only month with a child-only TANF payment
+  period: 2026-07
+  input:
+    people:
+      claimant:
+        age: {"2026": 45}
+        meets_ssi_disability_criteria: {"2026": true}
+      spouse:
+        age: {"2026": 43}
+        employment_income: {"2026": 12_000}
+      child:
+        age: {"2026": 10}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    households:
+      home: {members: [claimant, spouse, child], state_code: {"2026": OK}}
+    spm_units:
+      adults: {members: [claimant, spouse]}
+      child_only:
+        members: [child]
+        ok_tanf: {2026-07: 100, 2026-08: 0}
+  output:
+    # July: a $100 TANF payment bars the entire allocation.
+    # August: without TANF or other income the allocation is 498 - 0.
+    ok_ssp_spouse_child_allocation:
+      2026-07: [0, 0, 0]
+      2026-08: [498, 498, 498]
+
+- name: Bar child allocation before and after the 2022 OHCA revision
+  period: 2022-09
+  input:
+    gov.states.ok.dhs.ssp.child_allocation: 420  # Fixture for the allocation.
+    people:
+      child:
+        ok_ssp_ineligible_child: {2022-09: true, 2022-10: true}
+        ssi_receives_public_income_maintenance: {"2022": true}
+    families:
+      family: {members: [child]}
+    households:
+      home: {members: [child], state_code: {"2022": OK}}
+  output:
+    # OHCA APA WF 21-28, p. 22 shows the receipt rule predates the revision.
+    # Receipt bars the entire $420 fixture allocation in both months.
+    ok_ssp_spouse_child_allocation:
+      2022-09: [0]
+      2022-10: [0]
