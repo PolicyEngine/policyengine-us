@@ -1,0 +1,1 @@
+Use policyengine-core's holder binding in place of spm.py's copy, and drop spm.py's repairs of subsample and of method aliases on clones, which core already makes. A reform simulation's baseline now drops a holder the reform built for a variable it defines for another entity or period kind, as core's baselines do.

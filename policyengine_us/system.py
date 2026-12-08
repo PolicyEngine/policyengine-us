@@ -3446,8 +3446,12 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and remove inputs that exist only in the reform.
+    # restore those bindings and drop holders and inputs the baseline policy
+    # cannot use, as core does for the baseline it builds.
     rebuilt._rebind_holders()
+    # As core's own baseline, this one runs under another system than the
+    # simulation whose list of input variables it copied, so it keeps its own.
+    rebuilt.input_variables = list(rebuilt.input_variables)
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt
     # The rebuilt arm keeps that branch's policy and so its SPM provider.
