@@ -1,3 +1,10 @@
+## [2.183.3] - 2026-12-08
+
+### Fixed
+
+- Compute the Wisconsin standard deduction from the 2024–2026 Form 1 tables.
+
+
 ## [2.183.2] - 2026-12-08
 
 ### Fixed
