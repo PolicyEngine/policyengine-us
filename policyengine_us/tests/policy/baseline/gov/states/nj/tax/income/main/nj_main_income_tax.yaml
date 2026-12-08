@@ -83,3 +83,58 @@
     nj_agi: 54_000
     nj_taxable_income: 53_000
     nj_main_income_tax: 1_435.75
+
+- name: Head of household at the lower Table B boundary
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $805 + .0245 * $20,000.
+    nj_main_income_tax: 1_295
+
+- name: Head of household one dollar above the lower Table B boundary
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_001
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $1.
+    nj_main_income_tax: 1_295.535
+
+- name: Joint filers use the statutory Table B base tax at $75,000
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 75_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $5,000.
+    nj_main_income_tax: 1_470.50
+
+- name: Surviving spouse at the upper Table B boundary
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $10,000.
+    nj_main_income_tax: 1_645.50
+
+- name: Surviving spouse one dollar above the upper Table B boundary
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_001
+    filing_status: SURVIVING_SPOUSE
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,645 + .05525 * $1.
+    nj_main_income_tax: 1_645.05525

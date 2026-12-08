@@ -10,6 +10,22 @@
   output:
     nj_taking_property_tax_deduction: false
 
+- name: The Table B base tax makes a $1,420 deduction worth more than the credit
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    nj_property_tax_deduction_eligible: true
+    nj_potential_property_tax_deduction: 1_420
+    nj_taxable_income_before_property_tax_deduction: 71_420
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,345.20 before and $1,295 after the
+    # deduction. The $50.20 saving exceeds the $50 credit under 54A:3A-20.
+    nj_taking_property_tax_deduction: true
+    nj_taxable_income: 70_000
+    nj_main_income_tax: 1_295
+
 - name: Single filer with $25k income pays $367.50 before deduction, $317.49 after $2,858 deduction (deduction better than $50 credit).
   period: 2022
   absolute_error_margin: 0
