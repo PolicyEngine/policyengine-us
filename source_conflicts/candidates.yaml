@@ -10607,24 +10607,25 @@ candidates:
   sources:
   - kind: statute
     citation: NMSA 7-2-5.9(A)
-    url: null
-  - kind: form
-    citation: PIT-ADJ line 18
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=41
+  - kind: statute
+    citation: NMSA 7-2-2(I)
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=18
+  - kind: instructions
+    citation: 2025 PIT-ADJ line 18 instructions
     url: https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf#page=5
   readings:
-    statute: The individual wording supports $3,000 per qualifying spouse.
-    other: The single form line directs entering $3,000 for the return.
-  example: Two qualifying spouses receive $6,000 under the per-person reading versus $3,000 under the form reading.
+    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses.
+    other: The instructions direct an eligible return to enter $3,000 on line 18.
+  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_medical_expense_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10047
   state: ruled
-  note: 'PE-US follows the form: a return gets one $3,000 exemption however many filers are 65 or older (nm_medical_expense_exemption.py).
-    An October 2026 ruling accepted $3,000 per return; the statute-first rule requires a change if the per-person
-    reading is confirmed. Verify whether the single line actually caps entitlement.'
+  note: PE-US counts each qualifying payer when all filers aged 65 or older report their own qualifying payments. For incomplete or aggregate-only reporting it retains the single-exemption calculation based on the return subtotal.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:
