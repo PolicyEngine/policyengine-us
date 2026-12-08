@@ -34,6 +34,21 @@ def package_modules() -> list[Path]:
     )
 
 
+def bound_names(target: ast.expr) -> list[str]:
+    """Names an assignment target binds.
+
+    ``x.attribute = ...`` and ``x[key] = ...`` change an object and bind no
+    name, so they are not counted.
+    """
+    if isinstance(target, ast.Name):
+        return [target.id]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return [name for element in target.elts for name in bound_names(element)]
+    if isinstance(target, ast.Starred):
+        return bound_names(target.value)
+    return []
+
+
 def module_level_names(statement: ast.stmt) -> list[str]:
     """Names a module-level statement binds by assignment or definition."""
     if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -44,12 +59,7 @@ def module_level_names(statement: ast.stmt) -> list[str]:
         targets = [statement.target]
     else:
         return []
-    return [
-        node.id
-        for target in targets
-        for node in ast.walk(target)
-        if isinstance(node, ast.Name)
-    ]
+    return [name for target in targets for name in bound_names(target)]
 
 
 @cache
