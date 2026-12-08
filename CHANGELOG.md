@@ -1,3 +1,17 @@
+## [2.180.5] - 2026-12-08
+
+### Fixed
+
+- Fixed Iowa Hawki CHIP premium FPL thresholds (`1.72` / `2.31` -> `1.81` / `2.43`) to match Iowa Administrative Code r. 441-86.8(2) and Iowa HHS Hawki Income Guidelines.
+- End San Francisco’s Working Families Credit in the California tax model starting in tax year 2026.
+- Apply early Medicaid work requirements to covered 2026 applicants and renewals in Nebraska, Montana, and Iowa.
+- Fix Florida Medicaid eligibility for otherwise eligible parents in two-parent households.
+- Apply New Mexico LIHEAP’s monthly wage conversion when weekly or biweekly pay is reported.
+- Fix New York state-funded Medicaid eligibility for seniors with Temporary Protected Status or lawful permanent residence who fail the federal immigration test.
+- Correct Utah parent and caretaker Medicaid eligibility to use the ongoing household-size dollar limits without the MAGI disregard.
+- Calculate West Virginia's Senior Citizens Tax Credit from qualifying homestead property taxes paid.
+
+
 ## [2.180.4] - 2026-12-08
 
 ### Changed
