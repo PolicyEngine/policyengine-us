@@ -1,0 +1,96 @@
+- name: May 4 and May 5 ORR cohorts have different windows in the fifth month
+  period: 2025-09
+  input:
+    people:
+      grandfathered:
+        immigration_status:
+          2025: REFUGEE
+        wa_rca_orr_eligibility_date: "2025-05-04"
+      shortened_window:
+        immigration_status:
+          2025: ASYLEE
+        wa_rca_orr_eligibility_date: "2025-05-05"
+    households:
+      household:
+        members: [grandfathered, shortened_window]
+        state_code:
+          2025: WA
+  output:
+    # 90 FR 13370 and WSR 25-08-068. May counts as month one.
+    wa_rca_immigration_window_eligible: [true, false]
+
+- name: August is the fourth and last month for the May 5 cohort
+  period: 2025-08
+  input:
+    state_code:
+      2025: WA
+    immigration_status:
+      2025: REFUGEE
+    wa_rca_orr_eligibility_date: "2025-05-05"
+  output:
+    wa_rca_immigration_window_eligible: true
+
+- name: December 31 cohort runs out in March while January 1 cohort is eligible in April
+  period: 2026-04
+  input:
+    people:
+      december_cohort:
+        immigration_status:
+          2026: REFUGEE
+        wa_rca_orr_eligibility_date: "2025-12-31"
+      january_cohort:
+        immigration_status:
+          2026: REFUGEE
+        wa_rca_orr_eligibility_date: "2026-01-01"
+    households:
+      household:
+        members: [december_cohort, january_cohort]
+        state_code:
+          2026: WA
+  output:
+    wa_rca_immigration_window_eligible: [false, true]
+
+- name: October correction gives the January 2026 cohort twelve calendar months
+  period: 2026-12
+  input:
+    state_code:
+      2026: WA
+      2027: WA
+    immigration_status:
+      2026: REFUGEE
+      2027: REFUGEE
+    wa_rca_orr_eligibility_date: "2026-01-01"
+  output:
+    # 91 FR 62534 corrects 91 FR 43107 to 12 months for this cohort.
+    # June is inside the expanded window for possible retroactive payment.
+    wa_rca_immigration_window_eligible:
+      2026-06: true
+      2026-12: true
+      2027-01: false
+
+- name: October is outside the four-month window for an estimated June eligibility date
+  period: 2025-10
+  input:
+    state_code:
+      2025: WA
+    immigration_status:
+      2025: REFUGEE
+    years_since_us_entry:
+      2025: 0.325  # About 119 days before October 1, placing eligibility in June.
+  output:
+    wa_rca_immigration_window_eligible: false
+
+- name: June 2025 cohort has expired by December when elapsed years are supplied
+  period: 2025-12
+  input:
+    state_code:
+      2025: WA
+    age:
+      2025: 30
+    immigration_status:
+      2025: REFUGEE
+    years_since_us_entry:
+      2025: 0.5
+  output:
+    wa_rca_immigration_window_eligible: false
+    wa_rca: 0
