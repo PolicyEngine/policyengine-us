@@ -385,8 +385,9 @@
 # group with gross income at or below 200% of the federal poverty level is
 # categorically eligible. Before that date the BBCE limit is 130% for groups
 # without an elderly or disabled member. $2,000 a month for one person is
-# above 130% (1,631.50 on the 2024 guideline of $15,060) and below 200%
-# (2,510).
+# above 130% in September 2024 (1,579.50 on the 2023 guideline of $14,580,
+# which applies through September) and below 200% from October 2024 (2,510 on
+# the 2024 guideline of $15,060).
 - name: Ohio one-person group with $2,000 monthly gross income fails the BBCE gross test in September 2024.
   period: 2024-09
   input:

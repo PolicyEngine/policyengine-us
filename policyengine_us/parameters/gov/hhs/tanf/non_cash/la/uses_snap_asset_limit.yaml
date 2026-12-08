@@ -1,4 +1,4 @@
-description: Louisiana applies the federal SNAP resource limits, which depend on whether the household has an elderly or disabled member, as its SNAP BBCE asset test if this is true.
+description: Louisiana applies the federal Supplemental Nutrition Assistance Program (SNAP) resource limits, which depend on whether the household has an elderly or disabled member, as its broad-based categorical eligibility (BBCE) asset test if this is true.
 values:
   2015-10-01: false
   # Louisiana SNAP Policy Manual E-280 (effective November 15, 2026) counts the

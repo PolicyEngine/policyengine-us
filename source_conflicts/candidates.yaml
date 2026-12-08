@@ -22950,3 +22950,40 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute P.L. 119-21 section 71112 (effective January 1, 2027) supersedes unamended 55 Pa. Code section 181.12(a); PolicyEngine US encodes the dated 3 -> 2 month transition in pa.medically_needy.retroactive_coverage_months.
+- id: us-oh:snap-bbce-gross-income-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: Is Ohio's SNAP broad-based categorical eligibility gross income limit 200% of the federal poverty guidelines
+    for every assistance group from October 1, 2024, as Ohio Adm. Code 5101:4-2-02(B)(1) says, or 130% for groups
+    without an elderly or disabled member, as USDA's November 2026 BBCE chart lists?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective November 1, 2026
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20261101.pdf#page=1
+  - kind: guidance
+    citation: Ohio Food Assistance Transmittal Letter 451, broad-based categorical eligibility
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Transmittal%20Letters/2024/FATL_451_-_BBCE.pdf#page=1
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Ohio row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=3
+  readings:
+    statute: No statute is supplied; from October 1, 2024, Ohio Adm. Code 5101:4-2-02(B)(1) makes an assistance group
+      with gross income at or below 200% of the federal poverty guidelines categorically eligible, and the November 1,
+      2026 version keeps that limit.
+    other: USDA's BBCE chart (November 2026) lists Ohio with a 130% gross income limit.
+  example: In October 2024 a one-person Ohio group with no elderly or disabled member and $2,000 in monthly gross income
+    is categorically eligible under the rule's 200% limit ($2,510) and not under the chart's 130% ($1,631.50).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11969
+  state: ruled
+  note: PolicyEngine follows the Ohio rule, a regulation, over USDA's chart, which is guidance. The elderly or disabled
+    limit was already 200%, and Ohio applies no BBCE net income test.

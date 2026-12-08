@@ -190,11 +190,11 @@
       2026-11: true
       2026-12: false
 
-- name: Louisiana household with $4,500 in assets and an elderly or disabled member meets the BBCE asset test in December 2026, under the $4,750 limit.
+- name: Louisiana household with $4,700 in assets and an elderly or disabled member meets the BBCE asset test in December 2026, under the $4,750 limit (the limit was $4,500 before October 2026).
   period: 2026
   input:
     state_code_str: LA
-    snap_assets: 4_500
+    snap_assets: 4_700
     has_snap_elderly_disabled_member: true
   output:
     meets_tanf_non_cash_asset_test:
