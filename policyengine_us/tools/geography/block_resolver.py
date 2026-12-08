@@ -3082,6 +3082,7 @@ def reconcile_dataset_geography(
                             carried_any = True
                             moved_resolved_any = True
                             explicit_move_slots.setdefault(y_str, set()).add(i)
+                            fine_rows_y.add(i)
                         else:
                             # State-only / county-only moves (e.g. Manhattan ->
                             # Westchester County without a place/ZIP/tract) and
@@ -3092,6 +3093,7 @@ def reconcile_dataset_geography(
                             cleared_territory_bg = True
                             unanchored_moved_rows.add(i)
                             explicit_move_slots.setdefault(y_str, set()).add(i)
+                            coarse_rows_y.add(i)
                 else:
                     effective_bg[i] = prev_bg_by_hh[i]
                     inferred_slots.setdefault(y_str, set()).add(i)
@@ -5704,7 +5706,46 @@ def prepare_post_init_geography_input(
                 extras["three_digit_zip_code"] = cur_pz3
             return extras
 
-        is_sentinel_v = v is None or (isinstance(v, str) and not v.strip())
+        is_sentinel_v = v is None or (
+            isinstance(v, (str, bytes))
+            and not (v.decode("utf-8") if isinstance(v, bytes) else v).strip()
+        )
+        if not is_sentinel_v and not isinstance(v, (str, bytes, bool, np.bool_)):
+            try:
+                import pandas as pd
+
+                if bool(pd.isna(v)):
+                    is_sentinel_v = True
+            except (TypeError, ValueError):
+                pass
+        if not is_sentinel_v and not isinstance(v, (bool, np.bool_)):
+            s_sent = (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+            s_sent_upper = s_sent.upper()
+            if variable_name == "block_geoid" and (
+                s_sent_upper == "UNKNOWN" or s_sent in ("0", "000000000000000")
+            ):
+                is_sentinel_v = True
+            elif variable_name == "county_fips" and (
+                s_sent_upper == "UNKNOWN" or not _clean_county_fips_cell(v)
+            ):
+                is_sentinel_v = True
+            elif variable_name == "tract_geoid" and (
+                s_sent_upper == "UNKNOWN" or s_sent in ("0", "00000000000")
+            ):
+                is_sentinel_v = True
+            elif variable_name in ("place_fips", "puma", "cbsa_code") and (
+                s_sent_upper == "UNKNOWN" or s_sent in ("0", "000", "00000")
+            ):
+                is_sentinel_v = True
+            elif variable_name == "school_district" and (
+                s_sent_upper == "UNKNOWN" or s_sent in ("0", "00000", "0000000")
+            ):
+                is_sentinel_v = True
+            elif (
+                variable_name == "congressional_district_geoid"
+                and s_sent_upper == "UNKNOWN"
+            ):
+                is_sentinel_v = True
         if not is_sentinel_v and variable_name in GEOGRAPHY_CONSTRAINT_VARIABLES:
             from microcosm.geo.countries.us import _normalize_us_constraints
 
@@ -6056,8 +6097,8 @@ def prepare_post_init_geography_input(
         [
             (
                 untouched_non_text_cf[i]
-                if (raw_v is None and i in untouched_non_text_cf)
-                else (r.county_fips if raw_v is None else raw_v)
+                if (i not in edited_indices and i in untouched_non_text_cf)
+                else (r.county_fips if i not in edited_indices else raw_v)
             )
             for i, (raw_v, r) in enumerate(zip(vals, resolved_list))
         ]
@@ -7978,40 +8019,73 @@ def reconcile_us_household_frame_for_scoping(
                     continue
                 if getattr(var_def, "possible_values", None) is not None:
                     members = getattr(var_def.possible_values, "_member_map_", {})
+                    member_names = list(var_def.possible_values._member_names_)
                     fill_v = "UNKNOWN" if "UNKNOWN" in members else ""
-                    if pd.api.types.is_numeric_dtype(series.dtype):
+                    if pd.api.types.is_numeric_dtype(
+                        series.dtype
+                    ) and not pd.api.types.is_bool_dtype(series.dtype):
                         unk_idx = (
-                            list(var_def.possible_values._member_names_).index(
-                                "UNKNOWN"
-                            )
-                            if "UNKNOWN" in members
-                            else 0
+                            member_names.index("UNKNOWN") if "UNKNOWN" in members else 0
                         )
                         encoded_ints = []
                         for v in raw_items:
-                            if v is None or bool(pd.isna(v)):
+                            if v is None or (
+                                not isinstance(v, (str, bytes)) and bool(pd.isna(v))
+                            ):
                                 encoded_ints.append(unk_idx)
+                            elif isinstance(v, (bool, np.bool_)):
+                                raise GeographyConflictError(
+                                    f"Invalid boolean ordinal {v!r} for {col}."
+                                )
                             elif isinstance(v, (int, np.integer)) or (
                                 isinstance(v, (float, np.floating))
                                 and np.isfinite(v)
                                 and float(v).is_integer()
                             ):
-                                encoded_ints.append(int(v))
+                                iv = int(v)
+                                if iv < 0 or iv >= len(member_names):
+                                    raise GeographyConflictError(
+                                        f"Invalid enum ordinal {iv!r} for {col} "
+                                        f"(expected 0..{len(member_names) - 1})."
+                                    )
+                                encoded_ints.append(iv)
                             else:
                                 raise GeographyConflictError(
                                     f"Invalid non-integer ordinal {v!r} for {col}."
                                 )
                         hh_min[col] = np.array(encoded_ints, dtype=np.int64)
                         continue
-                    hh_min[col] = np.array(
-                        [
-                            fill_v
-                            if (v is None or bool(pd.isna(v)))
-                            else (v.decode("utf-8") if isinstance(v, bytes) else str(v))
-                            for v in raw_items
-                        ],
-                        dtype=object,
-                    )
+                    decoded_objs: list[str] = []
+                    for v in raw_items:
+                        if isinstance(v, (bool, np.bool_)):
+                            raise GeographyConflictError(
+                                f"Invalid boolean ordinal {v!r} for {col}."
+                            )
+                        if v is None or (
+                            not isinstance(v, (str, bytes)) and bool(pd.isna(v))
+                        ):
+                            decoded_objs.append(fill_v)
+                        elif isinstance(v, (int, np.integer)) or (
+                            isinstance(v, (float, np.floating))
+                            and np.isfinite(v)
+                            and float(v).is_integer()
+                        ):
+                            iv = int(v)
+                            if iv < 0 or iv >= len(member_names):
+                                raise GeographyConflictError(
+                                    f"Invalid enum ordinal {iv!r} for {col} "
+                                    f"(expected 0..{len(member_names) - 1})."
+                                )
+                            decoded_objs.append(member_names[iv])
+                        elif isinstance(v, (float, np.floating)):
+                            raise GeographyConflictError(
+                                f"Invalid non-integer ordinal {v!r} for {col}."
+                            )
+                        elif isinstance(v, bytes):
+                            decoded_objs.append(v.decode("utf-8"))
+                        else:
+                            decoded_objs.append(str(v))
+                    hh_min[col] = np.array(decoded_objs, dtype=object)
                     continue
                 if var_def.value_type is int:
                     int_vals = []

@@ -8166,3 +8166,161 @@ def test_round68_us_geography_regressions() -> None:
     )
     assert ms_obj_ord.calculate("state_name", 2026).tolist() == ["NY", "PA"]
     assert ms_obj_ord.calculate("state_fips", 2026).tolist() == [36, 42]
+
+
+def test_round69_us_fixes():
+    """Regressions for Round 69 US findings (P0 #1, #2, #4; P1 #5)."""
+    import pandas as pd
+
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    def _mk_single(
+        yr: int,
+        n: int = 1,
+        employment_income=None,
+        pre_subsidy_rent=None,
+        spm_tenure=None,
+        bedrooms=None,
+        **hh_cols,
+    ) -> USSingleYearDataset:
+        ids = np.arange(1, n + 1)
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_household_id": ids,
+                "person_family_id": ids,
+                "person_tax_unit_id": ids,
+                "person_spm_unit_id": ids,
+                "person_marital_unit_id": ids,
+                "age": [35] * n,
+                "employment_income": (
+                    employment_income
+                    if employment_income is not None
+                    else [10_000.0] * n
+                ),
+            }
+        )
+        hh_data: dict[str, object] = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+        }
+        hh_data.update(hh_cols)
+        spm_data: dict[str, object] = {"spm_unit_id": ids}
+        if pre_subsidy_rent is not None:
+            spm_data["pre_subsidy_rent"] = pre_subsidy_rent
+        if spm_tenure is not None:
+            spm_data["spm_unit_tenure_type"] = (
+                spm_tenure if isinstance(spm_tenure, list) else [spm_tenure] * n
+            )
+        if bedrooms is not None:
+            hh_data["bedrooms"] = bedrooms
+        return USSingleYearDataset(
+            person=person,
+            household=pd.DataFrame(hh_data),
+            family=pd.DataFrame({"family_id": ids}),
+            tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+            spm_unit=pd.DataFrame(spm_data),
+            marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+            time_period=yr,
+        )
+
+    # Round 69 P0 #1: CT 2025 county_fips="09190" -> 2026 zip_code="06830" move upgrades HUD to fine SAFMR ($27,132).
+    ds_ct_move = USMultiYearDataset(
+        datasets=[
+            _mk_single(
+                2025,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                county_fips=["09190"],
+            ),
+            _mk_single(
+                2026,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                zip_code=["06830"],
+            ),
+        ]
+    )
+    ms_ct_move = Microsimulation(dataset=ds_ct_move)
+    assert float(
+        ms_ct_move.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(27_132.0, abs=1.0)
+
+    # Round 69 P0 #2: Mixed county_fips edit ["", 4013] preserves Manhattan block AND county ($31,920 housing assistance).
+    ms_mixed = Microsimulation(
+        dataset=_mk_single(
+            2026,
+            n=2,
+            employment_income=[10_000.0, 10_000.0],
+            pre_subsidy_rent=[40_000.0, 40_000.0],
+            spm_tenure=["RENTER", "RENTER"],
+            bedrooms=[2, 2],
+            block_geoid=["360610001001000", ""],
+            county_fips=["", "04013"],
+        )
+    )
+    base_ha0 = float(ms_mixed.calculate("housing_assistance", 2026).values[0])
+    assert base_ha0 > 20_000.0
+    ms_mixed.set_input("county_fips", 2026, ["", 4013])
+    assert ms_mixed.calculate("county_fips", 2026).tolist()[0] == "36061"
+    assert float(
+        ms_mixed.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(base_ha0, abs=1.0)
+
+    # Round 69 P0 #4: reconcile_us_household_frame_for_scoping decodes nullable object enum ordinals like [pd.NA, 206].
+    hh_df = pd.DataFrame(
+        {
+            "household_id": [1, 2],
+            "block_geoid": ["240317012011000", "060371011101000"],
+            "county": np.array([pd.NA, 206], dtype=object),
+        }
+    )
+    reconciled = reconcile_us_household_frame_for_scoping(
+        hh_df, 2026, ["state_fips", "county"]
+    )
+    assert reconciled["state_fips"].tolist() == [24, 6]
+    assert reconciled["county"].tolist() == [
+        "MONTGOMERY_COUNTY_MD",
+        "LOS_ANGELES_COUNTY_CA",
+    ]
+
+    # Round 69 P1 #5: Post-init edits recognize missing-value markers ("UNKNOWN" for block_geoid, "00000" for county_fips).
+    ms_nyc = Microsimulation(
+        dataset=_mk_single(
+            2025,
+            employment_income=[100_000.0],
+            block_geoid=["360610001001000"],
+        )
+    )
+    nyc_base = float(ms_nyc.calculate("nyc_income_tax", 2026).values[0])
+    assert nyc_base > 3_000.0
+    ms_nyc.set_input("block_geoid", 2026, ["UNKNOWN"])
+    assert float(ms_nyc.calculate("nyc_income_tax", 2026).values[0]) == pytest.approx(
+        nyc_base, abs=1.0
+    )
+
+    ms_ct_sent = Microsimulation(
+        dataset=_mk_single(
+            2025,
+            employment_income=[10_000.0],
+            pre_subsidy_rent=[40_000.0],
+            spm_tenure="RENTER",
+            bedrooms=[2],
+            county_fips=["09190"],
+        )
+    )
+    ha_ct_base = float(ms_ct_sent.calculate("housing_assistance", 2026).values[0])
+    ms_ct_sent.set_input("county_fips", 2026, ["00000"])
+    assert float(
+        ms_ct_sent.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(ha_ct_base, abs=1.0)
