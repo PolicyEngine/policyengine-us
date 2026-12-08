@@ -2615,7 +2615,16 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             ia_direct_gross_u
             | (
                 (not ia_gross_u_reformed)
-                & (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+                & (
+                    (
+                        person("medicaid_ltss_gross_unearned_income_override", period)
+                        >= 0
+                    )
+                    | (
+                        person("medicaid_ltss_reported_gross_unearned_income", period)
+                        >= 0
+                    )
+                )
             )
         )
     )

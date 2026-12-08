@@ -116,7 +116,6 @@ CARRY_FORWARD_MONTHLY_VARS = (
     "va_medicaid_ltss_home_tax_assessed_value",
     "medicaid_ltss_home_market_value",
     "medicaid_ltss_home_encumbrances",
-    "medicaid_ltss_home_ownership_share",
     "va_medicaid_ltss_locality_group",
 )
 MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
@@ -233,6 +232,28 @@ def _has_cached_ltss(sim):
     return bool(getattr(sim, "_ltss_ever_computed", False))
 
 
+_LTSS_BRANCH_UPSTREAM_NON_LTSS = frozenset(
+    {
+        "age",
+        "birth_year",
+        "social_security_birth_month",
+        "social_security_birth_day",
+        "monthly_age",
+        "is_ssi_aged_blind_disabled",
+        "is_in_foster_care",
+        "is_child_of_medicaid_caretaker",
+        "current_pregnancy_month",
+        "pregnant_months",
+        "is_pregnant",
+        "state_code",
+        "state_code_str",
+        "county",
+        "county_str",
+        "county_fips",
+    }
+)
+
+
 def _should_invalidate_ltss(var_name, sim=None):
     if var_name.endswith("_precision_residual") or var_name.endswith(
         "_explicit_marker"
@@ -241,6 +262,21 @@ def _should_invalidate_ltss(var_name, sim=None):
     if sim is None or not _has_cached_ltss(sim):
         return False
     if getattr(sim, "_calculations_in_flight", 0) > 0:
+        return False
+    try:
+        from policyengine_core.simulations.simulation import (
+            _formula_simulation as _fs_mn,
+        )
+
+        if _fs_mn.get() is not None:
+            return False
+    except Exception:
+        pass
+    if (
+        getattr(sim, "parent_branch", None) is not None
+        and "medicaid_ltss" not in var_name
+        and var_name not in _LTSS_BRANCH_UPSTREAM_NON_LTSS
+    ):
         return False
     return True
 
@@ -1202,7 +1238,9 @@ def _holder_known_periods(dep_h, branch_name="default"):
     return []
 
 
-def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
+def _invalidate_ltss_dependents(
+    sim, period_obj, branch_name="default", trigger_var=None
+):
     min_start = None
     explicit_periods = set()
     if period_obj is not None:
@@ -1223,19 +1261,28 @@ def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
 
     inv_tok = _IN_INVALIDATION.set(True)
     try:
-        get_vis = getattr(sim, "_get_visible_branch_names", None)
-        vis_branches = list(get_vis()) if callable(get_vis) else [branch_name]
+        target_branches = [branch_name]
         dep_holders = []
+        dep_inputs_by_var = {}
         for pop in getattr(sim, "populations", {}).values():
             holders = getattr(pop, "_holders", None)
             if not isinstance(holders, dict):
                 continue
             for v_name, dep_h in list(holders.items()):
                 if (
-                    v_name.endswith("_precision_residual")
+                    v_name == trigger_var
+                    or v_name.endswith("_precision_residual")
                     or v_name.endswith("_explicit_marker")
                     or v_name.endswith("_override")
                 ):
+                    continue
+                mem_st = getattr(dep_h, "_memory_storage", None)
+                disk_st = getattr(dep_h, "_disk_storage", None)
+                has_mem = bool(getattr(mem_st, "_arrays", None))
+                has_disk = bool(
+                    getattr(disk_st, "_files", None) or getattr(disk_st, "_data", None)
+                )
+                if not has_mem and not has_disk:
                     continue
                 dep_holders.append((v_name, dep_h))
 
@@ -1244,24 +1291,44 @@ def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
             # period (e.g. a cached annual sum) that encloses genuine sub-period
             # user inputs (monthly reports), because Core's delete() uses
             # period.contains(...) and sweeps all contained periods.
-            contains_input = any(
-                getattr(p_del_obj, "start", None) is not None
+            enclosed_inputs = [
+                inp_p
+                for inp_p in dep_inputs_set
+                if getattr(p_del_obj, "start", None) is not None
                 and getattr(p_del_obj, "stop", None) is not None
                 and getattr(inp_p, "start", None) is not None
                 and getattr(inp_p, "stop", None) is not None
                 and p_del_obj.start <= inp_p.start
                 and inp_p.stop <= p_del_obj.stop
-                for inp_p in dep_inputs_set
-            )
+            ]
+            contains_input = bool(enclosed_inputs)
             disk_st = getattr(dep_h_obj, "_disk_storage", None)
             if not contains_input and (disk_st is None or hasattr(disk_st, "delete")):
                 dep_h_obj.delete_arrays(p_del_obj, branch_name=vb_name)
                 return
             exact_key = f"{vb_name}:{p_del_obj}"
             mem = getattr(dep_h_obj, "_memory_storage", None)
+            mem_dropped = False
             if mem is not None and isinstance(getattr(mem, "_arrays", None), dict):
                 if exact_key in mem._arrays:
                     mem._arrays.pop(exact_key, None)
+                    mem_dropped = True
+                # If an enclosed sub-period user input on disk is shadowed by a
+                # non-user-input memory cache array, clear the shadowing memory
+                # slot so the disk user input is restored (matches Core sweep).
+                stores_ui = getattr(dep_h_obj, "_stores_user_input", None)
+                if callable(stores_ui) and disk_st is not None:
+                    for inp_p in enclosed_inputs:
+                        if (
+                            disk_st.has(inp_p, vb_name)
+                            and stores_ui(inp_p, vb_name, storage_name="disk")
+                            and not stores_ui(inp_p, vb_name, storage_name="memory")
+                        ):
+                            sub_key = f"{vb_name}:{inp_p}"
+                            if sub_key in mem._arrays:
+                                mem._arrays.pop(sub_key, None)
+                                mem_dropped = True
+                if mem_dropped:
                     for fn_name in (
                         "_stop_sharing_dropped_keys",
                         "_unmark_dropped_keys",
@@ -1302,50 +1369,67 @@ def _invalidate_ltss_dependents(sim, period_obj, branch_name="default"):
                             disk.put(arr_d, inp_p, vb_name, derived=False)
 
         for dep, dep_h in dep_holders:
-            for vb in vis_branches:
+            is_eternal_dep = (
+                getattr(dep_h.variable, "definition_period", None)
+                == pe_periods.ETERNITY
+            )
+            for vb in target_branches:
+                known_ps = _holder_known_periods(dep_h, vb)
+                if not known_ps:
+                    continue
                 dep_inputs = set(dep_h.get_input_periods(branch_name=vb))
+                if dep_inputs:
+                    dep_inputs_by_var[dep] = dep_inputs
+                # Calling delete_arrays on an ETERNITY variable with any period
+                # clears its ETERNITY input in Core; skip eternal input holders.
+                if is_eternal_dep and dep_inputs:
+                    continue
                 if period_obj is None:
                     if not dep_inputs:
                         dep_h.delete_arrays(None, branch_name=vb)
-                        _evict_fast_cache(sim, dep)
                         continue
-                    periods_to_clear = set(_holder_known_periods(dep_h, vb))
-                    fc = getattr(sim, "_fast_cache", None)
-                    if isinstance(fc, dict):
-                        for k in list(fc.keys()):
-                            if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
-                                if k[1] not in dep_inputs:
-                                    fc.pop(k, None)
-                    for p_del in periods_to_clear:
+                    for p_del in set(known_ps):
                         if p_del not in dep_inputs:
                             _delete_exact_period_only(dep_h, p_del, vb, dep_inputs)
-                            _evict_fast_cache(sim, dep, p_del)
                     continue
-                periods_to_clear = set(explicit_periods)
-                for stored_p in _holder_known_periods(dep_h, vb):
-                    if min_start is None or getattr(stored_p, "start", None) is None:
+                periods_to_clear = set()
+                for stored_p in known_ps:
+                    if (
+                        min_start is None
+                        or getattr(stored_p, "start", None) is None
+                        or stored_p in explicit_periods
+                        or stored_p.start >= min_start
+                    ):
                         periods_to_clear.add(stored_p)
-                    elif stored_p.start >= min_start:
-                        periods_to_clear.add(stored_p)
-                fc = getattr(sim, "_fast_cache", None)
-                if isinstance(fc, dict):
-                    for k in list(fc.keys()):
-                        if isinstance(k, tuple) and len(k) >= 2 and k[0] == dep:
-                            kp = k[1]
-                            if (
-                                kp in periods_to_clear
-                                or min_start is None
-                                or (
-                                    getattr(kp, "start", None) is not None
-                                    and kp.start >= min_start
-                                )
-                            ):
-                                if kp not in dep_inputs:
-                                    fc.pop(k, None)
                 for p_del in periods_to_clear:
                     if p_del not in dep_inputs:
                         _delete_exact_period_only(dep_h, p_del, vb, dep_inputs)
-                        _evict_fast_cache(sim, dep, p_del)
+
+        fc = getattr(sim, "_fast_cache", None)
+        if isinstance(fc, dict) and fc:
+            for k in list(fc.keys()):
+                if not (isinstance(k, tuple) and len(k) >= 2):
+                    continue
+                dep_k, kp = k[0], k[1]
+                if (
+                    dep_k == trigger_var
+                    or not isinstance(dep_k, str)
+                    or dep_k.endswith("_precision_residual")
+                    or dep_k.endswith("_explicit_marker")
+                    or dep_k.endswith("_override")
+                ):
+                    continue
+                dep_in = dep_inputs_by_var.get(dep_k)
+                if dep_in and kp in dep_in:
+                    continue
+                if (
+                    period_obj is None
+                    or kp in explicit_periods
+                    or min_start is None
+                    or getattr(kp, "start", None) is None
+                    or kp.start >= min_start
+                ):
+                    fc.pop(k, None)
     finally:
         _IN_INVALIDATION.reset(inv_tok)
 
@@ -1587,14 +1671,122 @@ def install_ltss_mn_input_hooks():
             cur = parent
         return sim_obj
 
+    _WATCHED_SET_INPUT_VARS = frozenset(
+        set(PRECISION_RESIDUAL_MAP)
+        | set(CARRY_FORWARD_VAR_BITS)
+        | set(SPARSE_EXPLICIT_MARKER_MAP)
+        | set(DIRECT_GROSS_OVERRIDE_MAP)
+        | {
+            COUNTABLE_INCOME_VAR,
+            MN_EXPENSES_VAR,
+            VA_OLD_BILLS_VAR,
+            STUDENT_REG_VAR,
+            PRIOR_ELIG_VAR,
+            AGE_VAR,
+            BIRTH_YEAR_VAR,
+            ABD_VAR,
+            "receives_ssi",
+            "medicaid_ltss_is_hospital_inpatient",
+            "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+            "medicaid_ltss_setting",
+        }
+    )
+
+    def _sync_descendant_bitmask_bit(
+        src_sim, src_holder, bm_holder, p_tgt, src_bn, bit_flag
+    ):
+        """Propagate SETTING_EXPLICIT_BIT / HOSP_EXPLICIT_BIT to descendant
+        branches (including src_sim itself when writing an ancestor tag
+        through a child holder) that already store their own bitmask array
+        at ``p_tgt`` without owning ``src_holder`` at ``p_tgt``, while
+        never mutating branches that hold an isolated pre-fork snapshot."""
+        if src_sim is None or bm_holder is None:
+            return
+        src_var_nm = getattr(getattr(src_holder, "variable", None), "name", None)
+        src_ref_arr = (
+            src_holder._get_array_from_storage(p_tgt, src_bn)
+            if src_holder is not None
+            else None
+        )
+        desc_q_b = [src_sim]
+        seen_b = set()
+        while desc_q_b:
+            d_sim = desc_q_b.pop(0)
+            if id(d_sim) in seen_b:
+                continue
+            seen_b.add(id(d_sim))
+            d_bn = getattr(d_sim, "branch_name", "default")
+            d_brs = getattr(d_sim, "branches", None)
+            if isinstance(d_brs, dict):
+                desc_q_b.extend(d_brs.values())
+            if d_bn == src_bn:
+                continue
+            d_src_h = (
+                d_sim.get_holder(src_var_nm)
+                if (d_sim is not src_sim and src_var_nm is not None)
+                else src_holder
+            )
+            d_bm_h = (
+                d_sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
+                if d_sim is not src_sim
+                else bm_holder
+            )
+            if d_src_h is None or d_bm_h is None:
+                continue
+            # Do not leak post-fork parent edits into a child that holds
+            # an isolated pre-fork copy of src_holder's ancestor array.
+            if d_sim is not src_sim and src_ref_arr is not None:
+                d_anc_arr = d_src_h._get_array_from_storage(p_tgt, src_bn)
+                if d_anc_arr is not src_ref_arr:
+                    continue
+            if _branch_owns_stored_array(d_src_h, p_tgt, d_bn):
+                continue
+            if not _branch_owns_stored_array(d_bm_h, p_tgt, d_bn):
+                continue
+            d_cur = d_bm_h._get_array_from_storage(p_tgt, d_bn)
+            if d_cur is None:
+                continue
+            d_arr = np.asarray(d_cur, dtype=np.int64)
+            if np.all((d_arr & bit_flag) != 0):
+                continue
+            set_input(
+                d_bm_h,
+                p_tgt,
+                (d_arr | bit_flag).astype(d_bm_h.variable.dtype),
+                d_bn,
+            )
+
     @wraps(set_input)
     def set_input_with_ltss_precision(holder, period, array, branch_name="default"):
         var_name = holder.variable.name
+        post_build = not _IN_BUILDER_LOAD.get() and not holder.variable.is_neutralized
+        sim = getattr(holder, "simulation", None)
+        if not post_build or sim is None:
+            return set_input(holder, period, array, branch_name)
+        if var_name not in _WATCHED_SET_INPUT_VARS and not _has_cached_ltss(sim):
+            return set_input(holder, period, array, branch_name)
+        # Skip marker/invalidation side-effects on ignored or exact no-op writes
+        # (matches system.py's Simulation.set_input guard so warmed caches stay intact).
+        try:
+            from policyengine_us.system import (
+                _is_ignored_ltss_set_input,
+                _is_noop_ltss_sim_set_input,
+            )
+
+            if _is_ignored_ltss_set_input(sim, var_name, period):
+                return set_input(holder, period, array, branch_name)
+            if (
+                var_name not in _WATCHED_SET_INPUT_VARS
+                and branch_name == getattr(sim, "branch_name", "default")
+                and _is_noop_ltss_sim_set_input(sim, var_name, period, array)
+            ):
+                return set_input(holder, period, array, branch_name)
+        except Exception:
+            pass
         res_name = PRECISION_RESIDUAL_MAP.get(var_name)
         residual = None
         arr64 = None
-        post_build = not _IN_BUILDER_LOAD.get() and not holder.variable.is_neutralized
-        if res_name is not None and post_build:
+        if res_name is not None:
             try:
                 arr64 = _to_float64_array(array)
                 arr32_64 = arr64.astype(np.float32).astype(np.float64)
@@ -1604,7 +1796,6 @@ def install_ltss_mn_input_hooks():
             except (TypeError, ValueError, OverflowError, SyntaxError):
                 residual = None
         result = set_input(holder, period, array, branch_name)
-        sim = getattr(holder, "simulation", None)
         if sim is not None and post_build:
             try:
                 period_obj = pe_periods.period(period)
@@ -1620,72 +1811,6 @@ def install_ltss_mn_input_hooks():
                     yr_i = period_obj.start.year
                     for m_i in range(1, 13):
                         pb_rec.add((branch_name, f"{yr_i}-{m_i:02d}"))
-
-            def _sync_descendant_bitmask_bit(
-                src_sim, src_holder, bm_holder, p_tgt, src_bn, bit_flag
-            ):
-                """Propagate SETTING_EXPLICIT_BIT / HOSP_EXPLICIT_BIT to descendant
-                branches (including src_sim itself when writing an ancestor tag
-                through a child holder) that already store their own bitmask array
-                at ``p_tgt`` without owning ``src_holder`` at ``p_tgt``, while
-                never mutating branches that hold an isolated pre-fork snapshot."""
-                if src_sim is None or bm_holder is None:
-                    return
-                src_var_nm = getattr(
-                    getattr(src_holder, "variable", None), "name", None
-                )
-                src_ref_arr = (
-                    src_holder._get_array_from_storage(p_tgt, src_bn)
-                    if src_holder is not None
-                    else None
-                )
-                desc_q_b = [src_sim]
-                seen_b = set()
-                while desc_q_b:
-                    d_sim = desc_q_b.pop(0)
-                    if id(d_sim) in seen_b:
-                        continue
-                    seen_b.add(id(d_sim))
-                    d_bn = getattr(d_sim, "branch_name", "default")
-                    d_brs = getattr(d_sim, "branches", None)
-                    if isinstance(d_brs, dict):
-                        desc_q_b.extend(d_brs.values())
-                    if d_bn == src_bn:
-                        continue
-                    d_src_h = (
-                        d_sim.get_holder(src_var_nm)
-                        if (d_sim is not src_sim and src_var_nm is not None)
-                        else src_holder
-                    )
-                    d_bm_h = (
-                        d_sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
-                        if d_sim is not src_sim
-                        else bm_holder
-                    )
-                    if d_src_h is None or d_bm_h is None:
-                        continue
-                    # Do not leak post-fork parent edits into a child that holds
-                    # an isolated pre-fork copy of src_holder's ancestor array.
-                    if d_sim is not src_sim and src_ref_arr is not None:
-                        d_anc_arr = d_src_h._get_array_from_storage(p_tgt, src_bn)
-                        if d_anc_arr is not src_ref_arr:
-                            continue
-                    if _branch_owns_stored_array(d_src_h, p_tgt, d_bn):
-                        continue
-                    if not _branch_owns_stored_array(d_bm_h, p_tgt, d_bn):
-                        continue
-                    d_cur = d_bm_h._get_array_from_storage(p_tgt, d_bn)
-                    if d_cur is None:
-                        continue
-                    d_arr = np.asarray(d_cur, dtype=np.int64)
-                    if np.all((d_arr & bit_flag) != 0):
-                        continue
-                    set_input(
-                        d_bm_h,
-                        p_tgt,
-                        (d_arr | bit_flag).astype(d_bm_h.variable.dtype),
-                        d_bn,
-                    )
 
             if var_name == "is_ssi_aged_blind_disabled":
                 pb_s = getattr(holder, "_ltss_post_build_inputs", None)
@@ -1727,16 +1852,14 @@ def install_ltss_mn_input_hooks():
                     )
             if var_name == "wy_medicaid_ltss_imd_has_pre_age_21_service_days":
                 rec_wy = getattr(holder, "_ltss_set_inputs", None)
-                if not isinstance(rec_wy, set):
-                    rec_wy = set()
-                    holder._ltss_set_inputs = rec_wy
-                rec_wy.add((branch_name, period_obj))
+                holder._ltss_set_inputs = (
+                    frozenset(rec_wy) if rec_wy is not None else frozenset()
+                ) | {(branch_name, period_obj)}
             if var_name == "medicaid_ltss_setting":
                 rec_s = getattr(holder, "_ltss_set_inputs", None)
-                if not isinstance(rec_s, set):
-                    rec_s = set()
-                    holder._ltss_set_inputs = rec_s
-                rec_s.add((branch_name, period_obj))
+                holder._ltss_set_inputs = (
+                    frozenset(rec_s) if rec_s is not None else frozenset()
+                ) | {(branch_name, period_obj)}
                 if CARRY_SYNTH_BITMASK_VAR in sim.tax_benefit_system.variables:
                     mask_h_st = sim.get_holder(CARRY_SYNTH_BITMASK_VAR)
                     if mask_h_st is not None and not mask_h_st.variable.is_neutralized:
@@ -2025,7 +2148,15 @@ def install_ltss_mn_input_hooks():
                             if not gov_res_h.variable.is_neutralized:
                                 set_input(gov_res_h, period, residual, branch_name)
             if _should_invalidate_ltss(var_name, sim):
-                _invalidate_ltss_dependents(sim, period_obj, branch_name=branch_name)
+                inv_p = (
+                    None
+                    if getattr(holder.variable, "definition_period", None)
+                    == pe_periods.ETERNITY
+                    else period_obj
+                )
+                _invalidate_ltss_dependents(
+                    sim, inv_p, branch_name=branch_name, trigger_var=var_name
+                )
         return result
 
     set_input_with_ltss_precision._captures_ltss_mn_precision = True
@@ -2048,23 +2179,6 @@ def install_ltss_mn_input_hooks():
 
         put_in_cache_tracking_ltss._tracks_ltss_derived_cache = True
         Holder.put_in_cache = put_in_cache_tracking_ltss
-
-    orig_holder_set = Holder._set
-    if not getattr(orig_holder_set, "_tracks_ltss_derived_cache", False):
-
-        @wraps(orig_holder_set)
-        def holder_set_tracking_ltss(holder, *args, **kwargs):
-            derived = kwargs.get("derived", False)
-            if not derived and len(args) >= 4:
-                derived = bool(args[3])
-            if derived and "medicaid_ltss" in holder.variable.name:
-                sim = getattr(holder, "simulation", None)
-                if sim is not None:
-                    sim._ltss_ever_computed = True
-            return orig_holder_set(holder, *args, **kwargs)
-
-        holder_set_tracking_ltss._tracks_ltss_derived_cache = True
-        Holder._set = holder_set_tracking_ltss
 
     orig_delete_arrays = Holder.delete_arrays
     if not getattr(orig_delete_arrays, "_cleans_ltss_mn_companion", False):
@@ -2970,7 +3084,15 @@ def install_ltss_mn_input_hooks():
                                             t_sim_s, t_bn_s, bm_p
                                         )
                     if _should_invalidate_ltss(var_name, sim):
-                        _invalidate_ltss_dependents(sim, p_obj, branch_name=eff_bn)
+                        inv_del_p = (
+                            None
+                            if getattr(holder.variable, "definition_period", None)
+                            == pe_periods.ETERNITY
+                            else p_obj
+                        )
+                        _invalidate_ltss_dependents(
+                            sim, inv_del_p, branch_name=eff_bn, trigger_var=var_name
+                        )
                 finally:
                     _IN_INVALIDATION.reset(inv_tok)
             return res
@@ -3003,31 +3125,40 @@ def install_ltss_mn_input_hooks():
             dst_sim._ltss_base_person_count = base_n
         if getattr(src_sim, "_ltss_ever_computed", False):
             dst_sim._ltss_ever_computed = True
-        for _si_v in (
-            "medicaid_ltss_setting",
-            "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
-        ):
-            if _si_v in src_sim.tax_benefit_system.variables:
-                try:
-                    src_sh = src_sim.get_holder(_si_v)
-                    dst_sh = dst_sim.get_holder(_si_v)
-                    src_rec = getattr(src_sh, "_ltss_set_inputs", None)
-                    if isinstance(src_rec, (set, frozenset)) and dst_sh is not None:
-                        dst_sh._ltss_set_inputs = set(src_rec)
-                except Exception:
-                    pass
-        if (
-            force
-            and "is_ssi_aged_blind_disabled" in src_sim.tax_benefit_system.variables
-        ):
-            try:
-                src_ah = src_sim.get_holder("is_ssi_aged_blind_disabled")
-                dst_ah = dst_sim.get_holder("is_ssi_aged_blind_disabled")
-                src_pb = getattr(src_ah, "_ltss_post_build_inputs", None)
-                if isinstance(src_pb, set) and dst_ah is not None:
-                    dst_ah._ltss_post_build_inputs = set(src_pb)
-            except Exception:
-                pass
+        src_person = getattr(src_sim, "populations", {}).get("person")
+        src_p_holders = (
+            getattr(src_person, "_holders", None) if src_person is not None else None
+        )
+        if isinstance(src_p_holders, dict):
+            for _si_v in (
+                "medicaid_ltss_setting",
+                "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+            ):
+                src_sh = src_p_holders.get(_si_v)
+                if src_sh is None:
+                    continue
+                src_rec = getattr(src_sh, "_ltss_set_inputs", None)
+                if isinstance(src_rec, (set, frozenset)) and src_rec:
+                    try:
+                        dst_sh = dst_sim.get_holder(_si_v)
+                        if dst_sh is not None:
+                            dst_sh._ltss_set_inputs = frozenset(src_rec)
+                    except Exception:
+                        pass
+            if force:
+                src_ah = src_p_holders.get("is_ssi_aged_blind_disabled")
+                src_pb = (
+                    getattr(src_ah, "_ltss_post_build_inputs", None)
+                    if src_ah is not None
+                    else None
+                )
+                if isinstance(src_pb, set) and src_pb:
+                    try:
+                        dst_ah = dst_sim.get_holder("is_ssi_aged_blind_disabled")
+                        if dst_ah is not None:
+                            dst_ah._ltss_post_build_inputs = set(src_pb)
+                    except Exception:
+                        pass
         dst_sim._ltss_meta_initialized = True
 
     orig_get_branch = CoreSimulation.get_branch

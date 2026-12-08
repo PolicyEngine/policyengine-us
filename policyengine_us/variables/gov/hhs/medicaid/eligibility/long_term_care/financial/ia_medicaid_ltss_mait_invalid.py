@@ -256,7 +256,10 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         )
         ia_has_monthly_unearned = ia_direct_gross_u | (
             (not ia_gross_u_reformed)
-            & (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+            & (
+                (person("medicaid_ltss_gross_unearned_income_override", period) >= 0)
+                | (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+            )
         )
         ltci_reimb = where(
             ia_has_monthly_unearned,

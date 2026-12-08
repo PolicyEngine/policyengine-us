@@ -4139,6 +4139,8 @@ def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
         "medicaid_ltss_home_ownership_share",
         "medicaid_ltss_home_ownership_share_numerator",
         "medicaid_ltss_home_ownership_share_denominator",
+        "medicaid_ltss_setting",
+        "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
     ):
         return False
     try:
@@ -4837,7 +4839,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                             active_rows = active_rows & (~m_bool)
         except Exception:
             pass
-    tbs_vars = simulation.tax_benefit_system.variables
+    tbs = simulation.tax_benefit_system
+    tbs_vars = tbs.variables
     ltci_v_ref = tbs_vars.get(ltci_key)
     ltci_is_reformed_formula = (
         variable_name != ltci_key
@@ -4848,14 +4851,30 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
             or bool(getattr(ltci_v_ref, "subtracts", None))
         )
     )
-    all_ltss_deps = [
-        v_name
-        for v_name in tbs_vars
-        if "medicaid_ltss" in v_name
-        and v_name != variable_name
-        and not v_name.endswith("_explicit_marker")
-        and not v_name.endswith("_explicit_input_marker")
-    ]
+    _ltss_cache_n = len(tbs_vars)
+    _cached_ltss = getattr(tbs, "_cached_all_ltss_dep_names", None)
+    if _cached_ltss is None or _cached_ltss[0] != _ltss_cache_n:
+        _all_ltss_tuple = tuple(
+            v_name
+            for v_name in tbs_vars
+            if "medicaid_ltss" in v_name
+            and not v_name.endswith("_explicit_marker")
+            and not v_name.endswith("_explicit_input_marker")
+        )
+        tbs._cached_all_ltss_dep_names = (_ltss_cache_n, _all_ltss_tuple)
+    else:
+        _all_ltss_tuple = _cached_ltss[1]
+    all_ltss_deps = [v_name for v_name in _all_ltss_tuple if v_name != variable_name]
+
+    def _existing_holder(v_name):
+        v_obj = tbs_vars.get(v_name)
+        if v_obj is None:
+            return None
+        pop = simulation.populations.get(v_obj.entity.key)
+        if pop is None:
+            return None
+        return getattr(pop, "_holders", {}).get(v_name)
+
     _in_active_formula = False
     try:
         from policyengine_core.simulations.simulation import (
@@ -4913,7 +4932,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     break
         if not should_invalidate:
             for dep_v in all_ltss_deps:
-                dh = simulation.get_holder(dep_v)
+                dh = _existing_holder(dep_v)
                 if dh is not None and dh.get_known_periods(branch_name=branch):
                     should_invalidate = True
                     break
@@ -4934,7 +4953,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     break
         if not branch_has_computed_ltss:
             for dep_v in all_ltss_deps:
-                dh = simulation.get_holder(dep_v)
+                dh = _existing_holder(dep_v)
                 if dh is None:
                     continue
                 mem_st = getattr(dh, "_memory_storage", None)
@@ -5821,7 +5840,11 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
     # itself (e.g., setting July home_market_value after August was cached from June),
     # while preserving explicit future monthly inputs enclosed by cached annual sums.
     self_h = simulation.get_holder(variable_name)
-    if self_h is not None:
+    is_eternal_trigger = (
+        self_h is not None
+        and getattr(self_h.variable, "definition_period", None) == "eternity"
+    )
+    if self_h is not None and not is_eternal_trigger:
         self_inputs = set(self_h.get_input_periods(branch_name=branch))
         is_sparse_flag = variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
         if _fast_cache is not None:
@@ -5841,11 +5864,26 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         _delete_periods_preserving_inputs(
             self_h, variable_name, self_to_delete, self_inputs
         )
+    tbs_vars_inv = simulation.tax_benefit_system.variables
     for dep in deps:
-        if dep == variable_name or dep not in simulation.tax_benefit_system.variables:
+        if dep == variable_name:
             continue
-        dep_h = simulation.get_holder(dep)
+        dep_var = tbs_vars_inv.get(dep)
+        if dep_var is None:
+            continue
+        dep_pop = simulation.populations.get(dep_var.entity.key)
+        if dep_pop is None:
+            continue
+        dep_h = getattr(dep_pop, "_holders", {}).get(dep)
         if dep_h is None:
+            continue
+        mem_s = getattr(dep_h, "_memory_storage", None)
+        disk_s = getattr(dep_h, "_disk_storage", None)
+        if not (
+            getattr(mem_s, "_arrays", None)
+            or getattr(disk_s, "_files", None)
+            or getattr(disk_s, "_data", None)
+        ):
             continue
         input_periods = set(dep_h.get_input_periods(branch_name=branch))
         is_dep_sparse_flag = (
@@ -5858,18 +5896,25 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 if k[0] == dep
                 and (is_dep_sparse_flag or k[1] not in input_periods)
                 and (
-                    (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
+                    is_eternal_trigger
+                    or (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
                     or k[1].start >= p_obj.start
                 )
             ]
             for k in fc_keys:
                 _fast_cache.pop(k, None)
+        if (
+            getattr(dep_h.variable, "definition_period", None) == "eternity"
+            and input_periods
+        ):
+            continue
         to_delete = [
             kp
             for kp in list(dep_h.get_known_periods())
             if kp not in input_periods
             and (
-                (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
+                is_eternal_trigger
+                or (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
                 or kp.start >= p_obj.start
             )
         ]
