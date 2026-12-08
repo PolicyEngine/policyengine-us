@@ -5,7 +5,6 @@ class mn_itemizing(Variable):
     value_type = bool
     entity = TaxUnit
     label = "whether or not itemizing Minnesota deductions"
-    unit = USD
     definition_period = YEAR
     reference = (
         "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_21_0.pdf",
