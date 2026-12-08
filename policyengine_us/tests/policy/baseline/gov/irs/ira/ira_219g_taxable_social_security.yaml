@@ -40,3 +40,46 @@
   output:
     total_unemployment_compensation: 10_218
     ira_219g_taxable_social_security: 9_785.3
+
+- name: Case 3, modified AGI below zero lowers taxable Social Security, as in taxable_ss_magi.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    employment_income: 10_000
+    rental_income: -12_000
+    social_security_retirement: 56_000
+  output:
+    # 10,000 - 12,000 = -2,000, with no floor at zero (26 U.S.C. 86(b)(2)).
+    taxable_ss_magi: -2_000
+    # Combined income -2,000 + 56,000 / 2 = 26,000, 1,000 over the 25,000
+    # base: 1,000 x 50% = 500. A zero floor would give 28,000 and 1,500.
+    tax_unit_taxable_social_security: 500
+    # With no IRA contribution the two section 86 computations agree.
+    ira_219g_taxable_social_security: 500
+
+- name: Case 4, separate filers living together, with modified AGI below zero before the IRA deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    employment_income: 7_000
+    rental_income: -10_000
+    social_security_retirement: 20_000
+    ira_active_participant: true
+    traditional_ira_contributions: 7_000
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+  output:
+    # Section 86 MAGI before the IRA deduction is 7,000 - 10,000 = -3,000.
+    # Combined income -3,000 + 20,000 / 2 = 7,000. Both base amounts are 0
+    # for separate filers living together, so taxable benefits are
+    # min(7,000 x 85%, 20,000 x 85%) = 5,950 (Pub. 590-A Worksheet 1).
+    ira_219g_taxable_social_security: 5_950
+    # -3,000 + 5,950.
+    ira_219g_magi: 2_950
+    # The 8,600 limit (7,500 plus the 1,100 catch-up) phases out over 0 to
+    # 10,000: 8,600 x 2,950 / 10,000 = 2,537, rounded down to 2,530 (section
+    # 219(g)(2)(C)), leaving 6,070. A zero floor would give 3,870.
+    ira_219g_deductible_limit: 6_070
+    traditional_ira_deduction: 6_070
