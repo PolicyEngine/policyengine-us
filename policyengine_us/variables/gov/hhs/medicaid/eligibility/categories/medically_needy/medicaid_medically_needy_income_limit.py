@@ -1,3 +1,4 @@
+from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
@@ -25,8 +26,30 @@ class medicaid_medically_needy_income_limit(Variable):
         same_limit = p.couple_uses_individual_limit[state].astype(bool)
         uses_couple_limit = is_couple & ~same_limit
         dollar_limit = where(uses_couple_limit, p.couple[state], p.individual[state])
+        unit_size = where(uses_couple_limit, 2, 1)
+        in_michigan = state == "MI"
+        if in_michigan.any() and period.start >= instant("2024-12-01"):
+            county = person.household("county_str", period)
+            shelter_areas = p.mi.shelter_areas
+            areas = [shelter_areas[area] for area in shelter_areas]
+            michigan_limit = select(
+                [np.isin(county, area.counties) for area in areas],
+                [
+                    where(uses_couple_limit, area.couple, area.individual)
+                    for area in areas
+                ],
+                default=0,
+            )
+            fip_standard = parameters(
+                period
+            ).gov.states.mi.mdhhs.fip.payment_standard.base
+            # MCL 400.106(1)(b)(iii) sets the FIP minimum. With no matched
+            # county, use that minimum alone.
+            # Candidate: us-mi:medicaid-medically-needy-fip-floor
+            michigan_limit = max_(michigan_limit, fip_standard.calc(unit_size))
+            dollar_limit = where(in_michigan, michigan_limit, dollar_limit)
         state_group = person.household("state_group_str", period)
-        unit_fpg = fpg(where(uses_couple_limit, 2, 1), state_group, period, parameters)
+        unit_fpg = fpg(unit_size, state_group, period, parameters)
         ssi = parameters(period).gov.ssa.ssi.amount
         fbr = where(uses_couple_limit, ssi.couple, ssi.individual)
         fpg_rate = p.fpg_rate[state]

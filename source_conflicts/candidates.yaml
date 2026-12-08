@@ -7174,6 +7174,31 @@ candidates:
     health insurance deduction already taken on line 30, so each premium dollar is subtracted once, and Social Security
     and railroad benefits stay gross on line 21 with their Medicare premiums on line 31 (mi_household_resources.py).
     Verify overlapping deductions the inputs cannot identify and annual instruction coverage.'
+- id: us-mi:medicaid-medically-needy-fip-floor
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: From December 2024, can Michigan apply the RFT 240 protected income level when it falls below the corresponding Family Independence Program payment standard?
+  sources:
+  - kind: statute
+    citation: MCL 400.106(1)(b)(iii)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-400-106
+  - kind: manual
+    citation: MDHHS RFT 210, Family Independence Program payment standards effective December 1, 2024
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf#page=1
+  - kind: manual
+    citation: MDHHS RFT 240, Group 2 protected income levels
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/240.pdf#page=1
+  readings:
+    statute: The statute makes the FIP payment standard a minimum and requires regional variation. Starting in December 2024, use the higher of the published shelter-area amount and the applicable FIP standard of $363 for one person or $478 for two.
+    other: RFT 240 lists shelter-area amounts below the December 2024 FIP standards in Areas I through III.
+  example: An individual in Alger County (Area I) has a $363 monthly protected income level under the statute and a $341 level in RFT 240. The corresponding couple levels are $478 and $458.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_medically_needy_income_limit.py
+  state: ruled
 - id: us-mi:snap-child-support-deduction
   program: snap
   years:
