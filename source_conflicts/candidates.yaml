@@ -5683,35 +5683,84 @@ candidates:
 - id: us-ky:snap-ece-net-income-test
   program: snap
   years:
-    from: 2025
+    from: 2023
     type: federal-fiscal
   question: Must a Kentucky SNAP household that is expanded categorically eligible (ECE) through the TANF-funded
-    information sheet have net income under the net income standard?
+    information sheet, with or without an elderly or disabled member, have net income under the net income standard?
   sources:
+  - kind: regulation
+    citation: "921 KAR 3:030, Section 6(4)-(7) (effective February 13, 2025; 6(6)-(7) unchanged since February 3,
+      2017) #page 2-3"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
+  - kind: regulation
+    citation: "921 KAR 3:020, Section 4 and Section 7(4) (effective October 25, 2023) #page 4,6"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=4
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
   - kind: manual
     citation: Kentucky DCBS Operation Manual, Volume II, MS 3160(A)(3), Categorical Eligibility (R. 6/30/26, OMTL-630)
       (PDF page 100)
     url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
   - kind: manual
-    citation: Kentucky DCBS Operation Manual, Volume II, MS 5200(C)(4), Income Eligibility Scale, and MS 5800(K),
-      Calculation of Allotment (both R. 10/1/26, OMTL-715) (PDF pages 165 and 236)
-    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=165
+    citation: Kentucky DCBS Operation Manual, Volume II, MS 3175(B) (R. 6/30/26, OMTL-671) (PDF page 101)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=101
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 5200(A) and (C)(4), Income Eligibility Scale (R. 10/1/26,
+      OMTL-715) #page 164-165"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=164
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 5800(K) and (N)(1), Calculation of Allotment (R. 10/1/26,
+      OMTL-715) #page 236,238"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=236
   - kind: guidance
-    citation: Kentucky DCBS Operation Manual Transmittal Letter 660, Volume II revisions (Volume 9, PDF page 85)
+    citation: Kentucky DCBS Operation Manual Transmittal Letter 660, Volume II revisions, effective November 1, 2024 per
+      the Volume 9 index (PDF page 3); the letter is undated (Volume 9, PDF page 85)
     url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=85
+  - kind: guidance
+    citation: Kentucky DCBS Operation Manual Transmittal Letter 681 (October 1, 2025) (Volume 9, PDF page 59)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=59
+  - kind: guidance
+    citation: Kentucky DCBS Operation Manual Transmittal Letter 715 (October 1, 2026) (Volume 9, PDF page 19)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=19
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived June 2024 (before Transmittal 660), MS 3175(B) and
+      MS 5200 #page 101,148"
+    url: https://web.archive.org/web/20240624153757/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=101
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200(C) and
+      MS 5800(K) #page 160,234"
+    url: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived October 2025 (Transmittal 681 text), MS 5200 and
+      MS 5800 #page 160-161,233"
+    url: https://web.archive.org/web/20251031003813/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+  - kind: plan
+    citation: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer (PDF page 36)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/Kentucky%20TANF%20State%20Plan%202023.pdf#page=36
   readings:
-    net-test: 'MS 3160(A)(3): "ECE households must be under the net income for their household size." Transmittal
-      660 says MS 5200 was revised "to remove expanded categorically eligible households as not subject to net income
-      limits" and MS 5800 "to update that when an ECE household exceeds the net income standard, the case is
-      denied/discontinued."'
-    no-net-test: 'The current MS 5200(C)(4) still reads "Net income limits may not be imposed on CE or ECE households",
-      with a worked example in which a three-person household with net income of $2,763 is denied only because its
-      allotment calculates to zero. MS 5800(K) still reads "ECE households are denied only when 30 percent of the net
-      monthly income is more than the monthly SNAP allotment for that household size." Transmittal 715, which last
-      revised both sections, describes only cost-of-living changes.'
-  example: In October 2026 a one-person household without an elderly or disabled member, under the 130% gross limit,
-    with net income of $1,400 against the $1,330 net standard, is denied under MS 3160 and receives the minimum
-    allotment under MS 5200 and MS 5800.
+    net-test: 'MS 3160(A)(3): "ECE households must be under the net income for their household size." MS 3175(B): ECE
+      households "must be under the net income eligibility standard for their household size". Transmittal 660 says
+      MS 5200 was revised "to remove expanded categorically eligible households as not subject to net income limits"
+      and MS 5800 "to update that when an ECE household exceeds the net income standard, the case is
+      denied/discontinued." From November 1, 2024 to September 30, 2025 all four sections carried the test; MS 5200(C)
+      read "must meet the gross and net income eligibility standards". 921 KAR 3:020 Section 4(2) ties categorical
+      eligibility for the income tests to 921 KAR 3:030 Section 6(4) alone, and Section 6(7), unlike 6(5)(b), does not
+      waive verification of "Gross and net income".'
+    no-net-test: 'MS 5200(A): "Do not impose a net income limit on households that are categorically eligible (CE) or
+      ECE." MS 5200(C)(4): "Net income limits may not be imposed on CE or ECE households". MS 5800(K): "ECE households
+      are denied only when 30 percent of the net monthly income is more than the monthly SNAP allotment for that
+      household size." Transmittal 681 (October 1, 2025) brought this text back and Transmittal 715 carried it forward.
+      921 KAR 3:030 Section 6(6) sets no income condition, 921 KAR 3:020 Section 4 adopts the standards of 7 CFR Part
+      273, and 7 CFR 273.9(a) frees households categorically eligible under 273.2(j)(2) from both income standards. The
+      TANF State Plan limits the information sheet by gross income only.'
+  example: In October 2026 a three-person household without an elderly or disabled member has gross unearned income of
+    $2,800, under the $2,960 gross limit, and net income of $2,400 ($2,800 less the $217 standard deduction and $183
+    of dependent care), above the $2,277 net standard. It is denied under MS 3160 and MS 3175, and receives $808 - $720
+    = $88 a month under MS 5200(C)(4) and MS 5800(K)-(L).
   pe_us:
     follows: unknown
     code:
@@ -5720,9 +5769,15 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
   state: open
-  note: PolicyEngine applies no net income test to Kentucky ECE households (the reading of MS 5200 and MS 5800). The
-    sections disagree and the transmittal's stated change does not appear in the current text, so the model is left
-    unchanged until the department's reading is confirmed.
+  note: From November 1, 2024 to September 30, 2025, PolicyEngine applies the net test to Kentucky ECE households,
+    with or without an elderly or disabled member. Transmittal 660 and all four Volume II sections required it then,
+    and neither 921 KAR 3:020 nor 3:030 states an ECE net condition either way, so the model follows the agency. At
+    other dates the model applies no net test (the MS 5200 and MS 5800 reading). The sections disagreed from June 5,
+    2023, when Transmittal 626 added the MS 3160 sentence, to October 31, 2024, and again from October 1, 2025.
+    Transmittal 681 describes its MS 5200 and MS 5800 changes as cost-of-living updates, and Transmittal 715 describes
+    FY 2027 cost-of-living changes and does not mention ECE or net income. The 2026-2029 TANF State Plan no longer
+    mentions the information sheet, so the TANF basis for ECE from October 2026 is unverified. DCBS has not said which
+    rule Worker Portal applies.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:

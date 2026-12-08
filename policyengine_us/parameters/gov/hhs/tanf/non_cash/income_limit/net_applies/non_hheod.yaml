@@ -97,7 +97,21 @@ IL:
 IN:
   2018-01-01: true
 KY:
+  # A household that "receives a TANF information sheet at application" is
+  # expanded categorically eligible (ECE) (921 KAR 3:030, Section 6(6)).
+  # From June 5, 2023 (Transmittal 626) MS 3160 required ECE households to
+  # be under the net income standard, while MS 3175, MS 5200 and MS 5800
+  # exempted them. Transmittal 660 (November 1, 2024) revised MS 3175,
+  # MS 5200 and MS 5800 to apply the net test, so every section required
+  # it; MS 5200(C) read "must meet the gross and net income eligibility
+  # standards". Transmittal 681 (October 1, 2025) brought back the MS 5200
+  # and MS 5800 exemption ("Net income limits may not be imposed on CE or
+  # ECE households", MS 5200(C)(4)), while MS 3160 and MS 3175 kept the
+  # test. The model applies the test only while every section agreed.
+  # Candidate: us-ky:snap-ece-net-income-test until registered.
   2015-10-01: false
+  2024-11-01: true
+  2025-10-01: false
 LA:
   2020-04-01: true
 MA:
@@ -285,6 +299,18 @@ metadata:
       href: https://web.archive.org/web/20260611135627/https://oklahoma.gov/okdhs/library/ris/26-50.html
     - title: OKDHS Appendix C-3, Maximum Food Benefit Allotments and Standards for Income and Deductions
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-3.pdf#page=1
+    - title: "Kentucky DCBS Operation Manual, Volume II, MS 3160, 3175, 5200 and 5800 #page 100-101,164-165,236"
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
+    - title: Kentucky DCBS Operation Manual, Volume 9, Transmittal Letter 660 (effective November 1, 2024)
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=85
+    - title: Kentucky DCBS Operation Manual, Volume 9, Transmittal Letter 681 (October 1, 2025)
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=59
+    - title: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200 and MS 5800 #page 160,234"
+      href: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+    - title: "Kentucky DCBS Operation Manual, Volume II, archived October 2025 (Transmittal 681 text), MS 5200 and MS 5800 #page 160-161,233"
+      href: https://web.archive.org/web/20251031003813/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+    - title: 921 KAR 3:030, Section 6, categorical eligibility
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
     - title: Georgia DFCS SNAP Policy Manual, section 3210, Categorical Eligibility (January 2025, MT-80)
       href: https://pamms.dhs.ga.gov/dfcs/snap/3210/
     - title: Georgia DFCS SNAP Policy Manual, section 3610, SNAP Budgeting (January 2025, MT-80)
