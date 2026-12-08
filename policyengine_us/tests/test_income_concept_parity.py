@@ -14,50 +14,61 @@ income: a dollar of wages can change a benefit.
 
 1. Every source that any of these lists counts appears in each concept, or in
    that concept's documented exclusions below, with the reason.
-2. No source counts twice: no list repeats a variable, no variable sits under
-   two Census sources, and CBO's categories overlap only for the employer
-   payroll taxes and corporate income tax included in market income and
-   federal taxes. CBO adds nothing household market income already holds,
-   and neither concept counts a variable
-   beside another that reaches it through `adds` or through a formula that
-   FORMULA_SUMS or FORMULA_PARTS follows. Every other formula inside a listed
-   source that sums variables (add under any of its names, .sum or a
-   CROSS_PERSON_HELPERS helper), reads by name a variable that another listed
-   source reaches or that its own source counts beside it, or reads a variable
-   by a name it computes, as a loop over a parameter list does, has a ruling
-   in FORMULA_READS. RULED_READS pins the variables each ruled formula reads
-   that way, and READS_BY_COMPUTED_NAME the ruled formulas that read by a
-   computed name, so a new read fails until someone reads the formula again.
+2. No source counts twice. Structurally: no list repeats a variable, no
+   variable sits under two Census sources, and CBO's categories overlap only
+   for the employer payroll taxes and corporate income tax included in market
+   income and federal taxes. CBO adds nothing household market income already
+   holds, and no variable is counted beside another that reaches it through
+   `adds` or through a formula that FORMULA_SUMS or FORMULA_PARTS follows,
+   among the Census sources, among the CBO income and refundable-credit
+   sources, or among the CBO federal taxes.
 
-   The check reads text. It follows a formula into every function under
-   policyengine_us it calls by name, as a module attribute, through an import
-   in its own body, or behind functools.cache or functools.partial. It takes a
-   variable name from a quoted string (matched in the source text) or from a
-   constant the function refers to, and counts as a read a call of an entity
-   or of a reader method (such as calculate or get_array), or of a parameter
-   other than period and parameters, or of a name assigned from one of these.
-   Python can hide a read in more ways than that, so the routes it misses
-   that reviews have found are a floor, not a full list: how a ruled formula
-   uses what it reads (an edit that turns a subtraction of SSI into an
-   addition passes); which variables a computed name reaches; a formula that
-   reaches another source through an intermediate variable; a function passed
-   as a value, kept in a container or called through an object other than a
-   module; an entity or simulation reached other than by assignment from a
-   reader (a loop variable or tuple unpacking, say); the body of a wrapper
-   that records what it wraps, since the check reads the wrapped function in
-   its place; a decorator defined outside policyengine_us that does not record
-   what it wraps; a name split across adjacent string literals or spelled with
-   escape sequences; values combined across people other than by .sum or a
+   The formula scan covers the Census sources and the CBO income and
+   refundable-credit sources, not the CBO federal taxes. Every formula inside
+   one of those sources that sums variables (add under any of its names, .sum
+   or a CROSS_PERSON_HELPERS helper), reads by name a variable that another
+   source in the same concept reaches or that its own source counts beside it,
+   or reads a variable by a name it computes, as a loop over a parameter list
+   does, has a ruling in FORMULA_READS. RULED_READS pins, for each ruled
+   formula, the set of such names it reads, and READS_BY_COMPUTED_NAME the
+   ruled formulas that compute a name at all, so a new name, or a first
+   computed read, fails until someone reads the formula again. Neither records
+   how often or where a formula reads a name.
+
+   The scan reads text. It follows a formula into every function under
+   policyengine_us it calls by name, as a module attribute, through an
+   absolute import in its own body, or through a name bound to a function
+   behind functools.cache or functools.partial. It takes variable names from
+   every quoted string in the source text, whether or not the string is a
+   read (len("ssi") counts), and from a constant the function refers to, and
+   counts as a read a call of an entity or of a reader method (such as
+   calculate or get_array), or of a parameter other than period and
+   parameters, or of a name assigned from one of these. Python can hide a read
+   in more ways than that, so the routes it misses that reviews have found are
+   a floor, not a full list: how a ruled formula uses what it reads (an edit
+   that turns a subtraction of SSI into an addition passes); which variables a
+   computed name reaches; a formula that reaches another source through an
+   intermediate variable; a function passed as a value, kept in a container,
+   called through an object other than a module, imported relatively, or
+   wrapped in a partial at the call (functools.partial(helper)(...)); an
+   entity or simulation reached other than by assignment from a reader (a loop
+   variable or tuple unpacking, say); the body of a wrapper that records what
+   it wraps, since the check reads the wrapped function in its place; a
+   decorator defined outside policyengine_us that does not record what it
+   wraps; a name split across adjacent string literals or spelled with escape
+   sequences; values combined across people other than by .sum or a
    CROSS_PERSON_HELPERS helper (a group maximum or minimum, numpy grouping
-   such as bincount, or indexing); and a listed variable whose own parts reach
-   one variable twice, since reach is a set.
+   such as bincount, or indexing); a listed variable whose own parts reach one
+   variable twice, since reach is a set; and a CBO federal tax whose formula
+   or parts reach an income source.
 3. A dollar of a listed source adds a dollar to its concept. A person's Census
    money income gains the dollar or its share of a group payment, and the
    family and household totals gain the dollar. A CBO income category
    that lists a source gains the dollar and the other income categories
-   do not. Federal taxes are checked separately from income.
-   Retirement account distributions count only from the age Census counts
-   them.
+   do not. For federal taxes, only the refundable credits CBO subtracts are
+   moved a dollar at a time; the taxes themselves respond to income and are
+   not. Retirement account distributions count only from the age Census
+   counts them.
 4. A dollar of a source a concept leaves out moves that concept not at all.
 5. Family and household totals sum their members, census_money_income matches
    an independent allocation of each source, and Census household money income
@@ -173,7 +184,8 @@ CENSUS_EXCLUDED = {
     "additional_medicare_tax": FEDERAL_TAX,
     "self_employment_tax": FEDERAL_TAX,
     "cbo_excise_tax": FEDERAL_TAX,
-    "assigned_aca_ptc": "a tax credit paid to the insurer",
+    "dependent_income_tax": FEDERAL_TAX,
+    "used_aca_ptc": "a tax credit paid to the insurer",
     "assigned_ca_premium_subsidy": HEALTH,
     "assigned_co_premium_assistance": HEALTH,
     "assigned_ct_temporary_premium_assistance": HEALTH,
@@ -301,15 +313,28 @@ CBO_TAX_MARKET_OVERLAP = {
     "cbo_corporate_income_tax",
 }
 
-# Sources Census counts through the variables they add, because Appendix A
-# puts the parts under different sources: military retirement pay under
-# pension or retirement income, military survivor annuities under survivor
-# benefits.
+# SPM unit totals of a state supplement the model computes for each person.
+# The Census and CBO lists name the person variable, so census_money_income
+# keeps each payment with its recipient; household_benefits counts the total.
+PERSON_AMOUNT_TOTALS = {
+    "ca_state_supplement": ("ca_state_supplement_person",),
+    "ca_capi": ("ca_capi_person",),
+    "ct_ssp": ("ct_ssp_person",),
+    "ga_ssp": ("ga_ssp_person",),
+    "mi_ssp": ("mi_ssp_person",),
+    "mn_msa": ("mn_msa_person",),
+}
+
+# Sources Census counts through the variables they add: military retirement
+# pay under pension or retirement income and military survivor annuities under
+# survivor benefits, since Appendix A puts the parts under different sources,
+# and the state supplements above under SSI.
 CENSUS_COUNTED_AS = {
     "military_retirement_income": (
         "military_retirement_pay",
         "military_retirement_pay_survivors",
     ),
+    **PERSON_AMOUNT_TOTALS,
 }
 
 # Sources Census counts only in part, through the variable that applies the
@@ -1138,6 +1163,9 @@ def test_cbo_classifies_every_source(year):
     for alias, parts in CBO_COUNTED_AS.items():
         if alias in counted:
             counted |= set(parts)
+    counted |= {
+        total for total, parts in PERSON_AMOUNT_TOTALS.items() if set(parts) <= counted
+    }
     excluded = set(CBO_EXCLUDED)
     assert counted & excluded == set(), "listed and excluded"
     unclassified = universe(year) - counted - excluded
@@ -1358,7 +1386,8 @@ def test_cbo_categories_move_dollar_for_dollar(year, size, amounts):
         for name, amount in zip(cbo_cases(year), amounts)
     ]
     simulation = paired_households(cases, size, year)
-    # Federal taxes respond to income, so the next test checks them alone.
+    # Federal taxes respond to income, so this test leaves them out; the next
+    # test moves only the refundable credits CBO subtracts from them.
     incomes = {key: value for key, value in categories.items() if key in CBO_INCOMES}
     totals = {total: values_by_id(simulation, total, year) for total in incomes}
     market = values_by_id(simulation, "household_market_income", year)

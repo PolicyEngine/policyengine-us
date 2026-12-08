@@ -354,12 +354,18 @@ def test_market_income_moves_both_totals_dollar_for_dollar(source, magnitude, lo
 # One dollar over $500,000 triggers $50 of Connecticut tax recapture.
 @example(source=GAMBLING_WINNINGS, amount=1, state="CT")
 def test_cash_income_contributes_to_spm_net_income(source, amount, state):
-    """SPM counts the cash even when taxes or expenses rise by more."""
+    """SPM counts the cash even when taxes or expenses rise by more, and
+    counts it once: at these earnings no benefit responds, so a source that
+    also reached spm_unit_benefits would fail."""
     year = 2026
     name, entity, _ = source
     zero = Simulation(situation=market_situation(name, entity, 0, year, state))
     paid = Simulation(situation=market_situation(name, entity, amount, year, state))
     baseline_market_income = total(zero, ["spm_unit_market_income"], year)
+    benefit_names = ["spm_unit_benefits", "acp", "ebb"]
+    assert total(paid, benefit_names, year) == pytest.approx(
+        total(zero, benefit_names, year), abs=TOLERANCE
+    )
     for simulation, cash in ((zero, 0), (paid, amount)):
         benefits = total(simulation, ["spm_unit_benefits", "acp", "ebb"], year)
         taxes = total(simulation, ["spm_unit_taxes"], year)

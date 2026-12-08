@@ -5,7 +5,12 @@ values:
     # CBO measures Medicare as the average cost to the government net of
     # offsetting receipts. medicare_cost subtracts Part A and Part B premiums,
     # the ordinary Part D premium averaged across Medicare enrollees, and
-    # the enrollee's federal Part D income-related surcharge.
+    # the enrollee's federal Part D income-related surcharge. Two differences
+    # remain: its spending per enrollee includes institutionalized enrollees,
+    # whom CBO's measure excludes, and the Part D low-income subsidy, which CBO
+    # counts as a means-tested transfer. The Part A and Part B premium
+    # parameters start in 2015, so for an enrollee these measures compute
+    # from 2015.
     - medicare_cost
     - total_unemployment_compensation
     - workers_compensation

@@ -11,6 +11,9 @@ values:
     # Washington State Family Assistance and Refugee Cash Assistance.
     - wa_sfa
     - wa_rca
+    # District of Columbia General Assistance for Children, cash for a
+    # child living with a caretaker who is not a parent.
+    - dc_gac
 metadata:
   unit: list
   period: year

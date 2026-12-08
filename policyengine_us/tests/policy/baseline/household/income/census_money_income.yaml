@@ -220,8 +220,9 @@
     state_code: CA
     age: 70
     employment_income: 500_000
-    # California's Cash Assistance Program for Immigrants, paid to the SPM unit.
-    ca_capi: 6_000
+    # California's Cash Assistance Program for Immigrants, which the model
+    # computes for each person and sums into an SPM unit total (ca_capi).
+    ca_capi_person: 6_000
   output:
     census_money_income: 506_000
     census_household_money_income: 506_000
@@ -354,7 +355,7 @@
     census_family_money_income: [1_200, 0]
     census_household_money_income: 1_200
 
-- name: A known TANF recipient takes priority over the oldest member
+- name: A known TANF recipient takes priority over the caregiver
   period: 2026
   input:
     people:
@@ -364,12 +365,14 @@
     spm_units:
       spm_unit: {members: [parent, child, partner], tanf: 1_200}
     families:
-      parent_family: {members: [parent, child]}
-      partner_family: {members: [partner]}
+      # The child shares a family with the partner, so without the flag the
+      # partner, the oldest adult in a family with a child, would get TANF.
+      parent_family: {members: [parent]}
+      partner_family: {members: [partner, child]}
     households:
       household: {members: [parent, child, partner], state_code: TX}
   output:
-    # The parent receives $1,200, so their family gets $1,200 + $0.
+    # The flagged parent receives $1,200; the partner's family gets $0 + $0.
     census_money_income: [1_200, 0, 0]
     census_family_money_income: [1_200, 0]
     census_household_money_income: 1_200
@@ -394,21 +397,19 @@
     census_family_money_income: [1_200, 0]
     census_household_money_income: 1_200
 
-- name: Reported payees receive their own TANF and infant supplement
+- name: Reported payees override the default recipient of each payment
   period: 2026
   input:
     people:
       parent:
         age: 40
         ssi: 0
-        census_group_income_recipient: true
-        census_group_income_sources_received: tanf
+        census_group_income_sources_received: ca_la_infant_supplement
       child: {age: 5, ssi: 0}
       partner:
         age: 45
         ssi: 0
-        census_group_income_recipient: true
-        census_group_income_sources_received: ca_la_infant_supplement
+        census_group_income_sources_received: tanf
     spm_units:
       spm_unit: {members: [parent, child, partner], tanf: 1_200}
     families:
@@ -420,9 +421,11 @@
         state_code: CA
         ca_la_infant_supplement: 600
   output:
-    # The parent receives $1,200 and the partner $600. Total: $1,800.
-    census_money_income: [1_200, 0, 600]
-    census_family_money_income: [1_200, 600]
+    # Without payees TANF would go to the parent, the caregiver, and the
+    # infant supplement to the partner, the oldest member. The payees swap
+    # them: the parent receives $600 and the partner $1,200. Total: $1,800.
+    census_money_income: [600, 0, 1_200]
+    census_family_money_income: [600, 1_200]
     census_household_money_income: 1_800
 
 - name: Distinct SPM unit payments can go to different people
@@ -432,18 +435,17 @@
       first:
         age: 72
         ssi: 0
-        census_group_income_sources_received: ca_capi
+        census_group_income_sources_received: tanf
       second:
         age: 38
         ssi: 0
-        census_group_income_sources_received: "tanf, basic_income"
+        census_group_income_sources_received: "wa_sfa, basic_income"
       child: {age: 5, ssi: 0}
     spm_units:
       spm_unit:
         members: [first, second, child]
         tanf: 1_200
-        ca_capi: 600
-        ca_state_supplement: 0
+        wa_sfa: 600
     tax_units:
       first_tax_unit: {members: [first], basic_income: 0}
       second_tax_unit: {members: [second, child], basic_income: 200}
@@ -451,12 +453,52 @@
       first_family: {members: [first]}
       second_family: {members: [second, child]}
     households:
-      household: {members: [first, second, child], state_code: CA}
+      household: {members: [first, second, child], state_code: WA}
   output:
-    # The first person receives $600. The second receives $1,200 + $200.
-    census_money_income: [600, 1_400, 0]
-    census_family_money_income: [600, 1_400]
+    # Without payees TANF would go to the second person, the caregiver, and
+    # State Family Assistance to the first, the oldest member. The payees
+    # swap them: the first person receives $1,200 and the second $600 + $200.
+    census_money_income: [1_200, 800, 0]
+    census_family_money_income: [1_200, 800]
     census_household_money_income: 2_000
+
+- name: A state supplement the model computes for one person stays with that person
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 66
+        ssi: 0
+        ca_state_supplement_person: 2_000
+      partner:
+        age: 70
+        ssi: 0
+        employment_income: 40_000
+        ca_state_supplement_person: 0
+    spm_units:
+      spm_unit: {members: [recipient, partner]}
+    families:
+      recipient_family: {members: [recipient]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [recipient, partner], state_code: CA}
+  output:
+    # The recipient keeps the $2,000 supplement; the older partner has $40,000
+    # of earnings and none of the supplement.
+    census_money_income: [2_000, 40_000]
+    census_family_money_income: [2_000, 40_000]
+    census_household_money_income: 42_000
+
+- name: A survey age supplied for one income year does not carry into the next
+  period: 2019
+  input:
+    age: {2018: 60, 2019: 61}
+    census_survey_age: {2018: 40}
+    retirement_distributions: {2018: 1_000, 2019: 1_000}
+  output:
+    # No survey age for 2019, so income-year age 61 applies: $1,000 × 1.
+    census_survey_age: -1
+    census_retirement_distributions: 1_000
 
 - name: An explicit survey age of 40 excludes retirement withdrawals
   period: 2018

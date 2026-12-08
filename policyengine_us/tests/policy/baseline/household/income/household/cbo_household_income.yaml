@@ -73,7 +73,7 @@
     household_health_benefits: 100
     veterans_benefits: 100
     # CBO subtracts the premium tax credit from federal income taxes.
-    assigned_aca_ptc: 100
+    used_aca_ptc: 100
   output:
     # $55 from the federal programs above WIC, plus $11 + $12 + $13 + $14.
     cbo_household_means_tested_transfers: 105
@@ -99,7 +99,7 @@
     self_employment_tax: 0
     cbo_corporate_income_tax: 100
     cbo_excise_tax: 20
-    assigned_aca_ptc: 800
+    used_aca_ptc: 800
     household_state_tax_before_refundable_credits: 9_999
   output:
     # $30,000 + $1,860 + $435 + $42 + $100 of corporate income tax, which
@@ -110,6 +110,22 @@
     cbo_household_federal_taxes: 2_452
     # $37,437 + $11,000 - $2,452.
     cbo_household_income_after_transfers_and_taxes: 45_985
+
+- name: CBO federal taxes subtract the premium tax credit only up to the selected plan's premiums
+  period: 2025
+  input:
+    age: 40
+    employment_income: 0
+    income_tax: 0
+    cbo_corporate_income_tax: 0
+    cbo_excise_tax: 0
+    # $9,200 of credit is available, but the selected plan costs $7,000.
+    aca_ptc: 9_200
+    aca_ptc_coverage_family_premium: 7_000
+  output:
+    # The credit is the lesser of the two (26 CFR 1.36B-3(d)(1)): $7,000.
+    used_aca_ptc: 7_000
+    cbo_household_federal_taxes: -7_000
 
 - name: CBO market income adds retirement income and private transfers but not veterans' benefits or educational assistance
   period: 2026
@@ -166,7 +182,7 @@
     age: 40
     alimony_income: 100
     income_tax: 0
-    assigned_aca_ptc: 0
+    used_aca_ptc: 0
   output:
     # $100 of alimony in market income. Federal taxes and credits are $0.
     cbo_household_market_income: 100
