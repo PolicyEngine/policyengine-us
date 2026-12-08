@@ -1,0 +1,88 @@
+Sources:
+1. Wyoming Medicaid State Plan, Attachment 2.6-A, Supplement 13 ("Section 1924 Provisions", TN No. 90-11, approved Aug. 31, 1990, eff. July 1, 1990)
+   URL: https://health.wyo.gov/wp-content/uploads/2025/03/2-Supplement-13-to-Attachment-2.6-A.pdf
+2. Wyoming Medicaid State Plan, Attachment 2.6-A, Supplement 15 (TN No. 06-010, approved Dec. 19, 2006, eff. July 1, 2006)
+   URL: https://health.wyo.gov/wp-content/uploads/2025/03/2-Supplement-15-to-Attachment-2.6-A.pdf
+3. CMS Approved State Plan Amendment WY-26-0004 (approved June 12, 2026, eff. July 1, 2026)
+   URL: https://www.medicaid.gov/medicaid/spa/downloads/WY-26-0004.pdf
+4. Wyoming Medicaid Eligibility Online Manual (EOM): Table 1A (eff. Jan. 1, 2026), POL M805, POL M806, POL M1001A, POL M1001D
+   URLs: https://sites.google.com/wyo.gov/ecom/tables/table1a
+         https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
+Retrieved: 2026-12-04
+
+=== Wyoming State Plan Attachment 2.6A, Supplement 13 (TN 90-11) ===
+"SECTION 1924 PROVISIONS"
+A. Income and resource eligibility policies used to determine eligibility for institutionalized individuals who have spouses living in the community are consistent with 1924.
+B. In the determination of resource eligibility the State resource standard is the maximum allowed under Section 1924(f)(2)(A)(ii)(II) as adjusted annually in accordance with 1924(g).
+
+=== CMS Approval Letter — SPA WY-26-0004 (June 12, 2026, eff. July 1, 2026) ===
+This SPA increases the home equity limit for individuals applying for Wyoming Medicaid long-term care services to $1,000,000.
+This letter informs you that Wyoming's Medicaid SPA TN WY 26-0004 was approved on June 12, 2026, with an effective date of July 1, 2026.
+
+=== Wyoming EOM Table 1A (Effective Date: January 1, 2026) ===
+A. $2,982.00 is the maximum income standard for Nursing Home/Swing Bed, Community Choices Home and Community Based Waiver, Children's Mental Health Waiver, Employed Individuals with Disabilities (EID), Inpatient Hospital Care, Comprehensive and Support Waivers, INPAT PSYCH (Geriatric Hall at the State Hospital in Evanston), ICF-ID (Wyoming Life Resource Center), and Hospice.
+D. Spousal Maintenance Allowance: $4,066.50
+
+=== Wyoming EOM POL M805 #8 (Income Trusts / Miller Trusts) ===
+An Income Trust (Miller Trust) must meet all of the following criteria to be considered a special needs trust:
+- Created for the purpose of making the income beneficiary eligible for Medicaid.
+- Trust is irrevocable.
+- Consists only of pension, Social Security and other income to the beneficiary listed in Schedule A.
+- Provides for a monthly distribution equal to the income level for the applicable Medicaid group.
+- Monthly distribution is used to pay the cost of nursing facility services or HCBS furnished to the client.
+
+=== Wyoming EOM POL M806 #2 & #6 (Assessing Spousal Resources) ===
+2. Determine the total countable resources of the couple. Subtract the spousal resource allowance (refer to Medicaid Table 7) from the couple's total countable resources. The remainder must be equal to or less than the $2,000 single resource standard.
+6. Countable resources of an institutionalized spouse must be transferred to a community spouse once eligibility has been established. The resources must be transferred before the first scheduled periodic review.
+
+=== Wyoming EOM POL M1001A #4 & POL M1001D #3 (30-Day Requirement) ===
+Applicants must meet a 30-day requirement by any of the following:
+- Remain in an institution for 30 consecutive days.
+- Not completing the 30-day requirement due to death.
+- Verified as SSI eligible.
+- Receive Home and Community Based Waiver Services immediately prior to entering the nursing home [M1001A only].
+
+---
+VERBATIM CAPTURE: Wyo. Stat. § 42-2-405 (https://www.wyoleg.gov/statutes/compress/title42.pdf#page=34)
+42-2-405. Individuals with substantial home equity; disqualification.
+(a) An applicant shall not be eligible for long-term care services under this article if the applicant's equity interest in the applicant's home exceeds five hundred thousand dollars ($500,000.00).
+(b) Beginning on July 1, 2011 and annually thereafter, the dollar amount in subsection (a) of this section shall be adjusted based on the consumer price index for urban consumers published by the United States department of labor, bureau of labor statistics, for the preceding calendar year.
+(c) Subsection (a) of this section shall not apply to an individual whose spouse, or child under age twenty-one (21), is lawfully residing in the individual's home and is blind or disabled as defined in 42 U.S.C. 1382c.
+
+---
+VERBATIM CAPTURE: WY State Plan Attachment 2.6-A Supplement 8a, Page 3 (TN No. 05-004, eff. 7/1/2005; https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=28)
+Veteran's Service Connected Disability
+In determining eligibility for the following eligibility groups:
+- qualified pregnant women 1902(a)(10)(A)(i)(III)
+- qualified children 1902(a)(10)(A)(i)(III)
+- poverty level pregnant women and infants 1902(a)(10)(A)(i)(IV)
+- poverty level children under 6 1902(a)(10)(A)(i)(VI)
+- poverty level children 6-19 1902(a)(10)(A)(i)(VII)
+- QMB 1902(a)(10)(E)(i)
+- SLMB 1902(a)(10)(E)(iii)
+- QIs 1902(a)(10)(E)(iv)(I)
+- individuals would be eligible for cash assistance (AFDC or SSI) if they were not in a medical institution 1902(a)(10)(A)(ii)(IV)
+- individuals under 21 who are under State adoption assistance agreements 1902(a)(10)(A)(ii)(VIII)
+- working disabled individuals who buy into Medicaid under TWWIIA Basic Coverage group 1902(a)(10)(A)(ii)(XV)
+Income received monthly for Veteran's Service Connected Disability, other than income already disregarded or exempted under federal law, shall be disregarded if the income is at or below 100% of the monthly Federal Poverty Level.
+
+---
+VERBATIM CAPTURE: Wyo. Stat. § 42-4-106(d) (https://www.wyoleg.gov/statutes/compress/title42.pdf#page=47)
+(d) In any assistance program under this chapter for which income is the criterion or one (1) of the criteria for assistance payments, compensation received for a veteran's service connected disability shall not be counted in determining income if that compensation on an annual basis is not more than the poverty level for the applicant as determined by the federal office of management and budget.
+
+---
+VERBATIM CAPTURE: WY State Plan Attachment 2.6-A Supplement 1, Page 6a (https://health.wyo.gov/wp-content/uploads/2018/04/ATT-2.6-A-SUP-1.pdf#page=7)
+SPECIAL INCOME LEVEL INCOME STANDARDS 435.231
+Aged, blind, and disabled individuals requiring the service of medical institutions and eligible for medical assistance if their income is less than 300 percent of the SSI payment level and if they meet all other requirements established by the Supplemental Security Income program as specified in 42 CFR 435.1005.
+
+---
+VERBATIM CAPTURE: Wyoming Medicaid State Plan Section 2 (https://health.wyo.gov/wp-content/uploads/2025/03/2-State-Plan-Section-2-Printable-PDF.pdf) & 42 U.S.C. § 1396a(a)(10)(A)(ii)(VII)
+5. Individuals who would be eligible for Medicaid under the plan if they were in a medical institution, who are terminally ill, and who receive hospice care in accordance with a voluntary election described in section 1905(o) of the Act. [X] The State covers all individuals as described above.
+
+---
+VERBATIM CAPTURE: Wyoming Medicaid EOM POL M1001C Hospice Care (Eff. June 1, 2022; https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001c-hospice-care)
+1. Applicants Must Meet Basic Eligibility Factors Refer to Section M600 for a description of all basic eligibility factors.
+2. Applicants Must Elect Hospice Care And Have Physician Verification Applicants seeking hospice care must have a physician's statement with a medical prognosis indicating a life expectancy of six months or less and complete an Election Statement with a Hospice provider.
+3. Applicants Must Meet 30-Day Requirement Applicants must meet a 30-day requirement by any of the following: Completing 30 days of institutionalization immediately prior to the Hospice election. Completing an election statement 30 days prior to authorization of benefits with a particular Hospice. Not completing the 30-day requirement because of death. Verified as SSI eligible. Receive Home and Community Based Waiver Services immediately prior to Hospice election.
+8. Clients May Continue Receiving Hospice If Entering Nursing Home Clients on the Hospice program who enter a nursing home should remain on the Hospice program and will not have a patient contribution.
+Reference: Defining Group: 20CFR 435 Subpart F Social Security Act § 1902(a)(10)(A)(ii)(vii) Income: 42CFR 435 Subpart K Resources: 42CFR 435 Subpart K

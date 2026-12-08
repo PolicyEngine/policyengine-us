@@ -37,22 +37,22 @@ class employer_medicare_tax_income_tax_revenue(Variable):
         tax_full = tax_unit("income_tax", period)
 
         # === Branch: Tax WITHOUT employer Medicare (neutralize source) ===
-        branch = sim.get_branch("without_employer_medicare", clone_system=True)
+        # The branch is part of this simulation for the length of the block,
+        # with its own copy of the tax-benefit system; temporary_branch
+        # removes it afterwards, even when the calculation in it raises.
+        with sim.temporary_branch(
+            "without_employer_medicare", clone_system=True
+        ) as branch:
+            # Neutralize the source variable - reform formula will pick up 0 for Medicare
+            branch.tax_benefit_system.neutralize_variable("employer_medicare_tax")
 
-        # Neutralize the source variable - reform formula will pick up 0 for Medicare
-        branch.tax_benefit_system.neutralize_variable("employer_medicare_tax")
+            # Drop every value not stored with set_input, so the branch
+            # recalculates them with the variable neutralized. Behavioral
+            # response measurements copied from this simulation stay as they
+            # are, holding behavior fixed while the tax is measured.
+            branch.drop_computed_arrays()
 
-        # Clear cached calculations
-        input_vars = set(branch.input_variables)
-        for var_name in list(branch.tax_benefit_system.variables.keys()):
-            if var_name not in input_vars:
-                try:
-                    branch.delete_arrays(var_name)
-                except:
-                    pass
-
-        tax_without_medicare = branch.tax_unit("income_tax", period)
-        del sim.branches["without_employer_medicare"]
+            tax_without_medicare = branch.tax_unit("income_tax", period)
 
         # Medicare revenue = tax with full reform - tax without Medicare
         return max_(tax_full - tax_without_medicare, 0)

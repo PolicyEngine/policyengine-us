@@ -1,0 +1,41 @@
+description: National average annual Medicaid non-LTSS acute wraparound and Medicare cost-sharing spending (excluding Medicare premiums) per community non-LTSS full-benefit Medicare-Medicaid dual enrollee.
+metadata:
+  unit: currency-USD
+  period: year
+  label: Medicaid acute wraparound per community non-LTSS Medicare dual enrollee
+  reference:
+  # Derived directly from MedPAC and MACPAC Data Book: Beneficiaries Dually
+  # Eligible for Medicare and Medicaid (December 2025), Exhibit 18 (FFS
+  # full-benefit duals, CY 2022, file page 43 / printed page 35) and Exhibit 29
+  # (comprehensive Medicaid managed care full-benefit duals, CY 2022, file page
+  # 64 / printed page 56), sha256
+  # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388:
+  # - Exhibit 18 (FFS): 57% of 2.0M beneficiaries (1.140M) used no Medicaid
+  #   LTSS and accounted for 14% of $58.3B Medicaid spending ($8.162B, or
+  #   $7,159.65 per beneficiary, excluding Medicare premiums and admin).
+  # - Exhibit 29 (comprehensive MMC): 67% of 4.6M beneficiaries (3.082M) used
+  #   no Medicaid LTSS and accounted for 15% of $71.1B Medicaid spending
+  #   ($10.665B, or $3,460.42 per beneficiary, excluding Medicare premiums and
+  #   admin).
+  # Enrollment-weighted CY 2022 national non-LTSS acute wraparound across both
+  # full-benefit cohorts: ($8.162B + $10.665B) / (1.140M + 3.082M) =
+  # $18.827B / 4.222M = $4,459.2610..., rounded to $4,459.26.
+  # Projected backward (2013-2021) and forward (2023-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth
+  # (yielding $4,749.51 in FY 2023, which added to $1,839 Medicare premiums
+  # gives $6,588.51 total FY 2023 national non-LTSS Medicare dual wraparound).
+  # Design scope: by design (matching the non-LTSS Medicare-dual wraparound
+  # specification for #10778), Medicare duals without explicit LTSS service
+  # receipt are valued at this non-LTSS acute wraparound benchmark rather than
+  # blending state-plan and waiver HCBS outlays (~29% of community full-benefit
+  # duals, accounting for $65.5B in total Medicaid spending excluding Medicare
+  # premiums and administration in Exhibits 18 and 29, which would inflate
+  # marginal non-LTSS income/asset-eligibility duals to ~$17k-$20k/yr). Unmodeled
+  # survey-frame dual LTSS (both institutional and HCBS, since default CPS
+  # datasets lack LTSS receipt fields) is tracked separately in macro
+  # reconciliation scorecards, while identified HCBS or institutional LTSS
+  # users receive HCBS_LTSS / LTSS anchors directly.
+  - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 18 and 29 | MedPAC and MACPAC #page 43,64"
+    href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=43
+values:
+  2022-01-01: 4_459.26

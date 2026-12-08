@@ -1959,7 +1959,7 @@
     is_parent_for_medicaid: [false, false, false]
     is_medicaid_eligible: [false, true, true]
 
-# $11,429.00 / $21,720 = 0.5261970534; parent limit: $678 x 12 / $21,720 + 0.05 = 0.4245856354.
+# $11,429.00 / $21,720 = 0.5261970534; PCR limit: $678 x 12 / $21,720 = 0.3745856354.
 # Utah's adult group reads 1.38 on January 1, 2020: $21,720 x 1.38 / 12 = $2,497.80,
 # rounded up to $2,498 a month, or $29,976 a year. At 1.00 the limit is $21,720 a year.
 # $11,429 falls below both, so the parent qualifies through the adult group.
@@ -2000,13 +2000,13 @@
         state_code: UT
   output:
     medicaid_income_level: [0.5261970534, 0.5261970534, 0.5261970534]
-    medicaid_parent_income_limit: [0.4245856354, 0.4245856354, 0.4245856354]
+    medicaid_parent_income_limit: [0.3745856354, 0.3745856354, 0.3745856354]
     is_parent_for_medicaid: [false, false, false]
     is_adult_for_medicaid: [true, false, false]
     is_medicaid_eligible: [true, true, true]
 
-# $9,500.00 / $21,720 = 0.4373848987. Parent limit 0.4245856354: $21,720 x 0.4245856354 / 12
-# = $768.50, rounded up to $769 a month, or $9,228 a year, so $9,500 fails the parent test.
+# $9,500.00 / $21,720 = 0.4373848987. PCR limit: $678 a month,
+# or $8,136 a year, so $9,500 fails the parent test.
 # Adult limit 1.38: $2,498 a month, or $29,976 a year, so $9,500 passes the adult test.
 - name: Utah parent earning 9,500.00 in 2020 qualifies through the adult group
   period: 2020
@@ -2045,12 +2045,12 @@
         state_code: UT
   output:
     medicaid_income_level: [0.4373848987, 0.4373848987, 0.4373848987]
-    medicaid_parent_income_limit: [0.4245856354, 0.4245856354, 0.4245856354]
+    medicaid_parent_income_limit: [0.3745856354, 0.3745856354, 0.3745856354]
     is_parent_for_medicaid: [false, false, false]
     is_adult_for_medicaid: [true, false, false]
     is_medicaid_eligible: [true, true, true]
 
-# $25,000.00 / $21,720 = 1.1510128913. The parent limit admits $9,228 a year.
+# $25,000.00 / $21,720 = 1.1510128913. The PCR limit admits $8,136 a year.
 # At the 1.38 adult limit, $29,976 a year admits the parent; at 1.00, $21,720 a year would not.
 # This case pins Utah's January 1, 2020 adult limit (candidate
 # us-ut:medicaid-adult-expansion-limit-january-2020).
@@ -2091,7 +2091,7 @@
         state_code: UT
   output:
     medicaid_income_level: [1.1510128913, 1.1510128913, 1.1510128913]
-    medicaid_parent_income_limit: [0.4245856354, 0.4245856354, 0.4245856354]
+    medicaid_parent_income_limit: [0.3745856354, 0.3745856354, 0.3745856354]
     is_parent_for_medicaid: [false, false, false]
     is_adult_for_medicaid: [true, false, false]
     is_medicaid_eligible: [true, true, true]
@@ -2328,8 +2328,8 @@
     medicaid_parent_income_limit: [0.9563291139, 0.9563291139]
     is_parent_for_medicaid_fc: [true, false]
 
-# Household size 3: $678 x 12 / $21,720 + 0.05 = 0.4245856354.
-# Existing monthly ceiling: ceil(round($21,720 x 0.4245856354 / 12, 2)) = ceil($768.50) = $769; $769 x 12 / $21,720 = 0.4248618785.
+# Household size 3: $678 x 12 / $21,720 = 0.3745856354.
+# The fixed monthly PCR standard is already a whole dollar; no rounding is needed.
 # Compare income shares 0.00001 below and above the effective limit.
 - name: Utah parent financial eligibility around the 2020 effective limit
   period: 2020
@@ -2338,16 +2338,16 @@
     people:
       below:
         medicaid_household_size: 3
-        medicaid_income_level: 0.4248518785
+        medicaid_income_level: 0.3745756354
       above:
         medicaid_household_size: 3
-        medicaid_income_level: 0.4248718785
+        medicaid_income_level: 0.3745956354
     households:
       household:
         members: [below, above]
         state_code: UT
   output:
-    medicaid_parent_income_limit: [0.4245856354, 0.4245856354]
+    medicaid_parent_income_limit: [0.3745856354, 0.3745856354]
     is_parent_for_medicaid_fc: [true, false]
 
 # Household size 3: $606 x 12 / $21,720 + 0.05 = 0.3848066298.
@@ -3051,63 +3051,43 @@
     medicaid_parent_income_limit: [1.0073667712, 1.0073667712, 0.9750580046, 0.9750580046, 0.9400552486, 0.9400552486, 0.9051145038, 0.9051145038, 0.8721642764, 0.8721642764, 0.8418088737, 0.8418088737, 0.8140766902, 0.8140766902, 0.7892565730, 0.7892565730, 0.7667901235, 0.7667901235, 0.7472117558, 0.7472117558, 0.7294301598, 0.7294301598, 0.7136363636, 0.7136363636, 0.6996091401, 0.6996091401, 0.6871830986, 0.6871830986, 0.6755961844, 0.6755961844, 0.6650075038, 0.6650075038, 0.6549739460, 0.6549739460, 0.6452766532, 0.6452766532, 0.6354817987, 0.6354817987, 0.6253575807, 0.6253575807, 0.6001758499, 0.6001758499, 0.5771059528, 0.5771059528]
     is_parent_for_medicaid_fc: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
 
-# Source: Utah DAR 41429 and DAR 43706, R414-303-4.
+# Source: Utah DAR 43706, R414-303-4(3), and Utah manual 440-5(C)(1)(b).
+# https://rules.utah.gov/publicat/bulletin/2019/20190601/43706.htm
+# https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/440-5_Calculating_Income_for_MAGI-Based_Programs.htm
 # Annual formulas use the schedule in force on January 1.
-# Preserve the existing helper's cent stabilization and whole-dollar monthly ceiling.
-# Pair each size with income shares 0.00001 below and above its effective limit.
-# Size 1: $438 x 12 / $12,760 + 0.05 = 0.4619122257.
-# Existing monthly ceiling: ceil(round($12,760 x 0.4619122257 / 12, 2)) = ceil($491.17) = $492; $492 x 12 / $12,760 = 0.4626959248.
-# Size 2: $544 x 12 / $17,240 + 0.05 = 0.4286542923.
-# Existing monthly ceiling: ceil(round($17,240 x 0.4286542923 / 12, 2)) = ceil($615.83) = $616; $616 x 12 / $17,240 = 0.4287703016.
-# Size 3: $678 x 12 / $21,720 + 0.05 = 0.4245856354.
-# Existing monthly ceiling: ceil(round($21,720 x 0.4245856354 / 12, 2)) = ceil($768.50) = $769; $769 x 12 / $21,720 = 0.4248618785.
-# Size 4: $797 x 12 / $26,200 + 0.05 = 0.4150381679.
-# Existing monthly ceiling: ceil(round($26,200 x 0.4150381679 / 12, 2)) = ceil($906.17) = $907; $907 x 12 / $26,200 = 0.4154198473.
-# Size 5: $912 x 12 / $30,680 + 0.05 = 0.4067144720.
-# Existing monthly ceiling: ceil(round($30,680 x 0.4067144720 / 12, 2)) = ceil($1,039.83) = $1,040; $1,040 x 12 / $30,680 = 0.4067796610.
-# Size 6: $1,012 x 12 / $35,160 + 0.05 = 0.3953924915.
-# Existing monthly ceiling: ceil(round($35,160 x 0.3953924915 / 12, 2)) = ceil($1,158.50) = $1,159; $1,159 x 12 / $35,160 = 0.3955631399.
-# Size 7: $1,072 x 12 / $39,640 + 0.05 = 0.3745206862.
-# Existing monthly ceiling: ceil(round($39,640 x 0.3745206862 / 12, 2)) = ceil($1,237.17) = $1,238; $1,238 x 12 / $39,640 = 0.3747729566.
-# Size 8: $1,132 x 12 / $44,120 + 0.05 = 0.3578875793.
-# Existing monthly ceiling: ceil(round($44,120 x 0.3578875793 / 12, 2)) = ceil($1,315.83) = $1,316; $1,316 x 12 / $44,120 = 0.3579329102.
-# Size 9: $1,196 x 12 / $48,600 + 0.05 = 0.3453086420.
-# Existing monthly ceiling: ceil(round($48,600 x 0.3453086420 / 12, 2)) = ceil($1,398.50) = $1,399; $1,399 x 12 / $48,600 = 0.3454320988.
-# Size 10: $1,257 x 12 / $53,080 + 0.05 = 0.3341748304.
-# Existing monthly ceiling: ceil(round($53,080 x 0.3341748304 / 12, 2)) = ceil($1,478.17) = $1,479; $1,479 x 12 / $53,080 = 0.3343632253.
-# Size 11: $1,320 x 12 / $57,560 + 0.05 = 0.3251911049.
-# Existing monthly ceiling: ceil(round($57,560 x 0.3251911049 / 12, 2)) = ceil($1,559.83) = $1,560; $1,560 x 12 / $57,560 = 0.3252258513.
-# Size 12: $1,382 x 12 / $62,040 + 0.05 = 0.3173114120.
-# Existing monthly ceiling: ceil(round($62,040 x 0.3173114120 / 12, 2)) = ceil($1,640.50) = $1,641; $1,641 x 12 / $62,040 = 0.3174081238.
-# Size 13: $1,443 x 12 / $66,520 + 0.05 = 0.3103126879.
-# Existing monthly ceiling: ceil(round($66,520 x 0.3103126879 / 12, 2)) = ceil($1,720.17) = $1,721; $1,721 x 12 / $66,520 = 0.3104630186.
-# Size 14: $1,505 x 12 / $71,000 + 0.05 = 0.3043661972.
-# Existing monthly ceiling: ceil(round($71,000 x 0.3043661972 / 12, 2)) = ceil($1,800.83) = $1,801; $1,801 x 12 / $71,000 = 0.3043943662.
-# Size 15: $1,569 x 12 / $75,480 + 0.05 = 0.2994435612.
-# Existing monthly ceiling: ceil(round($75,480 x 0.2994435612 / 12, 2)) = ceil($1,883.50) = $1,884; $1,884 x 12 / $75,480 = 0.2995230525.
-# Size 16: $1,630 x 12 / $79,960 + 0.05 = 0.2946223112.
-# Existing monthly ceiling: ceil(round($79,960 x 0.2946223112 / 12, 2)) = ceil($1,963.17) = $1,964; $1,964 x 12 / $79,960 = 0.2947473737.
-# Size 17: $1,692 x 12 / $84,440 + 0.05 = 0.2904547608.
-# Existing monthly ceiling: ceil(round($84,440 x 0.2904547608 / 12, 2)) = ceil($2,043.83) = $2,044; $2,044 x 12 / $84,440 = 0.2904784462.
-# Size 18: $1,754 x 12 / $88,920 + 0.05 = 0.2867071525.
-# Existing monthly ceiling: ceil(round($88,920 x 0.2867071525 / 12, 2)) = ceil($2,124.50) = $2,125; $2,125 x 12 / $88,920 = 0.2867746289.
-# Size 19: $1,816 x 12 / $93,400 + 0.05 = 0.2833190578.
-# Existing monthly ceiling: ceil(round($93,400 x 0.2833190578 / 12, 2)) = ceil($2,205.17) = $2,206; $2,206 x 12 / $93,400 = 0.2834261242.
-# Size 20: $1,878 x 12 / $97,880 + 0.05 = 0.2802411116.
-# Existing monthly ceiling: ceil(round($97,880 x 0.2802411116 / 12, 2)) = ceil($2,285.83) = $2,286; $2,286 x 12 / $97,880 = 0.2802615447.
-# Size 21: $1,940 x 12 / $102,360 + 0.05 = 0.2774325909.
-# Existing monthly ceiling: ceil(round($102,360 x 0.2774325909 / 12, 2)) = ceil($2,366.50) = $2,367; $2,367 x 12 / $102,360 = 0.2774912075.
-# Size 22: $2,002 x 12 / $106,840 + 0.05 = 0.2748596031.
-# Existing monthly ceiling: ceil(round($106,840 x 0.2748596031 / 12, 2)) = ceil($2,447.17) = $2,448; $2,448 x 12 / $106,840 = 0.2749532010.
+# PCR has no five-point disregard; the monthly standards are whole dollars.
+# Pair each size with income shares 0.00001 below and above its limit.
+# Size 1: $438 x 12 / $12,760 = 0.4119122257.
+# Size 2: $544 x 12 / $17,240 = 0.3786542923.
+# Size 3: $678 x 12 / $21,720 = 0.3745856354.
+# Size 4: $797 x 12 / $26,200 = 0.3650381679.
+# Size 5: $912 x 12 / $30,680 = 0.3567144720.
+# Size 6: $1,012 x 12 / $35,160 = 0.3453924915.
+# Size 7: $1,072 x 12 / $39,640 = 0.3245206862.
+# Size 8: $1,132 x 12 / $44,120 = 0.3078875793.
+# Size 9: $1,196 x 12 / $48,600 = 0.2953086420.
+# Size 10: $1,257 x 12 / $53,080 = 0.2841748304.
+# Size 11: $1,320 x 12 / $57,560 = 0.2751911049.
+# Size 12: $1,382 x 12 / $62,040 = 0.2673114120.
+# Size 13: $1,443 x 12 / $66,520 = 0.2603126879.
+# Size 14: $1,505 x 12 / $71,000 = 0.2543661972.
+# Size 15: $1,569 x 12 / $75,480 = 0.2494435612.
+# Size 16: $1,630 x 12 / $79,960 = 0.2446223112.
+# Size 17: $1,692 x 12 / $84,440 = 0.2404547608.
+# Size 18: $1,754 x 12 / $88,920 = 0.2367071525.
+# Size 19: $1,816 x 12 / $93,400 = 0.2333190578.
+# Size 20: $1,878 x 12 / $97,880 = 0.2302411116.
+# Size 21: $1,940 x 12 / $102,360 = 0.2274325909.
+# Size 22: $2,002 x 12 / $106,840 = 0.2248596031.
 - name: Utah checks both sides of every effective household size limit in 2020
   period: 2020
   absolute_error_margin: 0.000001
   input:
     medicaid_household_size: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22]
     state_code: [UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT, UT]
-    medicaid_income_level: [0.4626859248, 0.4627059248, 0.4287603016, 0.4287803016, 0.4248518785, 0.4248718785, 0.4154098473, 0.4154298473, 0.4067696610, 0.4067896610, 0.3955531399, 0.3955731399, 0.3747629566, 0.3747829566, 0.3579229102, 0.3579429102, 0.3454220988, 0.3454420988, 0.3343532253, 0.3343732253, 0.3252158513, 0.3252358513, 0.3173981238, 0.3174181238, 0.3104530186, 0.3104730186, 0.3043843662, 0.3044043662, 0.2995130525, 0.2995330525, 0.2947373737, 0.2947573737, 0.2904684462, 0.2904884462, 0.2867646289, 0.2867846289, 0.2834161242, 0.2834361242, 0.2802515447, 0.2802715447, 0.2774812075, 0.2775012075, 0.2749432010, 0.2749632010]
+    medicaid_income_level: [0.4119022257, 0.4119222257, 0.3786442923, 0.3786642923, 0.3745756354, 0.3745956354, 0.3650281679, 0.3650481679, 0.3567044720, 0.3567244720, 0.3453824915, 0.3454024915, 0.3245106862, 0.3245306862, 0.3078775793, 0.3078975793, 0.2952986420, 0.2953186420, 0.2841648304, 0.2841848304, 0.2751811049, 0.2752011049, 0.2673014120, 0.2673214120, 0.2603026879, 0.2603226879, 0.2543561972, 0.2543761972, 0.2494335612, 0.2494535612, 0.2446123112, 0.2446323112, 0.2404447608, 0.2404647608, 0.2366971525, 0.2367171525, 0.2333090578, 0.2333290578, 0.2302311116, 0.2302511116, 0.2274225909, 0.2274425909, 0.2248496031, 0.2248696031]
   output:
-    medicaid_parent_income_limit: [0.4619122257, 0.4619122257, 0.4286542923, 0.4286542923, 0.4245856354, 0.4245856354, 0.4150381679, 0.4150381679, 0.4067144720, 0.4067144720, 0.3953924915, 0.3953924915, 0.3745206862, 0.3745206862, 0.3578875793, 0.3578875793, 0.3453086420, 0.3453086420, 0.3341748304, 0.3341748304, 0.3251911049, 0.3251911049, 0.3173114120, 0.3173114120, 0.3103126879, 0.3103126879, 0.3043661972, 0.3043661972, 0.2994435612, 0.2994435612, 0.2946223112, 0.2946223112, 0.2904547608, 0.2904547608, 0.2867071525, 0.2867071525, 0.2833190578, 0.2833190578, 0.2802411116, 0.2802411116, 0.2774325909, 0.2774325909, 0.2748596031, 0.2748596031]
+    medicaid_parent_income_limit: [0.4119122257, 0.4119122257, 0.3786542923, 0.3786542923, 0.3745856354, 0.3745856354, 0.3650381679, 0.3650381679, 0.3567144720, 0.3567144720, 0.3453924915, 0.3453924915, 0.3245206862, 0.3245206862, 0.3078875793, 0.3078875793, 0.2953086420, 0.2953086420, 0.2841748304, 0.2841748304, 0.2751911049, 0.2751911049, 0.2673114120, 0.2673114120, 0.2603126879, 0.2603126879, 0.2543661972, 0.2543661972, 0.2494435612, 0.2494435612, 0.2446223112, 0.2446223112, 0.2404547608, 0.2404547608, 0.2367071525, 0.2367071525, 0.2333190578, 0.2333190578, 0.2302411116, 0.2302411116, 0.2274325909, 0.2274325909, 0.2248596031, 0.2248596031]
     is_parent_for_medicaid_fc: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
 
 # Source: DMAS M04 Appendix 3, July 2017, July 2018 and July 2019.
