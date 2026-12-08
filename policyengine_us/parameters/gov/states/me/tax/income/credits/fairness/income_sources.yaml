@@ -5,6 +5,10 @@ values:
     # added back in full, and the Schedule E items only for their net loss.
     - me_fairness_credit_federal_income
     - tax_exempt_social_security
+    # 36 M.R.S. 5213-A(1)(B) and 5219-KK(1)(D): "railroad retirement benefits
+    # to the extent not included in federal adjusted gross income".
+    - tax_exempt_railroad_social_security_equivalent_benefits
+    - tax_exempt_railroad_pension_benefits
     - tax_exempt_interest_income
     # "Payments received under the federal Social Security Act" include
     # supplemental security income (Schedule PTFC/STFC lines 1a and 2b): the

@@ -25,6 +25,46 @@
     # AGI 5,000 (Social Security not taxable at this income) + nontaxable SS 12,000
     ny_household_gross_income: 17_000
 
+- name: Line 13 adds the untaxed part of every railroad tier and nothing already in AGI.
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 6_000
+        railroad_social_security_equivalent_benefits: 10_000
+        taxable_railroad_pension_benefits: 3_000
+        tax_exempt_railroad_pension_benefits: 2_000
+    households:
+      household:
+        members: [head]
+        state_code: NY
+  output:
+    # Provisional income 6,000 + 3,000 + half of 10,000 = 14,000, under the
+    # 25,000 base, so no tier 1 benefit reaches AGI: line 9 is 9,000.
+    # Line 13: 10,000 + 2,000 = 12,000.
+    ny_household_gross_income: 21_000
+
+- name: Lines 11 and 13 split untaxed benefits between title II and tier 1 and count them once.
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 30_000
+        social_security_retirement: 5_000
+        railroad_social_security_equivalent_benefits: 5_000
+    households:
+      household:
+        members: [head]
+        state_code: NY
+  output:
+    # Provisional income 30,000 + half of 10,000 = 35,000. Taxable benefits:
+    # 4,500 + 85% of (35,000 - 34,000) = 5,350, half each from title II and
+    # tier 1. Line 9: 35,350. Line 11: 5,000 - 2,675 = 2,325. Line 13: 2,325.
+    ny_household_gross_income: 40_000
 - name: Workers' compensation counts in household gross income.
   period: 2024
   absolute_error_margin: 0.01
@@ -239,3 +279,42 @@
     # Social Security 10,000 - 5,350 = 4,650. Total 45,000; the dependent's
     # taxable Social Security is counted once.
     ny_household_gross_income: 45_000
+
+- name: A dependent's railroad benefits count once, with their taxable part on line 9.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 5_000
+      child:
+        age: 17
+        employment_income: 30_000
+        railroad_social_security_equivalent_benefits: 10_000
+        taxable_railroad_pension_benefits: 1_000
+        tax_exempt_railroad_pension_benefits: 500
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        # Hold cash assistance (line 14) at zero so the case shows lines 9
+        # and 13 alone.
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    adjusted_gross_income: 5_000
+    # The dependent's own return (IRC 86, unmarried amounts): modified AGI
+    # 30,000 + 1,000 = 31,000, and combined income 31,000 + 10,000 / 2 =
+    # 36,000. Taxable tier 1 is the lesser of 0.85 x (36,000 - 34,000) +
+    # min(0.5 x (36,000 - 25,000), 0.5 x 10,000, 4,500) = 1,700 + 4,500 =
+    # 6,200 and 0.85 x 10,000 = 8,500, so 6,200. AGI is 31,000 + 6,200 =
+    # 37,200.
+    dependent_taxable_railroad_social_security_equivalent_benefits: [0, 6_200]
+    dependent_adjusted_gross_income: [0, 37_200]
+    # Line 9: 5,000 + 37,200 = 42,200. Line 13: the railroad benefits left
+    # out of the dependent's AGI, 10,000 + 1,000 + 500 - (6,200 + 1,000) =
+    # 4,300. Total 46,500.
+    ny_household_gross_income: 46_500

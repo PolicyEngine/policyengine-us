@@ -11,7 +11,11 @@ class dc_disability_exclusion(Variable):
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.02#(a)(2)(M)",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-2440.pdf#page=1",
+        # Form D-2440, lines 5 to 10.
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D-2440_Form_012626.pdf#page=1",
+        # Form D-40, line 10: "Taxable amount of social security and tier 1
+        # railroad retirement".
+        "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Form_0002_030526.pdf#page=2",
     )
 
     def formula(person, period, parameters):
@@ -28,8 +32,17 @@ class dc_disability_exclusion(Variable):
         total_capped_payments = tax_unit.sum(capped_disability_payments)
         # Lines 5 to 9.
         federal_agi = tax_unit("adjusted_gross_income", period)
-        social_security_income = tax_unit("tax_unit_taxable_social_security", period)
-        reduced_income = federal_agi - social_security_income - p.amount
+        # Line 6 takes Form D-40 line 10, "Taxable amount of social security
+        # and tier 1 railroad retirement".
+        taxable_benefits = add(
+            tax_unit,
+            period,
+            [
+                "tax_unit_taxable_social_security",
+                "tax_unit_taxable_railroad_social_security_equivalent_benefits",
+            ],
+        )
+        reduced_income = federal_agi - taxable_benefits - p.amount
         capped_reduced_income = max_(reduced_income, 0)
         # Line 10.
         exclusion = max_(total_capped_payments - capped_reduced_income, 0)

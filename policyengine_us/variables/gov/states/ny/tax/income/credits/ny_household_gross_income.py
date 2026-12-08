@@ -67,7 +67,37 @@ class ny_household_gross_income(Variable):
         # Line 13: pensions and annuities not included on lines 9 through 12;
         # 606(e)(1)(C) counts "the gross amount of any pension or annuity
         # benefits to the extent not included in such adjusted gross income".
-        line_13 = person("tax_exempt_pension_income", period)
+        # Form IT-214 line 13 names "railroad retirement benefits", and line
+        # 11 covers only the Social Security Act, so the part of every
+        # railroad tier left out of line 9 lands here. A dependent's taxable
+        # railroad benefits are in their own AGI.
+        railroad_benefits = add(
+            person,
+            period,
+            [
+                "railroad_social_security_equivalent_benefits",
+                "taxable_railroad_pension_benefits",
+                "tax_exempt_railroad_pension_benefits",
+            ],
+        )
+        taxable_railroad_benefits = where(
+            is_dependent,
+            add(
+                person,
+                period,
+                [
+                    "dependent_taxable_railroad_social_security_equivalent_benefits",
+                    "taxable_railroad_pension_benefits",
+                ],
+            ),
+            person("taxable_railroad_benefits", period),
+        )
+        untaxed_railroad_benefits = max_(
+            railroad_benefits - taxable_railroad_benefits, 0
+        )
+        line_13 = (
+            person("tax_exempt_pension_income", period) + untaxed_railroad_benefits
+        )
         # Line 14: cash public assistance and relief (606(e)(1)(C): "the
         # amount of cash public assistance and relief, other than medical
         # assistance for the needy"). TANF is paid to the SPM unit, and
