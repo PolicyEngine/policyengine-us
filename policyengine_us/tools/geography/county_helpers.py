@@ -76,7 +76,7 @@ def _supplied_county(household, period):
         input_periods = holder.get_input_periods(simulation.branch_name)
         if input_periods:
             input_period = period if period in input_periods else max(input_periods)
-            return holder.get_array(input_period, simulation.branch_name)
+            return household("county", input_period)
     elif has_input_for_period(simulation, "county", period):
         return household("county", period)
 
