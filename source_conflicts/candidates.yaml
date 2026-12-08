@@ -23445,4 +23445,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11969
   state: ruled
   note: PolicyEngine follows the Ohio rule, a regulation, over USDA's chart, which is guidance. The elderly or disabled
-    limit was already 200%, and Ohio applies no BBCE net income test.
+    limit was already 200%, and Ohio applies no BBCE net income test. Captures of the four texts are in
+    source_conflicts/sources/us-oh/ (both rule versions and FATL 451) and
+    source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt; the November 2026 chart postdates the pinned
+    Axiom corpus release (2026-10-29).

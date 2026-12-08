@@ -1,0 +1,53 @@
+Source: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20261101.pdf#page=1
+Page 1, text extracted with pdftotext -layout (poppler) from the official authenticated PDF.
+
+Ohio Administrative Code
+Rule 5101:4-2-02 Food assistance: categorically eligible assistance
+groups.
+Effective: November 1, 2026
+
+There are assistance groups (AGs) that have eligibility factors waived due to receiving
+specific public benefits or services. These AGs are considered categorically eligible for
+the supplemental nutrition assistance program (SNAP). When each AG member receives
+or is authorized to receive Ohio works first (OWF), supplemental security income (SSI),
+or a temporary assistance to needy families (TANF) funded service as defined in this rule,
+or any combination of these benefits, the AG is categorically eligible.
+
+(A) Who is considered an OWF or SSI recipient?
+
+     An OWF or SSI recipient is any person:
+
+     (1) Who receives an OWF or SSI money payment;
+
+     (2) Whose entire grant is being recouped;
+
+     (3) Whose grant is in suspended status;
+
+     (4) Who is eligible for the benefit but is not receiving it because the monthly grant is
+          below a minimum amount for a check to be issued; or
+
+     (5) Whose OWF or SSI has been authorized and the individual has been notified of
+          the decision but payment has yet to be received.
+
+(B) Who is considered an AG receiving a TANF-funded service or benefit?
+
+     (1) Ohio careline:
+
+          An AG with gross income at or below two hundred per cent of the federal
+          poverty level according to their AG size that is provided a notice and a text
+          message with a link that includes information about Ohio careline services
+          and how to access those services. AGs are provided information on approval
+          notices received at application and recertification.
+
+     (2) Prevention, retention, and contingency (PRC) benefits:
+
+          (a) An AG in which any member is authorized to receive or is receiving benefits
+               or services under the PRC program is categorically eligible for SNAP. An
+               AG is considered authorized to receive PRC as of the date of approval
+               and/or notification of approval.
+
+          (b) An AG that is authorized to receive or is receiving PRC benefits or services
+               is to be categorically eligible for SNAP benefits only for the number of
+               months any member of the AG is authorized to receive or is receiving
+               PRC benefits or services. Certification periods for SNAP benefits are
+
