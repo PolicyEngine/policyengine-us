@@ -75,6 +75,34 @@
     # min($50,000, 50% x $98,000) = $49,000.
     ar_charitable_deduction_indiv: 49_000
 
+- name: Arkansas keeps a supplied negative spouse AGI before the separate-filer ceiling
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        ar_agi_indiv: 100_000
+        charitable_cash_donations_50_pct_orgs: 50_000
+      person2:
+        age: 45
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        ar_agi_indiv: -2_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        adjusted_gross_income: 98_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # Form AR3 adds $100,000 and the supplied -$2,000:
+    # min($50,000, 50% x $98,000) = $49,000.
+    ar_charitable_deduction_indiv: 49_000
+
 - name: Arkansas joint cash gift below the ceiling
   period: 2026
   input:

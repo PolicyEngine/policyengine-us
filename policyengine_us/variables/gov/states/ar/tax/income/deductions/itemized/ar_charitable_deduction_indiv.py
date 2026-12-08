@@ -23,13 +23,15 @@ class ar_charitable_deduction_indiv(Variable):
         # Form AR3 lines 31 and 32 add both spouses' line 25 amounts, so one
         # spouse's loss offsets the other's income before the ceilings apply.
         # ar_agi_indiv floors each column at zero, so restore a negative one.
+        # A computed column is never negative, so keep any nonzero value,
+        # including a supplied loss.
         person = tax_unit.members
         agi = person("ar_agi_indiv", period)
         net_income = person("ar_gross_income_indiv", period) - person(
             "ar_exemptions", period
         )
         dependent = person("is_tax_unit_dependent", period)
-        signed_agi = where(agi > 0, agi, where(dependent, 0, min_(0, net_income)))
+        signed_agi = where(agi != 0, agi, where(dependent, 0, min_(0, net_income)))
         return compute_ar_charitable_deduction(
             tax_unit, period, parameters, tax_unit.sum(signed_agi)
         )
