@@ -149,8 +149,9 @@ NM:
   # categorically eligible, due to receipt of financial assistance do not
   # need to meet the gross or net income eligibility standard"
   # (8.139.520.8(C) NMAC). The April 1, 2010 amendment wrote this text, and
-  # the November 21, 2023 replacement kept it. One- and two-person
-  # households get the minimum allotment (minimum_allotment_size_exempt.yaml).
+  # the November 21, 2023 replacement kept it. From October 2021, one- and
+  # two-person households get the minimum allotment
+  # (minimum_allotment_size_exempt.yaml).
   2015-10-01: true
 NV:
   2015-10-01: false

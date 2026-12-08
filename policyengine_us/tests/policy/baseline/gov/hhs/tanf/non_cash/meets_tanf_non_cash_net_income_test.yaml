@@ -1183,8 +1183,9 @@
     meets_tanf_non_cash_net_income_test: true
 
 # New Mexico BBCE households "must meet gross and net income eligibility"
-# (8.139.520.8(C) NMAC), and all categorically eligible one- and two-person
-# households get the minimum allotment.
+# (8.139.520.8(C) NMAC). From October 2021 the state's SNAP quality control
+# gives one- and two-person BBCE households over the net limit the minimum
+# allotment.
 - name: New Mexico three-person BBCE household without an elderly or disabled member above the FY 2016 net standard fails the net income test.
   period: 2016-01
   input:
@@ -1264,7 +1265,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: New Mexico two-person BBCE household without an elderly or disabled member above the FY 2016 net standard meets the net income test.
+- name: New Mexico two-person BBCE household without an elderly or disabled member above the FY 2016 net standard fails the net income test.
   period: 2016-01
   input:
     people:
@@ -1281,6 +1282,46 @@
         members: [person1]
         state_code:
           2016: NM
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: New Mexico one-person BBCE household above the FY 2021 net standard fails the net income test in September 2021.
+  period: 2021-09
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $136 above the one-person FY 2021 net standard of $1,064.
+        snap_net_income: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: NM
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: New Mexico one-person BBCE household above the FY 2022 net standard meets the net income test from October 2021.
+  period: 2021-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $126 above the one-person FY 2022 net standard of $1,074.
+        snap_net_income: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: NM
   output:
     meets_tanf_non_cash_net_income_test: true
 

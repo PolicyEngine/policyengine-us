@@ -8,7 +8,9 @@ GA:
   # exceeds the net income limit, issue the minimum benefit amount." The
   # September 2019 text of 3210 (MT-55) has the same sentence, and its
   # cover letter lists only a font and system-name update to the July 2011
-  # text (MT-31).
+  # text (MT-31). Manual Transmittal 28 (December 28, 2009) already said
+  # eligible one- and two-member AUs "will receive the minimum benefit
+  # amount (i.e. net income is above the net income limit)" (3810).
   2015-01-01: true
 LA:
   # A one- or two-person BBCE household "that is over the net income limit
@@ -27,14 +29,18 @@ NM:
   # 8.139.520.8(C) NMAC ends: "All categorically eligible one/ and
   # two/person households are entitled to the minimum food stamp benefit
   # amount, except in an initial month if the prorated benefit is less than
-  # ten dollars", and 8.139.420.8 opens the same way. The state's SNAP
-  # quality control reviews read this to cover BBCE households over the net
-  # limit: "even though HH income exceeded the BBCE net limits, HH is
-  # entitled to minimum allotment as a 2 person HH" (ISD-GI 22-26, December
-  # 2022), including at application (ISD-GI 23-04). 520.8(C) has had the
-  # sentence since the April 1, 2010 amendment. Households of three or
+  # ten dollars", and 8.139.420.8 opens the same way; 520.8(C) has had the
+  # sentence since the April 1, 2010 amendment. From the FFY 2022 reviews
+  # (October 2021 on), the state's SNAP quality control reads it to cover
+  # BBCE households over the net limit: "even though HH income exceeded the
+  # BBCE net limits, HH is entitled to minimum allotment as a 2 person HH"
+  # (ISD-GI 22-26, December 2022), including at application (ISD-GI
+  # 23-04). In the FFY 2021 reviews it held a one-person household with
+  # gross income under the 165% BBCE limit ineligible because it "exceeded
+  # net income standard of $1041" (ISD-GI 21-10). Households of three or
   # more keep the net test.
-  2015-01-01: true
+  2015-01-01: false
+  2021-10-01: true
 RI:
   # "One (1) and two (2) person households that are categorically eligible
   # do not have to meet the net income standard in order to be eligible for
@@ -74,13 +80,19 @@ metadata:
       href: https://web.archive.org/web/20220307203325/http://odis.dhs.state.ga.us/ViewDocument.aspx?docId=4000837&amp%3Bamp%3Bamp%3BverId=1#page=3
     - title: Georgia DFCS SNAP Manual Transmittal MT-55, cover letter (August 9, 2019)
       href: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-55.pdf#page=2
+    - title: Georgia DFCS Food Stamp Program Manual Transmittal 28, cover letter (December 28, 2009), section 3810
+      href: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-28.pdf#page=3
     - title: 8.139.520.8(C) NMAC, Eligibility Policy - Income and Deductions (replacement effective November 21, 2023), archived August 2024
       href: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
+    - title: New Mexico Register, Vol. XXI, No. 6 (March 31, 2010), amendment to 8.139.520 NMAC section 8, effective April 1, 2010
+      href: https://www.srca.nm.gov/nmac/nmregister/pdf/xxi06.pdf#page=86
     - title: 8.139.420.8 NMAC, Categorical Eligibility, archived March 2025
       href: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
     - title: New Mexico HCA, ISD General Information memorandum ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), case 747
       href: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-26-FFY-2022-SNAP-Performance-Report.pdf#page=23
     - title: New Mexico HCA, ISD General Information memorandum ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final, cases 899 and 900
       href: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-04-FFY-2022-SNAP-Performance-Report-Final.pdf#page=19
+    - title: New Mexico HSD, ISD General Information memorandum ISD-GI 21-10, FFY 2021 SNAP Performance Report (March 25, 2021)
+      href: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-21-10-FFY-2021-SNAP-Performance-Report-Final.pdf#page=9
   breakdown:
   - state_code
