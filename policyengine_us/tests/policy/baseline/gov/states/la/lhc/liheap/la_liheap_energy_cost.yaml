@@ -128,3 +128,81 @@
   output:
     # Only counted members qualify for the exemption: 1,740 - 1,200 = 540
     la_liheap_energy_cost: 540
+
+# Period 2027: the rental unit's heating and cooling cost that the rent covers,
+# as the landlord states it on the Landlord Verification Form (Service Delivery
+# Guide effective April 1, 2026, Section 3.6 E.1 and Appendix L), counts toward
+# the total energy cost with any separately billed energy (Section 4.1).
+
+- name: Case 6, the landlord-stated heating and cooling cost included in the rent counts as energy cost.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        rent: 12_768
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        # The landlord states 150 a month (x12 = 1,800).
+        la_liheap_energy_cost_included_in_rent: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+        tenant_pays_utilities: false
+  output:
+    # 0 vendor bills + 1,800 included in rent = 1,800
+    la_liheap_energy_cost: 1_800
+
+- name: Case 7, heat included in the rent adds to a separately billed electricity cost.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        # The landlord states a heating cost of 100 a month (x12 = 1,200).
+        la_liheap_energy_cost_included_in_rent: 1_200
+        pre_subsidy_electricity_expense: 2_400
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # 2,400 electricity + 1,200 included in rent = 3,600
+    la_liheap_energy_cost: 3_600
+
+- name: Case 8, a subsidized household under 60 has the utility allowance deducted from the total including the rent share.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        receives_housing_assistance: true
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        la_liheap_energy_cost_included_in_rent: 1_200
+        pre_subsidy_electricity_expense: 1_740
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+        # Electricity-only utility allowance of 75 a month.
+        hud_utility_allowance: 900
+  output:
+    # Vendor costs - utility allowance = TEC (Section 4.1 C.2):
+    # 1,740 + 1,200 - 900 = 2,040
+    la_liheap_energy_cost: 2_040
