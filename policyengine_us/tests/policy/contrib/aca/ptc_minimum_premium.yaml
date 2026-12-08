@@ -702,3 +702,44 @@
     enrolls_in_aca_marketplace: true
     assigned_aca_ptc: 8_000
     used_aca_ptc: 8_000
+
+- name: Off-domain dynamic entrant with selected plan above benchmark receives full credit under minimum premium
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      person1:
+        age: 45
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        slcsp: 10_000
+        selected_marketplace_plan_benchmark_ratio: 1.1
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.0
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        takes_up_unsubsidized_aca_marketplace: false
+        aca_take_up_draw: 0.40
+        aca_take_up_reference_probability: 0.06
+        aca_take_up_reference_net_premium_share: 0.15
+        aca_take_up_reference_coshare: 1.0
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    effective_takes_up_aca: true
+    enrolls_in_aca_marketplace: true
+    assigned_aca_ptc: 10_000
+    used_aca_ptc: 10_000

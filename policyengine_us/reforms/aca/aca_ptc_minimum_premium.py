@@ -66,7 +66,11 @@ def create_aca_ptc_minimum_premium() -> Reform:
             enrolled_premium = max_(
                 plan_cost,
                 coverage_family_selected_plan_premium(
-                    tax_unit, period, parameters, use_enrollment_gate=False
+                    tax_unit,
+                    period,
+                    parameters,
+                    use_enrollment_gate=False,
+                    include_active_price_response_draws=True,
                 ),
             )
             minimum = tax_unit("aca_ptc_minimum_premium", period)
@@ -83,7 +87,11 @@ def create_aca_ptc_minimum_premium() -> Reform:
             enrolled_premium = max_(
                 plan_cost,
                 coverage_family_selected_plan_premium(
-                    tax_unit, period, parameters, use_enrollment_gate=False
+                    tax_unit,
+                    period,
+                    parameters,
+                    use_enrollment_gate=False,
+                    include_active_price_response_draws=True,
                 ),
             )
             minimum = tax_unit("aca_ptc_minimum_premium", period)

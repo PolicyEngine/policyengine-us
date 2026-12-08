@@ -14,6 +14,7 @@ def coverage_family_selected_plan_premium(
     *,
     use_enrollment_gate: bool = True,
     take_up_variable: str = "takes_up_aca_if_eligible",
+    include_active_price_response_draws: bool = False,
 ):
     """Allocate the selected Marketplace plan premium to the PTC coverage family.
 
@@ -49,6 +50,11 @@ def coverage_family_selected_plan_premium(
         monthly_premiums = None
     else:
         takes_up = tax_unit(take_up_variable, period)
+        if (
+            include_active_price_response_draws
+            and parameters(period).gov.simulation.aca_take_up_price_response.enabled
+        ):
+            takes_up = takes_up | (tax_unit("aca_take_up_draw", period) >= 0)
         pays_marketplace_premium = tax_unit.any(person("pays_aca_premium", period))
         fallback_mask = takes_up & pays_marketplace_premium
         monthly_premiums = [

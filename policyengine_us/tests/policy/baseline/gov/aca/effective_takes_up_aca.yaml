@@ -425,3 +425,100 @@
         state_code: TX
   output:
     effective_takes_up_aca: true
+
+- name: Abolishing federal aca_ptc disables the price response and preserves static take-up and non-filer status.
+  period: 2026
+  input:
+    gov.abolitions.aca_ptc: true
+    people:
+      p1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        aca_magi: 30_000
+        aca_fpg: 16_000
+        slcsp: 10_000
+        tax_unit_is_filer: false
+        takes_up_aca_if_eligible: false
+        takes_up_unsubsidized_aca_marketplace: true
+        aca_take_up_draw: 0.10
+        aca_take_up_reference_probability: 0.50
+        aca_take_up_reference_net_premium_share: 0.15
+        aca_take_up_reference_coshare: 1.0
+    households:
+      h:
+        members: [p1]
+        state_code: TX
+  output:
+    effective_takes_up_aca: false
+    files_return_for_aca_ptc: false
+    enrolls_in_aca_marketplace: false
+
+- name: Tiny positive benchmark preserves exact statutory co-share parity without denominator distortion.
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_ptc_slcsp: 0.0000005
+        aca_ptc_before_filing_gate: 0.00000025
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        # Exact co-share = 0.5, s = 1.25e-11 <= 1e-6 -> matches reference -> prob = 0.80 -> 0.84 >= 0.80 -> false
+        aca_take_up_draw: 0.84
+        aca_take_up_reference_probability: 0.80
+        aca_take_up_reference_net_premium_share: 0.0
+        aca_take_up_reference_coshare: 0.5
+    households:
+      h:
+        members: [p1]
+        state_code: TX
+  output:
+    effective_takes_up_aca: false
+
+- name: Zero reference probability preserves tiny positive entry probability without cancellation.
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        aca_magi: 100_000
+        aca_fpg: 16_000
+        aca_ptc_slcsp: 10_000
+        aca_ptc_before_filing_gate: 1
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        aca_take_up_draw: 0.0
+        aca_take_up_reference_probability: 0.0
+        aca_take_up_reference_net_premium_share: 0.10
+        aca_take_up_reference_coshare: 1.0
+    households:
+      h:
+        members: [p1]
+        state_code: TX
+  output:
+    effective_takes_up_aca: true
