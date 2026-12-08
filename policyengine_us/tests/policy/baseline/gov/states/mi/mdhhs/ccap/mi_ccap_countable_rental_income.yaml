@@ -1,0 +1,53 @@
+- name: A rental loss does not move an October applicant below the entry limit.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: { 2026: 30 }
+        employment_income: { 2026: 43_320 }
+        rental_income: { 2026: -120 }
+        weekly_hours_worked_before_lsr: { 2026: 40 }
+      infant:
+        age: { 2026: 1 }
+        is_tax_unit_dependent: { 2026: true }
+        immigration_status: { 2026: CITIZEN }
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: { 2026: 30_000 }
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code: { 2026: MI }
+  output:
+    # 43,320 / 12 + max(-120 / 12, 0) = 3,610 (BEM 504 p.4).
+    mi_ccap_countable_income: 3_610
+    # 3,610 > 3,606, the size 2 entry limit. Ineligibility sets payment to 0.
+    mi_ccap_income_eligible: false
+    mi_ccap: 0
+
+- name: Michigan CDC counts each landlord's positive net rental income.
+  period: 2026-10
+  input:
+    people:
+      first_landlord:
+        rental_income: { 2026: -120 }
+      second_landlord:
+        rental_income: { 2026: 1_200 }
+    spm_units:
+      spm_unit:
+        members: [first_landlord, second_landlord]
+    households:
+      household:
+        members: [first_landlord, second_landlord]
+        state_code: { 2026: MI }
+  output:
+    # Determine income by landlord (BEM 504 pp.1-4).
+    # max(-120 / 12, 0) + max(1,200 / 12, 0) = 100.
+    mi_ccap_countable_income: 100

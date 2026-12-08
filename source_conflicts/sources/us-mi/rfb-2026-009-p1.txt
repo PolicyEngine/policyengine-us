@@ -1,0 +1,9 @@
+Source: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-009.pdf#page=1
+Retrieved: 2026-12-01
+Source PDF SHA-256: c638ac9e40eceafdc046f4a95773f9520967a5284f035002b6924524a14770ea
+Page 1 excerpts from pdftotext -layout, with spaces normalized.
+
+EFFECTIVE
+October 1, 2026.
+
+Bridges was updated in August 2026 with the new amounts.
