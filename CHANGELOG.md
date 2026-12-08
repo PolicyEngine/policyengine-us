@@ -1,3 +1,10 @@
+## [2.186.0] - 2026-12-08
+
+### Added
+
+- Compute `tax_unit_income_ami_ratio` from adjusted gross income and county area median income scaled by HUD family-size factors.
+
+
 ## [2.185.2] - 2026-12-08
 
 ### Changed
