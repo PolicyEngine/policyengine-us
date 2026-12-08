@@ -12,7 +12,10 @@ class tx_ceap(Variable):
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=11",
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/docs/25-LIHEAP-Plan-DRAFT_0.pdf",
         "https://liheapch.acf.gov/docs/2026/state-plans/TX_Plan_2026.pdf#page=16",
-        "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=16",
+        # PDF pages 10, 16
+        "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=10",
+        # 10 TAC 6.309(i)(1)(B)-(C): bill limit for non-vulnerable households.
+        "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-309",
     )
 
     def formula(spm_unit, period, parameters):
@@ -45,4 +48,14 @@ class tx_ceap(Variable):
             ["electricity_expense", "gas_expense"],
         )
 
-        return min_(max_amount, energy_expenses)
+        # Per 10 TAC 6.309(i)(1)(B)-(C), Vulnerable Population Households
+        # can receive benefits for all remaining bills in the program year,
+        # while other households are limited to six bills. Bills are
+        # monthly, so the limit covers that share of annual energy costs.
+        vulnerable = spm_unit("tx_ceap_vulnerable_household", period)
+        bill_share = min_(p.non_vulnerable_bill_limit / MONTHS_IN_YEAR, 1)
+        payable_expenses = where(
+            vulnerable, energy_expenses, energy_expenses * bill_share
+        )
+
+        return min_(max_amount, payable_expenses)

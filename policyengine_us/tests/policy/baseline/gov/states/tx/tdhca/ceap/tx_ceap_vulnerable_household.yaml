@@ -1,0 +1,100 @@
+# Vulnerable Populations: Elderly Persons (60 or older for CEAP), Persons with
+# a Disability, and Households with a Child at or below the age of five
+# (10 TAC 6.2; FY2027 plan section 2.4).
+
+- name: Case 1, adult aged 30 without a disability is not vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 30
+        is_disabled: false
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: false
+
+- name: Case 2, adult with a disability is vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 30
+        is_disabled: true
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: true
+
+- name: Case 3, adult aged exactly 60 is vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 60
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: true
+
+- name: Case 4, adult aged 59 is not vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 59
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: false
+
+- name: Case 5, household with a child aged exactly 5 is vulnerable.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: true
+
+- name: Case 6, household with a child aged 6 is not vulnerable.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 6
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: false
+
+- name: Case 7, elderly adult outside Texas is not assessed.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    tx_ceap_vulnerable_household: false
