@@ -1,0 +1,51 @@
+- name: Colorado subtraction makes the federal standard deduction cheaper
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 30
+    employment_income: 25_532
+    real_estate_taxes: 6_000
+    charitable_cash_donations: 9_320
+  output:
+    # Itemizing saves $0.04 federally. The state adds back $0.408 of SALT,
+    # so itemizing costs $9,782 * 4.4% - $19 = $411.41 in Colorado.
+    tax_unit_itemizes: false
+    income_tax: 978.20  # ($25,532 - $15,750) * 10%
+    co_charitable_contribution_subtraction: 8_820  # $9,320 - $500
+    co_taxable_income: 962  # $25,532 - $15,750 - $8,820
+    co_income_tax: 23.33  # $962 * 4.4% - $19
+
+- name: Colorado filer still itemizes when federal savings exceed the state cost
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 30
+    employment_income: 25_532
+    real_estate_taxes: 6_000
+    charitable_cash_donations: 13_000
+  output:
+    # Standard gives $978.20 in federal tax and a $19 Colorado refund.
+    # Itemizing gives $610.16 + $268.41 = $878.57 in combined tax.
+    tax_unit_itemizes: true
+    income_tax: 610.16  # ($25,532 - $19,000 - $430.408 of SALT) * 10%
+    co_charitable_contribution_subtraction: 0
+    co_taxable_income: 6_532  # $25,532 - $19,000 after the SALT addback
+    co_income_tax: 268.41  # $6,532 * 4.4% - $19
+
+- name: Colorado filer keeps the federal election in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 30
+    employment_income: 25_532
+    real_estate_taxes: 6_000
+    charitable_cash_donations: 9_320
+  output:
+    # Itemized deductions of $15,784.61 exceed the $14,600 standard deduction.
+    tax_unit_itemizes: true
+    co_charitable_contribution_subtraction: 0
+    co_taxable_income: 10_212  # $25,532 - $15,320 after the SALT addback
+    co_income_tax: 257.01  # $10,212 * 4.25% - $177
