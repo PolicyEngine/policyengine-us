@@ -105,13 +105,11 @@ OH:
   2022-01-01: false
 OK:
   2022-01-01: false
-# CMS lists Oregon's option children under Medicaid-expansion CHIP, and KFF reports
-# that Oregon moved its separate CHIP to Medicaid-expansion CHIP on January 1, 2024.
-# This model still covers Oregon children from 138% to 305% of the poverty line
-# through separate CHIP (gov.hhs.chip.child.income_limit), so the election stays
-# true to keep the option's reach until those income limits reflect the move.
+# CMS OR-24-0141 and OR-24-0140 moved post-birth coverage, including
+# lawfully residing children covered under the CHIPRA option, to Medicaid.
 OR:
   2022-01-01: true
+  2024-01-01: false
 PA:
   2022-01-01: true
 RI:
@@ -152,6 +150,8 @@ metadata:
       href: https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=2
     - title: CMS, Medicaid and CHIP Coverage of Lawfully Residing Children and Pregnant Individuals (updated April 2, 2026)
       href: https://www.medicaid.gov/medicaid/enrollment-strategies/medicaid-and-chip-coverage-lawfully-residing-children-pregnant-individuals
+    - title: CMS, Oregon CHIP State Plan Amendments OR-24-0141 and OR-24-0140
+      href: https://www.medicaid.gov/CHIP/Downloads/OR-24-0141andOR-24-0140.pdf#page=2
     - title: CMS, Georgia State Plan Amendment GA-23-0002
       href: https://www.medicaid.gov/medicaid-spa/2023-11-22/156086
     - title: KFF and Georgetown CCF, Medicaid and CHIP Eligibility and Enrollment Policies as of January 2022, Table 3

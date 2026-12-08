@@ -56,7 +56,10 @@ class medicaid_group(Variable):
 
         # Any child category → CHILD
         child = (
-            (cat == cats.INFANT) | (cat == cats.YOUNG_CHILD) | (cat == cats.OLDER_CHILD)
+            (cat == cats.INFANT)
+            | (cat == cats.YOUNG_CHILD)
+            | (cat == cats.OLDER_CHILD)
+            | (cat == cats.OPTIONAL_TARGETED_CHILD)
         )
 
         # Illinois HBI-specific mapping (for those who fail immigration check

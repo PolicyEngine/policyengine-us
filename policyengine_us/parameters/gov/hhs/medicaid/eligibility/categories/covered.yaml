@@ -5,6 +5,7 @@ values:
     - is_infant_for_medicaid
     - is_young_child_for_medicaid
     - is_older_child_for_medicaid
+    - is_or_child_for_medicaid_expansion_chip
     - is_parent_for_medicaid
     - is_adult_for_medicaid
     - is_young_adult_for_medicaid
@@ -19,3 +20,5 @@ metadata:
   reference:
     - title: 42 U.S. Code § 1396(a)(10)(A)
       href: https://www.law.cornell.edu/uscode/text/42/1396#a_10_A
+    - title: CMS, Oregon Medicaid State Plan Amendment OR-24-0006
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OR-24-0006.pdf#page=11

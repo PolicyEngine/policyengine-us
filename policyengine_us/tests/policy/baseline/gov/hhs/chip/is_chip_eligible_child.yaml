@@ -1189,3 +1189,45 @@
     is_medicaid_eligible: [false, false, false, true]
     is_chip_eligible_child: [false, false, true, false]
     chip_category: [NONE, NONE, CHILD, NONE]
+
+# CMS OR-24-0141 and OR-24-0140 moved post-birth coverage to Medicaid
+# expansion CHIP on January 1, 2024.
+- name: Oregon lawfully residing child qualifies for separate CHIP in 2023
+  period: 2023
+  input:
+    state_code: OR
+    age: 10
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 4
+    medicaid_income_level: 2.0
+  output:
+    is_federal_chip_immigration_status_eligible: true
+    is_chip_eligible_child: true
+    is_medicaid_eligible: false
+
+- name: Oregon lawfully residing child qualifies for Medicaid expansion CHIP in 2024
+  period: 2024
+  input:
+    state_code: OR
+    age: 10
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 4
+    medicaid_income_level: 2.0
+  output:
+    is_federal_chip_immigration_status_eligible: false
+    is_chip_eligible_child: false
+    is_medicaid_eligible: true
+    medicaid_category: OPTIONAL_TARGETED_CHILD
+    medicaid_group: CHILD
+
+- name: Oregon has no separate CHIP child route for citizens after the transfer
+  period: 2025
+  input:
+    state_code: OR
+    age: 10
+    medicaid_income_level: 2.0
+    # Isolate the separate program's availability from Medicaid eligibility.
+    is_medicaid_eligible: false
+  output:
+    is_federal_chip_immigration_status_eligible: true
+    is_chip_eligible_child: false

@@ -1,0 +1,19 @@
+description: Existing health coverage inputs used to test whether a child is uninsured for Oregon Medicaid expansion CHIP.
+values:
+  2024-01-01:
+    - has_health_coverage_other_than_chip
+    - has_esi
+    - medicare_enrolled
+    - has_marketplace_health_coverage_at_interview
+    - has_non_marketplace_direct_purchase_health_coverage_at_interview
+    - has_other_means_tested_health_coverage_at_interview
+    - has_tricare_health_coverage_at_interview
+    - has_champva_health_coverage_at_interview
+    - has_va_health_coverage_at_interview
+metadata:
+  unit: list
+  period: year
+  label: Oregon Medicaid expansion CHIP disqualifying health coverage
+  reference:
+    - title: OAR 410-200-0410(3)(c)
+      href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=270080

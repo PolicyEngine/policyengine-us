@@ -621,3 +621,78 @@
     is_older_child_for_medicaid: [false, true, true]
     is_medicaid_eligible: [false, false, true]
     is_chip_eligible_child: [false, false, false]
+- name: Oregon Medicaid expansion CHIP includes its monthly income limit
+  period: 2024
+  input:
+    people:
+      parent_at_limit:
+        age: 32
+        # Oregon's March 2024 limit for two is $5,196/month after the
+        # disregard (OAR 410-200-0315, DMAP 43-2024, PDF page 3).
+        employment_income: 62_352
+      child_at_limit:
+        age: 18
+      parent_above_limit:
+        age: 32
+        employment_income: 62_364 # $5,197/month
+      child_above_limit:
+        age: 18
+    tax_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+      above_limit:
+        members: [parent_above_limit, child_above_limit]
+    households:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        state_code: OR
+      above_limit:
+        members: [parent_above_limit, child_above_limit]
+        state_code: OR
+  output:
+    medicaid_household_size: [2, 2, 2, 2]
+    is_medicaid_eligible: [false, true, false, false]
+    is_chip_eligible_child: [false, false, false, false]
+
+- name: Oregon Medicaid expansion CHIP covers uninsured children under 19
+  period: 2026
+  input:
+    people:
+      infant:
+        age: 0
+        medicaid_income_level: 2.5
+      insured_child:
+        age: 7
+        medicaid_income_level: 2.5
+        has_esi: true
+      insured_child_in_mandatory_group:
+        age: 10
+        medicaid_income_level: 1.0
+        has_esi: true
+      current_medicaid_enrollee:
+        age: 18
+        medicaid_income_level: 2.5
+        has_medicaid_health_coverage_at_interview: true
+      adult:
+        age: 19
+        medicaid_income_level: 2.5
+    households:
+      household:
+        members:
+          - infant
+          - insured_child
+          - insured_child_in_mandatory_group
+          - current_medicaid_enrollee
+          - adult
+        state_code: OR
+  output:
+    # OR-24-0006 and OAR 410-200-0410 put the under-19 uninsured group
+    # after mandatory Medicaid. Reported Medicaid can be expansion CHIP.
+    is_medicaid_eligible: [true, false, true, true, false]
+    medicaid_category:
+      - OPTIONAL_TARGETED_CHILD
+      - NONE
+      - OLDER_CHILD
+      - OPTIONAL_TARGETED_CHILD
+      - NONE
+    is_chip_eligible_child: [false, false, false, false, false]
