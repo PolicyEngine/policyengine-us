@@ -8,10 +8,12 @@ class ny_geothermal_energy_system_credit(Variable):
     value_type = float
     entity = TaxUnit
     label = "New York geothermal energy system equipment credit"
-    documentation = "The tax credit for a qualified purchase or lease of geothermal energy system equipment, with a 5-year carryover."
+    documentation = (
+        "The portion of the New York geothermal credit applied against tax liability."
+    )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.nysenate.gov/legislation/laws/TAX/606"  # (g)(2)(C)(9)(g-4)
+    reference = "https://www.nysenate.gov/legislation/laws/TAX/606"  # § 606(g-4)(9)
     defined_for = StateCode.NY
 
     def formula(tax_unit, period, parameters):

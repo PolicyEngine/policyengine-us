@@ -1,0 +1,6 @@
+Source: https://www.nysenate.gov/legislation/laws/TAX/606
+Extraction: Plain-text excerpts from § 606(g-4)(9) on the New York State Senate website.
+
+For taxable years beginning on or after January first, two thousand twenty-six, taxpayers who are
+[…]
+may elect to receive such excess amount as a refund.

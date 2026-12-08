@@ -10792,6 +10792,31 @@ candidates:
     is_dependent_elsewhere_without_filing_exception.py). The model has no input for which return claims a person,
     so it takes an actual claim to be on a New York return. Ruled in October 2026 to read the statute per individual;
     verify the form''s stopping condition.'
+- id: us-ny:geothermal-credit-refund-election
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can income-eligible New York filers elect a refund of unused geothermal credit from tax year 2026?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law § 606(g-4)(9)
+    url: https://www.nysenate.gov/legislation/laws/TAX/606
+  - kind: guidance
+    citation: New York Department of Taxation and Finance, Geothermal Energy System Credit, How much is the credit?
+    url: https://www.tax.ny.gov/pit/credits/geothermal-energy-system-credit.htm
+  readings:
+    statute: From 2026, eligible filers may elect to receive the unused credit and eligible carryovers as a refund.
+    other: The general credit page describes the credit as nonrefundable without limiting that statement to pre-2026 years.
+  example: An eligible single filer with $50,000 of qualified 2026 expenses, zero federal AGI and zero tax liability
+    can elect a $10,000 refund. The nonrefundable reading yields a $0 refund.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/tax/income/credits/refundable.yaml
+    prs: []
+  state: ruled
+  note: Item 42 of the New York FY 2027 tax expenditure report confirms the statute's effective date and income limits.
 - id: us-ny:heap-code-c-ssi-household-membership
   program: liheap
   years:

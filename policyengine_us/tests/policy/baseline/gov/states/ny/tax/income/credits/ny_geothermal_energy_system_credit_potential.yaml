@@ -1,0 +1,94 @@
+# Tax Law § 606(g-4)(1) and 2025 IT-267-I, Schedule A.
+- name: A system placed in service June 30, 2025 keeps the $5,000 cap
+  period: 2025
+  input:
+    state_code: NY
+    ny_geothermal_energy_system_service_date: "2025-06-30"
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit_potential: 5_000
+
+- name: A system placed in service July 1, 2025 has a $10,000 cap
+  period: 2025
+  input:
+    state_code: NY
+    ny_geothermal_energy_system_service_date: "2025-07-01"
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit_potential: 10_000
+
+# The lease example in 2025 IT-267-I has $12,000 of contractual payments
+# and $1,000 annual payments. It yields $1,000 per year up to $3,000 total.
+- name: A qualifying lease credits the full first annual payment up to the contract limit
+  period: 2026
+  input:
+    state_code: NY
+    ny_qualified_geothermal_energy_system_expenditures: 1_000
+    ny_qualified_geothermal_lease_total_payments: 12_000
+  output:
+    ny_geothermal_energy_system_credit_potential: 1_000
+
+- name: A lease credit ends once prior claims reach 25 percent of the contract
+  period: 2025
+  input:
+    state_code: NY
+    ny_geothermal_energy_system_service_date: "2022-02-01"
+    ny_qualified_geothermal_energy_system_expenditures: 1_000
+    ny_qualified_geothermal_lease_total_payments: 12_000
+    ny_geothermal_lease_credit_prior_years: 3_000
+    ny_geothermal_lease_years_elapsed: 3
+  output:
+    ny_geothermal_energy_system_credit_potential: 0
+
+- name: An old lease retains its cap alongside a new purchase with no service date supplied
+  period: 2026
+  input:
+    people:
+      lessee: {age: 45}
+      purchaser: {age: 45}
+    tax_units:
+      lease:
+        members: [lessee]
+        ny_geothermal_energy_system_service_date: "2025-06-30"
+        ny_qualified_geothermal_energy_system_expenditures: 2_000
+        ny_qualified_geothermal_lease_total_payments: 40_000
+        ny_geothermal_lease_credit_prior_years: 4_000
+        ny_geothermal_lease_years_elapsed: 1
+      purchase:
+        members: [purchaser]
+        ny_qualified_geothermal_energy_system_expenditures: 50_000
+    households:
+      lease_household:
+        members: [lessee]
+        state_code: NY
+      purchase_household:
+        members: [purchaser]
+        state_code: NY
+  output:
+    # The lease has $1,000 left under the $5,000 cap. The purchase can use $10,000.
+    ny_geothermal_energy_system_credit_potential: [1_000, 10_000]
+
+# Section 606(g-4)(2)(D) allows the first eligible year plus 14 more.
+- name: The fifteenth eligible lease year still earns a credit
+  period: 2036
+  input:
+    state_code: NY
+    ny_geothermal_energy_system_service_date: "2022-02-01"
+    ny_qualified_geothermal_energy_system_expenditures: 2_000
+    ny_qualified_geothermal_lease_total_payments: 40_000
+    ny_geothermal_lease_credit_prior_years: 3_000
+    ny_geothermal_lease_years_elapsed: 14
+  output:
+    ny_geothermal_energy_system_credit_potential: 2_000
+
+- name: The sixteenth eligible lease year earns no new credit
+  period: 2037
+  input:
+    state_code: NY
+    ny_geothermal_energy_system_service_date: "2022-02-01"
+    ny_qualified_geothermal_energy_system_expenditures: 2_000
+    ny_qualified_geothermal_lease_total_payments: 40_000
+    ny_geothermal_lease_credit_prior_years: 3_000
+    ny_geothermal_lease_years_elapsed: 15
+  output:
+    ny_geothermal_energy_system_credit_potential: 0
