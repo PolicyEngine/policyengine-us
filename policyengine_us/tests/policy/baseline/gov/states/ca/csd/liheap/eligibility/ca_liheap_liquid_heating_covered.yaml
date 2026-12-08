@@ -6,9 +6,11 @@
 # Annual recurring income/costs represent the same application month.
 
 
-# Coverage includes Madera propane/oil at zero through100 percent burden.
-# Zero income, raw burden above100, negative energy total, other counties,
-# other states and other fuels are not supported by this liquid component.
+# Coverage includes Madera propane/oil at zero through100 percent burden and
+# propane/oil in every other county (FY2027 plan pp198-201), where the burden
+# group is the local provider's reported group (default 1). In Madera, zero
+# income, raw burden above100 and a negative energy total have no burden group.
+# Other states and other fuels are not supported by this liquid component.
 # High income, applicant age17 and zero qualified size can still be covered
 # scenarios; later eligibility determines their result. No unsupported row
 # is asserted to be legally ineligible.
@@ -186,4 +188,4 @@
         state_code: "CA"
         county: "MADERA_COUNTY_CA"
   output:
-    ca_liheap_liquid_heating_covered: [true, true, false, false, false, false, false, false, false, false, true, true, true, true]
+    ca_liheap_liquid_heating_covered: [true, true, false, false, true, false, false, false, false, false, true, true, true, true]

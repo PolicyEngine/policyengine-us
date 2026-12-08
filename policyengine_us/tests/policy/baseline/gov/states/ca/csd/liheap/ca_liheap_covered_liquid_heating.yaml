@@ -211,7 +211,7 @@
 # Fresno local bands, zero-income handling, above100 percent handling, wood
 # prices and Oregon lie outside this staged component. Coverage must always
 # be read with the monetary result.
-- name: "Case 4, unsupported rows expose their coverage flag beside component zero."
+- name: "Case 4, Fresno is covered while unsupported rows expose their coverage flag beside component zero."
   period: 2026
   input:
     people:
@@ -278,8 +278,11 @@
         state_code: "OR"
         county: "MULTNOMAH_COUNTY_OR"
   output:
-    ca_liheap_liquid_heating_covered: [false, false, false, false, false]
-    ca_liheap_covered_liquid_heating: [0, 0, 0, 0, 0]
+    # Row1 is Fresno, now covered: FY2027 plan pp198-201 publish a base for all
+    # 58 counties. $1,000 a month is poverty group 1, Fresno base 384, burden
+    # group 1 (default local group) adds 0 and no member is vulnerable: 384.
+    ca_liheap_liquid_heating_covered: [true, false, false, false, false]
+    ca_liheap_covered_liquid_heating: [384, 0, 0, 0, 0]
 
 # All energy costs12+2028=2040 establish17 percent burden. The source
 # liquid schedule411+105=516 is not capped at the12 propane expenditure.
@@ -4121,3 +4124,114 @@
     ca_liheap_madera_priority_points: [24, 20]
     ca_liheap_covered_liquid_heating: [516, 516]
     ca_liheap_utility_heating: [0, 0]
+
+# FY2027 plan p197: one person at $1,330.00 a month ($15,960 a year) is the top
+# of poverty group 1; $1,330.01 ($15,960.12 a year) is poverty group 2. Fresno
+# WPO base (p198) is 384 in group 1 and 349 in group 2. Outside Madera the
+# burden group is the provider's reported group, here the default group 1,
+# which adds 0 (p201). No member is vulnerable, and no Madera points apply.
+- name: "Case 16, FY2027 Fresno propane benefit at the poverty group 1 boundary."
+  period: 2027
+  input:
+    people:
+      p1_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 15960}
+      p2_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 15960.12}
+    spm_units:
+      s1: {"members": ["p1_1"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+      s2: {"members": ["p2_1"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+    households:
+      h1: {"members": ["p1_1"], "state_code": "CA", "county": "FRESNO_COUNTY_CA"}
+      h2: {"members": ["p2_1"], "state_code": "CA", "county": "FRESNO_COUNTY_CA"}
+  output:
+    ca_liheap_income_group: [1, 2]
+    ca_liheap_energy_burden_group: [1, 1]
+    ca_liheap_madera_priority_points: [0, 0]
+    ca_liheap_liquid_heating_covered: [true, true]
+    ca_liheap_covered_liquid_heating: [384, 349]
+
+# FY2027 plan p197: three people at $2,000 a month ($24,000 a year) are poverty
+# group 1 (up to $2,276.66). Los Angeles WPO base (p198) is 211. Two more
+# members add 2 x 19 = 38 (p201). The provider reports burden group 3: +70.
+# A child aged 5 is a vulnerable member (guide 1.8, p221: 5 or younger): +105.
+# Row 1: 211 + 38 + 70 + 105 = 424. Row 2 has a child aged 6, who is not
+# vulnerable: 211 + 38 + 70 = 319. Both homes also have an electric bill, but a
+# household gets one HEAP or WPO payment a year, so the utility benefit is 0.
+- name: "Case 17, FY2027 Los Angeles oil benefit with a local burden group and the child age boundary."
+  period: 2027
+  input:
+    people:
+      p1_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 24000}
+      p1_2: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0}
+      p1_3: {"age": 5, "is_citizen_or_legal_immigrant": true, "ssi": 0}
+      p2_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 24000}
+      p2_2: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0}
+      p2_3: {"age": 6, "is_citizen_or_legal_immigrant": true, "ssi": 0}
+    spm_units:
+      s1:
+        members: ["p1_1", "p1_2", "p1_3"]
+        heating_type: "FUEL_OIL"
+        fuel_oil_expense: 1800
+        pre_subsidy_electricity_expense: 600
+        ca_liheap_local_energy_burden_group: 3
+        snap: 0
+        tanf: 0
+        ca_state_supplement: 0
+      s2:
+        members: ["p2_1", "p2_2", "p2_3"]
+        heating_type: "FUEL_OIL"
+        fuel_oil_expense: 1800
+        pre_subsidy_electricity_expense: 600
+        ca_liheap_local_energy_burden_group: 3
+        snap: 0
+        tanf: 0
+        ca_state_supplement: 0
+    households:
+      h1: {"members": ["p1_1", "p1_2", "p1_3"], "state_code": "CA", "county": "LOS_ANGELES_COUNTY_CA"}
+      h2: {"members": ["p2_1", "p2_2", "p2_3"], "state_code": "CA", "county": "LOS_ANGELES_COUNTY_CA"}
+  output:
+    ca_liheap_income_group: [1, 1]
+    ca_liheap_energy_burden_group: [3, 3]
+    ca_liheap_covered_liquid_heating: [424, 319]
+    ca_liheap_utility_heating: [0, 0]
+
+# FY2027 plan p197: one person at $1,000 a month is poverty group 1. Modoc WPO
+# base (p198) is 996. A member aged 60 is vulnerable (guide 1.8, p221: 60 or
+# older): 996 + 105 = 1,101, limited to the 1,000 maximum (pp10, 201). A member
+# aged 59 is not vulnerable: 996.
+- name: "Case 18, FY2027 Modoc propane benefit at the elderly age boundary and the maximum."
+  period: 2027
+  input:
+    people:
+      p1_1: {"age": 60, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 12000}
+      p2_1: {"age": 59, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 12000}
+    spm_units:
+      s1: {"members": ["p1_1"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+      s2: {"members": ["p2_1"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+    households:
+      h1: {"members": ["p1_1"], "state_code": "CA", "county": "MODOC_COUNTY_CA"}
+      h2: {"members": ["p2_1"], "state_code": "CA", "county": "MODOC_COUNTY_CA"}
+  output:
+    ca_liheap_covered_liquid_heating: [1000, 996]
+
+# FY2027 plan p197: one person at $1,995.00 a month ($23,940 a year) is the top
+# of poverty group 3. San Luis Obispo WPO base (p198) is 335. The provider
+# reports burden group 4: +105 (p201). Total 335 + 105 = 440.
+- name: "Case 19, FY2027 San Luis Obispo propane benefit in poverty group 3 and burden group 4."
+  period: 2027
+  input:
+    people:
+      p1_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 23940}
+    spm_units:
+      s1:
+        members: ["p1_1"]
+        heating_type: "PROPANE"
+        bottled_gas_expense: 1200
+        ca_liheap_local_energy_burden_group: 4
+        snap: 0
+        tanf: 0
+        ca_state_supplement: 0
+    households:
+      h1: {"members": ["p1_1"], "state_code": "CA", "county": "SAN_LUIS_OBISPO_COUNTY_CA"}
+  output:
+    ca_liheap_income_group: 3
+    ca_liheap_covered_liquid_heating: 440

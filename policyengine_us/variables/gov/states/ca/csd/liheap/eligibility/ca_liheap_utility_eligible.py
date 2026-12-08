@@ -45,7 +45,10 @@ class ca_liheap_utility_eligible(Variable):
         # recovered, and a home with no burden group has no points to test.
         burden_group = spm_unit("ca_liheap_energy_burden_group", period)
         points = spm_unit("ca_liheap_madera_priority_points", period)
-        meets_priority = (burden_group == 0) | (points >= p.local.madera.minimum_points)
+        madera = spm_unit("ca_liheap_madera_plan_applies", period)
+        meets_priority = (
+            ~madera | (burden_group == 0) | (points >= p.local.madera.minimum_points)
+        )
         return (
             spm_unit("ca_liheap_basic_eligible", period)
             & utility_account

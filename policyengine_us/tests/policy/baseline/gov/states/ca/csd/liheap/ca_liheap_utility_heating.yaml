@@ -5353,15 +5353,21 @@
   output:
     # Was 0, now 484 for spm_unit6: the guide asks only for responsibility for
     # energy costs (p. 193).
-    ca_liheap_utility_heating: [716, 716, 0, 0, 702, 484, 0]
+    # spm_unit1 is a Fresno propane home with a propane cost, so the liquid fuel
+    # benefit now pays in Fresno too (FY2027 plan pp. 198-201): base 384 in
+    # poverty group 1, burden group 1 adds 0. One HEAP or WPO payment a year,
+    # so the utility benefit is 0.
+    ca_liheap_utility_heating: [0, 716, 0, 0, 702, 484, 0]
     ca_liheap_wood_heating: [0, 0, 600, 0, 0, 0, 0]
-    ca_liheap_covered_liquid_heating: [0, 0, 0, 516, 0, 0, 0]
+    ca_liheap_covered_liquid_heating: [384, 0, 0, 516, 0, 0, 0]
 
 # Madera packet pp. 189, 233-234 apply the 20-point minimum to HEAP. $2,500 a month
 # is group 4 (4 points) and a 2% burden adds 4, so 8 points pay $0. At $1,000 a
 # month, group 1 (10 points): a 17% burden adds 10, so 20 points pay 702; a 15%
 # burden adds 8, so 18 points pay $0. A zero-income home has no burden group or
-# points and stays at 702. Fresno has no recovered minimum: group 4, 434.
+# points and stays at 702. Fresno has no recovered minimum: group 4, 434. Its
+# burden group is the local provider's reported group (default 1), with no
+# Madera points.
 - name: Case 16, Madera's priority minimum applies to the utility benefit.
   period: 2026
   absolute_error_margin: 0.01
@@ -5430,7 +5436,7 @@
         state_code: CA
         county: FRESNO_COUNTY_CA
   output:
-    ca_liheap_energy_burden_group: [1, 4, 3, 0, 0]
+    ca_liheap_energy_burden_group: [1, 4, 3, 0, 1]
     ca_liheap_madera_priority_points: [8, 20, 18, 0, 0]
     ca_liheap_utility_heating: [0, 702, 0, 702, 434]
 
