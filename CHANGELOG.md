@@ -1,3 +1,10 @@
+## [2.181.1] - 2026-12-08
+
+### Fixed
+
+- Oregon ERDC applies March income limits for 12 months, starting in March 2025, and uses the state's published ongoing limits through February 2026.
+
+
 ## [2.181.0] - 2026-12-08
 
 ### Added
