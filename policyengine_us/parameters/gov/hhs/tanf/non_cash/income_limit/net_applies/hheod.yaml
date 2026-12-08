@@ -41,8 +41,15 @@ GA:
 GU:
   2015-10-01: false
 HI:
-  2015-10-01: false
-  2022-07-01: true
+  # TANF service households are categorically eligible with gross income at
+  # or below 200% of poverty (HAR 17-663-166(a)). Only their assets go
+  # unverified (17-663-168(b)); the department must verify that their "Net
+  # monthly income is at or below 100 percent of the federal poverty limit
+  # for Hawaii" (17-663-169(c)(2), effective 10/07/10). The amendment and
+  # compilation of chapter 17-663 deleted that requirement, effective
+  # February 1, 2025 (Lieutenant Governor filing 3580).
+  2015-10-01: true
+  2025-02-01: false
 IA:
   2015-10-01: false
 ID:
@@ -94,7 +101,13 @@ MT:
 NC:
   2015-10-01: false
 ND:
+  # "TANF I & R households must pass the 200% gross income and 100% net
+  # income test" (Manual 430-05-20-85, last in Manual Letter 3858, effective
+  # October 1, 2024). From Manual Letter 3878, effective November 1, 2024,
+  # BBCE (TANF I & R) households "are not required to pass ... the 100% Net
+  # Income Limit (NIL)".
   2015-10-01: true
+  2024-11-01: false
 NE:
   2015-10-01: true
 NH:
@@ -169,6 +182,18 @@ metadata:
       href: https://adminrules.idaho.gov/rules/current/16/160304.pdf#page=10
     - title: "Code of Colorado Regulations 10 CCR 2506-1, sections 4.206(C)(2), 4.401(A)(1) and 4.401(A)(3), and Editor's Notes #page 34-35,81,226"
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10492&fileName=10%20CCR%202506-1#page=34
+    - title: "HAR 17-663-166, 17-663-168 and 17-663-169, Hawaii TANF service categorical eligibility and verification #page 85-87"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/663.pdf#page=85
+    - title: Hawaii DHS notice of public hearing on chapter 17-663, deleting the net income requirement in 17-663-169
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/Legal-Notice-for-SNAP-Special-HHs-092824-FINAL-10-30-24.pdf#page=1
+    - title: Hawaii DHS amendment and compilation of chapter 17-663 (Ramseyer format), 17-663-169(c)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/HAR-17-663-SNAP-Special-Households-RAMSEYER-sn093024-aao-rev-10-01-24.pdf#page=100
+    - title: Hawaii Office of the Lieutenant Governor, administrative rules 2025 monthly reports (filing 3580, chapter 17-663, effective 2/1/2025)
+      href: https://ltgov.hawaii.gov/administrative-rules-updates-monthly-reports-2025-2/
+    - title: North Dakota SNAP Manual Letter 3858, TANF Information and Referral Services 430-05-20-85
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=4
+    - title: "North Dakota SNAP Manual Letter 3878, Broad Based Categorically Eligible Households #page 1,3"
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=1
     - title: 7 CFR 273.2(j)(2)(xi), categorical eligibility exemptions
       href: https://www.law.cornell.edu/cfr/text/7/273.2#j_2_xi
     - title: 7 CFR 273.9(a), income eligibility standards

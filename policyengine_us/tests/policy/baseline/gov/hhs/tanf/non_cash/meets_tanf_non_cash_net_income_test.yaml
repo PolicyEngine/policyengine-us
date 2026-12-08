@@ -496,3 +496,221 @@
           2018: MS
   output:
     meets_tanf_non_cash_net_income_test: false
+
+- name: Hawaii BBCE household above the FY 2022 net standard fails the net income test in January 2022.
+  period: 2022-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $265 above the one-person FY 2022 Hawaii net standard of $1,235
+        # ($14,820 / 12).
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: HI
+  output:
+    # HAR 17-663-169(c)(2), effective 10/07/10, requires the net income of
+    # a TANF service household to be at or below 100% of the Hawaii
+    # poverty guideline.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Hawaii BBCE elderly or disabled household above the FY 2025 net standard fails the net income test in January 2025.
+  period: 2025-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $157 above the one-person FY 2025 Hawaii net standard of $1,443
+        # ($17,310 / 12 = $1,442.50, rounded up).
+        snap_net_income: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: HI
+  output:
+    # HAR 17-663-169(c)(2), effective 10/07/10, requires the net income of
+    # a TANF service household to be at or below 100% of the Hawaii
+    # poverty guideline.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Hawaii BBCE household at the FY 2025 net standard meets the net income test in January 2025.
+  period: 2025-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 1_443
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: HI
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Hawaii BBCE household above the FY 2025 net standard meets the net income test from February 2025.
+  period: 2025-02
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: HI
+  output:
+    # The amendment of chapter 17-663 effective February 1, 2025 deleted
+    # the net income requirement from 17-663-169(c).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Hawaii BBCE elderly or disabled household above the FY 2025 net standard meets the net income test from February 2025.
+  period: 2025-02
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        snap_net_income: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: HI
+  output:
+    # The amendment of chapter 17-663 effective February 1, 2025 deleted
+    # the net income requirement from 17-663-169(c).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: North Dakota BBCE household above the FY 2025 net standard fails the net income test in October 2024.
+  period: 2024-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $145 above the one-person FY 2025 net standard of $1,255 (Manual
+        # Letter 3858, 430-05-10-10).
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    # "TANF I & R households must pass the 200% gross income and 100% net
+    # income test" (Manual Letter 3858, 430-05-20-85, effective
+    # October 1, 2024).
+    meets_tanf_non_cash_net_income_test: false
+
+- name: North Dakota BBCE elderly or disabled household above the FY 2025 net standard fails the net income test in October 2024.
+  period: 2024-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    # "TANF I & R households must pass the 200% gross income and 100% net
+    # income test" (Manual Letter 3858, 430-05-20-85, effective
+    # October 1, 2024).
+    meets_tanf_non_cash_net_income_test: false
+
+- name: North Dakota BBCE household at the FY 2025 net standard meets the net income test in October 2024.
+  period: 2024-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 1_255
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: North Dakota BBCE household above the FY 2025 net standard meets the net income test from November 2024.
+  period: 2024-11
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    # From November 1, 2024, BBCE (TANF I & R) households "are not
+    # required to pass ... the 100% Net Income Limit (NIL)" (Manual
+    # Letter 3878).
+    meets_tanf_non_cash_net_income_test: true
+
+- name: North Dakota BBCE elderly or disabled household above the FY 2025 net standard meets the net income test from November 2024.
+  period: 2024-11
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    # From November 1, 2024, BBCE (TANF I & R) households "are not
+    # required to pass ... the 100% Net Income Limit (NIL)" (Manual
+    # Letter 3878).
+    meets_tanf_non_cash_net_income_test: true
