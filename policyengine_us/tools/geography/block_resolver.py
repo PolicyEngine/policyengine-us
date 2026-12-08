@@ -2250,11 +2250,31 @@ def reconcile_dataset_geography(
                     f"Conflicting dataset geography: county_fips={cf_s_v!r} "
                     f"and tract_geoid={tract_s_v!r}."
                 )
-            for p_label, p_val, p_terr_sf, p_mil in (
-                ("zip_code", zip_s_v, zip_terr_sf_v, zip_mil_v),
-                ("zcta", zcta_s_v, zcta_terr_sf_v, zcta_mil_v),
-                ("three_digit_zip_code", zip3_s_v, zip3_terr_sf_v, zip3_mil_v),
+            for p_label, p_val, p_terr_sf, p_mil, prev_p_val in (
+                (
+                    "zip_code",
+                    zip_s_v,
+                    zip_terr_sf_v,
+                    zip_mil_v,
+                    prev_explicit_zip_by_hh[i],
+                ),
+                (
+                    "zcta",
+                    zcta_s_v,
+                    zcta_terr_sf_v,
+                    zcta_mil_v,
+                    prev_explicit_zcta_by_hh[i],
+                ),
+                (
+                    "three_digit_zip_code",
+                    zip3_s_v,
+                    zip3_terr_sf_v,
+                    zip3_mil_v,
+                    prev_explicit_zip3_by_hh[i],
+                ),
             ):
+                if prev_bg_by_hh[i] and p_val and p_val == prev_p_val:
+                    continue
                 if (
                     p_terr_sf is not None
                     and explicit_sf[i] is not None
@@ -3830,15 +3850,6 @@ def reconcile_dataset_geography(
                 if fv_n == "in_nyc":
                     if cf_r in _NYC_COUNTIES:
                         return True
-                if fv_n in STATE_FLAG_CONDITIONS:
-                    return sf_r == int(STATE_FLAG_CONDITIONS[fv_n])
-                if fv_n in COUNTY_FLAG_CONDITIONS:
-                    return (
-                        bool(cf_r)
-                        and cf_r.isascii()
-                        and cf_r.isdigit()
-                        and int(cf_r) == int(COUNTY_FLAG_CONDITIONS[fv_n])
-                    )
                 if fv_n in PLACE_FLAG_CONDITIONS:
                     req_sf, req_pl = PLACE_FLAG_CONDITIONS[fv_n]
                     if sf_r != int(req_sf) or not pl_r:
@@ -3851,6 +3862,15 @@ def reconcile_dataset_geography(
                     return (
                         pl_s.isascii() and pl_s.isdigit() and int(pl_s) == int(req_pl)
                     )
+                if fv_n in COUNTY_FLAG_CONDITIONS:
+                    return (
+                        bool(cf_r)
+                        and cf_r.isascii()
+                        and cf_r.isdigit()
+                        and int(cf_r) == int(COUNTY_FLAG_CONDITIONS[fv_n])
+                    )
+                if fv_n in STATE_FLAG_CONDITIONS:
+                    return sf_r == int(STATE_FLAG_CONDITIONS[fv_n])
                 return False
 
             for fv_name, fv_holder in flag_holders.items():

@@ -6268,3 +6268,77 @@ def test_us_round54_regressions():
     assert ms4_s.calculate("in_nyc", 2026).tolist() == [True, True]
     ms4_m = Microsimulation(dataset=USMultiYearDataset(datasets=[ds4_single]))
     assert ms4_m.calculate("in_nyc", 2026).tolist() == [True, True]
+
+
+def test_us_round55_regressions():
+    """Round 55 #1-#2: repeated stale territorial/mil ZIP beside state_code='NY'; mixed nullable in_la derives LA County not Louisiana."""
+    import pandas as pd
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _mk_yr(
+        year: int, n: int = 1, income: float = 100_000.0, **hh_cols
+    ) -> USSingleYearDataset:
+        ids = list(range(1, n + 1))
+        return USSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35.0] * n,
+                    "employment_income": [income] * n,
+                    "person_household_id": ids,
+                    "person_tax_unit_id": ids,
+                    "person_family_id": ids,
+                    "person_spm_unit_id": ids,
+                    "person_marital_unit_id": ids,
+                }
+            ),
+            household=pd.DataFrame(
+                {"household_id": ids, "household_weight": [1.0] * n, **hh_cols}
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+            family=pd.DataFrame({"family_id": ids}),
+            spm_unit=pd.DataFrame({"spm_unit_id": ids}),
+            marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+            time_period=year,
+        )
+
+    # 1. Repeating stale territorial (96910) or military (09012) ZIP alongside state_code="NY"
+    # carries Manhattan block 360610001001001 without raising GeographyConflictError.
+    for z in ("96910", "09012"):
+        ms1 = Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_yr(
+                        2025,
+                        block_geoid=["360610001001001"],
+                        state_code=["NY"],
+                        zip_code=[z],
+                    ),
+                    _mk_yr(2026, state_code=["NY"], zip_code=[z]),
+                ]
+            )
+        )
+        assert ms1.calculate("block_geoid", 2026).tolist() == ["360610001001001"]
+        assert float(ms1.calculate("nyc_income_tax", 2026)[0]) > 3_000.0
+
+    # 2. Mixed nullable in_la=[pd.NA, False] for Los Angeles County (06037) vs Orleans Parish LA (22071)
+    # derives in_la=[True, False] (county flag wins over Louisiana state code) and pays CA LA EZ-SAVE.
+    ds2 = _mk_yr(
+        2026,
+        n=2,
+        income=0.0,
+        state_fips=[6, 22],
+        county_fips=["06037", "22071"],
+        tenant_pays_utilities=[True, True],
+        in_la=pd.Series([pd.NA, False], dtype="boolean"),
+    )
+    ds2.person["pre_subsidy_electricity_expense"] = [1_200.0, 1_200.0]
+    for loaded in (ds2, USMultiYearDataset(datasets=[ds2])):
+        ms2 = Microsimulation(dataset=loaded)
+        assert ms2.calculate("in_la", 2026).tolist() == [True, False]
+        ez = ms2.calculate("ca_la_ez_save", "2026-01").tolist()
+        assert ez[0] > 0.0
+        assert ez[1] == 0.0
