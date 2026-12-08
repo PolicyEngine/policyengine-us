@@ -659,6 +659,25 @@
     mt_taxable_income: 35_400
     mt_income_tax: 1_842.60
 
+- name: 2024 Montana caps US government interest when federal AGI is supplied
+  # Form 2 Schedule I line 11 takes the smaller of 1,000 and 400 + 0, or 400.
+  # Montana taxable income = 50,400 - 14,600 - 400 = 35,400.
+  # Montana tax = 35,400 x 5.9% - 246 = 1,842.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 50_000
+    taxable_interest_income: 400
+    dividend_income: 0
+    adjusted_gross_income: 50_400
+    us_govt_interest_person: 1_000
+    state_code: MT
+  output:
+    mt_us_govt_interest_subtraction: 400
+    mt_taxable_income: 35_400
+    mt_income_tax: 1_842.60
+
 - name: 2024 Montana nets the education savings-bond exclusion with supplied federal AGI
   # AGI=50,000 + 5,000 - 3,000=52,000. Schedule I line 11=5,000 - 3,000=2,000.
   # Montana taxable income=52,000 - 14,600 - 2,000=35,400.
