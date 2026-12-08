@@ -1,3 +1,10 @@
+## [2.183.2] - 2026-12-08
+
+### Fixed
+
+- Apply the income-adjusted federal SALT cap to capped property taxes.
+
+
 ## [2.183.1] - 2026-12-08
 
 ### Fixed
