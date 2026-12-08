@@ -23501,7 +23501,7 @@ candidates:
     eligibility factor, and USDA's chart gives the TANF/MOE program itself the SNAP asset limit, so the resource
     comparison can be read as a condition of the TANF/MOE service rather than a SNAP resource test. On that reading
     only the manual's verification step, which PolicyEngine does not model, differs from E.3. From October 1 to
-    November 14, 2026 the manual's sections disagree: B-1020 and B-1030 (both effective October 1, 2026; B-1030 marks
+    November 14, 2026 the manual's sections disagree. B-1020 and B-1030 (both effective October 1, 2026; B-1030 marks
     a deletion, ***, where its October 1, 2024 version said the resource test is not applied to broad-based
     categorically eligible households) count these resources, while E-280's October 1, 2025 version, in force until
     November 15, excluded them. Captures are in source_conflicts/sources/us-la/
