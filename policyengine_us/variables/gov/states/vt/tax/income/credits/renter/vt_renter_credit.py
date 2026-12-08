@@ -31,17 +31,14 @@ def _hud_renter_credit_bases(year):
     )
     county_keys = pd.Index(np.asarray(County._member_names_)[county_indices])
     very_low = lookup_income_limit(county_fips.to_numpy(), year, "very_low_income_4")
-    four_bedroom = (
-        fair_market_rents.loc[
-            (fair_market_rents["year"] == nearest_fmr_year(year))
-            & (fair_market_rents["bedrooms"] == 4)
-        ]
-        .set_index("county_fips")["value"]
-        .reindex(county_fips)
-        .to_numpy(copy=True)
+    hud_rents = (
+        fair_market_rents.loc[fair_market_rents["year"] == nearest_fmr_year(year)]
+        .pivot(index="bedrooms", columns="county_fips", values="value")
+        .reindex(index=range(5), columns=county_fips)
+        .to_numpy()
     )
     statewide = county_keys.isin(["FRANKLIN_COUNTY_VT", "GRAND_ISLE_COUNTY_VT"])
-    return county_keys, very_low, four_bedroom, statewide
+    return county_keys, very_low, hud_rents, statewide
 
 
 class vt_renter_credit(Variable):
@@ -79,10 +76,8 @@ class vt_renter_credit(Variable):
         partial_credit_income_limit = p.income_limit_ami.fifty_percent[size][
             safe_county
         ]
-        fmr = p.fair_market_rent[clip(exemptions, 0, 4)][safe_county]
-
         year = period.start.year
-        county_keys, very_low, four_bedroom, statewide = _hud_renter_credit_bases(year)
+        county_keys, very_low, hud_rents, statewide = _hud_renter_credit_bases(year)
         county_index = county_keys.get_indexer(safe_county.astype(str))
         area_count = where(statewide[county_index], (~statewide).sum(), 1)
         sizes, size_index = np.unique(tax_unit_size, return_inverse=True)
@@ -121,22 +116,35 @@ class vt_renter_credit(Variable):
             partial_credit_income_limit,
         )
         # Vermont uses the HUD vintage in effect on June 30 of the tax year.
-        # The Vermont FY2027 schedule supplements the national rent table.
+        # The Vermont FY2027 schedule supplements the national rent table's
+        # four-bedroom row. Smaller units use the latest bundled HUD vintage.
         if nearest_fmr_year(year) < 2027 <= year:
             four_bedroom = p.fy2027_four_bedroom_fmr[county_keys.to_numpy(dtype=str)]
+            hud_rents = np.vstack((hud_rents[:4], four_bedroom))
         # Franklin and Grand Isle share the Burlington HUD area. Count each
         # area once and keep the sum to preserve half-dollar annual bases.
-        four_bedroom = where(statewide, four_bedroom[~statewide].sum(), four_bedroom)
+        hud_rents = where(
+            statewide, hud_rents[:, ~statewide].sum(axis=1, keepdims=True), hud_rents
+        )
+        bedrooms = clip(exemptions, 0, 4)
         # HUD adds 15% of the four-bedroom rent for each additional bedroom.
-        bedroom_percent = 100 + (100 * EXTRA_BEDROOM_FMR_INCREMENT) * (exemptions - 4.0)
-        annual_credit_base = where(
-            exemptions > 4,
-            four_bedroom[county_index]
+        bedroom_percent = 100 + (100 * EXTRA_BEDROOM_FMR_INCREMENT) * max_(
+            exemptions - 4.0, 0
+        )
+        annual_credit_base = (
+            hud_rents[bedrooms, county_index]
             * bedroom_percent
             * (MONTHS_IN_YEAR * (100 * p.fmr_rate))
-            / (10_000 * area_count),
-            fmr * MONTHS_IN_YEAR * p.fmr_rate,
+            / (10_000 * area_count)
         )
+        # Vermont's published rent rows through four bedrooms end in 2025.
+        if year <= 2025:
+            table_rent = p.fair_market_rent[bedrooms][safe_county]
+            annual_credit_base = where(
+                exemptions > 4,
+                annual_credit_base,
+                table_rent * MONTHS_IN_YEAR * p.fmr_rate,
+            )
         # The department rounds the credit amount to whole dollars, half up,
         # before applying the income phase-out: its 2021 calculator computes
         # ROUND(FMR * 12 * 10%, 0), and its published tables are whole dollars.

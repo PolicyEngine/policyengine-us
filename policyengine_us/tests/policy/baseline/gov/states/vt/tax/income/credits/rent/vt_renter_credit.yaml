@@ -103,8 +103,8 @@
     rent: 12_000
     state_code: VT
   output:
-    # $1,410 x 12 x 12.5% = $2,115.
-    vt_renter_credit: 2_115
+    # FY2026 Addison 2BR: $1,438 x 12 x 12.5% = $2,157.
+    vt_renter_credit: 2_157
 
 - name: test 9, Act 169 - taxable year 2027 returns to the 10% rate (full credit)
   period: 2027
@@ -117,8 +117,8 @@
     rent: 12_000
     state_code: VT
   output:
-    # $1,410 x 12 x 10% = $1,692.
-    vt_renter_credit: 1_692
+    # FY2026 Addison 2BR carried forward: $1,438 x 12 x 10% = $1,725.60.
+    vt_renter_credit: 1_726
 
 - name: test 9b, Act 169 - taxable year 2027 regular cap binds for high subsidized rent
   period: 2027
@@ -145,7 +145,8 @@
     rent: 12_000
     state_code: VT
   output:
-    vt_renter_credit: 1_692
+    # FY2026 Addison 2BR carried forward: $1,438 x 12 x 10% = $1,725.60.
+    vt_renter_credit: 1_726
 
 - name: test 11, out-of-state and unknown-county households in one simulation with a Chittenden County household.
   # defined_for masks the output but the formula still runs over every
@@ -630,19 +631,20 @@
     # (47,190 - 34,495) / (47,190 - 21,800) x 1,169 = 584.50.
     vt_renter_credit: 585
 
-- name: Addison, 1 person, 2026, full-credit base tie rounds half up
+- name: Addison, zero bedrooms, 2026, full-credit base tie rounds half up
   period: 2026
   input:
     vt_renter_credit_income: 5_000
     county: ADDISON_COUNTY_VT
     tax_unit_size: 1
+    exemptions_count: 0
     rent_is_shared_with_another_tax_unit: false
     housing_assistance: 0
     rent: 12_000
     state_code: VT
   output:
-    # 1,103 x 12 x the temporary 12.5% rate = 1,654.50.
-    vt_renter_credit: 1_655
+    # FY2026 Addison 0BR: $1,117 x 12 x 12.5% = $1,675.50.
+    vt_renter_credit: 1_676
 
 # The 2022 calculator's Calculator!G16 rounds this non-midpoint tie up:
 # https://tax.vermont.gov/sites/tax/files/documents/2022%20Renter%20Credit%20Website%20Calculator_1.xlsx

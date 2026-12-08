@@ -455,6 +455,22 @@
     # $105,000 is below the $108,225 limit. 10% of $12,000 paid rent is $1,200.
     vt_renter_credit: 1_200
 
+- name: Vermont subsidized credit ends above the partial-credit limit
+  period: 2024
+  input:
+    state_code: [VT, VT, VT]
+    county: [CHITTENDEN_COUNTY_VT, CHITTENDEN_COUNTY_VT, CHITTENDEN_COUNTY_VT]
+    tax_unit_size: [9, 9, 9]
+    exemptions_count: [9, 9, 9]
+    vt_renter_credit_income: [108_224, 108_225, 108_226]
+    rent: [12_000, 12_000, 12_000]
+    housing_assistance: [1, 1, 1]
+    rent_is_shared_with_another_tax_unit: [false, false, false]
+  output:
+    # FY2024 Chittenden VLI: $59,450 x 1.40 = $83,230, rounded up to $83,250.
+    # The 1.3 multiplier gives $108,225. Eligible claims get 10% of $12,000.
+    vt_renter_credit: [1_200, 1_200, 0]
+
 - name: Vermont uses the HUD extension at eight bedrooms
   period: 2025
   input:
@@ -518,6 +534,54 @@
     # FY2027 Burlington 4BR: round($2,845 x 1.75 x 12 x 10%) = $5,975.
     # $5,975 x $11,410 / $57,260 rounds to $1,191.
     vt_renter_credit: 1_191
+
+- name: Vermont uses the FY2027 rent in effect on June 30 for four bedrooms
+  period: 2027
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 8
+    exemptions_count: 4
+    vt_renter_credit_income: 100_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+  output:
+    # FY2027 Burlington 4BR: $2,845 x 12 x 10% = $3,414.
+    # $3,414 x ($111,410 - $100,000) / ($111,410 - $54,150) rounds to $680.
+    vt_renter_credit: 680
+
+- name: Act 169 uses the FY2026 rents before applying the temporary cap
+  period: 2026
+  input:
+    state_code: [VT, VT]
+    county: [CHITTENDEN_COUNTY_VT, CHITTENDEN_COUNTY_VT]
+    tax_unit_size: [4, 4]
+    exemptions_count: [3, 4]
+    vt_renter_credit_income: [0, 0]
+    rent: [12_000, 12_000]
+    housing_assistance: [0, 0]
+    rent_is_shared_with_another_tax_unit: [false, false]
+  output:
+    # FY2026 Burlington 3BR and 4BR: $2,745 and $2,833 x 12 x 12.5% give
+    # $4,117.50 and $4,249.50, above the $3,250 cap.
+    vt_renter_credit: [3_250, 3_250]
+
+- name: Vermont averages the FY2026 one-bedroom HUD rents for Franklin and Grand Isle
+  period: 2026
+  input:
+    state_code: [VT, VT]
+    county: [FRANKLIN_COUNTY_VT, GRAND_ISLE_COUNTY_VT]
+    tax_unit_size: [1, 1]
+    exemptions_count: [1, 1]
+    vt_renter_credit_income: [0, 0]
+    rent: [12_000, 12_000]
+    housing_assistance: [0, 0]
+    rent_is_shared_with_another_tax_unit: [false, false]
+  output:
+    # The 12 HUD area rents total $13,538. $13,538 / 12 x 12 x 12.5%
+    # gives $1,692.25 before rounding.
+    vt_renter_credit: [1_692, 1_692]
 
 - name: Vermont applies the Act 169 maximum to taxable year 2026 rent
   period: 2026

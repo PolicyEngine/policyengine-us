@@ -1,4 +1,4 @@
-description: HUD FY2027 monthly four-bedroom rents for Vermont areas, used to size rents above four bedrooms.
+description: HUD FY2027 monthly four-bedroom rents for Vermont areas, used for four or more bedrooms.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
