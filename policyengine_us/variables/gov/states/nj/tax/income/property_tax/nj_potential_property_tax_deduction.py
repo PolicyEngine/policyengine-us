@@ -8,25 +8,33 @@ class nj_potential_property_tax_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://law.justia.com/codes/new-jersey/2022/title-54a/section-54a-3a-17/",
-        "https://www.state.nj.us/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=25",
+        # N.J.S.A. 54A:3A-18 (renter deduction).
+        "https://pub.njleg.gov/bills/2018/AL18/45_.HTM",
+        # N.J.S.A. 54A:3A-17 and 54A:3A-19 (homeowner and combined deductions).
+        "https://pub.njleg.gov/Bills/2024/PL24/88_.HTM",
     )
     defined_for = "nj_property_tax_deduction_eligible"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.deductions.property_tax
 
-        # property_tax amount calculation follows NJ-1040 form Worksheet G
         rent = add(tax_unit, period, ["rent"])
         ptax = add(tax_unit, period, ["real_estate_taxes"])
-        property_tax = ptax + rent * p.qualifying_rent_fraction
+        qualifying_rent = rent * p.qualifying_rent_fraction
 
-        # if filing separate but maintain same home, halve property_tax amount
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         cohabitating = tax_unit("cohabitating_spouses", period)
-        property_tax = property_tax / (1 + separate * cohabitating)
 
-        # limit property_tax amount
-        limit = p.limit / (1 + separate * cohabitating)
-        return min_(property_tax, limit)
+        # Candidate: us-nj:property-tax-deduction-separate-renters
+        # N.J.S.A. 54A:3A-18(b) gives separate filers half of the capped
+        # renter deduction, including when they live apart.
+        rent_share = where(
+            separate & ~cohabitating,
+            min_(qualifying_rent, p.limit) / 2,
+            qualifying_rent,
+        )
+
+        # Separate filers sharing a home split the capped deduction once.
+        shared_home_separate = separate & cohabitating
+        return min_(ptax + rent_share, p.limit) / (1 + shared_home_separate)

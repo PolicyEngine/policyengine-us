@@ -12,8 +12,10 @@ metadata:
       href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=32
     - title: Instructions for Form NJ-1040 (Worksheet H, Line 2)
       href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=32
-    - title: 2025 NJ-1040 Instructions (Worksheet H, Line 2)
-      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=32
+    - title: N.J.S.A. 54A:3A-18(a)–(b) (P.L. 2018, c. 45, § 2)
+      href: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
+    - title: N.J.S.A. 54A:3A-17 and 54A:3A-19 (P.L. 2024, c. 88, §§ 22–23)
+      href: https://pub.njleg.gov/Bills/2024/PL24/88_.HTM
 
 values:
   2021-01-01: 15_000
