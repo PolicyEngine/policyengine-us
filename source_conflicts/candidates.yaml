@@ -7241,6 +7241,38 @@ candidates:
     specific text is a manual and the SSI clause a statute. If the ruling follows the statute, set MN false in both
     settings and re-expect Minnesota in Case 17 of medicaid_optional_senior_or_disabled_uses_couple_standard.yaml and
     Case 6 of medicaid_medically_needy_uses_couple_standard.yaml.
+- id: us-mn:marriage-credit-income-minimums
+  program: income-tax
+  years:
+    from: 2021
+    to: 2026
+    type: tax
+  question: Do the Schedule M1MA income floors eliminate a positive credit under the statutory calculation?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subds. 2 and 3
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675
+  - kind: form
+    citation: 2021 Schedule M1MA, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_21.pdf#page=1
+  - kind: form
+    citation: 2025 Schedule M1MA, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ma-25.pdf#page=1
+  - kind: form
+    citation: 2026 Schedule M1MA final draft, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1ma-26.pdf#page=1
+  readings:
+    statute: A married couple filing jointly may claim the positive difference between joint tax and the two hypothetical
+      single taxes. The commissioner publishes a table showing the credit computed under the statute.
+    other: Schedule M1MA tells joint filers to stop if they are below either the lesser-earner or joint taxable income floor.
+  example: In 2026, $48,900 of joint taxable income split evenly between the spouses produces a $2.90 credit under the
+    statute. Schedule M1MA stops the calculation because the joint taxable income is below $49,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/mn_marriage_credit.py
+    prs: []
+  state: ruled
 - id: us-mn:k12-subtraction-grade-cap-default
   program: income-tax
   years:
