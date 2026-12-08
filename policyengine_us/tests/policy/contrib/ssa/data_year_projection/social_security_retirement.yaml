@@ -4,7 +4,7 @@
 # calculation as
 # tests/policy/baseline/gov/ssa/ss/social_security_retirement_projected.yaml.
 # Each distinct parameter override combination retains a full model in Core's
-# cache, so this file holds five cases, four with overrides.
+# cache, so this file's six cases use four override combinations.
 
 - name: With the switch off, reported benefits grow by IRS SOI benefits per capita
   period: 2029
@@ -41,10 +41,12 @@
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
       claimed_at_62_age_66:
-        # With a claim age, the PIA-ratio lever has a factor other than 1 for
-        # this record.
+        # With a claim age and a matching 2024 reported amount, the PIA-ratio
+        # lever has a factor other than 1 for this record (checked in the next
+        # case), so the benefit shows the projection does not apply it on top.
         age: 66
         social_security_retirement_claim_age_months: 744
+        social_security_retirement_reported: {2024: 20_000}
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
       claimed_at_62_age_70:
@@ -57,6 +59,25 @@
     # not apply it a second time.
     social_security_retirement:
       [25_149.78, 23_923.44, 25_426.25, 23_732.68, 23_822.48]
+
+- name: The PIA-ratio lever has a factor the projection does not apply
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    gov.contrib.ssa.pia.in_effect: true
+    gov.contrib.ssa.pia.factors.first: 0.95
+    age: 66
+    social_security_retirement_claim_age_months: 744
+    social_security_retirement_reported: {2024: 20_000}
+    social_security_retirement_data_year: 2024
+    social_security_retirement_data_year_reported: 20_000
+  output:
+    # The factor is the model's own value, not an independent calculation;
+    # the case checks only that it differs from 1. The benefit is the
+    # independent value above.
+    social_security_retirement_pia_ratio_factor: 1.0218
+    social_security_retirement: 23_732.68
 
 - name: A higher full retirement age reduces benefits claimed before it
   period: 2029

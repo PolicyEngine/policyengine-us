@@ -1153,6 +1153,14 @@ class SPMSimulationMixin:
         # measurement/resource outputs here without loading the population twice.
         # Household situation overrides remain available for model unit tests;
         # public consumers validate their household input contract separately.
+        if getattr(self, "is_over_dataset", False):
+            # Nor may a dataset route Social Security retirement records around
+            # the data-year projection's checks.
+            from policyengine_us.tools.social_security.data_year_projection import (
+                check_dataset_input,
+            )
+
+            check_dataset_input(self, variable_name, period)
         if (
             getattr(self, "is_over_dataset", False)
             and variable_name in REJECTED_DATASET_INPUTS

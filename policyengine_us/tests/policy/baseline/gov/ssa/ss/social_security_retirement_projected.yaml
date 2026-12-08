@@ -1,8 +1,9 @@
 # Stage 1 projection of reported retirement benefits from the data year each
 # record stores (2024 below) to the scoring year. A record states its data year
 # and data-year amount in social_security_retirement_data_year and
-# social_security_retirement_data_year_reported; given only for the scoring
-# year, its age is held fixed.
+# social_security_retirement_data_year_reported. Its age in the data year is
+# social_security_retirement_data_year_age where given and its age in the
+# scoring year otherwise (held fixed).
 # Expected values come from an independent calculation from the raw parameter
 # values: NAWI (gov.ssa.nawi), bend points (2026 and earlier from
 # gov.ssa.social_security.pia.bend_points; later 180 and 1,085 x
@@ -108,11 +109,13 @@
     gov.simulation.project_reported_social_security_retirement: true
     people:
       from_62:
-        age: {2024: 62, 2029: 67}
+        age: 67
+        social_security_retirement_data_year_age: 62
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
       from_70:
-        age: {2024: 70, 2029: 75}
+        age: 75
+        social_security_retirement_data_year_age: 70
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
   output:
@@ -197,15 +200,14 @@
     gov.simulation.project_reported_social_security_retirement: true
     people:
       fixed_age_claimed_at_62:
-        # Its age is given only for 2029, while another record's is given for
-        # 2024 too: its 2024 entry is filled in and inconsistent with age 70 in
-        # 2029, so its 2029 age is used.
+        # No data-year age, so its age in 2024 is its age in 2029.
         age: 70
         social_security_retirement_claim_age_months: 744
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
       aging:
-        age: {2024: 70, 2029: 75}
+        age: 75
+        social_security_retirement_data_year_age: 70
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
       also_survivor:
@@ -237,7 +239,7 @@
     social_security_retirement: 26_390.27
     social_security_survivors: 0
 
-- name: A record that ages may carry its birth year
+- name: A record whose age advances by the years since may carry calendar years
   period: 2029
   absolute_error_margin: 0.01
   input:
@@ -246,10 +248,62 @@
       aging_with_birth_year:
         # 2029 - 75 = 1954, the cohort of age 70 in 2024, so the birth year
         # belongs to 2029 too.
-        age: {2024: 70, 2029: 75}
+        age: 75
+        social_security_retirement_data_year_age: 70
         birth_year: 1954
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
+      aging_with_entitlement_year:
+        age: 75
+        social_security_retirement_data_year_age: 70
+        social_security_retirement_entitlement_year: 2024
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      fixed_age_with_its_own_birth_year:
+        # 70 in 2029 is the 1959 cohort, so a birth year of 1959 belongs to
+        # 2029, not to the 2024 record this one stands in for.
+        age: 70
+        birth_year: 1959
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
   output:
-    social_security_retirement_projected_from_data_year: true
-    social_security_retirement: 22_893.19
+    social_security_retirement_projected_from_data_year: [true, true, true]
+    social_security_retirement: [22_893.19, 22_893.19, 24_613.62]
+
+- name: Records with reported-route inputs pay the public amount with the switch on
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      data_year_alone:
+        # A data year without a data-year amount, as a year file stores a
+        # record that was mixed in its data year.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_reported: 26_000
+      claim_age_above_age:
+        # No age in 2024 up to 66 pays a claim at 70.
+        age: 66
+        social_security_retirement_claim_age_months: 840
+        social_security_retirement_reported: 26_000
+  output:
+    social_security_retirement_projected_from_data_year: [false, false]
+    social_security_retirement: [26_000, 26_000]
+
+- name: A household situation may supply a final override beside data-year inputs
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      final_override:
+        # The public amount beside its reported twin pays without the
+        # projection or its checks. A dataset may not store this.
+        age: 70
+        social_security_retirement: 26_000
+        social_security_retirement_reported: 26_000
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security: 26_000

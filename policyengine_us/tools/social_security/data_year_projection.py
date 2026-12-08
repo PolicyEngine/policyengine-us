@@ -26,7 +26,8 @@ effective each December from E through y - 1, the COLAs in a year-y payment
 (42 USC 415(a)(1)(B), 415(b)(3)), so the PIA formula is homogeneous of degree
 one in them, up to the rounding of published bend points. A record whose age
 stays fixed between d and t therefore keeps its place in a later cohort's
-wage-indexed distribution. A record that ages keeps its cohort and gets COLAs.
+wage-indexed distribution. A record whose age advances by t - d keeps its
+cohort and gets COLAs.
 
 The data year d and the amount b_d come only from two inputs stored under
 names distinct from the public retirement amount,
@@ -35,53 +36,95 @@ names distinct from the public retirement amount,
 data year itself, a dataset extended from it, or a standalone projected-year
 file) carries both. The projection never infers d from which years hold
 inputs: a standalone year file would then give d = t and silently project
-nothing. It fails closed instead (``check_data_year_inputs``,
-``projection_basis`` and ``social_security_retirement_base``):
+nothing. The record's age in d is
+``social_security_retirement_data_year_age`` where supplied, and its age in
+t otherwise, since a projected-year file holds ages fixed; a record that ages
+between d and t supplies it. The projection never reads ages in d from
+``age`` inputs for d: in a household situation, a person without one reads
+the default age that another person's input fills in. Ages must be single
+years: a top-coded 80 or 85 would put every such record in one cohort. The
+size of that error depends on the ages behind the top code and is not
+measured here.
 
-- a negative or non-finite data-year amount, a negative data year, and a
-  data-year amount without a data year raise;
+The projection fails closed (``check_dataset_input``,
+``check_data_year_inputs``, ``projection_basis`` and
+``social_security_retirement_base``):
+
+- a dataset that stores a Stage 1 output raises as it loads. So does one
+  that stores a final override of the public amount for any year while it
+  stores a data-year input for any year, or for a year in which the switch is
+  on: ``social_security_retirement`` beside
+  ``social_security_retirement_reported`` as it loads,
+  ``social_security_retirement`` set after loading, or
+  ``social_security_retirement_base``. A final override pays without the
+  projection and these checks. Household situations may still supply final
+  overrides;
+- a negative or non-finite data-year amount, a negative data year or
+  data-year age, and a data-year amount or age without a data year raise. So
+  does a dataset that stores a data year but no data-year amount in any year:
+  a data year without an amount keeps a record on the reported route only
+  where the dataset says so, a zero amount, beside the column. The check is
+  by column, not by record;
 - where the dataset holds d, a data-year amount in t that differs from the
-  record's data-year amount stored for d raises: the amount reported in d is
-  one number in every year's file;
+  record's data-year amount stored for d raises, a zero included: the amount
+  reported in d is one number in every year's file;
+- a data-year age above the age in t, or below it by more than t - d + 1,
+  raises; for a data year equal to t, so does any data-year age other than
+  the age in t. On a dataset that stores ages for years from d to t, so does
+  a stored age that does not fit: other than the data-year age (the age in t
+  where none is supplied) in d, or, after d, outside the range from the
+  data-year age to the age in t (other than the age in t where none is
+  supplied). A dataset that ages records must say so;
 - a record with a data-year amount and a public retirement amount for the
-  scoring year raises, unless its reported input in d equals the data-year
-  amount, as in a dataset extended from its data year (only the input in d
-  is compared). A dataset that holds d (extended, multi-year, or an annual
-  family carrying its history from d) can therefore store both forms, which
-  this check accepts under either switch setting; with the switch on, a
-  dataset run still needs the reweighting marker below. A standalone year
-  file for t holds no input for d, so it must store each record in one form;
+  scoring year raises, unless its reported input in d is positive and equals
+  the data-year amount, as in a dataset extended from its data year (only the
+  input in d is compared). A dataset that holds d (extended, multi-year, or
+  an annual family carrying its history from d) can therefore store both
+  forms, which this check accepts under either switch setting; with the
+  switch on, a dataset run still needs the reweighting marker below. A
+  standalone year file for t holds no input for d, so it must store each
+  record in one form;
 - a record stored only in data-year form raises if it is not projected
   (the switch is off, or Stage 1 does not cover it);
 - with the switch on, a record that Stage 1 covers in the scoring year and
-  that has a public retirement amount but no data-year amount raises;
-- a record with an earlier data year whose age is held fixed stands in for a
-  later cohort in t, so a calendar-year input it holds in t belongs to d:
-  ``birth_year``, a component's worker eligibility, entitlement or first COLA
-  year, ``social_security_worker_computation_year``, or a household
-  calculator birth, eligibility, entitlement or death date or year (fixed for
-  all years). It raises, whatever the switch, since the PIA-ratio and
-  joint-COLA levers read those inputs. A record that ages may carry them.
-  Where ``age`` has no input for d, as in a household situation or a year
-  file, a record reads as fixed-age; a situation that ages a record gives its
-  age for d. Only records with a data-year amount are checked: a
-  survivor-only record, or a retirement record stored only in public form,
-  is not;
+  that has a public retirement amount but no data year raises. A data year
+  without a data-year amount keeps a record on the reported route: a
+  standalone year file stores so a record that was mixed in d, where the
+  engine cannot see d;
+- a record from an earlier data year whose cohort moves between d and t
+  stands in for a later cohort in t, so a calendar-year input it holds in t
+  belongs to d: ``birth_year`` other than t minus the age in t, a
+  component's worker eligibility, entitlement or first COLA year,
+  ``social_security_worker_computation_year``, or a household calculator
+  birth, eligibility, entitlement or death date or year (fixed for all
+  years). It raises, whatever the switch, since the PIA-ratio and joint-COLA
+  levers read those inputs. The cohort moves unless the age advances by
+  exactly t - d: a fixed-age record moves t - d cohorts, and one whose age
+  advances by other than t - d moves by the difference. A record whose age
+  advances by t - d may carry calendar years. Only records with a data year
+  are checked: a survivor-only record, or a retirement record stored only in
+  public form, is not;
 - with the switch on, a dataset run that would project a record from an
   earlier data year raises unless its household's ``projected_year_reweighted``
-  is true for t: without reweighting to projected population totals, projected
-  retirement benefits fall below the total that the other components follow.
-  The marker holds only in a year whose file sets it. Household situations
-  have no weights and are exempt.
+  is an input for t and true: without reweighting to projected population
+  totals by age and sex, projected retirement benefits fall below the total
+  that the other components follow. Extension drops the marker from the years
+  it generates, and a value carried from an earlier year's input does not
+  count. Household situations have no weights and are exempt.
+
+Two limits. The checks on stored inputs run as each input is stored, so a
+switch turned on after a dataset loads (a reform Core applies after loading,
+or a later parameter change) is not checked against the final overrides
+already stored; turn it on in the system the dataset loads into. And on a
+branch, an input stored after a calculation drops that result only where the
+calculation read it, or found no data-year input stored at all: the checks'
+other lookups of which years hold an input (the data-year amount, the
+reported amount, ages, other benefits, calendar dates and the marker) are not
+redone.
 
 Every other attribute (source, worker links, supplied years, claim age) is
 read in the scoring year; other benefits are read in t, and in d where the
-dataset holds d. The age in d is the record's age in d
-where ``age`` has inputs for d and that age is consistent with its age in t
-(no older, and at most t - d + 1 years younger); otherwise it is the age in t,
-since a projected-year file holds ages fixed. Ages must be single years: a
-top-coded 80 or 85 would put every such record in one cohort. The size of
-that error depends on the ages behind the top code and is not measured here.
+dataset holds d.
 
 Under current law b_t equals b_d when t equals d. Reforms move b_t through:
 
@@ -99,13 +142,14 @@ The statute fixes the factor for a claim month, not the month a later cohort
 claims in, so every convention is an assumption. Without a supplied claim
 age (``statutory_claim_months``), claim months are the lesser of 12 times
 the record's age in d and the statutory FRA of the record's cohort in each
-year (E_d in d, E_t in t). A record that ages keeps its claim age; a
-fixed-age record claims at the later cohort's FRA, or at its age in d if
-younger. The claiming factor is 1 in d and in t for every record 67 or older
-in d, the highest FRA. From data years 2021 on, those are the only records at
-or above their own cohort's FRA in d; from earlier data years, a record at its
-own cohort's FRA but below a later cohort's keeps its claim months and gets a
-factor below 1 in t. The convention is close to holding the claiming factor
+year (E_d in d, E_t in t). A record whose age advances by t - d keeps its
+claim age; a fixed-age record claims at the later cohort's FRA, or at its
+age in d if younger. Under current law the claiming factor is 1 in d and in t for every
+record 67 or older in d, the highest FRA. From data years 2021 on, those are
+the only records at or above their own cohort's FRA in d; from earlier data
+years, a record at or above its own cohort's FRA whose 12 times age is below
+a later cohort's FRA claims at 12 times its age in d and gets a factor below
+1. The convention is close to holding the claiming factor
 at each age. From a 2024 data year the two differ only at ages 65 and 66,
 whose 1959 and 1958 cohorts have an FRA of 66 and 10 or 8 months, against 66
 and 10 months (1959) or 67 (1960 and later) for the later cohort. A supplied
@@ -126,21 +170,26 @@ four; nothing re-solves that factor against a smaller total. Outside Stage 1:
 
 - records whose age in d or t is under 62, or that reach 62 before 1983;
 - records whose data year is later than the scoring year;
-- records that report a survivor, dependent or disability benefit in t, or
-  in d where the dataset holds d. Such a mixed record stays on the reported
-  route for every component, since its retirement amount does not identify an
-  own-worker PIA;
+- records with a survivor, dependent or disability benefit in t, or in d
+  where the dataset holds d: a reported amount, a final override of the
+  public amount, or a calculated source. Such a mixed record stays on the
+  reported route for every component, since its retirement amount does not
+  identify an own-worker PIA;
+- records with a data year and no data-year amount;
 - records linked to another worker, or with a supplied eligibility or
-  computation year (a fixed-age record from an earlier data year with such a
-  year raises instead, above);
+  computation year (a record from an earlier data year whose cohort moves
+  raises instead, above);
 - records with a calculated source;
-- a supplied claim age outside 62 to 70, or above the record's age in d.
+- a supplied claim age outside 62 to 70, or above the record's age in d
+  (a supplied claim age above the age in t leaves a record uncovered).
 
 The early-retirement reduction uses the statutory 5/9 and 5/12 percent a month,
 not the ``reduction_rates`` parameter, so a reform to those rates does not move
 Stage 1; nor does a reform to the maximum delayed-credit years, since claim
-ages stop at 70 (42 USC 402(w)). PIA and benefit amounts are not truncated
-to the dime: this is a population approximation, as in the PIA-ratio lever.
+ages stop at 70 (42 USC 402(w)). The statute rounds AIME down to the dollar,
+the PIA down to the dime and the monthly benefit down to the dollar
+(42 USC 415(b)(1), 415(a)(1)(A), 415(g)); Stage 1 rounds none of them: this
+is a population approximation, as in the PIA-ratio lever.
 Law changes between d and t outside the formula path carry b_d's treatment
 forward: an amount the windfall elimination provision reduced in d stays
 reduced after its repeal (Social Security Fairness Act, Pub. L. 118-273), as
@@ -152,15 +201,17 @@ beneficiaries an amount reported for 2025 can include back pay and overstate
 twelve months of benefits.
 
 A data year must describe the record the same way in every route. A record
-with a survivor, dependent or disability amount in d is mixed only where the
-dataset holds d, so a year file for t that drops that amount would project it
-alone but not in its family; year files store such records in public form.
+with a survivor, dependent or disability benefit in d is mixed only where the
+dataset holds d, so a year file for t that drops that benefit would project
+it alone but not in its family; year files store such a record with its data
+year and no data-year amount, which keeps it on the reported route in both.
 """
 
 from datetime import date
 from fractions import Fraction
 
 import numpy as np
+from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.periods import YEAR
 from policyengine_core.periods import period as to_period
 
@@ -178,7 +229,7 @@ from policyengine_us.tools.social_security.parameters import (
     bend_points_at,
     formula_path_at,
 )
-from policyengine_us.tools.period_branch import has_input
+from policyengine_us.tools.period_branch import _input_keys, has_input
 from policyengine_us.tools.social_security.pia import compute_pia, has_active_reform
 from policyengine_us.tools.social_security_benefit_levers import (
     SocialSecurityBenefitSource,
@@ -200,30 +251,122 @@ def _input_years(simulation, name):
     }
 
 
+def _has_inputs(simulation, name):
+    """Whether any period of ``name`` holds an input this branch reads."""
+    holder = simulation.get_holder(name)
+    return bool(holder.get_input_periods(simulation.branch_name))
+
+
 def _same_amount(a, b):
     return np.abs(a - b) <= np.maximum(0.01, 1e-6 * np.abs(b))
 
 
-def _data_year_age(person, period, year, mask):
+DATA_YEAR_INPUTS = (
+    f"{PREFIX}_data_year",
+    f"{PREFIX}_data_year_reported",
+    f"{PREFIX}_data_year_age",
+)
+# Stage 1's outputs. A stored one would freeze the projection against reforms
+# or route records around the checks below.
+PROJECTION_OUTPUTS = frozenset(
+    {
+        f"{PREFIX}_projected",
+        f"{PREFIX}_projected_from_data_year",
+        f"{PREFIX}_data_year_pia",
+        f"{PREFIX}_projection_assumed_claim_age",
+    }
+)
+_PUBLIC_TWINS = (PREFIX, f"{PREFIX}_reported")
+# Stored, this replaces the formula that applies Stage 1 and runs its checks.
+_BASE = f"{PREFIX}_base"
+
+
+def _switch_on(simulation, period):
+    parameters = simulation.tax_benefit_system.parameters(to_period(period).start)
+    return bool(parameters.gov.simulation.project_reported_social_security_retirement)
+
+
+def check_dataset_input(simulation, name, period):
+    """Raise for a dataset input that would bypass the data-year checks.
+
+    A dataset must not store a Stage 1 output. Nor may it store a final
+    override of the retirement amount, which pays without the projection or
+    its checks, while it stores a data-year input for any period (core
+    carries those forward into later years) or while the projection is on:
+
+    - the public amount beside its ``_reported`` twin, as a dataset loads;
+    - the public amount set after loading, which stays visible as a final
+      override (a public amount stored while loading moves to its source
+      branch, where the reported route reads it);
+    - ``social_security_retirement_base``.
+
+    ``set_input`` calls this on datasets before each store, so whichever of
+    those inputs comes last raises. Household situations may still supply
+    final overrides.
+    """
+    if name in PROJECTION_OUTPUTS:
+        raise ValueError(
+            f"Dataset supplies {name}, an output of the Social Security "
+            "retirement data-year projection. Store "
+            "social_security_retirement_data_year and "
+            "social_security_retirement_data_year_reported instead."
+        )
+    watched = _PUBLIC_TWINS + DATA_YEAR_INPUTS + (_BASE,)
+    if name not in watched:
+        return
+    from policyengine_us.tools.social_security_inputs import (
+        _SOURCE_BRANCH,
+        _initial_social_security_writes,
+    )
+
+    periods = {other: set() for other in watched}
+    for input_name, branch_name, input_period in _input_keys(simulation):
+        # A public amount routed to its source branch is no final override.
+        if input_name in periods and not branch_name.startswith(_SOURCE_BRANCH):
+            periods[input_name].add(input_period)
+    periods[name].add(to_period(period))
+    public, reported = _PUBLIC_TWINS
+    if _initial_social_security_writes.get() is None:
+        overrides = set(periods[public])
+    else:
+        overrides = periods[public] & periods[reported]
+    overrides |= periods[_BASE]
+    if not overrides:
+        return
+    data_year = any(periods[other] for other in DATA_YEAR_INPUTS)
+    switched = {each for each in overrides if _switch_on(simulation, each)}
+    if not (data_year or switched):
+        return
+    years = ", ".join(
+        sorted(str(each) for each in (overrides if data_year else switched))
+    )
+    reason = (
+        "beside data-year inputs"
+        if data_year
+        else "while gov.simulation.project_reported_social_security_retirement is on"
+    )
+    raise ValueError(
+        "Dataset stores a final override of social_security_retirement for "
+        f"{years} {reason}: social_security_retirement with "
+        "social_security_retirement_reported, social_security_retirement set "
+        "after loading, or social_security_retirement_base. A final override "
+        "pays without the projection and skips the data-year checks; store "
+        "social_security_retirement_reported instead."
+    )
+
+
+def _data_year_age(person, period):
     """Each record's age in t and in its data year.
 
-    The age in d is the record's input for d where ``age`` has one and it is
-    consistent with the age in t (no older, and at most t - d + 1 years
-    younger); otherwise the age in t, since a projected-year file holds ages
-    fixed.
+    The age in d is ``social_security_retirement_data_year_age`` where the
+    record supplies it (above zero), and its age in t otherwise, since a
+    projected-year file holds ages fixed. Ages in d are never read from
+    ``age`` inputs for d: in a household situation, a person without one
+    would read the default age that another person's input there fills in.
     """
-    t = period.start.year
     age_now = np.floor(person("age", period)).astype(int)
-    age_then = age_now.copy()
-    age_years = _input_years(person.simulation, "age")
-    for y in np.unique(year[mask]):
-        y = int(y)
-        if y == t or y not in age_years:
-            continue
-        age_y = np.floor(person("age", to_period(y))).astype(int)
-        consistent = (age_y <= age_now) & (age_y >= age_now - (t - y) - 1)
-        age_then = np.where(mask & (year == y) & consistent, age_y, age_then)
-    return age_now, age_then
+    supplied = np.asarray(person(f"{PREFIX}_data_year_age", period), dtype=int)
+    return age_now, np.where(supplied > 0, supplied, age_now)
 
 
 # Calendar-year inputs the Social Security levers read: input-only years
@@ -263,23 +406,30 @@ def _supplied_dates(values):
     )
 
 
-def _carried_calendar_inputs(person, period, year, stored):
-    """Fixed-age records from an earlier data year that hold a calendar-year
-    input in t, which belongs to d."""
+def _carried_calendar_inputs(person, period, year, tagged, age_now, age_then):
+    """Records from an earlier data year whose cohort moves between d and t
+    and that hold a calendar-year input in t, which belongs to d's cohort.
+
+    The cohort moves unless the age advances by exactly t - d: a fixed-age
+    record stands in for a cohort t - d years later, and a record whose age
+    advances by less moves by the difference. A ``birth_year`` equal to t
+    minus the age in t belongs to t's cohort and does not count.
+    """
     t = period.start.year
-    earlier = stored & (year < t)
-    if not np.any(earlier):
-        return earlier
-    age_now, age_then = _data_year_age(person, period, year, earlier)
+    moved = tagged & (year < t) & ((t - age_now) != (year - age_then))
+    if not np.any(moved):
+        return moved
+    simulation = person.simulation
     calendar = np.zeros(person.count, dtype=bool)
-    if has_input(person.simulation, "birth_year", period):
-        calendar |= np.asarray(person("birth_year", period)) > 0
+    if has_input(simulation, "birth_year", period):
+        birth = np.asarray(person("birth_year", period))
+        calendar |= (birth > 0) & (birth != t - age_now)
     for name in CALENDAR_YEAR_INPUTS:
         calendar |= np.asarray(person(name, period)) > 0
     for name in CALENDAR_DATE_INPUTS:
-        if has_input(person.simulation, name, period):
+        if has_input(simulation, name, period):
             calendar |= _supplied_dates(person(name, period))
-    return earlier & (age_then == age_now) & calendar
+    return moved & calendar
 
 
 def check_data_year_inputs(person, period):
@@ -288,41 +438,76 @@ def check_data_year_inputs(person, period):
 
     Raises, whatever the switch, for:
 
-    - a negative or non-finite data-year amount, or a negative data year;
-    - a data-year amount without a data year;
+    - a negative or non-finite data-year amount, or a negative data year or
+      data-year age;
+    - a data-year amount or age without a data year, and a dataset with a
+      data year but no data-year amount in any year;
     - a data-year amount that differs from the record's data-year amount
-      stored for its data year, where the dataset holds that year;
+      stored for its data year, where the dataset holds that year, including
+      an amount dropped to zero;
+    - a data-year age above the age in t, or below it by more than t - d + 1
+      (other than the age in t when d equals t); and, on a dataset that
+      stores ages for years from d to t, a stored age other than the
+      data-year age (the age in t when none is supplied) in d, or outside the
+      range from it to the age in t after d;
     - a record that holds a data-year amount and a different public amount
       for the scoring year. A public amount counts as the same when the
-      record's reported input in its data year equals its data-year amount,
-      as in a dataset extended from that year; only the input in the data
-      year is compared. A public amount of zero counts as none;
-    - a fixed-age record from an earlier data year that holds a calendar-year
-      input in the scoring year.
+      record's reported input in its data year is positive and equals its
+      data-year amount, as in a dataset extended from that year; only the
+      input in the data year is compared. A public amount of zero counts as
+      none;
+    - a record from an earlier data year whose cohort moves between d and t
+      and that holds a calendar-year input in the scoring year.
 
-    The checks cost nothing when no record has a data-year input.
+    The checks read no data-year array when no data-year input is stored for
+    any period.
     """
     n = person.count
+    simulation = person.simulation
+    if not any(_has_inputs(simulation, name) for name in DATA_YEAR_INPUTS):
+        # Record the reads skipped here, so a branch that later stores a
+        # data-year input drops this result, as it would after a read.
+        history = simulation._get_store_history()
+        for name in DATA_YEAR_INPUTS:
+            history.record_derived(name, next_sequence_number())
+        return np.zeros(n, dtype=bool)
     year = np.asarray(person(f"{PREFIX}_data_year", period), dtype=int)
     amount = np.asarray(person(f"{PREFIX}_data_year_reported", period), dtype=float)
-    if not (np.any(year != 0) or np.any(amount != 0)):
-        return np.zeros(n, dtype=bool)
-    if np.any(~np.isfinite(amount) | (amount < 0)) or np.any(year < 0):
+    supplied_age = np.asarray(person(f"{PREFIX}_data_year_age", period), dtype=int)
+    if (
+        np.any(~np.isfinite(amount) | (amount < 0))
+        or np.any(year < 0)
+        or np.any(supplied_age < 0)
+    ):
         raise ValueError(
             "Social Security retirement data-year amounts must be finite and "
-            "nonnegative, and data years nonnegative"
+            "nonnegative, and data years and data-year ages nonnegative"
         )
     stored = amount > 0
-    if np.any(stored & (year == 0)):
+    tagged = year > 0
+    untagged = (stored | (supplied_age > 0)) & ~tagged
+    if np.any(untagged):
         raise ValueError(
-            f"{int((stored & (year == 0)).sum())} records store a Social "
-            "Security retirement data-year amount without "
-            "social_security_retirement_data_year."
+            f"{int(untagged.sum())} records store a Social Security retirement "
+            "data-year amount or age without social_security_retirement_data_year."
+        )
+    if (
+        simulation.is_over_dataset
+        and np.any(tagged)
+        and not _has_inputs(simulation, f"{PREFIX}_data_year_reported")
+    ):
+        raise ValueError(
+            "Dataset stores social_security_retirement_data_year but no "
+            "social_security_retirement_data_year_reported in any year. A data "
+            "year without an amount keeps a record on the reported route only "
+            "beside that column: store the amount, zero for a record that "
+            "stays on the reported route."
         )
     t = period.start.year
-    amount_years = _input_years(person.simulation, f"{PREFIX}_data_year_reported")
+    earlier = tagged & (year < t)
+    amount_years = _input_years(simulation, f"{PREFIX}_data_year_reported")
     changed = np.zeros(n, dtype=bool)
-    for y in np.unique(year[stored & (year < t)]):
+    for y in np.unique(year[earlier]):
         y = int(y)
         if y not in amount_years:
             continue
@@ -337,16 +522,58 @@ def check_data_year_inputs(person, period):
             "stored for the data year. The amount reported in the data year is "
             "the same in every year's file; do not uprate it."
         )
+    age_now, age_then = _data_year_age(person, period)
+    dated = tagged & (year <= t)
+    # One year of slack for a birthday between the two reference dates,
+    # except in the data year itself.
+    lowest = age_now - (t - year) - (year < t)
+    impossible = dated & ((age_then > age_now) | (age_then < lowest))
+    if np.any(impossible):
+        raise ValueError(
+            f"{int(impossible.sum())} records give a Social Security retirement "
+            f"data-year age above their age in {t}, below it by more than one "
+            "year plus the years since their data year, or, for a data year of "
+            f"{t}, other than their age in {t}."
+        )
+    if simulation.is_over_dataset and np.any(earlier):
+        # Ages stored for any year from d to t must fit the data-year age:
+        # equal to it in d, between it and the age in t after d. A record
+        # without one is fixed-age, so its stored ages equal its age in t.
+        supplied = supplied_age > 0
+        differs = np.zeros(n, dtype=bool)
+        for y in sorted(_input_years(simulation, "age")):
+            held = earlier & (year <= y) & (y < t)
+            if not np.any(held):
+                continue
+            stored_age = np.floor(person("age", to_period(y))).astype(int)
+            later = np.where(
+                supplied,
+                (stored_age < age_then) | (stored_age > age_now),
+                stored_age != age_now,
+            )
+            differs |= held & np.where(year == y, stored_age != age_then, later)
+        if np.any(differs):
+            raise ValueError(
+                f"{int(differs.sum())} records have an age stored for a year "
+                "from their Social Security retirement data year on that does "
+                "not fit their data-year age "
+                "(social_security_retirement_data_year_age, or their age in "
+                f"{t} where that is not supplied): it must equal that age in "
+                f"the data year and lie between it and their age in {t} later. "
+                "Supply it for a record that ages."
+            )
     public = np.asarray(person(f"{PREFIX}_reported", period), dtype=float) > 0
     both = stored & public
     if np.any(both):
         same = np.zeros(n, dtype=bool)
-        reported_years = _input_years(person.simulation, f"{PREFIX}_reported")
+        reported_years = _input_years(simulation, f"{PREFIX}_reported")
         for y in np.unique(year[both]):
             if int(y) not in reported_years:
                 continue
-            reported_then = person(f"{PREFIX}_reported", to_period(int(y)))
-            same |= (year == y) & _same_amount(np.asarray(reported_then), amount)
+            reported_then = np.asarray(person(f"{PREFIX}_reported", to_period(int(y))))
+            same |= (
+                (year == y) & (reported_then > 0) & _same_amount(reported_then, amount)
+            )
         conflict = both & ~same
         if np.any(conflict):
             raise ValueError(
@@ -357,16 +584,17 @@ def check_data_year_inputs(person, period):
                 "social_security_retirement_data_year_reported, or "
                 "social_security_retirement."
             )
-    carried = _carried_calendar_inputs(person, period, year, stored)
+    carried = _carried_calendar_inputs(person, period, year, tagged, age_now, age_then)
     if np.any(carried):
         raise ValueError(
-            f"{int(carried.sum())} records with an earlier Social Security "
-            "retirement data year and an age held fixed carry a calendar-year "
-            f"input in {t} (birth_year, a worker eligibility, entitlement, "
-            "first COLA or computation year, or a household calculator date "
-            "or year), which belongs to their data year. Store ages, not "
-            "calendar years, for projected years, or give a record that ages "
-            "its age for the data year."
+            f"{int(carried.sum())} records from an earlier Social Security "
+            "retirement data year, whose cohort moves because their age "
+            "advances by other than the years since, carry a calendar-year "
+            f"input in {t} (birth_year other than {t} minus their age, a "
+            "worker eligibility, entitlement, first COLA or computation year, "
+            "or a household calculator date or year), which belongs to their "
+            "data year. Store ages, not calendar years, for projected years, "
+            "or give a record that ages its data-year age."
         )
     return stored & ~public
 
@@ -383,8 +611,8 @@ def statutory_claim_months(eligibility_year, data_year_age):
 
     Called with each year's eligibility year and the age in d, so claim
     months are the lesser of 12 x the age in d and the cohort's FRA in
-    months. A record that ages keeps its cohort and so its claim age. A
-    record that keeps its age moves to a later cohort and claims at that
+    months. A record whose age advances by t - d keeps its cohort and so its
+    claim age. A record that keeps its age moves to a later cohort and claims at that
     cohort's FRA, or at its age in d if younger. The default does not respond
     to a reform of the FRA parameter.
     """
@@ -444,35 +672,54 @@ def _baseline_pia(aime, first, second):
     )
 
 
+def _sibling_benefits(person, period, *, stored_only=False):
+    """Whether each record has a survivor, dependent or disability benefit in
+    ``period``: a reported amount, a final override of the public amount, or
+    a calculated source. With ``stored_only``, only inputs stored for the
+    period count, as for a data year that the dataset holds."""
+    simulation = person.simulation
+    year = period.start.year
+    mixed = np.zeros(person.count, dtype=bool)
+    for other in ("survivors", "dependents", "disability"):
+        public = f"social_security_{other}"
+        reported = f"{public}_reported"
+        if not stored_only or year in _input_years(simulation, reported):
+            mixed |= np.asarray(person(reported, period)) > 0
+        # A final override, a public input the source routing left visible,
+        # pays whatever the reported amount says.
+        if year in _input_years(simulation, public):
+            mixed |= np.asarray(person(public, period)) > 0
+        source = f"{public}_source"
+        if not stored_only or year in _input_years(simulation, source):
+            mixed |= person(source, period) != SocialSecurityBenefitSource.reported
+    return mixed
+
+
 def projection_basis(person, period):
     """Which records Stage 1 projects, and their data-year inputs.
 
     Runs ``check_data_year_inputs`` first. Then raises, with the switch on,
     for a record that Stage 1 covers in the scoring year and that has a
-    public retirement amount but no data-year amount, since projecting
-    nothing for it would be a silent no-op; and, on a dataset, for a record
-    it would project from an earlier data year into a scoring year whose
-    household is not marked ``projected_year_reweighted``.
+    public retirement amount but no data year, since projecting nothing for
+    it would be a silent no-op; and, on a dataset, for a record it would
+    project from an earlier data year into a scoring year whose household is
+    not marked ``projected_year_reweighted`` by an input for that year.
     """
     check_data_year_inputs(person, period)
-    n = person.count
+    simulation = person.simulation
     t = period.start.year
     year = np.asarray(person(f"{PREFIX}_data_year", period), dtype=int)
     amount = np.asarray(person(f"{PREFIX}_data_year_reported", period), dtype=float)
-    stored = (year > 0) & (amount > 0)
-    age_now = np.floor(person("age", period)).astype(int)
+    tagged = year > 0
+    stored = tagged & (amount > 0)
+    age_now, age_then = _data_year_age(person, period)
     eligibility_now = t - age_now + 62
-    mixed = np.zeros(n, dtype=bool)
-    for other in ("survivors", "dependents", "disability"):
-        name = f"social_security_{other}_reported"
-        mixed |= np.asarray(person(name, period)) > 0
-        # An amount in the data year mixes the data-year retirement amount,
-        # where the dataset holds that year.
-        other_years = _input_years(person.simulation, name)
-        for y in np.unique(year[stored & (year < t)]):
-            if int(y) in other_years:
-                then = np.asarray(person(name, to_period(int(y))))
-                mixed |= (year == y) & (then > 0)
+    mixed = _sibling_benefits(person, period)
+    # A benefit in the data year mixes the data-year amount, where the dataset
+    # holds that year.
+    for y in np.unique(year[tagged & (year < t)]):
+        y = int(y)
+        mixed |= (year == y) & _sibling_benefits(person, to_period(y), stored_only=True)
     linked = person(f"{PREFIX}_worker_id", period) != ""
     supplied_year = (
         np.asarray(person(f"{PREFIX}_worker_eligibility_year", period)) > 0
@@ -482,6 +729,8 @@ def projection_basis(person, period):
         (supplied_claim >= EARLIEST_CLAIM_MONTHS)
         & (supplied_claim <= LATEST_CLAIM_MONTHS)
     )
+    # No age in d up to the age in t pays a claim at a later age in d.
+    claim_by_now = (supplied_claim == 0) | (supplied_claim <= 12 * age_now + 11)
     covered = (
         (person(f"{PREFIX}_source", period) == SocialSecurityBenefitSource.reported)
         & (age_now >= 62)
@@ -490,20 +739,23 @@ def projection_basis(person, period):
         & ~linked
         & ~supplied_year
         & usable_claim
+        & claim_by_now
     )
     public = np.asarray(person(f"{PREFIX}_reported", period), dtype=float) > 0
-    missing = covered & public & ~stored
+    # A data year without a data-year amount keeps a record on the reported
+    # route: a year file for t stores so a record that was mixed in d.
+    missing = covered & public & ~tagged
     if np.any(missing):
         raise ValueError(
             f"{int(missing.sum())} records have a Social Security retirement "
             "amount that the data-year projection covers but no "
-            "social_security_retirement_data_year and "
-            "social_security_retirement_data_year_reported. Store the data "
-            "year with the data-year amount, or turn off "
+            "social_security_retirement_data_year. Store the data year with "
+            "social_security_retirement_data_year_reported; for a record with "
+            "a survivor, dependent or disability benefit in its data year, "
+            "store the data year alone. Or turn off "
             "gov.simulation.project_reported_social_security_retirement."
         )
     in_range = stored & (year <= t)
-    _, age_then = _data_year_age(person, period, year, in_range)
     eligibility_then = year - age_then + 62
     # A record paid in d claimed by the end of its age in d.
     claimed_by_then = (supplied_claim == 0) | (supplied_claim <= 12 * age_then + 11)
@@ -515,9 +767,14 @@ def projection_basis(person, period):
         & claimed_by_then
     )
     projecting = modeled & (year < t)
-    if person.simulation.is_over_dataset and np.any(projecting):
-        unmarked = projecting & ~np.asarray(
-            person.household("projected_year_reweighted", period), dtype=bool
+    if simulation.is_over_dataset and np.any(projecting):
+        # A value carried from an earlier year's input does not count.
+        marked = t in _input_years(simulation, "projected_year_reweighted")
+        unmarked = projecting & ~(
+            marked
+            & np.asarray(
+                person.household("projected_year_reweighted", period), dtype=bool
+            )
         )
         if np.any(unmarked):
             raise ValueError(

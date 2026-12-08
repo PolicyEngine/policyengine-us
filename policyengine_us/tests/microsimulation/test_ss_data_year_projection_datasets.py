@@ -1,0 +1,562 @@
+"""Data-year projection of reported retirement benefits on datasets.
+
+Dataset compatibility for the projection, which household situations and
+YAML cases cannot reach:
+
+- The same records give the same amounts on every route into the model: a
+  household situation, a dataset extended from its data year, a year file
+  for the scoring year that holds only the data-year inputs, a multi-year
+  dataset whose years share one schema (as an annual-family loader requires:
+  the same columns and IDs every year, the reweighting marker false in the
+  base year, both retirement forms in every year, the public amount as its
+  reported input), and a multi-year dataset whose year frames differ in
+  columns, which the engine accepts. Each is checked against amounts from an
+  independent calculation. Extension carries the data-year amount unchanged,
+  and a dataset that holds the data year pays its public amount with the
+  switch off.
+- With the switch off and no data-year inputs, a dataset may store a final
+  override of the public amount, and a reported amount set after loading a
+  dataset whose public amounts moved to their source is no final override.
+- A dataset whose stored ages advance from the data year projects each
+  record from its data-year age, keeping its cohort.
+- A dataset that would project into a year it does not mark reweighted, that
+  stores a Stage 1 output, that stores a final override of the public amount
+  beside data-year inputs or with the switch on (the public amount beside its
+  reported twin, the public amount set after loading, or the retirement
+  base), that stores a data year but no data-year amount, whose stored ages
+  contradict the data-year age, or that carries a calendar year from the
+  data year into a later one, fails rather than paying a wrong amount.
+
+Each simulation is released after its assertions; the switched system is
+built once for the module.
+"""
+
+import gc
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from policyengine_us.tools.social_security.data_year_projection import (
+    PROJECTION_OUTPUTS,
+)
+
+AGES = [62, 70, 85]
+# Independent calculation (the formulas in the header of
+# tests/policy/baseline/gov/ssa/ss/social_security_retirement_projected.yaml)
+# for a 20,000 benefit in 2024 at a fixed age, projected to 2026.
+EXPECTED_2026 = [21_900.25, 21_549.22, 21_884.68]
+GROUP_ENTITIES = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
+PREFIX = "social_security_retirement"
+DATA_YEAR_COLUMNS = {
+    "social_security_retirement_data_year": [2024] * len(AGES),
+    "social_security_retirement_data_year_reported": [20_000.0] * len(AGES),
+}
+PUBLIC = {"social_security_retirement": [20_000.0] * len(AGES)}
+REPORTED = {"social_security_retirement_reported": [20_000.0] * len(AGES)}
+
+
+def switch_on():
+    from policyengine_core.reforms import Reform
+
+    return Reform.from_dict(
+        {
+            "gov.simulation.project_reported_social_security_retirement": {
+                "2024-01-01.2100-12-31": True
+            }
+        },
+        country_id="us",
+    )
+
+
+@pytest.fixture(scope="module")
+def switched_system():
+    """One system with the switch on, shared by this module's simulations.
+    Each simulation keeps private state and copy-on-write parameters."""
+    from policyengine_us.system import CountryTaxBenefitSystem, system
+
+    if system.can_derive_reform_systems():
+        return system.derive_reform_system(switch_on())
+    return CountryTaxBenefitSystem(reform=switch_on())
+
+
+def test_a_dataset_whose_ages_advance_projects_from_its_data_year_ages(
+    switched_system,
+):
+    """Each record keeps its cohort, so only the COLAs effective in December
+    2024 and 2025 move it: 20,000 x 1.025 x 1.028."""
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset
+
+    data_year_age = {"social_security_retirement_data_year_age": AGES}
+    sim = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                single_year(
+                    year,
+                    {**PUBLIC, **DATA_YEAR_COLUMNS, **data_year_age},
+                    reweighted=year > 2024,
+                    ages=[age + year - 2024 for age in AGES],
+                )
+                for year in (2024, 2025, 2026)
+            ]
+        ),
+        tax_benefit_system=switched_system,
+    )
+    assert all(values(sim, "social_security_retirement_projected_from_data_year", 2026))
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        [21_074.00] * len(AGES), abs=0.01
+    )
+    del sim
+    gc.collect()
+
+
+def single_year(year, person_columns, reweighted=None, ages=AGES):
+    """One year of the three records. ``reweighted`` adds the reweighting
+    marker column with that value; None leaves the column out."""
+    from policyengine_us.data import USSingleYearDataset
+
+    ids = list(range(1, len(ages) + 1))
+    household = {"household_id": ids, "household_weight": 1.0}
+    if reweighted is not None:
+        household["projected_year_reweighted"] = reweighted
+    return USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": list(ages),
+                **{f"person_{entity}_id": ids for entity in GROUP_ENTITIES},
+                **person_columns,
+            }
+        ),
+        household=pd.DataFrame(household),
+        **{
+            entity: pd.DataFrame({f"{entity}_id": ids}) for entity in GROUP_ENTITIES[1:]
+        },
+        time_period=year,
+    )
+
+
+def values(sim, name, year):
+    return np.asarray(sim.calculate(name, year))
+
+
+def test_every_route_projects_the_same_amounts_from_the_data_year(switched_system):
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset
+    from policyengine_us.data.economic_assumptions import extend_single_year_dataset
+    from policyengine_us.system import system
+
+    assert (
+        system.variables["social_security_retirement_data_year_reported"].uprating
+        is None
+    )
+
+    # A dataset extended from 2024 that stores each record's public amount and
+    # its data-year inputs. Extension uprates the public amount and carries
+    # the data-year amount unchanged; the projection starts from the latter.
+    extended = extend_single_year_dataset(
+        single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}),
+        end_year=2026,
+        system=system,
+    )
+    sim = Microsimulation(dataset=extended, tax_benefit_system=switched_system)
+    # Extended years are not reweighted, so extension never marks them; the
+    # test marks 2026 here, as a reweighted year file would.
+    sim.set_input("projected_year_reweighted", 2026, np.ones(len(AGES), dtype=bool))
+    assert list(values(sim, "social_security_retirement_data_year_reported", 2026)) == [
+        20_000
+    ] * len(AGES)
+    assert values(sim, "social_security_retirement", 2024) == pytest.approx(
+        [20_000] * len(AGES), abs=0.01
+    )
+    assert all(values(sim, "social_security_retirement_projected_from_data_year", 2026))
+    # The public amount moved with per-capita growth, so a projection that
+    # started from it would not match the independent values.
+    reported_2026 = values(sim, "social_security_retirement_reported", 2026)
+    assert all(reported_2026 > 20_000 + 1)
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        EXPECTED_2026, abs=0.01
+    )
+    del sim
+    gc.collect()
+
+    # A year file for 2026 holds no input for earlier years, so it carries
+    # only the data-year inputs.
+    sim = Microsimulation(
+        dataset=single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+        tax_benefit_system=switched_system,
+        dataset_end_year=2026,
+    )
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        EXPECTED_2026, abs=0.01
+    )
+    del sim
+    gc.collect()
+
+    # The same records as a household situation.
+    sim = Simulation(
+        situation={
+            "people": {
+                f"p{i}": {
+                    "age": {2026: age},
+                    "social_security_retirement_data_year": {2026: 2024},
+                    "social_security_retirement_data_year_reported": {2026: 20_000},
+                }
+                for i, age in enumerate(AGES)
+            },
+            "households": {"h": {"members": [f"p{i}" for i in range(len(AGES))]}},
+        },
+        tax_benefit_system=switched_system,
+    )
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        EXPECTED_2026, abs=0.01
+    )
+    del sim
+    gc.collect()
+
+    # A multi-year dataset whose years share one schema, as an annual-family
+    # loader that builds the simulation from a USMultiYearDataset requires:
+    # the marker false in the base year and true in the reweighted years, and
+    # both retirement forms in every year. The public amount is stored as its
+    # reported input, which also lets the base-year file load where each
+    # column is set after the simulation is built: there a stored
+    # social_security_retirement beside data-year inputs is a final override.
+    def same_schema():
+        return USMultiYearDataset(
+            datasets=[
+                single_year(
+                    year,
+                    {
+                        "social_security_retirement_reported": [amount] * len(AGES),
+                        **DATA_YEAR_COLUMNS,
+                    },
+                    reweighted=year > 2024,
+                )
+                for year, amount in (
+                    (2024, 20_000.0),
+                    (2025, 21_000.0),
+                    (2026, 22_000.0),
+                )
+            ]
+        )
+
+    # A multi-year dataset whose later year frames hold only the data-year
+    # inputs and the marker. policyengine.py's loader would refuse it; the
+    # engine accepts it.
+    def sparse():
+        return USMultiYearDataset(
+            datasets=[
+                single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}),
+                single_year(2025, DATA_YEAR_COLUMNS, reweighted=True),
+                single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+            ]
+        )
+
+    for dataset in (same_schema, sparse):
+        sim = Microsimulation(dataset=dataset(), tax_benefit_system=switched_system)
+        assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+            EXPECTED_2026, abs=0.01
+        ), dataset.__name__
+        del sim
+        gc.collect()
+    # Both hold the data year, so with the switch off each pays its public
+    # amount rather than raising: the same-schema dataset its 2026 amount, the
+    # sparse one its 2024 amount grown as extension grows it.
+    sim = Microsimulation(dataset=same_schema())
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        [22_000] * len(AGES), abs=0.01
+    )
+    del sim
+    gc.collect()
+    sim = Microsimulation(dataset=sparse())
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        reported_2026, abs=0.01
+    )
+    del sim
+    gc.collect()
+
+
+def test_switch_off_datasets_may_store_a_final_override():
+    """With the switch off and no data-year inputs, each form of final
+    override loads and pays its amount: the public amount beside its
+    reported twin, the public amount set after loading, and the retirement
+    base."""
+    from policyengine_us import Microsimulation
+
+    year_file = dict(dataset_end_year=2026)
+    sim = Microsimulation(
+        dataset=single_year(
+            2026,
+            {**PUBLIC, "social_security_retirement_reported": [9_000.0] * len(AGES)},
+        ),
+        **year_file,
+    )
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        [20_000] * len(AGES), abs=0.01
+    )
+    del sim
+    gc.collect()
+    sim = Microsimulation(dataset=single_year(2026, {}), **year_file)
+    sim.set_input("social_security_retirement", 2026, np.array(PUBLIC[PREFIX]))
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        [20_000] * len(AGES), abs=0.01
+    )
+    del sim
+    gc.collect()
+    sim = Microsimulation(
+        dataset=single_year(
+            2026, {"social_security_retirement_base": [20_000.0] * len(AGES)}
+        ),
+        **year_file,
+    )
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        [20_000] * len(AGES), abs=0.01
+    )
+    del sim
+    gc.collect()
+
+
+def test_a_reported_amount_set_after_loading_is_no_final_override():
+    """Extension stores each year's public amount, which moves to its source
+    as the dataset loads. A reported amount set afterwards, beside the
+    data-year inputs, overrides the reported input and pays it."""
+    from policyengine_us import Microsimulation
+    from policyengine_us.data.economic_assumptions import extend_single_year_dataset
+    from policyengine_us.system import system
+
+    sim = Microsimulation(
+        dataset=extend_single_year_dataset(
+            single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}),
+            end_year=2026,
+            system=system,
+        )
+    )
+    sim.set_input(
+        "social_security_retirement_reported", 2025, np.array([20_500.0] * len(AGES))
+    )
+    assert values(sim, "social_security_retirement", 2025) == pytest.approx(
+        [20_500] * len(AGES), abs=0.01
+    )
+    del sim
+    gc.collect()
+
+
+def build(case, switched_system):
+    """The dataset simulation for one fail-closed case."""
+    from policyengine_us import Microsimulation
+    from policyengine_us.data import USMultiYearDataset
+
+    switched = dict(tax_benefit_system=switched_system)
+    if case == "no_reweighted_year":
+        return Microsimulation(
+            dataset=single_year(2026, DATA_YEAR_COLUMNS),
+            dataset_end_year=2026,
+            **switched,
+        )
+    if case == "marker_carried_by_extension":
+        return Microsimulation(
+            dataset=single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+            dataset_end_year=2027,
+            **switched,
+        )
+    if case == "marker_past_last_year":
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}, False),
+                    single_year(2025, {**PUBLIC, **DATA_YEAR_COLUMNS}, True),
+                ]
+            ),
+            **switched,
+        )
+    if case == "public_amount_in_a_year_file":
+        return Microsimulation(
+            dataset=single_year(2026, PUBLIC, reweighted=True),
+            dataset_end_year=2026,
+            **switched,
+        )
+    if case == "final_override_beside_data_year":
+        # Switch off, so only the data-year inputs make the pair raise.
+        return Microsimulation(
+            dataset=single_year(
+                2026, {**PUBLIC, **REPORTED, **DATA_YEAR_COLUMNS}, reweighted=True
+            ),
+            dataset_end_year=2026,
+        )
+    if case == "final_override_in_a_later_year":
+        # Data-year inputs only in 2024, which core carries forward; the
+        # pair only in 2026, where it would pay without the checks.
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}, False),
+                    single_year(2025, PUBLIC, True),
+                    single_year(2026, {**PUBLIC, **REPORTED}, True),
+                ]
+            ),
+            **switched,
+        )
+    if case == "final_override_with_the_switch_on":
+        return Microsimulation(
+            dataset=single_year(2026, {**PUBLIC, **REPORTED}, reweighted=True),
+            dataset_end_year=2026,
+            **switched,
+        )
+    if case == "public_amount_set_after_loading":
+        # As policyengine.py loads a dataset: each column set after the
+        # simulation is built, where the public amount stays a final override.
+        sim = Microsimulation(
+            dataset=single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+            dataset_end_year=2026,
+            **switched,
+        )
+        sim.set_input("social_security_retirement", 2026, np.array(PUBLIC[PREFIX]))
+        return sim
+    if case == "data_year_without_an_amount_column":
+        return Microsimulation(
+            dataset=single_year(
+                2026,
+                {
+                    **PUBLIC,
+                    "social_security_retirement_data_year": [2024] * len(AGES),
+                },
+                reweighted=True,
+            ),
+            dataset_end_year=2026,
+            **switched,
+        )
+    if case == "stored_age_outside_the_data_year_range":
+        # The 2025 ages run a year past the 2026 ages.
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(
+                        year,
+                        {
+                            **PUBLIC,
+                            **DATA_YEAR_COLUMNS,
+                            "social_security_retirement_data_year_age": AGES,
+                        },
+                        reweighted=year > 2024,
+                        ages=[age + shift for age in AGES],
+                    )
+                    for year, shift in ((2024, 0), (2025, 3), (2026, 2))
+                ]
+            ),
+            **switched,
+        )
+    if case == "ages_advance_without_a_data_year_age":
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(
+                        year,
+                        {**PUBLIC, **DATA_YEAR_COLUMNS},
+                        reweighted=year > 2024,
+                        ages=[age + year - 2024 for age in AGES],
+                    )
+                    for year in (2024, 2025, 2026)
+                ]
+            ),
+            **switched,
+        )
+    # Extension carries each calendar-year input from 2024 into 2026, where
+    # the fixed-age records stand in for a later cohort.
+    carried = {
+        "carried_birth_year": {"birth_year": [2024 - age for age in AGES]},
+        "carried_entitlement_year": {
+            "social_security_retirement_entitlement_year": [2016] * len(AGES)
+        },
+        "carried_eligibility_year": {
+            "social_security_retirement_worker_eligibility_year": [2016] * len(AGES)
+        },
+    }[case]
+    return Microsimulation(
+        dataset=single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS, **carried}),
+        dataset_end_year=2026,
+    )
+
+
+@pytest.mark.parametrize(
+    "case, year, message",
+    [
+        ("no_reweighted_year", 2026, "does not declare 2026 reweighted"),
+        ("marker_carried_by_extension", 2027, "does not declare 2027 reweighted"),
+        ("marker_past_last_year", 2026, "does not declare 2026 reweighted"),
+        (
+            "public_amount_in_a_year_file",
+            2026,
+            "covers but no social_security_retirement_data_year",
+        ),
+        ("final_override_beside_data_year", 2026, "beside data-year inputs"),
+        ("final_override_in_a_later_year", 2026, "beside data-year inputs"),
+        (
+            "final_override_with_the_switch_on",
+            2026,
+            "while gov.simulation.project_reported_social_security_retirement",
+        ),
+        ("public_amount_set_after_loading", 2026, "beside data-year inputs"),
+        (
+            "data_year_without_an_amount_column",
+            2026,
+            "no social_security_retirement_data_year_reported in any year",
+        ),
+        (
+            "ages_advance_without_a_data_year_age",
+            2026,
+            "age stored for a year from their Social Security retirement",
+        ),
+        (
+            "stored_age_outside_the_data_year_range",
+            2026,
+            "age stored for a year from their Social Security retirement",
+        ),
+        ("carried_birth_year", 2026, "calendar-year input in 2026"),
+        ("carried_entitlement_year", 2026, "calendar-year input in 2026"),
+        ("carried_eligibility_year", 2026, "calendar-year input in 2026"),
+    ],
+)
+def test_projected_year_datasets_fail_closed(case, year, message, switched_system):
+    """With the switch on, a dataset that would project records from an
+    earlier data year must declare the scoring year reweighted by an input
+    for that year: extension does not copy the marker into generated years,
+    and a value carried past a multi-year dataset's last year does not count.
+    A year file for t with a public amount Stage 1 covers and no data year
+    raises. A dataset may not store a final override of the public amount in
+    any year while it stores data-year inputs in any year, or with the switch
+    on: the public amount beside its reported twin as it loads, or the public
+    amount set after loading. A dataset with a data year needs the data-year
+    amount column. A dataset whose stored ages advance must give each
+    record's data-year age, and its stored ages must fit it. Whatever the
+    switch, a fixed-age record from an earlier data year must not carry a
+    calendar year: here extension carries the base year's into 2026."""
+    with pytest.raises(ValueError, match=message):
+        sim = build(case, switched_system)
+        sim.calculate("social_security_retirement", year)
+    gc.collect()
+
+
+@pytest.mark.parametrize(
+    "name", [*sorted(PROJECTION_OUTPUTS), "social_security_retirement_base"]
+)
+def test_a_dataset_may_not_store_a_projection_output(name, switched_system):
+    """A stored Stage 1 output, or a stored retirement base, would replace
+    the formula that projects and checks the record."""
+    from policyengine_us import Microsimulation
+
+    stored = [switched_system.variables[name].value_type(1)] * len(AGES)
+    message = (
+        "final override of social_security_retirement"
+        if name.endswith("_base")
+        else "an output of the Social Security"
+    )
+    with pytest.raises(ValueError, match=message):
+        Microsimulation(
+            dataset=single_year(
+                2026, {**DATA_YEAR_COLUMNS, name: stored}, reweighted=True
+            ),
+            dataset_end_year=2026,
+            tax_benefit_system=switched_system,
+        )
+    gc.collect()
