@@ -1,0 +1,1 @@
+SNAP broad-based categorical eligibility now ends in Indiana from July 1, 2026 (Senate Enrolled Act 1), uses the federal SNAP resource limits in Louisiana from November 15, 2026, and applies a 200% gross income limit in Ohio from October 1, 2024.

@@ -47,6 +47,9 @@ IL:
 IN:
   2015-10-01: -.inf
   2018-01-01: .inf
+  # Senate Enrolled Act 1 (2026) amends IC 12-14-30-4 effective July 1,
+  # 2026, which ends BBCE in Indiana (see asset_limit).
+  2026-07-01: -.inf # Non-BBCE.
 IA:
   2015-10-01: 1.6
 KS:
@@ -151,6 +154,10 @@ metadata:
   period: year
   label: SNAP BBCE elderly or disabled household gross income limit
   reference:
+    - title: "Indiana Senate Enrolled Act 1 (2026), Section 5, amending IC 12-14-30-4 (effective July 1, 2026)"
+      href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=3
+    - title: "Indiana DFR SNAP/TANF Program Policy Manual Transmittal #11 (2026): April 2026 removal of BBCE from sections 2414.10.05 and 3005.05.00"
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf
     - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"

@@ -59,6 +59,12 @@ IL: # *
 IN:
   2015-10-01: -.inf
   2018-01-01: 5_000
+  # Senate Enrolled Act 1 (2026), Section 5, amends IC 12-14-30-4 effective
+  # July 1, 2026: the division must "terminate the state's participation in
+  # the use of expanded categorical eligibility within SNAP unless required by
+  # federal law", and may not apply gross income or resource standards above
+  # 7 U.S.C. 2014(c) and (g)(1). This ends BBCE in Indiana.
+  2026-07-01: -.inf # Non-BBCE.
 IA:
   2015-10-01: .inf
 KS:
@@ -67,6 +73,9 @@ KY: # *
   2015-10-01: .inf
 LA:
   2015-10-01: -.inf
+  # From November 15, 2026, Louisiana's BBCE asset test uses the federal SNAP
+  # resource limits (see uses_snap_asset_limit), so this value has no effect
+  # after that date.
   2020-04-01: .inf
 ME:
   2015-10-01: .inf
@@ -141,6 +150,10 @@ metadata:
   unit: currency-USD
   period: year
   reference:
+    - title: "Indiana Senate Enrolled Act 1 (2026), Section 5, amending IC 12-14-30-4 (effective July 1, 2026)"
+      href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=3
+    - title: "Indiana DFR SNAP/TANF Program Policy Manual Transmittal #11 (2026): April 2026 removal of BBCE from sections 2414.10.05 and 3005.05.00"
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf
     - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
