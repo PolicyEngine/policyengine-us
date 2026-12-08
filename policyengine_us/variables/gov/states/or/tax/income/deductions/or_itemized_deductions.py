@@ -62,18 +62,21 @@ class or_itemized_deductions(Variable):
             "itemized_taxable_income_deductions_allowed_share", period
         )
         # Correct only a subtotal built from the computed whole-unit gifts,
-        # not a deduction or subtotal supplied as an input.
+        # not a deduction, subtotal or share supplied as an input. Checking
+        # for inputs, rather than for stored computed values, keeps the result
+        # independent of request order and of which values a simulation drops.
         simulation = tax_unit.simulation
 
-        def computed(*variables):
-            return all(
-                simulation.get_holder(variable).is_derived(
-                    period, simulation.branch_name
+        def supplied(*variables):
+            return any(
+                period
+                in simulation.get_holder(variable).get_input_periods(
+                    simulation.branch_name
                 )
                 for variable in variables
             )
 
-        if not computed("charitable_deduction", "itemized_deductions_less_salt"):
+        if supplied("charitable_deduction", "itemized_deductions_less_salt"):
             return deductions * allowed_share
         gift_correction = all_gifts - filer_gifts
         deductions -= gift_correction
@@ -82,9 +85,10 @@ class or_itemized_deductions(Variable):
             limitation.applies
             and limitation.obbb.applies
             and (gift_correction != 0).any()
-            and computed(
+            and not supplied(
                 "total_itemized_taxable_income_deductions",
                 "itemized_taxable_income_deductions_reduction",
+                "itemized_taxable_income_deductions_allowed_share",
             )
         ):
             # Section 68 reduces the filers' own itemized deductions, so

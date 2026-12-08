@@ -550,6 +550,41 @@
     # 35/37: $18,500 x 35/37 = $17,500.
     or_itemized_deductions: 17_500
 
+- name: Oregon keeps a supplied section 68 share whatever is calculated first
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        charitable_cash_donations: 4_303
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 9_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SINGLE
+        adjusted_gross_income: 660_600
+        taxable_income_before_itemized_deductions: 660_600
+        interest_deduction: 17_500
+        salt_deduction: 0
+        capped_property_taxes: 0
+        itemized_taxable_income_deductions_allowed_share: 0.96
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # The federal reduction is calculated first: 2/37 x min($27,500, $20,000)
+    # = $1,081.08 for the whole unit's $17,500 interest + $10,000 of gifts.
+    itemized_taxable_income_deductions_reduction: 1_081.08
+    # Oregon still applies the supplied share to the filer's $18,500:
+    # $18,500 x 0.96 = $17,760.
+    or_itemized_deductions: 17_760
+
 - name: Oregon keeps a supplied charitable deduction
   period: 2025
   input:
