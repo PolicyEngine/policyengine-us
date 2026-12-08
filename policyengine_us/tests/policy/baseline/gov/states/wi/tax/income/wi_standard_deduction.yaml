@@ -208,9 +208,10 @@
   input: {state_code: WI, filing_status: JOINT, wi_agi: 155_169}
   output: {wi_standard_deduction: 0}
 
-# 2025 Form 1 instructions, p. 13: amounts are rounded to whole dollars,
-# with 50 cents and up rounding up, so line 7 income with cents selects the
-# row of its rounded amount (pp. 35-37).
+# 2025 Form 1 instructions, p. 13: filers enter amounts in whole dollars,
+# with 50 cents and up rounding up. Line 7 is line 5 less line 6, so with no
+# subtractions, income with cents selects the row of its rounded amount
+# (pp. 35-37).
 - name: WI 2025 separate deduction with income just under a half dollar below the second row
   period: 2025
   absolute_error_margin: 0.01
@@ -241,6 +242,26 @@
   input: {state_code: WI, filing_status: JOINT, wi_agi: 155_168.50}
   output: {wi_standard_deduction: 0}
 
+- name: WI 2025 single deduction with income rounding down below a regular row
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: SINGLE, wi_agi: 29_999.49}
+  output: {wi_standard_deduction: 12_336}
+
+# Line 5 is $13,890 and the $500.50 Schedule SB subtraction enters line 6 as
+# $501, so line 7 is $13,389, in the first row ($11,930). Rounding the
+# $13,389.50 net amount instead would give $13,390 and the second row.
+- name: WI 2025 separate deduction rounds lines 5 and 6 before subtracting
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    adjusted_gross_income: 13_890
+    wi_additions: 0
+    wi_income_subtractions: 500.50
+  output: {wi_standard_deduction: 11_930}
+
 # The first row starts at zero; zero and negative income get its amount.
 - name: WI 2025 joint deduction at zero income
   period: 2025
@@ -262,6 +283,15 @@
   absolute_error_margin: 0.01
   input: {state_code: WI, filing_status: HEAD_OF_HOUSEHOLD, wi_agi: 55_780}
   output: {wi_standard_deduction: 8_831}
+
+# 2025 Form 1 instructions, p. 36: the $57,000 to under $57,500 row has its
+# midpoint, $57,250, above the $57,210 crossover, so the head-of-household
+# column gives the single amount for the whole row.
+- name: WI 2025 head deduction in the row containing the single formula crossover
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: HEAD_OF_HOUSEHOLD, wi_agi: 57_209}
+  output: {wi_standard_deduction: 9_036}
 
 # 2026 Form 1 instructions, p. 35, first and second rows.
 - name: WI 2026 separate deduction at the top of the first row
@@ -309,6 +339,22 @@
   absolute_error_margin: 0.01
   input: {state_code: WI, filing_status: SINGLE, wi_agi: 30_001}
   output: {wi_standard_deduction: 13_327.08}
+
+# Without a published table, income keeps its cents:
+# 14,430 - 12% x (30,001.49 - 20,810) = 13,327.0212.
+- name: WI 2027 single deduction keeps income cents
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: SINGLE, wi_agi: 30_001.49}
+  output: {wi_standard_deduction: 13_327.0212}
+
+# 2022 has no published table either, so the exact joint formula applies
+# at $75,000.49.
+- name: WI 2022 joint deduction keeps income cents
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {state_code: WI, filing_status: JOINT, wi_agi: 75_000.49}
+  output: {wi_standard_deduction: 11_835.9686878}
 
 - name: "2025 single filer who can be claimed as a dependent: Wisconsin standard deduction limited for a filer who can be claimed"
   period: 2025

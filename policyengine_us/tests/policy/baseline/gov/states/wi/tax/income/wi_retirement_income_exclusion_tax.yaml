@@ -272,3 +272,40 @@
     wi_retirement_income_exclusion_line17_offset: 0
   output:
     wi_retirement_income_exclusion_tax: 7_341.31
+
+# One cent less: line 5 rounds to 179,168, so line 7 after the exclusion is
+# 155,168, in the last finite joint row ($17, p. 37). The deduction before
+# the exclusion stays zero, so exclusion taxable income is
+# 177,268.49 - 24,000 - 17 = 153,251.49, and joint tax is
+# 19,580 x 3.5% + 47,720 x 4.4% + (153,251.49 - 67,300) x 5.3% = 7,340.41.
+- name: Exclusion path - reduced line 7 one cent lower stays in the last finite row
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: JOINT
+    wi_agi: 179_168.49
+    wi_taxable_income: 177_268.49
+    wi_retirement_income_exclusion_amount: 24_000
+    wi_retirement_income_exclusion_line17_offset: 0
+  output:
+    wi_retirement_income_exclusion_tax: 7_340.41
+
+# Line 5 of 53,998.56 enters as 53,999 and line 6 of 23,999.06 as 23,999,
+# so line 7 after the exclusion is 30,000: the $30,000 to under $30,500
+# single row ($12,276, p. 35). Before the exclusion, line 7 is 53,999, in
+# the $53,500 to under $54,000 row ($9,456, p. 36). Exclusion taxable income
+# is 43,842.56 - 23,999.06 - (12,276 - 9,456) = 17,023.50, and single tax is
+# 14,680 x 3.5% + (17,023.50 - 14,680) x 4.4% = 616.91.
+- name: Exclusion path - lines 5 and 6 with cents round before subtracting
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    wi_agi: 53_998.56
+    wi_taxable_income: 43_842.56
+    wi_retirement_income_exclusion_amount: 23_999.06
+    wi_retirement_income_exclusion_line17_offset: 0
+  output:
+    wi_retirement_income_exclusion_tax: 616.91

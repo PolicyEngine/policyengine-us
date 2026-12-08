@@ -1,17 +1,20 @@
 from policyengine_us.model_api import *
 
 
-def wi_standard_deduction_for_income(income, filing_status, parameters, period):
-    # Use Form 1 line 7 income for the ordinary deduction and the
-    # ordinary deduction cap in the dependent worksheet.
+def wi_standard_deduction_for_income(line_5, line_6, filing_status, parameters, period):
+    # Form 1 line 7, Wisconsin income, is line 5 less line 6 (the Schedule SB
+    # subtractions). Use it for the ordinary deduction and the ordinary
+    # deduction cap in the dependent worksheet.
     standard = parameters(period).gov.states.wi.tax.income.deductions.standard
     table = standard.table
     if not table.applies:
-        return _wi_standard_deduction_at_income(income, filing_status, standard)
+        return _wi_standard_deduction_at_income(
+            line_5 - line_6, filing_status, standard
+        )
 
-    # Form 1 rounds line 7 to whole dollars, with 50 cents and up rounding
-    # up, before line 8 looks it up in the table.
-    income = np.floor(income + 0.5)
+    # Filers enter lines 5 and 6 in whole dollars, with 50 cents and up
+    # rounding up, so line 8 looks up a whole-dollar line 7 in the table.
+    income = np.floor(line_5 + 0.5) - np.floor(line_6 + 0.5)
     width = table.band_width
     first_band = income < table.first_band_end
     grid_start = np.floor(min_(income, table.zero_band_start) / width) * width
@@ -107,9 +110,11 @@ class wi_standard_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         fstatus = tax_unit("filing_status", period)
+        # wi_agi is line 7; adding the subtractions back gives line 5.
         agi = tax_unit("wi_agi", period)
+        subtractions = tax_unit("wi_income_subtractions", period)
         standard_deduction = wi_standard_deduction_for_income(
-            agi, fstatus, parameters, period
+            agi + subtractions, subtractions, fstatus, parameters, period
         )
         return min_(
             standard_deduction,
