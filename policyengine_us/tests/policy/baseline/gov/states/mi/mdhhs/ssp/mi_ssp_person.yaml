@@ -122,3 +122,67 @@
     # person1 eligible → individual rate $14
     # person2 not SSI receiving → not eligible → $0
     mi_ssp_person: [14, 0]
+
+- name: May personal care payment rounds a half cent up.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 25_209
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($25,209 / 12 - $85) / 2 = $1,007.875 in countable income.
+    # $994 + $157.50 - $1,007.875 = $143.625, rounded up to $143.63.
+    mi_ssp_person: 143.63
+    mi_ssp: 143.63
+
+- name: May home for the aged payment at an exact cent stays at that cent.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 28_883.04
+        mi_ssp_living_arrangement: HOME_FOR_AGED
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($28,883.04 / 12 - $85) / 2 = $1,160.96 in countable income.
+    # $994 + $179.30 - $1,160.96 = $12.34.
+    mi_ssp_person: 12.34
+
+- name: May personal care payment drops digits after the third decimal place.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        employment_income_before_lsr:
+          2026: 25_209.59
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MI
+  output:
+    # ($25,209.59 / 12 - $85) / 2 = $1,007.899583... in countable income.
+    # $994 + $157.50 - $1,007.899583... = $143.600416..., truncated to $143.600.
+    mi_ssp_person: 143.60
