@@ -10,7 +10,9 @@ def compute_ar_charitable_deduction(tax_unit, period, parameters, agi_variable):
         tax_unit,
         period,
         parameters,
-        add(tax_unit, period, [agi_variable]),
+        # The ceilings apply to a nonnegative contribution base: a net loss
+        # leaves no room for a deduction, not a negative one.
+        max_(0, add(tax_unit, period, [agi_variable])),
         ceiling_all=p.all,
         non_50_pct_cash_add_back=p.non_50_pct_cash_add_back,
     )

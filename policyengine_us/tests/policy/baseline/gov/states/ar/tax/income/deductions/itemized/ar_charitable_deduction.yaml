@@ -70,3 +70,14 @@
     # min($130,000, 60% × $200,000) = $120,000.
     ar_itemized_deductions_joint: 120_000
     ar_itemized_deductions_indiv: 120_000
+
+- name: Arkansas gives no charitable deduction on a net loss without gifts
+  period: 2026
+  input:
+    state_code: AR
+    adjusted_gross_income: -10_000
+    ar_agi_joint: -10_000
+  output:
+    # The contribution base floors at $0, so no gifts give $0, not a
+    # negative deduction.
+    ar_charitable_deduction_joint: 0
