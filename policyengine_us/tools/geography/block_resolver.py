@@ -2250,6 +2250,16 @@ def reconcile_dataset_geography(
                     f"Conflicting dataset geography: county_fips={cf_s_v!r} "
                     f"and tract_geoid={tract_s_v!r}."
                 )
+            if prev_bg_by_hh[i]:
+                if zip_s_v and zip_s_v == prev_explicit_zip_by_hh[i]:
+                    zip_terr_sf_v = None
+                    zip_mil_v = None
+                if zcta_s_v and zcta_s_v == prev_explicit_zcta_by_hh[i]:
+                    zcta_terr_sf_v = None
+                    zcta_mil_v = None
+                if zip3_s_v and zip3_s_v == prev_explicit_zip3_by_hh[i]:
+                    zip3_terr_sf_v = None
+                    zip3_mil_v = None
             for p_label, p_val, p_terr_sf, p_mil, prev_p_val in (
                 (
                     "zip_code",

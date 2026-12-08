@@ -6306,7 +6306,7 @@ def test_us_round55_regressions():
         )
 
     # 1. Repeating stale territorial (96910) or military (09012) ZIP alongside state_code="NY"
-    # carries Manhattan block 360610001001001 without raising GeographyConflictError.
+    # (even with a compatible tract_geoid="36061000100") carries Manhattan block 360610001001001.
     for z in ("96910", "09012"):
         ms1 = Microsimulation(
             dataset=USMultiYearDataset(
@@ -6317,7 +6317,12 @@ def test_us_round55_regressions():
                         state_code=["NY"],
                         zip_code=[z],
                     ),
-                    _mk_yr(2026, state_code=["NY"], zip_code=[z]),
+                    _mk_yr(
+                        2026,
+                        state_code=["NY"],
+                        zip_code=[z],
+                        tract_geoid=["36061000100"],
+                    ),
                 ]
             )
         )
