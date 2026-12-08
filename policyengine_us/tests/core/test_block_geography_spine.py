@@ -8498,3 +8498,104 @@ def test_round70_us_fixes():
     sim_mil.set_input("state_fips", 2026, [0])
     assert sim_mil.calculate("state_code_str", 2026).tolist() == ["AE"]
     assert sim_mil.calculate("state_fips", 2026).tolist() == [0]
+
+
+def test_round71_us_fixes():
+    """Regressions for Round 71 US findings (P0 #1, #2a, #3; P1 #5)."""
+    import pandas as pd
+
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+    from policyengine_us.variables.household.demographic.geographic.state_code import (
+        StateCode,
+    )
+
+    # Round 71 P0 #1: Prior-year AE + 2026 Manhattan block rejects state_fips=0 (does NOT revive AE).
+    sim_moved = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 100_000},
+                }
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code_str": {"2025": "AE"},
+                    "block_geoid": {"2026": "360610001001000"},
+                }
+            },
+        }
+    )
+    assert float(sim_moved.calculate("state_income_tax", 2026)[0]) > 4_000.0
+    with pytest.raises(GeographyConflictError):
+        sim_moved.set_input("state_fips", 2026, [0])
+
+    # Round 71 P0 #2a: Numeric short county suffix county_fips=61 resolves to 36061 and pays $31,920 HUD.
+    sim_num_suffix = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "spm_units": {
+                "s": {
+                    "members": ["p"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {"2026": "NY"},
+                    "county_fips": {"2026": 61},
+                    "bedrooms": {"2026": 2},
+                }
+            },
+        }
+    )
+    assert sim_num_suffix.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert float(
+        sim_num_suffix.calculate("housing_assistance", 2026)[0]
+    ) == pytest.approx(31_920.0, abs=1.0)
+
+    # Round 71 P0 #3: reconcile_us_household_frame_for_scoping accepts matching state_code="NY" + state_code_str="New York".
+    for sc_val in ("NY", StateCode.NY):
+        frame = pd.DataFrame(
+            {
+                "household_id": [1],
+                "state_code": np.array([sc_val], dtype=object),
+                "state_code_str": np.array(["New York"], dtype=object),
+            }
+        )
+        rec = reconcile_us_household_frame_for_scoping(frame, 2026, ["state_fips"])
+        assert rec["state_fips"].tolist() == [36]
+
+    # Round 71 P1 #5: congressional_district_geoid zero sentinels [0.0] and ["0.0"] preserve NYC block.
+    for cd_zero in ([0.0], ["0.0"]):
+        sim_cd = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {"2026": 35},
+                        "employment_income": {"2026": 100_000},
+                    }
+                },
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "block_geoid": {"2026": "360610001001000"},
+                    }
+                },
+            }
+        )
+        nyc_before = float(sim_cd.calculate("nyc_income_tax", 2026)[0])
+        sim_cd.set_input("congressional_district_geoid", 2026, cd_zero)
+        assert float(sim_cd.calculate("nyc_income_tax", 2026)[0]) == pytest.approx(
+            nyc_before, abs=1.0
+        )

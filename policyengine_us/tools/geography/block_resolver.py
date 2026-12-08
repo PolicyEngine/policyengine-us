@@ -927,6 +927,7 @@ def resolve_situation_geography(
                         key == "county_fips"
                         and p_val is not None
                         and not isinstance(p_val, (str, bytes))
+                        and len(_clean_county_fips_cell(p_val)) >= 4
                     ):
                         non_text_county_fips_periods.add(y_str)
                     year_dict = period_constraints.setdefault(y_str, {})
@@ -943,6 +944,7 @@ def resolve_situation_geography(
                     key == "county_fips"
                     and raw_val is not None
                     and not isinstance(raw_val, (str, bytes))
+                    and len(_clean_county_fips_cell(raw_val)) >= 4
                 ):
                     non_text_county_fips_periods.add(fallback_year or "")
                 scalar_constraints[key] = raw_val
@@ -5783,9 +5785,9 @@ def prepare_post_init_geography_input(
                 s_sent_upper == "UNKNOWN" or s_sent in ("0", "00000", "0000000")
             ):
                 is_sentinel_v = True
-            elif (
-                variable_name == "congressional_district_geoid"
-                and s_sent_upper == "UNKNOWN"
+            elif variable_name == "congressional_district_geoid" and (
+                s_sent_upper == "UNKNOWN"
+                or (s_sent.isascii() and s_sent.isdigit() and int(s_sent) == 0)
             ):
                 is_sentinel_v = True
         if not is_sentinel_v and variable_name in GEOGRAPHY_CONSTRAINT_VARIABLES:
@@ -5907,6 +5909,9 @@ def prepare_post_init_geography_input(
             if (
                 variable_name == "state_fips"
                 and cur_mil
+                and not cur_bg
+                and not cur_cf
+                and not cur_sf
                 and not isinstance(v, (bool, np.bool_))
             ):
                 _is_zero_sf = (
@@ -7892,6 +7897,19 @@ def install_geography_spine_sync() -> None:
     _GEOGRAPHY_SYNC_INSTALLED = True
 
 
+def _canon_state_code_for_scoping(val: str) -> str:
+    """Canonicalize a US state abbreviation, full name, or military code for scoping merge."""
+    t = val.strip().upper()
+    if not t or t == "UNKNOWN":
+        return ""
+    if t in MILITARY_POSTAL_STATE_NAMES:
+        return MILITARY_POSTAL_STATE_NAMES[t]
+    sf_m = STATE_CODE_TO_FIPS.get(t) or STATE_FULL_NAME_TO_FIPS.get(t.replace("_", " "))
+    if sf_m is not None:
+        return STATE_FIPS_TO_CODE.get(sf_m, t)
+    return t
+
+
 def reconcile_us_household_frame_for_scoping(
     hh_df,
     year: int,
@@ -8049,14 +8067,16 @@ def reconcile_us_household_frame_for_scoping(
                             "" if new_v is None or bool(pd.isna(new_v)) else str(new_v)
                         )
                     ).strip()
-                    if cur_s and new_s and cur_s.upper() != new_s.upper():
+                    cur_canon = _canon_state_code_for_scoping(cur_s)
+                    new_canon = _canon_state_code_for_scoping(new_s)
+                    if cur_canon and new_canon and cur_canon != new_canon:
                         if bg_states_by_row[row_idx]:
                             merged_scs.append(bg_states_by_row[row_idx])
                             continue
                         raise GeographyConflictError(
                             f"Conflicting state_code_str={new_s!r} and {cur_s!r}."
                         )
-                    merged_scs.append(cur_s or new_s)
+                    merged_scs.append(cur_canon or new_canon)
                 hh_min["state_code_str"] = np.array(merged_scs, dtype=object)
                 continue
             var_def = system.variables[col]
@@ -8112,14 +8132,16 @@ def reconcile_us_household_frame_for_scoping(
                                 )
                             ).strip()
                             new_s = new_v.strip()
-                            if cur_s and new_s and cur_s.upper() != new_s.upper():
+                            cur_canon = _canon_state_code_for_scoping(cur_s)
+                            new_canon = _canon_state_code_for_scoping(new_s)
+                            if cur_canon and new_canon and cur_canon != new_canon:
                                 if bg_states_by_row[row_idx]:
                                     merged_scs.append(bg_states_by_row[row_idx])
                                     continue
                                 raise GeographyConflictError(
                                     f"Conflicting {col}={new_s!r} and state_code_str={cur_s!r}."
                                 )
-                            merged_scs.append(cur_s or new_s)
+                            merged_scs.append(cur_canon or new_canon)
                         hh_min["state_code_str"] = np.array(merged_scs, dtype=object)
                     continue
                 if getattr(var_def, "possible_values", None) is not None:
