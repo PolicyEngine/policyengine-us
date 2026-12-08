@@ -49,6 +49,9 @@ class wi_itemized_deduction_credit_potential(Variable):
         )
         # Exclude mortgage insurance premiums included in federal interest.
         wi_itmded -= tax_unit("deductible_mortgage_insurance_premiums", period)
+        wi_itmded -= tax_unit(
+            "wi_itemized_deduction_credit_section_68_reduction", period
+        )
         wi_stdded = tax_unit("wi_standard_deduction", period)
         excess_itmded = max_(0, wi_itmded - wi_stdded)
         p = parameters(period).gov.states.wi.tax.income
