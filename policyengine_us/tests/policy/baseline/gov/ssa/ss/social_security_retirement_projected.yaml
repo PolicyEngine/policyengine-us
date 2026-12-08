@@ -1,0 +1,140 @@
+# Stage 1 projection of reported retirement benefits from the data year, the
+# earliest year with a reported amount (2024 below), to the scoring year.
+# Expected values come from an independent calculation from the raw parameter
+# values: NAWI (gov.ssa.nawi), bend points (2026 and earlier from
+# gov.ssa.social_security.pia.bend_points; later 180 and 1,085 x
+# NAWI(E - 2) / NAWI(1977), rounded to the dollar), statutory COLAs through
+# December 2025 and projected COLAs after that (gov.ssa.uprating Q3 ratios,
+# rounded to 0.1 percent), and the statutory full retirement age and claiming
+# factors. With E = year - age + 62:
+#   PIA_d  = b / (12 f_d C(E_d, 2024))
+#   AIME_d = PIA_d inverted at E_d's bend points (factors 0.9, 0.32, 0.15)
+#   AIME_t = AIME_d NAWI(E_t - 2) / NAWI(E_d - 2)
+#   b_t    = 12 PIA(AIME_t; E_t) C(E_t, t) f_t
+# where C(E, y) multiplies the COLAs effective each December from E to y - 1.
+# Without a supplied claim age, the record claims at its cohort's statutory
+# full retirement age, or at its data-year age if younger.
+
+- name: In the data year the projection returns the reported amount
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      age_62:
+        age: 62
+        social_security_retirement_reported: 20_000
+      age_70:
+        age: 70
+        social_security_retirement_reported: 20_000
+      age_85:
+        age: 85
+        social_security_retirement_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year: [true, true, true]
+    social_security_retirement_projected: [20_000, 20_000, 20_000]
+    social_security_retirement: [20_000, 20_000, 20_000]
+
+- name: A record that keeps its age moves to a later cohort's wage-indexed PIA
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      age_62:
+        # E 2024 -> 2029; claims at 62 (f = 0.7 in both cohorts); no COLAs yet.
+        age: {2024: 62, 2029: 62}
+        social_security_retirement_reported: {2024: 20_000}
+      age_63:
+        age: {2024: 63, 2029: 63}
+        social_security_retirement_reported: {2024: 20_000}
+      age_64:
+        # E 2022 -> 2027; 2027 bend points are 1,340 and 8,077.
+        age: {2024: 64, 2029: 64}
+        social_security_retirement_reported: {2024: 20_000}
+      age_66:
+        # Claims at 66: 8 months early for the 1958 cohort (FRA 66 and 8
+        # months), 12 months early for the 1963 cohort (FRA 67).
+        age: {2024: 66, 2029: 66}
+        social_security_retirement_reported: {2024: 20_000}
+      age_67:
+        age: {2024: 67, 2029: 67}
+        social_security_retirement_reported: {2024: 20_000}
+      age_70:
+        # E 2016 -> 2021: AIME 2,498.88 x NAWI(2019) / NAWI(2014).
+        age: {2024: 70, 2029: 70}
+        social_security_retirement_reported: {2024: 20_000}
+      age_75:
+        age: {2024: 75, 2029: 75}
+        social_security_retirement_reported: {2024: 20_000}
+      age_85:
+        age: {2024: 85, 2029: 85}
+        social_security_retirement_reported: {2024: 20_000}
+  output:
+    social_security_retirement_projected_from_data_year:
+      [true, true, true, true, true, true, true, true]
+    social_security_retirement_data_year_pia:
+      [2_380.95, 2_153.32, 1_857.16, 1_449.37, 1_363.14, 1_296.12, 1_191.73, 938.61]
+    social_security_retirement_projected:
+      [24_544.56, 24_684.88, 24_465.03, 23_156.73, 23_737.71, 24_613.62, 24_041.27, 23_581.19]
+    social_security_retirement:
+      [24_544.56, 24_684.88, 24_465.03, 23_156.73, 23_737.71, 24_613.62, 24_041.27, 23_581.19]
+
+- name: A record that ages keeps its cohort and gets the COLAs from 2025 to 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      from_62:
+        age: {2024: 62, 2029: 67}
+        social_security_retirement_reported: {2024: 20_000}
+      from_70:
+        age: {2024: 70, 2029: 75}
+        social_security_retirement_reported: {2024: 20_000}
+  output:
+    # 20,000 x 1.025 x 1.028 x 1.036 x 1.025 x 1.023.
+    social_security_retirement_projected: [22_893.19, 22_893.19]
+    social_security_retirement: [22_893.19, 22_893.19]
+
+- name: A supplied claim age is held and meets the later cohort's full retirement age
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      claimed_at_62:
+        # 1954 cohort: 48 months early, f = 0.75. 1959 cohort (FRA 66 and 10
+        # months): 58 months early, f = 1 - 36/180 - 22/240.
+        age: {2024: 70, 2029: 70}
+        social_security_retirement_claim_age_months: {2024: 744}
+        social_security_retirement_reported: {2024: 20_000}
+      no_claim_age:
+        age: {2024: 70, 2029: 70}
+        social_security_retirement_reported: {2024: 20_000}
+  output:
+    social_security_retirement_projected: [23_246.87, 24_613.62]
+    social_security_retirement_projection_assumed_claim_age: [false, true]
+
+- name: Records the projection cannot identify keep the reported route
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      also_survivor:
+        age: {2024: 70, 2029: 70}
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_survivors_reported: {2024: 5_000}
+      under_62_in_data_year:
+        age: {2024: 61, 2029: 61}
+        social_security_retirement_reported: {2024: 20_000}
+      claim_age_out_of_range:
+        age: {2024: 70, 2029: 70}
+        social_security_retirement_claim_age_months: {2024: 743}
+        social_security_retirement_reported: {2024: 20_000}
+  output:
+    social_security_retirement_projected_from_data_year: [false, false, false]
+    social_security_retirement_projected: [0, 0, 0]
+    # The reported route: 20,000 grown by IRS SOI benefits per capita.
+    social_security_retirement: [26_390.27, 26_390.27, 26_390.27]

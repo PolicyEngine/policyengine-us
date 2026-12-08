@@ -12,4 +12,13 @@ class social_security_retirement_base(Variable):
     label = "Selected Social Security retirement benefit base"
 
     def formula(person, period, parameters):
-        return selected_reported_benefit(person, period, "retirement")
+        base = selected_reported_benefit(person, period, "retirement")
+        if not parameters(
+            period
+        ).gov.simulation.project_reported_social_security_retirement:
+            return base
+        return where(
+            person("social_security_retirement_projected_from_data_year", period),
+            person("social_security_retirement_projected", period),
+            base,
+        )

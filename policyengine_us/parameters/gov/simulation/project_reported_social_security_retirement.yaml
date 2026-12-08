@@ -1,0 +1,21 @@
+description: PolicyEngine projects each reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, rather than growing it with total benefits per capita, if this is true.
+# The data year is the earliest year with a supplied reported retirement
+# amount. The amount becomes a primary insurance amount for the record's
+# age-62 eligibility cohort, which then follows wage indexing, the PIA formula
+# path, COLAs and the claiming factor of the scoring year. Records the
+# projection cannot identify, such as those also reporting survivor or
+# disability benefits, stay on the reported route. See
+# policyengine_us/tools/social_security/data_year_projection.py.
+values:
+  0000-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Project reported Social Security retirement benefits from the data year
+  reference:
+    - title: 42 U.S.C. 415(a)(1)(B) - Primary insurance amount bend points
+      href: https://www.law.cornell.edu/uscode/text/42/415#a_1_B
+    - title: 42 U.S.C. 415(i) - Cost-of-living increases
+      href: https://www.law.cornell.edu/uscode/text/42/415#i
+    - title: 42 U.S.C. 402(q) - Reduction for early retirement
+      href: https://www.law.cornell.edu/uscode/text/42/402#q
