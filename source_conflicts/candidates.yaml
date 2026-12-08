@@ -10966,6 +10966,42 @@ candidates:
   state: unreviewed
   note: 'Found in review of the rate reduction amount, where the model now follows the statute over the
     instructions; the fixed amount still follows the instructions'' rounding. The difference is $0.50 per return.'
+- id: us-ny:supplemental-tax-phase-in-fraction-rounding
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Is the New York supplemental tax phase-in fraction the applicable amount (up to $50,000) over $50,000
+    with no rounding, as the statute writes it, or that fraction rounded to four decimal places, as the IT-201 tax
+    computation worksheets direct?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law 601(d-5)(1)(A)(iii), as added by S.3009-C (2025), Part B, section 8 (PDF page 11); paragraph
+      (iii) of subsections (d-2) through (d-4) uses the same words for 2021-2025
+    url: https://legislation.nysenate.gov/pdf/bills/2025/S3009C#page=11
+  - kind: instructions
+    citation: 2025 Instructions for Form IT-201, tax computation worksheets 1-5, 7-10 and 12-15 (worksheets 1, 7 and
+      12 line 7; the others line 8), PDF pages 34-36 and 38
+    url: https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=34
+  readings:
+    statute: 'Paragraph (iii): "the phase-in fraction shall be a fraction, the numerator of which shall be the
+      lesser of fifty thousand dollars or the applicable amount and the denominator of which shall be fifty thousand
+      dollars." It sets no rounding.'
+    other: 'Line 8 of each worksheet says "Divide line 7 by $50,000 and round the result to the fourth decimal place."
+      In worksheets 1, 7 and 12, line 7 divides line 6 the same way.'
+  example: A 2025 joint return with New York AGI of $110,001 has a phase-in fraction of 0.04702 under the statute and
+    0.0470 under the worksheet. Rounding moves the fraction by at most 0.00005, which changes tax by at most about
+    $3 (on the largest 2025 incremental benefit, $60,350 for joint filers with taxable income over $2,155,350).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/supplemental/ny_supplemental_tax_phase_in_fraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11787
+  state: unreviewed
+  note: The model has never rounded the fraction; PR 11787 moved the deciding line into its own variable. Case 10 of
+    ny_supplemental_tax_phase_in_fraction.yaml pins the unrounded reading. The 2025 instructions text is already
+    captured as source_conflicts/sources/us-ny/it201-instructions-2025.html.
 - id: us-ny:pre-tcja-home-equity-room-per-residence
   program: income-tax
   years:
