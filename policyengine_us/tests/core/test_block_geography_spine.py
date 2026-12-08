@@ -7642,3 +7642,143 @@ def test_us_round65_regressions():
             )
         )
         assert ms_blank.calculate("block_geoid", 2026).tolist() == [""]
+
+
+def test_round66_us_geography_regressions() -> None:
+    """Round 66 US P0 #1-#4 regressions."""
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo import GeographyConflictError
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+
+    def _mk_single(
+        year: int,
+        *,
+        employment_income: list[float] | None = None,
+        pre_subsidy_rent: list[float] | None = None,
+        spm_tenure: str | None = None,
+        **hh_cols,
+    ) -> USSingleYearDataset:
+        n = len(next(iter(hh_cols.values()))) if hh_cols else 1
+        person_dict: dict[str, object] = {
+            "person_id": list(range(1, n + 1)),
+            "person_household_id": list(range(1, n + 1)),
+            "person_tax_unit_id": list(range(1, n + 1)),
+            "person_family_id": list(range(1, n + 1)),
+            "person_spm_unit_id": list(range(1, n + 1)),
+            "person_marital_unit_id": list(range(1, n + 1)),
+            "age": [35] * n,
+        }
+        if employment_income is not None:
+            person_dict["employment_income"] = employment_income
+        if pre_subsidy_rent is not None:
+            person_dict["pre_subsidy_rent"] = pre_subsidy_rent
+        spm_dict: dict[str, object] = {"spm_unit_id": list(range(1, n + 1))}
+        if spm_tenure is not None:
+            spm_dict["spm_unit_tenure_type"] = [spm_tenure] * n
+        return USSingleYearDataset(
+            time_period=year,
+            person=pd.DataFrame(person_dict),
+            household=pd.DataFrame(
+                {
+                    "household_id": list(range(1, n + 1)),
+                    "household_weight": [1.0] * n,
+                    **hh_cols,
+                }
+            ),
+            tax_unit=pd.DataFrame({"tax_unit_id": list(range(1, n + 1))}),
+            family=pd.DataFrame({"family_id": list(range(1, n + 1))}),
+            spm_unit=pd.DataFrame(spm_dict),
+            marital_unit=pd.DataFrame({"marital_unit_id": list(range(1, n + 1))}),
+        )
+
+    # Round 66 P0 #1: Missing float state_name=[np.nan] alongside county_fips=["36061"] must stay NY (never CA).
+    ms_ctrl = Microsimulation(
+        dataset=_mk_single(2026, employment_income=[100_000.0], county_fips=["36061"])
+    )
+    ms_nan = Microsimulation(
+        dataset=_mk_single(
+            2026,
+            employment_income=[100_000.0],
+            county_fips=["36061"],
+            state_name=[np.nan],
+        )
+    )
+    assert ms_nan.calculate("state_fips", 2026).tolist() == [36]
+    assert ms_nan.calculate("state_name", 2026).tolist() == ["NY"]
+    assert float(ms_nan.calculate("state_income_tax", 2026).values[0]) == pytest.approx(
+        float(ms_ctrl.calculate("state_income_tax", 2026).values[0]), abs=0.01
+    )
+
+    # Round 66 P0 #2: Integer enum overflow state_name=[65568] and fractional state_fips=[36.5] raise GeographyConflictError.
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_single(2026, state_name=[65568]))
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_single(2026, state_fips=[36.5]))
+
+    # Round 66 P0 #3: Prior-year county_fips edit at 2025 must NOT suppress explicit fine block at 2026 for HUD.
+    ds_2y = USMultiYearDataset(
+        datasets=[
+            _mk_single(
+                2025,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                block_geoid=["060371011101000"],
+            ),
+            _mk_single(
+                2026,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                block_geoid=["090010101011000"],
+            ),
+        ]
+    )
+    ms_2y = Microsimulation(dataset=ds_2y)
+    ha_before = float(ms_2y.calculate("housing_assistance", 2026).values[0])
+    assert ha_before == pytest.approx(27_132.0, abs=1.0)
+    ms_2y.set_input("county_fips", 2025, ["09001"])
+    ha_after = float(ms_2y.calculate("housing_assistance", 2026).values[0])
+    assert ha_after == pytest.approx(27_132.0, abs=1.0)
+
+    # Round 66 P0 #4: Sentinel non-coarse keys (zip_code="UNKNOWN", cbsa_code="00000") keep CT county-only coarse ($23,844).
+    for extra_geo in ({"zip_code": "UNKNOWN"}, {"cbsa_code": "00000"}):
+        sim_sent = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {"2026": 35},
+                        "employment_income": {"2026": 10_000},
+                        "pre_subsidy_rent": {"2026": 40_000},
+                    }
+                },
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "county_fips": {"2026": "09001"},
+                        "bedrooms": {"2026": 2},
+                        **{k: {"2026": v} for k, v in extra_geo.items()},
+                    }
+                },
+                "spm_units": {
+                    "s": {
+                        "members": ["p"],
+                        "spm_unit_tenure_type": {"2026": "RENTER"},
+                    }
+                },
+                "tax_units": {"t": {"members": ["p"]}},
+                "families": {"f": {"members": ["p"]}},
+                "marital_units": {"m": {"members": ["p"]}},
+            }
+        )
+        assert float(
+            sim_sent.calculate("housing_assistance", 2026)[0]
+        ) == pytest.approx(23_844.0, abs=1.0)

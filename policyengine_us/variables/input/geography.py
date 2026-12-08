@@ -561,8 +561,15 @@ class state_fips(Variable):
                         if hasattr(sa_arr, "decode_to_str")
                         else np.asarray(sa_arr).tolist()
                     )
+                    null_sa_rows = (
+                        getattr(simulation, "_dataset_null_enum_rows", None) or {}
+                    ).get((alias_name, str(kp.start.year)), ())
                     for idx in np.flatnonzero(missing).tolist():
-                        if idx >= len(sa_vals) or sa_vals[idx] is None:
+                        if (
+                            idx >= len(sa_vals)
+                            or sa_vals[idx] is None
+                            or idx in null_sa_rows
+                        ):
                             continue
                         raw_sa = sa_vals[idx]
                         code_s = (

@@ -1119,14 +1119,56 @@ def _record_loading_null_flag_rows(
         is_pd_ext = isinstance(
             value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
         )
+        is_already_enum_arr = hasattr(value, "possible_values")
         arr_e = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
-        if arr_e.ndim > 0 and (
-            np.issubdtype(arr_e.dtype, np.floating)
-            or (
-                is_pd_ext
-                and pd.api.types.is_float_dtype(getattr(value, "dtype", arr_e.dtype))
+        is_numeric_enum_input = (
+            not is_already_enum_arr
+            and not np.issubdtype(arr_e.dtype, np.bool_)
+            and (
+                np.issubdtype(arr_e.dtype, np.floating)
+                or np.issubdtype(arr_e.dtype, np.integer)
+                or (
+                    is_pd_ext
+                    and (
+                        pd.api.types.is_float_dtype(
+                            getattr(value, "dtype", arr_e.dtype)
+                        )
+                        or (
+                            pd.api.types.is_integer_dtype(
+                                getattr(value, "dtype", arr_e.dtype)
+                            )
+                            and not pd.api.types.is_bool_dtype(
+                                getattr(value, "dtype", arr_e.dtype)
+                            )
+                        )
+                    )
+                )
             )
-        ):
+        )
+        if arr_e.ndim == 0 and is_numeric_enum_input:
+            enum_cls = sim.tax_benefit_system.variables[variable_name].possible_values
+            member_names = list(enum_cls._member_names_)
+            v = arr_e.item()
+            if isinstance(v, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid ordinal value {v!r} for {variable_name}."
+                )
+            if isinstance(v, (int, np.integer)) or (
+                isinstance(v, (float, np.floating))
+                and np.isfinite(v)
+                and float(v).is_integer()
+            ):
+                iv = int(v)
+                if not (0 <= iv < len(member_names)):
+                    raise GeographyConflictError(
+                        f"Out-of-range ordinal {v!r} for {variable_name}."
+                    )
+                return iv
+            if v is not None and not bool(pd.isna(v)):
+                raise GeographyConflictError(
+                    f"Invalid non-integer ordinal {v!r} for {variable_name}."
+                )
+        if arr_e.ndim > 0 and is_numeric_enum_input:
             enum_cls = sim.tax_benefit_system.variables[variable_name].possible_values
             member_names = list(enum_cls._member_names_)
             members = getattr(enum_cls, "_member_map_", {})
@@ -1198,12 +1240,20 @@ def _record_loading_null_flag_rows(
             item = arr.item()
             if pd.isna(item):
                 return 0
+            if isinstance(item, (bool, np.bool_)):
+                raise GeographyConflictError(f"Invalid state_fips={item!r}.")
+            if isinstance(item, (float, np.floating)):
+                if not np.isfinite(item) or float(item) != int(item):
+                    raise GeographyConflictError(f"Invalid state_fips={item!r}.")
+                return int(item)
             return value
-        if not is_pd_ext and np.issubdtype(arr.dtype, np.integer):
+        if (
+            not is_pd_ext
+            and np.issubdtype(arr.dtype, np.integer)
+            and not np.issubdtype(arr.dtype, np.bool_)
+        ):
             return value
         na_mask = pd.isna(arr)
-        if not na_mask.any() and not is_pd_ext:
-            return value
         obj_vals = np.asarray(arr, dtype=object).tolist()
         decoded_sf: list[int] = []
         for is_na, v in zip(na_mask.tolist(), obj_vals):

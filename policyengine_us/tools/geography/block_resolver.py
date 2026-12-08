@@ -654,6 +654,45 @@ _COARSE_US_GEO_KEYS: frozenset[str] = frozenset(
     }
 )
 
+_COARSE_US_NORMALIZED_KEYS: frozenset[str] = frozenset(
+    {
+        "state_fips",
+        "military_state_code",
+        "county_fips",
+        "ct_planning_region",
+    }
+)
+
+
+def is_coarse_us_geo_constraints(constraints: Mapping[str, Any]) -> bool:
+    """Return True when every effective (non-sentinel) US geo constraint is coarse."""
+    if not constraints:
+        return True
+    from microcosm.geo.countries.us import _normalize_us_constraints
+
+    decoded = {
+        k: decode_us_enum_value(k, v)
+        for k, v in constraints.items()
+        if k in GEOGRAPHY_CONSTRAINT_VARIABLES
+    }
+    if not decoded:
+        return True
+    if "county_fips" in decoded:
+        cf_c = _clean_county_fips_cell(decoded["county_fips"])
+        if 1 <= len(cf_c) <= 3 and cf_c.isascii() and cf_c.isdigit() and int(cf_c) > 0:
+            other_c = {k: v for k, v in decoded.items() if k != "county_fips"}
+            expanded = _expand_short_county_for_constraints(cf_c, other_c)
+            if expanded:
+                decoded["county_fips"] = expanded
+    try:
+        norm_items = _normalize_us_constraints(
+            decoded,
+            county_resolver=_us_resolver()._county_resolver,
+        )
+    except Exception:
+        return all(k in _COARSE_US_GEO_KEYS for k in decoded)
+    return all(k in _COARSE_US_NORMALIZED_KEYS for k, _ in norm_items)
+
 
 def resolve_situation_geography(
     situation: dict[str, Any],
@@ -899,7 +938,7 @@ def resolve_situation_geography(
         all_outlying = True
         for p_str, p_constraints in period_constraints.items():
             coarse_geo_slots.setdefault(p_str, set())
-            if all(k in _COARSE_US_GEO_KEYS for k in p_constraints):
+            if is_coarse_us_geo_constraints(p_constraints):
                 coarse_geo_slots[p_str].add(hh_idx)
             resolved = resolve_block_geoid(p_constraints)
             if resolved.state_fips is not None:
@@ -4377,6 +4416,81 @@ def reconcile_dataset_geography(
                 if changed_fv:
                     simulation.set_input(fv_name, p, np.array(fv_vals, dtype=bool))
 
+        null_enum_rows_map = getattr(simulation, "_dataset_null_enum_rows", None)
+        if null_enum_rows_map:
+            y_str_null = str(p.start.year)
+            for st_var in ("state_code", "state_name", "state_code_str"):
+                null_rows_s = null_enum_rows_map.get((st_var, y_str_null))
+                if (
+                    not null_rows_s
+                    or st_var not in simulation.tax_benefit_system.variables
+                ):
+                    continue
+                st_h = simulation.get_holder(st_var)
+                st_existing = st_h.get_array(p)
+                if st_existing is None:
+                    null_enum_rows_map.pop((st_var, y_str_null), None)
+                    continue
+                has_prior_st = any(
+                    kp.start < p.start for kp in st_h.get_known_periods()
+                )
+                if (
+                    not has_prior_st
+                    and len(null_rows_s) >= n_hh
+                    and all(idx in null_rows_s for idx in range(n_hh))
+                ):
+                    st_h.delete_arrays(p)
+                    null_enum_rows_map.pop((st_var, y_str_null), None)
+                    continue
+                st_vals = (
+                    st_existing.decode_to_str().tolist()
+                    if hasattr(st_existing, "decode_to_str")
+                    else [
+                        v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                        for v in np.asarray(st_existing).tolist()
+                    ]
+                )
+                changed_st_n = False
+                for idx in null_rows_s:
+                    if idx >= len(st_vals):
+                        continue
+                    eff_code_i = eff_mil_list[idx] or STATE_FIPS_TO_CODE.get(
+                        eff_sf_list[idx], ""
+                    )
+                    if (
+                        not eff_code_i
+                        and matched[idx]
+                        and len(effective_bg[idx]) >= 2
+                        and effective_bg[idx][:2].isdigit()
+                    ):
+                        eff_code_i = STATE_FIPS_TO_CODE.get(
+                            int(effective_bg[idx][:2]), ""
+                        )
+                    if (
+                        not eff_code_i
+                        and eff_cf_list[idx]
+                        and len(eff_cf_list[idx]) == 5
+                        and eff_cf_list[idx].isdigit()
+                    ):
+                        eff_code_i = STATE_FIPS_TO_CODE.get(
+                            int(eff_cf_list[idx][:2]), ""
+                        )
+                    if eff_code_i and st_vals[idx] != eff_code_i:
+                        st_vals[idx] = eff_code_i
+                        changed_st_n = True
+                if changed_st_n:
+                    if st_var in ("state_code", "state_name"):
+                        simulation.set_input(
+                            st_var,
+                            p,
+                            st_h.variable.possible_values.encode(
+                                np.array(st_vals, dtype=str)
+                            ),
+                        )
+                    else:
+                        simulation.set_input(st_var, p, np.array(st_vals, dtype=str))
+                null_enum_rows_map.pop((st_var, y_str_null), None)
+
         if not matched.any():
             if bg_had_non_canonical:
                 simulation.set_input(
@@ -4726,7 +4840,7 @@ def _resolve_simulation_geography_impl(
             else:
                 res = resolve_block_geoid(row_dict)
                 prev_resolved_by_row[idx] = res
-                is_coarse_row = all(k in _COARSE_US_GEO_KEYS for k in row_dict)
+                is_coarse_row = is_coarse_us_geo_constraints(row_dict)
                 if not is_coarse_row and has_axis_context and proto_hh_count:
                     proto_idx = idx % proto_hh_count
                     was_pre_coarse = (
@@ -4736,7 +4850,7 @@ def _resolve_simulation_geography_impl(
                     )
                     targeted_non_coarse = any(
                         (
-                            k not in _COARSE_US_GEO_KEYS
+                            not is_coarse_us_geo_constraints({k: row_dict[k]})
                             and (
                                 proto_idx
                                 in (axis_targets_by_var_year or {}).get((k, y_str), ())
@@ -4745,13 +4859,13 @@ def _resolve_simulation_geography_impl(
                         )
                         for k in row_dict
                     )
+                    non_bg_row = {
+                        k: v for k, v in row_dict.items() if k != "block_geoid"
+                    }
                     if (
                         was_pre_coarse
                         and not targeted_non_coarse
-                        and all(
-                            k in _COARSE_US_GEO_KEYS or k == "block_geoid"
-                            for k in row_dict
-                        )
+                        and is_coarse_us_geo_constraints(non_bg_row)
                     ):
                         is_coarse_row = True
                 prev_coarse_by_row[idx] = is_coarse_row
@@ -6119,10 +6233,26 @@ def apply_post_init_geography_input(
         else:
             inferred_slots.pop(y_str, None)
         simulation._inferred_geo_slots = inferred_slots
-        coarse_slots_post = {
+        orig_coarse_slots = {
             k: set(v)
             for k, v in (getattr(simulation, "_coarse_geo_slots", None) or {}).items()
         }
+
+        def _orig_coarse_at(yr_s: str) -> set[int]:
+            if yr_s in orig_coarse_slots:
+                return set(orig_coarse_slots[yr_s])
+            if yr_s.isdigit():
+                yr_i = int(yr_s)
+                prior_c = sorted(
+                    (int(k), k)
+                    for k in orig_coarse_slots
+                    if k.isdigit() and int(k) <= yr_i
+                )
+                if prior_c:
+                    return set(orig_coarse_slots[prior_c[-1][1]])
+            return set(orig_coarse_slots.get("__scalar__", ()))
+
+        coarse_slots_post = {k: set(v) for k, v in orig_coarse_slots.items()}
         if edited_indices:
             if y_str not in coarse_slots_post:
                 seed_coarse: set[int] = set()
@@ -6328,6 +6458,7 @@ def apply_post_init_geography_input(
             carry_rows: set[int] = set()
             mixed_newly_barred: set[int] = set()
             stopped_here: set[int] = set()
+            stopped_explicit_fine_rows: set[int] = set()
             for idx in list(active_rows):
                 if idx in barrier_in_fy or idx in explicit_move_in_fy:
                     # Explicit move barrier at fy stops carry on every edit,
@@ -6371,6 +6502,7 @@ def apply_post_init_geography_input(
                 elif is_bg_input and bg_fy_arr is not None and bool(cur_fy_bgs[idx]):
                     # Explicit non-empty block anchor at fy stops carry for idx.
                     active_rows.discard(idx)
+                    stopped_explicit_fine_rows.add(idx)
                 elif is_sf_input and sf_fy_arr is not None:
                     # Explicit non-inferred state_fips input (e.g. territory) stops carry.
                     active_rows.discard(idx)
@@ -6392,6 +6524,19 @@ def apply_post_init_geography_input(
                 simulation._geo_barrier_slots = barrier_slots
 
             if not carry_rows:
+                if stopped_explicit_fine_rows and (
+                    fy in coarse_slots_post or coarse_slots_post.get(y_str)
+                ):
+                    fy_coarse_s = (
+                        set(coarse_slots_post[fy])
+                        if fy in coarse_slots_post
+                        else _orig_coarse_at(fy)
+                    )
+                    for idx in stopped_explicit_fine_rows:
+                        if idx not in orig_coarse_slots.get(fy, ()):
+                            fy_coarse_s.discard(idx)
+                    coarse_slots_post[fy] = fy_coarse_s
+                    simulation._coarse_geo_slots = coarse_slots_post
                 # If a legacy extended or multi-year dataset stored blank
                 # county_fips cells alongside matching state_fips and no
                 # block_geoid in this future year, clear an all-blank placeholder
@@ -6459,13 +6604,22 @@ def apply_post_init_geography_input(
             for idx in carry_rows:
                 cur_fy_bgs[idx] = resolved_list[idx].block_geoid
             super_set_input("block_geoid", fy, np.array(cur_fy_bgs, dtype=str))
-            if fy in coarse_slots_post:
+            if fy in coarse_slots_post or stopped_explicit_fine_rows:
+                fy_coarse_c = (
+                    set(coarse_slots_post[fy])
+                    if fy in coarse_slots_post
+                    else _orig_coarse_at(fy)
+                )
+                for idx in stopped_explicit_fine_rows:
+                    if idx not in orig_coarse_slots.get(fy, ()):
+                        fy_coarse_c.discard(idx)
                 y_coarse = coarse_slots_post.get(y_str, set())
                 for idx in carry_rows:
                     if idx in y_coarse:
-                        coarse_slots_post[fy].add(idx)
+                        fy_coarse_c.add(idx)
                     else:
-                        coarse_slots_post[fy].discard(idx)
+                        fy_coarse_c.discard(idx)
+                coarse_slots_post[fy] = fy_coarse_c
                 simulation._coarse_geo_slots = coarse_slots_post
             carry_mask = np.array([i in carry_rows for i in range(n_hh)], dtype=bool)
             fy_preserved_zips = [
@@ -7949,6 +8103,7 @@ __all__ = [
     "decode_us_enum_value",
     "default_ca_block_geoid",
     "effective_fine_block_geoid",
+    "is_coarse_us_geo_constraints",
     "install_geography_spine_sync",
     "load_block_spine",
     "lookup_blocks",
