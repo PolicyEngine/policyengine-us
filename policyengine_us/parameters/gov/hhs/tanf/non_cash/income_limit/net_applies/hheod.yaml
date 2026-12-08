@@ -55,7 +55,9 @@ HI:
   # monthly income is at or below 100 percent of the federal poverty limit
   # for Hawaii" (17-663-169(c)(2), effective 10/07/10). The amendment and
   # compilation of chapter 17-663 deleted that requirement, effective
-  # February 1, 2025 (Lieutenant Governor filing 3580).
+  # February 1, 2025 (Lieutenant Governor filing 3580). DHS: "In 2025, DHS
+  # implemented Broad Based Categorical Eligibility (BBCE) provisions and
+  # removed the net income limit for eligible households" (January 2026).
   2015-10-01: true
   2025-02-01: false
 IA:
@@ -207,6 +209,8 @@ metadata:
       href: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/HAR-17-663-SNAP-Special-Households-RAMSEYER-sn093024-aao-rev-10-01-24.pdf#page=100
     - title: Hawaii Office of the Lieutenant Governor, administrative rules 2025 monthly reports (filing 3580, chapter 17-663, effective 2/1/2025)
       href: https://ltgov.hawaii.gov/administrative-rules-updates-monthly-reports-2025-2/
+    - title: Hawaii Department of Human Services, 2026 Legislative Budget Briefing (January 2026), SNAP
+      href: https://data.capitol.hawaii.gov/CommitteeFiles/HOUSE/FIN/FINfiles/2026_HMS.pdf#page=13
     - title: North Dakota SNAP Manual Letter 3858, TANF Information and Referral Services 430-05-20-85
       href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=4
     - title: "North Dakota SNAP Manual Letter 3878, Broad Based Categorically Eligible Households #page 1,3"
