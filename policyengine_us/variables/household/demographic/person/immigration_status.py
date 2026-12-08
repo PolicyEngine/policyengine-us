@@ -13,6 +13,7 @@ class ImmigrationStatus(Enum):
     UNDOCUMENTED = "Undocumented"
     DACA = "Deferred Action for Childhood Arrivals"
     TPS = "Temporary Protected Status"
+    COFA_RESIDENT = "Lawful U.S. resident under a Compact of Free Association"
 
 
 class immigration_status(Variable):

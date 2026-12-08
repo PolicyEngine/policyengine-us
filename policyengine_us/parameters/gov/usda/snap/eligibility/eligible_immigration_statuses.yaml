@@ -1,4 +1,7 @@
 description: The Department of Agriculture limits Supplemental Nutrition Assistance Program eligibility to these immigration statuses.
+
+# SNAP evaluates status at month start, so April 2024 and August 2025
+# are the first modeled months under the respective midmonth changes.
 values:
   2018-01-01:
     - CITIZEN
@@ -10,19 +13,39 @@ values:
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
 
-  2025-07-01: # Real effective date July 4th.
+  # P.L. 118-42, div. G, section 209(f) restores SNAP eligibility for COFA residents.
+  # Candidate: us:snap-cofa-resident-eligibility
+  2024-03-09:
+    - CITIZEN
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
+    - CONDITIONAL_ENTRANT
+    - PAROLED_ONE_YEAR
+    - COFA_RESIDENT
+
+  # P.L. 119-21, section 10108 retains COFA eligibility at 7 USC 2015(f)(2)(D).
+  2025-07-04:
     - CITIZEN
     - LEGAL_PERMANENT_RESIDENT
     - CUBAN_HAITIAN_ENTRANT
-    # Compacts of Free Association (COFA) citizens
+    - COFA_RESIDENT
 metadata:
   label: SNAP eligible immigration statuses
   period: year
   unit: list
   reference:
-    - title: 7 USC 2015(f) - Eligibility disqualifications
-      href: https://www.law.cornell.edu/uscode/text/7/2015#f
-    - title: 8 USC 1612 - Limited eligibility of qualified aliens for certain Federal programs
-      href: https://www.law.cornell.edu/uscode/text/8/1612
-    - title: USDA FNS - SNAP Implementation of OBBB - Alien SNAP Eligibility
-      href: https://www.fns.usda.gov/snap/obbb-alien-eligibility
+    - title: 7 USC 2015(f) - Alien SNAP eligibility
+      href: https://uscode.house.gov/us/usc/t7/s2015/
+    - title: 8 USC 1612(a)(2)(N) - Exception for citizens of freely associated states
+      href: https://uscode.house.gov/us/usc/t8/s1612/
+    - title: 8 USC 1613(b)(3) - Exception to the five-year waiting period
+      href: https://uscode.house.gov/us/usc/t8/s1613/
+    - title: P.L. 118-42, div. G, section 209(f) - Compact Impact Fairness
+      href: https://www.govinfo.gov/content/pkg/PLAW-118publ42/pdf/PLAW-118publ42.pdf#page=421
+    - title: P.L. 119-21, section 10108 - Alien SNAP eligibility
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=15
+    - title: "USDA - SNAP implementation of P.L. 119-21, alien eligibility (revised) #page 6-7"
+      href: https://usda.azureedge.us/sites/default/files/guidance-documents/fna.snap-obbbAlienEligibility.pdf#page=6

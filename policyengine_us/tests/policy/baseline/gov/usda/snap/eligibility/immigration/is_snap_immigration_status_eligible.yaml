@@ -695,3 +695,50 @@
     is_usda_disabled: true
     is_snap_alien_waiting_period_exempt: true
     is_snap_immigration_status_eligible: true
+
+- name: COFA resident becomes eligible in the first full month after restoration.
+  period: 2024
+  input:
+    immigration_status_str: COFA_RESIDENT
+    age: 30
+    years_since_us_entry: 0
+    state_code: TX
+  output:
+    # P.L. 118-42, div. G, section 209(f) took effect on March 9.
+    # Monthly eligibility is evaluated on the first day of the month.
+    is_snap_immigration_status_eligible:
+      2024-03: false
+      2024-04: true
+
+- name: COFA resident keeps eligibility across the federal refugee exclusion.
+  period: 2025
+  input:
+    people:
+      cofa_resident:
+        immigration_status_str: COFA_RESIDENT
+        age: 30
+        years_since_us_entry: 0
+      refugee:
+        immigration_status_str: REFUGEE
+        age: 30
+        years_since_us_entry: 0
+    households:
+      household:
+        members: [cofa_resident, refugee]
+        state_code: TX
+  output:
+    # P.L. 119-21, section 10108 took effect July 4 and retained COFA eligibility.
+    is_snap_immigration_status_eligible:
+      2025-07: [true, true]
+      2025-08: [true, false]
+
+- name: COFA resident qualifies immediately under the post-OBBBA status list.
+  period: 2026-01
+  input:
+    immigration_status: COFA_RESIDENT
+    age: 30
+    years_since_us_entry: 0
+    state_code: TX
+  output:
+    # 7 USC 2015(f)(2)(D) and 8 USC 1613(b)(3).
+    is_snap_immigration_status_eligible: true
