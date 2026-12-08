@@ -4,6 +4,44 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 )
 
 
+def section_86_magi_without_ira_deduction(tax_unit, period, parameters):
+    """Section 86 modified AGI before the IRA deduction in Pub. 590-A."""
+    irs = parameters(period).gov.irs
+    p = irs.social_security.taxability
+    # taxable_ss_magi, with the IRA deduction removed from the ALDs.
+    sources = [
+        s
+        for s in irs.gross_income.sources
+        if s not in SECTION_86_GROSS_INCOME_SOURCES
+        and s != "taxable_unemployment_compensation"
+    ]
+    if "taxable_unemployment_compensation" in irs.gross_income.sources:
+        sources.append("total_unemployment_compensation")
+    sources.append("tax_exempt_interest_income")
+    person = tax_unit.members
+    not_dependent = ~person("is_tax_unit_dependent", period)
+    gross = 0
+    for source in sources:
+        gross += not_dependent * max_(0, add(person, period, [source]))
+    gross = tax_unit.sum(gross)
+    gross += tax_unit("section_911_excluded_income", period)
+    if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+        gross += add(tax_unit, period, ["basic_income"])
+    revoked = p.income.revoked_deductions
+    deductions = [
+        d
+        for d in irs.ald.deductions
+        if d not in revoked and d not in irs.ald.ira.magi_excluded_deductions
+    ]
+    total_deductions = tax_unit_non_dep_add(
+        tax_unit,
+        period,
+        deductions,
+        include_dependents=irs.ald.filer_amounts_recorded_on_dependents,
+    )
+    return gross - total_deductions
+
+
 class ira_219g_taxable_social_security(Variable):
     """Section 86 taxable benefits figured without the IRA deduction.
 
@@ -24,40 +62,10 @@ class ira_219g_taxable_social_security(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        irs = parameters(period).gov.irs
-        p = irs.social_security.taxability
-        # taxable_ss_magi, with the IRA deduction removed from the ALDs.
-        sources = [
-            s
-            for s in irs.gross_income.sources
-            if s not in SECTION_86_GROSS_INCOME_SOURCES
-            and s != "taxable_unemployment_compensation"
-        ]
-        if "taxable_unemployment_compensation" in irs.gross_income.sources:
-            sources.append("total_unemployment_compensation")
-        sources.append("tax_exempt_interest_income")
-        person = tax_unit.members
-        not_dependent = ~person("is_tax_unit_dependent", period)
-        gross = 0
-        for source in sources:
-            gross += not_dependent * max_(0, add(person, period, [source]))
-        gross = tax_unit.sum(gross)
-        gross += tax_unit("section_911_excluded_income", period)
-        if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            gross += add(tax_unit, period, ["basic_income"])
-        revoked = p.income.revoked_deductions
-        deductions = [
-            d
-            for d in irs.ald.deductions
-            if d not in revoked and d not in irs.ald.ira.magi_excluded_deductions
-        ]
-        total_deductions = tax_unit_non_dep_add(
-            tax_unit,
-            period,
-            deductions,
-            include_dependents=irs.ald.filer_amounts_recorded_on_dependents,
+        p = parameters(period).gov.irs.social_security.taxability
+        ss_magi = max_(
+            0, section_86_magi_without_ira_deduction(tax_unit, period, parameters)
         )
-        ss_magi = max_(0, gross - total_deductions)
         # tax_unit_taxable_social_security, with that MAGI.
         gross_ss = tax_unit("tax_unit_section_86_benefits", period)
         combined = ss_magi + p.combined_income_ss_fraction * gross_ss

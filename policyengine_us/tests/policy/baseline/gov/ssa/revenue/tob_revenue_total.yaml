@@ -168,3 +168,37 @@
     tob_revenue_oasdi: 0
     tob_revenue_medicare_hi: 0
     tob_revenue_total: 0
+
+- name: Title II total excludes the railroad portion of Medicare HI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      railroad_only:
+        age: 60
+        employment_income: 60_000
+        railroad_social_security_equivalent_benefits: 20_000
+      mixed:
+        age: 60
+        employment_income: 60_000
+        social_security_retirement: 10_000
+        railroad_social_security_equivalent_benefits: 10_000
+    tax_units:
+      railroad_only:
+        members: [railroad_only]
+      mixed:
+        members: [mixed]
+    households:
+      railroad_only:
+        members: [railroad_only]
+        state_code: TX
+      mixed:
+        members: [mixed]
+        state_code: TX
+  output:
+    # Railroad only: no Title II tax. HI gets 22% x (17,000 - 10,000).
+    # Mixed: 22% x 8,500 = 1,870 of Title II tax, of which 22% x 5,000
+    # = 1,100 goes to OASDI. HI gets 22% x (3,500 + 3,500) = 1,540.
+    tob_revenue_total: [0, 1_870]
+    tob_revenue_oasdi: [0, 1_100]
+    tob_revenue_medicare_hi: [1_540, 1_540]

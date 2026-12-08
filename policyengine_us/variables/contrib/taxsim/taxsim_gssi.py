@@ -14,4 +14,4 @@ class taxsim_gssi(Variable):
     reference = "https://www.law.cornell.edu/uscode/text/26/86#d_1"
     definition_period = YEAR
 
-    adds = ["social_security", "railroad_social_security_equivalent_benefits"]
+    adds = ["tax_unit_section_86_benefits"]

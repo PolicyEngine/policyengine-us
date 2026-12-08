@@ -5,7 +5,7 @@ def dependent_section_86_benefits(person, period):
     """A dependent's social security benefits as IRC 86(d)(1) defines them:
     title II benefits and tier 1 railroad retirement benefits."""
     title_ii = max_(0, person("social_security", period))
-    tier_1 = max_(0, person("railroad_social_security_equivalent_benefits", period))
+    tier_1 = person("railroad_social_security_equivalent_benefits", period)
     return title_ii, tier_1
 
 
@@ -15,7 +15,7 @@ def dependent_taxable_section_86_amount(person, period, parameters, modified_agi
     figures one amount on title II and tier 1 railroad benefits together."""
     p = parameters(period).gov.irs.social_security.taxability
     title_ii, tier_1 = dependent_section_86_benefits(person, period)
-    gross_ss = title_ii + tier_1
+    gross_ss = max_(0, title_ii + tier_1)
     # IRC 86(b)(1): modified AGI plus one-half of the benefits.
     combined_income = modified_agi + p.combined_income_ss_fraction * gross_ss
     lives_with_spouse = person("dependent_lives_with_spouse", period)
@@ -102,6 +102,7 @@ def dependent_taxable_section_86_share(person, period, parameters, title_ii):
         person, period, parameters, person("dependent_taxable_ss_magi", period)
     )
     title_ii_benefits, tier_1_benefits = dependent_section_86_benefits(person, period)
+    tier_1_benefits = max_(0, tier_1_benefits)
     benefits = title_ii_benefits if title_ii else tier_1_benefits
     total = title_ii_benefits + tier_1_benefits
     share = np.zeros_like(total)

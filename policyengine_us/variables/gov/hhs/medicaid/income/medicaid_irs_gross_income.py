@@ -13,7 +13,19 @@ class medicaid_irs_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
+        dependent_sources = {
+            "taxable_social_security": "dependent_taxable_social_security",
+            "taxable_railroad_social_security_equivalent_benefits": (
+                "dependent_taxable_railroad_social_security_equivalent_benefits"
+            ),
+        }
+        dependent = person("is_tax_unit_dependent", period)
         total = 0
         for source in parameters(period).gov.irs.gross_income.sources:
-            total += max_(0, add(person, period, [source]))
+            income = add(person, period, [source])
+            if source in dependent_sources and dependent.any():
+                income = where(
+                    dependent, person(dependent_sources[source], period), income
+                )
+            total += max_(0, income)
         return total

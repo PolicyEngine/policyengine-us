@@ -7,12 +7,9 @@ class tax_unit_railroad_social_security_equivalent_benefits(Variable):
     label = "Tax unit Railroad Retirement social security equivalent benefits"
     unit = USD
     documentation = (
-        "The members' social security equivalent benefits. As with reported "
-        "Social Security benefits, each amount must be finite and "
-        "nonnegative. When repayments exceed a year's benefits, box 5 of "
-        "Form RRB-1099 shows a negative amount, which IRS Publication 915 "
-        "offsets against the box 5 amounts on the filer's other forms and, "
-        "on a joint return, the spouse's; the model doesn't net them."
+        "The members' net social security equivalent benefits, reported in "
+        "Form RRB-1099 box 5. The amount can be negative when repayments "
+        "exceed the year's benefits."
     )
     definition_period = YEAR
     reference = (
@@ -25,9 +22,8 @@ class tax_unit_railroad_social_security_equivalent_benefits(Variable):
         benefits = tax_unit.members(
             "railroad_social_security_equivalent_benefits", period
         )
-        if np.any(~np.isfinite(benefits) | (benefits < 0)):
+        if np.any(~np.isfinite(benefits)):
             raise ValueError(
-                "railroad_social_security_equivalent_benefits must be finite "
-                "and nonnegative, as reported Social Security benefits must be"
+                "railroad_social_security_equivalent_benefits must be finite"
             )
         return tax_unit.sum(benefits)

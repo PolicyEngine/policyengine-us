@@ -1,0 +1,20 @@
+- name: Vermont excludes a railroad pension from 2021 adjusted gross income
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        taxable_railroad_pension_benefits: 30_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: VT
+  output:
+    # Federal AGI includes 30,000 under IRC 72(r). Vermont subtracts the full
+    # 30,000 under 45 U.S.C. 231m(a), leaving zero.
+    adjusted_gross_income: 30_000
+    vt_agi: 0

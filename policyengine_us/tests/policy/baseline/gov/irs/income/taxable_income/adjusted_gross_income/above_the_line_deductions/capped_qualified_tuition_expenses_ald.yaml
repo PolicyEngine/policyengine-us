@@ -97,3 +97,193 @@
         state_code: TX
   output:
     capped_qualified_tuition_expenses_ald: 0
+
+# Form 1040 puts the eligible tuition deduction before AGI, once.
+# https://www.irs.gov/pub/irs-prior/f1040--2017.pdf
+# https://www.irs.gov/pub/irs-prior/f1040s1--2018.pdf
+
+- name: 2017 tuition reduces the wage-to-taxable-income chain exactly once.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 40000
+        qualified_tuition_expenses: 4000
+        is_eligible_for_american_opportunity_credit: false
+    tax_units:
+      unit:
+        members:
+        - worker
+        filing_status: SINGLE
+        aca_ptc: 0
+        state_sales_tax: 0
+    households:
+      household:
+        members:
+        - worker
+        state_code: TX
+  output:
+    capped_qualified_tuition_expenses_ald: 4000
+    above_the_line_deductions: 4000
+    adjusted_gross_income: 36000
+    standard_deduction: 6350
+    exemptions: 4050
+    taxable_income: 25600
+
+- name: 2018 tuition reduces the wage-to-taxable-income chain exactly once.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 40000
+        qualified_tuition_expenses: 4000
+        is_eligible_for_american_opportunity_credit: false
+    tax_units:
+      unit:
+        members:
+        - worker
+        filing_status: SINGLE
+        aca_ptc: 0
+        state_sales_tax: 0
+    households:
+      household:
+        members:
+        - worker
+        state_code: TX
+  output:
+    capped_qualified_tuition_expenses_ald: 4000
+    above_the_line_deductions: 4000
+    adjusted_gross_income: 36000
+    standard_deduction: 12000
+    exemptions: 0
+    taxable_income: 24000
+
+- name: 2019 tuition reduces the wage-to-taxable-income chain exactly once.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 40000
+        qualified_tuition_expenses: 4000
+        is_eligible_for_american_opportunity_credit: false
+    tax_units:
+      unit:
+        members:
+        - worker
+        filing_status: SINGLE
+        aca_ptc: 0
+        state_sales_tax: 0
+    households:
+      household:
+        members:
+        - worker
+        state_code: TX
+  output:
+    capped_qualified_tuition_expenses_ald: 4000
+    above_the_line_deductions: 4000
+    adjusted_gross_income: 36000
+    standard_deduction: 12200
+    exemptions: 0
+    taxable_income: 23800
+
+- name: 2020 tuition reduces the wage-to-taxable-income chain exactly once.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 40000
+        qualified_tuition_expenses: 4000
+        is_eligible_for_american_opportunity_credit: false
+    tax_units:
+      unit:
+        members:
+        - worker
+        filing_status: SINGLE
+        aca_ptc: 0
+        state_sales_tax: 0
+    households:
+      household:
+        members:
+        - worker
+        state_code: TX
+  output:
+    capped_qualified_tuition_expenses_ald: 4000
+    above_the_line_deductions: 4000
+    adjusted_gross_income: 36000
+    standard_deduction: 12400
+    exemptions: 0
+    taxable_income: 23600
+
+- name: Taxable railroad benefits count toward the 2020 tuition deduction limit
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head1:
+        age: 70
+        employment_income: 78_000
+        qualified_tuition_expenses: 4_000
+        railroad_social_security_equivalent_benefits: 20_000
+    tax_units:
+      tax_unit1:
+        members: [head1]
+    households:
+      household1:
+        members: [head1]
+        state_code: TX
+  output:
+    # Section 86 caps the benefit inclusion at 85% x 20,000 = 17,000.
+    # Form 8917 MAGI is 78,000 + 17,000 = 95,000, above the 80,000
+    # single limit. No tuition deduction is allowed.
+    tax_unit_taxable_section_86_benefits: 17_000
+    adjusted_gross_income: 95_000
+    capped_qualified_tuition_expenses_ald: 0
+
+- name: A Schedule C loss reduces tuition MAGI with taxable railroad benefits
+  period: 2020
+  input:
+    age: 45
+    filing_status: SINGLE
+    employment_income: 78_000
+    self_employment_income: -10_000
+    railroad_social_security_equivalent_benefits: 10_000
+    qualified_tuition_expenses: 4_000
+  output:
+    # Provisional income is 78,000 - 10,000 + 5,000 = 73,000.
+    # Taxable benefits are 85% x 10,000 = 8,500. Form 8917 MAGI is 76,500.
+    # The 2,000 deduction leaves 74,500 AGI.
+    tax_unit_taxable_section_86_benefits: 8_500
+    capped_qualified_tuition_expenses_ald: 2_000
+    adjusted_gross_income: 74_500
+
+- name: Historical tuition MAGI of 80000 qualifies for the 2000 cap
+  period: 2020
+  input:
+    filing_status: SINGLE
+    employment_income: 71_500
+    railroad_social_security_equivalent_benefits: 10_000
+    qualified_tuition_expenses: 4_000
+  output:
+    # 71,500 + 8,500 taxable benefits = 80,000, the inclusive cutoff.
+    capped_qualified_tuition_expenses_ald: 2_000
+    adjusted_gross_income: 78_000
+
+- name: Historical tuition MAGI of 80001 is above the cutoff
+  period: 2020
+  input:
+    filing_status: SINGLE
+    employment_income: 71_501
+    railroad_social_security_equivalent_benefits: 10_000
+    qualified_tuition_expenses: 4_000
+  output:
+    # 71,501 + 8,500 taxable benefits = 80,001, so no deduction.
+    capped_qualified_tuition_expenses_ald: 0
+    adjusted_gross_income: 80_001

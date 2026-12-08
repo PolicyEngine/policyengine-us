@@ -58,18 +58,14 @@ class mn_elderly_disabled_subtraction(Variable):
         # the pension and annuity benefits in federal gross income that the
         # state cannot tax, the taxable railroad benefits. Section 22(c)(3)
         # counts what the individual, or either spouse on a joint return,
-        # receives, so a dependent's benefits stay out.
+        # receives, so a dependent's benefits stay out. All of the railroad
+        # benefits count, so the subtraction reads the railroad_benefits
+        # total, which adds the three parts or takes a total entered alone.
         unit_socsec = tax_unit_non_dep_add(tax_unit, period, ["social_security"])
         unit_taxed_socsec = add(tax_unit, period, ["taxable_social_security"])
         untaxed_social_security = max_(0, unit_socsec - unit_taxed_socsec)
         railroad_retirement_benefits = tax_unit_non_dep_add(
-            tax_unit,
-            period,
-            [
-                "railroad_social_security_equivalent_benefits",
-                "taxable_railroad_pension_benefits",
-                "tax_exempt_railroad_pension_benefits",
-            ],
+            tax_unit, period, ["railroad_benefits"]
         )
         # ... determine total disability and retirement benefits
         benefits = (

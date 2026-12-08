@@ -18,12 +18,14 @@ class mn_social_security_subtraction(Variable):
         "to 29 of the line 12 worksheet direct."
     )
     reference = (
+        "https://www.revisor.mn.gov/statutes/2022/cite/290.0132#stat.290.0132.26",
         "https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.26",
         "https://www.taxformfinder.org/forms/2021/2021-minnesota-form-m1m.pdf",
         # 2022 Schedule M1M instructions, worksheet for line 12, steps 17-20.
         "https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m-22.pdf#page=4",
-        # 2020 Schedule M1M instructions, line 39 worksheet, step 8: federal
-        # Schedule 1 adjustments only, not Form 1040 line 10b.
+        "https://www.revisor.mn.gov/statutes/2020/cite/290.0132#stat.290.0132.26",
+        "https://www.irs.gov/pub/irs-prior/p915--2020.pdf#page=16",
+        # 2020 Schedule M1M instructions, line 39 worksheet.
         "https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m_20.pdf#page=8",
         # 2025 Schedule M1M instructions, line 12 and its worksheet, steps
         # 1-30, and line 17.
@@ -67,17 +69,19 @@ class mn_social_security_subtraction(Variable):
         income_amount = p.income_amount[filing_status]
         alt_amount = p.alternative_amount[filing_status]
         us_gross_income = add(tax_unit, period, ["irs_gross_income"])
+        # Candidate: us-mn:social-security-subtraction-provisional-income-benefits
+        # Subdivision 26 uses modified AGI plus half of taxable section 86
+        # benefits. Schedule M1M uses gross benefits on line 6a instead.
         adj_income = us_gross_income - taxable_benefits
         benefit_amount = taxable_benefits * p.total_benefit_fraction
         tax_exempt_int = add(tax_unit, period, ["tax_exempt_interest_income"])
         sum_income = adj_income + benefit_amount + tax_exempt_int
         us_ald = tax_unit("above_the_line_deductions", period)
         student_loan_int = add(tax_unit, period, ["student_loan_interest"])
-        # The 2020 worksheet's step 8 counts the Schedule 1 adjustments, so
-        # not the 2020 charitable deduction for non-itemizers (Form 1040 line
-        # 10b).
-        charitable_ald = tax_unit("charitable_contributions_ald", period)
-        mn_ald = max_(0, us_ald - student_loan_int - charitable_ald)
+        # Candidate: us-mn:social-security-subtraction-2020-charitable-deduction
+        # Section 86(b)(2) MAGI deducts the 2020 charitable adjustment on
+        # Form 1040 line 10b (Pub. 915 Worksheet 1, line 7).
+        mn_ald = max_(0, us_ald - student_loan_int)
         income = max_(0, sum_income - mn_ald)
         net_income = max_(0, income - income_amount)
         alt_sub_amt = max_(0, alt_amount - (net_income * p.net_income_fraction))

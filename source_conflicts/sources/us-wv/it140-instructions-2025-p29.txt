@@ -1,0 +1,65 @@
+Source: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=29
+Pages 29-29, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order.
+
+LINE 37 ACTIVE MILITARY SEPARATION - If you have separated from military service, enter the amount of active duty pay that you
+received, provided that you were on active duty for thirty continuous days prior to separation. Military orders, DD214, and W-2
+must be included with your return.
+LINE 38 REFUNDS OF STATE AND LOCAL INCOME TAXES - Enter the amount reported on your federal return only. Only refunds
+included in your federal adjusted gross income qualify for this modification.
+LINE 39 CONTRIBUTIONS TO THE WEST VIRGINIA PREPAID TUITION TRUST/WEST VIRGINIA SAVINGS PLAN TRUST
+- Enter any payments paid to the prepaid tuition trust fund/savings plan trust. Annual statement must be submitted to support
+this deduction. If the annual statement is not submitted the modification will be denied.
+LINE 40 RAILROAD RETIREMENT - Enter the amount(s) of income received from the United States Railroad Retirement Board
+including unemployment compensation, disability and sick pay that is included in your federal adjusted gross income. West
+Virginia does not impose tax on this income. 1099-RRB from United States Railroad Retirement Board must be included with
+return. Social Security benefits that are taxable on your federal return are also taxable to West Virginia and should NOT be
+included on this line.
+LINE 41 LONG-TERM CARE INSURANCE - Enter the amount of long-term care insurance premiums. Supporting documentation
+must be provided. If no supporting documentation is submitted the modification will be denied.
+LINE 42 IRC 1341 REPAYMENTS - Enter the amount of money paid back under IRC 1341. Supporting documentation must be
+provided. If no supporting documentation is submitted the modification will be denied.
+If you have received payments in prior years that at the time, appeared to be valid by unrestricted right but at a later date, it
+was determined that excess payments were made and repayment is now required, then you may be entitled to an adjustment
+under IRC 1341. The amount of income repaid MUST be more than $3,000.00 to qualify. Enter the qualifying amount on
+Schedule M Line 42. For more information, consult IRS Publication 525.
+LINE 43 ABLE ACT - Achieving a Better Life Experience - An ABLE account is a tax-favored savings account that can accept
+contributions for an eligible individual with a disability or who is blind, and who is the designated beneficiary and owner of
+the account. The account is used to provide for qualified disability expenses. To take this credit on the WV return an annual
+statement or equivalent document MUST be attached. If the annual statement is not submitted, the credit will be denied. You
+may be able to claim a credit for the qualified retirement savings contribution (aka Saver's Credit) to your ABLE account before
+January 1, 2026. See IRS Publication 907 for more information.
+LINE 44 WEST VIRGINIA JUMPSTART SAVINGS PROGRAM DEPOSITS MADE - The Jumpstart Saving Program allows West
+Virginians to save and invest money to help cover the costs of pursuing a trade or occupation through apprenticeship programs
+or technical schools. You may not claim more than a $25,000 modification each year. You must include a copy of the annual
+statement to claim this modification. If the annual statement is not submitted the modification will be denied.
+LINE 45 PBGC MODIFICATION - Pension Benefit Guaranty Modification - If you retired under an employer-provided defined benefit
+plan that terminated prior to or after retirement and the pension plan is covered by a guarantor whose maximum benefit
+guarantee is less than the maximum benefit to which you were entitled, you may be allowed a reducing modification of the
+difference between
+(a) the amount you would have received had the plan not terminated and
+(b) the amount actually received from the guarantor. Failure to provide the information in (a) and (b) will delay the processing
+of your return.
+LINE 46 GAMBLING LOSSES - Taxpayers MUST provide the first two pages and Schedule A of the federal return along with W-2G's,
+1099's, and/or account summary reflecting the amount wagered and the amount won or lost from online gambling account. If
+not provided the modification will be disallowed. (Cannot be greater than your gambling winnings).
+LINE 47 SENIOR CITIZEN OR DISABILITY DEDUCTION - Taxpayers MUST be at least age 65 OR certified as permanently and
+totally disabled to receive this deduction. Taxpayers age 65 or older have to enter their year of birth in the space provided and
+complete boxes (a) through (d) of the table in order to claim the deduction as a Senior Citizen. Joint income must be divided
+between spouses with regard to their respective percentage of ownership. ONLY THE INCOME OF THE SPOUSE WHO
+MEETS THE ELIGIBILITY REQUIREMENTS QUALIFIES FOR THE MODIFICATION. See example on the next page.
+The Disability Deduction can be claimed by taxpayers under age 65 who have been medically certified as unable to engage in
+any substantial gainful activity due to physical or mental impairment. If 2025 is the first year of a medically certified disability,
+you MUST enclose a 2025 West Virginia Schedule H or a copy of Federal Schedule R and enter 2025 as the year the
+disability began in the space provided. If the disability deduction has been claimed in prior years AND documentation has
+been submitted with prior claims, then only the year that the disability began, entered in the space provided, is needed to
+claim the deduction. The Surviving Spouse of a deceased taxpayer may also qualify for a similar modification, see instructions
+for more information.
+Box (c) Enter all income (for each spouse, if joint return) not reported on lines 35 through 48.
+Box (d) Add lines 29 through 34 for each spouse and enter on this line.
+Subtract BOX (d) from BOX (c) for each. If BOX (d) is larger than BOX(c), enter zero.
+
+tax.wv.gov
+
+2025 Personal Income Tax Information and Instructions — 27
+
+
