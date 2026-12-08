@@ -23500,7 +23500,10 @@ candidates:
     1987.E says such households may be considered broad-based categorically eligible, E.5 keeps every other SNAP
     eligibility factor, and USDA's chart gives the TANF/MOE program itself the SNAP asset limit, so the resource
     comparison can be read as a condition of the TANF/MOE service rather than a SNAP resource test. On that reading
-    only the manual's verification step, which PolicyEngine does not model, differs from E.3. The prior E-280
-    (effective October 1, 2025) excluded these resources. Captures are in source_conflicts/sources/us-la/
+    only the manual's verification step, which PolicyEngine does not model, differs from E.3. From October 1 to
+    November 14, 2026 the manual's sections disagree: B-1020 and B-1030 (both effective October 1, 2026; B-1030 marks
+    a deletion, ***, where its October 1, 2024 version said the resource test is not applied to broad-based
+    categorically eligible households) count these resources, while E-280's October 1, 2025 version, in force until
+    November 15, excluded them. Captures are in source_conflicts/sources/us-la/
     (lac-67-iii-1987-20261202.txt, e-280-snap-20261115-p1-2.txt, b-1020-snap-20261001-p1-2.txt and
     b-1030-snap-20261001-p1.txt) and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
