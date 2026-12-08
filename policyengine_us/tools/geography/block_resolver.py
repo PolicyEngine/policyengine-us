@@ -5641,7 +5641,15 @@ def prepare_post_init_geography_input(
                 if mil_m is not None:
                     if not kp_mils[idx]:
                         kp_mils[idx] = mil_m
-                    if not existing_military_code[idx] and not existing_state_fips[idx]:
+                    if (
+                        not existing_military_code[idx]
+                        and not existing_state_fips[idx]
+                        and not (
+                            existing_blocks[idx]
+                            and existing_block_source_periods[idx] is not None
+                            and kp.start <= existing_block_source_periods[idx].start
+                        )
+                    ):
                         existing_military_code[idx] = mil_m
                     continue
                 sf_m = STATE_CODE_TO_FIPS.get(code_s) or STATE_FULL_NAME_TO_FIPS.get(
@@ -6468,11 +6476,15 @@ def prepare_post_init_geography_input(
         cur_mil_code = (
             existing_military_code[idx] if idx < len(existing_military_code) else ""
         )
-        if cur_mil_code in SUPPORTED_PASSTHROUGH_STATE_CODES and (
-            variable_name
-            not in ("state_code_str", "state_code", "state_name", "state_fips")
-            or _canon_state_code_for_scoping(str(v)) == cur_mil_code
-            or (variable_name == "state_fips" and str(v).strip() in ("0", "0.0"))
+        if (
+            not cur_bg
+            and cur_mil_code in SUPPORTED_PASSTHROUGH_STATE_CODES
+            and (
+                variable_name
+                not in ("state_code_str", "state_code", "state_name", "state_fips")
+                or _canon_state_code_for_scoping(str(v)) == cur_mil_code
+                or (variable_name == "state_fips" and str(v).strip() in ("0", "0.0"))
+            )
         ):
             try:
                 resolved_list.append(

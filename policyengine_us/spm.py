@@ -1509,9 +1509,12 @@ class SPMSimulationMixin:
         if include_computed_variables:
             return frame
         inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
+        inherited_outlying_slots = (
+            getattr(self, "_inherited_outlying_substate_slots", None) or {}
+        )
         ds_constraints = getattr(self, "_dataset_year_geo_constraints", None) or {}
         if (
-            not inferred_slots and not ds_constraints
+            not inferred_slots and not inherited_outlying_slots and not ds_constraints
         ) or "household" not in self.populations:
             return frame
         from policyengine_us.tools.geography.block_resolver import (
@@ -1617,6 +1620,29 @@ class SPMSimulationMixin:
                             vals[p_i] = ""
                             changed = True
                     if changed:
+                        frame[col] = vals
+        if inherited_outlying_slots:
+            for col in list(frame.columns):
+                col_s = str(col)
+                if "__" not in col_s:
+                    continue
+                base_var, period_part = col_s.split("__", 1)
+                if base_var not in ("county_fips", "zip_code", "three_digit_zip_code"):
+                    continue
+                y_str = period_part[:4]
+                inh_idxs = inherited_outlying_slots.get(y_str)
+                if not inh_idxs:
+                    continue
+                vals = frame[col].to_numpy(dtype=object).copy()
+                changed = False
+                for p_i, hh_i in enumerate(hh_idx_list):
+                    if hh_i in inh_idxs and vals[p_i]:
+                        vals[p_i] = ""
+                        changed = True
+                if changed:
+                    if all(not str(v or "").strip() for v in vals.tolist()):
+                        frame = frame.drop(columns=[col])
+                    else:
                         frame[col] = vals
         if ds_constraints:
             import numpy as np

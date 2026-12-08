@@ -9776,3 +9776,49 @@ def test_round78_us_fixes():
         ) == pytest.approx(
             float(ms_r79_2_ref.calculate("housing_assistance", yr).iloc[0]), abs=1e-2
         )
+
+    # Round 81 P1 #1: set_input("state_fips", 2026, [0]) on a 2026 Manhattan block
+    # after 2025 "AE" raises GeographyConflictError instead of reviving stale "AE".
+    sim_r81_1 = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {"2026": 35}, "employment_income": {"2026": 100_000}},
+            },
+            "households": {
+                "hh": {
+                    "members": ["a"],
+                    "state_code_str": {"2025": "AE"},
+                    "block_geoid": {"2026": "360610001001000"},
+                }
+            },
+        }
+    )
+    with pytest.raises(GeographyConflictError):
+        sim_r81_1.set_input("state_fips", 2026, [0])
+    assert sim_r81_1.calculate("block_geoid", 2026)[0] == "360610001001000"
+    assert float(sim_r81_1.calculate("state_income_tax", 2026)[0]) > 4_000.0
+
+    # Round 81 P1 #2: DataFrame export/reload preserves inherited USVI counties as
+    # non-explicit so post-reload 2025 ZIP 00820 updates 2026 and 2027.
+    ms_r81_2_orig = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_ds_yr(2025, state_fips=[78], county_fips=["78030"]),
+                _mk_ds_yr(2026, state_fips=[78]),
+                _mk_ds_yr(2027, state_fips=[78]),
+            ]
+        )
+    )
+    df_r81_2 = ms_r81_2_orig.to_input_dataframe()
+    df_r81_2["person_id__2025"] = [1]
+    ms_r81_2_replay = Microsimulation(dataset=df_r81_2)
+    ms_r81_2_orig.set_input("zip_code", 2025, ["00820"])
+    ms_r81_2_replay.set_input("zip_code", 2025, ["00820"])
+    for yr in (2025, 2026, 2027):
+        assert ms_r81_2_replay.calculate("county_fips", yr).tolist() == ["78010"]
+        assert ms_r81_2_replay.calculate("zip_code", yr).tolist() == ["00820"]
+        assert float(
+            ms_r81_2_replay.calculate("housing_assistance", yr).iloc[0]
+        ) == pytest.approx(
+            float(ms_r81_2_orig.calculate("housing_assistance", yr).iloc[0]), abs=1e-2
+        )
