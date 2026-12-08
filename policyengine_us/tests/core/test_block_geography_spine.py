@@ -5034,3 +5034,152 @@ def test_us_round42_regressions():
         abs=1e-6,
     )
     assert float(ms_multi_west.calculate("ny_yonkers_income_tax", 2026).iloc[0]) == 0.0
+
+
+def test_us_round43_regressions():
+    """Round 43 US regressions (6 P1s): 3-digit county move, later place edit, passthrough conflict, standalone state-county conflict, reasserting state on county-only row, invalid county axis ordinals."""
+    import pandas as pd
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _mk_yr(
+        year: int,
+        *,
+        employment_income: float = 25_000.0,
+        pre_subsidy_rent: float = 34_000.0,
+        receives_housing_assistance: bool = True,
+        **geo,
+    ):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["spm_unit"]["receives_housing_assistance"] = [
+            receives_housing_assistance
+        ]
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            bedrooms=[2],
+            tenant_pays_utilities=[False],
+            **geo,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [employment_income],
+                "pre_subsidy_rent": [pre_subsidy_rent],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1. Move from Cook block 170310101001000 in 2025 to 3-digit county_fips="099" in 2026 stays in IL (17099), not CA
+    ms_3d = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["170310101001000"]),
+                _mk_yr(2026, county_fips=["099"]),
+            ]
+        )
+    )
+    ms_5d = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["170310101001000"]),
+                _mk_yr(2026, county_fips=["17099"]),
+            ]
+        )
+    )
+    assert ms_3d.calculate("state_code_str", 2026).tolist() == ["IL"]
+    assert float(ms_3d.calculate("housing_assistance", 2026).iloc[0]) == pytest.approx(
+        float(ms_5d.calculate("housing_assistance", 2026).iloc[0]), abs=1.0
+    )
+
+    # 2. 2025 Manhattan -> 2026 Westchester 36119 -> 2027 place_fips="84000" stays in Yonkers, NY (36119), not Alaska
+    ms_yonk = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    state_fips=[36],
+                    county_fips=["36061"],
+                    place_fips=["51000"],
+                    in_nyc=[True],
+                ),
+                _mk_yr(2026, state_fips=[36], county=["WESTCHESTER_COUNTY_NY"]),
+                _mk_yr(2027, place_fips=["84000"]),
+            ]
+        )
+    )
+    assert ms_yonk.calculate("county_fips", 2027).tolist() == ["36119"]
+    assert ms_yonk.calculate("state_code_str", 2027).tolist() == ["NY"]
+    assert float(ms_yonk.calculate("housing_assistance", 2027).iloc[0]) > 20_000.0
+
+    # 3. Passthrough move with conflicting place raises GeographyConflictError
+    ca_block = resolve_block_geoid({"state_code": "CA"}).block_geoid
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, block_geoid=[ca_block]),
+                    _mk_yr(2026, three_digit_zip_code=["008"], place_fips=["3651000"]),
+                ]
+            )
+        )
+
+    # 4. Standalone dataset with conflicting state_code="NY" and county_fips="06037" raises
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_yr(2026, state_code=["NY"], county_fips=["06037"]))
+
+    # 5. Reasserting NY on an unanchored Westchester county-only move does not invent Yonkers
+    ms_reassert = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    employment_income=60_000.0,
+                    receives_housing_assistance=False,
+                    state_fips=[36],
+                    county_fips=["36061"],
+                    place_fips=["51000"],
+                    in_nyc=[True],
+                ),
+                _mk_yr(
+                    2026,
+                    employment_income=60_000.0,
+                    receives_housing_assistance=False,
+                    state_fips=[36],
+                    county=["WESTCHESTER_COUNTY_NY"],
+                ),
+            ]
+        )
+    )
+    base_rate = float(ms_reassert.calculate("combined_sales_tax_rate", 2026).iloc[0])
+    ms_reassert.set_input("state_code", 2026, ["NY"])
+    assert float(
+        ms_reassert.calculate("combined_sales_tax_rate", 2026).iloc[0]
+    ) == pytest.approx(base_rate, abs=1e-6)
+    assert float(ms_reassert.calculate("ny_yonkers_income_tax", 2026).iloc[0]) == 0.0
+
+    # 6. Invalid county axis ordinal raises GeographyConflictError instead of defaulting to CA
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {2026: 35}}},
+                "tax_units": {"t": {"members": ["p"]}},
+                "families": {"f": {"members": ["p"]}},
+                "spm_units": {"s": {"members": ["p"]}},
+                "marital_units": {"m": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "county",
+                            "min": 1997,
+                            "max": 9999,
+                            "count": 2,
+                            "period": 2026,
+                        }
+                    ]
+                ],
+            }
+        )
