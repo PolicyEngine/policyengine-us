@@ -1,0 +1,427 @@
+- name: Default negative draw sentinel falls back identically to static takes_up_aca_if_eligible.
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      p2:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        aca_magi: 30_000
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+      tu2:
+        members: [p2]
+        aca_magi: 30_000
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+    households:
+      h:
+        members: [p1, p2]
+        state_code: TX
+  output:
+    effective_takes_up_aca: [true, false]
+
+- name: Disabling gov.simulation.aca_take_up_price_response.enabled restores static take-up.
+  period: 2026
+  input:
+    gov.simulation.aca_take_up_price_response.enabled: false
+    people:
+      p1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.05
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: 0.95
+        aca_take_up_reference_probability: 0.998
+        aca_take_up_reference_net_premium_share: 0.0
+        aca_take_up_reference_coshare: 0.0
+    households:
+      h:
+        members: [p1]
+        state_code: TX
+  output:
+    effective_takes_up_aca: true
+
+- name: Reference-year price parity reproduces exact reference take-up threshold.
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      p2:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        aca_magi: 40_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.05
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: 0.79
+        aca_take_up_reference_probability: 0.80
+        # net_prem = 2,000 -> s = 0.05, f = 0.20 -> dq = 0
+        aca_take_up_reference_net_premium_share: 0.05
+        aca_take_up_reference_coshare: 0.20
+      tu2:
+        members: [p2]
+        aca_magi: 40_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.05
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        aca_take_up_draw: 0.81
+        aca_take_up_reference_probability: 0.80
+        aca_take_up_reference_net_premium_share: 0.05
+        aca_take_up_reference_coshare: 0.20
+    households:
+      h:
+        members: [p1, p2]
+        state_code: TX
+  output:
+    effective_takes_up_aca: [true, false]
+
+- name: Saturation-proof exit sheds marginal enrollees at 99.8% reference take-up when losing zero-dollar premium.
+  period: 2026
+  input:
+    people:
+      core:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      marginal:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu_core:
+        members: [core]
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.025
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        aca_take_up_draw: 0.30
+        aca_take_up_reference_probability: 0.998
+        aca_take_up_reference_net_premium_share: 0.0
+        aca_take_up_reference_coshare: 0.0
+      tu_marginal:
+        members: [marginal]
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.025
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        # s = 0.025, f = 0.05, zero-price jump = 0.18
+        # dq = 3.5*0.025 + 1.5*0.05 + 0.18 = 0.3425 -> prob = 0.998 * exp(-0.3425) = 0.7086
+        aca_take_up_draw: 0.85
+        aca_take_up_reference_probability: 0.998
+        aca_take_up_reference_net_premium_share: 0.0
+        aca_take_up_reference_coshare: 0.0
+    households:
+      h:
+        members: [core, marginal]
+        state_code: TX
+  output:
+    effective_takes_up_aca: [true, false]
+    enrolls_in_aca_marketplace: [true, false]
+    assigned_aca_ptc: [9_500, 0]
+    used_aca_ptc: [9_500, 0]
+    person_receives_aca_ptc: [true, false]
+
+- name: Co-share term reproduces age/SLCSP adverse selection at equal MAGI and required contribution.
+  period: 2026
+  input:
+    people:
+      young:
+        age: 25
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      older:
+        age: 62
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu_young:
+        members: [young]
+        aca_magi: 40_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.08
+        # net_prem = 3,200; s = 0.08 vs 0.03 (+0.05); f = 3200/9000 = 0.3556 vs 1200/9000 = 0.1333 (+0.2222)
+        # dq = 3.5*0.05 + 1.5*0.2222 = 0.5083 -> prob = 0.80 * exp(-0.5083) = 0.481
+        slcsp: 9_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        aca_take_up_draw: 0.55
+        aca_take_up_reference_probability: 0.80
+        aca_take_up_reference_net_premium_share: 0.03
+        aca_take_up_reference_coshare: 0.133333
+      tu_older:
+        members: [older]
+        aca_magi: 40_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.08
+        # net_prem = 3,200; s = 0.08 vs 0.03 (+0.05); f = 3200/26000 = 0.1231 vs 1200/26000 = 0.0462 (+0.0769)
+        # dq = 3.5*0.05 + 1.5*0.0769 = 0.2904 -> prob = 0.80 * exp(-0.2904) = 0.598
+        slcsp: 26_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        aca_take_up_draw: 0.55
+        aca_take_up_reference_probability: 0.80
+        aca_take_up_reference_net_premium_share: 0.03
+        aca_take_up_reference_coshare: 0.046154
+    households:
+      h:
+        members: [young, older]
+        state_code: TX
+  output:
+    effective_takes_up_aca: [false, true]
+    enrolls_in_aca_marketplace: [false, true]
+
+- name: Previously off-domain non-taker enters smoothly when a new subsidy lowers net premium and co-share.
+  period: 2026
+  input:
+    people:
+      entrant:
+        age: 45
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      non_entrant:
+        age: 45
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu_entrant:
+        members: [entrant]
+        aca_magi: 50_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.04
+        # net_prem = 2,000; s = 0.04 vs 0.15 (-0.11); f = 0.20 vs 1.0 (-0.80)
+        # dq = -0.385 - 1.20 = -1.585 -> prob = 1 - 0.94 * exp(-1.585) = 0.807
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        takes_up_unsubsidized_aca_marketplace: false
+        aca_take_up_draw: 0.40
+        aca_take_up_reference_probability: 0.06
+        aca_take_up_reference_net_premium_share: 0.15
+        aca_take_up_reference_coshare: 1.0
+      tu_non_entrant:
+        members: [non_entrant]
+        aca_magi: 50_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.04
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        takes_up_unsubsidized_aca_marketplace: false
+        aca_take_up_draw: 0.90
+        aca_take_up_reference_probability: 0.06
+        aca_take_up_reference_net_premium_share: 0.15
+        aca_take_up_reference_coshare: 1.0
+    households:
+      h:
+        members: [entrant, non_entrant]
+        state_code: TX
+  output:
+    effective_takes_up_aca: [true, false]
+    enrolls_in_aca_marketplace: [true, false]
+    assigned_aca_ptc: [8_000, 0]
+    used_aca_ptc: [8_000, 0]
+    person_receives_aca_ptc: [true, false]
+
+- name: Non-filer who exits due to higher net premium no longer files a return for PTC.
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.05
+        slcsp: 10_000
+        tax_unit_is_filer: false
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        aca_take_up_draw: 0.85
+        aca_take_up_reference_probability: 0.998
+        aca_take_up_reference_net_premium_share: 0.0
+        aca_take_up_reference_coshare: 0.0
+    households:
+      h:
+        members: [p1]
+        state_code: TX
+  output:
+    effective_takes_up_aca: false
+    files_return_for_aca_ptc: false
+    aca_ptc: 0
+    assigned_aca_ptc: 0
+    enrolls_in_aca_marketplace: false
+
+- name: Mixed sentinel and active draws in one simulation keep each tax unit row-independent.
+  period: 2026
+  input:
+    people:
+      p_static:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      p_dynamic:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu_static:
+        members: [p_static]
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.05
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: -1.0
+      tu_dynamic:
+        members: [p_dynamic]
+        aca_magi: 20_000
+        aca_fpg: 16_000
+        aca_required_contribution_percentage: 0.05
+        slcsp: 10_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: 0.85
+        aca_take_up_reference_probability: 0.998
+        aca_take_up_reference_net_premium_share: 0.0
+        aca_take_up_reference_coshare: 0.0
+    households:
+      h:
+        members: [p_static, p_dynamic]
+        state_code: TX
+  output:
+    effective_takes_up_aca: [true, false]
+
+- name: Zero federal PTC falls back to static takes_up_aca_if_eligible without breaking state-only subsidies.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1:
+        age: 50
+        employment_income: 65_000
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tu1:
+        members: [p1]
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 12_000
+        aca_take_up_draw: 0.99
+        aca_take_up_reference_probability: 0.50
+        aca_take_up_reference_net_premium_share: 0.05
+        aca_take_up_reference_coshare: 0.25
+    households:
+      h:
+        members: [p1]
+        state_code: CT
+  output:
+    effective_takes_up_aca: true
+    assigned_ct_temporary_premium_assistance: 3_237.50
+    enrolls_in_aca_marketplace: true
+
+- name: Pre-2014 effective_takes_up_aca falls back cleanly to static take-up without parameter error.
+  period: 2013
+  input:
+    people:
+      p1:
+        age: 40
+    tax_units:
+      tu1:
+        members: [p1]
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: 0.50
+    households:
+      h:
+        members: [p1]
+        state_code: TX
+  output:
+    effective_takes_up_aca: true

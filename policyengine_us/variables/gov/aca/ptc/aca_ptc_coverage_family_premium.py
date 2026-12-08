@@ -8,12 +8,17 @@ from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import (
 
 
 def coverage_family_selected_plan_premium(
-    tax_unit, period, parameters, *, use_enrollment_gate: bool = True
+    tax_unit,
+    period,
+    parameters,
+    *,
+    use_enrollment_gate: bool = True,
+    take_up_variable: str = "takes_up_aca_if_eligible",
 ):
     """Allocate the selected Marketplace plan premium to the PTC coverage family.
 
     When ``use_enrollment_gate`` is False, derived monthly plan quotes use
-    ``takes_up_aca_if_eligible & pays_marketplace_premium`` instead of
+    ``<take_up_variable> & pays_marketplace_premium`` instead of
     ``enrolls_in_aca_marketplace``, keeping the calculation acyclic for
     reforms and subsidy checks that feed into ``enrolls_in_aca_marketplace``.
     """
@@ -43,7 +48,7 @@ def coverage_family_selected_plan_premium(
         premium = tax_unit("selected_marketplace_plan_premium_proxy", period)
         monthly_premiums = None
     else:
-        takes_up = tax_unit("takes_up_aca_if_eligible", period)
+        takes_up = tax_unit(take_up_variable, period)
         pays_marketplace_premium = tax_unit.any(person("pays_aca_premium", period))
         fallback_mask = takes_up & pays_marketplace_premium
         monthly_premiums = [

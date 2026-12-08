@@ -15,6 +15,4 @@ class assigned_aca_ptc(Variable):
     reference = "https://www.law.cornell.edu/uscode/text/26/36B"
 
     def formula(tax_unit, period, parameters):
-        return tax_unit("aca_ptc", period) * tax_unit(
-            "takes_up_aca_if_eligible", period
-        )
+        return tax_unit("aca_ptc", period) * tax_unit("effective_takes_up_aca", period)

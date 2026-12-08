@@ -27,6 +27,6 @@ class files_return_for_aca_ptc(Variable):
 
     def formula(tax_unit, period, parameters):
         files = tax_unit("tax_unit_is_filer", period)
-        takes_up = tax_unit("takes_up_aca_if_eligible", period)
+        takes_up = tax_unit("effective_takes_up_aca", period)
         credit = tax_unit("aca_ptc_before_filing_gate", period)
         return files | (takes_up & (credit > 0))
