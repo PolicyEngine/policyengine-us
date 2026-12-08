@@ -23479,14 +23479,15 @@ candidates:
   readings:
     statute: No statute is supplied; LAC 67:III.1987.E.3 says households which are broad-based categorically eligible
       are considered to have met the resource eligibility factor without additional verification, so a household that
-      receives the service has no SNAP resource test.
+      qualifies for broad-based categorical eligibility through the service has no SNAP resource test.
     other: The manual counts the resources of every member of a broad-based categorically eligible household and
       compares the verified countable resources with the applicable resource limit (B-1030 $3,000, or $4,750 with a
       member aged 60 or over or disabled), from October 1, 2026 in B-1020 and November 15, 2026 in E-280. USDA's
       November 2026 chart lists Louisiana's TANF/MOE program asset limit as the SNAP asset limit, without a date.
-  example: In December 2026 a three-person Louisiana household with no elderly or disabled member, gross income under
-    200% of the poverty guidelines and $3,500 in countable resources is SNAP-eligible under the regulation's reading
-    and not under the manual's, which compares the $3,500 with the $3,000 limit.
+  example: In December 2026 a three-person Louisiana household that receives the service and meets every other SNAP
+    eligibility factor, with no elderly or disabled member, gross income under 200% of the poverty guidelines and
+    $3,500 in countable resources, is SNAP-eligible under the regulation's reading and not under the manual's, which
+    compares the $3,500 with the $3,000 limit.
   pe_us:
     follows: conflicting-source
     code:
@@ -23504,6 +23505,9 @@ candidates:
     November 14, 2026 the manual's sections disagree. B-1020 and B-1030 (both effective October 1, 2026; B-1030 marks
     a deletion, ***, where its October 1, 2024 version said the resource test is not applied to broad-based
     categorically eligible households) count these resources, while E-280's October 1, 2025 version, in force until
-    November 15, excluded them. Captures are in source_conflicts/sources/us-la/
-    (lac-67-iii-1987-20261202.txt, e-280-snap-20261115-p1-2.txt, b-1020-snap-20261001-p1-2.txt and
-    b-1030-snap-20261001-p1.txt) and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+    November 15, excluded them. The captures in source_conflicts/sources/us-la/ hold the regulation
+    (lac-67-iii-1987-20261202.txt), the current manual sections (e-280-snap-20261115-p1-2.txt,
+    b-1020-snap-20261001-p1-2.txt and b-1030-snap-20261001-p1.txt) and the earlier versions they replaced
+    (e-280-snap-20251001-p1-2.txt, b-1020-snap-20220701-p1.txt and b-1030-snap-20241001-p1.txt, from the PDFs the Axiom
+    corpus fetched on July 17, 2026). The chart capture is
+    source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
