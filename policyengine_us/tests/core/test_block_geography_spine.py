@@ -6009,3 +6009,102 @@ def test_us_round51_regressions():
     )
     assert ms3.calculate("block_geoid", 2026).tolist() == ["090075411001004"]
     assert ms3.calculate("county_fips", 2026).tolist() == ["09007"]
+
+
+def test_us_round52_regressions():
+    """Round 52 regressions #2-#7."""
+    import pandas as pd
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+    from policyengine_us.system import Microsimulation
+
+    def _mk_yr(yr: int, n: int = 1, **hh_extra) -> USSingleYearDataset:
+        ids = list(range(1, n + 1))
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": ids}) for u in units}
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0] * n,
+            **hh_extra,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "age": [40.0] * n,
+                "employment_income": [100_000.0] * n,
+                **{f"person_{u}_id": ids for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=yr, person=person, **frames)
+
+    # 2. Short CT planning region '130' qualified by county='MIDDLESEX_COUNTY_CT' (no state_code).
+    ms2 = Microsimulation(
+        dataset=_mk_yr(2026, county_fips=["130"], county=["MIDDLESEX_COUNTY_CT"])
+    )
+    assert ms2.calculate("block_geoid", 2026).tolist() == ["090075411001004"]
+
+    # 3. Contradictory legacy counties MIDDLESEX + NEW_LONDON beside CT planning region 09130 raises.
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=_mk_yr(
+                2026,
+                county_fips=["09130"],
+                county=["MIDDLESEX_COUNTY_CT"],
+                county_str=["NEW_LONDON_COUNTY_CT"],
+            )
+        )
+
+    # 4. Multi-year county move within CT planning region 09130 (MIDDLESEX -> NEW_LONDON) moves to 09011.
+    ms4 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, county_fips=["09130"], county=["MIDDLESEX_COUNTY_CT"]),
+                _mk_yr(2026, county_fips=["09130"], county=["NEW_LONDON_COUNTY_CT"]),
+            ]
+        )
+    )
+    assert ms4.calculate("block_geoid", 2026).tolist() == ["090116501001003"]
+    assert ms4.calculate("county_fips", 2026).tolist() == ["09011"]
+
+    # 5. Unanchored Manhattan (2025) -> state_code='NY', in_nyc=False (2026) resolves Albany 36001.
+    ms5 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, state_code=["NY"], county_fips=["36061"]),
+                _mk_yr(2026, state_code=["NY"], in_nyc=[False]),
+            ]
+        )
+    )
+    assert ms5.calculate("county_fips", 2026).tolist() == ["36001"]
+    assert ms5.calculate("in_nyc", 2026).tolist() == [False]
+
+    # 6. Replacing stale state_code='NY' (2025) with stale state_code='FL' (2026) retires 'NY',
+    # so 2027 state_code='NY' moves to NY.
+    ms6 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["481130005021008"], state_code=["NY"]),
+                _mk_yr(2026, block_geoid=["060014061001002"], state_code=["FL"]),
+                _mk_yr(2027, state_code=["NY"]),
+            ]
+        )
+    )
+    assert ms6.calculate("state_code", 2027).tolist() == ["NY"]
+
+    # 7. Missing in_nyc=[None, False] on two Manhattan households keeps row 0 in Manhattan (NYC tax > 0)
+    # and moves only row 1 to Albany 36001.
+    ms7 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    n=2,
+                    block_geoid=["360610001001001", "360610001001001"],
+                ),
+                _mk_yr(2026, n=2, in_nyc=[None, False]),
+            ]
+        )
+    )
+    assert ms7.calculate("county_fips", 2026).tolist() == ["36061", "36001"]
+    assert ms7.calculate("in_nyc", 2026).tolist() == [True, False]
+    nyc_tax = ms7.calculate("nyc_income_tax", 2026).tolist()
+    assert nyc_tax[0] > 3_000.0
+    assert nyc_tax[1] == 0.0

@@ -1043,6 +1043,46 @@ def _backfill_state_code_from_str(simulation):
         state_code_str.delete_arrays(known_period)
 
 
+def _collect_dataset_null_flag_rows(
+    dataset: Any,
+) -> dict[tuple[str, str], set[int]]:
+    """Record row indices where boolean US geo flag columns are null/NA before Core coerces them to False."""
+    if dataset is None:
+        return {}
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo.countries.us import (
+        COUNTY_FLAG_CONDITIONS,
+        PLACE_FLAG_CONDITIONS,
+        STATE_FLAG_CONDITIONS,
+    )
+
+    flag_cols = (
+        set(COUNTY_FLAG_CONDITIONS)
+        | set(PLACE_FLAG_CONDITIONS)
+        | set(STATE_FLAG_CONDITIONS)
+    )
+    out: dict[tuple[str, str], set[int]] = {}
+
+    def _scan_df(yr_str: str, df: Any) -> None:
+        if df is None or not hasattr(df, "columns"):
+            return
+        for col in df.columns:
+            if col not in flag_cols:
+                continue
+            series = df[col]
+            na_mask = pd.isna(series).to_numpy()
+            if na_mask.any():
+                out[(yr_str, str(col))] = set(np.flatnonzero(na_mask).tolist())
+
+    if hasattr(dataset, "datasets") and isinstance(dataset.datasets, dict):
+        for yr_k, ds_yr in dataset.datasets.items():
+            _scan_df(str(yr_k), getattr(ds_yr, "household", None))
+    elif hasattr(dataset, "household") and hasattr(dataset, "time_period"):
+        _scan_df(str(dataset.time_period), getattr(dataset, "household", None))
+    return out
+
+
 class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     """
     A simulation of the tax-benefit system for the United States,
@@ -1075,6 +1115,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         validate_section_911_batch_inputs(
             kwargs.get("situation"),
             kwargs.get("default_input_period") or self.default_input_period,
+        )
+        self._dataset_null_flag_rows = _collect_dataset_null_flag_rows(
+            kwargs.get("dataset")
         )
         super().__init__(*args, **kwargs)
 
@@ -1363,6 +1406,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         # USMultiYearDataset instances are already extended and pass
         # through to core unchanged.
 
+        self._dataset_null_flag_rows = _collect_dataset_null_flag_rows(
+            kwargs.get("dataset")
+        )
         self._loading_dataset = True
         try:
             super().__init__(*args, **kwargs)

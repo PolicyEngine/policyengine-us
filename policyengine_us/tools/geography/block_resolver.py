@@ -1920,7 +1920,9 @@ def reconcile_dataset_geography(
                     explicit_sf[i] = sf_mapped
                     explicit_sf_cols[i].add(state_alias)
 
-        def _qualify_cf_for_alias(raw_cf_i: str, sf_i: int | None) -> str:
+        def _qualify_cf_for_alias(
+            raw_cf_i: str, sf_i: int | None, alias_cf: str = ""
+        ) -> str:
             if len(raw_cf_i) == 5 and raw_cf_i.isascii() and raw_cf_i.isdigit():
                 return raw_cf_i
             if (
@@ -1928,10 +1930,17 @@ def reconcile_dataset_geography(
                 and raw_cf_i.isascii()
                 and raw_cf_i.isdigit()
                 and int(raw_cf_i) > 0
-                and sf_i is not None
-                and 1 <= sf_i <= 99
             ):
-                return f"{sf_i:02d}{int(raw_cf_i):03d}"
+                eff_sf = sf_i
+                if (
+                    eff_sf is None
+                    and len(alias_cf) == 5
+                    and alias_cf[:2].isascii()
+                    and alias_cf[:2].isdigit()
+                ):
+                    eff_sf = int(alias_cf[:2])
+                if eff_sf is not None and 1 <= eff_sf <= 99:
+                    return f"{eff_sf:02d}{int(raw_cf_i):03d}"
             return ""
 
         def _cf_conflicts_with_alias(
@@ -1939,7 +1948,7 @@ def reconcile_dataset_geography(
         ) -> bool:
             if not raw_cf_i or not alias_cf:
                 return False
-            cand5 = _qualify_cf_for_alias(raw_cf_i, sf_i)
+            cand5 = _qualify_cf_for_alias(raw_cf_i, sf_i, alias_cf)
             if cand5 in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS:
                 # Allow CT 2022 planning-region + 2020 legacy county intersections;
                 # spine validation verifies whether the pair actually overlaps.
@@ -1973,6 +1982,7 @@ def reconcile_dataset_geography(
         cf_arr = cf_holder.get_array(p) if cf_holder is not None else None
         explicit_cf_raw: list[str] = [""] * n_hh
         explicit_county_alias_name: list[str] = [""] * n_hh
+        explicit_county_alias_fips: list[str] = [""] * n_hh
         if cf_arr is not None:
             for i, v in enumerate(np.asarray(cf_arr).tolist()[:n_hh]):
                 explicit_cf_raw[i] = _clean_county_fips_cell(v)
@@ -1995,14 +2005,16 @@ def reconcile_dataset_geography(
                                 f"and county={cf_v_s!r}."
                             )
                         cand5_i = _qualify_cf_for_alias(
-                            explicit_cf_raw[i], explicit_sf[i]
+                            explicit_cf_raw[i], explicit_sf[i], cf_v_s
                         )
                         if cand5_i in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS:
+                            explicit_cf_raw[i] = cand5_i
                             c_idx = fips_to_county_idx.get(cf_v_s)
                             if c_idx is not None:
                                 explicit_county_alias_name[i] = County._member_names_[
                                     c_idx
                                 ]
+                                explicit_county_alias_fips[i] = cf_v_s
                         elif not explicit_cf_raw[i] or len(explicit_cf_raw[i]) < 5:
                             explicit_cf_raw[i] = cf_v_s
         if "county_str" in simulation.tax_benefit_system.variables:
@@ -2028,22 +2040,34 @@ def reconcile_dataset_geography(
                     cf_v = name_to_fips.get(cs_s) or value_to_fips.get(cs_s)
                     if cf_v:
                         cf_v_s = str(cf_v)
-                        if not cur_bg_strs[i] and _cf_conflicts_with_alias(
-                            explicit_cf_raw[i], explicit_sf[i], cf_v_s
-                        ):
-                            raise GeographyConflictError(
-                                f"Conflicting dataset county aliases: county_fips={explicit_cf_raw[i]!r} "
-                                f"and county_str={cs_s!r}."
-                            )
+                        if not cur_bg_strs[i]:
+                            if (
+                                explicit_county_alias_fips[i]
+                                and explicit_county_alias_fips[i] != cf_v_s
+                            ):
+                                raise GeographyConflictError(
+                                    f"Conflicting dataset county aliases: "
+                                    f"county={explicit_county_alias_name[i]!r} "
+                                    f"and county_str={cs_s!r}."
+                                )
+                            if _cf_conflicts_with_alias(
+                                explicit_cf_raw[i], explicit_sf[i], cf_v_s
+                            ):
+                                raise GeographyConflictError(
+                                    f"Conflicting dataset county aliases: county_fips={explicit_cf_raw[i]!r} "
+                                    f"and county_str={cs_s!r}."
+                                )
                         cand5_i = _qualify_cf_for_alias(
-                            explicit_cf_raw[i], explicit_sf[i]
+                            explicit_cf_raw[i], explicit_sf[i], cf_v_s
                         )
                         if cand5_i in CT_PLANNING_REGION_TO_LEGACY_COUNTY_FIPS:
+                            explicit_cf_raw[i] = cand5_i
                             c_idx = fips_to_county_idx.get(cf_v_s)
                             if c_idx is not None:
                                 explicit_county_alias_name[i] = County._member_names_[
                                     c_idx
                                 ]
+                                explicit_county_alias_fips[i] = cf_v_s
                         elif not explicit_cf_raw[i] or len(explicit_cf_raw[i]) < 5:
                             explicit_cf_raw[i] = cf_v_s
 
@@ -2107,6 +2131,8 @@ def reconcile_dataset_geography(
                 else:
                     explicit_districts_raw[i][dv_name] = ds_val
 
+        y_str_early = _period_to_year_str(p) or str(p)
+        null_flag_rows_map = getattr(simulation, "_dataset_null_flag_rows", None) or {}
         explicit_flags_raw: list[dict[str, bool]] = [{} for _ in range(n_hh)]
         explicit_true_flags_raw: list[dict[str, bool]] = [{} for _ in range(n_hh)]
         cur_stale_flags: list[set[tuple[str, bool]]] = [set() for _ in range(n_hh)]
@@ -2114,8 +2140,9 @@ def reconcile_dataset_geography(
             fv_arr = fv_holder.get_array(p)
             if fv_arr is None:
                 continue
+            null_rows_f = null_flag_rows_map.get((y_str_early, fv_name), ())
             for i, fv_val in enumerate(np.asarray(fv_arr).tolist()[:n_hh]):
-                if fv_val is None:
+                if fv_val is None or i in null_rows_f:
                     continue
                 explicit_flags_raw[i][fv_name] = bool(fv_val)
         for i in range(n_hh):
@@ -2535,6 +2562,10 @@ def reconcile_dataset_geography(
                         )
                     except GeographyConflictError:
                         flag_moved = True
+                county_alias_moved = bool(
+                    explicit_county_alias_fips[i]
+                    and explicit_county_alias_fips[i] != prev_cf
+                )
                 moved_away = (
                     (
                         explicit_sf[i] is not None
@@ -2549,6 +2580,7 @@ def reconcile_dataset_geography(
                             or norm_explicit_cf != prev_explicit_cf_by_hh[i]
                         )
                     )
+                    or county_alias_moved
                     or (
                         bool(place_s)
                         and place_disagrees
@@ -2832,8 +2864,18 @@ def reconcile_dataset_geography(
                         and not explicit_mil_code[i]
                         and not prev_mil_code_by_hh[i]
                     ):
-                        def_cf_f = _us_resolver().first_county_fips_for_state(
-                            eff_sf_for_flag
+                        def_cf_f = (
+                            prev_cf_by_hh[i]
+                            if (
+                                prev_cf_by_hh[i]
+                                and (
+                                    explicit_sf[i] is None
+                                    or explicit_sf[i] == prev_sf_by_hh[i]
+                                )
+                            )
+                            else _us_resolver().first_county_fips_for_state(
+                                eff_sf_for_flag
+                            )
                         )
                         if def_cf_f:
                             try:
@@ -3100,9 +3142,15 @@ def reconcile_dataset_geography(
                     prev_explicit_sf_by_hh[i] = set(raw_explicit_sf_all[i])
                 # Unified stale-marker maintenance for explicit blocks, moves, and
                 # carried blocks: keep omitted or repeated stale markers that still
-                # conflict with effective_bg[i], and retire any column replaced by a
-                # different explicit value or now compatible with effective_bg[i].
-                updated_cols_sf = explicit_sf_cols[i] | explicit_mil_cols[i]
+                # conflict with effective_bg[i], and retire any column explicitly
+                # supplied on the current row (including when replaced by a new
+                # stale value) or now compatible with effective_bg[i].
+                updated_cols_sf = (
+                    explicit_sf_cols[i]
+                    | explicit_mil_cols[i]
+                    | {sc for sc, _ in cur_stale_sf[i]}
+                    | {sc for sc, _ in cur_stale_mil[i]}
+                )
                 cand_stale_sf = set(cur_stale_sf[i]) | {
                     (sc, sf_v)
                     for (sc, sf_v) in prev_stale_sf_by_hh[i]
@@ -3118,10 +3166,13 @@ def reconcile_dataset_geography(
                     for (sc, mil_v) in prev_stale_mil_by_hh[i]
                     if sc not in updated_cols_sf
                 }
+                updated_flags = set(explicit_flags_raw[i]) | {
+                    fk for fk, _ in cur_stale_flags[i]
+                }
                 cand_stale_flags = set(cur_stale_flags[i]) | {
                     (fk, fval)
                     for (fk, fval) in prev_stale_flags_by_hh[i]
-                    if fk not in explicit_flags_raw[i]
+                    if fk not in updated_flags
                 }
                 kept_stale_flags: set[tuple[str, bool]] = set()
                 for fk, fval in cand_stale_flags:
@@ -3562,7 +3613,12 @@ def reconcile_dataset_geography(
                 )
             if raw_explicit_sf_all[i]:
                 prev_explicit_sf_by_hh[i] = set(raw_explicit_sf_all[i])
-            updated_cols_sf_u = explicit_sf_cols[i] | explicit_mil_cols[i]
+            updated_cols_sf_u = (
+                explicit_sf_cols[i]
+                | explicit_mil_cols[i]
+                | {sc for sc, _ in cur_stale_sf[i]}
+                | {sc for sc, _ in cur_stale_mil[i]}
+            )
             cand_stale_sf_u = set(cur_stale_sf[i]) | {
                 (sc, sf_v)
                 for (sc, sf_v) in prev_stale_sf_by_hh[i]
@@ -3581,10 +3637,13 @@ def reconcile_dataset_geography(
             prev_stale_mil_by_hh[i] = {
                 (sc, mil_v) for (sc, mil_v) in cand_stale_mil_u if mil_v != eff_mil_i
             }
+            updated_flags_u = set(explicit_flags_raw[i]) | {
+                fk for fk, _ in cur_stale_flags[i]
+            }
             cand_stale_flags_u = set(cur_stale_flags[i]) | {
                 (fk, fval)
                 for (fk, fval) in prev_stale_flags_by_hh[i]
-                if fk not in explicit_flags_raw[i]
+                if fk not in updated_flags_u
             }
             kept_stale_flags_u: set[tuple[str, bool]] = set()
             for fk, fval in cand_stale_flags_u:
