@@ -7,10 +7,7 @@ class me_tanf_countable_earned_income(Variable):
     label = "Maine TANF countable earned income"
     unit = USD
     definition_period = MONTH
-    reference = (
-        "https://www.mainelegislature.org/legis/statutes/22/title22sec3762.html",
-        "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-331",
-    )
+    reference = ("https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=4",)
     defined_for = StateCode.ME
 
     def formula(spm_unit, period, parameters):
@@ -25,3 +22,34 @@ class me_tanf_countable_earned_income(Variable):
         child_care_deduction = spm_unit("me_tanf_child_care_deduction", period)
 
         return max_(earned_after_disregard - child_care_deduction, 0)
+
+    def formula_2019_10_01(spm_unit, period, parameters):
+        ordinary_income = me_tanf_countable_earned_income.formula(
+            spm_unit, period, parameters
+        )
+        disregard = spm_unit.members("me_tanf_step_earnings_disregard", period)
+        if not np.any(disregard > 0):
+            return ordinary_income
+
+        gross_income = spm_unit.members("tanf_gross_earned_income", period)
+        ordinary_person_income = spm_unit.members(
+            "me_tanf_earned_income_after_disregard_person", period
+        )
+        step_person_income = where(
+            disregard > 0,
+            min_(ordinary_person_income, max_(gross_income - disregard, 0)),
+            ordinary_person_income,
+        )
+        care_deduction = spm_unit("me_tanf_child_care_deduction", period)
+        step_income = max_(spm_unit.sum(step_person_income) - care_deduction, 0)
+        unearned_income = spm_unit("me_tanf_countable_unearned_income", period)
+        standard = spm_unit("me_tanf_standard_of_need", period)
+        maximum = spm_unit("me_tanf_maximum_benefit", period)
+        ordinary_grant = min_(
+            max_(standard - ordinary_income - unearned_income, 0), maximum
+        )
+        step_grant = min_(max_(standard - step_income - unearned_income, 0), maximum)
+
+        # Section 3762(3)(B)(6) also excludes the applied Step disregard
+        # from the income used for the housing allowance.
+        return where(step_grant > ordinary_grant, step_income, ordinary_income)
