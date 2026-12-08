@@ -6715,3 +6715,102 @@ def test_us_round59_regressions():
         multi_year_hh={2025: hh_obs, 2026: hh_tgt},
     )
     assert out_partial["state_fips"].tolist() == [36, 6]
+
+
+def test_us_round60_regressions():
+    import pandas as pd
+
+    from policyengine_us import Microsimulation
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    def _mk_yr(year, *, ids=None, **hh_cols):
+        n = len(next(iter(hh_cols.values())))
+        ids_arr = list(ids) if ids is not None else list(range(1, n + 1))
+        units = ["household", "family", "tax_unit", "spm_unit", "marital_unit"]
+        hh_df = pd.DataFrame(
+            {"household_id": ids_arr, "household_weight": [1.0] * n, **hh_cols}
+        )
+        frames = {
+            u: (hh_df if u == "household" else pd.DataFrame({f"{u}_id": ids_arr}))
+            for u in units
+        }
+        person = pd.DataFrame(
+            {
+                "person_id": ids_arr,
+                "age": [35.0] * n,
+                "employment_income": [50_000.0] * n,
+                **{f"person_{u}_id": ids_arr for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # Round 60 P1 #1: Previously stale ZIP 77002 is accepted when household explicitly moves to TX in 2027.
+    ms_tx_move = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    bedrooms=[2],
+                    block_geoid=["360610001001001"],
+                    zip_code=["77002"],
+                ),
+                _mk_yr(2026, bedrooms=[2], state_code=["IL"], zip_code=["77002"]),
+                _mk_yr(2027, bedrooms=[2], state_code=["TX"], zip_code=["77002"]),
+            ]
+        )
+    )
+    assert ms_tx_move.calculate("county_fips", 2027).tolist() == ["48201"]
+    assert ms_tx_move.calculate("zip_code", 2027).tolist() == ["77002"]
+    assert float(
+        ms_tx_move.calculate("hud_fair_market_rent", 2027).values[0]
+    ) == pytest.approx(18_876.0, abs=10.0)
+
+    # Round 60 P1 #2: Partial locality edit [None, True] preserves untouched military ZIP 09012 / ZIP3 090.
+    ms_mil = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2026,
+                    state_code_str=["AE", "NY"],
+                    zip_code=["09012", ""],
+                    county_fips=["", "36059"],
+                )
+            ]
+        )
+    )
+    ms_mil.set_input("in_nyc", 2026, [None, True])
+    assert ms_mil.calculate("state_code_str", 2026).tolist()[0] == "AE"
+    assert ms_mil.calculate("zip_code", 2026).tolist()[0] == "09012"
+    assert ms_mil.calculate("three_digit_zip_code", 2026).tolist()[0] == "090"
+
+    # Round 60 P1 #3: Column order [household_id, state_name=7, state_code_str=""] preserves DC (FIPS 11).
+    hh_2025 = pd.DataFrame(
+        {"household_id": [1], "state_name": [7], "state_code_str": [""]}
+    )
+    hh_2026 = pd.DataFrame({"household_id": [1, 2], "state_fips": [0, 6]})
+    out_dc_2026 = reconcile_us_household_frame_for_scoping(
+        hh_2026,
+        2026,
+        requested_cols={"state_fips"},
+        multi_year_hh={2025: hh_2025, 2026: hh_2026},
+    )
+    assert out_dc_2026["state_fips"].tolist() == [11, 6]
+
+    # Round 60 P1 #4: Integral float county_fips=[18097.0, 18089.0] canonicalizes to 5-digit strings in scoping.
+    hh_float_cf = pd.DataFrame(
+        {
+            "household_id": [1, 2],
+            "state_fips": [18, 18],
+            "county_fips": [18097.0, 18089.0],
+        }
+    )
+    out_cf = reconcile_us_household_frame_for_scoping(
+        hh_float_cf, 2026, requested_cols={"county_fips"}
+    )
+    assert out_cf["county_fips"].tolist() == ["18097", "18089"]
