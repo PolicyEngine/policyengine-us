@@ -62,23 +62,71 @@
     is_infant_for_medicaid_fc: true
     is_infant_for_medicaid: true
 
-- name: Child under 1 and exactly at updated FPL limit, eligible in IA
+# CMS IA-25-0019 sets the Iowa year-end standard at 300% FPL from April 2025.
+# The five-point MAGI disregard gives a cutoff of 305% in Iowa and 200% in
+# Tennessee (TennCare Families and Children Manual 010.030).
+- name: Iowa infant at the 2025 year-end cutoff and Tennessee infant above its cutoff
   period: 2025
   input:
-    state_code: IA
-    age: 0
-    medicaid_income_level: 2.20
+    people:
+      iowa_infant:
+        age: 0
+        medicaid_income_level: 3.05
+      tennessee_infant:
+        age: 0
+        medicaid_income_level: 2.01
+    households:
+      iowa_household:
+        members: [iowa_infant]
+        state_code: IA
+      tennessee_household:
+        members: [tennessee_infant]
+        state_code: TN
   output:
-    is_infant_for_medicaid: true
+    is_infant_for_medicaid: [true, false]
+    is_medicaid_eligible: [true, false]
 
-- name: Child under 1 and just over updated FPL limit, ineligible in IA
+- name: Iowa infant above the 2025 year-end income cutoff
   period: 2025
   input:
     state_code: IA
     age: 0
-    medicaid_income_level: 2.21
+    medicaid_income_level: 3.06
   output:
     is_infant_for_medicaid: false
+    is_medicaid_eligible: false
+
+- name: Iowa infant at the 2026 income cutoff
+  period: 2026
+  input:
+    state_code: IA
+    age: 0
+    medicaid_income_level: 3.05
+  output:
+    is_infant_for_medicaid: true
+    is_medicaid_eligible: true
+
+# TennCare Manual 010.030 applies the five-point disregard to the 195% FPL
+# infant standard, giving an effective cutoff of 200%.
+- name: Tennessee infant at the income cutoff
+  period: 2025
+  input:
+    state_code: TN
+    age: 0
+    medicaid_income_level: 2.00
+  output:
+    is_infant_for_medicaid: true
+    is_medicaid_eligible: true
+
+- name: Tennessee infant above the income cutoff
+  period: 2026
+  input:
+    state_code: TN
+    age: 0
+    medicaid_income_level: 2.01
+  output:
+    is_infant_for_medicaid: false
+    is_medicaid_eligible: false
 
 # The CA limit is 266% FPL. With the size-1 2022 FPG of 13,590 the modeled
 # ceiling is ceil(round(13,590 x 2.66 / 12, 2)) = ceil(3,012.45) = $3,013, an
