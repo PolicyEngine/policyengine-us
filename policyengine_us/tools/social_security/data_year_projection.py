@@ -5,7 +5,9 @@ Stage 1 of rule-based Social Security projection, switched on by
 annual retirement benefit in the data year d becomes an eligibility-cohort
 primary insurance amount (PIA) equivalent, and that amount then follows the
 benefit formula, cost-of-living adjustments (COLAs) and claiming factors in
-the scoring year t, instead of CBO outlays per capita:
+the scoring year t, instead of growing with IRS SOI Social Security benefits
+per capita (extended by CBO's total benefits series), as the reported route
+does:
 
     PIA_d  = b_d / (12 * f_d * C(E_d, d))
     AIME_d = the unreformed PIA formula inverted at E_d's bend points
@@ -13,7 +15,10 @@ the scoring year t, instead of CBO outlays per capita:
     b_t    = 12 * PIA(AIME_t; E_t, t) * C(E_t, t) * f_t
 
 E = year - age + 62 is the year the record reaches 62, read separately in d
-and in t. C(E, y) multiplies the COLAs effective each December from E through
+and in t. b_d is read as twelve full months at the data year's benefit level,
+so a record whose entitlement began during d, or whose benefits the earnings
+test withheld, gets a PIA equivalent below its PIA; under current law with
+ages held fixed this cancels in b_t / b_d. C(E, y) multiplies the COLAs effective each December from E through
 y - 1, the COLAs in a year-y payment (42 USC 415(i)). f is the claiming factor
 (42 USC 402(q), 402(w)). Bend points and average indexed monthly earnings
 (AIME) both index to the national average wage index NAWI(E - 2)
@@ -35,8 +40,9 @@ nothing. It fails closed instead (``check_data_year_inputs``,
 - a data-year amount without a data year raises;
 - a record with a data-year amount and a public retirement amount for the
   scoring year raises, unless its reported input in d equals the data-year
-  amount, which shows the public amount was uprated from it (a dataset
-  extended from its data year);
+  amount, as in a dataset extended from its data year (only the input in d
+  is compared). A year file holds no input for d, so it must store each
+  record in one form;
 - a record stored only in data-year form raises if it is not projected
   (the switch is off, or Stage 1 does not cover it);
 - with the switch on, a record that Stage 1 covers in the scoring year and
@@ -61,33 +67,41 @@ Under current law b_t equals b_d when t equals d. Reforms move b_t through:
   ``social_security_retirement`` still applies after this projection.
 
 Without a supplied claim age, a record claims at its cohort's statutory FRA,
-or at its data-year age if younger, so the claiming factor is held at each
-age. A supplied claim age is held in months, so in a fixed-age projection a
+or at its data-year age if younger. For a record at or above FRA in d that
+holds the claiming factor at each age; below FRA it holds the claim age in
+months. A supplied claim age is held in months, so in a fixed-age projection a
 later cohort with a higher FRA claims further before it and gets a lower
 factor. That is an assumption, not statute. Across the population it lowers
 the average projected benefit by about 2.2 to 2.4 percent by 2029 and 4.5 to
 4.6 percent by 2036 against holding the factor at each age (inferred, not a
-model run: population mean growth of 1.172 against 1.198 by 2029 and 1.429
-against 1.496 by 2036 under the two conventions, from Trustees 2024
-populations and an assumed claim-age mix).
+model run, from Trustees 2024 populations, recipiency rising from 0.2 at 62
+to 0.9 at 70 and over, and two assumed claim-age mixes: one gives mean growth
+of 1.172 against 1.198 by 2029, 1 - 1.172 / 1.198 = 2.2 percent, and 1.429
+against 1.496 by 2036, 4.5 percent; the other 2.4 and 4.6 percent).
 
 Records outside Stage 1 stay on the reported route. There every component
 keeps the benefits-per-capita growth that dataset extension applies to all
 four; nothing re-solves that factor against a smaller total. Outside Stage 1:
 
 - records whose age in d or t is under 62, or that reach 62 before 1983;
+- records whose data year is later than the scoring year;
 - records that report a survivor, dependent or disability benefit in t. Such
   a mixed record stays on the reported route for every component, since its
   retirement amount does not identify an own-worker PIA;
 - records linked to another worker, or with a supplied eligibility or
   computation year;
 - records with a calculated source;
-- a supplied claim age outside 62 to 70.
+- a supplied claim age outside 62 to 70, or above the record's age in d.
 
 The early-retirement reduction uses the statutory 5/9 and 5/12 percent a month,
 not the ``reduction_rates`` parameter, so a reform to those rates does not move
-Stage 1. PIA and benefit amounts are not truncated to the dime: this is a
-population approximation, as in the PIA-ratio lever.
+Stage 1; nor does a reform to the maximum delayed-credit years, since claim
+ages stop at 70 (42 USC 402(w)). PIA and benefit amounts are not truncated
+to the dime: this is a population approximation, as in the PIA-ratio lever.
+Law changes between d and t outside the formula path carry b_d's treatment
+forward: an amount the windfall elimination provision reduced in d stays
+reduced after its repeal (Social Security Fairness Act, Pub. L. 118-273), as
+on the reported route.
 """
 
 from datetime import date
@@ -144,9 +158,10 @@ def check_data_year_inputs(person, period):
     without a data year, and a record that holds a data-year amount and a
     different public amount for the scoring year. A public amount counts as
     the same when the record's reported input in its data year equals its
-    data-year amount: dataset extension uprated the one from the other. These
-    checks hold whatever the switch, and cost nothing when no record has a
-    data-year input.
+    data-year amount, as in a dataset extended from that year; only the input
+    in the data year is compared. A public amount of zero counts as none.
+    These checks hold whatever the switch, and cost nothing when no record has
+    a data-year input.
     """
     n = person.count
     year = np.asarray(person(f"{PREFIX}_data_year", period), dtype=int)
@@ -316,11 +331,14 @@ def projection_basis(person, period):
         consistent = (age_y <= age_now) & (age_y >= age_now - (t - y) - 1)
         age_then = np.where(in_range & (year == y) & consistent, age_y, age_then)
     eligibility_then = year - age_then + 62
+    # A record paid in d claimed by the end of its age in d.
+    claimed_by_then = (supplied_claim == 0) | (supplied_claim <= 12 * age_then + 11)
     modeled = (
         in_range
         & covered
         & (age_then >= 62)
         & (eligibility_then >= FIRST_ELIGIBILITY_YEAR)
+        & claimed_by_then
     )
     return dict(
         modeled=modeled,

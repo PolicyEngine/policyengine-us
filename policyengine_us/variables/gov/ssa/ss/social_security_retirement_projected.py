@@ -16,6 +16,8 @@ class social_security_retirement_projected(Variable):
         "https://www.law.cornell.edu/uscode/text/42/415#i",
         "https://www.law.cornell.edu/uscode/text/42/402#q",
         "https://www.law.cornell.edu/uscode/text/42/402#w",
+        "https://www.law.cornell.edu/uscode/text/42/415#b_3",
+        "https://www.law.cornell.edu/uscode/text/42/416#l",
     )
 
     def formula(person, period, parameters):

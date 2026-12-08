@@ -1,8 +1,8 @@
 """Data-year projection of reported retirement benefits: what YAML cannot test.
 
 The YAML cases in tests/policy/baseline/gov/ssa/ss check projected amounts
-against an independent calculation. These tests check what a household
-situation cannot:
+against an independent calculation. These tests check what a YAML
+case cannot:
 
 - Under current law, the forward claiming factor built from the full
   retirement age and delayed-credit parameters equals the statutory factor
@@ -102,9 +102,12 @@ def switch_on():
 @pytest.fixture(scope="module")
 def switched_system():
     """One system with the switch on, shared by this file's household
-    situations and released after them."""
-    from policyengine_us.system import CountryTaxBenefitSystem
+    situations and released after them. It is derived from the shared
+    default system when that gives the same result, as simulations do."""
+    from policyengine_us.system import CountryTaxBenefitSystem, system
 
+    if system.can_derive_reform_systems():
+        return system.derive_reform_system(switch_on())
     return CountryTaxBenefitSystem(reform=switch_on())
 
 
@@ -174,8 +177,10 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
             from_data_year, "social_security_retirement_projected_from_data_year", 2026
         )
     )
+    # The public amount moved with per-capita growth, so a projection that
+    # started from it would not match the independent values below.
     reported_2026 = values(from_data_year, "social_security_retirement_reported", 2026)
-    assert not reported_2026 == pytest.approx(EXPECTED_2026, abs=1)
+    assert all(reported_2026 > 20_000 + 1)
 
     # A year file for 2026, as policyengine.py builds one, holds no input for
     # earlier years, so it carries only the data-year inputs.
@@ -232,6 +237,16 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
             {
                 "p": {
                     **DATA_YEAR_ONLY,
+                    "social_security_retirement_reported": {2029: 26_000},
+                }
+            },
+            False,
+            DIFFERENT_PUBLIC_AMOUNT,
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
                     "social_security_retirement_reported": {2024: 21_000},
                 }
             },
@@ -266,11 +281,55 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
                 }
             },
             False,
-            "finite and nonnegative",
+            "data-year amounts must be finite",
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_data_year": {2029: -1},
+                }
+            },
+            False,
+            "data years nonnegative",
         ),
         ({"p": DATA_YEAR_ONLY}, False, "must be true to pay"),
         (
             {"p": {**DATA_YEAR_ONLY, "age": {2029: 61}}},
+            True,
+            "the data-year projection does not cover them",
+        ),
+        (
+            # A mixed record stays on the reported route, which has no public
+            # amount to pay.
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_survivors_reported": {2029: 5_000},
+                }
+            },
+            True,
+            "the data-year projection does not cover them",
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_data_year": {2029: 2030},
+                }
+            },
+            True,
+            "the data-year projection does not cover them",
+        ),
+        (
+            # Paid at 66 in 2024, it cannot have claimed at 70.
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "age": {2029: 66},
+                    "social_security_retirement_claim_age_months": {2029: 840},
+                }
+            },
             True,
             "the data-year projection does not cover them",
         ),
@@ -282,12 +341,17 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
     ],
     ids=[
         "both_forms_in_a_year_file",
+        "both_forms_in_a_year_file_switch_off",
         "different_amount_in_the_data_year",
         "neighbour_does_not_clear",
         "amount_without_year",
         "negative_amount",
+        "negative_year",
         "switch_off",
         "not_projected",
+        "mixed_in_data_year_form",
+        "data_year_after_scoring_year",
+        "claim_age_after_data_year_age",
         "covered_without_data_year",
     ],
 )

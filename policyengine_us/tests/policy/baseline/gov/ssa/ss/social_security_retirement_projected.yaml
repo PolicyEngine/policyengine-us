@@ -155,6 +155,10 @@
         age: 70
         social_security_retirement_reported: {2024: 20_000}
         social_security_dependents_reported: {2024: 3_000}
+      also_disability:
+        age: 64
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_disability_reported: {2024: 3_000}
       under_62:
         age: 61
         social_security_retirement_reported: {2024: 20_000}
@@ -162,6 +166,14 @@
         age: 70
         social_security_retirement_reported: {2024: 20_000}
         social_security_retirement_claim_age_months: 743
+      claim_age_after_70:
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_claim_age_months: 841
+      supplied_eligibility_year:
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_worker_eligibility_year: 2021
       supplied_computation_year:
         age: 70
         social_security_retirement_reported: {2024: 20_000}
@@ -171,11 +183,12 @@
         age: 109
         social_security_retirement_reported: {2024: 20_000}
   output:
-    social_security_retirement_projected_from_data_year: [false, false, false, false, false, false]
-    social_security_retirement_projected: [0, 0, 0, 0, 0, 0]
+    social_security_retirement_projected_from_data_year:
+      [false, false, false, false, false, false, false, false, false]
+    social_security_retirement_projected: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     # The reported route: 20,000 grown by IRS SOI benefits per capita.
     social_security_retirement:
-      [26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27]
+      [26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27]
 
 - name: Records in data-year and public form are each read on their own
   period: 2029
@@ -202,3 +215,5 @@
   output:
     social_security_retirement_projected_from_data_year: [true, true, false]
     social_security_retirement: [23_246.87, 22_893.19, 26_390.27]
+    # Other components keep per-capita growth: 5,000 x 26,390.27 / 20,000.
+    social_security_survivors: [0, 0, 6_597.57]

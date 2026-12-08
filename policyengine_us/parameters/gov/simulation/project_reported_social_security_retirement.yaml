@@ -1,4 +1,4 @@
-description: PolicyEngine projects each reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, rather than growing it with total benefits per capita, if this is true.
+description: PolicyEngine projects each covered reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, rather than growing it with total benefits per capita, if this is true.
 # Each record needs social_security_retirement_data_year and
 # social_security_retirement_data_year_reported; the projection never infers
 # the data year and fails closed without them. The data-year amount becomes a
@@ -6,14 +6,16 @@ description: PolicyEngine projects each reported Social Security retirement bene
 # then follows wage indexing, the PIA formula path, COLAs and the claiming
 # factor of the scoring year. Records the projection does not cover, such as
 # those also reporting survivor or disability benefits, stay on the reported
-# route. Keep this false by default: in years without reweighting to
-# retired-worker totals, projected records would grow by statute while the
-# population and the other components keep per-capita growth. Unweighted,
-# projected retired-worker totals would run about 9 percent below the CBO
-# series by 2029 and 17 percent by 2036 (inferred, not a model run:
-# population growth 1.031 x Stage 1 growth 1.198 = 1.235 against
-# 1.3604, and 1.053 x 1.496 = 1.575 against 1.8884). See
-# policyengine_us/tools/social_security/data_year_projection.py.
+# route. A year file must store each covered record in one form: data-year
+# form needs this switch on, a public amount needs it off. Keep this false by
+# default: in years without reweighting to retired-worker totals, projected
+# records would grow by statute while the population and the other
+# components keep per-capita growth. Without that reweighting, projected
+# retired-worker benefits from 2024 would grow about 9 percent less than CBO's
+# total Social Security benefits by 2029 and 17 percent less by 2036
+# (inferred, not a model run: Census population growth 1.031 x Stage 1 growth
+# 1.198 = 1.235 against CBO's 1.3604, and 1.053 x 1.496 = 1.575 against
+# 1.8884). See policyengine_us/tools/social_security/data_year_projection.py.
 values:
   0000-01-01: false
 metadata:
@@ -27,3 +29,9 @@ metadata:
       href: https://www.law.cornell.edu/uscode/text/42/415#i
     - title: 42 U.S.C. 402(q) - Reduction for early retirement
       href: https://www.law.cornell.edu/uscode/text/42/402#q
+    - title: 42 U.S.C. 402(w) - Delayed retirement credits
+      href: https://www.law.cornell.edu/uscode/text/42/402#w
+    - title: 42 U.S.C. 415(b)(3) - Average indexed monthly earnings
+      href: https://www.law.cornell.edu/uscode/text/42/415#b_3
+    - title: 42 U.S.C. 416(l) - Retirement age
+      href: https://www.law.cornell.edu/uscode/text/42/416#l
