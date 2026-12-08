@@ -62,7 +62,7 @@
         state_code:
           2026: TX
   output:
-    medicaid_ltss_mmmna: [4_066.5, 4_066.5, 4_066.5]
+    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 4_066.78]
 
 - name: Case 2, the Delaware federal formula uses the base, shelter threshold, and maximum.
   period: 2026-07
@@ -89,7 +89,7 @@
           2026: true
         medicaid_ltss_waiver: NONE
         medicaid_ltss_has_community_spouse: true
-        medicaid_ltss_community_spouse_shelter_expenses: 2_173
+        medicaid_ltss_community_spouse_shelter_expenses: 2_500
     tax_units:
       base:
         members: [base]
@@ -125,7 +125,7 @@
         state_code:
           2026: DE
   output:
-    medicaid_ltss_mmmna: [2_705, 2_705, 4_066.5]
+    medicaid_ltss_mmmna: [2_705, 2_705, 4_066.78]
 
 - name: Case 3, Washington uses its published July shelter threshold.
   period: 2026-07
@@ -253,7 +253,7 @@
         state_code:
           2026: DE
   output:
-    medicaid_ltss_mmmna: [4_066.5, 2_893.5]
+    medicaid_ltss_mmmna: [4_066.78, 2_893.5]
 
 - name: Case 7, the Delaware formula caps above the federal maximum and states without a community spouse pay nothing.
   period: 2026-07
@@ -273,7 +273,7 @@
           2026: true
         medicaid_ltss_waiver: NONE
         medicaid_ltss_has_community_spouse: true
-        medicaid_ltss_community_spouse_shelter_expenses: 2_173.01
+        medicaid_ltss_community_spouse_shelter_expenses: 2_173.29
       texas_no_spouse:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled:
@@ -313,7 +313,7 @@
         state_code:
           2026: WA
   output:
-    medicaid_ltss_mmmna: [4_066.5, 4_066.5, 0, 0]
+    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 0, 0]
 
 - name: Case 8, January 2026 uses the operative federal and published state standards.
   period: 2026-01
@@ -365,7 +365,7 @@
           2026: WA
   output:
     # Washington's published values: 2_644 + (1_000 - 794) = 2_850.
-    medicaid_ltss_mmmna: [4_066.5, 2_643.75, 2_850]
+    medicaid_ltss_mmmna: [4_066.78, 2_643.75, 2_850]
 
 - name: Case 9, June 2026 is the last month before the July 2026 federal minimum.
   period: 2026-06
@@ -387,3 +387,371 @@
   output:
     # 2_643.75 + (1_000 - 793.125) = 2_850.625; Case 6 gives 2_893.5 for July.
     medicaid_ltss_mmmna: 2_850.625
+
+- name: Case 10, New Jersey, Florida, and Colorado use the federal MMMNA statutory arithmetic in January 2026 and July 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nj_jan_base:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      fl_jan_shelter:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      co_jan_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+    marital_units:
+      m1: {members: [nj_jan_base]}
+      m2: {members: [fl_jan_shelter]}
+      m3: {members: [co_jan_cap]}
+    households:
+      h_nj: {members: [nj_jan_base], state_code: {2026: NJ}}
+      h_fl: {members: [fl_jan_shelter], state_code: {2026: FL}}
+      h_co: {members: [co_jan_cap], state_code: {2026: CO}}
+  output:
+    medicaid_ltss_mmmna: [2_643.75, 2_850.625, 4_066.78]
+
+- name: Case 11, New Jersey, Florida, and Colorado use the July 2026 federal MMMNA minimum and shelter threshold.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nj_jul_base:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      fl_jul_shelter:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      co_jul_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+    marital_units:
+      m1: {members: [nj_jul_base]}
+      m2: {members: [fl_jul_shelter]}
+      m3: {members: [co_jul_cap]}
+    households:
+      h_nj: {members: [nj_jul_base], state_code: {2026: NJ}}
+      h_fl: {members: [fl_jul_shelter], state_code: {2026: FL}}
+      h_co: {members: [co_jul_cap], state_code: {2026: CO}}
+  output:
+    medicaid_ltss_mmmna: [2_705, 2_893.5, 4_066.78]
+
+- name: Case 12, Ohio (federal statutory minimum without downward shelter rounding), Oregon, and Alabama federal-formula MMMNA in July 2026.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      oh_spouse:
+        # 42 USC 1396r-5(d)(3)-(4) federal statutory minimum on $1,000.90 actual
+        # shelter expenses: $2,705 + ($1,000.90 - $811.50) = $2,894.40.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000.90
+      or_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      al_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [oh_spouse]}
+      m2: {members: [or_spouse]}
+      m3: {members: [al_spouse]}
+    households:
+      h_oh:
+        members: [oh_spouse]
+        state_code: {2026: OH}
+      h_or:
+        members: [or_spouse]
+        state_code: {2026: OR}
+      h_al:
+        members: [al_spouse]
+        state_code: {2026: AL}
+  output:
+    medicaid_ltss_mmmna: [2_894.4, 2_893.5, 2_893.5]
+
+
+- name: Case 13, Georgia flat federal-maximum MMMNA and Indiana/Idaho federal-formula MMMNA in July 2026.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ga_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      in_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      id_spouse:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m1: {members: [ga_spouse]}
+      m2: {members: [in_spouse]}
+      m3: {members: [id_spouse]}
+    households:
+      h_ga: {members: [ga_spouse], state_code: {2026: GA}}
+      h_in: {members: [in_spouse], state_code: {2026: IN}}
+      h_id: {members: [id_spouse], state_code: {2026: ID}}
+  output:
+    medicaid_ltss_mmmna: [4_066.78, 2_893.5, 2_893.5]
+
+- name: Case 14, Arizona and Tennessee federal-formula MMMNA and New Mexico CMS-approved State Plan flat federal-maximum MMMNA in July 2026.
+  period: 2026-07
+  input:
+    people:
+      az_formula:
+        # 42 USC 1396r-5(d)(3)-(4): $2,705 + ($1,200 - $811.50) = $3,093.50.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_200
+      tn_formula:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      nm_zero_shelter:
+        # Approved NM State Plan Attachment 2.6-A Page 4b (TN 00-10, PDF p. 102)
+        # elects the 42 USC 1396r-5(d)(3)(C),(g) flat federal maximum ($4,066.78 statutory; CMS CIB $4,066.50) even at $0 shelter.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      nm_capped:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+    marital_units:
+      m1: {members: [az_formula]}
+      m2: {members: [tn_formula]}
+      m3: {members: [nm_zero_shelter]}
+      m4: {members: [nm_capped]}
+    households:
+      h_az:
+        members: [az_formula]
+        state_code: {2026: AZ}
+      h_tn:
+        members: [tn_formula]
+        state_code: {2026: TN}
+      h_nm:
+        members: [nm_zero_shelter, nm_capped]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_mmmna: [3_093.5, 2_893.5, 4_066.78, 4_066.78]
+- name: Case 15, South Dakota federal-formula MMMNA and Alaska and Mississippi flat-maximum MMMNA in July 2026.
+  period: 2026-07
+  input:
+    people:
+      sd_formula:
+        # ARSD 67:46:07:12: $2,705 + ($1,000 - $811.50) = $2,893.50.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+      sd_capped:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+      ak_flat_max:
+        # 7 AAC 100.560(a): flat federal maximum $4,066.50 even at $0 shelter.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      ms_flat_max:
+        # 23 Miss. Admin. Code Pt. 105, R. 8.3(B)(2)(a): flat federal maximum $4,066.50.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+    marital_units:
+      m1: {members: [sd_formula]}
+      m2: {members: [sd_capped]}
+      m3: {members: [ak_flat_max]}
+      m4: {members: [ms_flat_max]}
+    households:
+      h_sd: {members: [sd_formula, sd_capped], state_code: {2026: SD}}
+      h_ak: {members: [ak_flat_max], state_code: {2026: AK}}
+      h_ms: {members: [ms_flat_max], state_code: {2026: MS}}
+  output:
+    medicaid_ltss_mmmna: [2_893.5, 4_066.78, 4_066.78, 4_066.78]
+
+- name: Case 16, South Dakota June 2026 federal $4,066.50 MMMNA maximum overrides archived $3,948 cap prior to 52 SDR 125.
+  period: 2026-06
+  input:
+    people:
+      sd_june_capped:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 3_000
+    marital_units:
+      m1: {members: [sd_june_capped]}
+    households:
+      h_sd: {members: [sd_june_capped], state_code: {2026: SD}}
+  output:
+    medicaid_ltss_mmmna: [4_066.78]
+
+
+- name: Case 17, Oklahoma flat federal-maximum MMMNA ($4,066.50 overriding $4,067 schedule rounding) and Kentucky and Arkansas federal shelter-formula MMMNA.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ok_flat_max:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      ky_shelter_formula:
+        # 2026-07 federal minimum $2,705 + ($1,200 - $811.50) = $3,093.50.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_200
+      ar_shelter_formula:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+    marital_units:
+      m1: {members: [ok_flat_max]}
+      m2: {members: [ky_shelter_formula]}
+      m3: {members: [ar_shelter_formula]}
+    households:
+      h_ok: {members: [ok_flat_max], state_code: {2026: OK}}
+      h_ky: {members: [ky_shelter_formula], state_code: {2026: KY}}
+      h_ar: {members: [ar_shelter_formula], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_mmmna: [4_066.780, 3_093.50, 2_705.00]
+
+- name: Case 18, Round-4 Kentucky January 2026 MMMNA pinned to exact unrounded federal formula ($2,643.75 + ($1,000 - $793.125) = $2,850.625).
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ky_jan_mmmna:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 1_000
+    marital_units:
+      m_ky: {members: [ky_jan_mmmna]}
+    households:
+      h_ky: {members: [ky_jan_mmmna], state_code: {2026: KY}}
+  output:
+    medicaid_ltss_mmmna: [2_850.625]
+
+- name: Case 18, Iowa, Nevada, and South Carolina flat federal-maximum MMMNA ($4,066.50 in 2026).
+  period: 2026-07
+  input:
+    people:
+      ia_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      nv_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+      sc_flat_max:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_community_spouse_shelter_expenses: 0
+    marital_units:
+      m1: {members: [ia_flat_max]}
+      m2: {members: [nv_flat_max]}
+      m3: {members: [sc_flat_max]}
+    households:
+      h_ia: {members: [ia_flat_max], state_code: {2026: IA}}
+      h_nv: {members: [nv_flat_max], state_code: {2026: NV}}
+      h_sc: {members: [sc_flat_max], state_code: {2026: SC}}
+  output:
+    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 4_066.78]
