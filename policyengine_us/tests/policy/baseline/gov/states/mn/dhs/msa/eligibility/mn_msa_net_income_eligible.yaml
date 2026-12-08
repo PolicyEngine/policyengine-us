@@ -1,4 +1,4 @@
-- name: Case 1, countable income exactly at MSA standard is net-income eligible.
+- name: Case 1, countable income exactly at MSA standard fails the net-income test.
   period: 2026-01
   input:
     people:
@@ -24,8 +24,8 @@
         members: [person1]
         state_code: MN
   output:
-    # Countable $1,055 <= $1,055 standard -> eligible.
-    mn_msa_net_income_eligible: true
+    # Countable income of $1,055 equals the standard and fails the test.
+    mn_msa_net_income_eligible: false
 
 - name: Case 2, countable income $1 above MSA standard is not net-income eligible.
   period: 2026-01
@@ -126,7 +126,7 @@
     # ineligible for both spouses.
     mn_msa_net_income_eligible: [false, false]
 
-- name: Case 5, non-SSI couple at exact-equal couple standard is eligible.
+- name: Case 5, non-SSI couple exactly at the couple standard fails the net-income test.
   period: 2026-01
   input:
     people:
@@ -162,8 +162,8 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # AU unearned $1,602/mo - $20 = $1,582 = couple standard -> eligible.
-    mn_msa_net_income_eligible: [true, true]
+    # Couple unearned income of $1,602 less $20 equals the $1,582 standard.
+    mn_msa_net_income_eligible: [false, false]
 
 - name: Case 6, non-SSI couple $1 below couple standard is eligible.
   period: 2026-01
@@ -265,3 +265,148 @@
     # Countable $1,063 > $1,055 basic standard, but <= $1,112 standard
     # after the $57 representative-payee allowance.
     mn_msa_net_income_eligible: true
+
+- name: SSI-track recipient with $300 per month in Social Security passes the net-income test
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        social_security: {2026: 3600}
+    marital_units:
+      unit:
+        members: [applicant]
+    tax_units:
+      unit:
+        members: [applicant]
+    spm_units:
+      unit:
+        members: [applicant]
+    households:
+      home:
+        members: [applicant]
+        state_code: {2026: MN}
+  output:
+    # $714 SSI = $994 - ($300 - $20). MSA uses $994 - $20 = $974.
+    # $974 < $1,055, and the supplement is $1,055 - $974 = $81.
+    ssi: 714
+    mn_msa_net_income_eligible: true
+    mn_msa_eligible_person: true
+    mn_msa_person: 81
+    mn_msa: 81
+
+- name: Single applicant at the earned-income boundary fails the net-income test
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        employment_income: {2026: 26340}
+    marital_units:
+      unit:
+        members: [applicant]
+    tax_units:
+      unit:
+        members: [applicant]
+    spm_units:
+      unit:
+        members: [applicant]
+    households:
+      home:
+        members: [applicant]
+        state_code: {2026: MN}
+  output:
+    # ($2,195 - $20 - $65) / 2 = $1,055, equal to the single standard.
+    ssi: 0
+    mn_msa_gross_income_eligible: true
+    mn_msa_net_income_eligible: false
+    mn_msa_eligible_person: false
+    mn_msa: 0
+
+- name: Couple at the living-alone earned-income boundary fails the net-income test
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 38988}
+      second:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 0}
+    marital_units:
+      unit:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: {2026: MN}
+  output:
+    # ($3,249 - $20 - $65) / 2 = $1,582, equal to the couple standard.
+    ssi: [0, 0]
+    mn_msa_gross_income_eligible: [true, true]
+    mn_msa_net_income_eligible: [false, false]
+    mn_msa_eligible_person: [false, false]
+    mn_msa: 0
+
+- name: Couple at the shared-home earned-income boundary fails the net-income test
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 26412}
+        ssi: 0
+      second:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+        ssi_claim_is_joint: {2026: true}
+        employment_income: {2026: 0}
+        ssi: 0
+    marital_units:
+      unit:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: {2026: MN}
+  output:
+    # ($2,201 - $20 - $65) / 2 = $1,058, equal to the shared-home couple standard.
+    ssi: [0, 0]
+    mn_msa_gross_income_eligible: [true, true]
+    mn_msa_net_income_eligible: [false, false]
+    mn_msa_eligible_person: [false, false]
+    mn_msa: 0

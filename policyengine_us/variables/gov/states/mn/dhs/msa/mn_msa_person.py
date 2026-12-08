@@ -16,6 +16,7 @@ class mn_msa_person(Variable):
     defined_for = "mn_msa_eligible_person"
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/256D.435",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CM_00221201",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
         "https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=2",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4",
@@ -30,11 +31,9 @@ class mn_msa_person(Variable):
         # MSA inherits federal SSI's $20 / $65 / 1/2 disregards (CM 0018.18).
         # Section 256D.435 Subd. 4a also adopts SSI income exclusions;
         # ssi_earned_income already excludes salary-reduction premiums.
-        # The SSI track substitutes the federal SSI FBR for the recipient's
-        # post-disregard SSI payment so MSA tops up against the FBR rather
-        # than the federal payment. FLA-D recipients are exempt from the $20
-        # general disregard. Couples are computed using only the two spouses then
-        # split 50/50 to avoid wasting disregards on asymmetric income.
+        # SSI recipients in the community count the federal benefit rate
+        # less the general income disregard. FLA-D recipients count the
+        # federal benefit rate and other unearned income with no disregard.
         arrangement = person("mn_msa_payment_category", period)
         LA = arrangement.possible_values
         is_couple = (arrangement == LA.COUPLE_LIVING_ALONE) | (
@@ -65,20 +64,17 @@ class mn_msa_person(Variable):
         )
         disregard = where(is_medicaid_facility, 0, p.general)
 
-        # SSI track: aggregate FBR + unearned for the two spouses,
-        # apply $20 once, then split supplement 50/50.
+        # The general disregard applies once per couple.
         couple_ssi_countable = max_(
-            _ssi_couple_total(person, period.this_year, ssi_fbr)
-            + _ssi_couple_total(person, period.this_year, raw_unearned)
-            - disregard,
-            0,
+            _ssi_couple_total(person, period.this_year, ssi_fbr) - disregard, 0
         )
         couple_ssi_supplement = (
             max_(standard - couple_ssi_countable, 0) / 2
             + max_(couple_special_needs - max_(couple_ssi_countable - standard, 0), 0)
             * special_needs_share
         )
-        individual_ssi_countable = max_(ssi_fbr + raw_unearned - disregard, 0)
+        facility_unearned = where(is_medicaid_facility, raw_unearned, 0)
+        individual_ssi_countable = max_(ssi_fbr + facility_unearned - disregard, 0)
         individual_ssi_supplement = max_(need_standard - individual_ssi_countable, 0)
         ssi_track = where(is_couple, couple_ssi_supplement, individual_ssi_supplement)
 

@@ -275,6 +275,38 @@
     # MSA counts the $994 FBR: $1,055 - max($994 - $20, 0) = $81.
     mn_msa_person: 81
 
+- name: Social Security of $60 per month leaves the SSI-track supplement at $81
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: {2026: 70}
+        immigration_status: {2026: CITIZEN}
+        ssi_countable_resources: {2026: 500}
+        social_security: {2026: 720}
+    marital_units:
+      unit:
+        members: [applicant]
+    tax_units:
+      unit:
+        members: [applicant]
+    spm_units:
+      unit:
+        members: [applicant]
+    households:
+      home:
+        members: [applicant]
+        state_code: {2026: MN}
+  output:
+    # $954 SSI = $994 - ($60 - $20). MSA uses $994 - $20 = $974.
+    # $1,055 - $974 = $81, even though Social Security reduces SSI.
+    ssi: 954
+    mn_msa_net_income_eligible: true
+    mn_msa_eligible_person: true
+    mn_msa_person: 81
+    mn_msa: 81
+
 - name: Case 9, housing-assistance eligibility applies the living-alone standard.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -352,9 +384,9 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # Couple-level: SSI couple FBR $1,491 + $200 unearned - $20 disregard = $1,671 countable.
-    # Standard $1,582 - $1,671 = floored at $0. Bug fix: no over-payment from per-spouse floor.
-    mn_msa_person: [0, 0]
+    # Countable SSI income is $1,491 - $20 = $1,471 for the couple.
+    # ($1,582 - $1,471) / 2 = $55.50 per spouse.
+    mn_msa_person: [55.50, 55.50]
 
 - name: Case 11, asymmetric non-SSI couple — only one spouse has earned income.
   period: 2026-01
@@ -400,7 +432,7 @@
     # Couple supplement = max($1,582 - $457.50, 0) = $1,124.50, split 50/50 = $562.25 per spouse.
     mn_msa_person: [562.25, 562.25]
 
-- name: Case 12, SSI-track recipient with extra unearned income reduces supplement.
+- name: Case 12, SSI-track recipient with extra unearned income receives the FBR-based supplement.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -428,8 +460,8 @@
         members: [person1]
         state_code: MN
   output:
-    # Standard $1,055 - max($994 + $200 - $20, 0) = $1,055 - $1,174 = floored at $0.
-    mn_msa_person: 0
+    # Countable SSI income is $994 - $20 = $974. $1,055 - $974 = $81.
+    mn_msa_person: 81
 
 - name: Case 13, negative self-employment does not inflate the supplement.
   period: 2026-01
