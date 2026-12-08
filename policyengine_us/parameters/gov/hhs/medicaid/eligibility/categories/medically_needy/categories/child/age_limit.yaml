@@ -1,0 +1,310 @@
+description: States cover every child under this age under the Medicaid medically needy pathway.
+metadata:
+  label: Medicaid medically needy child age limit
+  breakdown:
+    - state_code
+  unit: year
+  period: year
+  reference:
+    - title: 42 CFR 435.301(b)(1)(ii) - medically needy coverage of individuals under 18
+      href: https://www.law.cornell.edu/cfr/text/42/435.301
+    - title: 42 CFR 435.308 - medically needy coverage of individuals under age 21, 20, 19 or 18
+      href: https://www.law.cornell.edu/cfr/text/42/435.308
+    - title: "Arkansas DHS Medical Services Policy Manual, O-420 and O-450 Medically Needy - Under 18 Categorical Relatedness #page 415,420"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
+    - title: Arkansas Medicaid state plan amendment AR-26-0009, Medically Needy Reasonable Classifications of Individuals under Age 21 (under age 19 from August 1, 2026)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=74
+    - title: California Medicaid state plan amendment CA-25-0037, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CA-25-0037.pdf#page=103
+    - title: Cal. Code Regs. Tit. 22, § 50030 - Child
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50030
+    - title: Connecticut DSS Uniform Policy Manual 2540.57 - HUSKY A Medically Needy Ribicoff Children (F95, F99)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2540_57.doc?rev=30b7729bb17c46a7848f622ae9787337
+    - title: Connecticut Medicaid state plan amendment CT-26-0022, Medically Needy Options for Coverage (children under age 18)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-26-0022.pdf#page=9
+    - title: Connecticut DSS Spend-Down Expense Support Process and Procedure Guide v1.0 (child under 19 years)
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/DSS-RFPs/HBPO/Spend-DownExpenseSupportPPGuideV1-0.pdf#page=6
+    - title: District of Columbia Medicaid state plan amendment DC-22-0014, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/DC-22-0014.pdf#page=134
+    - title: 29 DCMR 9515.3 - medically needy spend down coverage groups
+      href: https://dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N127430
+    - title: Florida Medicaid state plan amendment FL-25-0011, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/FL-25-0011.pdf#page=46
+    - title: Fla. Admin. Code R. 65A-1.703(3)(a)1 - Family-Related Medicaid Coverage Groups
+      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-703
+    - title: Georgia DFCS Medicaid Policy Manual § 2196 - Family Medicaid Medically Needy
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2196/
+    - title: Georgia DFCS Medicaid Policy Manual § 2255 - Age (Family Medicaid)
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2255/
+    - title: "Georgia Medicaid state plan, Attachment 2.2-A pages 24-25 (individuals under age 18) #page 295-296"
+      href: https://medicaid.georgia.gov/document/document/posted-state-georgiamedicaid-state-plan-final0/download#page=295
+    - title: Hawaii Administrative Rules § 17-1730.1-1 - Medically Needy Spenddown, purpose
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1730.1-MEDICALLY-NEEDY-SPENDDOWN-06.06.13-Final-kmney.pdf#page=2
+    - title: "Hawaii Medicaid state plan, Attachment 2.2-A pages 24-25 (individuals under age 18) #page 49-50"
+      href: https://medquest.hawaii.gov/content/dam/formsanddocuments/med-quest/hawaii-state-plan/hawaii-medicaid-state-plan-attachments/Attachment_2_Rev.%2006.2026je06.30.26.pdf#page=49
+    - title: Iowa Administrative Code 441-75.8(2)"b" - FMAP-related persons under 19
+      href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+    - title: Iowa Administrative Rules ARC 9763C, chapter 75 rescinded and replaced effective January 1, 2026
+      href: https://www.legis.iowa.gov/docs/aco/arc/9763C.pdf#page=2
+    - title: Iowa Administrative Code 441-75.1(35)"a"(3) as of January 7, 2015 - CMAP-related persons under the age of 21
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2015.441.75.pdf#page=11
+    - title: Iowa Medicaid state plan amendment IA-19-0006, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-19-0006.pdf#page=35
+    - title: 89 Ill. Adm. Code 120.31(a) - MANG(P) for pregnant women and children under age 19
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200B00310R.html
+    - title: Kansas Medicaid state plan amendment KS-25-0019, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=38
+    - title: Kansas KDHE-DHCF Policy Memo 2014-01-01, MAGI medical categories
+      href: https://kancare.ks.gov/home/showpublisheddocument/2756/638594286899800000#page=2
+    - title: "Kentucky Medicaid state plan amendment KY-25-0001, Medically Needy Children under Age 18 and Reasonable Classifications of Individuals under Age 21 #page 88,96"
+      href: https://www.chfs.ky.gov/agencies/dms/Documents/250001NonMAGI.pdf#page=88
+    - title: 907 KAR 20:001 Section 1(19) - definition of child
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/001/
+    - title: Kentucky DCBS Operation Manual Volume IVB, MS 1070 - Age
+      href: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=13
+    - title: Louisiana Medicaid Eligibility Manual H-1020 - Medically Needy Program
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1020m.pdf#page=1
+    - title: Louisiana Medicaid Eligibility Manual I-100 - Age
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-100m.pdf#page=1
+    - title: Louisiana Medicaid state plan, Attachment 2.2-A page 25 (under 18, or under 19 for full-time students)
+      href: https://ldh.la.gov/assets/medicaid/StatePlan/Sec2/Attachment2.2A.pdf#page=54
+    - title: Massachusetts Medicaid state plan amendment MA-19-0026, Medically Needy Options for Coverage (children under age 18)
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-19-0026.pdf#page=34
+    - title: Maryland Medicaid state plan, Attachment 2.2-A page 25 (under the age of 21)
+      href: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=57
+    - title: COMAR 10.09.24.03E(2) - medically needy coverage of a person younger than 21 years old
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+    - title: Maine Medicaid state plan amendment ME-20-0005, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-20-0005.pdf#page=43
+    - title: 10-144 C.M.R. ch. 332, Part 10, Section 1.1 - medically needy coverage groups
+      href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+    - title: Michigan Medicaid state plan amendment MI-25-0100, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MI-25-0100.pdf#page=52
+    - title: Michigan Bridges Eligibility Manual BEM 132 - Group 2 Persons Under Age 21
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/132.pdf#page=1
+    - title: Minn. Stat. § 256B.055, subdivisions 9 and 16 - children under 21
+      href: https://www.revisor.mn.gov/statutes/cite/256B.055
+    - title: Minnesota Health Care Programs Eligibility Policy Manual 2.2.3.6 - MA-FCA Medical Spenddown
+      href: https://hcopub.dhs.state.mn.us/epm/2_2_3_6.htm
+    - title: Minnesota Medicaid state plan amendment MN-24-0036, Medically Needy Reasonable Classifications of Individuals under Age 21 (classifications only)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MN-24-0036.pdf#page=68
+    - title: Mont. Admin. R. 37.82.701(1)(l) - family medically needy group
+      href: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.82.701
+    - title: Montana DPHHS Family Medicaid Manual FMA 201-10 - Family Medically Needy
+      href: https://dphhs.mt.gov/assets/hcsd/fmamanual/FMA201-10July012016.pdf#page=1
+    - title: Montana Medicaid state plan amendment MT-22-0002, Medically Needy Reasonable Classifications of Individuals under Age 21 (under age 21)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=24
+    - title: North Carolina Medicaid state plan, Attachment 2.2-A page 25 (under the age of 21)
+      href: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=239
+    - title: North Carolina Family and Children's Medicaid Manual MA-3415 - Classification
+      href: https://policies.ncdhhs.gov/wp-content/uploads/ma3415.pdf#page=3
+    - title: N.D. Admin. Code § 75-02-02.1-05(3)(a) - medically needy individuals under the age of twenty-one
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=11
+    - title: North Dakota Administrative Code Supplement 353, § 75-02-02.1-05 amended to under nineteen effective January 1, 2014
+      href: https://ndlegis.gov/admcode/arc201407353.pdf#page=166
+    - title: North Dakota Administrative Code Supplement 368, § 75-02-02.1-05 amended to under twenty-one effective April 1, 2018
+      href: https://ndlegis.gov/admcode/arc201804368.pdf#page=336
+    - title: North Dakota Medicaid Manual Letter 3441, medically needy children to age 21 from April 1, 2015
+      href: https://www.nd.gov/dhs/policymanuals/51003/Content/ML/2022%20and%20older/ML%203441%20-%20ACA%20Medicaid%20510-03.pdf#page=106
+    - title: Nebraska Medicaid state plan, Attachment 2.2-A page 25 (under the age of 19)
+      href: https://dhhs.ne.gov/Documents/Medicaid%20State%20Plan%20Part%202.pdf#page=58
+    - title: 477 NAC 27-007.01 - medically needy children through age 18
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/477%20NAC%2027%20(09-28-2021).pdf#page=13
+    - title: New Hampshire Medical Assistance Manual 223 - Children's Medicaid and Expanded Children's Medicaid
+      href: https://www.dhhs.nh.gov/mam_htm/html/223_childrens_medicaid_and_expanded_childrens_medicaid_mam.htm
+    - title: N.J.A.C. 10:70-1.1(b) - Medically Needy program, children under 21 years of age
+      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-70-1-1
+    - title: New York Medicaid state plan amendment NY-23-0001, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.health.ny.gov/regulations/state_plans/status/coverage/approved/docs/app_2023-10-23_spa_23-01.pdf#page=69
+    - title: 18 NYCRR 360-3.3(b)(3) - medically needy person under 21 years of age
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-3.3
+    - title: Pennsylvania Medicaid state plan, Attachment 2.2-A page 18 (under the age of 21)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0010%20Attach.%202.2A.pdf#page=26
+    - title: 55 Pa. Code § 178.12(5)(i) - person under 21 years of age
+      href: https://www.law.cornell.edu/regulations/pennsylvania/55-Pa-Code-SS-178-12
+    - title: 210-RICR-40-05-2 § 2.1(A)(2) - medically needy children above the MACC income limit
+      href: https://rules.sos.ri.gov/Regulations/part/210-40-05-2
+    - title: 210-RICR-30-00-1 § 1.6(A)(3)(b) - MACC children up to the age of nineteen
+      href: https://rules.sos.ri.gov/Regulations/part/210-30-00-1
+    - title: "Rhode Island Medicaid state plan, Attachment 2.2-A pages 24-25 (individuals under age 18) #page 49-50"
+      href: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/Att.%202.1-A%20and%202.2-A%20w_Supplements.pdf#page=49
+    - title: Tennessee TennCare Policy Manual 015.045 - Child Medically Needy
+      href: https://www.tn.gov/content/dam/tn/tenncare/documents/ChildMedicallyNeedy.pdf#page=1
+    - title: Tennessee Medicaid state plan amendment TN-21-0010, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/TN-21-0010.pdf#page=143
+    - title: 1 Tex. Admin. Code § 366.807 - Medically Needy Program eligibility, child under 19 years of age
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-366-807
+    - title: Texas Medicaid state plan, Attachment 2.2-A page 25 (under the age of 19)
+      href: https://www.hhs.texas.gov/sites/default/files/documents/medicaid-chip-state-plan-attachments.pdf#page=88
+    - title: Utah Medicaid state plan, Attachment 2.2-A page 25 (under 18, or under 19 for full-time students)
+      href: https://medicaid-documents.dhhs.utah.gov/stateplan/spa/2.2-A.pdf#page=37
+    - title: Utah Medicaid Policy Manual, Household Summary for Family Related Medicaid Programs
+      href: https://oepmanuals.dhhs.utah.gov/Resources/Resource_-_Household_Summary_for_Family_Related_Medicaid_Programs.htm
+    - title: 12VAC30-30-30 - Optional coverage of the medically needy, individuals under age 18
+      href: https://law.lis.virginia.gov/admincode/title12/agency30/chapter30/section30/
+    - title: Virginia Medical Assistance Eligibility Manual M03, M0330 medically needy families and children
+      href: https://www.dmas.virginia.gov/media/h4zmrctu/m03-4-1-26.pdf#page=148
+    - title: Vermont Health Benefits Eligibility and Enrollment Rules § 7.03(a)(8) - medically needy individual under age 21
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-2-Eligibility-Standards.pdf#page=8
+    - title: Vermont Medicaid state plan, Attachment 2.2-A page 25 (under the age of 21)
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/MedicaidPolicy/MedicaidStatePlan/attachment-2.2-a.pdf#page=49
+    - title: WAC 182-505-0210(5)(a) - medically needy child age 18 or younger
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=182-505-0210
+    - title: Washington Medicaid state plan, Attachment 2.2-A page 25 (under the age of 19)
+      href: https://www.hca.wa.gov/assets/SP_Att_2_Coverage_and_Eligibility.pdf#page=53
+    - title: Wis. Stat. § 49.471(1)(c) and (7)(b)2. - child under the age of 19 years, deductible
+      href: https://docs.legis.wisconsin.gov/document/statutes/49.471
+    - title: Wisconsin BadgerCare Plus Handbook 17.1 - Deductibles
+      href: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.1.htm
+    - title: Wisconsin Medicaid state plan, Attachment 2.2-A page 25 (ages 21 and 19 both marked)
+      href: https://dhs.wisconsin.gov/mandatoryreports/mastateplan/2-2a.pdf#page=53
+    - title: "West Virginia Income Maintenance Manual 3.3.1.B and 23.10.7 #page 334,1863"
+      href: https://bfa.wv.gov/media/40020/download?inline#page=334
+    - title: "West Virginia Medicaid state plan amendment WV-25-0003, Medically Needy Children under Age 18 and Reasonable Classifications of Individuals under Age 21 #page 77,83"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=77
+
+# The age covers every child with no further condition. Classes a state
+# covers to a higher age (foster care, subsidized adoption, institutions,
+# 18-year-old full-time students) are not modeled.
+# States with no medically needy child group (child.yaml) carry the federal
+# floor of 18 from 42 CFR 435.301(b)(1)(ii).
+AK:
+  2015-01-01: 18
+AL:
+  2015-01-01: 18
+AR:
+  # Manual O-420 and O-450 set "under 18 years old". State plan amendment
+  # AR-26-0009 selects "Under age 19" from August 1, 2026.
+  2015-01-01: 18
+AZ:
+  2015-01-01: 18
+CA:
+  2015-01-01: 21
+CO:
+  2015-01-01: 18
+CT:
+  # Uniform Policy Manual 2540.57 covers children "less than twenty-one
+  # (21) years of age". The state plan lists only children under 18, and a
+  # 2018 DSS procedure guide describes a child under 19.
+  2015-01-01: 21
+DC:
+  2015-01-01: 21
+DE:
+  2015-01-01: 18
+FL:
+  2015-01-01: 21
+GA:
+  # Manual sections 2196 and 2255 set under 19 (changed from 18 by manual
+  # transmittal 47, January 2014). The state plan page lists under 18.
+  2015-01-01: 19
+HI:
+  # HAR 17-1730.1-1 covers "children under age nineteen years". The state
+  # plan page lists under 18, with named classes to 19 and 21.
+  2015-01-01: 19
+IA:
+  # 441 IAC 75.1(35)"a"(3) covered persons "under the age of 21" until
+  # ARC 9763C replaced chapter 75 with "under the age of 19" on January 1,
+  # 2026. State plan amendment IA-19-0006 still selects under 21.
+  2015-01-01: 21
+  2026-01-01: 19
+ID:
+  2015-01-01: 18
+IL:
+  2015-01-01: 19
+IN:
+  2015-01-01: 18
+KS:
+  # KDHE-DHCF Policy Memo 2014-01-01 and KFMAM 2350.01 set under 19. The
+  # state plan listed under 18 until KS-25-0019 selected under 19 from
+  # July 1, 2025.
+  2015-01-01: 19
+KY:
+  # State plan amendment KY-25-0001 covers children under 18. 907 KAR
+  # 20:001 and manual MS 1070 add 18-year-old full-time students.
+  2015-01-01: 18
+LA:
+  # Manual H-1021.2 and I-100 set under 19. The state plan page lists under
+  # 18, or under 19 for full-time students.
+  2015-01-01: 19
+MA:
+  # State plan amendment MA-19-0026 lists the under-18 group. The page
+  # naming its classes of older children was not found.
+  2015-01-01: 18
+MD:
+  2015-01-01: 21
+ME:
+  2015-01-01: 21
+MI:
+  2015-01-01: 21
+MN:
+  # Minn. Stat. 256B.055 and manual 2.2.3.6 cover children through age 20.
+  # State plan amendment MN-24-0036 lists classes of children only.
+  2015-01-01: 21
+MO:
+  2015-01-01: 18
+MS:
+  2015-01-01: 18
+MT:
+  # ARM 37.82.701(1)(l) and manual FMA 201-10 cover a child through the
+  # month of the 19th birthday. State plan amendment MT-22-0002 selects
+  # under 21.
+  2015-01-01: 19
+NC:
+  2015-01-01: 21
+ND:
+  # N.D.A.C. 75-02-02.1-05(3)(a) read "nineteen" from January 1, 2014 and
+  # "twenty-one" from April 1, 2018. Manual Letter 3441 moved the manual to
+  # under 21 from April 1, 2015.
+  2015-01-01: 19
+  2018-04-01: 21
+NE:
+  2015-01-01: 19
+NH:
+  2015-01-01: 19
+NJ:
+  2015-01-01: 21
+NM:
+  2015-01-01: 18
+NV:
+  2015-01-01: 18
+NY:
+  2015-01-01: 21
+OH:
+  2015-01-01: 18
+OK:
+  2015-01-01: 18
+OR:
+  2015-01-01: 18
+PA:
+  2015-01-01: 21
+RI:
+  # 210-RICR-40-05-2 covers children above the income limit of the MACC
+  # children group, which runs to age 19. The state plan page lists under
+  # 18, with named classes to 21.
+  2015-01-01: 19
+SC:
+  2015-01-01: 18
+SD:
+  2015-01-01: 18
+TN:
+  2015-01-01: 21
+TX:
+  2015-01-01: 19
+UT:
+  2015-01-01: 18
+VA:
+  2015-01-01: 18
+VT:
+  2015-01-01: 21
+WA:
+  2015-01-01: 19
+WI:
+  # Wis. Stat. 49.471 and handbook 17.1 limit the deductible to children
+  # under 19. The 1991 state plan page marks both 21 and 19.
+  2015-01-01: 19
+WV:
+  # Manual 3.3.1.B and state plan amendment WV-25-0003 set under 18, with
+  # full-time students to 19. Manual 23.10.7 describes children under 19.
+  2015-01-01: 18
+WY:
+  2015-01-01: 18

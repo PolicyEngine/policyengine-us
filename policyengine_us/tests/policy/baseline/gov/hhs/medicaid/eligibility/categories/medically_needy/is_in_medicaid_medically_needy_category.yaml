@@ -399,3 +399,371 @@
     # so neither pregnancy, parenthood nor a child's age puts anyone in a
     # medically needy category.
     is_in_medicaid_medically_needy_category: [false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 9, each state's own age limit decides whether an 18- to 21-year-old is a medically needy child.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 17
+      person2:
+        age: 18
+      person3:
+        age: 18
+      person4:
+        age: 19
+      person5:
+        age: 18
+      person6:
+        age: 19
+      person7:
+        age: 20
+      person8:
+        age: 21
+    households:
+      household1:
+        members: [person1]
+        state_code: AR
+      household2:
+        members: [person2]
+        state_code: AR
+      household3:
+        members: [person3]
+        state_code: IL
+      household4:
+        members: [person4]
+        state_code: IL
+      household5:
+        members: [person5]
+        state_code: IA
+      household6:
+        members: [person6]
+        state_code: IA
+      household7:
+        members: [person7]
+        state_code: ND
+      household8:
+        members: [person8]
+        state_code: ND
+  output:
+    # Arkansas covers children under 18 (Medical Services Policy Manual
+    # O-450), Illinois under 19 (89 Ill. Adm. Code 120.31(a)), Iowa under 19
+    # from January 1, 2026 (441 IAC 75.8(2)"b") and North Dakota under 21
+    # (N.D.A.C. 75-02-02.1-05(3)(a)).
+    is_in_medicaid_medically_needy_category: [true, false, true, false, true, false, true, false]
+
+- name: Case 10, a 20-year-old in Iowa is a medically needy child in 2025, before Iowa lowered its age limit to 19.
+  period: 2025
+  input:
+    age: 20
+    state_code: IA
+  output:
+    # 441 IAC 75.1(35)"a"(3) covered persons under 21 until ARC 9763C
+    # replaced chapter 75 on January 1, 2026.
+    is_in_medicaid_medically_needy_category: true
+
+- name: Case 11, in 2018 North Dakota covers children under 19 and Nebraska requires a deprived child.
+  period: 2018
+  input:
+    people:
+      person1:
+        age: 20
+      person2:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person3:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3, person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: ND
+      household2:
+        members: [person2, person3, person4]
+        state_code: NE
+  output:
+    # N.D.A.C. 75-02-02.1-05(3)(a) read "nineteen" until April 1, 2018.
+    # 477 NAC 24-005.04 covered two-parent families only with an
+    # incapacitated or unemployed parent until March 13, 2018. The model
+    # reads both rules on January 1.
+    is_in_medicaid_medically_needy_category: [false, false, false, true]
+
+- name: Case 12, in 2019 North Dakota covers children under 21 and Nebraska covers married working parents.
+  period: 2019
+  input:
+    people:
+      person1:
+        age: 20
+      person2:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person3:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3, person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: ND
+      household2:
+        members: [person2, person3, person4]
+        state_code: NE
+  output:
+    # N.D.A.C. 75-02-02.1-05(3)(a) reads "twenty-one" from April 1, 2018,
+    # and 477 NAC 27 has no deprivation rule from March 13, 2018.
+    is_in_medicaid_medically_needy_category: [true, true, true, true]
+
+- name: Case 13, married working parents are not medically needy caretakers in North Dakota, which requires a deprived child, but are in Florida, and a single North Dakota parent is.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person5:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+      person7:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person8:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+      tax_unit3:
+        members: [person7, person8]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: ND
+      household2:
+        members: [person4, person5, person6]
+        state_code: FL
+      household3:
+        members: [person7, person8]
+        state_code: ND
+  output:
+    # The parent and caretaker relative group has its own deprivation
+    # parameter, which is false for North Dakota and true for Florida.
+    is_parent_for_medicaid_nfc: [true, true, false, false, false, false, true, false]
+    # N.D.A.C. 75-02-02.1-19.1(2) covers caretakers of a child deprived of
+    # a parent's support or care, and a single parent stands for an absent
+    # parent. Florida's ESS Policy Manual 1430.0005 has no deprivation
+    # requirement.
+    is_in_medicaid_medically_needy_category: [false, false, true, true, true, true, true, true]
+
+- name: Case 14, a disabled parent deprives the child in North Dakota, and a parent 65 or over does so in North Dakota but not in New Hampshire.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_disabled: true
+      person2:
+        age: 38
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 66
+        is_tax_unit_head: true
+      person5:
+        age: 45
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person6:
+        age: 10
+        is_tax_unit_dependent: true
+      person7:
+        age: 66
+        is_tax_unit_head: true
+      person8:
+        age: 45
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person9:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+      tax_unit3:
+        members: [person7, person8, person9]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: ND
+      household2:
+        members: [person4, person5, person6]
+        state_code: ND
+      household3:
+        members: [person7, person8, person9]
+        state_code: NH
+  output:
+    # N.D.A.C. 75-02-02.1-01(11) counts a child with an incapacitated,
+    # disabled or aged parent as deprived, and both spouses are then
+    # caretakers. N.H. Admin. Rules He-W 828 lists death, continued
+    # absence, incapacity and unemployment, so the 66-year-old is in New
+    # Hampshire's aged group while the 45-year-old spouse is in no group.
+    is_in_medicaid_medically_needy_category: [true, true, true, true, true, true, true, false, true]
+
+- name: Case 15, a parent working under 100 hours a month deprives the child in Utah but not in Arkansas.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person5:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 20
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+      person7:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person8:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 20
+      person9:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+      tax_unit3:
+        members: [person7, person8, person9]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: UT
+      household2:
+        members: [person4, person5, person6]
+        state_code: UT
+      household3:
+        members: [person7, person8, person9]
+        state_code: AR
+  output:
+    # 40 hours a week is 40 x 52 / 12 = 173.3 hours a month and 20 hours a
+    # week is 86.7. Utah's Medicaid Policy Manual 345-2 counts a child as
+    # deprived when at least one parent works under 100 hours a month.
+    # Arkansas manual O-421 tests the principal wage earner, who works
+    # full time in the third family.
+    is_in_medicaid_medically_needy_category: [false, false, true, true, true, true, false, false, true]
+
+- name: Case 16, in 2015 a part-time parent does not deprive the child in Utah, which then tested the primary wage earner.
+  period: 2015
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        hours_worked_last_week: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        hours_worked_last_week: 20
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # Utah's Medicaid Policy Manual counted either parent's hours only from
+    # March 1, 2015; the model reads the rule on January 1.
+    is_in_medicaid_medically_needy_category: [false, false, true]
+
+- name: Case 17, a Kansas mother 200 days after giving birth is not in a medically needy category, while her infant is.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 28
+        is_tax_unit_head: true
+        count_days_postpartum: 200
+      person2:
+        age: 0
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # Kansas's 12-month postpartum period keeps her in the pregnancy group.
+    is_pregnant_for_medicaid_nfc: [true, false]
+    # 42 CFR 435.301(b)(1)(iii) continues medically needy coverage after a
+    # pregnancy only for a woman who was medically needy on the day it
+    # ended, which no input records. Kansas does not cover medically needy
+    # parents.
+    is_in_medicaid_medically_needy_category: [false, true]

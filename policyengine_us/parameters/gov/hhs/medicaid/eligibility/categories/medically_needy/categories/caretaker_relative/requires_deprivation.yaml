@@ -1,0 +1,246 @@
+description: States require a dependent child to be deprived of parental support for a parent or caretaker relative to qualify under the Medicaid medically needy pathway, if this is true.
+metadata:
+  label: Medicaid medically needy parent group requires deprivation
+  breakdown:
+    - state_code
+  unit: bool
+  period: year
+  reference:
+    - title: 42 CFR 435.310 - medically needy coverage of parents and other caretaker relatives
+      href: https://www.law.cornell.edu/cfr/text/42/435.310
+    - title: 42 CFR 435.4 - definition of dependent child
+      href: https://www.law.cornell.edu/cfr/text/42/435.4
+    - title: "Arkansas DHS Medical Services Policy Manual, O-420 AFDC Medically Needy and O-421 Unemployed Parent Medically Needy #page 415-418"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
+    - title: Arkansas Medicaid state plan amendment AR-26-0009, Medically Needy Parents and Other Caretaker Relatives (from August 1, 2026)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=79
+    - title: Arkansas Medicaid state plan page S25 (AR 13-15), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-15-MM1.pdf#page=12
+    - title: California DHCS All County Welfare Directors Letter 14-28, linkage no longer requires deprivation
+      href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/c14-28.pdf#page=1
+    - title: "California Medicaid state plan page S25 (CA-13-0021-MM1), deprivation requirement eliminated #page 12-13"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0021.pdf#page=12
+    - title: Cal. Code Regs. Tit. 22, § 50205 - Linkage to AFDC
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50205
+    - title: Connecticut DSS Uniform Policy Manual 2540.68 - HUSKY A for Medically Needy Caretaker Relatives (F95, F99)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2540_68.doc?rev=e4f20399efa14a6089f347ac4b7aa989
+    - title: "Connecticut Medicaid state plan page S25 (CT-14-0001-MM1), deprivation requirement eliminated #page 14-15"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-14-0001-MM1.pdf#page=14
+    - title: 29 DCMR 9515.3 - medically needy spend down coverage groups
+      href: https://dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N127430
+    - title: District of Columbia Medicaid state plan amendment DC-25-0013, Parents and Other Caretaker Relatives, deprivation requirement eliminated
+      href: https://www.medicaid.gov/medicaid/spa/downloads/DC-25-0013.pdf#page=10
+    - title: Florida DCF ESS Policy Manual 1430.0005 - technical factors for family-related Medicaid
+      href: https://ffic.myflfamilies.com/manual/1430.pdf#page=5
+    - title: Florida Medicaid state plan page S25 (FL 13-0015-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/FL/FL-13-0015-MM1.pdf#page=12
+    - title: Iowa Administrative Code 441-75.8(3)"b" - medically needy household of a dependent child
+      href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+    - title: Iowa Medicaid state plan page S25 (IA-13-0026-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-13-0026-MM1.pdf#page=12
+    - title: 907 KAR 20:100 Section 12(4)(a) - a parent may be included in a family with a child
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/100/
+    - title: "Kentucky Medicaid state plan page S25 (KY-13-0008-MM1), deprivation requirement eliminated #page 14-15"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=14
+    - title: Louisiana Medicaid Eligibility Manual I-500 - Deprivation
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-500.pdf
+    - title: Louisiana Medicaid state plan page S25 (TN 13-49), deprivation requirement eliminated
+      href: https://ldh.la.gov/assets/medicaid/StatePlan/Sec2/MMDL/S25EligibilityGroups-MandatoryCoverage-ParentsandOtherCaretakerRelatives.pdf#page=1
+    - title: Massachusetts Medicaid state plan page S25 (MA 13-0024-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=12
+    - title: COMAR 10.09.24.02B(10) - definition of caretaker relative
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.02
+    - title: Maryland Medicaid state plan page S25 (MD-13-0020-MM1), deprivation requirement eliminated
+      href: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=86
+    - title: 10-144 C.M.R. ch. 332, Part 3, Section 2.2 - parent and caretaker relative
+      href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+    - title: Maine Medicaid state plan page S25 (ME-14-0016-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-14-0016-MM1.pdf#page=4
+    - title: "Michigan Bridges Eligibility Manual BEM 135 - Group 2 Caretaker Relatives #page 1,3"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/135.pdf#page=1
+    - title: Michigan Medicaid state plan page S25 (MI-13-0100-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MI/MI-13-0100-MM1.pdf#page=23
+    - title: Minnesota Health Care Programs Eligibility Policy Manual 2.2.2.1 - MA-FCA bases of eligibility
+      href: https://hcopub.dhs.state.mn.us/epm/2_2_2_1.htm
+    - title: Minnesota Medicaid state plan page S25 (MN-13-0027-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM1.pdf#page=12
+    - title: North Carolina Family and Children's Medicaid Manual MA-3235 - Caretaker Relatives
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MA-3235-Caretake-Relatives-Kinship.pdf#page=1
+    - title: North Carolina Medicaid state plan page S25 (NC-13-0014-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0014-MM1.pdf#page=9
+    - title: "N.D. Admin. Code §§ 75-02-02.1-01(11), 75-02-02.1-15 and 75-02-02.1-19.1 - deprived child #page 3,20,25"
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=3
+    - title: North Dakota Medicaid Manual 510-03-35-10 - Deprivation of a Child
+      href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-35-10.htm
+    - title: North Dakota Medicaid state plan page S25 (ND-13-0017-MM1), no deprivation option elected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=13
+    - title: "477 NAC 24-005.04 as of January 1, 2014 - two-parent medically needy families #page 9-10"
+      href: https://web.archive.org/web/20151116184351id_/http://www.sos.ne.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-477/Chapter-24.pdf#page=9
+    - title: 477 NAC 27-005.03 as amended March 13, 2018 - medically needy families
+      href: https://web.archive.org/web/20190923071915id_/https://sos.nebraska.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-477/Chapter-27.pdf#page=11
+    - title: Nebraska Medicaid state plan page S25 (NE 15-0009-MM1), no deprivation option elected
+      href: https://dhhs.ne.gov/Medicaid%20State%20Plan/S25%20-%20Mandatory%20Coverage%20-%20Parents%20and%20Other%20Caretaker%20Relatives.pdf#page=1
+    - title: N.H. Admin. Rules He-W 828 - Deprivation of Parental Support or Care for Medical Assistance
+      href: https://gc.nh.gov/rules/state_agencies/he-w800.html
+    - title: New Hampshire Medical Assistance Manual 219 - parent and caretaker relative medical assistance
+      href: https://www.dhhs.nh.gov/mam_htm/html/219_financial_assistance_to_needy_families_fanf_mam.htm
+    - title: New Hampshire Medicaid state plan page S25 (TN 13-0017-MM1), no deprivation option elected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=12
+    - title: New York Medicaid state plan page S25 (NY-13-0053-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0053-MM1.pdf#page=14
+    - title: New York Medicaid Reference Guide, Categorical Factors, ADC-related unemployed parent
+      href: https://www.health.ny.gov/health_care/medicaid/reference/mrg/category.pdf#page=23
+    - title: Pennsylvania Medical Assistance Eligibility Handbook 329.1 - Deprivation, General Policy
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/ma/329_Deprivation/329_1_General_Policy.htm
+    - title: Pennsylvania Medical Assistance Eligibility Handbook 329.2 - Unemployment/Underemployment
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/ma/329_Deprivation/329_2_Continued_Absence.htm
+    - title: "Pennsylvania Medicaid state plan page S25 (PA-14-0012-MM1), underemployed standard #page 13-14"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0041%20MAGI-Based%20Eligibility%20Groups.pdf#page=13
+    - title: 210-RICR-30-00-1 § 1.7(A)(6)(a) - parent and caretaker
+      href: https://rules.sos.ri.gov/Regulations/part/210-30-00-1
+    - title: Rhode Island Medicaid state plan page S25 (RI-13-0018-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/RI/RI-13-0018-MM1.pdf#page=11
+    - title: Utah Medicaid Policy Manual 345 - Parents and Caretaker Relatives Category
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345_Parents_and_Caretaker_Relatives_Category.htm
+    - title: Utah Medicaid Policy Manual 345-2 - Deprivation of Support
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm
+    - title: Utah Admin. Code R414-302-5 - Deprivation of Support
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-302-5
+    - title: Utah Medicaid state plan page S25 (UT-14-0001-MM1), no deprivation option elected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/UT/UT-14-0001-MM.pdf#page=26
+    - title: Vermont Health Benefits Eligibility and Enrollment Rules § 3.00 - dependent child
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-1-General-Provisions-and-Definitions.pdf#page=10
+    - title: Vermont Medicaid state plan page S25 (TN 13-0002MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VT/VT-13-0002-MM1.pdf#page=14
+    - title: West Virginia Income Maintenance Manual 3.3.3 - definition of a dependent child
+      href: https://bfa.wv.gov/media/40020/download?inline#page=337
+    - title: "West Virginia Medicaid state plan page S25 (WV-13-0014-MM1), deprivation requirement eliminated #page 11-12"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=11
+
+# This election is separate from the parent and caretaker relative group's
+# (categories/parent/requires_deprivation.yaml).
+# States with no medically needy parent group (parent.yaml) carry false.
+AK:
+  2015-01-01: false
+AL:
+  2015-01-01: false
+AR:
+  # Manual O-420 requires deprivation by death, continued absence or
+  # incapacity. State plan amendment AR-26-0009 defines the group by the
+  # mandatory group's definition, which page S25 sets without deprivation.
+  2015-01-01: true
+AZ:
+  2015-01-01: false
+CA:
+  # Letter 14-28 and page S25 end the requirement from January 1, 2014.
+  # 22 CCR 50205, last amended in 1987, still lists it.
+  2015-01-01: false
+CO:
+  2015-01-01: false
+CT:
+  # Manual 2540.68: "Deprivation is not a factor of eligibility."
+  2015-01-01: false
+DC:
+  2015-01-01: false
+DE:
+  2015-01-01: false
+FL:
+  2015-01-01: false
+GA:
+  2015-01-01: false
+HI:
+  2015-01-01: false
+IA:
+  2015-01-01: false
+ID:
+  2015-01-01: false
+IL:
+  2015-01-01: false
+IN:
+  2015-01-01: false
+KS:
+  2015-01-01: false
+KY:
+  2015-01-01: false
+LA:
+  2015-01-01: false
+MA:
+  2015-01-01: false
+MD:
+  # Page S25 eliminates the requirement from January 1, 2014. COMAR
+  # 10.09.24.02B(10) still defines a caretaker relative by a deprived child.
+  2015-01-01: false
+ME:
+  2015-01-01: false
+MI:
+  2015-01-01: false
+MN:
+  2015-01-01: false
+MO:
+  2015-01-01: false
+MS:
+  2015-01-01: false
+MT:
+  2015-01-01: false
+NC:
+  2015-01-01: false
+ND:
+  # N.D.A.C. 75-02-02.1-19.1(2) requires a child deprived of a parent's
+  # support or care, and page S25 elects no change.
+  2015-01-01: true
+NE:
+  # 477 NAC 24-005.04 required deprivation for two-parent families until
+  # the chapter was replaced on March 13, 2018. Page S25 elects no change.
+  2015-01-01: true
+  2018-03-13: false
+NH:
+  # He-W 828 and manual 219 require deprivation, and page S25 elects no
+  # change.
+  2015-01-01: true
+NJ:
+  2015-01-01: false
+NM:
+  2015-01-01: false
+NV:
+  2015-01-01: false
+NY:
+  # Page S25 eliminates the requirement. The reference guide treats every
+  # two-parent household as having an unemployed parent.
+  2015-01-01: false
+OH:
+  2015-01-01: false
+OK:
+  2015-01-01: false
+OR:
+  2015-01-01: false
+PA:
+  # Handbook 329.1 and 329.2 treat a parent as underemployed when net
+  # income after medically needy deductions is under the income limit, so
+  # the income test alone decides.
+  2015-01-01: false
+RI:
+  2015-01-01: false
+SC:
+  2015-01-01: false
+SD:
+  2015-01-01: false
+TN:
+  2015-01-01: false
+TX:
+  2015-01-01: false
+UT:
+  # Manual 345 B.2 requires a child who meets the deprivation of support
+  # criteria, and page S25 elects no change.
+  2015-01-01: true
+VA:
+  2015-01-01: false
+VT:
+  2015-01-01: false
+WA:
+  2015-01-01: false
+WI:
+  2015-01-01: false
+WV:
+  2015-01-01: false
+WY:
+  2015-01-01: false

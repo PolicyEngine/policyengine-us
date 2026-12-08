@@ -1,0 +1,117 @@
+description: States count a parent who has reached the aged threshold as a ground of deprivation for the Medicaid medically needy parent group, if this is true.
+metadata:
+  label: Medicaid medically needy deprivation by an aged parent
+  breakdown:
+    - state_code
+  unit: bool
+  period: year
+  reference:
+    - title: "N.D. Admin. Code §§ 75-02-02.1-01(11) and 75-02-02.1-15(2) - a parent who has reached age sixty-five #page 3,20"
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=3
+
+# Only states that require deprivation (requires_deprivation.yaml) read this.
+AK:
+  2015-01-01: false
+AL:
+  2015-01-01: false
+AR:
+  2015-01-01: false
+AZ:
+  2015-01-01: false
+CA:
+  2015-01-01: false
+CO:
+  2015-01-01: false
+CT:
+  2015-01-01: false
+DC:
+  2015-01-01: false
+DE:
+  2015-01-01: false
+FL:
+  2015-01-01: false
+GA:
+  2015-01-01: false
+HI:
+  2015-01-01: false
+IA:
+  2015-01-01: false
+ID:
+  2015-01-01: false
+IL:
+  2015-01-01: false
+IN:
+  2015-01-01: false
+KS:
+  2015-01-01: false
+KY:
+  2015-01-01: false
+LA:
+  2015-01-01: false
+MA:
+  2015-01-01: false
+MD:
+  2015-01-01: false
+ME:
+  2015-01-01: false
+MI:
+  2015-01-01: false
+MN:
+  2015-01-01: false
+MO:
+  2015-01-01: false
+MS:
+  2015-01-01: false
+MT:
+  2015-01-01: false
+NC:
+  2015-01-01: false
+ND:
+  # A deprived child has a parent who is "deceased, incapacitated,
+  # disabled, aged" or living apart, and a parent establishes
+  # incapacity at age sixty-five.
+  2015-01-01: true
+NE:
+  2015-01-01: false
+NH:
+  2015-01-01: false
+NJ:
+  2015-01-01: false
+NM:
+  2015-01-01: false
+NV:
+  2015-01-01: false
+NY:
+  2015-01-01: false
+OH:
+  2015-01-01: false
+OK:
+  2015-01-01: false
+OR:
+  2015-01-01: false
+PA:
+  2015-01-01: false
+RI:
+  2015-01-01: false
+SC:
+  2015-01-01: false
+SD:
+  2015-01-01: false
+TN:
+  2015-01-01: false
+TX:
+  2015-01-01: false
+UT:
+  2015-01-01: false
+VA:
+  2015-01-01: false
+VT:
+  2015-01-01: false
+WA:
+  2015-01-01: false
+WI:
+  2015-01-01: false
+WV:
+  2015-01-01: false
+WY:
+  2015-01-01: false
