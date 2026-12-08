@@ -3082,7 +3082,10 @@ def reconcile_dataset_geography(
                             carried_any = True
                             moved_resolved_any = True
                             explicit_move_slots.setdefault(y_str, set()).add(i)
-                            fine_rows_y.add(i)
+                            if is_coarse_us_geo_constraints(move_constraints):
+                                coarse_rows_y.add(i)
+                            else:
+                                fine_rows_y.add(i)
                         else:
                             # State-only / county-only moves (e.g. Manhattan ->
                             # Westchester County without a place/ZIP/tract) and
@@ -5693,6 +5696,9 @@ def prepare_post_init_geography_input(
         cur_pz3 = (
             existing_preserved_zip3s[idx] if idx < len(existing_preserved_zip3s) else ""
         )
+        cur_mil = (
+            existing_military_code[idx] if idx < len(existing_military_code) else ""
+        )
 
         def _postal_extras() -> dict[str, Any]:
             extras: dict[str, Any] = {}
@@ -5719,9 +5725,45 @@ def prepare_post_init_geography_input(
             except (TypeError, ValueError):
                 pass
         if not is_sentinel_v and not isinstance(v, (bool, np.bool_)):
-            s_sent = (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+            if (
+                isinstance(v, (float, np.floating))
+                and np.isfinite(v)
+                and float(v).is_integer()
+            ):
+                s_sent = str(int(v))
+            else:
+                s_sent = (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                if "." in s_sent:
+                    lead_s, _, frac_s = s_sent.partition(".")
+                    if (
+                        lead_s.isascii()
+                        and lead_s.isdigit()
+                        and frac_s
+                        and set(frac_s) == {"0"}
+                    ):
+                        s_sent = lead_s
             s_sent_upper = s_sent.upper()
-            if variable_name == "block_geoid" and (
+            s_sent_lower = s_sent.lower()
+            is_na_text = s_sent_lower in ("<na>", "nan", "none")
+            if is_na_text and variable_name in (
+                "block_geoid",
+                "county_fips",
+                "tract_geoid",
+                "place_fips",
+                "puma",
+                "cbsa_code",
+                "school_district",
+                "congressional_district_geoid",
+                "zip_code",
+                "zcta",
+                "three_digit_zip_code",
+                "county",
+                "county_str",
+                "sldu",
+                "sldl",
+            ):
+                is_sentinel_v = True
+            elif variable_name == "block_geoid" and (
                 s_sent_upper == "UNKNOWN" or s_sent in ("0", "000000000000000")
             ):
                 is_sentinel_v = True
@@ -5797,9 +5839,6 @@ def prepare_post_init_geography_input(
                         resolve_block_geoid({"state_fips": cur_terr_sf})
                     )
                 continue
-            cur_mil = (
-                existing_military_code[idx] if idx < len(existing_military_code) else ""
-            )
             if cur_mil:
                 mil_s: dict[str, Any] = {"state_code": cur_mil}
                 if cur_pz:
@@ -5847,6 +5886,17 @@ def prepare_post_init_geography_input(
                     )
                 )
                 continue
+            resolved_list.append(
+                ResolvedGeography(
+                    block_geoid="",
+                    state_fips=None,
+                    state_code="",
+                    county_fips="",
+                    preserved_zip_code=cur_pz,
+                    preserved_zip3_code=cur_pz3,
+                )
+            )
+            continue
         else:
             edited_indices.add(idx)
             if (
@@ -5854,6 +5904,45 @@ def prepare_post_init_geography_input(
                 and is_coarse_us_geo_constraints({variable_name: v})
             ):
                 sentinel_edited_indices.add(idx)
+            if (
+                variable_name == "state_fips"
+                and cur_mil
+                and not isinstance(v, (bool, np.bool_))
+            ):
+                _is_zero_sf = (
+                    (isinstance(v, (int, np.integer)) and int(v) == 0)
+                    or (
+                        isinstance(v, (float, np.floating))
+                        and np.isfinite(v)
+                        and float(v).is_integer()
+                        and int(v) == 0
+                    )
+                    or (
+                        isinstance(v, (str, bytes))
+                        and (v.decode("utf-8") if isinstance(v, bytes) else v)
+                        .strip()
+                        .isdigit()
+                        and int(
+                            (v.decode("utf-8") if isinstance(v, bytes) else v).strip()
+                        )
+                        == 0
+                    )
+                )
+                if _is_zero_sf:
+                    mil_sf_c: dict[str, Any] = {
+                        "state_code": cur_mil,
+                        "state_fips": 0,
+                        **_postal_extras(),
+                    }
+                    try:
+                        resolved_list.append(resolve_block_geoid(mil_sf_c))
+                    except GeographyConflictError:
+                        resolved_list.append(
+                            resolve_block_geoid(
+                                {"state_code": cur_mil, "state_fips": 0}
+                            )
+                        )
+                    continue
         if variable_name == "block_geoid" and cur_bg and cur_pz:
             res_new_bg = resolve_block_geoid({"block_geoid": v})
             if res_new_bg.block_geoid == cur_bg:
@@ -6098,7 +6187,14 @@ def prepare_post_init_geography_input(
             (
                 untouched_non_text_cf[i]
                 if (i not in edited_indices and i in untouched_non_text_cf)
-                else (r.county_fips if i not in edited_indices else raw_v)
+                else (
+                    r.county_fips
+                    if (
+                        i not in edited_indices
+                        or len(_clean_county_fips_cell(raw_v)) < 4
+                    )
+                    else raw_v
+                )
             )
             for i, (raw_v, r) in enumerate(zip(vals, resolved_list))
         ]
@@ -7968,16 +8064,25 @@ def reconcile_us_household_frame_for_scoping(
                 pd.api.types.is_float_dtype(series.dtype)
                 and var_def.value_type is not float
             )
-            if series.isna().any() or is_float_non_float_var:
+            is_object_enum_var = getattr(
+                var_def, "possible_values", None
+            ) is not None and pd.api.types.is_object_dtype(series.dtype)
+            if series.isna().any() or is_float_non_float_var or is_object_enum_var:
                 raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
                 if col in ("state_code", "state_name"):
                     decoded = []
                     for v in raw_items:
-                        if v is None or bool(pd.isna(v)):
-                            decoded.append("")
-                        elif isinstance(v, (int, np.integer)) and not isinstance(
-                            v, bool
+                        if isinstance(v, (bool, np.bool_)):
+                            raise GeographyConflictError(
+                                f"Invalid boolean ordinal {v!r} for {col}."
+                            )
+                        if v is None or (
+                            not isinstance(v, (str, bytes)) and bool(pd.isna(v))
                         ):
+                            decoded.append("")
+                        elif hasattr(v, "name"):
+                            decoded.append(str(v.name))
+                        elif isinstance(v, (int, np.integer)):
                             decoded.append(str(decode_us_enum_value(col, int(v))))
                         elif isinstance(v, (float, np.floating)):
                             if not np.isfinite(v) or not float(v).is_integer():
@@ -8065,6 +8170,8 @@ def reconcile_us_household_frame_for_scoping(
                             not isinstance(v, (str, bytes)) and bool(pd.isna(v))
                         ):
                             decoded_objs.append(fill_v)
+                        elif hasattr(v, "name"):
+                            decoded_objs.append(str(v.name))
                         elif isinstance(v, (int, np.integer)) or (
                             isinstance(v, (float, np.floating))
                             and np.isfinite(v)

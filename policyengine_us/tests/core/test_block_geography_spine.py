@@ -8324,3 +8324,177 @@ def test_round69_us_fixes():
     assert float(
         ms_ct_sent.calculate("housing_assistance", 2026).values[0]
     ) == pytest.approx(ha_ct_base, abs=1.0)
+
+
+def test_round70_us_fixes():
+    """Regressions for Round 70 US findings (P0 #1, #2, #3; P1 #6, #7)."""
+    import pandas as pd
+
+    from policyengine_us.data.dataset_schema import (
+        USMultiYearDataset,
+        USSingleYearDataset,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+    from policyengine_us.variables.household.demographic.geographic.county.county import (
+        County,
+    )
+    from policyengine_us.variables.household.demographic.geographic.state_code import (
+        StateCode,
+    )
+
+    def _mk_single(
+        yr: int,
+        n: int = 1,
+        employment_income=None,
+        pre_subsidy_rent=None,
+        spm_tenure=None,
+        bedrooms=None,
+        **hh_cols,
+    ) -> USSingleYearDataset:
+        ids = np.arange(1, n + 1)
+        person = pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_household_id": ids,
+                "person_family_id": ids,
+                "person_tax_unit_id": ids,
+                "person_spm_unit_id": ids,
+                "person_marital_unit_id": ids,
+                "age": [35] * n,
+                "employment_income": (
+                    employment_income
+                    if employment_income is not None
+                    else [10_000.0] * n
+                ),
+            }
+        )
+        hh_data: dict[str, object] = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+        }
+        hh_data.update(hh_cols)
+        if bedrooms is not None:
+            hh_data["bedrooms"] = bedrooms
+        spm_data: dict[str, object] = {"spm_unit_id": ids}
+        if pre_subsidy_rent is not None:
+            spm_data["pre_subsidy_rent"] = pre_subsidy_rent
+        if spm_tenure is not None:
+            spm_data["spm_unit_tenure_type"] = (
+                spm_tenure if isinstance(spm_tenure, list) else [spm_tenure] * n
+            )
+        return USSingleYearDataset(
+            person=person,
+            household=pd.DataFrame(hh_data),
+            family=pd.DataFrame({"family_id": ids}),
+            tax_unit=pd.DataFrame({"tax_unit_id": ids}),
+            spm_unit=pd.DataFrame(spm_data),
+            marital_unit=pd.DataFrame({"marital_unit_id": ids}),
+            time_period=yr,
+        )
+
+    # Round 70 P0 #1: Move between CT planning regions 09130 -> 09190 stays coarse ($23,844, not $27,132).
+    ds_ct_pr_move = USMultiYearDataset(
+        datasets=[
+            _mk_single(
+                2025,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                county_fips=["09130"],
+            ),
+            _mk_single(
+                2026,
+                employment_income=[10_000.0],
+                pre_subsidy_rent=[40_000.0],
+                spm_tenure="RENTER",
+                bedrooms=[2],
+                county_fips=["09190"],
+            ),
+        ]
+    )
+    ms_ct_pr = Microsimulation(dataset=ds_ct_pr_move)
+    assert float(
+        ms_ct_pr.calculate("housing_assistance", 2026).values[0]
+    ) == pytest.approx(23_844.0, abs=1.0)
+
+    # Round 70 P0 #2: Numeric county suffix ["", 61] on Manhattan renters preserves county_fips="36061" and $31,920.
+    ms_suffix = Microsimulation(
+        dataset=_mk_single(
+            2026,
+            n=2,
+            employment_income=[10_000.0, 10_000.0],
+            pre_subsidy_rent=[40_000.0, 40_000.0],
+            spm_tenure=["RENTER", "RENTER"],
+            bedrooms=[2, 2],
+            block_geoid=["360610001001000", "360610001001000"],
+        )
+    )
+    base_ha = ms_suffix.calculate("housing_assistance", 2026).values.tolist()
+    ms_suffix.set_input("county_fips", 2026, ["", 61])
+    assert ms_suffix.calculate("county_fips", 2026).tolist() == ["36061", "36061"]
+    assert ms_suffix.calculate("housing_assistance", 2026).values.tolist() == (
+        pytest.approx(base_ha, abs=1.0)
+    )
+
+    # Round 70 P0 #3: Nullable US enum columns containing Enum members (StateCode.NY, County.LOS_ANGELES_COUNTY_CA) decode cleanly in scoping.
+    hh_sc = pd.DataFrame(
+        {
+            "household_id": [1, 2],
+            "state_code": np.array([pd.NA, StateCode.NY], dtype=object),
+        }
+    )
+    rec_sc = reconcile_us_household_frame_for_scoping(hh_sc, 2026, ["state_code"])
+    assert rec_sc["state_code"].tolist() == ["CA", "NY"]
+
+    hh_cty = pd.DataFrame(
+        {
+            "household_id": [1, 2],
+            "block_geoid": ["240317012011000", "060371011101000"],
+            "county": np.array([pd.NA, County.LOS_ANGELES_COUNTY_CA], dtype=object),
+        }
+    )
+    rec_cty = reconcile_us_household_frame_for_scoping(hh_cty, 2026, ["county"])
+    assert rec_cty["county"].tolist() == [
+        "MONTGOMERY_COUNTY_MD",
+        "LOS_ANGELES_COUNTY_CA",
+    ]
+
+    # Round 70 P1 #6: Post-init edits accept 0.0 / "<NA>" on anchored rows and "UNKNOWN" on anchorless rows.
+    for marker in (0.0, "<NA>"):
+        ms_mk = Microsimulation(
+            dataset=_mk_single(
+                2025,
+                employment_income=[100_000.0],
+                block_geoid=["360610001001000"],
+            )
+        )
+        nyc_tax = float(ms_mk.calculate("nyc_income_tax", 2026).values[0])
+        ms_mk.set_input("block_geoid", 2026, [marker])
+        assert float(
+            ms_mk.calculate("nyc_income_tax", 2026).values[0]
+        ) == pytest.approx(nyc_tax, abs=1.0)
+
+    ms_anchorless = Microsimulation(dataset=_mk_single(2025))
+    ms_anchorless.set_input("block_geoid", 2026, ["UNKNOWN"])
+    assert ms_anchorless.calculate("state_code", 2026, decode_enums=True).tolist() == [
+        "CA"
+    ]
+
+    # Round 70 P1 #7: Setting state_fips=0 preserves existing Armed Forces state_code_str="AE".
+    sim_mil = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 30}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code_str": {"2026": "AE"},
+                }
+            },
+        }
+    )
+    sim_mil.set_input("state_fips", 2026, [0])
+    assert sim_mil.calculate("state_code_str", 2026).tolist() == ["AE"]
+    assert sim_mil.calculate("state_fips", 2026).tolist() == [0]
