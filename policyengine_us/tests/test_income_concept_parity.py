@@ -8,9 +8,9 @@ drift: a program added to household_benefits reaches neither concept, or a
 source lands in two CBO categories and counts twice.
 
 These tests check five invariants in each year from 2022, the first year of
-household_benefits. The first two read the lists. The last three hold each
-source as an input, because a program's own formula responds to income: a
-dollar of wages can change a benefit.
+household_benefits, to 2026. The first two read the lists. The last three
+hold each source as an input, because a program's own formula responds to
+income: a dollar of wages can change a benefit.
 
 1. Every source that any of these lists counts appears in each concept, or in
    that concept's documented exclusions below, with the reason.
@@ -32,9 +32,10 @@ dollar of wages can change a benefit.
    The check reads text. It follows a formula into every function under
    policyengine_us it calls by name, as a module attribute, through an import
    in its own body, or behind functools.cache or functools.partial. It takes a
-   variable name from a quoted string or from a constant the function refers
-   to, and counts as a read a call of an entity or of a reader method (such as
-   calculate or get_array), or of a parameter or a local name bound to one.
+   variable name from a quoted string (matched in the source text) or from a
+   constant the function refers to, and counts as a read a call of an entity
+   or of a reader method (such as calculate or get_array), or of a parameter
+   other than period and parameters, or of a name assigned from one of these.
    Python can hide a read in more ways than that, so the routes it misses
    that reviews have found are a floor, not a full list: how a ruled formula
    uses what it reads (an edit that turns a subtraction of SSI into an
@@ -42,9 +43,14 @@ dollar of wages can change a benefit.
    reaches another source through an intermediate variable; a function passed
    as a value, kept in a container or called through an object other than a
    module; an entity or simulation reached other than by assignment from a
-   reader; a decorator defined outside policyengine_us that does not record
-   what it wraps; and a new helper that combines values across people by
-   indexing.
+   reader (a loop variable or tuple unpacking, say); the body of a wrapper
+   that records what it wraps, since the check reads the wrapped function in
+   its place; a decorator defined outside policyengine_us that does not record
+   what it wraps; a name split across adjacent string literals or spelled with
+   escape sequences; values combined across people other than by .sum or a
+   CROSS_PERSON_HELPERS helper (a group maximum or minimum, numpy grouping
+   such as bincount, or indexing); and a listed variable whose own parts reach
+   one variable twice, since reach is a set.
 3. A dollar of a listed source adds a dollar to its concept. A person's Census
    money income gains the dollar or its share of a group payment, and the
    family and household totals gain the dollar. A CBO income category
