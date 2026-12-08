@@ -335,3 +335,45 @@
   output:
     ne_liheap_cooling_eligible: false
     ne_liheap_cooling: 0
+
+# 476 NAC 2-003(C) and the FY2027 Guidance Document's 2027 Cooling Season Payment Table (page 4).
+# Adults age 40 living alone with a provider-verified condition aggravated by extreme heat and
+# no earned income, so countable income equals gross income. The FY2027 tier tops for one
+# person are $11,172 (70%), $15,960 (100%) and $20,748 (130%) of the 2026 guideline of $15,960.
+# $14,400 / $15,960 = 0.902 is tier 2: $595 single-family. $15,960 is exactly 100%, still
+# tier 2 ($595); $15,961 is tier 3 ($525). $23,940 is 150%, tier 4 ($478).
+- name: Case 15, FY2027 single-family cooling payments for the medical route across tier boundaries.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [40, 40, 40, 40]
+    social_security_disability: [14_400, 15_960, 15_961, 23_940]
+    ssi: [0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    has_cooling_expense: [true, true, true, true]
+    has_medical_need_for_cooling: [true, true, true, true]
+  output:
+    ne_liheap_cooling_eligible: [true, true, true, true]
+    ne_liheap_cooling: [595, 595, 525, 478]
+
+# The same tier-2 household in a multi-family arrangement is paid $335.
+- name: Case 16, FY2027 multi-family cooling payment for the medical route.
+  period: 2027
+  input:
+    state_code: NE
+    age: 40
+    social_security_disability: 14_400
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    ne_liheap_dwelling_type: MULTI_FAMILY
+    heating_type: NATURAL_GAS
+    has_cooling_expense: true
+    has_medical_need_for_cooling: true
+  output:
+    ne_liheap_cooling_eligible: true
+    ne_liheap_cooling: 335

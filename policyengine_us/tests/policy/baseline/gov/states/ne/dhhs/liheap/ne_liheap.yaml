@@ -404,3 +404,55 @@
     heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
   output:
     ne_liheap: [850, 580, 580, 330, 330, 165]
+
+# FY2027 Guidance Document, 2027 LIHEAP Heating Season Payment Table (page 3): Corn sits in the
+# single-family natural gas/electricity/coal column ($700 / $550 / $400 / $280). FY2027 reads the
+# 2026 guideline of $15,960 for one person. With right-closed tiers, exactly 100% ($15,960) is
+# tier 2 and $15,961 is tier 3; exactly 130% ($20,748) is tier 3 and 150% ($23,940) is tier 4.
+- name: Case 35, corn single-family schedule across FY2027 tier boundaries.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    ne_liheap_eligible: [true, true, true, true, true, true]
+    ne_liheap_household_size: [1, 1, 1, 1, 1, 1]
+    ne_liheap_gross_income: [0, 15_960, 15_961, 20_748, 20_749, 23_940]
+    ne_liheap_earned_income: [0, 0, 0, 0, 0, 0]
+    heating_type: [OTHER, OTHER, OTHER, OTHER, OTHER, OTHER]
+    ne_liheap_heats_with_corn: [true, true, true, true, true, true]
+  output:
+    ne_liheap: [700, 550, 400, 400, 280, 280]
+
+# OTHER fuel without the corn input has no single-family column and is paid $0; a multi-family
+# corn household is paid from the all-fuel multi-family column ($380 at 0% FPG).
+- name: Case 36, OTHER fuel without corn pays nothing and multi-family corn uses the all-fuel column.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    ne_liheap_eligible: [true, true]
+    ne_liheap_household_size: [1, 1]
+    ne_liheap_gross_income: [0, 0]
+    ne_liheap_earned_income: [0, 0]
+    heating_type: [OTHER, OTHER]
+    ne_liheap_heats_with_corn: [false, true]
+    ne_liheap_dwelling_type: [SINGLE_FAMILY, MULTI_FAMILY]
+  output:
+    ne_liheap: [0, 380]
+
+# A homeowner age 50 who heats with corn and pays a $900 corn bill (other_heating_fuel_expense),
+# with $12,000 a year of Social Security disability: 12,000 / 15,960 = 0.752, tier 2, $550.
+- name: Case 37, a corn-heating homeowner is eligible and paid from the corn column in FY2027.
+  period: 2027
+  input:
+    state_code: NE
+    age: 50
+    social_security_disability: 12_000
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: OTHER
+    other_heating_fuel_expense: 900
+    ne_liheap_heats_with_corn: true
+  output:
+    ne_liheap_eligible: true
+    ne_liheap: 550
