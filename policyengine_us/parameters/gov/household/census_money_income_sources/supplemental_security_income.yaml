@@ -5,8 +5,9 @@ description: The Census Bureau counts these sources as Supplemental Security Inc
 # does California's Cash Assistance Program for Immigrants (CAPI), for aged,
 # blind and disabled noncitizens whom SSI's immigration rules exclude. Where
 # the model sums a supplement it computes for each person into an SPM unit
-# total, this list names the person variable, so the payment stays with its
-# recipient as the federal payment does.
+# total, census_money_income gives the total to members in proportion to
+# their own amounts, so the payment stays with its recipient as the federal
+# payment does.
 values:
   0000-01-01:
     - ssi
@@ -15,12 +16,12 @@ values:
     # Alaska
     - ak_ssp
     # California
-    - ca_state_supplement_person
-    - ca_capi_person
+    - ca_state_supplement
+    - ca_capi
     # Colorado
     - co_state_supplement
     # Connecticut
-    - ct_ssp_person
+    - ct_ssp
     # Delaware
     - de_ssp
     # District of Columbia
@@ -28,7 +29,7 @@ values:
     # Florida
     - fl_oss
     # Georgia
-    - ga_ssp_person
+    - ga_ssp
     # Hawaii
     - hi_oss
     # Idaho
@@ -50,9 +51,9 @@ values:
     # Massachusetts
     - ma_state_supplement
     # Michigan
-    - mi_ssp_person
+    - mi_ssp
     # Minnesota
-    - mn_msa_person
+    - mn_msa
     # Missouri
     - mo_ssp
     # Montana

@@ -176,6 +176,47 @@
     medicare_cost: 15_230.593225
     cbo_household_social_insurance_benefits: 15_230.593225
 
+- name: Before 2015 CBO social insurance counts Medicare at gross spending per enrollee
+  period: 2013
+  input:
+    age: 70
+    medicare_enrolled: true
+    social_security: 0
+    total_unemployment_compensation: 0
+    workers_compensation: 0
+  output:
+    # The premium parameters start in 2015, so 2013 counts the $11,483 of
+    # average spending per enrollee without subtracting premiums.
+    medicare_gross_cost: 11_483
+    cbo_household_social_insurance_benefits: 11_483
+
+- name: CBO social insurance counts 2014 Medicare at gross spending per enrollee
+  period: 2014
+  input:
+    age: 70
+    medicare_enrolled: true
+    social_security: 0
+    total_unemployment_compensation: 0
+    workers_compensation: 0
+  output:
+    medicare_gross_cost: 11_683
+    cbo_household_social_insurance_benefits: 11_683
+
+- name: From 2015 CBO social insurance counts Medicare net of premiums
+  period: 2015
+  input:
+    age: 70
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    social_security: 0
+    total_unemployment_compensation: 0
+    workers_compensation: 0
+  output:
+    # $11,929 gross less $1,258.80 of Part B premiums ($104.90 x 12) and
+    # 0.7517 x $277.60 = $208.67192 of ordinary Part D premiums.
+    medicare_cost: 10_461.52808
+    cbo_household_social_insurance_benefits: 10_461.52808
+
 - name: Alimony adds to CBO market income without a direct federal tax entry
   period: 2024
   input:

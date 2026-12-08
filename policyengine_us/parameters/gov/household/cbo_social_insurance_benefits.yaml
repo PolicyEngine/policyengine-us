@@ -1,6 +1,15 @@
 description: Social insurance benefits included in CBO household income.
 values:
+  # The Part A and Part B premium parameters start in 2015, the model's first
+  # modeled year, so before 2015 Medicare counts at average spending per
+  # enrollee, medicare_gross_cost, which overstates CBO's net measure by the
+  # premiums.
   0000-01-01:
+    - social_security
+    - medicare_gross_cost
+    - total_unemployment_compensation
+    - workers_compensation
+  2015-01-01:
     - social_security
     # CBO measures Medicare as the average cost to the government net of
     # offsetting receipts. medicare_cost subtracts Part A and Part B premiums,
@@ -8,9 +17,7 @@ values:
     # the enrollee's federal Part D income-related surcharge. Two differences
     # remain: its spending per enrollee includes institutionalized enrollees,
     # whom CBO's measure excludes, and the Part D low-income subsidy, which CBO
-    # counts as a means-tested transfer. The Part A and Part B premium
-    # parameters start in 2015, so for an enrollee these measures compute
-    # from 2015.
+    # counts as a means-tested transfer.
     - medicare_cost
     - total_unemployment_compensation
     - workers_compensation

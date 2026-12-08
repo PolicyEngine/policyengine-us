@@ -29,7 +29,8 @@ income: a dollar of wages can change a benefit.
    or a CROSS_PERSON_HELPERS helper), reads by name a variable that another
    source in the same concept reaches or that its own source counts beside it,
    or reads a variable by a name it computes, as a loop over a parameter list
-   does, has a ruling in FORMULA_READS. RULED_READS pins, for each ruled
+   does, has a ruling: FORMULA_SUMS or FORMULA_PARTS when reachable()
+   follows it, FORMULA_READS otherwise. RULED_READS pins, for each ruled
    formula, the set of such names it reads, and READS_BY_COMPUTED_NAME the
    ruled formulas that compute a name at all, so a new name, or a first
    computed read, fails until someone reads the formula again. Neither records
@@ -39,8 +40,9 @@ income: a dollar of wages can change a benefit.
    policyengine_us it calls by name, as a module attribute, through an
    absolute import in its own body, or through a name bound to a function
    behind functools.cache or functools.partial. It takes variable names from
-   every quoted string in the source text, whether or not the string is a
-   read (len("ssi") counts), and from a constant the function refers to, and
+   every quoted string in the source text shaped like a lowercase identifier,
+   whether or not the string is a read (len("ssi") counts), and from a
+   constant the function refers to, and
    counts as a read a call of an entity or of a reader method (such as
    calculate or get_array), or of a parameter other than period and
    parameters, or of a name assigned from one of these. Python can hide a read
@@ -313,28 +315,15 @@ CBO_TAX_MARKET_OVERLAP = {
     "cbo_corporate_income_tax",
 }
 
-# SPM unit totals of a state supplement the model computes for each person.
-# The Census and CBO lists name the person variable, so census_money_income
-# keeps each payment with its recipient; household_benefits counts the total.
-PERSON_AMOUNT_TOTALS = {
-    "ca_state_supplement": ("ca_state_supplement_person",),
-    "ca_capi": ("ca_capi_person",),
-    "ct_ssp": ("ct_ssp_person",),
-    "ga_ssp": ("ga_ssp_person",),
-    "mi_ssp": ("mi_ssp_person",),
-    "mn_msa": ("mn_msa_person",),
-}
-
-# Sources Census counts through the variables they add: military retirement
-# pay under pension or retirement income and military survivor annuities under
-# survivor benefits, since Appendix A puts the parts under different sources,
-# and the state supplements above under SSI.
+# Sources Census counts through the variables they add, because Appendix A
+# puts the parts under different sources: military retirement pay under
+# pension or retirement income, military survivor annuities under survivor
+# benefits.
 CENSUS_COUNTED_AS = {
     "military_retirement_income": (
         "military_retirement_pay",
         "military_retirement_pay_survivors",
     ),
-    **PERSON_AMOUNT_TOTALS,
 }
 
 # Sources Census counts only in part, through the variable that applies the
@@ -1163,9 +1152,6 @@ def test_cbo_classifies_every_source(year):
     for alias, parts in CBO_COUNTED_AS.items():
         if alias in counted:
             counted |= set(parts)
-    counted |= {
-        total for total, parts in PERSON_AMOUNT_TOTALS.items() if set(parts) <= counted
-    }
     excluded = set(CBO_EXCLUDED)
     assert counted & excluded == set(), "listed and excluded"
     unclassified = universe(year) - counted - excluded
@@ -1442,25 +1428,35 @@ def test_cbo_counts_a_source_through_the_variable_that_sums_it(year, name, alias
 def reference_census_money_income(simulation, year):
     """census_money_income rebuilt from its sources with numpy.
 
-    A person keeps their own sources. This fixture supplies no reported
-    payee, so a group crossing families pays its oldest member.
+    A person keeps their own sources. A group total that adds one person-level
+    variable goes to members in proportion to their amounts of it, when any is
+    positive. This fixture supplies no reported payee, so otherwise a group
+    crossing families pays its oldest member and a group within one family
+    splits equally.
     """
+    variables = simulation.tax_benefit_system.variables
     families = simulation.populations["family"].members_entity_id
     ages = simulation.calculate("age", year)
     total = np.zeros(simulation.persons.count)
     for name in census_members(year):
-        entity = simulation.tax_benefit_system.variables[name].entity
+        variable = variables[name]
         values = simulation.calculate(name, year).astype(float)
-        if entity.is_person:
+        if variable.entity.is_person:
             total += values
-        else:
-            population = simulation.populations[entity.key]
-            for group, value in enumerate(values):
-                members = np.flatnonzero(population.members_entity_id == group)
-                if len(np.unique(families[members])) > 1:
-                    total[members[np.argmax(ages[members])]] += value
-                elif len(members):
-                    total[members] += value / len(members)
+            continue
+        parts = variable.adds if isinstance(variable.adds, list) else []
+        own = None
+        if len(parts) == 1 and variables[parts[0]].entity.is_person:
+            own = simulation.calculate(parts[0], year).astype(float)
+        population = simulation.populations[variable.entity.key]
+        for group, value in enumerate(values):
+            members = np.flatnonzero(population.members_entity_id == group)
+            if own is not None and own[members].sum() > 0:
+                total[members] += value * own[members] / own[members].sum()
+            elif len(np.unique(families[members])) > 1:
+                total[members[np.argmax(ages[members])]] += value
+            elif len(members):
+                total[members] += value / len(members)
     return total
 
 
@@ -1489,10 +1485,16 @@ def members_by_group(names, assignment):
         st.integers(min_value=0, max_value=10_000), min_size=3, max_size=3
     ),
     infant_supplement=st.integers(min_value=0, max_value=10_000),
+    capi=st.lists(st.integers(min_value=0, max_value=5_000), min_size=5, max_size=5),
+    capi_total=st.lists(
+        st.integers(min_value=0, max_value=10_000), min_size=3, max_size=3
+    ),
     state=st.sampled_from(STATES),
 )
 # The example's three groupings differ, so it fails a split by the wrong group
-# on its own.
+# on its own. Its first SPM unit's CAPI total goes 3:1 by the members' own
+# amounts, not equally; its second has no person amounts, so the oldest member
+# gets it.
 @example(
     spm_unit_of=[0, 0, 1, 1, 1],
     tax_unit_of=[0, 1, 2, 2, 2],
@@ -1502,6 +1504,8 @@ def members_by_group(names, assignment):
     tanf=[1_000, 900, 0],
     basic_income=[100, 200, 300],
     infant_supplement=1_000,
+    capi=[300, 100, 0, 0, 0],
+    capi_total=[1_000, 500, 0],
     state="CA",
 )
 def test_totals_sum_members_and_match_an_independent_allocation(
@@ -1514,16 +1518,21 @@ def test_totals_sum_members_and_match_an_independent_allocation(
     tanf,
     basic_income,
     infant_supplement,
+    capi,
+    capi_total,
     state,
 ):
     # One household holds up to three SPM units, tax units and families, drawn
-    # separately, so a split by the wrong group fails.
+    # separately, so a split by the wrong group fails. CAPI's SPM unit total
+    # and its person amounts are both inputs, so the total can differ from
+    # the amounts' sum, as a total supplied as data can.
     names = [f"person_{index}" for index in range(len(spm_unit_of))]
     people = {
         name: {
             "age": {year: 25 + 10 * index},
             "employment_income": {year: earnings[index]},
             "veterans_benefits": {year: veterans[index]},
+            "ca_capi_person": {year: capi[index]},
         }
         for index, name in enumerate(names)
     }
@@ -1541,6 +1550,7 @@ def test_totals_sum_members_and_match_an_independent_allocation(
                 f"spm_unit_{group}": {
                     "members": members,
                     "tanf": {year: tanf[group]},
+                    "ca_capi": {year: capi_total[group]},
                 }
                 for group, members in members_by_group(names, spm_unit_of).items()
             },

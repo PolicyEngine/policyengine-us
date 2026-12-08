@@ -220,9 +220,8 @@
     state_code: CA
     age: 70
     employment_income: 500_000
-    # California's Cash Assistance Program for Immigrants, which the model
-    # computes for each person and sums into an SPM unit total (ca_capi).
-    ca_capi_person: 6_000
+    # California's Cash Assistance Program for Immigrants, paid to the SPM unit.
+    ca_capi: 6_000
   output:
     census_money_income: 506_000
     census_household_money_income: 506_000
@@ -488,6 +487,117 @@
     census_money_income: [2_000, 40_000]
     census_family_money_income: [2_000, 40_000]
     census_household_money_income: 42_000
+
+- name: A supplement total goes to members in proportion to their own amounts
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        ssi: 0
+        ca_state_supplement_person: 1_500
+      second:
+        age: 68
+        ssi: 0
+        ca_state_supplement_person: 500
+    spm_units:
+      # A total supplied as data, larger than the person amounts' $2,000.
+      spm_unit: {members: [first, second], ca_state_supplement: 3_000}
+    households:
+      household: {members: [first, second], state_code: CA}
+  output:
+    # $3,000 x 3/4 and $3,000 x 1/4, not $1,500 each.
+    census_money_income: [2_250, 750]
+    census_household_money_income: 3_000
+
+- name: A member's own supplement amount takes priority over the common recipient
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        ssi: 0
+        ca_state_supplement_person: 1_500
+      second:
+        age: 68
+        ssi: 0
+        ca_state_supplement_person: 500
+        census_group_income_recipient: true
+    spm_units:
+      spm_unit: {members: [first, second], ca_state_supplement: 3_000}
+    households:
+      household: {members: [first, second], state_code: CA}
+  output:
+    # The common recipient flag covers payments with no recipient of their
+    # own; the person amounts name the recipients of this one.
+    census_money_income: [2_250, 750]
+    census_household_money_income: 3_000
+
+- name: A payee reported for the supplement takes priority over the person amounts
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        ssi: 0
+        ca_state_supplement_person: 1_500
+      second:
+        age: 68
+        ssi: 0
+        ca_state_supplement_person: 500
+        census_group_income_sources_received: ca_state_supplement
+    spm_units:
+      spm_unit: {members: [first, second], ca_state_supplement: 3_000}
+    households:
+      household: {members: [first, second], state_code: CA}
+  output:
+    census_money_income: [0, 3_000]
+    census_household_money_income: 3_000
+
+- name: A supplement total supplied as data counts when no member has an amount of their own
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 66
+        ssi: 0
+        mn_msa_person: 0
+      partner:
+        age: 70
+        ssi: 0
+        employment_income: 40_000
+        mn_msa_person: 0
+    spm_units:
+      spm_unit: {members: [recipient, partner], mn_msa: 2_000}
+    families:
+      recipient_family: {members: [recipient]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [recipient, partner], state_code: MN}
+  output:
+    # With no person amounts the default rule applies: the unit spans
+    # families, so its oldest member, the partner, receives the $2,000.
+    census_money_income: [0, 42_000]
+    census_family_money_income: [0, 42_000]
+    census_household_money_income: 42_000
+
+- name: CAPI counts only when the SPM unit passes the program's resource test
+  period: 2026
+  input:
+    state_code: CA
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 39
+    pension_income: 6_240
+    # A person amount, but the unit's $10,000 of resources fails CAPI's test,
+    # so the payable SPM unit total is $0.
+    ca_capi_person: 8_000
+    ca_capi_resources: 10_000
+  output:
+    ca_capi_resource_eligible: false
+    ca_capi: 0
+    census_money_income: 6_240
+    census_household_money_income: 6_240
 
 - name: A survey age supplied for one income year does not carry into the next
   period: 2019

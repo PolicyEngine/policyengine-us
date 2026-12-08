@@ -1,10 +1,10 @@
 description: Means-tested transfers included in CBO household income after transfers and taxes.
 # CBO also counts the Affordable Care Act's cost-sharing subsidies, which the
 # model does not value, and low-income subsidies for Medicare Part D. The model
-# has no Part D low-income subsidy variable: medicare_cost values Medicare at
-# average spending per enrollee, which includes the subsidy, so the subsidy
-# sits in social insurance benefits spread over every enrollee rather than
-# here for the people who receive it.
+# has no Part D low-income subsidy variable: social insurance benefits value
+# Medicare at average spending per enrollee, which includes the subsidy, so
+# the subsidy sits there spread over every enrollee rather than here for the
+# people who receive it.
 values:
   0000-01-01:
     - medicaid
@@ -25,21 +25,18 @@ values:
     # Savings Program enrollees (42 U.S.C. 1396a(a)(10)(E)).
     - msp_cost
     # State supplements to Supplemental Security Income, and California's
-    # Cash Assistance Program for Immigrants (ca_capi_person), which pays aged,
-    # blind and disabled noncitizens whom SSI's immigration rules exclude.
-    # Where the model sums a supplement it computes for each person into an
-    # SPM unit total, the list names the person variable, as the Census list
-    # does.
+    # Cash Assistance Program for Immigrants (ca_capi), which pays aged, blind
+    # and disabled noncitizens whom SSI's immigration rules exclude.
     - al_ssp
     - ak_ssp
-    - ca_state_supplement_person
-    - ca_capi_person
+    - ca_state_supplement
+    - ca_capi
     - co_state_supplement
-    - ct_ssp_person
+    - ct_ssp
     - de_ssp
     - dc_ossp
     - fl_oss
-    - ga_ssp_person
+    - ga_ssp
     - hi_oss
     - id_aabd
     - in_ssp
@@ -50,8 +47,8 @@ values:
     - me_ssp
     - md_paa
     - ma_state_supplement
-    - mi_ssp_person
-    - mn_msa_person
+    - mi_ssp
+    - mn_msa
     - mo_ssp
     - mt_ssp
     - ne_aabd

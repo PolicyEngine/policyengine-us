@@ -70,6 +70,12 @@ ALLOWED_REMOVALS = {
     # child tax credit (Minn. Stat. 290.0661, subd. 4); mn_wfc models only the
     # pre-2023 working family credit formula.
     ("gov/states/household/state_eitcs.yaml", "2023-01-01"): {"mn_wfc"},
+    # From 2015, the first year the Medicare premium parameters cover, CBO
+    # social insurance benefits count Medicare net of premiums (medicare_cost)
+    # in place of gross spending per enrollee.
+    ("gov/household/cbo_social_insurance_benefits.yaml", "2015-01-01"): {
+        "medicare_gross_cost"
+    },
     # VT restructured its CDCC into a single vt_cdcc in 2022.
     ("gov/states/household/state_cdccs.yaml", "2022-01-01"): {
         "vt_low_income_cdcc",
@@ -173,7 +179,7 @@ BENEFIT_LISTS = [
 ]
 
 
-# Each CBO and Census list has one block today. This check guards future blocks.
+# CBO and Census lists, which can also gain year blocks.
 INCOME_CONCEPT_LISTS = [
     *sorted(
         str(path.relative_to(PARAMETERS))

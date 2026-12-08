@@ -20,7 +20,10 @@ class census_money_income(Variable):
         "payments, and noncash benefits such as SNAP, school meals, housing "
         "assistance, child care subsidies and health coverage. A benefit the "
         "model computes for a group goes to the reported recipient of that "
-        "payment, or to the reported common recipient if supplied. An "
+        "payment. Without one, a group total the model sums from one amount "
+        "per person, such as an SSI state supplement, goes to members in "
+        "proportion to their own amounts when any is positive. Otherwise the "
+        "payment goes to the reported common recipient if supplied. An "
         "unassigned payment within one family is split equally. When the "
         "group spans families, TANF first goes to the oldest adult sharing "
         "a family and SPM unit with a child, when available. Other "
@@ -51,13 +54,23 @@ class census_money_income(Variable):
         sources = parameters(period).gov.household.census_money_income_sources
         person_level = []
         group_level = {}
+        # Group totals that add exactly one person-level variable, such as
+        # ca_state_supplement, which adds ca_state_supplement_person.
+        person_parts = {}
         for item in sources:
             for name in sources[item]:
-                entity = person.entity.get_variable(name).entity
-                if entity.is_person:
+                variable = person.entity.get_variable(name)
+                if variable.entity.is_person:
                     person_level.append(name)
-                else:
-                    group_level.setdefault(entity.key, []).append(name)
+                    continue
+                group_level.setdefault(variable.entity.key, []).append(name)
+                parts = variable.adds
+                if (
+                    isinstance(parts, list)
+                    and len(parts) == 1
+                    and person.entity.get_variable(parts[0]).entity.is_person
+                ):
+                    person_parts[name] = parts[0]
         total = add(person, period, person_level)
         family_id = person.family.members_entity_id
         common_recipient = person("census_group_income_recipient", period)
@@ -98,6 +111,19 @@ class census_money_income(Variable):
                     share = where(
                         crosses_families & ~has_common_recipient & has_caregiver,
                         person.get_rank(group, -age, caregiver) == 0,
+                        share,
+                    )
+                if name in person_parts:
+                    # The payable total, which can differ from the sum of the
+                    # person amounts (an eligibility test on the group, or a
+                    # total supplied as data), goes to members in proportion
+                    # to their own amounts.
+                    amount = add(person, period, [person_parts[name]])
+                    group_amount = group.project(group.sum(amount))
+                    positive = group_amount > 0
+                    share = where(
+                        positive,
+                        amount / where(positive, group_amount, 1),
                         share,
                     )
                 if delimited_sources is not None:
