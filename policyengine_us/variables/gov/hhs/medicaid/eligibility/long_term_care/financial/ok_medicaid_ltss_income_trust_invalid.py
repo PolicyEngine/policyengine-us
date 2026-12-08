@@ -184,8 +184,16 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
         direct_gross_u = gu_h is not None and period in gu_h.get_input_periods(
             branch_name=b_cur
         )
-        use_ann_e = (rep_e == -1) & (not direct_gross_e)
-        use_ann_u = (rep_u == -1) & (not direct_gross_u)
+        use_ann_e = (
+            (rep_e == -1)
+            & (person("medicaid_ltss_gross_earned_income_override", period) < 0)
+            & (not direct_gross_e)
+        )
+        use_ann_u = (
+            (rep_u == -1)
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
+            & (not direct_gross_u)
+        )
         if (
             np.any((state == state.possible_values.OK) & (use_ann_e | use_ann_u))
             and getattr(person, "simulation", None) is not None

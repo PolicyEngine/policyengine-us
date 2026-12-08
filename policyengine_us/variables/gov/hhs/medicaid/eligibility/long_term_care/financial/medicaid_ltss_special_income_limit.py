@@ -29,8 +29,11 @@ class medicaid_ltss_special_income_limit(Variable):
         "Miss. Admin. Code Pt. 105, R. 7.4), Oklahoma (OAC 317:35-19-21), "
         "Kentucky (907 KAR 20:005 § 1(3)(c)1), Arkansas (Arkansas Medicaid "
         "State Plan § D; MS E-502 / H-111), Iowa (441 IAC 75.6(4)(b)), "
-        "Nevada (NV MAM F-110.1), and South Carolina (S.C. Code Regs. "
-        "126-365(H); SC MPPM 304.19) "
+        "Nevada (NV MAM F-110.1), South Carolina (S.C. Code Regs. "
+        "126-365(H); SC MPPM 304.19), Wyoming (WY EOM Table 1A; POL "
+        "M1001A/M1001D), Virginia (DMAS M1460.611; M00 Income Charts p. 17), "
+        "and Pennsylvania (55 Pa. Code § 181.11(b)(2); PA LTC Handbook "
+        "468.21 & 468 Appendix A) "
         "apply 300% of the individual rate; couples in those states and "
         "all other states are unmodeled and receive zero."
     )
@@ -61,6 +64,9 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=12",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf",
         "https://msp.scdhhs.gov/mppm/",
+        "https://sites.google.com/wyo.gov/ecom/tables/table1a",
+        "https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf",
+        "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -99,6 +105,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.IA) & (assistance_unit_size == 1),
                 (state == states.NV) & (assistance_unit_size == 1),
                 (state == states.SC) & (assistance_unit_size == 1),
+                (state == states.WY) & (assistance_unit_size == 1),
+                (state == states.VA) & (assistance_unit_size == 1),
+                (state == states.PA) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -127,6 +136,9 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.ia.special_income_limit.rate * fbr.individual,
                 p.nv.special_income_limit.rate * fbr.individual,
                 p.sc.special_income_limit.rate * fbr.individual,
+                p.wy.special_income_limit.rate * fbr.individual,
+                p.va.special_income_limit.rate * fbr.individual,
+                p.pa.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

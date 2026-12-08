@@ -1762,3 +1762,241 @@
   output:
     medicaid_ltss_home_equity_eligible:
       [true, true, false, true, false, true, false, true]
+
+- name: Case 26, Wyoming Jan-Jun 2026 pre-SPA $752,000 home-equity limit and acute hospital exemption.
+  period: 2026-06
+  input:
+    people:
+      wy_752k_jun_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wy_800k_jun_fails:
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wy_hosp_exempt_jun_passes:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [wy_752k_jun_passes]}
+      m2: {members: [wy_800k_jun_fails]}
+      m3: {members: [wy_hosp_exempt_jun_passes]}
+    households:
+      h_wy:
+        members:
+          [wy_752k_jun_passes, wy_800k_jun_fails, wy_hosp_exempt_jun_passes]
+        state_code: {2026: WY}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true]
+
+- name: Case 27, Wyoming SPA WY-26-0004 $1,000,000 home-equity limit (eff. July 1, 2026), Virginia $752,000 limit + hospital/child-under-21/pre-2006 application-date rules, and Pennsylvania $752,000 limit + DRA § 6014(b) Jan. 1, 2006 grandfather cutoff.
+  period: 2026-07
+  input:
+    people:
+      wy_1m_jul_passes:
+        medicaid_ltss_home_market_value: 1_000_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wy_1m_plus_1_jul_fails:
+        medicaid_ltss_home_market_value: 1_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+      va_752k_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_hosp_exempt_passes:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_child_under_21_passes:
+        # Conflict us-va:medicaid-ltss-home-equity-child-dependency: 42 USC 1396p(f)(2)(B) exempts any resident child under 21 without VA M1460.150's dependency restriction.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_home_occupied_by_child_under_21: true
+      va_pre_2006_app_passes:
+        # Conflict us-va:medicaid-ltss-pre-2006-home-equity-approval-vs-application: DRA § 6014(b) grandfathers pre-Jan. 1, 2006 applications even if approved in 2006.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+      pa_752k_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      pa_post_jan_2006_app_fails:
+        # Conflict us-pa:medicaid-ltss-home-equity-march-2007-grandfather-date: June 2006 application is subject to federal $752,000 cap under DRA § 6014(b).
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+      pa_pre_2006_grandfathered_passes:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+    marital_units:
+      m1: {members: [wy_1m_jul_passes]}
+      m2: {members: [wy_1m_plus_1_jul_fails]}
+      m3: {members: [va_752k_passes]}
+      m4: {members: [va_hosp_exempt_passes]}
+      m5: {members: [va_child_under_21_passes]}
+      m6: {members: [va_pre_2006_app_passes]}
+      m7: {members: [pa_752k_passes]}
+      m8: {members: [pa_post_jan_2006_app_fails]}
+      m9: {members: [pa_pre_2006_grandfathered_passes]}
+    households:
+      h_wy:
+        members: [wy_1m_jul_passes, wy_1m_plus_1_jul_fails]
+        state_code: {2026: WY}
+      h_va:
+        members:
+          [
+            va_752k_passes,
+            va_hosp_exempt_passes,
+            va_child_under_21_passes,
+            va_pre_2006_app_passes,
+          ]
+        state_code: {2026: VA}
+      h_pa:
+        members:
+          [
+            pa_752k_passes,
+            pa_post_jan_2006_app_fails,
+            pa_pre_2006_grandfathered_passes,
+          ]
+        state_code: {2026: PA}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      [true, false, true, true, true, true, true, false, true]
+
+
+- name: Case 39, Round-2/3 Virginia home equity uses DMAS M1460.150 tax-assessed value over market value and market-value-cents (including exact cent boundary above $131k).
+  period: 2026-07
+  input:
+    people:
+      va_tax_assessed_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 740_000
+        medicaid_ltss_home_market_value: 760_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_assessed_exact_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.00
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_assessed_cent_over_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.01
+        medicaid_ltss_home_market_value: 700_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_overrides_hv_cents_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.01
+        medicaid_ltss_home_market_value_cents: 70_000_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [va_tax_assessed_pass]}
+      m2: {members: [va_tax_assessed_exact_pass]}
+      m3: {members: [va_tax_assessed_cent_over_fail]}
+      m4: {members: [va_tax_overrides_hv_cents_fail]}
+    households:
+      h_va:
+        members:
+          [
+            va_tax_assessed_pass,
+            va_tax_assessed_exact_pass,
+            va_tax_assessed_cent_over_fail,
+            va_tax_overrides_hv_cents_fail,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, false, false]
+
+- name: Case 40, Round-4 Virginia tax-assessed home equity uses exact Fraction arithmetic ($752,001 - $0.99 = $752,000.01 fails even with ordinary dollar encumbrances).
+  period: 2026-07
+  input:
+    people:
+      va_one_cent_over_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_001
+        medicaid_ltss_home_encumbrances: 0.99
+        medicaid_ltss_home_ownership_share: 1.0
+      va_exact_cap_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 752_001
+        medicaid_ltss_home_encumbrances: 1.00
+        medicaid_ltss_home_ownership_share: 1.0
+      va_high_enc_cent_over_fail:
+        # Round-6 P2 #1: $1,052,000 assessment - $299,999.99 ordinary encumbrance = $752,000.01 -> FAIL.
+        va_medicaid_ltss_home_tax_assessed_value: 1_052_000
+        medicaid_ltss_home_encumbrances: 299_999.99
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [va_one_cent_over_fail]}
+      m2: {members: [va_exact_cap_pass]}
+      m3: {members: [va_high_enc_cent_over_fail]}
+    households:
+      h1:
+        members:
+          [
+            va_one_cent_over_fail,
+            va_exact_cap_pass,
+            va_high_enc_cent_over_fail,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true, false]
+
+- name: Case 41, Batch 8 VA unrelated household August assessment must not reset applicant A's July tax-assessed home value in August.
+  period: 2026-08
+  input:
+    people:
+      va_a:
+        medicaid_ltss_home_market_value: {2026-07: 700_000}
+        va_medicaid_ltss_home_tax_assessed_value: {2026-07: 752_000.01}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      va_b:
+        medicaid_ltss_home_market_value: {2026-08: 700_000}
+        va_medicaid_ltss_home_tax_assessed_value: {2026-08: 700_000}
+        medicaid_ltss_home_ownership_share: {2026-08: 1.0}
+    marital_units:
+      m1: {members: [va_a]}
+      m2: {members: [va_b]}
+    households:
+      h1: {members: [va_a], state_code: {2026: VA}}
+      h2: {members: [va_b], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true]
+
+- name: Case 29, Batch 8 Round-34 WY and VA multi-month acute-hospital span home-equity exemption vs nursing-facility controls (42 U.S.C. § 1396p(f)).
+  period: 2026-07
+  input:
+    people:
+      wy_acute_span_exempt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_home_market_value: {2026-07: 1_100_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      wy_nf_control_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-07: 1_100_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      va_acute_span_exempt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      va_nf_control_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [wy_acute_span_exempt_pass]}
+      m2: {members: [wy_nf_control_fail]}
+      m3: {members: [va_acute_span_exempt_pass]}
+      m4: {members: [va_nf_control_fail]}
+    households:
+      h_wy: {members: [wy_acute_span_exempt_pass, wy_nf_control_fail], state_code: {2026: WY}}
+      h_va: {members: [va_acute_span_exempt_pass, va_nf_control_fail], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false]

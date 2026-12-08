@@ -156,12 +156,14 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         used_annual_e = (
             is_ia
             & (person("medicaid_ltss_reported_gross_earned_income", period) == -1)
+            & (person("medicaid_ltss_gross_earned_income_override", period) < 0)
             & (not _has_direct_input("medicaid_ltss_gross_earned_income", period))
             & _is_unmodified_baseline("medicaid_ltss_gross_earned_income", period)
         )
         used_annual_u = (
             is_ia
             & (person("medicaid_ltss_reported_gross_unearned_income", period) == -1)
+            & (person("medicaid_ltss_gross_unearned_income_override", period) < 0)
             & (not _has_direct_input("medicaid_ltss_gross_unearned_income", period))
             & _is_unmodified_baseline("medicaid_ltss_gross_unearned_income", period)
         )
@@ -254,7 +256,10 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         )
         ia_has_monthly_unearned = ia_direct_gross_u | (
             (not ia_gross_u_reformed)
-            & (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+            & (
+                (person("medicaid_ltss_gross_unearned_income_override", period) >= 0)
+                | (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+            )
         )
         ltci_reimb = where(
             ia_has_monthly_unearned,
