@@ -1018,3 +1018,90 @@
     # North Dakota wages contribute 0. The filer has 4,000 from a Montana
     # business, so the exemption is min(30,000 * 0.5, 0 + 4,000) = 4,000.
     mt_military_retirement_exemption: 4_000
+
+- name: Singleton reform preserves the original saved input
+  period: 2026
+  input:
+    state_name: MT
+    gov.states.mt.tax.income.subtractions.subtractions: [mt_other_subtractions]
+    mt_other_subtractions: 15_000
+    mt_military_retirement_exemption_in_other_subtractions: 5_000
+  output:
+    # The sole subtraction loses the 5,000 marked portion.
+    mt_subtractions: 10_000
+    mt_other_subtractions: 15_000
+
+- name: Marked prior-year WMRE does not return as a carried deduction
+  period: 2026
+  input:
+    state_name: {2026: MT, 2027: MT}
+    age: {2026: 45, 2027: 46}
+    military_retirement_pay: {2026: 30_000, 2027: 30_000}
+    employment_income: {2026: 50_000, 2027: 50_000}
+    mt_other_subtractions: {2026: 15_000}
+    mt_military_retirement_exemption_in_other_subtractions: {2026: 15_000}
+  output:
+    # All saved subtractions are WMRE. Each year deducts half of 30,000.
+    mt_military_retirement_exemption: {2026: 15_000, 2027: 15_000}
+    mt_subtractions: {2026: 15_000, 2027: 15_000}
+
+- name: Only the unmarked share of a saved subtraction carries forward
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_name: {2026: MT, 2027: MT, 2028: MT}
+    age: {2026: 45, 2027: 46, 2028: 47}
+    military_retirement_pay: {2026: 30_000, 2027: 30_000, 2028: 30_000}
+    employment_income: {2026: 50_000, 2027: 50_000, 2028: 50_000}
+    mt_other_subtractions: {2026: 15_000}
+    mt_military_retirement_exemption_in_other_subtractions: {2026: 5_000, 2027: 15_000}
+  output:
+    # Each year deducts 15,000 plus the 10,000 unmarked in 2026.
+    # Uprate the 10,000 by per-capita AGI factors of 1.0311716632 and 1.0563133152.
+    mt_subtractions: {2026: 25_000, 2027: 25_311.72, 2028: 25_563.13}
+
+- name: Fresh unmarked subtractions stay separate from prior-year WMRE
+  period: 2026
+  input:
+    state_name: {2026: MT, 2027: MT}
+    age: {2026: 45, 2027: 46}
+    military_retirement_pay: {2026: 30_000, 2027: 30_000}
+    employment_income: {2026: 50_000, 2027: 50_000}
+    mt_other_subtractions: {2026: 15_000, 2027: 10_000}
+    mt_military_retirement_exemption_in_other_subtractions: {2026: 15_000}
+  output:
+    # The 2027 entry adds its full 10,000 to half of 30,000.
+    mt_military_retirement_exemption: {2026: 15_000, 2027: 15_000}
+    mt_subtractions: {2026: 15_000, 2027: 25_000}
+
+- name: Enabled reconciliation removes an ineligible saved claim
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    mt_military_retirement_exemption_eligible: false
+    mt_other_subtractions: 15_000
+    mt_military_retirement_exemption_in_other_subtractions: 15_000
+  output:
+    # Taxable income is 80,000 minus the 16,100 federal standard deduction.
+    mt_military_retirement_exemption: 0
+    mt_subtractions: 0
+    mt_taxable_income_joint: 63_900
+
+- name: Repeal removes the marked manual exemption
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    gov.states.mt.tax.income.subtractions.military_retirement.in_effect: false
+    mt_other_subtractions: 15_000
+    mt_military_retirement_exemption_in_other_subtractions: 15_000
+  output:
+    # Repeal leaves 80,000 minus the 16,100 federal standard deduction.
+    mt_military_retirement_exemption: 0
+    mt_subtractions: 0
+    mt_taxable_income_joint: 63_900
