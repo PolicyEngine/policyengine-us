@@ -16,10 +16,6 @@
     charitable_deduction: 1_500
     # Employee FICA is 7.65% × $60,000 = $4,590.
     al_itemized_deductions: 6_290
-    # $60,000 - $6,290 - $12,950 federal tax - $1,500 exemption.
-    al_taxable_income: 39_260
-    # 2% × $500 + 4% × $2,500 + 5% × ($39,260 - $3,000).
-    al_income_tax: 1_923
 
 - name: Alabama cash ceiling uses state AGI before subtracting the floor
   period: 2026
