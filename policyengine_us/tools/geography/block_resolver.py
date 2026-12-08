@@ -1299,6 +1299,30 @@ def resolve_situation_geography(
             if key == "county_fips":
                 if not non_text_county_fips_periods and not needs_county_fips:
                     hh_data.pop(key, None)
+                elif non_text_county_fips_periods and isinstance(
+                    hh_data.get(key), dict
+                ):
+                    cleaned_cf_dict: dict[Any, Any] = {}
+                    for p_k_cf, p_v_cf in hh_data[key].items():
+                        y_cf = _period_to_year_str(p_k_cf) or str(p_k_cf)
+                        if y_cf in non_text_county_fips_periods:
+                            cleaned_cf_dict[p_k_cf] = p_v_cf
+                        elif (
+                            y_cf in resolved_county_fips and resolved_county_fips[y_cf]
+                        ):
+                            cleaned_cf_dict[p_k_cf] = resolved_county_fips[y_cf]
+                    for y_rcf, rcf_val in resolved_county_fips.items():
+                        if (
+                            y_rcf != "__scalar__"
+                            and rcf_val
+                            and y_rcf not in cleaned_cf_dict
+                            and not any(
+                                (_period_to_year_str(pk) or str(pk)) == y_rcf
+                                for pk in cleaned_cf_dict
+                            )
+                        ):
+                            cleaned_cf_dict[y_rcf] = rcf_val
+                    hh_data[key] = cleaned_cf_dict
                 continue
             if key == "zip_code" and needs_zip_code:
                 continue
@@ -5114,6 +5138,32 @@ def _resolve_simulation_geography_impl(
             if var_name == "county_fips" and (
                 y_str in non_text_county_fips_years or any_territory_county
             ):
+                if y_str in non_text_county_fips_years:
+                    cf_holder_rec = simulation.get_holder("county_fips")
+                    for p_cf in periods:
+                        if _period_to_year_str(p_cf) != y_str:
+                            continue
+                        cur_cf_arr = cf_holder_rec.get_array(p_cf)
+                        if cur_cf_arr is None:
+                            continue
+                        raw_cf_list = np.asarray(cur_cf_arr, dtype=object).tolist()
+                        repaired_cf: list[Any] = []
+                        cf_changed = False
+                        for raw_cell, res_i in zip(raw_cf_list, resolved_results):
+                            cleaned_cell = _clean_county_fips_cell(raw_cell)
+                            if (
+                                not cleaned_cell or len(cleaned_cell) < 4
+                            ) and res_i.county_fips:
+                                repaired_cf.append(res_i.county_fips)
+                                cf_changed = True
+                            else:
+                                repaired_cf.append(raw_cell)
+                        if cf_changed:
+                            simulation.set_input(
+                                "county_fips",
+                                p_cf,
+                                np.array(repaired_cf, dtype=object),
+                            )
                 continue
             if var_name == "zip_code" and any_preserved_zip:
                 continue
@@ -5290,6 +5340,8 @@ def prepare_post_init_geography_input(
                     if sf_i in OUTLYING_TERRITORY_STATE_FIPS:
                         blocked_bg_rows.add(idx)
                         existing_territory_sf[idx] = sf_i
+                    elif sf_i == 0:
+                        blocked_bg_rows.add(idx)
                 except (TypeError, ValueError):
                     pass
         if all(
@@ -5368,7 +5420,11 @@ def prepare_post_init_geography_input(
                     kp_sfs[idx] = sf_m
         state_at_period_by_kp[kp] = kp_sfs
         for idx in range(n_hh):
-            if not existing_state_fips[idx] and kp_sfs[idx]:
+            if (
+                not existing_state_fips[idx]
+                and not existing_military_code[idx]
+                and kp_sfs[idx]
+            ):
                 existing_state_fips[idx] = kp_sfs[idx]
 
     existing_county_fips: list[str] = [""] * n_hh
@@ -7898,12 +7954,14 @@ def install_geography_spine_sync() -> None:
 
 
 def _canon_state_code_for_scoping(val: str) -> str:
-    """Canonicalize a US state abbreviation, full name, or military code for scoping merge."""
+    """Canonicalize a US state abbreviation, full name, numeric FIPS, or military code for scoping merge."""
     t = val.strip().upper()
     if not t or t == "UNKNOWN":
         return ""
     if t in MILITARY_POSTAL_STATE_NAMES:
         return MILITARY_POSTAL_STATE_NAMES[t]
+    if t.isascii() and t.isdigit():
+        return STATE_FIPS_TO_CODE.get(int(t), t)
     sf_m = STATE_CODE_TO_FIPS.get(t) or STATE_FULL_NAME_TO_FIPS.get(t.replace("_", " "))
     if sf_m is not None:
         return STATE_FIPS_TO_CODE.get(sf_m, t)
@@ -8086,7 +8144,10 @@ def reconcile_us_household_frame_for_scoping(
             )
             is_object_enum_var = getattr(
                 var_def, "possible_values", None
-            ) is not None and pd.api.types.is_object_dtype(series.dtype)
+            ) is not None and (
+                pd.api.types.is_object_dtype(series.dtype)
+                or pd.api.types.is_string_dtype(series.dtype)
+            )
             if series.isna().any() or is_float_non_float_var or is_object_enum_var:
                 raw_items = series.to_numpy(dtype=object, na_value=None).tolist()
                 if col in ("state_code", "state_name"):

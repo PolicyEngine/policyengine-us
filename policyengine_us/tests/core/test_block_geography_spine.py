@@ -8599,3 +8599,127 @@ def test_round71_us_fixes():
         assert float(sim_cd.calculate("nyc_income_tax", 2026)[0]) == pytest.approx(
             nyc_before, abs=1.0
         )
+
+
+def test_round72_us_fixes():
+    """Regressions for Round 72 US findings (P0 #1, #2, #3)."""
+    import pandas as pd
+
+    from policyengine_us.tools.geography.block_resolver import (
+        reconcile_us_household_frame_for_scoping,
+    )
+
+    # Round 72 P0 #1a: Multi-year numeric county_fips 2025=36061, 2026=61 preserves $31,920 in 2026.
+    sim_multi_cf = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                }
+            },
+            "spm_units": {
+                "s": {
+                    "members": ["p"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                }
+            },
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "state_code": {"2025": "NY", "2026": "NY"},
+                    "county_fips": {"2025": 36061, "2026": 61},
+                    "bedrooms": {"2026": 2},
+                }
+            },
+        }
+    )
+    assert sim_multi_cf.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert float(
+        sim_multi_cf.calculate("housing_assistance", 2026)[0]
+    ) == pytest.approx(31_920.0, abs=1.0)
+
+    # Round 72 P0 #1b: Two households in 2026 (hh1 county_fips=61, hh2 county_fips=36061) both preserve $31,920.
+    sim_two_hh = Simulation(
+        situation={
+            "people": {
+                "p1": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                },
+                "p2": {
+                    "age": {"2026": 35},
+                    "employment_income": {"2026": 10_000},
+                    "pre_subsidy_rent": {"2026": 40_000},
+                },
+            },
+            "spm_units": {
+                "s1": {
+                    "members": ["p1"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                },
+                "s2": {
+                    "members": ["p2"],
+                    "spm_unit_tenure_type": {"2026": "RENTER"},
+                },
+            },
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "state_code": {"2026": "NY"},
+                    "county_fips": {"2026": 61},
+                    "bedrooms": {"2026": 2},
+                },
+                "h2": {
+                    "members": ["p2"],
+                    "state_code": {"2026": "NY"},
+                    "county_fips": {"2026": 36061},
+                    "bedrooms": {"2026": 2},
+                },
+            },
+        }
+    )
+    assert sim_two_hh.calculate("county_fips", 2026).tolist() == ["36061", 36061]
+    assert float(sim_two_hh.calculate("housing_assistance", 2026)[0]) == pytest.approx(
+        31_920.0, abs=1.0
+    )
+
+    # Round 72 P0 #2: Earlier 2025 mainland block followed by 2026 AE allows set_input("state_fips", 2026, [0]).
+    sim_to_mil = Simulation(
+        situation={
+            "people": {"p": {"age": {"2026": 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "block_geoid": {"2025": "360610001001000"},
+                    "state_code_str": {"2026": "AE"},
+                }
+            },
+        }
+    )
+    sim_to_mil.set_input("state_fips", 2026, [0])
+    assert sim_to_mil.calculate("state_code_str", 2026).tolist() == ["AE"]
+    assert sim_to_mil.calculate("state_fips", 2026).tolist() == [0]
+
+    # Round 72 P0 #3: Pandas StringDtype state_name="New York" + state_code_str="NY" AND state_code="NY" + state_code_str="36" reconcile to FIPS 36.
+    df_str = pd.DataFrame(
+        {
+            "household_id": [1],
+            "state_name": pd.Series(["New York"], dtype="string"),
+            "state_code_str": pd.Series(["NY"], dtype="string"),
+        }
+    )
+    rec_str = reconcile_us_household_frame_for_scoping(df_str, 2026, ["state_fips"])
+    assert rec_str["state_fips"].tolist() == [36]
+
+    df_num_scs = pd.DataFrame(
+        {
+            "household_id": [1],
+            "state_code": np.array(["NY"], dtype=object),
+            "state_code_str": np.array(["36"], dtype=object),
+        }
+    )
+    rec_num = reconcile_us_household_frame_for_scoping(df_num_scs, 2026, ["state_fips"])
+    assert rec_num["state_fips"].tolist() == [36]
