@@ -1,0 +1,13 @@
+description: Arizona adds a monthly amount per additional person above this family size in the Temporary Assistance for Needy Families needy-family test.
+metadata:
+  unit: /1
+  label: Arizona TANF last listed needy-family size
+  reference:
+    - title: Arizona DES CNAP Manual - 2015 100% Federal Poverty Level Standards
+      href: https://dbmefaapolicy.azdes.gov/Archived_Policy/baggage/FAA6.S04A.03_100PercentFPL_2015.pdf#page=1
+    - title: Arizona DES CNAP Manual FAA6.J02A.04 - 100% Needy Family Test Income Standards
+      href: https://dbmefaapolicy.azdes.gov/FAA6/CA_Needy_Family_Test_Income_Standards_(100_.html
+    - title: Arizona DES CNAP Manual FAA6.J02A.05 - 130% Needy Family Test Income Standards
+      href: https://dbmefaapolicy.azdes.gov/FAA6/CA_Needy_Family_Test_Income_Standards_(130_.html
+values:
+  2015-10-01: 8

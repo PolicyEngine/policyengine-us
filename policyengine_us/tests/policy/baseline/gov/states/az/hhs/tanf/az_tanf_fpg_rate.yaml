@@ -36,6 +36,7 @@
         own_children_in_household: 0
       person2:
         age: 10
+        az_tanf_child_only_applicant: true
     spm_units:
       spm_unit:
         members: [person1, person2]

@@ -1,0 +1,13 @@
+description: Arizona starts using each year's federal poverty guidelines in this month for the Temporary Assistance for Needy Families needy-family test.
+metadata:
+  unit: /1
+  label: Arizona TANF needy-family guideline start month
+  reference:
+    - title: Arizona DES CNAP Manual - Previous 100% Federal Poverty Level Standards
+      href: https://dbmefaapolicy.azdes.gov/Archived_Policy/100__of_Federal_Poverty_Level_(CA).html
+    - title: Arizona DES CNAP Manual - Previous 130% Federal Poverty Level Standards
+      href: https://dbmefaapolicy.azdes.gov/Archived_Policy/130__of_Federal_Poverty_Level_(CA).html
+    - title: Arizona DES CNAP Manual - FFY 2027 NA COLA Changes
+      href: https://dbmefaapolicy.azdes.gov/FAA5/FFY_2027_NA_COLA_Changes.html
+values:
+  2015-10-01: 10

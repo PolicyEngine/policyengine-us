@@ -1114,6 +1114,96 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the sheet from 2025-11-01; obtain the plan URL and verify dates and waiver conditions.
+- id: us-az:tanf-a1-payment-rounding
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+    note: December 2023 and later.
+  question: For A1, does Arizona subtract income from the exact monthly 1992 poverty guideline amount or from the published whole-dollar standard?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 46-207.01
+    url: https://www.azleg.gov/ars/46/00207-01.htm
+  - kind: regulation
+    citation: A.A.C. R6-12-705(A), PDF pp. 33–34
+    url: https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=33
+  - kind: manual
+    citation: Arizona DES CNAP FAA6.J02A.01 A1 Payment Standards
+    url: https://dbmefaapolicy.azdes.gov/FAA6/A1_Payment_Standards.html
+  readings:
+    statute: Apply 36% to the 1992 guideline. Subtract monthly net income before rounding the grant down, as R6-12-705(A) directs.
+    other: Subtract income from the whole-dollar DES table. At size two the table starts at $275 and at size twelve it starts at $988.
+  example: With $265.50 net income and a two-person A1 unit, $275.70 yields a $10 grant after rounding, while $275 yields a $9 amount that is below the issuance minimum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/az_tanf_max_benefit_standard.py
+    - policyengine_us/variables/gov/states/az/hhs/tanf/az_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11569
+  state: ruled
+- id: us-az:tanf-a2-shelter-reduction
+  program: tanf
+  years:
+    from: 2015
+    type: calendar
+  question: For A2, does Arizona apply the exact statutory shelter reduction, the regulation's 23% rate, or the published whole-dollar standard?
+  sources:
+  - kind: statute
+    citation: A.R.S. §§ 46-207(D) and 46-207.01
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: regulation
+    citation: A.A.C. R6-12-705(B), PDF p. 34
+    url: https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=34
+  - kind: manual
+    citation: Arizona DES CNAP FAA5.I02B CA Payment Standard (A1/A2)
+    url: https://dbmefaapolicy.azdes.gov/FAA5/CA_Payment_Standard_(A1_2fA2).html
+  - kind: manual
+    citation: Arizona DES CNAP FAA6.J02A.02 A2 Payment Standards
+    url: https://dbmefaapolicy.azdes.gov/FAA6/A2_Payment_Standards.html
+  readings:
+    statute: Apply the 37% shelter reduction to the 1992 guideline under § 46-207(D). At the restored 36% rate, this is 22.68% of the unreduced guideline.
+    other: The regulation and manual specify 23% of the unreduced guideline. The separate DES table gives whole-dollar amounts, including $173 for two participants.
+  example: For two participants after November 2023, the exact monthly standard is $173.691 at 22.68%, $176.1417 at 23%, or $173 from the DES table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/reduction.yaml
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11569
+  state: open
+  note: The exact reduction applies to the calculated standard. The October 2022 reduced schedule supplies its published amounts for covered historical cases.
+- id: us-az:tanf-october-2018-needy-family-limit
+  program: tanf
+  years:
+    from: 2018
+    to: 2019
+    type: calendar
+    note: October 2018 through September 2019.
+  question: Is the October 2018 monthly needy-family limit for three people at 130% $2,252 or $2,213?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 46-292(P)(2)
+    url: https://www.azleg.gov/ars/46/00292.htm
+  - kind: guidance
+    citation: 2018 HHS Poverty Guidelines, 83 FR 2643, PDF p. 2
+    url: https://www.govinfo.gov/content/pkg/FR-2018-01-18/pdf/2018-00814.pdf#page=2
+  - kind: manual
+    citation: Arizona DES FAA6.J03A.04 130% of the Federal Poverty Level, effective October 1, 2018, p. 1
+    url: https://dbmefaapolicy.azdes.gov/Archived_Policy/baggage/FAA6.J03A.04_130PercentFPL_2018.pdf#page=1
+  readings:
+    statute: Apply 130% to the 2018 three-person federal guideline of $20,780. Divide by 12 and round up to $2,252.
+    other: Use the Arizona October 2018 table's $2,213 row, which repeats the October 2017 amount.
+  example: A three-person family with $2,240 in monthly countable income passes the federal limit and exceeds the amount in the Arizona table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11569
+  state: ruled
 - id: us-az:claim-of-right-addback-condition
   program: income-tax
   years:
