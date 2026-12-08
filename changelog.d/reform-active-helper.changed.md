@@ -1,1 +1,0 @@
-Check whether contrib reform factories are active with one shared helper, `reform_is_active`, which checks every year of the structural-reform horizon; 21 factories that read only the start year now apply a reform switched on from a later year.
