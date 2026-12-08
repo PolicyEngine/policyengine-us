@@ -151,3 +151,75 @@
     ny_itemized_deductions_max: 50_000
     # Worksheet line 1 equals line 2 (gambling losses), so nothing is limited.
     ny_itemized_deductions_phase_out: 0
+
+- name: 2025 separate filer below half of the adjusted joint threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    adjusted_gross_income: 204_420
+    ny_itemized_deductions_max: 100_000
+  output:
+    # Former IRC § 68(b)(1)(D) sets the threshold at $408,850 / 2 = $204,425.
+    ny_itemized_deductions_phase_out_applies: false
+    ny_itemized_deductions_phase_out: 0
+
+# NY Tax Law § 615(a) retains former IRC §§ 68(b) and 1(f). For 2026,
+# multiply the statutory base by 319.205 / 228.1494167 (BLS September–August
+# CPI-U averages) and round down to $50. Halve the rounded joint amount for
+# separate filers. Each case has $250 of excess AGI, so 3% is $7.50.
+- name: 2026 single filer above the 349750 threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    adjusted_gross_income: 350_000
+    ny_itemized_deductions_max: 100_000
+  output:
+    ny_itemized_deductions_phase_out: 7.50
+
+- name: 2026 joint filers above the 419700 threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: JOINT
+    adjusted_gross_income: 419_950
+    ny_itemized_deductions_max: 100_000
+  output:
+    ny_itemized_deductions_phase_out: 7.50
+
+- name: 2026 surviving spouse above the 419700 threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    adjusted_gross_income: 419_950
+    ny_itemized_deductions_max: 100_000
+  output:
+    ny_itemized_deductions_phase_out: 7.50
+
+- name: 2026 separate filer above the 209850 threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    adjusted_gross_income: 210_100
+    ny_itemized_deductions_max: 100_000
+  output:
+    ny_itemized_deductions_phase_out: 7.50
+
+- name: 2026 head of household above the 384750 threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 385_000
+    ny_itemized_deductions_max: 100_000
+  output:
+    ny_itemized_deductions_phase_out: 7.50
