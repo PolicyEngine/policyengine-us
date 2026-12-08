@@ -2726,6 +2726,45 @@ def install_ltss_mn_input_hooks():
             "medicaid_ltss_is_hospital_inpatient",
             "medicaid_ltss_setting",
             "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+            ABD_VAR,
+            "receives_ssi",
+        ):
+            mk_nm_np = (
+                SPARSE_EXPLICIT_MARKER_MAP.get(var_name)
+                or _ALL_MARKER_MAP.get(var_name)
+                or {
+                    MN_EXPENSES_VAR: MN_EXPENSES_MARKER_VAR,
+                    VA_OLD_BILLS_VAR: VA_OLD_BILLS_MARKER_VAR,
+                    STUDENT_REG_VAR: STUDENT_REG_MARKER_VAR,
+                    PRIOR_ELIG_VAR: PRIOR_ELIG_MARKER_VAR,
+                    AGE_VAR: AGE_MARKER_VAR,
+                    BIRTH_YEAR_VAR: BIRTH_YEAR_MARKER_VAR,
+                    ABD_VAR: ABD_MARKER_VAR,
+                }.get(var_name)
+            )
+            if mk_nm_np is not None and mk_nm_np in sim.tax_benefit_system.variables:
+                try:
+                    mk_h_np = sim.get_holder(mk_nm_np)
+                    if not mk_h_np.variable.is_neutralized:
+                        p_mk_np = (
+                            p_norm_np.this_year
+                            if var_name in _YEAR_MARKER_VARS
+                            and hasattr(p_norm_np, "this_year")
+                            else p_norm_np
+                        )
+                        prev_mk_np = mk_h_np.get_array(p_mk_np, branch_name=branch_name)
+                        if prev_mk_np is None or not bool(
+                            np.all(np.asarray(prev_mk_np, dtype=bool))
+                        ):
+                            is_noop_write = False
+                except Exception:
+                    is_noop_write = False
+        if is_noop_write and var_name not in (
+            "medicaid_ltss_is_hospital_inpatient",
+            "medicaid_ltss_setting",
+            "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+            ABD_VAR,
+            "receives_ssi",
         ):
             if (
                 res_name is not None
