@@ -2204,11 +2204,11 @@ def install_ltss_mn_input_hooks():
             var_name = holder.variable.name
             res = orig_delete_arrays(holder, period, *args, **kwargs)
             sim = getattr(holder, "simulation", None)
-            if (
-                sim is not None
-                and not _IN_BUILDER_LOAD.get()
-                and not _IN_INVALIDATION.get()
+            if sim is None or (
+                var_name not in _WATCHED_SET_INPUT_VARS and not _has_cached_ltss(sim)
             ):
+                return res
+            if not _IN_BUILDER_LOAD.get() and not _IN_INVALIDATION.get():
                 p_obj = None
                 if period is not None:
                     try:
@@ -3106,6 +3106,15 @@ def install_ltss_mn_input_hooks():
         if dst_sim is src_sim:
             return
         if not force and getattr(dst_sim, "_ltss_meta_initialized", False):
+            return
+        if (
+            not getattr(src_sim, "_ltss_ever_computed", False)
+            and not getattr(src_sim, "_ltss_has_any_input", False)
+            and getattr(src_sim, "_ltss_synth_local", None) is None
+            and getattr(src_sim, "_ltss_base_person_count", None) is None
+            and getattr(src_sim, "parent_branch", None) is None
+        ):
+            dst_sim._ltss_meta_initialized = True
             return
         src_synth = getattr(src_sim, "_ltss_synth_local", None)
         if src_synth is None:

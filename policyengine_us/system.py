@@ -3921,7 +3921,11 @@ def _sync_ltss_marital_separation_set_input(
 ):
     if _IN_LTSS_INVALIDATION.get():
         return
-    if isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
+    if (
+        isinstance(variable_name, str)
+        and "medicaid_ltss" in variable_name
+        and not variable_name.endswith("_explicit_marker")
+    ):
         simulation._ltss_has_any_input = True
     marker_var = (
         _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
@@ -4851,6 +4855,14 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
             or bool(getattr(ltci_v_ref, "subtracts", None))
         )
     )
+    if (
+        "medicaid_ltss" not in variable_name
+        and not ltci_is_reformed_formula
+        and hasattr(simulation, "_ltss_ever_computed")
+        and hasattr(simulation, "_ltss_has_any_input")
+        and not (simulation._ltss_ever_computed or simulation._ltss_has_any_input)
+    ):
+        return
     _ltss_cache_n = len(tbs_vars)
     _cached_ltss = getattr(tbs, "_cached_all_ltss_dep_names", None)
     if _cached_ltss is None or _cached_ltss[0] != _ltss_cache_n:
@@ -6194,7 +6206,8 @@ def _install_ltss_core_delete_hook():
         def _put_in_cache_tracking_ltss_sep(
             holder, value, period, branch_name="default", derived=False
         ):
-            if "medicaid_ltss" in holder.variable.name:
+            v_name = holder.variable.name
+            if "medicaid_ltss" in v_name and not v_name.endswith("_explicit_marker"):
                 sim = getattr(holder, "simulation", None)
                 if sim is not None:
                     if derived:
@@ -6213,7 +6226,8 @@ def _install_ltss_core_delete_hook():
 
         @wraps(orig_holder_set)
         def _holder_set_tracking_ltss_sep(holder, *args, **kwargs):
-            if "medicaid_ltss" in holder.variable.name:
+            v_name = holder.variable.name
+            if "medicaid_ltss" in v_name and not v_name.endswith("_explicit_marker"):
                 sim = getattr(holder, "simulation", None)
                 if sim is not None:
                     derived = kwargs.get("derived", False)
