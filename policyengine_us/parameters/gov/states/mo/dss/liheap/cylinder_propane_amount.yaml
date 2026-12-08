@@ -1,0 +1,15 @@
+description: Missouri provides this Energy Assistance amount to households that heat with cylinder propane under the Low Income Home Energy Assistance Program.
+values:
+  2023-10-01: 177
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Missouri LIHEAP Energy Assistance cylinder propane amount
+  reference:
+    - title: Missouri LIHEAP FFY2024 Appendix K, Income Ranges and Benefit Amounts
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/MO_BenefitMatrix_2025.docx
+    - title: Missouri LIHEAP FFY2026 Appendix K, Income Ranges and Benefit Amounts
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/MO_BenefitMatrix_2026.docx
+    - title: Missouri LIHEAP application MO 886-4576 (8-2026), Program Description
+      href: https://dssmanuals.mo.gov/wp-content/uploads/2022/02/liheap-application.pdf#page=1
