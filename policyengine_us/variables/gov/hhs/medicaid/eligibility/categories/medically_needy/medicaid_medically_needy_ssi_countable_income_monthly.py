@@ -10,6 +10,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_inc
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_deemed_income import (
     ssi_parental_deemed_income,
+    ssi_parental_deeming_recipients,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
@@ -43,7 +44,8 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
             person, period
         )
         # SSI's parent amount leaves out the parent's interest and dividends
-        # (20 CFR 416.1161(a)(26)). A supplied amount is used as given.
+        # (20 CFR 416.1161(a)(26)). A supplied amount is used as given, and
+        # so is the amount's neutralization or abolition.
         parent_deemed = person(
             "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
         )
@@ -55,8 +57,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
         )
         if supplied_parent is None and supplied_parent_month is None:
             # A state whose own rule counts a parent's interest and dividends
-            # deems from the parent's income as the state counts it
-            # (42 CFR 435.602(b)(2)).
+            # deems them too (42 CFR 435.602(b)(2)).
             state = person.household("state_code_str", period)
             p = parameters(
                 period
@@ -66,16 +67,28 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 p.blind_child[state],
                 p.disabled_child[state],
             ).astype(bool)
-            state_parent_deemed = ssi_parental_deemed_income(
+            # The rule reaches only the children it names. Connecticut deems
+            # a parent's income to a blind child and not to a disabled sibling
+            # (UPM 5020.75 A.1.b), so the amount the interest and dividends
+            # add is divided among the children the rule covers.
+            recipients = (
+                ssi_parental_deeming_recipients(person, period)
+                & counts_parent_interest_and_dividends
+            )
+            with_interest_and_dividends = ssi_parental_deemed_income(
                 person,
                 period,
                 parameters,
+                recipients=recipients,
                 unearned=person("medicaid_senior_or_disabled_unearned_income", period),
             )
-            parent_deemed = where(
-                counts_parent_interest_and_dividends,
-                state_parent_deemed,
-                parent_deemed,
+            without_interest_and_dividends = ssi_parental_deemed_income(
+                person, period, parameters, recipients=recipients
+            )
+            parent_deemed = (
+                parent_deemed
+                + with_interest_and_dividends
+                - without_interest_and_dividends
             )
         return ssi_countable_income(
             person,

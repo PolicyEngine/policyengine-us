@@ -212,7 +212,9 @@
   output:
     # (463.50 - 20) x 12 = 5,322.
     ssi_countable_income: [5_322, 0]
-    # (468.50 - 20) x 12 = 5,382 (UPM 5020.75 C and 5020.65 C).
+    # SSI's deeming steps with the parent's interest kept in, as UPM 5020.75 C
+    # and 5020.65 C.1 require: (468.50 - 20) x 12 = 5,382. The other
+    # deductions in UPM 5020.65 C are not modeled.
     medicaid_medically_needy_ssi_countable_income_monthly: [5_382, 0]
 
 - name: Case 12, Connecticut leaves out a parent's interest for a disabled child who is not blind.
@@ -341,3 +343,72 @@
   output:
     # 6,000 - 12 x 20 = 5,760.
     medicaid_medically_needy_ssi_countable_income_monthly: [5_760, 0]
+
+- name: Case 16, Connecticut gives a parent's interest to the blind child alone when a sibling is disabled and not blind.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_blind: true
+      person2:
+        age: 9
+        is_ssi_disabled: true
+      person3:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    # (463.50 / 2 - 20) x 12 = 2,541 for each child.
+    ssi_countable_income: [2_541, 2_541, 0]
+    # The interest adds 468.50 - 463.50 = 5 a month. UPM 5020.75 A.1.b deems
+    # a parent's income only to the blind child, so the blind child takes all
+    # of it: (463.50 / 2 + 5 - 20) x 12 = 2,601. The sibling keeps 2,541.
+    medicaid_medically_needy_ssi_countable_income_monthly: [2_601, 2_541, 0]
+
+- name: Case 17, abolishing the monthly SSI parent deemed amount leaves no parent income in the budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.ssi_unearned_income_deemed_from_ineligible_parent_monthly: true
+    people:
+      person1:
+        age: 12
+        is_blind: true
+      person2:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    ssi_countable_income: [0, 0]
+    # The switch is used as given, so Hawaii's rule adds nothing back.
+    medicaid_medically_needy_ssi_countable_income_monthly: [0, 0]

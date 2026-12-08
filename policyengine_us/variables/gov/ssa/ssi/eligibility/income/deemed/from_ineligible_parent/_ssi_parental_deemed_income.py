@@ -13,6 +13,20 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 )
 
 
+def ssi_parental_deeming_recipients(person, period):
+    """Children among whom SSI divides a parent's deemed income."""
+    immigration_status = person("immigration_status", period)
+    is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
+    # 416.1165(e)(2) divides only among SSI-eligible children. Income
+    # and resource eligibility depend on this calculation, so use the
+    # status conditions shared with the ineligible-child classification.
+    return (
+        person("is_ssi_aged_blind_disabled", period)
+        & person("is_child", period)
+        & (is_citizen | person("is_ssi_qualified_noncitizen", period))
+    )
+
+
 def ssi_parental_deemed_income(
     person, period, parameters, allocations=None, recipients=None, unearned=None
 ):
@@ -28,16 +42,7 @@ def ssi_parental_deemed_income(
     program that counts them passes its own.
     """
     if recipients is None:
-        immigration_status = person("immigration_status", period)
-        is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
-        # 416.1165(e)(2) divides only among SSI-eligible children. Income
-        # and resource eligibility depend on this calculation, so use the
-        # status conditions shared with the ineligible-child classification.
-        recipients = (
-            person("is_ssi_aged_blind_disabled", period)
-            & person("is_child", period)
-            & (is_citizen | person("is_ssi_qualified_noncitizen", period))
-        )
+        recipients = ssi_parental_deeming_recipients(person, period)
     eligible_child = recipients
     ineligible_parent = person("is_ssi_ineligible_parent", period)
     tax_unit = person.tax_unit
