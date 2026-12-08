@@ -1,6 +1,9 @@
 description: CBO's February 2026 baseline projection of Old-Age and Survivors Insurance beneficiaries on December 31 by beneficiary type; the value keyed YYYY-01-01 is the count on December 31 of year YYYY.
 metadata:
   propagate_metadata_to_children: true
+  # Counts and averages, not national totals: never an uprating path, and
+  # never divided by population (see README.md).
+  national_total: false
   unit: person
   period: year
   reference:

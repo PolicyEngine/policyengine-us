@@ -180,6 +180,35 @@ def test_every_series_resolves_by_attribute(tree, name):
         assert node.name == f"oasdi.{stem}.{path}"
 
 
+COUNTS_AND_AVERAGES = tuple(name for name in FILES if "outlays" not in name)
+
+
+@pytest.fixture(scope="module")
+def propagated_tree():
+    """The subtree with file metadata passed to each series, as the system
+    does when it loads parameters."""
+    from policyengine_core.parameters import propagate_parameter_metadata
+
+    return propagate_parameter_metadata(
+        ParameterNode("oasdi", directory_path=str(ROOT))
+    )
+
+
+@pytest.mark.parametrize("name", COUNTS_AND_AVERAGES)
+def test_counts_and_averages_are_marked_as_not_national_totals(propagated_tree, name):
+    """``per_capita_uprating.is_national_total_path`` classifies by path
+    prefix, so it reads every series here as a national total and would divide
+    it by population. Each count, average and flow carries
+    ``national_total: false`` for a classifier to read instead, and the next
+    test keeps every series here off uprating paths until one does."""
+    stem = name.removesuffix(".yaml").replace("/", ".")
+    for path, _ in leaves(load(name)):
+        node = propagated_tree
+        for part in f"{stem}.{path}".split("."):
+            node = getattr(node, part)
+        assert node.metadata.get("national_total") is False, path
+
+
 def test_nothing_in_the_model_reads_these_series():
     needle = "calibration.gov.cbo.oasdi"
     this_file = Path(__file__).resolve()

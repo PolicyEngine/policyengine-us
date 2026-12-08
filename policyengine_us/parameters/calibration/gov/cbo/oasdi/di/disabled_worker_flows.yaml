@@ -1,6 +1,9 @@
 description: CBO's February 2026 baseline projection of disabled workers entering and leaving the Disability Insurance rolls, by calendar year.
 metadata:
   propagate_metadata_to_children: true
+  # Counts and averages, not national totals: never an uprating path, and
+  # never divided by population (see README.md).
+  national_total: false
   unit: person
   period: year
   reference:
