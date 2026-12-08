@@ -1,10 +1,18 @@
 description: PolicyEngine projects each reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, rather than growing it with total benefits per capita, if this is true.
-# The data year is the earliest year with a supplied reported retirement
-# amount. The amount becomes a primary insurance amount for the record's
-# age-62 eligibility cohort, which then follows wage indexing, the PIA formula
-# path, COLAs and the claiming factor of the scoring year. Records the
-# projection cannot identify, such as those also reporting survivor or
-# disability benefits, stay on the reported route. See
+# Each record needs social_security_retirement_data_year and
+# social_security_retirement_data_year_reported; the projection never infers
+# the data year and fails closed without them. The data-year amount becomes a
+# primary insurance amount for the record's age-62 eligibility cohort, which
+# then follows wage indexing, the PIA formula path, COLAs and the claiming
+# factor of the scoring year. Records the projection does not cover, such as
+# those also reporting survivor or disability benefits, stay on the reported
+# route. Keep this false by default: in years without reweighting to
+# retired-worker totals, projected records would grow by statute while the
+# population and the other components keep per-capita growth. Unweighted,
+# projected retired-worker totals would run about 9 percent below the CBO
+# series by 2029 and 17 percent by 2036 (inferred, not a model run:
+# population growth 1.031 x Stage 1 growth 1.198 = 1.235 against
+# 1.3604, and 1.053 x 1.496 = 1.575 against 1.8884). See
 # policyengine_us/tools/social_security/data_year_projection.py.
 values:
   0000-01-01: false

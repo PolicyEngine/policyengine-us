@@ -1,0 +1,10 @@
+from policyengine_us.model_api import *
+
+
+class social_security_retirement_data_year_reported(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    label = "Reported Social Security retirement benefit in its data year"
+    unit = USD
+    documentation = "Pure supplied annual retirement benefit as reported in social_security_retirement_data_year. The data-year projection projects it to the scoring year. No formula and no uprating, default or other: a file for any scoring year carries it unchanged. A record that also holds a public retirement amount for the scoring year raises an error unless its reported input in the data year equals this amount, as in a dataset extended from that year."

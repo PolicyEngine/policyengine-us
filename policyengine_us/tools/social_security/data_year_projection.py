@@ -22,23 +22,66 @@ one in them, up to the rounding of published bend points. A record whose age
 stays fixed between d and t therefore keeps its place in a later cohort's
 wage-indexed distribution. A record that ages keeps its cohort and gets COLAs.
 
+The data year d and the amount b_d come only from two inputs stored under
+names distinct from the public retirement amount,
+``social_security_retirement_data_year`` and
+``social_security_retirement_data_year_reported``. A file for any year (the
+data year itself, a dataset extended from it, or a standalone projected-year
+file) carries both. The projection never infers d from which years hold
+inputs: a standalone year file would then give d = t and silently project
+nothing. It fails closed instead (``check_data_year_inputs``,
+``projection_basis``):
+
+- a data-year amount without a data year raises;
+- a record with a data-year amount and a public retirement amount for the
+  scoring year raises, unless its reported input in d equals the data-year
+  amount, which shows the public amount was uprated from it (a dataset
+  extended from its data year);
+- a record stored only in data-year form raises if it is not projected
+  (the switch is off, or Stage 1 does not cover it);
+- with the switch on, a record that Stage 1 covers in the scoring year and
+  that has a public retirement amount but no data-year amount raises.
+
+Every other attribute (source, other benefits, worker links, supplied years,
+claim age) is read in the scoring year. The age in d is the record's age in d
+where ``age`` has inputs for d and that age is consistent with its age in t
+(no older, and at most t - d + 1 years younger); otherwise it is the age in t,
+since a projected-year file holds ages fixed. Ages must be single years: a
+top-coded 80 or 85 would put every such record in one cohort.
+
 Under current law b_t equals b_d when t equals d. Reforms move b_t through:
 
-- the PIA formula path at (E_t, t), the same path the PIA-ratio lever reads;
+- the PIA formula path at (E_t, t), the same path the PIA-ratio lever reads.
+  Under a formula reform that is not proportional this is an approximation:
+  annual receipt does not identify the PIA level the reform acts on;
 - the full retirement age (FRA) and delayed-credit rate parameters at t, for
   the forward claiming factor. The data-year factor uses the statutory FRA and
   credit rate, because the data-year amount was paid under the law of d;
 - COLA, across-the-board and payable-share levers, which
   ``social_security_retirement`` still applies after this projection.
 
-Records outside Stage 1 stay on the reported route:
+Without a supplied claim age, a record claims at its cohort's statutory FRA,
+or at its data-year age if younger, so the claiming factor is held at each
+age. A supplied claim age is held in months, so in a fixed-age projection a
+later cohort with a higher FRA claims further before it and gets a lower
+factor. That is an assumption, not statute. Across the population it lowers
+the average projected benefit by about 2.2 to 2.4 percent by 2029 and 4.5 to
+4.6 percent by 2036 against holding the factor at each age (inferred, not a
+model run: population mean growth of 1.172 against 1.198 by 2029 and 1.429
+against 1.496 by 2036 under the two conventions, from Trustees 2024
+populations and an assumed claim-age mix).
 
-- records with no reported amount in d, or whose age in d or t is under 62;
-- records reaching 62 before 1983;
-- records that also report survivor, dependent or disability benefits in d,
-  where the retirement amount does not identify an own-worker PIA;
-- records linked to another worker, or with a supplied computation year;
-- records with a calculated source in d or t;
+Records outside Stage 1 stay on the reported route. There every component
+keeps the benefits-per-capita growth that dataset extension applies to all
+four; nothing re-solves that factor against a smaller total. Outside Stage 1:
+
+- records whose age in d or t is under 62, or that reach 62 before 1983;
+- records that report a survivor, dependent or disability benefit in t. Such
+  a mixed record stays on the reported route for every component, since its
+  retirement amount does not identify an own-worker PIA;
+- records linked to another worker, or with a supplied eligibility or
+  computation year;
+- records with a calculated source;
 - a supplied claim age outside 62 to 70.
 
 The early-retirement reduction uses the statutory 5/9 and 5/12 percent a month,
@@ -80,19 +123,69 @@ LATEST_CLAIM_MONTHS = 840
 FACTORS = (0.9, 0.32, 0.15)
 
 
-def data_year(simulation):
-    """The earliest year with a supplied reported retirement amount, or None.
-
-    Only that variable's own inputs count. Other inputs, such as an earnings
-    history or a lookback income, can start in a different year.
-    """
-    holder = simulation.get_holder(f"{PREFIX}_reported")
-    years = [
+def _input_years(simulation, name):
+    holder = simulation.get_holder(name)
+    return {
         known.start.year
         for known in holder.get_input_periods(simulation.branch_name)
         if known.unit == YEAR and known.size == 1
-    ]
-    return min(years) if years else None
+    }
+
+
+def _same_amount(a, b):
+    return np.abs(a - b) <= np.maximum(0.01, 1e-6 * np.abs(b))
+
+
+def check_data_year_inputs(person, period):
+    """Validate the data-year inputs and return the records stored only in
+    data-year form, which the reported route cannot pay.
+
+    Raises for a negative or non-finite data-year amount, a data-year amount
+    without a data year, and a record that holds a data-year amount and a
+    different public amount for the scoring year. A public amount counts as
+    the same when the record's reported input in its data year equals its
+    data-year amount: dataset extension uprated the one from the other. These
+    checks hold whatever the switch, and cost nothing when no record has a
+    data-year input.
+    """
+    n = person.count
+    year = np.asarray(person(f"{PREFIX}_data_year", period), dtype=int)
+    amount = np.asarray(person(f"{PREFIX}_data_year_reported", period), dtype=float)
+    if not (np.any(year != 0) or np.any(amount != 0)):
+        return np.zeros(n, dtype=bool)
+    if np.any(~np.isfinite(amount) | (amount < 0)) or np.any(year < 0):
+        raise ValueError(
+            "Social Security retirement data-year amounts must be finite and "
+            "nonnegative, and data years nonnegative"
+        )
+    stored = amount > 0
+    if np.any(stored & (year == 0)):
+        raise ValueError(
+            f"{int((stored & (year == 0)).sum())} records store a Social "
+            "Security retirement data-year amount without "
+            "social_security_retirement_data_year."
+        )
+    public = np.asarray(person(f"{PREFIX}_reported", period), dtype=float) > 0
+    both = stored & public
+    if np.any(both):
+        same = np.zeros(n, dtype=bool)
+        reported_years = _input_years(person.simulation, f"{PREFIX}_reported")
+        for y in np.unique(year[both]):
+            if int(y) not in reported_years:
+                continue
+            reported_then = person(f"{PREFIX}_reported", to_period(int(y)))
+            same |= (year == y) & _same_amount(np.asarray(reported_then), amount)
+        conflict = both & ~same
+        if np.any(conflict):
+            raise ValueError(
+                f"{int(conflict.sum())} records hold a Social Security "
+                "retirement data-year amount and a different public amount for "
+                f"{period.start.year}. Store one: "
+                "social_security_retirement_data_year with "
+                "social_security_retirement_data_year_reported, or "
+                "social_security_retirement."
+            )
+    return stored & ~public
 
 
 def _cohort_birth(eligibility_year):
@@ -166,57 +259,72 @@ def _baseline_pia(aime, first, second):
 
 
 def projection_basis(person, period):
-    """Which records Stage 1 projects, and their data-year inputs."""
+    """Which records Stage 1 projects, and their data-year inputs.
+
+    Raises, with the switch on, for a record that Stage 1 covers in the
+    scoring year and that has a public retirement amount but no data-year
+    amount: projecting nothing for it would be a silent no-op.
+    """
+    check_data_year_inputs(person, period)
     n = person.count
     t = period.start.year
-    d = data_year(person.simulation)
-    basis = dict(
-        modeled=np.zeros(n, dtype=bool),
-        data_year=d,
-        assumed_claim_age=np.zeros(n, dtype=bool),
-    )
-    if d is None or d > t:
-        return basis
-    then = to_period(d)
-    amount = np.asarray(person(f"{PREFIX}_reported", then), dtype=float)
-    if np.any(~np.isfinite(amount) | (amount < 0)):
-        raise ValueError(
-            "Reported Social Security benefits must be finite and nonnegative"
-        )
-    reported = SocialSecurityBenefitSource.reported
-    sources_reported = (person(f"{PREFIX}_source", then) == reported) & (
-        person(f"{PREFIX}_source", period) == reported
-    )
-    age_then = np.floor(person("age", then)).astype(int)
+    year = np.asarray(person(f"{PREFIX}_data_year", period), dtype=int)
+    amount = np.asarray(person(f"{PREFIX}_data_year_reported", period), dtype=float)
+    stored = (year > 0) & (amount > 0)
     age_now = np.floor(person("age", period)).astype(int)
-    eligibility_then = d - age_then + 62
     eligibility_now = t - age_now + 62
     mixed = np.zeros(n, dtype=bool)
     for other in ("survivors", "dependents", "disability"):
-        mixed |= person(f"social_security_{other}_reported", then) > 0
-    linked = person(f"{PREFIX}_worker_id", then) != ""
-    supplied_year = (person(f"{PREFIX}_worker_eligibility_year", then) > 0) | (
-        person("social_security_worker_computation_year", then) > 0
-    )
-    supplied_claim = np.asarray(person(f"{PREFIX}_claim_age_months", then), dtype=int)
+        mixed |= np.asarray(person(f"social_security_{other}_reported", period)) > 0
+    linked = person(f"{PREFIX}_worker_id", period) != ""
+    supplied_year = (
+        np.asarray(person(f"{PREFIX}_worker_eligibility_year", period)) > 0
+    ) | (np.asarray(person("social_security_worker_computation_year", period)) > 0)
+    supplied_claim = np.asarray(person(f"{PREFIX}_claim_age_months", period), int)
     usable_claim = (supplied_claim == 0) | (
         (supplied_claim >= EARLIEST_CLAIM_MONTHS)
         & (supplied_claim <= LATEST_CLAIM_MONTHS)
     )
-    modeled = (
-        sources_reported
-        & (amount > 0)
-        & (age_then >= 62)
+    covered = (
+        (person(f"{PREFIX}_source", period) == SocialSecurityBenefitSource.reported)
         & (age_now >= 62)
-        & (eligibility_then >= FIRST_ELIGIBILITY_YEAR)
         & (eligibility_now >= FIRST_ELIGIBILITY_YEAR)
         & ~mixed
         & ~linked
         & ~supplied_year
         & usable_claim
     )
-    basis.update(
+    public = np.asarray(person(f"{PREFIX}_reported", period), dtype=float) > 0
+    missing = covered & public & ~stored
+    if np.any(missing):
+        raise ValueError(
+            f"{int(missing.sum())} records have a Social Security retirement "
+            "amount that the data-year projection covers but no "
+            "social_security_retirement_data_year and "
+            "social_security_retirement_data_year_reported. Store the data "
+            "year with the data-year amount, or turn off "
+            "gov.simulation.project_reported_social_security_retirement."
+        )
+    in_range = stored & (year <= t)
+    age_then = age_now.copy()
+    age_years = _input_years(person.simulation, "age")
+    for y in np.unique(year[in_range]):
+        y = int(y)
+        if y == t or y not in age_years:
+            continue
+        age_y = np.floor(person("age", to_period(y))).astype(int)
+        consistent = (age_y <= age_now) & (age_y >= age_now - (t - y) - 1)
+        age_then = np.where(in_range & (year == y) & consistent, age_y, age_then)
+    eligibility_then = year - age_then + 62
+    modeled = (
+        in_range
+        & covered
+        & (age_then >= 62)
+        & (eligibility_then >= FIRST_ELIGIBILITY_YEAR)
+    )
+    return dict(
         modeled=modeled,
+        data_year=year,
         amount=amount,
         age_then=age_then,
         age_now=age_now,
@@ -225,7 +333,6 @@ def projection_basis(person, period):
         supplied_claim=supplied_claim,
         assumed_claim_age=modeled & (supplied_claim == 0),
     )
-    return basis
 
 
 def _claim_months(basis, index, eligibility):
@@ -247,8 +354,9 @@ def project_reported_retirement(person, period, parameters):
     modeled = basis["modeled"]
     if not np.any(modeled):
         return projected, data_year_pia
-    d, t = basis["data_year"], period.start.year
+    t = period.start.year
     index = np.flatnonzero(modeled)
+    d = basis["data_year"][index]
     e_then = basis["eligibility_then"][index]
     e_now = basis["eligibility_now"][index]
 
@@ -277,7 +385,6 @@ def project_reported_retirement(person, period, parameters):
             )
         factor_now[k] = cache_now[key]
 
-    events_then = read_parameter_events(parameters, d)
     events_now = read_parameter_events(parameters, t)
     nawi = parameters.gov.ssa.nawi
     cohorts = {}
@@ -292,17 +399,20 @@ def project_reported_retirement(person, period, parameters):
     def per_cohort(years, value):
         return np.array([value(int(year)) for year in years], dtype=float)
 
+    # Each data year's COLAs are read under the law of that year.
+    events_then = {int(y): read_parameter_events(parameters, int(y)) for y in set(d)}
     cola_then = {
-        int(year): float(cola_factor(int(year), f"{d}-12", events_then))
-        for year in np.unique(e_then)
+        (int(e), int(y)): float(cola_factor(int(e), f"{y}-12", events_then[int(y)]))
+        for e, y in set(zip(e_then, d))
     }
     cola_now = {
         int(year): float(cola_factor(int(year), f"{t}-12", events_now))
         for year in np.unique(e_now)
     }
-    pia_then = basis["amount"][index] / (
-        12 * factor_then * per_cohort(e_then, cola_then.get)
+    cola_in_data_year = np.array(
+        [cola_then[(int(e), int(y))] for e, y in zip(e_then, d)], dtype=float
     )
+    pia_then = basis["amount"][index] / (12 * factor_then * cola_in_data_year)
     aime_then = _baseline_inverse(
         pia_then,
         per_cohort(e_then, lambda year: cohorts[year]["bends"][0]),
