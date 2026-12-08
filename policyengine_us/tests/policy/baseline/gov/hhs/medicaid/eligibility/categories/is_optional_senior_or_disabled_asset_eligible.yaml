@@ -1336,3 +1336,41 @@
     state_code: NJ
   output:
     is_optional_senior_or_disabled_asset_eligible: false
+
+# NY Social Services Law § 366(1)(c)(2) includes resources at the limit.
+# NY DOH GIS 25 MA/03 and 26 MA/05, Attachment 1, give the annual limits.
+- name: New York individual at the 2025 resource limit is asset-eligible.
+  period: 2025
+  input:
+    age: 70
+    ssi_countable_resources: 32_396
+    state_code: NY
+  output:
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: New York individual one dollar above the 2025 resource limit is asset-ineligible.
+  period: 2025
+  input:
+    age: 70
+    ssi_countable_resources: 32_397
+    state_code: NY
+  output:
+    is_optional_senior_or_disabled_asset_eligible: false
+
+- name: New York individual at the 2026 resource limit is asset-eligible.
+  period: 2026
+  input:
+    age: 70
+    ssi_countable_resources: 33_038
+    state_code: NY
+  output:
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: New York individual one dollar above the 2026 resource limit is asset-ineligible.
+  period: 2026
+  input:
+    age: 70
+    ssi_countable_resources: 33_039
+    state_code: NY
+  output:
+    is_optional_senior_or_disabled_asset_eligible: false
