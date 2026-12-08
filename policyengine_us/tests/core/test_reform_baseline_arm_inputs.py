@@ -131,11 +131,12 @@ def dataset(
     yearly_subsidies=None,
     weights=None,
     given=None,
+    year=YEAR,
 ):
     """A flat file with one household per state and family. ``yearly_subsidies``
     maps a year to each household's child care subsidy, ``weights`` gives
     each household's weight, and ``given`` maps a variable to each household's
-    value of it in 2026."""
+    value in the dataset year."""
     columns = {}
 
     def add(name, parent, child):
@@ -147,29 +148,33 @@ def dataset(
         for entity in ("household", "tax_unit", "spm_unit", "family"):
             add(f"{entity}_id", unit, unit)
         add("marital_unit_id", 2 * unit, 2 * unit + 1)
-        add(f"age__{YEAR}", 30, 3)
-        add(f"employment_income__{YEAR}", wages, 0)
-        add(f"self_employment_income__{YEAR}", self_employment, 0)
-        add(f"long_term_capital_gains__{YEAR}", gains, 0)
-        add(f"weekly_hours_worked__{YEAR}", hours, 0)
-        add(f"social_security_retirement__{YEAR}", retirement, 0)
-        add(f"is_tax_unit_head__{YEAR}", True, False)
-        add(f"is_household_head__{YEAR}", True, False)
-        add(f"is_tax_unit_dependent__{YEAR}", False, True)
-        add(f"childcare_hours_per_day__{YEAR}", 0, 8)
-        add(f"childcare_days_per_week__{YEAR}", 0, 5)
-        add(f"childcare_attending_days_per_month__{YEAR}", 0, 21)
-        add(f"spm_unit_pre_subsidy_childcare_expenses__{YEAR}", expenses, expenses)
-        add(f"state_fips__{YEAR}", fips, fips)
+        add(f"age__{year}", 30, 3)
+        add(f"employment_income__{year}", wages, 0)
+        add(f"self_employment_income__{year}", self_employment, 0)
+        add(f"long_term_capital_gains__{year}", gains, 0)
+        add(f"weekly_hours_worked__{year}", hours, 0)
+        add(f"social_security_retirement__{year}", retirement, 0)
+        add(f"is_tax_unit_head__{year}", True, False)
+        add(f"is_household_head__{year}", True, False)
+        add(f"is_tax_unit_dependent__{year}", False, True)
+        add(f"childcare_hours_per_day__{year}", 0, 8)
+        add(f"childcare_days_per_week__{year}", 0, 5)
+        add(f"childcare_attending_days_per_month__{year}", 0, 21)
+        add(f"spm_unit_pre_subsidy_childcare_expenses__{year}", expenses, expenses)
+        add(f"state_fips__{year}", fips, fips)
         weight = 1 if weights is None else weights[unit]
-        add(f"household_weight__{YEAR}", weight, weight)
+        add(f"household_weight__{year}", weight, weight)
         if eternal_subsidy is not None:
             add("child_care_subsidies__eternity", eternal_subsidy, eternal_subsidy)
-        for year, subsidies in (yearly_subsidies or {}).items():
-            add(f"child_care_subsidies__{year}", subsidies[unit], subsidies[unit])
+        for subsidy_year, subsidies in (yearly_subsidies or {}).items():
+            add(
+                f"child_care_subsidies__{subsidy_year}",
+                subsidies[unit],
+                subsidies[unit],
+            )
         for name, given_values in (given or {}).items():
-            add(f"{name}__{YEAR}", given_values[unit], given_values[unit])
-    return Dataset.from_dataframe(pd.DataFrame(columns), time_period=YEAR)
+            add(f"{name}__{year}", given_values[unit], given_values[unit])
+    return Dataset.from_dataframe(pd.DataFrame(columns), time_period=year)
 
 
 def situation():
@@ -490,7 +495,8 @@ def test_subsample_keeps_each_arms_child_care_and_payroll_inputs(branch):
 
     # The retained family paid 1,000 and gained 600 - 200 in subsidy.
     np.testing.assert_allclose(value(simulation, EXPENSE), [600])
-    np.testing.assert_allclose(value(simulation, "childcare_expenses"), [600])
+    # The sole member is 40, so the child care input is zero.
+    np.testing.assert_allclose(value(simulation, "childcare_expenses"), [0])
     np.testing.assert_allclose(value(simulation, payroll_change), [expected_payroll])
     np.testing.assert_array_equal(value(simulation.baseline, SUBSIDY), [200])
     np.testing.assert_array_equal(value(simulation, SUBSIDY), [600])
@@ -1057,3 +1063,79 @@ def test_a_dataset_reform_refuses_a_situation_overwrite():
     np.testing.assert_allclose(
         value(simulation, EXPENSE), REPEALED_EXPENSE, atol=TOLERANCE
     )
+
+
+def test_paired_dc_dataset_adjusts_snap_and_hud_by_the_subsidy_change():
+    year = 2024
+    simulation = Microsimulation(
+        dataset=dataset(
+            states=(11,),
+            families=((24_000, 0, 0, 40, 0, 20_000),),
+            yearly_subsidies={year: [15_876]},
+            given={
+                "snap_expense_counted_share": [1],
+                "spm_unit_work_expenses": [0],
+                "spm_unit_head_spouse_earned_cap": [24_000],
+                "hud_annual_income": [24_000],
+                "hud_countable_earned_income": [24_000],
+            },
+            year=year,
+        ),
+        reform=NoChange,
+    )
+    simulation.set_input(SUBSIDY, year, [17_076])
+    assert value(simulation.baseline, SUBSIDY, year) == pytest.approx([15_876])
+    assert value(simulation, SUBSIDY, year) == pytest.approx([17_076])
+    # The baseline uses the reported 20,000. The reform subtracts only the
+    # additional subsidy: 20,000 - (17,076 - 15,876) = 18,800.
+    for arm, paid in ((simulation.baseline, 20_000), (simulation, 18_800)):
+        assert value(arm, "childcare_expenses", year) == pytest.approx([paid])
+        assert value(arm, EXPENSE, year) == pytest.approx([paid])
+        # January SNAP uses paid / 12, or 1,666.67 and 1,566.67.
+        assert value(arm, "snap_dependent_care_deduction", "2024-01") == pytest.approx(
+            [paid / 12], abs=TOLERANCE
+        )
+        # HUD subtracts the 480 dependent deduction and paid from 24,000.
+        # The baseline gives 3,520 and the reform gives 4,720.
+        assert value(arm, "hud_adjusted_income", year) == pytest.approx(
+            [24_000 - 480 - paid]
+        )
+
+
+def test_tennessee_snap_respects_neutralized_annual_subsidy():
+    class NeutralizeTennesseeSubsidy(Reform):
+        def apply(self):
+            self.neutralize_variable("tn_child_care_subsidies")
+
+    year = 2024
+    household = situation()
+    for entities in household.values():
+        for entity in entities.values():
+            for name, periods in entity.items():
+                if isinstance(periods, dict) and YEAR in periods:
+                    entity[name] = {year: periods[YEAR]}
+    parent = household["people"]["parent"]
+    parent["employment_income"] = {year: 24_000}
+    for variable in (
+        "self_employment_income",
+        "long_term_capital_gains",
+        "social_security_retirement",
+    ):
+        del parent[variable]
+    household["households"]["household"]["state_code_str"] = {year: "TN"}
+    spm_unit = household["spm_units"]["spm_unit"]
+    spm_unit["spm_unit_pre_subsidy_childcare_expenses"] = {year: 20_000}
+    spm_unit["snap_expense_counted_share"] = {year: 1}
+    simulation = Simulation(situation=household, reform=NeutralizeTennesseeSubsidy)
+
+    # The estimated October state payment is still 2,704 / 3, but the annual
+    # reform pays 0. Both bills are unreimbursed: 20,000 / 12 = 1,666.67.
+    assert value(simulation, "tn_ccap", "2024-10") == pytest.approx(
+        [2_704 / 3], abs=TOLERANCE
+    )
+    assert value(simulation, SUBSIDY, year) == pytest.approx([0])
+    assert value(simulation, "childcare_expenses", year) == pytest.approx([20_000])
+    for month in ("2024-01", "2024-10"):
+        assert value(
+            simulation, "snap_dependent_care_deduction", month
+        ) == pytest.approx([20_000 / 12], abs=TOLERANCE)

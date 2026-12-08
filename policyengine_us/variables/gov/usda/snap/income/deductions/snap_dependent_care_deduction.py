@@ -13,17 +13,17 @@ class snap_dependent_care_deduction(Variable):
         "only when necessary for a household member to search for, "
         "accept, or continue employment, comply with SNAP E&T, or "
         "attend training or education preparatory to employment; we "
-        "do not track that condition at the moment, so all reported "
-        "childcare and adult dependent care expenses flow into the "
-        "deduction. Tennessee's modeled subsidy is applied in the month "
-        "it is paid when only an annual child care bill is supplied. A "
+        "do not track that condition. When only an annual child care bill "
+        "is supplied, the model assumes level bills and applies effective "
+        "Tennessee subsidies by payment month under 7 CFR 273.10(d)(1)–(3). A "
         "supplied annual child care deduction amount is divided over the year."
     )
     definition_period = MONTH
     reference = (
-        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(4)",
-        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(d)(3)",
-        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title7/html/USCODE-2024-title7-chap51-sec2014.htm",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/xml/CFR-2025-title7-vol4-sec273-9.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/xml/CFR-2025-title7-vol4-sec273-10.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/xml/CFR-2025-title7-vol4-sec273-11.xml",
     )
 
     def formula(spm_unit, period, parameters):
@@ -50,10 +50,21 @@ class snap_dependent_care_deduction(Variable):
                 # Spread the annual bill evenly and deduct the subsidy in the
                 # month it pays. Other subsidy amounts keep their usual periods.
                 gross = add(spm_unit, period, ["pre_subsidy_childcare_expenses"])
-                other_subsidies = spm_unit("child_care_subsidies", period) - spm_unit(
-                    "tn_child_care_subsidies", period
+                tn_annual = spm_unit("tn_child_care_subsidies", year)
+                tn_monthly = spm_unit("tn_ccap", period)
+                tn_total = add(spm_unit, year, ["tn_ccap"])
+                # If a reform pays without a monthly schedule, spread it evenly.
+                tn_month_share = np.divide(
+                    tn_monthly,
+                    tn_total,
+                    out=np.full_like(tn_monthly, 1 / MONTHS_IN_YEAR),
+                    where=tn_total != 0,
                 )
-                paid = max_(gross - other_subsidies - spm_unit("tn_ccap", period), 0)
+                other_subsidies = (
+                    spm_unit("child_care_subsidies", period)
+                    - tn_annual / MONTHS_IN_YEAR
+                )
+                paid = max_(gross - other_subsidies - tn_annual * tn_month_share, 0)
                 childcare = where(in_tennessee, paid, childcare)
         expenses = childcare + spm_unit("care_expenses", period)
         share = spm_unit("snap_expense_counted_share", period)

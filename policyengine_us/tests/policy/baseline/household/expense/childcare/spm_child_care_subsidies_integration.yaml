@@ -302,7 +302,7 @@
 - name: Tennessee, paying from October 2024
   period: 2024
   absolute_error_margin: 0.01
-  input:
+  input: &tennessee_october
     people:
       parent:
         age: 30
@@ -340,6 +340,20 @@
     snap_dependent_care_deduction:
       2024-01: 1_666.67
       2024-10: 765.33
+
+- name: Tennessee SNAP respects repeal of the annual state subsidy
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *tennessee_october
+    gov.abolitions.tn_child_care_subsidies: true
+  output:
+    # Repeal leaves the full 20,000 bill. Each month costs 20,000 / 12.
+    child_care_subsidies: 0
+    childcare_expenses: 20_000
+    snap_dependent_care_deduction:
+      2024-01: 1_666.67
+      2024-10: 1_666.67
 
 - name: Texas enters the 2024 list using the model's East Texas copay fallback
   period: 2024
@@ -451,3 +465,27 @@
     spm_unit_capped_work_childcare_expenses: 20_000
     snap_dependent_care_deduction:
       2024-01: 1_666.67
+
+- name: A reported child care amount requires a child for SNAP and HUD
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    _dataset_inputs: true
+    age: 40
+    state_code: NY
+    child_care_subsidies: 0
+    spm_unit_pre_subsidy_childcare_expenses: 5_000
+    spm_unit_work_expenses: 0
+    spm_unit_head_spouse_earned_cap: 24_000
+    snap_expense_counted_share: 1
+    hud_annual_income: 24_000
+    hud_countable_earned_income: 24_000
+  output:
+    # 7 CFR 273.9(d)(4) and 24 CFR 5.611(a)(4) give no child care
+    # deduction for an adult alone. HUD subtracts 0 from 24,000.
+    childcare_expenses: 0
+    snap_dependent_care_deduction:
+      2026-01: 0
+    hud_adjusted_income: 24_000
+    # The SPM keeps min(0 + 5,000, 24,000) from the reported payment.
+    spm_unit_capped_work_childcare_expenses: 5_000
