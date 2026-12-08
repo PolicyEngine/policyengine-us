@@ -16,7 +16,7 @@
     medicaid_ltss_community_spouse_shelter_expenses: 3_000
   output:
     medicaid_ltss_financial_pathway: SPECIAL_INCOME
-    medicaid_ltss_mmmna: 4_066.5
+    medicaid_ltss_mmmna: 4_066.78
     is_medicaid_ltss_income_eligible: false
     is_medicaid_ltss_financial_threshold_eligible: false
 
@@ -590,7 +590,7 @@
           2026: WA
   output:
     medicaid_ltss_csra:
-    - 162660
+    - 162671.12
     - 72529
     - 72529
     is_medicaid_ltss_income_eligible:
@@ -609,3 +609,452 @@
     - true
     - false
     - false
+
+- name: Case 13, New Jersey, Florida, and Colorado composite screens pass eligible institutional applicants and fail closed for HCBS, couple budgets, non-ABD, and NJ same-facility couples.
+  period: 2026-07
+  input:
+    people:
+      nj_pass:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1
+      fl_pass:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_985
+        medicaid_ltss_interest_income: 5
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      co_pass:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_long_term_care_insurance_income: 100
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1
+      nj_hcbs_fail:
+        medicaid_ltss_setting: HCBS
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      fl_couple_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      co_non_abd_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nj_same_a_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      nj_same_b_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [nj_pass]}
+      m2: {members: [fl_pass]}
+      m3: {members: [co_pass]}
+      m4: {members: [nj_hcbs_fail]}
+      m5: {members: [fl_couple_fail]}
+      m6: {members: [co_non_abd_fail]}
+      m_nj_same:
+        members: [nj_same_a_fail, nj_same_b_fail]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      h_nj:
+        members: [nj_pass, nj_hcbs_fail, nj_same_a_fail, nj_same_b_fail]
+        state_code: {2026: NJ}
+      h_fl:
+        members: [fl_pass, fl_couple_fail]
+        state_code: {2026: FL}
+      h_co:
+        members: [co_pass, co_non_abd_fail]
+        state_code: {2026: CO}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, true, true, false, false, false, false, false]
+
+- name: Case 14, Ohio, Oregon, and Alabama composite institutional eligibility.
+  period: 2026-01
+  input:
+    people:
+      oh_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 750_000
+        medicaid_ltss_home_ownership_share: 1
+      oh_non_abd_child_eligible:
+        # OAC 5160:1-6-03.1(B) & SPA OH-24-0013 p. 51: non-ABD institutional
+        # child passes the composite financial threshold screen.
+        age: {2026: 17}
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+        medicaid_ltss_individual_countable_resources: 1_500
+      or_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 3_500
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 750_000
+        medicaid_ltss_home_ownership_share: 1
+      al_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      or_fail_partial_qit:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 750_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [oh_eligible]}
+      m2: {members: [oh_non_abd_child_eligible]}
+      m3: {members: [or_eligible]}
+      m4: {members: [al_eligible]}
+      m5: {members: [or_fail_partial_qit]}
+    households:
+      h_oh:
+        members: [oh_eligible, oh_non_abd_child_eligible]
+        state_code: {2026: OH}
+      h_or:
+        members: [or_eligible, or_fail_partial_qit]
+        state_code: {2026: OR}
+      h_al:
+        members: [al_eligible]
+        state_code: {2026: AL}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, true, true, true, false]
+
+
+- name: Case 15, Georgia, Indiana, and Idaho composite institutional eligibility.
+  period: 2026-01
+  input:
+    people:
+      ga_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_981.99
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ga_fail_at_cap:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      in_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      id_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      id_hospital_fail:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_individual_countable_resources: 2_000
+    marital_units:
+      m1: {members: [ga_eligible]}
+      m2: {members: [ga_fail_at_cap]}
+      m3: {members: [in_eligible]}
+      m4: {members: [id_eligible]}
+      m5: {members: [id_hospital_fail]}
+    households:
+      h_ga: {members: [ga_eligible, ga_fail_at_cap], state_code: {2026: GA}}
+      h_in: {members: [in_eligible], state_code: {2026: IN}}
+      h_id: {members: [id_eligible, id_hospital_fail], state_code: {2026: ID}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible:
+      [true, false, true, true, false]
+
+- name: Case 16, Arizona, Tennessee, and New Mexico composite institutional eligibility.
+  period: 2026-01
+  input:
+    people:
+      az_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_community_spouse_countable_income: 1_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 100_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      tn_composite_passes:
+        # 20 CFR 416.1103(b)(1), Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(b)61.(i),
+        # and SPA TN-25-0007 pp. 44-45: VA Aid & Attendance ($150) is excluded from
+        # gross countable income ($3,100 - $150 = $2,950 <= $2,982).
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_100
+        medicaid_ltss_va_aid_and_attendance_income: 150
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_composite_passes:
+        # Approved State Plan p. 152, 42 USC 1396b(f)(4)(C), 42 CFR 435.1005:
+        # inclusive <= 300% SSI ($2,982) gross cap without section 1382a(b) disregards.
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_composite_above_cap_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+    households:
+      h_az:
+        members: [az_composite_passes]
+        state_code: {2026: AZ}
+      h_tn:
+        members: [tn_composite_passes]
+        state_code: {2026: TN}
+      h_nm:
+        members: [nm_composite_passes, nm_composite_above_cap_fails]
+        state_code: {2026: NM}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false]
+
+- name: Case 17, South Dakota, Alaska, and Mississippi composite institutional eligibility.
+  period: 2026-07
+  input:
+    people:
+      sd_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ak_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_individual_countable_resources: 2_000
+        medicaid_ltss_non_delaware_community_spouse_countable_resources: 162_660
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_981.99
+        medicaid_ltss_individual_countable_resources: 4_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_exact_cap_fails:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+        medicaid_ltss_individual_countable_resources: 4_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_hospital_composite_passes:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+        medicaid_ltss_individual_countable_resources: 4_000
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [sd_composite_passes]}
+      m2: {members: [ak_composite_passes]}
+      m3: {members: [ms_nf_composite_passes]}
+      m4: {members: [ms_nf_exact_cap_fails]}
+      m5: {members: [ms_hospital_composite_passes]}
+    households:
+      h_sd: {members: [sd_composite_passes], state_code: {2026: SD}}
+      h_ak: {members: [ak_composite_passes], state_code: {2026: AK}}
+      h_ms:
+        members: [ms_nf_composite_passes, ms_nf_exact_cap_fails, ms_hospital_composite_passes]
+        state_code: {2026: MS}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true, false, true]
+
+
+- name: Case 18, Full financial-threshold screen end-to-end for Oklahoma, Kentucky, and Arkansas.
+  period: 2026-01
+  input:
+    people:
+      ok_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 5_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ky_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 600
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ar_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 4_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [ok_eligible]}
+      m2: {members: [ky_eligible]}
+      m3: {members: [ar_eligible]}
+    households:
+      h_ok: {members: [ok_eligible], state_code: {2026: OK}}
+      h_ky: {members: [ky_eligible], state_code: {2026: KY}}
+      h_ar: {members: [ar_eligible], state_code: {2026: AR}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true]
+
+- name: Case 19, Full financial-threshold screen end-to-end for Iowa, Nevada, and South Carolina.
+  period: 2026-07
+  input:
+    people:
+      ia_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 5_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 2_500
+        medicaid_ltss_individual_countable_resources: 1_800
+        medicaid_ltss_home_market_value: 700_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nv_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        medicaid_ltss_community_spouse_countable_income: 1_500
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 100_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 162_660
+        medicaid_ltss_home_market_value: 720_000
+        medicaid_ltss_home_ownership_share: 1.0
+      sc_eligible:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_200
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization: 200_000
+        medicaid_ltss_countable_resources: 2_000
+        medicaid_ltss_community_spouse_countable_resources: 100_000
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [ia_eligible]}
+      m2: {members: [nv_eligible]}
+      m3: {members: [sc_eligible]}
+    households:
+      h_ia: {members: [ia_eligible], state_code: {2026: IA}}
+      h_nv: {members: [nv_eligible], state_code: {2026: NV}}
+      h_sc: {members: [sc_eligible], state_code: {2026: SC}}
+  output:
+    is_medicaid_ltss_financial_threshold_eligible: [true, true, true]

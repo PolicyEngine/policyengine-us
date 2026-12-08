@@ -86,3 +86,27 @@
           2026: TX
   output:
     medicaid_ltss_special_income_limit: [0, 0]
+
+- name: Case 3, New Jersey, Florida, and Colorado set 300% individual special income limits and zero for couples.
+  period: 2026-07
+  input:
+    people:
+      nj_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      nj_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+      fl_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      fl_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+      co_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      co_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+    marital_units:
+      m1: {members: [nj_1]}
+      m2: {members: [nj_2]}
+      m3: {members: [fl_1]}
+      m4: {members: [fl_2]}
+      m5: {members: [co_1]}
+      m6: {members: [co_2]}
+    households:
+      h_nj: {members: [nj_1, nj_2], state_code: {2026: NJ}}
+      h_fl: {members: [fl_1, fl_2], state_code: {2026: FL}}
+      h_co: {members: [co_1, co_2], state_code: {2026: CO}}
+  output:
+    medicaid_ltss_special_income_limit: [2_982, 0, 2_982, 0, 2_982, 0]
