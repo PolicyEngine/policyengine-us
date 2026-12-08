@@ -321,8 +321,7 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    # Kansas's election is not yet researched and keeps 0: only the pregnant
-    # member's own household grows.
+    # Kansas's value is 0: only the pregnant member's own household grows.
     medicaid_household_size: [3, 4, 3]
     medicaid_household_pregnancies: [0, 1, 0]
 
@@ -432,8 +431,8 @@
     medicaid_household_pregnancies: [1, 1, 1]
 
 # 42 CFR 435.603(b)'s middle option counts a pregnant woman as 2 people in the
-# other members' households, however many children she expects. No researched
-# state elects it, so the case sets New Jersey's value to 1.
+# other members' households, however many children she expects. No state's value
+# is 1, so the case sets New Jersey's value to 1.
 - name: Case 11, a state counting a pregnant member as herself plus one adds one child for twins.
   period: 2026
   input:
@@ -456,3 +455,344 @@
     # person1 counts his wife as 2 people; she counts herself plus both twins.
     medicaid_household_pregnancies: [1, 2]
     medicaid_household_size: [3, 4]
+
+# Each state's value follows its state plan page S10, MAGI-Based Income
+# Methodologies. These states select "herself, plus the number of children
+# she is expected to deliver" for the other members of the pregnant woman's
+# household. Twins separate that choice from "herself, plus one".
+- name: Case 12, 32 states count a wife's twins in her husband's household.
+  period: 2026
+  input:
+    people:
+      # Alabama
+      person1: {age: 30, employment_income: 40_000}
+      person2: {age: 29, current_pregnancies: 2}
+      # Arkansas
+      person3: {age: 30, employment_income: 40_000}
+      person4: {age: 29, current_pregnancies: 2}
+      # Colorado
+      person5: {age: 30, employment_income: 40_000}
+      person6: {age: 29, current_pregnancies: 2}
+      # District of Columbia
+      person7: {age: 30, employment_income: 40_000}
+      person8: {age: 29, current_pregnancies: 2}
+      # Delaware
+      person9: {age: 30, employment_income: 40_000}
+      person10: {age: 29, current_pregnancies: 2}
+      # Florida
+      person11: {age: 30, employment_income: 40_000}
+      person12: {age: 29, current_pregnancies: 2}
+      # Iowa
+      person13: {age: 30, employment_income: 40_000}
+      person14: {age: 29, current_pregnancies: 2}
+      # Idaho
+      person15: {age: 30, employment_income: 40_000}
+      person16: {age: 29, current_pregnancies: 2}
+      # Illinois
+      person17: {age: 30, employment_income: 40_000}
+      person18: {age: 29, current_pregnancies: 2}
+      # Kentucky
+      person19: {age: 30, employment_income: 40_000}
+      person20: {age: 29, current_pregnancies: 2}
+      # Massachusetts
+      person21: {age: 30, employment_income: 40_000}
+      person22: {age: 29, current_pregnancies: 2}
+      # Maryland
+      person23: {age: 30, employment_income: 40_000}
+      person24: {age: 29, current_pregnancies: 2}
+      # Michigan
+      person25: {age: 30, employment_income: 40_000}
+      person26: {age: 29, current_pregnancies: 2}
+      # Minnesota
+      person27: {age: 30, employment_income: 40_000}
+      person28: {age: 29, current_pregnancies: 2}
+      # Mississippi
+      person29: {age: 30, employment_income: 40_000}
+      person30: {age: 29, current_pregnancies: 2}
+      # Montana
+      person31: {age: 30, employment_income: 40_000}
+      person32: {age: 29, current_pregnancies: 2}
+      # North Dakota
+      person33: {age: 30, employment_income: 40_000}
+      person34: {age: 29, current_pregnancies: 2}
+      # Nebraska
+      person35: {age: 30, employment_income: 40_000}
+      person36: {age: 29, current_pregnancies: 2}
+      # New Hampshire
+      person37: {age: 30, employment_income: 40_000}
+      person38: {age: 29, current_pregnancies: 2}
+      # New Mexico
+      person39: {age: 30, employment_income: 40_000}
+      person40: {age: 29, current_pregnancies: 2}
+      # New York
+      person41: {age: 30, employment_income: 40_000}
+      person42: {age: 29, current_pregnancies: 2}
+      # Ohio
+      person43: {age: 30, employment_income: 40_000}
+      person44: {age: 29, current_pregnancies: 2}
+      # Oklahoma
+      person45: {age: 30, employment_income: 40_000}
+      person46: {age: 29, current_pregnancies: 2}
+      # Oregon
+      person47: {age: 30, employment_income: 40_000}
+      person48: {age: 29, current_pregnancies: 2}
+      # Pennsylvania
+      person49: {age: 30, employment_income: 40_000}
+      person50: {age: 29, current_pregnancies: 2}
+      # Rhode Island
+      person51: {age: 30, employment_income: 40_000}
+      person52: {age: 29, current_pregnancies: 2}
+      # South Dakota
+      person53: {age: 30, employment_income: 40_000}
+      person54: {age: 29, current_pregnancies: 2}
+      # Texas
+      person55: {age: 30, employment_income: 40_000}
+      person56: {age: 29, current_pregnancies: 2}
+      # Utah
+      person57: {age: 30, employment_income: 40_000}
+      person58: {age: 29, current_pregnancies: 2}
+      # Vermont
+      person59: {age: 30, employment_income: 40_000}
+      person60: {age: 29, current_pregnancies: 2}
+      # Washington
+      person61: {age: 30, employment_income: 40_000}
+      person62: {age: 29, current_pregnancies: 2}
+      # Wisconsin
+      person63: {age: 30, employment_income: 40_000}
+      person64: {age: 29, current_pregnancies: 2}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+      tax_unit3: {members: [person5, person6]}
+      tax_unit4: {members: [person7, person8]}
+      tax_unit5: {members: [person9, person10]}
+      tax_unit6: {members: [person11, person12]}
+      tax_unit7: {members: [person13, person14]}
+      tax_unit8: {members: [person15, person16]}
+      tax_unit9: {members: [person17, person18]}
+      tax_unit10: {members: [person19, person20]}
+      tax_unit11: {members: [person21, person22]}
+      tax_unit12: {members: [person23, person24]}
+      tax_unit13: {members: [person25, person26]}
+      tax_unit14: {members: [person27, person28]}
+      tax_unit15: {members: [person29, person30]}
+      tax_unit16: {members: [person31, person32]}
+      tax_unit17: {members: [person33, person34]}
+      tax_unit18: {members: [person35, person36]}
+      tax_unit19: {members: [person37, person38]}
+      tax_unit20: {members: [person39, person40]}
+      tax_unit21: {members: [person41, person42]}
+      tax_unit22: {members: [person43, person44]}
+      tax_unit23: {members: [person45, person46]}
+      tax_unit24: {members: [person47, person48]}
+      tax_unit25: {members: [person49, person50]}
+      tax_unit26: {members: [person51, person52]}
+      tax_unit27: {members: [person53, person54]}
+      tax_unit28: {members: [person55, person56]}
+      tax_unit29: {members: [person57, person58]}
+      tax_unit30: {members: [person59, person60]}
+      tax_unit31: {members: [person61, person62]}
+      tax_unit32: {members: [person63, person64]}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3, person4]}
+      marital_unit3: {members: [person5, person6]}
+      marital_unit4: {members: [person7, person8]}
+      marital_unit5: {members: [person9, person10]}
+      marital_unit6: {members: [person11, person12]}
+      marital_unit7: {members: [person13, person14]}
+      marital_unit8: {members: [person15, person16]}
+      marital_unit9: {members: [person17, person18]}
+      marital_unit10: {members: [person19, person20]}
+      marital_unit11: {members: [person21, person22]}
+      marital_unit12: {members: [person23, person24]}
+      marital_unit13: {members: [person25, person26]}
+      marital_unit14: {members: [person27, person28]}
+      marital_unit15: {members: [person29, person30]}
+      marital_unit16: {members: [person31, person32]}
+      marital_unit17: {members: [person33, person34]}
+      marital_unit18: {members: [person35, person36]}
+      marital_unit19: {members: [person37, person38]}
+      marital_unit20: {members: [person39, person40]}
+      marital_unit21: {members: [person41, person42]}
+      marital_unit22: {members: [person43, person44]}
+      marital_unit23: {members: [person45, person46]}
+      marital_unit24: {members: [person47, person48]}
+      marital_unit25: {members: [person49, person50]}
+      marital_unit26: {members: [person51, person52]}
+      marital_unit27: {members: [person53, person54]}
+      marital_unit28: {members: [person55, person56]}
+      marital_unit29: {members: [person57, person58]}
+      marital_unit30: {members: [person59, person60]}
+      marital_unit31: {members: [person61, person62]}
+      marital_unit32: {members: [person63, person64]}
+    families:
+      family1: {members: [person1, person2]}
+      family2: {members: [person3, person4]}
+      family3: {members: [person5, person6]}
+      family4: {members: [person7, person8]}
+      family5: {members: [person9, person10]}
+      family6: {members: [person11, person12]}
+      family7: {members: [person13, person14]}
+      family8: {members: [person15, person16]}
+      family9: {members: [person17, person18]}
+      family10: {members: [person19, person20]}
+      family11: {members: [person21, person22]}
+      family12: {members: [person23, person24]}
+      family13: {members: [person25, person26]}
+      family14: {members: [person27, person28]}
+      family15: {members: [person29, person30]}
+      family16: {members: [person31, person32]}
+      family17: {members: [person33, person34]}
+      family18: {members: [person35, person36]}
+      family19: {members: [person37, person38]}
+      family20: {members: [person39, person40]}
+      family21: {members: [person41, person42]}
+      family22: {members: [person43, person44]}
+      family23: {members: [person45, person46]}
+      family24: {members: [person47, person48]}
+      family25: {members: [person49, person50]}
+      family26: {members: [person51, person52]}
+      family27: {members: [person53, person54]}
+      family28: {members: [person55, person56]}
+      family29: {members: [person57, person58]}
+      family30: {members: [person59, person60]}
+      family31: {members: [person61, person62]}
+      family32: {members: [person63, person64]}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+      spm_unit3: {members: [person5, person6]}
+      spm_unit4: {members: [person7, person8]}
+      spm_unit5: {members: [person9, person10]}
+      spm_unit6: {members: [person11, person12]}
+      spm_unit7: {members: [person13, person14]}
+      spm_unit8: {members: [person15, person16]}
+      spm_unit9: {members: [person17, person18]}
+      spm_unit10: {members: [person19, person20]}
+      spm_unit11: {members: [person21, person22]}
+      spm_unit12: {members: [person23, person24]}
+      spm_unit13: {members: [person25, person26]}
+      spm_unit14: {members: [person27, person28]}
+      spm_unit15: {members: [person29, person30]}
+      spm_unit16: {members: [person31, person32]}
+      spm_unit17: {members: [person33, person34]}
+      spm_unit18: {members: [person35, person36]}
+      spm_unit19: {members: [person37, person38]}
+      spm_unit20: {members: [person39, person40]}
+      spm_unit21: {members: [person41, person42]}
+      spm_unit22: {members: [person43, person44]}
+      spm_unit23: {members: [person45, person46]}
+      spm_unit24: {members: [person47, person48]}
+      spm_unit25: {members: [person49, person50]}
+      spm_unit26: {members: [person51, person52]}
+      spm_unit27: {members: [person53, person54]}
+      spm_unit28: {members: [person55, person56]}
+      spm_unit29: {members: [person57, person58]}
+      spm_unit30: {members: [person59, person60]}
+      spm_unit31: {members: [person61, person62]}
+      spm_unit32: {members: [person63, person64]}
+    households:
+      household1: {members: [person1, person2], state_code: AL}
+      household2: {members: [person3, person4], state_code: AR}
+      household3: {members: [person5, person6], state_code: CO}
+      household4: {members: [person7, person8], state_code: DC}
+      household5: {members: [person9, person10], state_code: DE}
+      household6: {members: [person11, person12], state_code: FL}
+      household7: {members: [person13, person14], state_code: IA}
+      household8: {members: [person15, person16], state_code: ID}
+      household9: {members: [person17, person18], state_code: IL}
+      household10: {members: [person19, person20], state_code: KY}
+      household11: {members: [person21, person22], state_code: MA}
+      household12: {members: [person23, person24], state_code: MD}
+      household13: {members: [person25, person26], state_code: MI}
+      household14: {members: [person27, person28], state_code: MN}
+      household15: {members: [person29, person30], state_code: MS}
+      household16: {members: [person31, person32], state_code: MT}
+      household17: {members: [person33, person34], state_code: ND}
+      household18: {members: [person35, person36], state_code: NE}
+      household19: {members: [person37, person38], state_code: NH}
+      household20: {members: [person39, person40], state_code: NM}
+      household21: {members: [person41, person42], state_code: NY}
+      household22: {members: [person43, person44], state_code: OH}
+      household23: {members: [person45, person46], state_code: OK}
+      household24: {members: [person47, person48], state_code: OR}
+      household25: {members: [person49, person50], state_code: PA}
+      household26: {members: [person51, person52], state_code: RI}
+      household27: {members: [person53, person54], state_code: SD}
+      household28: {members: [person55, person56], state_code: TX}
+      household29: {members: [person57, person58], state_code: UT}
+      household30: {members: [person59, person60], state_code: VT}
+      household31: {members: [person61, person62], state_code: WA}
+      household32: {members: [person63, person64], state_code: WI}
+  output:
+    # Each husband counts himself, his wife and both expected children, as she
+    # does.
+    medicaid_household_pregnancies: [
+      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    ]
+    medicaid_household_size: [
+      4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+      4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+      4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+      4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    ]
+
+# Hawaii's first page S10 (HI-13-0007-MM3) counted the expected children for the
+# other members. Its replacement (HI-15-0002) counts just herself from
+# 2015-04-01. The annual formula reads the value in force on January 1, so 2015
+# follows the first page and 2016 the replacement.
+- name: Case 13, Hawaii counts a wife's twins in her husband's household in 2015.
+  period: 2015
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+      person2:
+        age: 29
+        current_pregnancies: 2
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_filer: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    medicaid_household_pregnancies: [2, 2]
+    medicaid_household_size: [4, 4]
+
+- name: Case 14, Hawaii counts a pregnant wife as one person in her husband's household from 2016.
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+      person2:
+        age: 29
+        current_pregnancies: 2
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_filer: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # The husband counts himself and his wife; she counts both of them and her
+    # twins.
+    medicaid_household_pregnancies: [0, 2]
+    medicaid_household_size: [2, 4]
