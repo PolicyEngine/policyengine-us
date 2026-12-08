@@ -5183,3 +5183,156 @@ def test_us_round43_regressions():
                 ],
             }
         )
+
+
+def test_us_round44_regressions():
+    """Round 44 US regressions (#1-#8): int16-overflow county axis, repeat NY/TX reassert, place-only move, unanchored 3-digit county move, conflicting state aliases, military+flag conflict, VI island-ZIP conflict."""
+    import numpy as np
+    import pandas as pd
+    from spm_calculator.errors import SPMInputError
+
+    from policyengine_us import Microsimulation, Simulation
+    from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
+
+    def _mk_yr(
+        year: int,
+        *,
+        employment_income: float = 25_000.0,
+        pre_subsidy_rent: float = 34_000.0,
+        receives_housing_assistance: bool = True,
+        **geo,
+    ):
+        units = ("tax_unit", "family", "spm_unit", "marital_unit", "household")
+        frames = {u: pd.DataFrame({f"{u}_id": [1]}) for u in units}
+        frames["spm_unit"]["receives_housing_assistance"] = [
+            receives_housing_assistance
+        ]
+        frames["household"] = frames["household"].assign(
+            household_weight=[1.0],
+            bedrooms=[2],
+            tenant_pays_utilities=[False],
+            **geo,
+        )
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "age": [35.0],
+                "employment_income": [employment_income],
+                "pre_subsidy_rent": [pre_subsidy_rent],
+                **{f"person_{u}_id": [1] for u in units},
+            }
+        )
+        return USSingleYearDataset(time_period=year, person=person, **frames)
+
+    # 1. County axis > 65535 (would overflow int16 to 1..2) raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {2026: 35}}},
+                "tax_units": {"t": {"members": ["p"]}},
+                "families": {"f": {"members": ["p"]}},
+                "spm_units": {"s": {"members": ["p"]}},
+                "marital_units": {"m": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "county",
+                            "min": 65537,
+                            "max": 65538,
+                            "count": 2,
+                            "period": 2026,
+                        }
+                    ]
+                ],
+            }
+        )
+
+    # 2. Reasserting NY twice on unanchored Westchester move keeps 36119 and 8.480315% rate
+    ms_ny2 = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    employment_income=60_000.0,
+                    receives_housing_assistance=False,
+                    state_fips=[36],
+                    county_fips=["36061"],
+                    place_fips=["51000"],
+                    in_nyc=[True],
+                ),
+                _mk_yr(
+                    2026,
+                    employment_income=60_000.0,
+                    receives_housing_assistance=False,
+                    state_fips=[36],
+                    county=["WESTCHESTER_COUNTY_NY"],
+                ),
+            ]
+        )
+    )
+    base_rate = float(ms_ny2.calculate("combined_sales_tax_rate", 2026).iloc[0])
+    ms_ny2.set_input("state_code", 2026, ["NY"])
+    ms_ny2.set_input("state_code", 2026, ["NY"])
+    assert ms_ny2.calculate("county_fips", 2026).tolist() == ["36119"]
+    assert float(
+        ms_ny2.calculate("combined_sales_tax_rate", 2026).iloc[0]
+    ) == pytest.approx(base_rate, abs=1e-6)
+    assert float(ms_ny2.calculate("ny_yonkers_income_tax", 2026).iloc[0]) == 0.0
+
+    # 3. Reasserting TX twice on numeric county_fips=48113.0 keeps SPMInputError
+    ms_tx2 = Microsimulation(
+        dataset=_mk_yr(
+            2026,
+            employment_income=60_000.0,
+            receives_housing_assistance=False,
+            county_fips=np.array([48113.0], dtype=object),
+        )
+    )
+    ms_tx2.set_input("state_code", 2026, ["TX"])
+    ms_tx2.set_input("state_code", 2026, ["TX"])
+    with pytest.raises(SPMInputError):
+        ms_tx2.calculate("spm_unit_spm_threshold", 2026)
+
+    # 4. 2025 Manhattan block -> 2026 place_fips="84000" stays in NY (Yonkers 36119), not Alaska
+    ms_p = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, block_geoid=["360610058001000"]),
+                _mk_yr(2026, place_fips=["84000"]),
+            ]
+        )
+    )
+    assert ms_p.calculate("county_fips", 2026).tolist() == ["36119"]
+    assert float(ms_p.calculate("housing_assistance", 2026).iloc[0]) > 20_000.0
+
+    # 5. Unanchored 2025 NY Westchester -> 2026 county_fips="061" + place_fips="51000" resolves to Manhattan 36061
+    ms_3dp = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, state_fips=[36], county_fips=["36119"]),
+                _mk_yr(2026, county_fips=["061"], place_fips=["51000"]),
+            ]
+        )
+    )
+    assert ms_3dp.calculate("county_fips", 2026).tolist() == ["36061"]
+    assert float(ms_3dp.calculate("housing_assistance", 2026).iloc[0]) > 20_000.0
+
+    # 6. Conflicting state aliases (state_fips=36 + state_code="CA") raise GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_yr(2026, state_fips=[36], state_code=["CA"]))
+
+    # 7. Military move paired with local flag in_nyc=True raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, block_geoid=["360610058001000"]),
+                    _mk_yr(2026, zip_code=["09012"], in_nyc=[True]),
+                ]
+            )
+        )
+
+    # 8. Standalone territorial dataset with mismatched island county (78020) and ZIP (00820) raises
+    with pytest.raises(GeographyConflictError):
+        Microsimulation(dataset=_mk_yr(2026, county_fips=["78020"], zip_code=["00820"]))
