@@ -83,10 +83,11 @@
     filing_status: SEPARATE
     age: 40
     wi_itemized_deduction_credit_contribution_base: 205_000
+    salt: 0
     charitable_cash_donations: 2_500
   output:
-    # Threshold 407,850 / 2 = 203,925. min(3% x (205,000 - 203,925),
-    # 80% x 2,500) = 32.25.
+    # Threshold 407,850 / 2 = 203,925. The gifts are the only limited
+    # deduction: min(3% x (205,000 - 203,925), 80% x 2,500) = 32.25.
     wi_itemized_deduction_credit_section_68_reduction: 32.25
 
 - name: Wisconsin counts mortgage interest above the federal $750,000 limit
