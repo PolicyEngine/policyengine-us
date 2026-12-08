@@ -1,3 +1,10 @@
+## [2.185.0] - 2026-12-08
+
+### Added
+
+- Add Iowa's capital gains deduction (IA 1040 Schedule 1, line 16) for the employee-owner stock phase-in and farm property and livestock sales from 2023.
+
+
 ## [2.184.2] - 2026-12-08
 
 ### Changed
