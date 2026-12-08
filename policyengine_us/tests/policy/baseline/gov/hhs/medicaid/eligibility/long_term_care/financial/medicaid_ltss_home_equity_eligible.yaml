@@ -2000,3 +2000,48 @@
       h_va: {members: [va_acute_span_exempt_pass, va_nf_control_fail], state_code: {2026: VA}}
   output:
     medicaid_ltss_home_equity_eligible: [true, false, true, false]
+
+- name: Case 40, Batch 9 Michigan, Wisconsin ($752,000 federal minimum over unamended $750,000 statute), and Rhode Island $752,000 home equity limits, acute-hospital exemptions, and resident-child exemption.
+  period: 2026-07
+  input:
+    people:
+      mi_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      mi_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1.0
+      wi_752k_pass:
+        # 42 U.S.C. § 1396p(f)(1)(C) & DHS Ops Memo DMS-OPS-2025-24 over Wis. Stat. § 49.47(4)(bc)1 ($750,000).
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wi_hosp_exempt:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wi_2008_non_grandfathered_fail:
+        # Conflict us-wi:medicaid-ltss-home-equity-grandfathering-cutoff: 2008 applicant (not pre-2006) fails at $900,000 under DRA § 6014(b) over WI MEH § 16.8.1.4.
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ri_child_under_21_exempt:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_home_occupied_by_child_under_21: true
+      ri_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [mi_pass]}
+      m2: {members: [mi_fail]}
+      m2b: {members: [wi_752k_pass]}
+      m3: {members: [wi_hosp_exempt]}
+      m3b: {members: [wi_2008_non_grandfathered_fail]}
+      m4: {members: [ri_child_under_21_exempt]}
+      m5: {members: [ri_fail]}
+    households:
+      h_mi: {members: [mi_pass, mi_fail], state_code: {2026: MI}}
+      h_wi: {members: [wi_752k_pass, wi_hosp_exempt, wi_2008_non_grandfathered_fail], state_code: {2026: WI}}
+      h_ri: {members: [ri_child_under_21_exempt, ri_fail], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, false]

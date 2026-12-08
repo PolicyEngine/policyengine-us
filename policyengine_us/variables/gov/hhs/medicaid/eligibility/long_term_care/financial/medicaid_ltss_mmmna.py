@@ -110,15 +110,15 @@ class medicaid_ltss_mmmna(Variable):
             period,
         )
 
-        minimum = where(
-            state == states.WA,
-            p.wa.mmmna.minimum,
-            p.federal.mmmna.minimum,
+        minimum = select(
+            [state == states.WA, state == states.WI],
+            [p.wa.mmmna.minimum, p.wi.mmmna.base],
+            default=p.federal.mmmna.minimum,
         )
-        shelter_threshold = where(
-            state == states.WA,
-            p.wa.mmmna.shelter_threshold,
-            p.federal.mmmna.minimum * p.federal.mmmna.shelter_threshold_rate,
+        shelter_threshold = select(
+            [state == states.WA, state == states.WI],
+            [p.wa.mmmna.shelter_threshold, p.wi.mmmna.shelter_base],
+            default=p.federal.mmmna.minimum * p.federal.mmmna.shelter_threshold_rate,
         )
         excess_shelter_expenses = max_(shelter_expenses - shelter_threshold, 0)
         formula_mmmna = min_(
