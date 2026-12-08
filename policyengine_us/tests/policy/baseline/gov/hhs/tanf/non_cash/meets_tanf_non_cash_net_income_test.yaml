@@ -755,8 +755,10 @@
         state_code:
           2026: NE
   output:
-    # ERP households "must meet both the ERP gross and net income
-    # standards" (475 NAC 3-003.02, item 4).
+    # ERP households "must meet the Expanded Resource Program income
+    # standards" (475 NAC 3-003.02(4)), and Neb. Rev. Stat.
+    # 68-1017.02(3)(b)(ii) "shall not increase the net income eligibility
+    # limit".
     meets_tanf_non_cash_net_income_test: false
 
 - name: Nebraska ERP household without an elderly or disabled member at the FY 2026 net standard meets the net income test.
