@@ -1151,6 +1151,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.MI) & raw_hosp)
             | ((state == states.WI) & raw_hosp)
             | ((state == states.RI) & raw_hosp)
+            | ((state == states.LA) & raw_hosp)
+            | ((state == states.WV) & raw_hosp)
+            | ((state == states.MD) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(
@@ -1164,6 +1167,12 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
                 & raw_hosp
             )
+        )
+        # Louisiana LDH H-841.4(D) & 42 U.S.C. § 1396p(f)(1)(A): full-month
+        # Medicare SNF coinsurance determinations are exempt from the Medicaid
+        # vendor-payment substantial home-equity bar.
+        la_snf_coinsurance_exempt = (state == states.LA) & person(
+            "la_medicaid_ltss_medicare_snf_full_month_coinsurance", period
         )
         # Deficit Reduction Act of 2005 § 6014(b) (P.L. 109-171, 120 Stat. 65):
         # nationally, beneficiaries whose eligibility for LTSS is based on an
@@ -1188,6 +1197,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             )
             | or_dependent_relative
             | acute_hospital_only_exempt
+            | la_snf_coinsurance_exempt
             | pre_2006_grandfathered_exempt
         )
 

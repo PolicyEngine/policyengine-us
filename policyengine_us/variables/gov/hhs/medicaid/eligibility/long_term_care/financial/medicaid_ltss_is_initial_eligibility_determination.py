@@ -26,7 +26,13 @@ class medicaid_ltss_is_initial_eligibility_determination(Variable):
         "first application in a later calendar month). In Washington, "
         "set true again for a new determination after a break of at least "
         "30 consecutive days, and supply the new most-recent-period "
-        "snapshot under WAC 182-513-1350(3)(b)(vi)(A) and 182-513-1355."
+        "snapshot under WAC 182-513-1350(3)(b)(vi)(A) and 182-513-1355. "
+        "In Maryland, explicitly setting this variable to true for a month "
+        "anchors the start of the 6-month period under consideration for "
+        "COMAR 10.09.24.04-1C, 10.09.24.07J(14)-(15) infrequent/irregular "
+        "income exclusions, and 10.09.24.10D(8) spend-down budgeting; "
+        "subsequent continuing institutional months (false) measure elapsed "
+        "months modulo 6 from that explicit application anchor."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm",
