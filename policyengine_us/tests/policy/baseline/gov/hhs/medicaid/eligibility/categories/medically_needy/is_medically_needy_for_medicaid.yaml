@@ -1605,3 +1605,34 @@
     medicaid_medically_needy_income_from_spouse: [128, 0, 0]
     medicaid_medically_needy_income_limit: [2_599.92, 2_599.92, 1_299.96]
     is_medically_needy_for_medicaid: [true, false, false]
+
+- name: Connecticut couple meets the October 2024 medically needy limit after spenddown.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_income: 15_000
+        medicaid_medically_needy_medical_expenses: 8_460
+        ssi_countable_resources: 1_000
+        is_optional_senior_or_disabled_for_medicaid: false
+      person2:
+        age: 68
+        ssi_countable_income: 15_000
+        medicaid_medically_needy_medical_expenses: 8_460
+        ssi_countable_resources: 1_000
+        is_optional_senior_or_disabled_for_medicaid: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # CT-24-0026, p. 7: $1,090 x 12 = $13,080, equal to annual
+    # countable income after medical expenses (2 x ($15,000 - $8,460)).
+    is_medically_needy_for_medicaid: [true, true]
