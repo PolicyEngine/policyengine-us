@@ -9224,6 +9224,40 @@ candidates:
   note: PE-US sums each of the four sources over the head and spouse and floors each sum at zero (mt_military_retirement_exemption.py).
     The cases "A business loss does not reduce wages in the earned income limit" and "A loss in one sole proprietorship offsets
     income from another before the floor" in mt_military_retirement_exemption.yaml pin the reading.
+- id: us-mt:military-retirement-exemption-first-eligibility-year
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: When does the five-year exemption window begin for a taxpayer who lived in Montana before July 1, 2023
+    and first received a military pension after 2024?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(9)(a)(ii) and (9)(b)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Exemption, PDF page 2
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=2
+  readings:
+    statute: A retiree who established Montana residency before receiving a pension and remained a resident first meets
+      (9)(a)(ii) in the year the pension begins. Subsection (9)(b) gives the retiree five consecutive years from first
+      eligibility.
+    other: The instructions give eligible retirees who lived in Montana before July 1, 2023 a five-year window starting
+      in 2024 and ending in 2028. A literal reading applies that window even when the retiree's first pension arrives later.
+  example: A Montana resident since 2020 first receives a military pension in 2025. For 2029 the retiree has $30,000 of
+    pension income and $50,000 of qualifying wages. Under the statute, 2029 is the fifth year and the subtraction is
+    min(0.5 × $30,000, $50,000) = $15,000. Under the booklet's fixed window, the subtraction is $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption_first_year.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: The case "A first pension in 2025 starts the five-year eligibility window" in mt_military_retirement_exemption.yaml
+    pins the statute's reading with a first eligible year of 2025. The booklet excerpt is in
+    source_conflicts/sources/us-mt/form-wmre-2025.txt.
 - id: us-mt:military-retirement-exemption-schedule-e-income
   program: income-tax
   years:
@@ -9235,7 +9269,7 @@ candidates:
   sources:
   - kind: statute
     citation: MCA 15-30-2120(8)(b)
-    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
   - kind: regulation
     citation: ARM 42.15.1501(2)
     url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3
@@ -9246,20 +9280,17 @@ candidates:
     citation: 2025 Form WMRE instructions, line 4, PDF page 3
     url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
   readings:
-    statute: (8)(b) counts "wages, salary, tips, and other compensation for services performed in the state", "net income
-      from a trade, business, profession, or occupation carried on in the state" and "net income from farming activities carried
-      on in the state". ARM 42.15.1501(2) adds that the term "does not include income from any passive activity as that term
-      is defined in 26 USC 469(c)". Rental activity is generally passive. A real estate professional who materially
-      participates in a Montana rental business can have qualifying income from that business (IRS Publication 925, Real
-      Estate Professional). The form's own line 4 label is "Montana source partnership and S corporation income".
-    other: The line 4 instruction says "Residents actively engaged in a business as an owner of a partnership or S corporation,
-      enter the amount from Form 1040, Schedule 1, line 5". That line also carries rental real estate, royalties, estates,
-      trusts and Form 4835 farm rent, so all of it would count.
-  example: A 2026 retiree with $30,000 of military retired pay, $20,000 of passive rents, $10,000 of Form 4835 farm rent and
-    $10,000 of estate income, and no other earnings, subtracts $0 under the statute and min(0.5 × 30,000, 40,000) = $15,000 if all
-    of Schedule 1 line 5 counts.
+    statute: MCA 15-30-2120(8)(b) counts net income from a Montana business. ARM 42.15.1501(2) excludes passive activity
+      under 26 USC 469(c), so only nonpassive partnership or S corporation income counts toward Form WMRE line 4.
+    other: The line 4 instruction directs a resident actively engaged in a partnership or S corporation to enter Form
+      1040 Schedule 1 line 5. That line also carries rental real estate, royalties, estates, trusts and Form 4835 farm
+      rent. The full-line reading counts all those amounts for an active owner.
+  example: In 2026 a retiree actively engaged in a Montana partnership receives $30,000 of military retired pay and
+    $10,000 of nonpassive partnership income. The retiree also receives $10,000 each of passive rent, Form 4835 farm rent
+    and estate income, with no other earnings. The statute gives min(0.5 × $30,000, $10,000) = $10,000. The full-line
+    reading gives min(0.5 × $30,000, $40,000) = $15,000.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
     - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_nonpassive_partnership_s_corp_income.py
@@ -9270,9 +9301,10 @@ candidates:
   note: The estimate excludes reported passive partnership and S corporation income and uses a separate entry for
     nonpassive Montana rental business income. Unclassified rents, royalties, Form 4835 rent and estate income remain
     outside the estimate. Enter the statutory cap in mt_military_retirement_montana_source_wage_income_override if the
-    estimate omits qualifying income or includes income that does not qualify. The cases "Rents, royalties, farm rent and
-    estate income are not earned income", "Passive partnership and S corporation income does not count" and "Nonpassive
-    Montana rental business income raises the wage cap" in mt_military_retirement_exemption.yaml pin the reading.
+    estimate omits qualifying income or includes income that does not qualify. The cases "Only active Montana partnership
+    income counts from Schedule 1 line 5", "Rents, royalties, farm rent and estate income are not earned income", "Passive
+    partnership and S corporation income does not count" and "Nonpassive Montana rental business income raises the wage cap"
+    in mt_military_retirement_exemption.yaml pin the reading.
 - id: us-mt:military-retirement-exemption-wage-location
   program: income-tax
   years:

@@ -1105,3 +1105,55 @@
     mt_military_retirement_exemption: 0
     mt_subtractions: 0
     mt_taxable_income_joint: 63_900
+
+- name: First year alone excludes the previous year
+  period: 2026
+  input:
+    state_name: {2025: MT, 2026: MT}
+    military_retirement_pay: {2025: 30_000, 2026: 30_000}
+    employment_income: {2025: 50_000, 2026: 50_000}
+    mt_military_retirement_exemption_first_year: 2026
+  output:
+    # The window opens in 2026. The cap exceeds half of 30,000.
+    mt_military_retirement_exemption: {2025: 0, 2026: 15_000}
+
+- name: Reported overlap cannot exceed the saved subtraction
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    mt_other_subtractions: 15_000
+    mt_military_retirement_exemption_in_other_subtractions: 20_000
+  output:
+    # Remove only the saved 15,000. Taxable income is 80,000 - 16,100 - 15,000.
+    mt_military_retirement_exemption: 15_000
+    mt_subtractions: 15_000
+    mt_taxable_income_joint: 48_900
+
+- name: Only active Montana partnership income counts from Schedule 1 line 5
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    partnership_s_corp_income: 10_000
+    rental_income: 10_000
+    farm_rent_income: 10_000
+    estate_income: 10_000
+  output:
+    # An active owner has 10,000 of Montana business income, capping the
+    # exemption below half of the 30,000 pension.
+    mt_military_retirement_exemption: 10_000
+
+- name: A first pension in 2025 starts the five-year eligibility window
+  period: 2029
+  input:
+    state_name: MT
+    military_retirement_pay: {2025: 30_000, 2029: 30_000}
+    employment_income: {2025: 50_000, 2029: 50_000}
+    mt_military_retirement_exemption_first_year: 2025
+  output:
+    # The filer has lived in Montana since 2020. First receipt in 2025 opens
+    # the window through 2029, when min(0.5 * 30,000, 50,000) = 15,000.
+    mt_military_retirement_exemption: 15_000
