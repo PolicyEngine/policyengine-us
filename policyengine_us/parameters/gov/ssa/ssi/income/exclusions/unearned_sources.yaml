@@ -9,8 +9,11 @@ values:
   # 1382b(a) follow that resource's own rule (POMS SI 00830.500 C) and can
   # stay countable. The inputs do not identify those resources, so all
   # interest and dividends are excluded.
-  # NOTE: ssi_unearned_income is annual and reads this list at the start of
-  # the year, so the model applies the exclusion from 2005.
+  # sources.unearned leaves the two out from the same date. Programs that
+  # count them add this list to ssi_unearned_income.
+  # NOTE: ssi_gross_unearned_income is annual and reads this list at the start
+  # of the year, as ssi_unearned_income reads sources.unearned, so the model
+  # applies the exclusion from 2005.
   2004-07-01:
     - dividend_income
     - interest_income

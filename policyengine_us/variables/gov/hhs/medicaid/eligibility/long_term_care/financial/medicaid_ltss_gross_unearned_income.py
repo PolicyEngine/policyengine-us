@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
@@ -171,7 +174,10 @@ class medicaid_ltss_gross_unearned_income(Variable):
                 ssi_unearned_value = _recover_cents(person("ssi_unearned_income", year))
             annual_default = np.maximum(ssi_unearned_value / float(MONTHS_IN_YEAR), 0.0)
             return where(use_annual, annual_default, np.maximum(reported, 0.0))
-        sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+        # SSI's list leaves out interest and dividends (20 CFR
+        # 416.1124(c)(22)). Each state's long-term care rule decides whether
+        # they count, so gross income keeps them.
+        sources = ssi_gross_unearned_sources(parameters, year)
         all_sources_are_vars = all(source in tbs_vars for source in sources)
 
         def _is_unmodified_leaf_base(var_name):

@@ -44,8 +44,8 @@
     dividend_income: 600
   output:
     # The exclusion applies to benefits payable from July 1, 2004 (P.L.
-    # 108-203, section 430(c)). ssi_unearned_income is annual and reads the
-    # exclusion list at the start of the year, so 2004 counts both sources.
+    # 108-203, section 430(c)). ssi_unearned_income is annual and reads its
+    # source list at the start of the year, so 2004 counts both sources.
     ssi_unearned_income: 6_000 + 1_200 + 600
     ssi_gross_unearned_income: 7_800
 
