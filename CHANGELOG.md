@@ -1,3 +1,10 @@
+## [2.183.1] - 2026-12-08
+
+### Fixed
+
+- Applied Alabama adjusted gross income to the state's charitable deduction limits, including the 0.5% floor from 2026.
+
+
 ## [2.183.0] - 2026-12-08
 
 ### Removed
