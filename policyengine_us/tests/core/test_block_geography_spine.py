@@ -6972,3 +6972,61 @@ def test_us_round61_regressions():
         )
         assert float(ami[0]) == pytest.approx(89_700.0, abs=1.0)
         assert float(lil[0]) == pytest.approx(47_600.0, abs=1.0)
+
+    # Round 62 P1 #1: Coarse 2024 county_fips="09001" followed by exact 2025 Greenwich block gets $31,320 FMR.
+    sim_ct_refine = Simulation(
+        situation={
+            "people": {"p": {"age": {2024: 35, 2025: 35}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "county_fips": {2024: "09001"},
+                    "block_geoid": {2025: "090010101011000"},
+                    "bedrooms": {2025: 2},
+                }
+            },
+        }
+    )
+    assert float(
+        sim_ct_refine.calculate("hud_fair_market_rent", 2025)[0]
+    ) == pytest.approx(31_320.0, abs=1.0)
+
+    # Round 62 P1 #2: Integer block_geoid=360610001001001 survives multi-year reindexing over stale state_code_str.
+    hh_2025_int_blk = pd.DataFrame(
+        {
+            "household_id": [1],
+            "block_geoid": [360610001001001],
+            "state_name": ["NY"],
+            "state_code_str": ["CA"],
+        }
+    )
+    out_int_blk = reconcile_us_household_frame_for_scoping(
+        hh_2026_blk,
+        2026,
+        requested_cols={"state_fips"},
+        multi_year_hh={2025: hh_2025_int_blk, 2026: hh_2026_blk},
+    )
+    assert out_int_blk["state_fips"].tolist() == [36, 48]
+
+    # Round 62 P1 #3: District-only 2027 move (CD 3603 + repeated ZIP 11362) activates Queens ZIP 11362 + NYC tax.
+    ms_cd_move = Microsimulation(
+        dataset=USMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    income=100_000.0,
+                    block_geoid=["060371011101000"],
+                    zip_code=["11362"],
+                ),
+                _mk_yr(2026, income=100_000.0, state_code=["IL"], zip_code=["11362"]),
+                _mk_yr(
+                    2027,
+                    income=100_000.0,
+                    congressional_district_geoid=[3603],
+                    zip_code=["11362"],
+                ),
+            ]
+        )
+    )
+    assert ms_cd_move.calculate("zip_code", 2027).tolist() == ["11362"]
+    assert float(ms_cd_move.calculate("nyc_income_tax", 2027).values[0]) > 3_000.0

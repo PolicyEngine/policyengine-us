@@ -898,8 +898,9 @@ def resolve_situation_geography(
         any_military = False
         all_outlying = True
         for p_str, p_constraints in period_constraints.items():
+            coarse_geo_slots.setdefault(p_str, set())
             if all(k in _COARSE_US_GEO_KEYS for k in p_constraints):
-                coarse_geo_slots.setdefault(p_str, set()).add(hh_idx)
+                coarse_geo_slots[p_str].add(hh_idx)
             resolved = resolve_block_geoid(p_constraints)
             if resolved.state_fips is not None:
                 resolved_state_fips[p_str] = resolved.state_fips
@@ -958,8 +959,9 @@ def resolve_situation_geography(
                 elif last_bg is not None:
                     resolved_blocks[y] = last_bg
                     inferred_carry_slots.setdefault(y, set()).add(hh_idx)
+                    coarse_geo_slots.setdefault(y, set())
                     if last_coarse:
-                        coarse_geo_slots.setdefault(y, set()).add(hh_idx)
+                        coarse_geo_slots[y].add(hh_idx)
                     if last_sf is not None:
                         resolved_state_fips[y] = last_sf
                         if not last_bg:
@@ -2971,8 +2973,11 @@ def reconcile_dataset_geography(
                         and explicit_mil_code[i] != prev_mil_code_by_hh[i]
                     )
                     or bool(_cf_probe_raw)
+                    or bool(explicit_county_alias_name[i])
                     or bool(explicit_tract_raw[i])
                     or bool(explicit_place_raw[i])
+                    or bool(explicit_districts_raw[i])
+                    or bool(explicit_true_flags_raw[i])
                 )
 
                 def _stale_postal_compat_with_new_loc(p_field: str, p_val: str) -> bool:
@@ -2996,6 +3001,16 @@ def reconcile_dataset_geography(
                     probe_loc: dict[str, Any] = {p_field: p_val}
                     if explicit_sf[i] is not None and explicit_sf[i] > 0:
                         probe_loc["state_fips"] = explicit_sf[i]
+                    if explicit_county_alias_name[i]:
+                        probe_loc["county"] = explicit_county_alias_name[i]
+                    if explicit_tract_raw[i]:
+                        probe_loc["tract_geoid"] = explicit_tract_raw[i]
+                    if explicit_place_raw[i]:
+                        probe_loc["place_fips"] = explicit_place_raw[i]
+                    if explicit_districts_raw[i]:
+                        probe_loc.update(explicit_districts_raw[i])
+                    if explicit_flags_raw[i]:
+                        probe_loc.update(explicit_flags_raw[i])
                     if (
                         len(_cf_probe_raw) == 5
                         and _cf_probe_raw.isascii()
@@ -3019,10 +3034,6 @@ def reconcile_dataset_geography(
                             if expanded_probe_cf:
                                 probe_loc["county_fips"] = expanded_probe_cf
                                 probe_loc["state_fips"] = int(expanded_probe_cf[:2])
-                    if explicit_tract_raw[i]:
-                        probe_loc["tract_geoid"] = explicit_tract_raw[i]
-                    if explicit_place_raw[i]:
-                        probe_loc["place_fips"] = explicit_place_raw[i]
                     if len(probe_loc) <= 1:
                         return False
                     try:
@@ -4568,9 +4579,10 @@ def _resolve_simulation_geography_impl(
                 prev_resolved_by_row[idx] = res
                 is_coarse_row = all(k in _COARSE_US_GEO_KEYS for k in row_dict)
                 prev_coarse_by_row[idx] = is_coarse_row
+                coarse_slots.setdefault(y_str, set())
                 if is_coarse_row:
-                    coarse_slots.setdefault(y_str, set()).add(idx)
-                elif y_str in coarse_slots:
+                    coarse_slots[y_str].add(idx)
+                else:
                     coarse_slots[y_str].discard(idx)
             if res.is_outlying_territory:
                 any_territory = True
@@ -5933,13 +5945,13 @@ def apply_post_init_geography_input(
             for k, v in (getattr(simulation, "_coarse_geo_slots", None) or {}).items()
         }
         if edited_indices:
+            coarse_slots_post.setdefault(y_str, set())
             if prepared["variable_name"] not in _COARSE_US_GEO_KEYS:
-                if y_str in coarse_slots_post:
-                    coarse_slots_post[y_str] -= edited_indices
+                coarse_slots_post[y_str] -= edited_indices
                 if "__scalar__" in coarse_slots_post:
                     coarse_slots_post["__scalar__"] -= edited_indices
             else:
-                coarse_slots_post.setdefault(y_str, set()).update(edited_indices)
+                coarse_slots_post[y_str].update(edited_indices)
         simulation._coarse_geo_slots = coarse_slots_post
         simulation._geo_barrier_slots = barrier_slots
         simulation._explicit_move_slots = explicit_move_slots
@@ -7333,11 +7345,22 @@ def reconcile_us_household_frame_for_scoping(
             ):
                 if raw_bg_v is None or bool(pd.isna(raw_bg_v)):
                     continue
-                bg_s = (
-                    raw_bg_v.decode("utf-8")
-                    if isinstance(raw_bg_v, bytes)
-                    else str(raw_bg_v)
-                ).strip()
+                if isinstance(raw_bg_v, (int, np.integer)) and not isinstance(
+                    raw_bg_v, bool
+                ):
+                    bg_s = str(int(raw_bg_v)).zfill(15) if int(raw_bg_v) > 0 else ""
+                elif (
+                    isinstance(raw_bg_v, (float, np.floating))
+                    and np.isfinite(raw_bg_v)
+                    and float(raw_bg_v).is_integer()
+                ):
+                    bg_s = str(int(raw_bg_v)).zfill(15) if int(raw_bg_v) > 0 else ""
+                else:
+                    bg_s = (
+                        raw_bg_v.decode("utf-8")
+                        if isinstance(raw_bg_v, bytes)
+                        else str(raw_bg_v)
+                    ).strip()
                 if len(bg_s) == 15 and bg_s.isascii() and bg_s.isdigit():
                     bg_states_by_row[row_idx] = STATE_FIPS_TO_CODE.get(
                         int(bg_s[:2]), ""
@@ -7555,7 +7578,7 @@ def reconcile_us_household_frame_for_scoping(
         var_def = ms.tax_benefit_system.variables[col]
         if (
             col in out.columns
-            and pd.api.types.is_integer_dtype(out[col].dtype)
+            and pd.api.types.is_numeric_dtype(out[col].dtype)
             and getattr(var_def, "possible_values", None) is not None
         ):
             encoded = var_def.possible_values.encode(vals)
