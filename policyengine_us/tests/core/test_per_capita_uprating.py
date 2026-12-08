@@ -858,26 +858,22 @@ def test_a_branch_reads_the_rebuilt_series_through_the_shared_cache():
 def test_modify_parameters_copies_a_borrowed_input_before_retargeting_it():
     """``modify_parameters`` rebuilds the series and points inputs at them.
     A system that borrows another's policy shares its variable objects, so
-    it copies each input first and the lender's input keeps its uprating."""
-
-    class per_capita_borrowed_input(Variable):
-        value_type = float
-        entity = Person
-        definition_period = YEAR
-        label = "Borrowed input uprated by a national total"
-        uprating = SOI_EMPLOYMENT
-
+    it copies each input first and the lender's input keeps its uprating. An
+    input on a total with no series keeps the total as it loads, so the
+    lender has one to lend."""
     lender = share_spm_policy(system)
-    lender.update_variable(per_capita_borrowed_input)
-    original = lender.variables["per_capita_borrowed_input"]
+    lender.update_variable(income_tax_reform_input)
+    original = lender.variables["income_tax_reform_input"]
+    assert original.uprating == INCOME_TAX_TOTAL
     borrower = share_spm_policy(lender)
-    assert borrower.variables["per_capita_borrowed_input"] is original
+    assert borrower.variables["income_tax_reform_input"] is original
     borrower.modify_parameters(lambda parameters: parameters)
-    assert lender.variables["per_capita_borrowed_input"] is original
-    assert original.uprating == SOI_EMPLOYMENT
-    assert borrower.variables["per_capita_borrowed_input"].uprating == (
-        per_capita_path(SOI_EMPLOYMENT)
+    assert lender.variables["income_tax_reform_input"] is original
+    assert original.uprating == INCOME_TAX_TOTAL
+    assert borrower.variables["income_tax_reform_input"].uprating == (
+        per_capita_path(INCOME_TAX_TOTAL)
     )
+    assert _find(system.parameters, per_capita_path(INCOME_TAX_TOTAL)) is None
 
 
 def test_the_irmaa_lookback_refuses_an_undefined_deflator():
