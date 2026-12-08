@@ -1,3 +1,12 @@
+## [2.180.3] - 2026-12-08
+
+### Fixed
+
+- Started California expectant parent payment eligibility on January 1, 2022, when the statewide program began.
+- Excluded Oregon's one-time approved initial room and board payment from HUD countable income.
+- Correct South Dakota Child Care Assistance weekly rates for limited-time school-age care at licensed centers and school-age programs in all three regions and for part-time care in urban areas. Apply the weekly special-needs supplement only with DSS approval, and return a zero weekly rate for children without care.
+
+
 ## [2.180.2] - 2026-12-08
 
 ### Changed
