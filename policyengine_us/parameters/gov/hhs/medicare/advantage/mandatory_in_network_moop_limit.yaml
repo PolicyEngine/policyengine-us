@@ -1,0 +1,36 @@
+description: The Centers for Medicare & Medicaid Services sets this mandatory annual in-network maximum out-of-pocket limit for Medicare Advantage cost sharing for Medicare Parts A and B services.
+metadata:
+  unit: currency-USD
+  period: year
+  label: Medicare Advantage mandatory in-network maximum out-of-pocket limit
+  reference:
+    - title: CY 2018 Medicare Advantage final rate announcement (April 3, 2017), Table 14
+      href: https://www.cms.gov/medicare/health-plans/medicareadvtgspecratestats/downloads/announcement2018.pdf
+    - title: CY 2019 Medicare Advantage final rate announcement (April 2, 2018), Table 23
+      href: https://www.cms.gov/Medicare/Health-Plans/MedicareAdvtgSpecRateStats/downloads/Announcement2019.pdf
+    - title: CY 2020 Medicare Advantage final rate announcement (April 1, 2019), Table 19
+      href: https://www.cms.gov/Medicare/Health-Plans/MedicareAdvtgSpecRateStats/Downloads/Announcement2020.pdf
+    - title: Final Contract Year 2021 Part C Benefits Review and Evaluation (April 8, 2020), Table 3 (HPMS weekly archive)
+      href: https://www.cms.gov/files/zip/hpms-memo-wk-2-apr-6-10-2020.zip
+    - title: Final Contract Year 2022 Part C Benefits Review and Evaluation (May 20, 2021), page 2
+      href: https://www.cms.gov/files/document/finalcy2022partcbidreviewmemo.pdf#page=2
+    - title: Final Contract Year 2023 Part C Benefits Review and Evaluation (April 20, 2022), page 2
+      href: https://www.cms.gov/files/document/finalcy2023partcbidreviewevalmemorandum.pdf#page=2
+    - title: Contract Year 2023 Medicare Advantage and Part D final rule (April 14, 2022), Table 5
+      href: https://www.govinfo.gov/content/pkg/FR-2022-04-14/html/2022-07642.htm
+    - title: Final Contract Year 2024 Standards for Part C Benefits, Bid Review, and Evaluation (April 14, 2023), Table 3 (HPMS weekly archive)
+      href: https://www.cms.gov/files/zip/hpms-memos-wk-2-april-10-14-2023.zip
+    - title: Final Contract Year 2025 Standards for Part C Benefits, Bid Review and Evaluation (May 6, 2024), Table 3 (HPMS weekly archive)
+      href: https://www.cms.gov/files/zip/hpms-memos-wk-2-may-6-10-2024.zip
+    - title: Final Contract Year 2026 Standards for Part C Benefits, Bid Review and Evaluation (April 16, 2025), Table 3 (HPMS weekly archive)
+      href: https://www.cms.gov/files/zip/3rd-week-april-14-18-2025zip.zip
+values:
+  2018-01-01: 6_700
+  2019-01-01: 6_700
+  2020-01-01: 6_700
+  2021-01-01: 7_550
+  2022-01-01: 7_550
+  2023-01-01: 8_300
+  2024-01-01: 8_850
+  2025-01-01: 9_350
+  2026-01-01: 9_250
