@@ -15,6 +15,7 @@ from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.periods import instant
 from policyengine_core.reforms import Reform
+from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
@@ -3810,12 +3811,44 @@ def test_a_modifier_that_assigns_a_tree_and_then_fails_is_refused_for_it():
     gc.collect()
 
 
+def test_a_core_instance_modifier_that_assigns_a_tree_and_then_fails_is_refused():
+    """The same failure path on a toy core ``Reform`` instance, with no
+    full-tree copy: a modifier that fails without putting a tree in place
+    raises its own error, and one that assigns the system's tree through a
+    closure and then fails is refused for that tree, with its own error as
+    the cause."""
+    policy = with_parameter_barrier(_ToyCoreInstance())
+    tree = policy.__dict__["shared_parameters"]
+    expected = _toy_history(tree)
+
+    def fails(_):
+        raise RuntimeError("the modifier's own failure")
+
+    with pytest.raises(RuntimeError, match="own failure"):
+        policy.modify_parameters(fails)
+    assert policy.__dict__["shared_parameters"] is tree
+
+    foreign = _toy_tree()
+
+    def assigns_then_fails(_):
+        policy.parameters = foreign
+        raise RuntimeError("the modifier's own failure")
+
+    with pytest.raises(ForeignParameterTreeError) as refused:
+        policy.modify_parameters(assigns_then_fails)
+    assert isinstance(refused.value.__cause__, RuntimeError)
+    assert str(refused.value.__cause__) == "the modifier's own failure"
+    assert policy.__dict__["shared_parameters"] is foreign
+    assert _toy_history(tree) == expected
+
+
 def test_a_refused_borrower_leaves_its_lenders_parameter_views():
     """An ordinary simulation borrows the module system's tree and its cache
     of parameter views. A reform that assigns another tree without reading
-    the borrowed one is refused, and the steps after the failure give the
-    simulation an empty cache of its own rather than empty the module
-    system's, whose views are of a tree the reform never reached."""
+    the borrowed one is refused, and the simulation ends with an empty cache
+    of its own (assigning the tree gives it one, and the steps after the
+    failure another) rather than empty the module system's, whose views are
+    of a tree the reform never reached."""
     foreign = _toy_tree()
     simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
     policy = simulation.tax_benefit_system
@@ -3836,6 +3869,34 @@ def test_a_refused_borrower_leaves_its_lenders_parameter_views():
     assert system._parameters_at_instant_cache is views
     assert views == before
     gc.collect()
+
+
+def test_a_borrower_caches_views_of_a_tree_it_assigns_in_its_own_cache():
+    """A policy that borrows a shared tree also borrows its lender's cache
+    of parameter views. A reform that assigns an unmarked tree and then reads
+    a view through core's ``get_parameters_at_instant`` takes no copy, so
+    the view must go to a cache of the policy's own: one left in the
+    lender's would give the lender's later reads the assigned tree's values,
+    and a lender such as the module system cannot be discarded. The lender's
+    own views stay too."""
+    earlier, at = instant("2024-01-01"), instant("2025-01-01")
+    lenders_view = object()
+    policy = with_parameter_barrier(_ToyPolicy(mark_tree_shared(_toy_tree())))
+    lenders_views = policy._parameters_at_instant_cache
+    lenders_views[earlier] = lenders_view
+    foreign = _toy_tree()
+
+    def assigns_reads_then_fails():
+        policy.parameters = foreign
+        TaxBenefitSystem.get_parameters_at_instant(policy, at)
+        raise RuntimeError("fails after reading the assigned tree")
+
+    with policy.detaching_parameters():
+        with pytest.raises(RuntimeError, match="after reading"):
+            apply_refusing_series_writes(policy, None, assigns_reads_then_fails)
+    assert policy.__dict__["shared_parameters"] is foreign
+    assert lenders_views == {earlier: lenders_view}
+    assert policy._parameters_at_instant_cache is not lenders_views
 
 
 @pytest.mark.parametrize("members", ["one", "tuple"])

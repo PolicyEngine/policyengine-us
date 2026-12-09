@@ -3700,8 +3700,11 @@ def _drop_parameter_views(policy, tree) -> None:
     so its views of ``tree`` still hold, and they can be its lender's own
     (``share_spm_policy`` and a branch share the cache with the tree). If it
     still holds ``tree``, they are kept. If the reform put another tree in
-    place, the policy gets an empty cache of its own, and the lender's is
-    left as it is.
+    place, the policy already caches views in a cache of its own: taking the
+    copy, setting ``parameters`` to another tree and core's
+    ``modify_parameters`` each give it an empty one, so the lender's holds
+    no view of that tree. The policy gets another empty cache here, and the
+    lender's is left as it is.
     """
     if isinstance(policy, SharedParameterPolicy) and tree_is_shared(tree):
         if _tree_without_detaching(policy) is not tree:

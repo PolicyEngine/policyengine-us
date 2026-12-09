@@ -450,16 +450,23 @@ def refuse_unowned_tree(system, tree_before) -> None:
     ``detach_parameters`` disarms it whenever it copies a shared tree, as on
     a reform's first read of one or in a ``modify_parameters`` call. So once
     a reform has taken that copy, a marked tree it then assigns is read
-    through ``self.parameters`` as it is, takes the reform's later writes,
-    and is refused here.
+    through ``self.parameters`` as it is and takes the reform's later
+    writes. It is refused here unless a later call in the reform copies it
+    first: ``modify_parameters``, ``load_extension`` and
+    ``add_abolition_parameters`` copy a marked tree whether or not the
+    barrier is armed, and a nested ``apply_reform_set`` arms it again, so
+    its reform's first read does. That copy is recorded as the system's own
+    and passes, and the assigned tree keeps any write made before it.
 
-    The refused system keeps the assigned tree (nothing is rolled back), and
-    a simulation or branch that borrowed its tree can keep parameter views
-    of the borrowed one: the failure steps of ``apply_refusing_series_writes``
-    give it an empty cache of its own (``_drop_parameter_views``), and a
-    direct call on a core ``Reform`` instance's system runs none. Used
-    further, it would calculate on that tree and rebuild series in it after
-    a later reform, so it must be discarded: a refused branch stays in its
+    The refused system keeps the assigned tree (nothing is rolled back). Its
+    cache of parameter views is its own: setting ``parameters`` to another
+    tree gives a system an empty cache (the ``parameters`` setter), so a
+    simulation or branch that borrowed a tree caches no view of the assigned
+    one in its lender's cache, and the failure steps of
+    ``apply_refusing_series_writes`` empty it again
+    (``_drop_parameter_views``). Used further, the refused system would
+    calculate on that tree and rebuild series in it after a later reform,
+    so it must be discarded: a refused branch stays in its
     parent's ``branches`` under its name, and a traced parent's later
     tracing walk (``SPMSimulationMixin._isolate_parameter_tracing``) still
     primes it, writing its tracer onto the root of the tree it holds.
@@ -486,7 +493,15 @@ def refuse_tree_after_failure(error, check, *args) -> None:
     which calls it first) refuses that tree, and the caller learns to discard
     the system. When ``error`` is itself a ``ForeignParameterTreeError``, or
     ``check`` passes, this returns, and the caller re-raises ``error``
-    unchanged.
+    unchanged. Any other error ``check`` raises, such as the rebuild's own
+    ``ValueError`` on a tree it cannot rebuild, propagates in place of
+    ``error``, with ``error`` as its ``__context__``.
+
+    On a core ``Reform`` instance's system, ``modify_parameters`` checks a
+    failed modifier with ``refuse_unowned_tree``, not ``own_installed_tree``.
+    So a modifier that assigned the copy core handed it, through a closure,
+    and then raised is refused for that copy, though a modifier that returns
+    the copy has it adopted as the system's own.
     """
     try:
         check(*args)
@@ -592,7 +607,18 @@ class SharedParameterPolicy:
 
     @parameters.setter
     def parameters(self, value):
+        replaced = value is not self.__dict__.get("shared_parameters")
         self.__dict__["shared_parameters"] = value
+        if replaced:
+            # A system that borrows a tree also borrows its lender's cache of
+            # parameter views (``share_spm_policy``, a branch), and core
+            # caches each view it reads in the cache the system holds. So
+            # another tree starts an empty cache of this system's own, and
+            # views of it never reach the lender's. The callers that set the
+            # cache themselves (core's ``modify_parameters``,
+            # ``isolate_parameter_tracing``, ``_adopt_detached_parameters``)
+            # still do so right after.
+            self._parameters_at_instant_cache = {}
 
     @property
     def shares_parameters(self):
@@ -672,7 +698,8 @@ class SharedParameterPolicy:
         except Exception as error:
             # Core installs no tree when the modifier raises, but the
             # modifier can have assigned this system's ``parameters`` through
-            # a closure first: refuse that tree as ``apply_reform_set`` does.
+            # a closure first: refuse that tree as ``apply_reform_set`` does,
+            # even the copy core handed it (``refuse_tree_after_failure``).
             refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
             raise
         own_installed_tree(self, tree, handed)
