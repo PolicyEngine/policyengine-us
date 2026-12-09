@@ -263,9 +263,12 @@
     ne_taxable_income: 659_500
 
 - name: Nebraska carries the federal charitable floor and section 68 limit through line 7
-  # 2026 Form 1040N lines 7-9. Apply the $5,000 charitable floor. Reduce
-  # $95,000 of gifts plus $10,000 of SALT by 2/37 on line 7. Remove
-  # the model's $44,796.46 of income taxes on line 8.
+  # 2026 Form 1040N lines 7-9, with the filer's $45,000 of income taxes.
+  # Federal: the 0.5% floor leaves 100,000 - 5,000 = 95,000 of gifts, and
+  # SALT reaches the $10,000 phased cap. Section 68 cuts 105,000 by 2/37
+  # to 99,324.32. Nebraska removes all 45,000: 54,324.32, leaving
+  # 945,675.68 of taxable income. Tax: 1,514.58 + 4.55% x (945,675.68 -
+  # 39,900) - 176 personal exemption credit = 42,551.37.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -273,13 +276,23 @@
     filing_status: SINGLE
     employment_income: 1_000_000
     charitable_cash_donations: 100_000
+    state_withheld_income_tax: 45_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    real_estate_taxes: 0
   output:
-    ne_itemized_deductions: 54_527.87
-    ne_income_tax: 42_542.11
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 99_324.32
+    ne_itemized_deductions: 54_324.32
+    ne_taxable_income: 945_675.68
+    ne_income_tax: 42_551.37
 
 - name: Nebraska applies section 68 to an additional $10,000 cash gift
-  # 2026 Form 1040N lines 7-9. The extra gift reduces taxable income by
-  # 10,000 × 35/37 and reduces Nebraska tax by that amount × 4.55%.
+  # 2026 Form 1040N lines 7-9. Federal: 105,000 of gifts after the floor
+  # plus 10,000 of SALT, cut by 2/37 to 108,783.78. Nebraska removes the
+  # 45,000 of income taxes: 63,783.78. Tax: 1,514.58 + 4.55% x
+  # (936,216.22 - 39,900) - 176 = 42,120.97.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -287,9 +300,60 @@
     filing_status: SINGLE
     employment_income: 1_000_000
     charitable_cash_donations: 110_000
+    state_withheld_income_tax: 45_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    real_estate_taxes: 0
   output:
-    ne_itemized_deductions: 63_987.32
-    ne_income_tax: 42_111.71
+    itemized_taxable_income_deductions: 108_783.78
+    ne_itemized_deductions: 63_783.78
+    ne_taxable_income: 936_216.22
+    ne_income_tax: 42_120.97
+
+- name: Separate filer can choose sales taxes when both elections reach the phased SALT floor
+  # 2025 SALT worksheet: 40,000 - 30% x (350,000 - 250,000) = 10,000, and
+  # half of that for a separate filer is $5,000. Income taxes (20,000 +
+  # 4,000 real estate taxes) and sales taxes (1,000 + 4,000) both reach it,
+  # so the filer can leave line 8 blank. 5,000 + 15,000 interest = 20,000,
+  # and 350,000 - 20,000 = 330,000.
+  period: 2025
+  input:
+    state_code: NE
+    filing_status: SEPARATE
+    employment_income: 350_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 20_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    salt_cap: 5_000
+    salt_deduction: 5_000
+    ne_itemized_deductions: 20_000
+    ne_taxable_income: 330_000
+
+- name: Filer who claims sales taxes keeps them in the Nebraska deduction
+  # Sales taxes (3,000) exceed income taxes (1,000), so SALT is 3,000 +
+  # 5,000 real estate taxes = 8,000. With 15,000 of mortgage interest the
+  # federal total is 23,000, and line 8 is blank: 100,000 - 23,000 = 77,000.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    salt_deduction: 8_000
+    itemized_taxable_income_deductions: 23_000
+    ne_itemized_deductions: 23_000
+    ne_taxable_income: 77_000
 
 - name: Model keeps the income-tax choice that gives the larger federal SALT deduction
   # Income taxes give min(10,000, 5,000 + 5,000) = 10,000 of SALT and sales
