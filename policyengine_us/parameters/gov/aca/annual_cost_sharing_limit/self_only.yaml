@@ -24,6 +24,8 @@ metadata:
       href: https://www.cms.gov/files/document/2026-papi-parameters-guidance-2024-10-08.pdf#page=2
     - title: Marketplace Integrity and Affordability final rule (June 25, 2025; effective August 25, 2025)
       href: https://www.govinfo.gov/content/pkg/FR-2025-06-25/html/2025-11606.htm
+    - title: 2027 premium adjustment percentage guidance (January 29, 2026)
+      href: https://www.cms.gov/files/document/2027-papi-parameters-guidance-2026-01-29.pdf#page=2
 values:
   2018-01-01: 7_350
   2019-01-01: 7_900
@@ -33,6 +35,7 @@ values:
   2023-01-01: 9_100
   2024-01-01: 9_450
   2025-01-01: 9_200
-  # The October 2024 guidance set the 2026 limit at $10,150.
-  # The June 2025 final rule replaced it before the 2026 plan year.
+  # HHS set the 2026 limit at $10,150 in October 2024 guidance and raised
+  # it to $10,600 in its June 2025 final rule, before the 2026 plan year.
   2026-01-01: 10_600
+  2027-01-01: 12_000
