@@ -1341,7 +1341,7 @@ programs:
         variable: ca_liheap_utility_heating
         parameter_prefix: gov.states.ca.csd.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 regular utility benefit on gas and electric accounts, which also pays homes without heating on either bill, plus Madera propane and fuel-oil heating (FY2026 local plan) and statewide wood heating from an approved delivery cost; other liquid-fuel service areas and vendor-service supplements are not modeled. Crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2026-FY2027 regular utility benefit on gas and electric accounts, which also pays homes without heating on either bill, plus statewide propane, fuel-oil and kerosene heating from the FY2027 county WPO base amounts (Madera's burden groups and priority minimum from its FY2026 local plan; elsewhere the provider's burden group is an input that defaults to group 1 and is clipped to the published groups 1-4) and statewide wood heating from an approved delivery cost; a household with a liquid-fuel or wood benefit is assumed to take that one payment instead of the utility benefit, because the applicant picks the bill; other local priority plans and vendor-service supplements are not modeled. Crisis, weatherization and equipment assistance are out of scope.
       - state: CO
         status: partial
         name: Colorado LEAP
