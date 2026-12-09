@@ -1,4 +1,4 @@
-description: Colorado applies the younger pension and annuity subtraction cap to filers this age or older who have not reached the older age threshold, and limits filers below this age to survivor benefits. PolicyEngine also caps the subtraction for filers below this age at the younger cap, although the cited statute caps only filers this age or older.
+description: Colorado applies the younger pension and annuity subtraction cap to filers this age or older who have not reached the older age threshold, and limits filers below this age to survivor benefits. PolicyEngine also caps the subtraction for filers below this age at the younger cap. Until House Bill 24-1142 took effect on August 7, 2024, the statute's younger cap also covered filers below this age.
 values:
   2019-01-01: 55
 
@@ -17,6 +17,8 @@ metadata:
       href: https://tax.colorado.gov/sites/tax/files/documents/DR0104_book_2024.pdf#page=18
     - title: C.R.S. 39-22-104(4)(f)(I)-(II) and (4)(f)(III)(A), Colorado Revised Statutes 2024
       href: https://leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=391
+    - title: C.R.S. 39-22-104(4)(f)(III)(A), Colorado Revised Statutes 2023, before House Bill 24-1142
+      href: https://leg.colorado.gov/sites/default/files/images/olls/crs2023-title-39.pdf#page=351
     - title: Colorado House Bill 24-1142, amending C.R.S. 39-22-104(4)(f)(III)(A)-(B)
       href: https://leg.colorado.gov/sites/default/files/2024a_1142_signed.pdf#page=2
     - title: 2025 Colorado Individual Tax Filing Guide 104 Book, Subtractions Line 4
