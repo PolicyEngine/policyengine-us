@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
+    sources_added_to_entered_ssi_unearned_income,
+)
 
 
 class ia_medicaid_ltss_mait_invalid(Variable):
@@ -197,12 +204,24 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 gross_e,
             )
         if np.any(used_annual_u):
-            if _has_direct_input(
-                "ssi_unearned_income", year
-            ) or not _is_unmodified_baseline("ssi_unearned_income", year):
+            if not _is_unmodified_baseline("ssi_unearned_income", year):
                 annual_u = _recover_cents(person("ssi_unearned_income", year))
+            elif _has_direct_input("ssi_unearned_income", year):
+                # An entered ssi_unearned_income leaves out the sources SSI
+                # excludes, so they are added to it as they are summed by source.
+                annual_u = _recover_cents(person("ssi_unearned_income", year))
+                ssi_u_added_sources = sources_added_to_entered_ssi_unearned_income(
+                    person, year, parameters
+                )
+                if ssi_u_added_sources:
+                    annual_u = np.maximum(annual_u, 0.0)
+                    for src in ssi_u_added_sources:
+                        added = annualized_ltss_unearned_source(
+                            person, period, src, _exact_annual_64(src), _recover_cents
+                        )
+                        annual_u = annual_u + added
             else:
-                unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+                unearned_sources = ssi_gross_unearned_sources(parameters, year)
                 annual_u = np.zeros_like(gross_u, dtype=np.float64)
                 for src in unearned_sources:
                     if src in tbs_vars:

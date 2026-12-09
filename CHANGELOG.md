@@ -1,3 +1,147 @@
+## [2.187.6] - 2026-12-09
+
+### Fixed
+
+- Project the SNAP resource limits with the June CPI-U adjustment in 7 U.S.C. 2014(g)(1)(B), rounded down to $250 from the $2,000 and $3,000 base, instead of holding them at their last published values.
+
+
+## [2.187.5] - 2026-12-09
+
+### Fixed
+
+- Base the Colorado charitable contribution subtraction on the federal section 170 deduction, applying the AGI ceilings in every year and the 0.5% AGI floor from 2026.
+  Exclude filers who can be claimed as dependents and married-separate filers whose spouse itemizes.
+
+
+## [2.187.4] - 2026-12-09
+
+### Fixed
+
+- Match Arizona's charity and foster care credit exclusions to the year each gift was paid, from 2025. Exclude credited gifts before the federal charitable ceilings in Arizona's 2025 standard deduction worksheet and 2026 itemized deduction.
+
+
+## [2.187.3] - 2026-12-09
+
+### Fixed
+
+- Apply Wisconsin's section 68 limit to the itemized deduction credit from 2026.
+- Apply the 50% cash gift ceiling and omit the federal cash add-back in Massachusetts and Arkansas starting in 2026.
+- Use Wisconsin's own charitable ceilings and dependent care exclusion when computing its itemized deduction credit.
+
+
+## [2.187.2] - 2026-12-09
+
+### Fixed
+
+- Test Idaho's charitable deduction with a directly supplied negative contribution base.
+
+
+## [2.187.1] - 2026-12-09
+
+### Fixed
+
+- Limit New Hampshire's education tax credit to approved scholarship donations and modeled tax liability.
+- Apply New York's 25% charitable share only above $10 million of adjusted gross income and restore the 50% share in 2030.
+  Include additional deductions for gifts to qualifying recipients that lost federal exemption in New York's itemized deductions from 2026.
+- Attribute Oregon itemized charitable deductions to the filers who made the gifts.
+- Count Colorado income tax in the federal itemization choice from 2022, and Minnesota's charitable subtraction in Minnesota's deduction choice from 2021.
+- Apply the federal section 68 limit to Arizona itemized deductions after Arizona adjustments from 2026.
+- Apply the federal section 68 limit proportionally to Delaware itemized deductions from 2026, including deductions allocated to spouses filing combined separate returns.
+- Apply the federal section 68 reduction before the Oklahoma itemized deduction cap.
+
+
+## [2.187.0] - 2026-12-09
+
+### Added
+
+- Compute Georgia's Path2College 529 plan contribution subtraction from 529 contributions, capped at $4,000 per beneficiary ($8,000 for joint filers).
+
+
+## [2.186.4] - 2026-12-09
+
+### Changed
+
+- Limit 18 state energy-assistance input variables (AK, DC, HI, IA, IN, KS, MD, ME, NC, NE, NH, NY, OR and VT) to their own state with `defined_for`.
+
+
+## [2.186.3] - 2026-12-09
+
+### Fixed
+
+- Exclude interest and dividends from countable assets in Hawaiʻi's aged, blind, and disabled Medicaid income budgets starting in 2019.
+
+
+## [2.186.2] - 2026-12-09
+
+### Fixed
+
+- Restore interest and dividends to entered SSI unearned income for the Medicaid long-term care screen, honoring each person's reported or direct inputs for the assessment month and using each Oklahoma applicant's own income for the trust check.
+
+
+## [2.186.1] - 2026-12-09
+
+### Fixed
+
+- Count a parent's interest and dividends in each blind child's medically needy Medicaid budget in Connecticut and each blind or disabled child's budget in Illinois.
+
+
+## [2.186.0] - 2026-12-08
+
+### Added
+
+- Compute `tax_unit_income_ami_ratio` from adjusted gross income and county area median income scaled by HUD family-size factors.
+
+
+## [2.185.2] - 2026-12-08
+
+### Changed
+
+- Split the New York supplemental tax formula into recapture base, incremental benefit, phase-in fraction and high-AGI flat-rate variables.
+
+
+## [2.185.1] - 2026-12-08
+
+### Fixed
+
+- Exclude interest and dividends from countable resources from Supplemental Security Income unearned income and deeming (42 U.S.C. 1382a(b)(23)) and from the programs that follow SSI's income rules, including North Carolina Special Assistance and Minnesota Supplemental Aid net income, and set by state whether Medicaid for aged, blind and disabled people counts them.
+
+
+## [2.185.0] - 2026-12-08
+
+### Added
+
+- Add Iowa's capital gains deduction (IA 1040 Schedule 1, line 16) for the employee-owner stock phase-in and farm property and livestock sales from 2023.
+
+
+## [2.184.2] - 2026-12-08
+
+### Changed
+
+- Split Minnesota's child and working family credits into component variables for the child tax credit, the working family credit, the combined amount and the joint phase-out.
+
+
+## [2.184.1] - 2026-12-08
+
+### Fixed
+
+- Cite A.R.S. 43-1022(19) for Arizona's 529 college savings subtraction cap and test the cap for spouses filing separately.
+
+
+## [2.184.0] - 2026-12-08
+
+### Added
+
+- Added CPI-U less food and energy (BLS CUUR0000SA0L1E with CBO projections) and used it to uprate rent, child care, tuition, insurance, phone, broadband and water, sewage and trash expenses.
+- Model the 2020-2022 federal pandemic waivers that made school meals free for all students.
+
+
+## [2.183.3] - 2026-12-08
+
+### Fixed
+
+- Compute the Wisconsin standard deduction from the 2024–2026 Form 1 tables.
+
+
 ## [2.183.2] - 2026-12-08
 
 ### Fixed

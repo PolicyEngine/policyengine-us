@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
+    sources_added_to_entered_ssi_unearned_income,
+)
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
@@ -510,6 +517,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     if np.all(ssi_u_opaque_months):
         ssi_u_direct_all = True
     ssi_u_base_unmodified = _is_unmodified_baseline("ssi_unearned_income", year)
+    # An entered ssi_unearned_income leaves out the sources SSI excludes. They
+    # are added to it, and each state's interest and dividend step then acts
+    # on them as it does on income summed by source.
+    ssi_u_added_sources = sources_added_to_entered_ssi_unearned_income(
+        person, year, parameters
+    )
     n_people_az = len(np.asarray(state))
     ssi_u_direct_row_mask = np.zeros(n_people_az, dtype=bool)
     ssi_u_partial_year_direct = False
@@ -659,7 +672,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 ssi_u_direct_row_mask = (_arr_az_f32 != 0.0) | (
                     ~np.signbit(_arr_az_f32)
                 )
-        if not np.all(ssi_u_direct_row_mask):
+        if ssi_u_added_sources or not np.all(ssi_u_direct_row_mask):
             ssi_u_partial_year_direct = True
             ssi_u_opaque_months = np.zeros(12, dtype=bool)
             ssi_u_direct_any = False
@@ -786,15 +799,13 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
     )
     ssi_u_opaque = ssi_u_overridden and not ssi_u_reformed_adds
     ssi_u_opaque_row = ssi_u_opaque | (
-        ssi_u_partial_year_direct & ssi_u_direct_row_mask
+        ssi_u_partial_year_direct & ssi_u_direct_row_mask & (not ssi_u_added_sources)
     )
     need_unearned_sources = False
     if not ssi_u_reformed_adds and not ssi_u_opaque and np.any(used_annual_unearned):
         need_unearned_sources = True
     unearned_sources_list = (
-        parameters(year).gov.ssa.ssi.income.sources.unearned
-        if need_unearned_sources
-        else ()
+        ssi_gross_unearned_sources(parameters, year) if need_unearned_sources else ()
     )
     effective_unearned_sources = (
         resolved_ssi_u_adds if ssi_u_reformed_adds else unearned_sources_list
@@ -1625,7 +1636,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             has_tn_nm = True
         ssi_u_override_mask = _ssi_direct_override_mask("ssi_unearned_income", year)
         if np.any(in_used_annual_unearned & (~ssi_u_override_mask)):
-            unearned_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+            unearned_sources = ssi_gross_unearned_sources(parameters, year)
             for source in unearned_sources:
                 if source in tbs_vars:
                     val = _exact_annual_64(source)
@@ -1691,6 +1702,22 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
 
                 _sh.record_store("ssi_unearned_income", year, next_sequence_number())
             ssi_u_val = selected_unearned_sum
+        if ssi_u_added_sources and np.any(
+            in_used_annual_unearned & ssi_u_override_mask
+        ):
+            ssi_u_val = np.maximum(ssi_u_val, 0.0)
+            for source in ssi_u_added_sources:
+                added_val = _exact_annual_64(source)
+                if has_tn_nm:
+                    added_val = where(
+                        unique_cent_u_state,
+                        _exact_annual_64(source, recover_fn=_recover_cents_az),
+                        added_val,
+                    )
+                added = annualized_ltss_unearned_source(
+                    person, period, source, added_val, _recover_cents
+                )
+                ssi_u_val = ssi_u_val + added
         in_gross_unearned = np.maximum(
             where(
                 ssi_u_override_mask
@@ -2183,6 +2210,20 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
 
                 _sh.record_store("ssi_unearned_income", year, next_sequence_number())
             ssi_u_val = az_unearned_sum
+        if ssi_u_added_sources and np.any(
+            (state == states.AZ) & used_annual_unearned & ssi_u_direct_row_mask
+        ):
+            ssi_u_val = np.maximum(ssi_u_val, 0.0)
+            for source in ssi_u_added_sources:
+                added_12, _ = _eval_az_source_tree_64(source, frozenset())
+                added = annualized_ltss_unearned_source(
+                    person,
+                    period,
+                    source,
+                    np.maximum(added_12, 0.0).mean(axis=0),
+                    _recover_cents_az,
+                )
+                ssi_u_val = ssi_u_val + added
         az_annual_unearned = (
             ssi_u_val
             if (ssi_u_opaque or not az_all_unearned_supported)
