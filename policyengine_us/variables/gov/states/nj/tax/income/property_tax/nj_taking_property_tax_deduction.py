@@ -8,9 +8,9 @@ class nj_taking_property_tax_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53634/53663",
-        "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53634/53666",
-        "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53634/53687",
+        # PDF pages 2, 4.
+        "https://pub.njleg.gov/bills/9697/PL96/60_.PDF#page=2",
+        "https://pub.njleg.gov/Bills/2022/AL23/72_.PDF#page=1",
         "https://pub.njleg.gov/bills/2020/PL21/308_.PDF#page=1",
         # PDF pages 31, 45-46.
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=31",

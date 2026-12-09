@@ -8,7 +8,7 @@ class nj_ctc_qualifying_children(Variable):
     unit = "child"
     definition_period = YEAR
     reference = (
-        "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53634/53687",
+        "https://pub.njleg.gov/Bills/2022/AL23/72_.PDF#page=1",
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=46",
         "https://uscode.house.gov/us/usc/t26/s152/",
         # PDF pages 11-12.

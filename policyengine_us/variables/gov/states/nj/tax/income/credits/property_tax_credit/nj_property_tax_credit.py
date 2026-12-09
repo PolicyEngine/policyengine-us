@@ -8,7 +8,7 @@ class nj_property_tax_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53634/53666",
+        "https://pub.njleg.gov/bills/9697/PL96/60_.PDF#page=4",
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=49",
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2022/1040i.pdf#page=50",
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=43",
