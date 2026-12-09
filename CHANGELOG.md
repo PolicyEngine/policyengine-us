@@ -1,3 +1,10 @@
+## [2.186.3] - 2026-12-09
+
+### Fixed
+
+- Exclude interest and dividends from countable assets in Hawaiʻi's aged, blind, and disabled Medicaid income budgets starting in 2019.
+
+
 ## [2.186.2] - 2026-12-09
 
 ### Fixed
