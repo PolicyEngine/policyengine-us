@@ -698,3 +698,65 @@
   output:
     is_child_of_medicaid_caretaker: [false, false]
     is_parent_for_medicaid_nfc: [false, false]
+
+# South Dakota had not adopted the adult group in 2022, so the student
+# option decides coverage: the 18-year-old is a dependent child, which
+# places the parent in the parent and caretaker relative group. Part-time
+# work: 15 hours a week at South Dakota's 2022 minimum wage of $9.95
+# (15 x 52 x 9.95 = $7,761). $7,761 / $18,310 (2022 poverty guideline for
+# two) = 42.4%, at or below South Dakota's 0.57 parent limit and 1.87
+# older-child limit.
+- name: Case 10, a South Dakota parent of an 18-year-old full-time secondary-school student qualifies in the parent group in 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 7_761
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: SD
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+# Colorado's any-adult election places a foster parent in the parent and
+# caretaker relative group, which comes before the adult group in
+# medicaid_category. Part-time work: 15 hours a week at Colorado's 2026
+# minimum wage of $15.16 (15 x 52 x 15.16 = $11,824.80). $11,824.80 /
+# $21,640 (2026 poverty guideline for two) = 54.6%, at or below
+# Colorado's 0.73 parent limit and 1.47 older-child limit.
+- name: Case 11, a Colorado foster parent working part time qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      foster_parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 11_824.8
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [foster_parent, foster_child]
+    households:
+      household:
+        members: [foster_parent, foster_child]
+        state_code: CO
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
