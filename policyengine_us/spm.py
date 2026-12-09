@@ -406,22 +406,65 @@ def holds_own_tree(system, tree) -> bool:
     return ref is not None and ref() is tree and not tree_is_shared(tree)
 
 
-def own_installed_tree(system, tree_before, handed=None) -> bool:
-    """Give ``system`` a private copy of the tree a call put in place of
-    ``tree_before``, unless ``system`` put that tree in place itself.
+class ForeignParameterTreeError(ValueError):
+    """A reform left in place a parameter tree its system did not put there.
 
-    Core installs whatever tree a ``modify_parameters`` modifier returns, and
-    a reform's ``apply`` can assign ``parameters`` itself. Either can install
-    a tree other systems read: the module ``system``'s tree, another
-    simulation's, or one a simulation lends its branches. The reform's later
-    writes and every rebuild of the derived series would then reach that
-    tree. So the tree is kept only if it is ``tree_before``, the tree this
-    system last put in place itself (``holds_own_tree``), or, with
+    Such a tree may be another system's, so nothing rebuilds its derived
+    series; the reform's own writes have already reached it.
+    """
+
+    def __init__(self):
+        super().__init__(
+            "A reform put in place a parameter tree this system did not build, "
+            "by assigning `parameters` in its `apply`. That tree may be another "
+            "system's, so PolicyEngine refuses it rather than rebuild its "
+            "derived per-capita series. Change values on `self.parameters` in "
+            "place, or use `modify_parameters` and return the tree it hands "
+            "the modifier. The reform's own writes reached the tree it "
+            "assigned; discard this system or simulation."
+        )
+
+
+def refuse_unowned_tree(system, tree_before) -> None:
+    """Raise ``ForeignParameterTreeError`` if a reform left in place of
+    ``tree_before`` a tree ``system`` did not put in place itself.
+
+    A reform's ``apply`` can assign ``parameters``, and so install a tree
+    other systems read: the module ``system``'s tree, another simulation's,
+    or one a simulation lends its branches. Every rebuild of the derived
+    series after the reform would then write to that tree. So right after a
+    reform applies, and before any series is rebuilt, the tree is accepted
+    only if it is ``tree_before`` or the tree this system last put in place
+    itself (``holds_own_tree``: a copy-on-write clone, or a tree
+    ``modify_parameters`` copied or kept). Anything else is refused, marked
+    shared or not.
+    """
+    if isinstance(system, SharedParameterPolicy):
+        tree = system.__dict__.get("shared_parameters")
+    else:
+        tree = getattr(system, "parameters", None)
+    if tree is None or tree is tree_before or holds_own_tree(system, tree):
+        return
+    raise ForeignParameterTreeError()
+
+
+def own_installed_tree(system, tree_before, handed=None) -> bool:
+    """Give ``system`` a private copy of the tree a ``modify_parameters``
+    call put in place of ``tree_before``, unless ``system`` put that tree in
+    place itself.
+
+    Core installs whatever tree a ``modify_parameters`` modifier returns,
+    which can be a tree other systems read: the module ``system``'s tree,
+    another simulation's, or one a simulation lends its branches. The
+    reform's later writes and every rebuild of the derived series would then
+    reach that tree. So the tree is kept only if it is ``tree_before``, the
+    tree this system last put in place itself (``holds_own_tree``), or, with
     ``handed`` (``watch_modifier``), the tree core handed the modifier: core's
     ``Reform.modify_parameters`` makes that one as a deep copy of its
     baseline's tree, which has one reader though it carries the baseline's
     shared mark, which is dropped. Any other tree is copied, whether or not
-    it is marked shared. Returns whether a copy was made.
+    it is marked shared. Returns whether a copy was made. A tree a reform
+    assigns itself is refused instead (``refuse_unowned_tree``).
     """
     shared_policy = isinstance(system, SharedParameterPolicy)
     if shared_policy:
@@ -548,8 +591,20 @@ class SharedParameterPolicy:
     def apply_reform_set(self, reform):
         # Core applies a reform to this system's own tree, so detach first
         # however the reform arrives.
+        if getattr(type(self), "owns_installed_tree", False):
+            # A policyengine-us system refuses a tree a reform assigns itself
+            # in its own ``apply_reform_set``.
+            with self.detaching_parameters():
+                return super().apply_reform_set(reform)
+        # A core ``Reform`` instance's ``apply_reform_set`` is core's, which
+        # checks nothing, so refuse here a tree the reform assigned itself,
+        # before anything rebuilds a series on it. Core applies each member
+        # of a tuple through this method again, so each member is checked.
+        tree = self.__dict__.get("shared_parameters")
         with self.detaching_parameters():
-            return super().apply_reform_set(reform)
+            result = super().apply_reform_set(reform)
+        refuse_unowned_tree(self, tree)
+        return result
 
     def modify_parameters(self, modifier_function):
         # The documented way for a reform to edit parameters, and core hands

@@ -107,7 +107,9 @@ from policyengine_us.spm import (
     clone_spm_system,
     create_spm_provider,
     mark_tree_shared,
+    ForeignParameterTreeError,
     own_installed_tree,
+    refuse_unowned_tree,
     plain_policy_copy,
     tree_is_shared,
     watch_modifier,
@@ -3463,7 +3465,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # ``modify_parameters``.
         within_reform = _open_series_checks(self) > 0
         apply = super().apply_reform_set
-        result = apply_refusing_series_writes(self, reform, lambda: apply(reform))
+
+        def apply_on_own_tree():
+            result = apply(reform)
+            # A tree the reform put in place itself (``self.parameters =
+            # tree``) may be another system's: refuse it, in construction or
+            # after, before any series is rebuilt on it.
+            refuse_unowned_tree(self, tree)
+            return result
+
+        result = apply_refusing_series_writes(self, reform, apply_on_own_tree)
         if within_reform:
             return result
         if self.__dict__.get("_refreshing_series_in_construction") == id(self):
@@ -3654,7 +3665,13 @@ def apply_refusing_series_writes(policy, reform, apply):
     except Exception:
         if open_checks == 0:
             _drop_parameter_views(policy, tree)
-            refresh_per_capita_series_after_reform(policy, tree)
+            try:
+                refresh_per_capita_series_after_reform(policy, tree)
+            except ForeignParameterTreeError:
+                # The reform left in place a tree this system did not put
+                # there. The refusal comes before any rebuild, so nothing is
+                # rebuilt on that tree; report the reform's own failure.
+                pass
         raise
     finally:
         policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks)
@@ -3714,10 +3731,10 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
     simulation re-applies would then pay for. A tree put in place of
     ``tree_before`` that this system did not put in place itself (a
     copy-on-write clone, or a tree a ``modify_parameters`` call vetted) was
-    assigned by the reform, and may be another system's: it is copied before
-    the series are rebuilt (``own_installed_tree``), so they are rebuilt on
-    the copy and that tree gets only what the reform wrote to it. A simulation
-    calls this before its branches adopt the tree, so the copy has one reader.
+    assigned by the reform, and may be another system's: it is refused before
+    any series is rebuilt (``refuse_unowned_tree``). The routes that apply a
+    reform refuse it as the reform returns; this is the last check before a
+    rebuild.
 
     A tree put in place of ``tree_before`` also gets back every series
     ``tree_before`` held that it lacks, whether or not an input reads it now.
@@ -3741,8 +3758,7 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
         # series as they loaded (``load_variable``).
         return False
     if tree_before is not None and tree is not tree_before:
-        if own_installed_tree(policy, tree_before):
-            tree = _tree_without_detaching(policy)
+        refuse_unowned_tree(policy, tree_before)
     _own_retargeted_variables(policy)
     # After construction, refresh only the series the tree holds, any an
     # input already reads and, on a tree a reform put in place, any the
@@ -3872,10 +3888,16 @@ def dataset_extension_system(policy, reform, system_supplied, start_instant):
         # whose ``apply_reform_set`` is core's and checks no series, member or
         # whole, so check the reform's keys, then compare the series around
         # all of it.
-        refuse_series_keys(_tree_without_detaching(extension), reform)
-        apply_refusing_series_writes(
-            extension, None, lambda: extension.apply_reform_set(reform)
-        )
+        tree = _tree_without_detaching(extension)
+        refuse_series_keys(tree, reform)
+
+        def apply_on_own_tree():
+            extension.apply_reform_set(reform)
+            # Nor does core refuse a tree the reform put in place itself, so
+            # refuse it here, before the rebuild below.
+            refuse_unowned_tree(extension, tree)
+
+        apply_refusing_series_writes(extension, None, apply_on_own_tree)
     structural = create_structural_reforms_from_parameters(
         extension.parameters, start_instant
     )
@@ -4609,7 +4631,12 @@ class PerCapitaReformMixin:
 
         def apply_once():
             applied.append(True)
-            return apply(reform)
+            result = apply(reform)
+            # A tree the reform put in place itself may be another system's:
+            # refuse it before any series is rebuilt on it, inside the check
+            # so the failure steps below run.
+            refuse_unowned_tree(policy, tree)
+            return result
 
         try:
             apply_refusing_series_writes(policy, reform, apply_once)
@@ -4658,7 +4685,9 @@ def _series_before_core_replay(policy, reform, system_supplied):
 
 def _refuse_series_written_in_core_replay(policy, before) -> None:
     """Raise if core's application of a reform to a supplied core ``Reform``
-    instance wrote a derived series (``_series_before_core_replay``)."""
+    instance wrote a derived series (``_series_before_core_replay``). A tree
+    the reform put in place itself is refused as it applies
+    (``SharedParameterPolicy.apply_reform_set``)."""
     if before is None:
         return
     tree, state = before

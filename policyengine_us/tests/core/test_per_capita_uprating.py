@@ -29,10 +29,12 @@ from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
 from policyengine_us.model_api import YEAR, Person, Variable
 from policyengine_us.spm import (
     BEHAVIORAL_RESPONSE_CACHE_ATTR,
+    ForeignParameterTreeError,
     holds_own_tree,
     mark_tree_shared,
     own_installed_tree,
     record_own_tree,
+    refuse_unowned_tree,
     tree_is_shared,
     share_spm_policy,
     unmark_tree_shared,
@@ -1980,14 +1982,14 @@ def test_a_tree_copied_from_the_baseline_is_not_a_write():
 
 
 @pytest.mark.parametrize("kind", ["own", "assigned", "shared"])
-def test_a_refresh_rebuilds_a_tree_a_reform_put_in_place(monkeypatch, kind):
+def test_a_refresh_rebuilds_its_own_tree_and_refuses_another(monkeypatch, kind):
     """A tree put in place of a shared one gets back a series an input reads,
-    though the tree it replaced is shared. A tree the system put in place
-    itself, such as core's copy of a baseline tree that
-    ``SharedParameterPolicy.modify_parameters`` vetted, is rebuilt in place.
-    Any other tree was assigned by the reform and may be another system's,
-    marked shared or not, so the series is rebuilt on a private copy and
-    that tree is left alone."""
+    though the tree it replaced is shared, if the system put it in place
+    itself (core's copy of a baseline tree that
+    ``SharedParameterPolicy.modify_parameters`` vetted, say). Any other tree
+    was assigned by the reform and may be another system's, marked shared or
+    not: the refresh refuses it before it rebuilds anything, so neither tree
+    gains a series."""
     economic_assumptions = importlib.import_module(
         "policyengine_us.data.economic_assumptions"
     )
@@ -2003,12 +2005,13 @@ def test_a_refresh_rebuilds_a_tree_a_reform_put_in_place(monkeypatch, kind):
     policy.parameters = replaced
     if kind == "own":
         record_own_tree(policy, replaced)
-    assert refresh_per_capita_series_after_reform(policy, before) is True
-    tree = policy.__dict__["shared_parameters"]
-    assert _find(tree, per_capita_path(SPENDING_TOTAL)) is not None
-    assert (tree is replaced) is (kind == "own")
-    if kind != "own":
+        assert refresh_per_capita_series_after_reform(policy, before) is True
+        assert _find(replaced, per_capita_path(SPENDING_TOTAL)) is not None
+    else:
+        with pytest.raises(ForeignParameterTreeError):
+            refresh_per_capita_series_after_reform(policy, before)
         assert _find(replaced, per_capita_path(SPENDING_TOTAL)) is None
+    assert policy.__dict__["shared_parameters"] is replaced
     assert _find(before, per_capita_path(SPENDING_TOTAL)) is None
 
 
@@ -3288,23 +3291,58 @@ def _derived_paths(tree):
     return sorted(derived_per_capita_series(tree))
 
 
-def test_a_reform_that_assigns_another_systems_tree_leaves_its_series_alone():
+def _series_snapshot(tree):
+    """Each derived series in ``tree``: its mark and its dated values."""
+    return {
+        path: (_find(tree, path).metadata.get(DERIVED_FROM), _values_at(tree, path))
+        for path in _derived_paths(tree)
+    }
+
+
+def _tree_snapshot(tree):
+    """What a refused reform must leave alone in a tree it did not assign."""
+    return (
+        _series_snapshot(tree),
+        _values_at(tree, STANDARD_DEDUCTION),
+        _values_at(tree, CBO_AGI),
+    )
+
+
+_ASSIGNING_ROUTES = [
+    "apply_reform",
+    "branch",
+    "construction",
+    "supplied_instance",
+    "apply_reform_set",
+    "extension",
+]
+
+
+@pytest.mark.parametrize("route", _ASSIGNING_ROUTES)
+def test_a_reform_that_assigns_another_systems_tree_is_refused(route):
     """A reform whose ``apply`` assigns ``parameters`` itself can put in place
     a tree another system reads, marked shared or not. Its own writes reach
-    that tree, as on main. The series rebuild after the reform runs on a
-    private copy, so the other tree keeps a stale series the reform did not
-    cause and gains no series it lacked, though this system's variables and
-    its replaced tree name them."""
+    that tree, as on main, and then it is refused, on every route that
+    applies a reform, before any series is rebuilt or added on that tree: its
+    derived series keep their state from before the reform, so the stale AGI
+    series stays stale and the missing Social Security series stays missing,
+    and only the deduction the reform set differs. The parent, the lending
+    system and the module-level ``system`` keep their trees and values. The
+    routes: ``Simulation.apply_reform`` on a simulation and on a branch;
+    ``reform=`` at construction; core's application of ``reform=`` to a
+    supplied core ``Reform`` instance; ``apply_reform_set`` called on such
+    an instance's simulation system; and the copy that ages its dataset."""
     foreign = unmark_tree_shared(system.parameters.clone())
-    agi_series = per_capita_path(CBO_AGI)
     _find(foreign, CBO_AGI).update(
         start=instant(AGI_AT), value=2 * _value(CBO_AGI, 2027)
     )
-    stale = _values_at(foreign, agi_series)
     dropped = per_capita_path(SOI_SOCIAL_SECURITY)
     parent_path, _, name = dropped.rpartition(".")
     del _find(foreign, parent_path).children[name]
-    paths = _derived_paths(foreign)
+    series_before = _series_snapshot(foreign)
+    assert per_capita_path(CBO_AGI) in stale_per_capita_series(foreign)
+    module_before = _tree_snapshot(system.parameters)
+    module_tree = system.parameters
 
     class AssignsAnotherTreeThenSetsTheDeduction(Reform):
         def apply(self):
@@ -3313,19 +3351,107 @@ def test_a_reform_that_assigns_another_systems_tree_leaves_its_series_alone():
                 start=instant("2026-01-01"), value=1.0
             )
 
-    simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
-    try:
-        simulation.apply_reform(AssignsAnotherTreeThenSetsTheDeduction)
-    except DerivedSeriesWriteError:
-        pass
-    # The reform's own write reached the other tree, as on main.
+    reform = AssignsAnotherTreeThenSetsTheDeduction
+    situation = {"people": {"you": {"age": {2026: 40}}}}
+    kept = []
+    if route in ("supplied_instance", "apply_reform_set", "extension"):
+        lender = Reform.from_dict({}, country_id="us")(system)
+        kept.append((lender, lender.parameters, _tree_snapshot(lender.parameters)))
+    if route == "apply_reform":
+        simulation = Simulation(situation=situation)
+        with pytest.raises(ForeignParameterTreeError):
+            simulation.apply_reform(reform)
+    elif route == "branch":
+        parent = Simulation(situation=situation)
+        parent_policy = parent.tax_benefit_system
+        kept.append(
+            (
+                parent_policy,
+                parent_policy.parameters,
+                _tree_snapshot(parent_policy.parameters),
+            )
+        )
+        branch = parent.get_branch("assigns")
+        with pytest.raises(ForeignParameterTreeError):
+            branch.apply_reform(reform)
+    elif route == "construction":
+        with pytest.raises(ForeignParameterTreeError):
+            Simulation(situation=situation, reform=reform)
+    elif route == "supplied_instance":
+        with pytest.raises(ForeignParameterTreeError):
+            Simulation(situation=situation, tax_benefit_system=lender, reform=reform)
+    elif route == "apply_reform_set":
+        simulation = Simulation(situation=situation, tax_benefit_system=lender)
+        with pytest.raises(ForeignParameterTreeError):
+            simulation.tax_benefit_system.apply_reform_set(reform)
+    else:
+        with pytest.raises(ForeignParameterTreeError):
+            dataset_extension_system(
+                share_spm_policy(lender), reform, True, "2024-01-01"
+            )
+    # The reform's own write reached the tree it assigned, as on main, and
+    # nothing else did.
     assert get_parameter(foreign, STANDARD_DEDUCTION)("2026-01-01") == 1.0
-    assert _values_at(foreign, agi_series) == stale
+    assert _series_snapshot(foreign) == series_before
     assert _find(foreign, dropped) is None
-    assert _derived_paths(foreign) == paths
-    tree = simulation.tax_benefit_system.parameters
-    assert tree is not foreign
-    assert _values_at(tree, agi_series) != stale
+    assert system.parameters is module_tree
+    assert _tree_snapshot(system.parameters) == module_before
+    for holder, tree, snapshot in kept:
+        held = holder.__dict__.get(
+            "shared_parameters", holder.__dict__.get("parameters")
+        )
+        assert held is tree
+        assert _tree_snapshot(tree) == snapshot
+    gc.collect()
+
+
+_ORDINARY_REFORMS = {
+    "modify_parameters": _HalvesTheDeduction,
+    "dictionary": {STANDARD_DEDUCTION: {"2026-01-01": 2_000.0}},
+    "total": {CBO_AGI: {AGI_AT: 2 * _value(CBO_AGI, 2027)}},
+    "tuple": (
+        _HalvesTheDeduction,
+        {CBO_AGI: {AGI_AT: 2 * _value(CBO_AGI, 2027)}},
+    ),
+}
+
+
+@pytest.mark.parametrize("route", ["construction", "supplied_instance", "extension"])
+@pytest.mark.parametrize("kind", sorted(_ORDINARY_REFORMS))
+def test_an_ordinary_reform_passes_every_application(route, kind):
+    """A reform that changes values in place or through ``modify_parameters``
+    is not refused on any route that applies it more than once: construction
+    applies ``reform=`` twice and core once more, and a supplied core
+    ``Reform`` instance's dataset copy applies it before core does. The
+    deduction or the AGI total it sets is what the system calculates with,
+    and a reformed total's per-capita series follows it."""
+    reform = _ORDINARY_REFORMS[kind]
+    situation = {"people": {"you": {"age": {2026: 40}}}}
+    if route == "construction":
+        policy = Simulation(situation=situation, reform=reform).tax_benefit_system
+    elif route == "supplied_instance":
+        policy = Simulation(
+            situation=situation,
+            tax_benefit_system=Reform.from_dict({}, country_id="us")(system),
+            reform=reform,
+        ).tax_benefit_system
+    else:
+        policy = dataset_extension_system(
+            share_spm_policy(Reform.from_dict({}, country_id="us")(system)),
+            reform,
+            True,
+            "2024-01-01",
+        )
+    parameters = policy.parameters
+    if kind != "total":
+        assert _value(STANDARD_DEDUCTION, 2026, parameters) == 2_000.0
+    if kind in ("total", "tuple"):
+        assert _value(CBO_AGI, 2027, parameters) == 2 * _value(CBO_AGI, 2027)
+        assert _value(per_capita_path(CBO_AGI), 2027, parameters) == pytest.approx(
+            2 * _value(CBO_AGI, 2027) / _value(POPULATION_PATH, 2027, parameters),
+            rel=1e-12,
+        )
+    assert stale_per_capita_series(parameters) == []
     gc.collect()
 
 
@@ -3393,6 +3519,8 @@ def test_a_collected_record_vouches_for_no_new_tree():
     ParameterNode.__init__(reused, "", data={"calibration": {"gov": {}}})
     policy.parameters = reused
     assert not holds_own_tree(policy, reused)
+    with pytest.raises(ForeignParameterTreeError):
+        refuse_unowned_tree(policy, before)
     assert own_installed_tree(policy, before) is True
     assert policy.parameters is not reused
     assert holds_own_tree(policy, policy.parameters)
