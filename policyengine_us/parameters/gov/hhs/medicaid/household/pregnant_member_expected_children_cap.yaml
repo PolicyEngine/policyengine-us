@@ -48,6 +48,9 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
     - title: Kansas Medicaid State Plan Amendment 19-0023, MAGI-Based Methodologies
       href: https://www.medicaid.gov/medicaid/spa/downloads/KS-19-0023.pdf#page=11
+    # The Kansas value follows the two plan pages above, not this regulation.
+    - title: K.A.R. 129-6-34(a)(8), Kansas definition of household size
+      href: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-34
     - title: Kentucky Medicaid State Plan Amendment 13-0010-MM3, S10 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0010-MM3.pdf#page=6
     - title: Louisiana Medicaid State Plan Amendment 13-51-MM3, S10 MAGI-Based Income Methodologies
