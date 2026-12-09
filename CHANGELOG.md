@@ -1,3 +1,50 @@
+## [2.196.0] - 2026-12-09
+
+### Added
+
+- Model New York's state and New York City pass-through entity tax credits and their addition modifications.
+- Add inputs for actual state and local sales taxes paid and sales taxes on specified major purchases, and use the larger of actual receipts or the optional table amount plus major purchases in the federal and state SALT deductions.
+
+
+## [2.195.2] - 2026-12-09
+
+### Fixed
+
+- Use dollar-standard conversions for the 2021-2023 Medicaid parent and caretaker income limits in Florida, North Carolina, South Dakota, Tennessee, Texas and Wyoming, carry South Dakota's standard through 2026, apply North Carolina's (2021-2023) and South Dakota's (2021 onward) dollar standards for each household size, apply Tennessee's dollar schedule through May 2024 and its 100% FPL standard from June 2024, and add the Texas two-parent income standard for married parents in one Medicaid household.
+
+
+## [2.195.1] - 2026-12-09
+
+### Fixed
+
+- Apply the Denver Property Tax Relief sliding scale from the $372 base to the maximum, rounded to the whole dollar through tax year 2024, and cap each rebate at the property taxes or rent paid.
+
+
+## [2.195.0] - 2026-12-09
+
+### Removed
+
+- Removed `BranchedSimulation`, `get_stored_variables`, `PERCENT`, `variable_alias` and `get_next_threshold`, which nothing used, along with `Microsimulation.default_dataset_year` and the special case that labelled datasets whose path contains `cps_2023` as 2023 data; removed checks and notes for policyengine-core versions older than the required 3.40.0.
+
+
+## [2.194.0] - 2026-12-09
+
+### Added
+
+- Add the Pennsylvania LIHEAP Blended Fuel input and its county heating bases for FY2025-FY2027.
+
+
+## [2.193.2] - 2026-12-09
+
+### Changed
+
+- Leave the test suite out of the wheel, cutting it from about 27.7 MB to 17.3 MB. To trace tests with `policyengine-core dependency-map` on an installed wheel, pass a checkout's `policyengine_us/tests` folder to `--tests-root`.
+
+### Fixed
+
+- Apply the Texas CEAP six-bill limit for households without a Vulnerable Population member (10 TAC 6.309(i)(1)(C)).
+
+
 ## [2.193.1] - 2026-12-09
 
 ### Fixed

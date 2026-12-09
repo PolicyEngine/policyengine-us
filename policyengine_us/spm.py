@@ -651,11 +651,13 @@ class LentParameters:
 
 
 def clone_spm_system(system, *, copy_receipts=True, parameters=None):
-    """Clone policy state without reconstructing partially defined reforms.
+    """Clone policy state, with every variable on the clone's own entities.
 
-    Core's Variable.clone() calls the variable class with no baseline metadata,
-    losing instance changes such as neutralization and inherited reform fields.
-    Let core clone parameters/entities, then copy the actual variable state.
+    Core's ``TaxBenefitSystem.clone`` copies the entities, but its variable
+    copies still point at the original system's entities, and it copies
+    ``entities``, ``person_entity`` and ``group_entities`` separately. Let
+    core clone the parameters and entities, keep one entity object per key,
+    then deep-copy the variables onto those entities.
 
     Pass ``parameters`` to give the clone that tree instead of a clone of
     ``system``'s own.

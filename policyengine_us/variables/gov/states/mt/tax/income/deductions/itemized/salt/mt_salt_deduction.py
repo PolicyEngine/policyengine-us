@@ -52,9 +52,7 @@ class mt_salt_deduction(Variable):
             # 164(b)(5)(A), then add real estate taxes before applying the cap.
             # Congress set no cap before 2018, so a 2017 return deducts the
             # full amount.
-            sales_tax = add(
-                person.tax_unit, period, ["state_sales_tax", "local_sales_tax"]
-            )
+            sales_tax = person.tax_unit("state_and_local_sales_tax", period)
             # We read the tax unit's local_income_tax for the joint return.
             # For each separate column, mt_salt_deduction_indiv reads that
             # spouse's own Kansas City, St. Louis and Philadelphia taxes plus
