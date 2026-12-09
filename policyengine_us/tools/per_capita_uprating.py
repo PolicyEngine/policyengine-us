@@ -234,7 +234,7 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
 
 
 def add_per_capita_uprating(
-    system, keep_unchanged: bool = True, add_missing: bool = True
+    system, keep_unchanged: bool = True, add_missing: bool = True, replaced=None
 ) -> bool:
     """Point every input variable that uprates by a national total at its
     per-capita sibling, building or refreshing the sibling parameters.
@@ -259,6 +259,12 @@ def add_per_capita_uprating(
     lacks it (``series_read_but_missing``): a reform that replaces the tree,
     such as core's ``Reform.modify_parameters``, which installs a copy of its
     baseline's tree, would otherwise leave that variable unable to uprate.
+
+    ``replaced`` is the tree a reform put this one in place of, if any. Each
+    series it held is rebuilt where this tree lacks it (``series_dropped``),
+    whether or not a variable reads it now: a simulation's branches share its
+    variables but can hold other trees, so an input that a later reform points
+    at the series on one tree reads it on every tree.
     """
     from policyengine_us.data.economic_assumptions import (
         MICRODATA_UPRATING_OVERRIDES,
@@ -291,6 +297,8 @@ def add_per_capita_uprating(
     # reform left the tree without it. Every system sharing the variable
     # needs it already, so no reader gains a dependency.
     totals |= series_read_but_missing(in_use, system.parameters)
+    if replaced is not None:
+        totals |= series_dropped(replaced, system.parameters)
     changed = False
     for path in sorted(totals):
         changed |= _add_per_capita_parameter(
@@ -367,6 +375,23 @@ def series_read_but_missing(paths, parameters) -> set[str]:
         ):
             totals.add(total)
     return totals
+
+
+def series_dropped(replaced, parameters) -> set[str]:
+    """The national totals whose derived series ``replaced`` held but
+    ``parameters``, a tree a reform put in its place, lacks, where
+    ``parameters`` holds the total and the population.
+
+    A node at the series path that this module did not derive is not
+    counted: the path is not missing.
+    """
+    return series_read_but_missing(
+        (
+            per_capita_path(series.metadata[DERIVED_FROM])
+            for series in derived_per_capita_series(replaced).values()
+        ),
+        parameters,
+    )
 
 
 class DerivedSeriesWriteError(ValueError):
@@ -459,6 +484,28 @@ def _same_series(series: Parameter, other: Parameter) -> bool:
     )
 
 
+def displaced_per_capita_series(parameters, before) -> dict[str, str]:
+    """The paths where ``before`` held a derived series and ``parameters`` now
+    holds a node that is not a series derived from the same total, each with
+    that total.
+
+    The checks, the rebuild and the extension's freshness check all find a
+    series by its ``derived_from`` mark. A reform that removes the mark, or
+    puts an unmarked parameter at the path, would leave a value none of them
+    sees as a series. A path the reform left empty is not counted: the
+    rebuild puts back a series an input reads (``series_read_but_missing``).
+    """
+    displaced = {}
+    for path, earlier in before.items():
+        total = earlier.metadata.get(DERIVED_FROM)
+        node = _find(parameters, path)
+        if node is None:
+            continue
+        if getattr(node, "metadata", {}).get(DERIVED_FROM) != total:
+            displaced[path] = total
+    return displaced
+
+
 def written_per_capita_series(parameters, before, *also_earlier) -> dict[str, str]:
     """The derived series in ``parameters`` a reform wrote, each with its total.
 
@@ -469,12 +516,14 @@ def written_per_capita_series(parameters, before, *also_earlier) -> dict[str, st
     matches none of those states, and it no longer holds its total over
     population. A reform to a total or to population leaves the series as
     they were until they are rebuilt, and a series that holds its total over
-    population loses nothing when it is rebuilt.
+    population loses nothing when it is rebuilt. A path ``before`` held that
+    now holds a node without the series' mark was written too
+    (``displaced_per_capita_series``), whatever its values.
     """
     population = _find(parameters, POPULATION_PATH)
-    written = {}
+    written = displaced_per_capita_series(parameters, before)
     for path, series in derived_per_capita_series(parameters).items():
-        if path not in before:
+        if path not in before or path in written:
             continue
         if any(
             path in state and _same_series(series, state[path])
@@ -491,26 +540,6 @@ def written_per_capita_series(parameters, before, *also_earlier) -> dict[str, st
             continue
         written[path] = total_path
     return written
-
-
-def put_back_per_capita_series(parameters, before) -> None:
-    """Put back each derived series in ``parameters`` that differs from
-    ``before`` (``per_capita_series_state``) or that ``Parameter.update``
-    marked, then rebuild the series from the totals and population the tree
-    now holds.
-
-    Used when a reform to a tree its policy owns is refused: the reform's
-    other parameter changes stay, and the series follow them.
-    """
-    for path, series in derived_per_capita_series(parameters).items():
-        earlier = before.get(path)
-        if earlier is None or (
-            _same_series(series, earlier) and not getattr(series, "modified", False)
-        ):
-            continue
-        if derived_series_path(parameters, earlier.metadata[DERIVED_FROM]) == path:
-            restore_per_capita_series(parameters, path, detached_copy(earlier))
-    refresh_existing_per_capita_series(parameters)
 
 
 def refresh_existing_per_capita_series(parameters) -> bool:
@@ -687,6 +716,7 @@ __all__ = [
     "derived_per_capita_series",
     "derived_series_path",
     "detached_copy",
+    "displaced_per_capita_series",
     "is_national_total_path",
     "marked_per_capita_series",
     "per_capita_nodes_unchanged",
@@ -694,13 +724,13 @@ __all__ = [
     "per_capita_path",
     "newly_marked_per_capita_series",
     "per_capita_series_state",
-    "put_back_per_capita_series",
     "refresh_existing_per_capita_series",
     "refuse_series_keys",
     "remove_per_capita_series",
     "restore_child_order",
     "per_capita_targets",
     "restore_per_capita_series",
+    "series_dropped",
     "series_read_but_missing",
     "stale_per_capita_series",
     "total_uprated_inputs",

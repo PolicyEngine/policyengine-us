@@ -1457,3 +1457,247 @@ class TestDefaultHorizon:
             RENT_BASE * 1.05 ** (shipped - BASE_YEAR),
             rtol=1e-9,
         )
+
+
+def _listed_tree(specs):
+    """A real parameter tree from {dotted path: {period: value}}, so the
+    extension can read an index past the years it stores. A national total
+    gets a per-capita sibling with the same values, as in
+    ``build_mock_parameters``."""
+    from policyengine_us.tools.per_capita_uprating import (
+        is_national_total_path,
+        per_capita_path,
+    )
+
+    data = {}
+    for path, values in specs.items():
+        paths = [path]
+        if is_national_total_path(path):
+            paths.append(per_capita_path(path))
+        for each in paths:
+            node = data
+            *parents, name = each.split(".")
+            for part in parents:
+                node = node.setdefault(part, {})
+            node[name] = {"values": dict(values)}
+    return ParameterNode("", data=data)
+
+
+def _extend_on_listed_index(
+    index,
+    end_year,
+    column="some_income",
+    uprating="test.param",
+    base=(100.0, -40.0),
+):
+    """Extend ``base`` in ``column`` through ``end_year`` on a real parameter
+    holding ``index``; return the stored values by year."""
+    system = SimpleNamespace(
+        variables={column: MockVariable(column, uprating=uprating)},
+        parameters=_listed_tree({uprating: index}),
+    )
+    dataset = USSingleYearDataset(
+        person=pd.DataFrame({"person_id": [1, 2], column: list(base)}),
+        household=pd.DataFrame({"household_id": [1]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+        time_period=BASE_YEAR,
+    )
+    result = call_extend_with_mock_system(system, dataset, end_year=end_year)
+    return {
+        year: result.datasets[year].person[column].tolist() for year in result.years
+    }
+
+
+class TestZeroInTheLastStoredYear:
+    """Core uprates a year after the stored ones from the latest stored year
+    and keeps the stored value where the index is zero there. So when an
+    index is zero in the last year asked for and nonzero later, the
+    extension stores through the first year it is nonzero again, aged from
+    the last nonzero year, and core grows the years after it from there."""
+
+    @pytest.mark.parametrize(
+        "column, uprating, base",
+        [
+            ("some_income", "test.param", (100.0, -40.0)),
+            # Through the national total's per-capita sibling.
+            ("social_security", SOI_SOCIAL_SECURITY, (100.0, -40.0)),
+            # A weight, through MICRODATA_UPRATING_OVERRIDES.
+            ("person_weight", POPULATION_UPRATING, (10.0, 20.0)),
+        ],
+    )
+    def test_a_zero_in_the_last_year_is_stored_through_its_end(
+        self, column, uprating, base
+    ):
+        values = _extend_on_listed_index(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 126.0,
+                "2028-01-01": 132.3,
+            },
+            end_year=2026,
+            column=column,
+            uprating=uprating,
+            base=base,
+        )
+        assert list(values) == [2024, 2025, 2026, 2027]
+        assert values[2026] == [0.0, 0.0]
+        assert values[2027] == pytest.approx([b * 1.26 for b in base], rel=1e-12)
+
+    def test_a_zero_over_the_last_years_is_stored_through_its_end(self):
+        values = _extend_on_listed_index(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2028-01-01": 126.0,
+            },
+            end_year=2026,
+        )
+        assert list(values) == [2024, 2025, 2026, 2027, 2028]
+        assert values[2026] == values[2027] == [0.0, 0.0]
+        assert values[2028] == pytest.approx([126.0, -50.4], rel=1e-12)
+
+    def test_a_zero_from_the_base_year_is_stored_through_its_end(self):
+        """The stored values carry until the index is nonzero, as within the
+        stored years; core grows the later years from that year."""
+        values = _extend_on_listed_index(
+            {"2024-01-01": 0.0, "2026-01-01": 50.0, "2027-01-01": 60.0},
+            end_year=2025,
+        )
+        assert list(values) == [2024, 2025, 2026]
+        assert values[2025] == values[2026] == [100.0, -40.0]
+
+    def test_an_open_ended_zero_adds_no_years(self):
+        values = _extend_on_listed_index(
+            {"2024-01-01": 100.0, "2025-01-01": 105.0, "2026-01-01": 0.0},
+            end_year=2026,
+        )
+        assert list(values) == [2024, 2025, 2026]
+        assert values[2026] == [0.0, 0.0]
+
+    def test_a_zero_that_reaches_an_undefined_value_adds_no_years(self):
+        """Storing through the undefined year would raise, and core keeps
+        the stored value there too."""
+        values = _extend_on_listed_index(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": None,
+                "2028-01-01": 126.0,
+            },
+            end_year=2026,
+        )
+        assert list(values) == [2024, 2025, 2026]
+
+    def test_the_search_stops_ten_years_after_the_last_year(self):
+        from policyengine_us.data.economic_assumptions import _MAX_YEARS_PAST_END
+
+        assert _MAX_YEARS_PAST_END == 10
+
+        def last_stored(recovery):
+            index = {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                f"{recovery}-01-01": 126.0,
+            }
+            return max(_extend_on_listed_index(index, end_year=2026))
+
+        assert last_stored(2036) == 2036
+        assert last_stored(2037) == 2026
+
+    def test_an_index_with_no_zero_adds_no_years(self):
+        values = _extend_on_listed_index(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 110.0,
+                "2026-01-01": 121.0,
+                "2027-01-01": 133.1,
+            },
+            end_year=2025,
+        )
+        assert list(values) == [2024, 2025]
+
+    def test_every_column_is_aged_in_the_added_years(self):
+        """A column on an index with no zero ages through the added year as
+        through any other."""
+        system = SimpleNamespace(
+            variables={
+                "some_income": MockVariable("some_income", uprating="test.param"),
+                "other_income": MockVariable("other_income", uprating="test.other"),
+            },
+            parameters=_listed_tree(
+                {
+                    "test.param": {
+                        "2024-01-01": 100.0,
+                        "2025-01-01": 0.0,
+                        "2026-01-01": 110.0,
+                    },
+                    "test.other": {
+                        f"{year}-01-01": 100.0 * 1.1 ** (year - BASE_YEAR)
+                        for year in range(BASE_YEAR, 2030)
+                    },
+                }
+            ),
+        )
+        dataset = USSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2],
+                    "some_income": [100.0, -40.0],
+                    "other_income": [10.0, 20.0],
+                }
+            ),
+            household=pd.DataFrame({"household_id": [1]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            time_period=BASE_YEAR,
+        )
+        result = call_extend_with_mock_system(system, dataset, end_year=2025)
+        assert result.years == [2024, 2025, 2026]
+        person = result.datasets[2026].person
+        assert person["some_income"].tolist() == pytest.approx(
+            [110.0, -44.0], rel=1e-12
+        )
+        assert person["other_income"].tolist() == pytest.approx([12.1, 24.2], rel=1e-12)
+
+
+class TestDefaultHorizonFromTheShippedFile:
+    def test_a_file_backed_cpi_u_keeps_the_shipped_horizon(self, tmp_path):
+        """A reform can replace gov.bls.cpi.cpi_u with a Parameter read from
+        another YAML file, here one that ends in 2030. The default horizon
+        stays the shipped file's, and the replacement's values still age
+        rent, which holds its 2030 value after 2030."""
+        import yaml
+        from policyengine_core.parameters import Parameter
+
+        from policyengine_us.system import system as default_system
+
+        shipped = _get_default_end_year(default_system)
+        cpi = {
+            f"{year}-01-01": 100.0 * 1.05 ** (year - BASE_YEAR)
+            for year in range(BASE_YEAR, 2031)
+        }
+        path = tmp_path / "cpi_u.yaml"
+        path.write_text(yaml.safe_dump({"values": cpi}))
+        cpi_u = Parameter(CPI_U_UPRATING, {"values": cpi}, file_path=str(path))
+        assert get_parameter_last_year(cpi_u) == 2030 < shipped
+        policy = SimpleNamespace(
+            variables={"rent": MockVariable("rent", uprating=CPI_U_UPRATING)},
+            parameters=SimpleNamespace(
+                gov=SimpleNamespace(
+                    bls=SimpleNamespace(cpi=SimpleNamespace(cpi_u=cpi_u))
+                )
+            ),
+        )
+
+        result = call_extend_with_mock_system(policy, build_single_year_dataset())
+
+        assert result.years == list(range(BASE_YEAR, shipped + 1))
+        np.testing.assert_allclose(
+            result.datasets[shipped].household["rent"].values,
+            RENT_BASE * 1.05 ** (2030 - BASE_YEAR),
+            rtol=1e-9,
+        )

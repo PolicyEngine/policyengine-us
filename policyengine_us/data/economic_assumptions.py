@@ -13,10 +13,13 @@ from policyengine_us.tools.per_capita_uprating import (
 )
 
 # The default end year for dataset extension is derived at runtime from
-# the CPI-U parameter YAML (gov.bls.cpi.cpi_u).  When the CPI-U YAML
+# the shipped CPI-U parameter YAML (gov.bls.cpi.cpi_u).  When the CPI-U YAML
 # is updated with new projection years, datasets will automatically
 # extend to match — no hardcoded year constant to maintain.
 CPI_U_PARAM_PATH = "gov.bls.cpi.cpi_u"
+# Storage continues at most this many years past the requested end year to
+# reach the end of a zero in an uprating index (see ``_storage_end_year``).
+_MAX_YEARS_PAST_END = 10
 DEFAULT_MICRODATA_UPRATING = (
     "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 )
@@ -95,21 +98,21 @@ def get_parameter_last_year(parameter) -> int:
     return int(date_keys[-1][:4])
 
 
-def _get_default_end_year(system) -> int:
-    """Derive the default end year from the CPI-U parameter's YAML.
+def _get_default_end_year(system=None) -> int:
+    """Derive the default end year from the shipped CPI-U parameter's YAML.
 
-    A reform can replace the CPI-U node with an in-memory ``Parameter``,
-    which has no YAML behind it (its ``file_path`` is None), or remove it.
-    The horizon then comes from the shipped CPI-U file, as it did before the
-    extension aged on the simulation's own system; the system's own CPI-U
-    values still drive growth.
+    The horizon is the last year the shipped ``gov.bls.cpi.cpi_u`` file
+    covers, whatever CPI-U node ``system`` holds, so ``system`` is not read.
+    A reform can replace that node with an in-memory ``Parameter``, which
+    has no file, with one read from another YAML file, or remove it; none
+    of these moves the horizon. The system's own CPI-U values still drive
+    growth.
     """
-    cpi_u = _resolve_parameter(system.parameters, CPI_U_PARAM_PATH)
-    if getattr(cpi_u, "file_path", None) is None:
-        from policyengine_us.system import system as default_system
+    from policyengine_us.system import system as default_system
 
-        cpi_u = _resolve_parameter(default_system.parameters, CPI_U_PARAM_PATH)
-    return get_parameter_last_year(cpi_u)
+    return get_parameter_last_year(
+        _resolve_parameter(default_system.parameters, CPI_U_PARAM_PATH)
+    )
 
 
 def extend_single_year_dataset(
@@ -125,7 +128,9 @@ def extend_single_year_dataset(
     tree.
 
     If ``end_year`` is not provided, it defaults to the latest year
-    covered by the CPI-U parameter (gov.bls.cpi.cpi_u).
+    covered by the shipped CPI-U parameter file (gov.bls.cpi.cpi_u). Years
+    past ``end_year`` are stored when an uprating index is zero in
+    ``end_year`` and nonzero later (``_storage_end_year``).
 
     Variables without an uprating parameter are carried forward unchanged,
     except the four component COLA overrides and ``ss_calculator_cola_override``
@@ -141,13 +146,14 @@ def extend_single_year_dataset(
         system = _system
 
     if end_year is None:
-        end_year = _get_default_end_year(system)
+        end_year = _get_default_end_year()
 
     start_year = int(dataset.time_period)
     if end_year < start_year:
         raise ValueError(
             f"end_year ({end_year}) must be >= dataset base year ({start_year})."
         )
+    end_year = _storage_end_year(dataset, end_year, system)
     # Copy the base year too, so the returned multi-year dataset never
     # holds the caller's DataFrames directly. ``deep=False`` shares
     # base-year buffers under pandas copy-on-write; uprating's whole-column
@@ -217,10 +223,13 @@ def _apply_single_year_uprating(current, previous, system, history=None):
     again, the column grows from the latest earlier year at which the index
     was nonzero, as core uprates a stored input from that input's own year.
     If the index has been zero since the earliest year in ``history``, the
-    previous year's values carry, as before this rule existed. ``history`` lists the aged
-    frames up to and including ``previous``, oldest first; ``_apply_uprating``
-    passes every earlier year. It defaults to ``previous`` alone, so a caller
-    that chains years itself must pass it for a zero to recover.
+    previous year's values carry. ``history`` lists the aged frames up to
+    and including ``previous``, oldest first; ``_apply_uprating`` passes
+    every earlier year. It defaults to ``previous`` alone, so a caller that
+    chains years itself must pass it for a zero to recover. Core ages the
+    years after the stored ones, so ``extend_single_year_dataset`` stores
+    through the end of a zero that reaches its last year
+    (``_storage_end_year``).
     """
     history = (previous,) if history is None else history
     current_year = int(current.time_period)
@@ -232,16 +241,7 @@ def _apply_single_year_uprating(current, previous, system, history=None):
         current.table_names, current.tables, previous.tables
     ):
         for col in current_df.columns:
-            if col not in system.variables:
-                continue
-            var = system.variables[col]
-            uprating_path = MICRODATA_UPRATING_OVERRIDES.get(col) or getattr(
-                var, "uprating", None
-            )
-            if uprating_path is None:
-                continue
-
-            param = _resolve_uprating_parameter(system.parameters, uprating_path)
+            param = _uprating_parameter(col, system)
             if param is None:
                 continue
 
@@ -285,6 +285,76 @@ def _apply_single_year_uprating(current, previous, system, history=None):
             # copy-on-write), and assignment replaces just this column in
             # just this year's frame, leaving the shared buffers intact.
             current_df[col] = prev_df[col] * factor
+
+
+def _uprating_parameter(column, system):
+    """The parameter that ages ``column``, or None if nothing ages it.
+
+    The index comes from ``MICRODATA_UPRATING_OVERRIDES`` first and from the
+    column's variable ``uprating`` otherwise, with a national total resolved
+    to its per-capita series (``_resolve_uprating_parameter``).
+    """
+    if column not in system.variables:
+        return None
+    uprating_path = MICRODATA_UPRATING_OVERRIDES.get(column) or getattr(
+        system.variables[column], "uprating", None
+    )
+    if uprating_path is None:
+        return None
+    return _resolve_uprating_parameter(system.parameters, uprating_path)
+
+
+def _storage_end_year(dataset, end_year, system):
+    """The last year to store: ``end_year``, or a later year that ends a
+    zero in an uprating index.
+
+    Core uprates a year after the stored ones from the latest stored year,
+    by the index's growth since then, and keeps the stored value where the
+    index is zero in that stored year. A column whose index is zero in
+    ``end_year`` would then keep its ``end_year`` value in every later year,
+    however the index recovers. So storage continues through the first
+    later year at which such an index is nonzero: the extension ages that
+    year from the last year the index was nonzero, as within the stored
+    years, and core uprates the years after it from there. A zero that
+    reaches an undefined value first, or still lasts ``_MAX_YEARS_PAST_END``
+    years after ``end_year``, is treated as open-ended, and nothing more is
+    stored for it.
+    """
+    at = f"{end_year}-01-01"
+    last = end_year
+    for table in dataset.tables:
+        for column in table.columns:
+            if column in _EXACT_YEAR_DERIVED_COLUMNS:
+                # Generated years drop these, so they are never aged.
+                continue
+            param = _uprating_parameter(column, system)
+            if param is None or param(at) != 0:
+                continue
+            last = max(last, _first_nonzero_year_after(param, end_year) or last)
+    return last
+
+
+def _first_nonzero_year_after(param, year):
+    """The first year after ``year`` whose January 1 value of ``param`` is
+    nonzero, or None.
+
+    The search stops at an undefined value, after ``_MAX_YEARS_PAST_END``
+    years, and after the year following ``param``'s last listed value, from
+    which its value never changes. A parameter that lists no values is not
+    searched.
+    """
+    listed = getattr(param, "values_list", None)
+    if not listed:
+        return None
+    last_listed = max(int(entry.instant_str[:4]) for entry in listed)
+    stop = min(year + _MAX_YEARS_PAST_END, last_listed + 1)
+    for later in range(year + 1, stop + 1):
+        value = param(f"{later}-01-01")
+        if value is None:
+            return None
+        if value != 0:
+            return later
+    return None
 
 
 def _recovery_anchor(param, history):

@@ -74,7 +74,6 @@ from .tools.per_capita_uprating import (
     newly_marked_per_capita_series,
     per_capita_nodes_unchanged,
     per_capita_series_state,
-    put_back_per_capita_series,
     refresh_existing_per_capita_series,
     refuse_direct_writes,
     refuse_series_keys,
@@ -3390,13 +3389,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # modifier belongs to, and the series are built afterwards.
             return super().modify_parameters(modifier_function)
         modify = super().modify_parameters
-        # Part of a reform being applied: whatever applies that reform
-        # (``apply_reform_set``, ``PerCapitaReformMixin``) rebuilds the series
-        # once all of it has applied, and ``apply_refusing_series_writes``
-        # rebuilds them if it fails. Rebuilding here would make a total or
-        # population the reform sets afterwards look like a write to the
-        # series, and would replace a write the reform made before this call
-        # before the check around the reform could see it.
+        # Part of a reform being applied (a series check is open): whatever
+        # applies that reform (``apply_reform_set``, ``PerCapitaReformMixin``)
+        # rebuilds the series once all of it has applied. Rebuilding here
+        # would make a total or population the reform sets afterwards look
+        # like a write to the series, and would replace a write the reform
+        # made before this call before the check around the reform could see
+        # it. ``apply_reform_set`` defers in the same way.
         within_reform = _open_series_checks(self) > 0
         # Core's ``modify_parameters`` also takes a reform dictionary, which
         # can be refused by key before it writes anything.
@@ -3414,10 +3413,26 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     def apply_reform_set(self, reform):
         tree = _tree_without_detaching(self)
+        if isinstance(reform, tuple):
+            # Refuse a reform dictionary in any member by key before any
+            # member applies. Then apply each member through this method, as
+            # core does, but open no check around the tuple: a member applied
+            # outside any reform is then a whole reform, checked on its own
+            # and followed by a rebuild, so a later member reads the series an
+            # earlier one moved.
+            refuse_series_keys(tree, reform)
+            for member in reform:
+                self.apply_reform_set(member)
+            return None
+        # Called from inside another reform's ``apply`` (a series check is
+        # open): leave the series to whatever applies that reform, which
+        # rebuilds them once all of it has applied, for the reasons given in
+        # ``modify_parameters``.
+        within_reform = _open_series_checks(self) > 0
         apply = super().apply_reform_set
-        # Core applies each member of a tuple through this method again, so
-        # each is checked, and the series rebuilt, as it applies.
         result = apply_refusing_series_writes(self, reform, lambda: apply(reform))
+        if within_reform:
+            return result
         if self.__dict__.get("_refreshing_series_in_construction") == id(self):
             # Construction: rebuild the series that exist, as core's
             # application after construction does, and leave the variables
@@ -3492,6 +3507,11 @@ def _retarget_inputs_in_place(policy, inputs) -> dict[str, str]:
     the total's derived per-capita series in ``policy``'s tree, on a copy of
     the variable, writing nothing to the tree. Returns the inputs whose total
     has no derived series, which keep the total.
+
+    A branch shares the registry but can hold another tree, so this relies on
+    that tree holding the same series: it starts as this tree, and a tree a
+    reform puts in place of another keeps that tree's series
+    (``refresh_per_capita_series_after_reform``).
     """
     tree = _tree_without_detaching(policy)
     left = {}
@@ -3513,7 +3533,10 @@ def _written_series(policy, tree, before) -> dict[str, str]:
     of its series, or None when the reform could reach ``tree`` only through a
     copy. Series are compared by value, which catches writes that mark
     nothing (an assignment to ``values_list``, a modifier that returns
-    another tree) as well as ``Parameter.update``. Nothing rebuilds a series
+    another tree) as well as ``Parameter.update``. A path that held a series
+    and now holds a node without its ``derived_from`` mark, whether the reform
+    removed the mark or put another node there, counts as written
+    (``displaced_per_capita_series``). Nothing rebuilds a series
     while the reform applies (``_open_series_checks``), so a write is still
     in place when this compares. On a built system a series the reform marked
     with ``Parameter.update`` is a write too, even at the value it had, as
@@ -3546,28 +3569,29 @@ def apply_refusing_series_writes(policy, reform, apply):
     The series are rebuilt from their totals after every reform, so a value a
     reform set on one would be replaced without notice. A reform dictionary in
     ``reform`` that names one is refused before ``apply`` runs
-    (``refuse_series_keys``). Any other write is found by comparing the series
-    with their state before (``_written_series``).
+    (``refuse_series_keys``), so none of that reform applies. Any other write
+    is found once the reform has applied, by comparing the series with their
+    state before (``_written_series``), and raises ``DerivedSeriesWriteError``.
+    Core applies each member of a tuple through the same hook, so a tuple is
+    checked here by key only, and each member as it applies.
 
-    A refused reform leaves no series written. A policy that borrows a
-    shared tree while a reform's copy-on-write window is open
-    (``SharedParameterPolicy``) wrote only to a private copy, which no branch
-    has adopted yet, so it goes back to the shared tree and its cache, keeping
-    none of the reform's parameter changes. A policy that owns its tree keeps
-    the reform's other parameter changes: every series that differs from the
-    copy taken before the reform is put back, and the series are then rebuilt
-    from the totals and population the tree now holds. Changes to variables
-    stay. Core applies each member of a tuple through the same hook, so a
-    tuple is checked here by key only, and rolled back whole when its policy
-    borrowed the tree.
+    Nothing a reform applied is undone, refused or not: ``policy`` keeps it,
+    and should be discarded after a refusal. A policy that borrows a shared
+    tree (``SharedParameterPolicy``) writes to a private copy taken when the
+    reform first reads its parameters, and a simulation hands that copy to
+    its branches only after a reform applies, so the lender and the
+    simulations sharing the tree keep their tree and its values.
 
     While a check is open, a ``modify_parameters`` inside the reform leaves
     the series to the rebuild that follows the whole reform
     (``_open_series_checks``), so every series this check compares is one the
-    reform found or wrote. The caller rebuilds after a reform that applies.
-    When the reform fails, refused or not, the outermost check rebuilds the
-    series from what the tree keeps (``refresh_per_capita_series_after_reform``),
-    so a failed reform leaves them as current as one that applies.
+    reform found or wrote. When a check inside the reform refuses one series,
+    this check names every series the reform wrote. The caller rebuilds after
+    a reform that applies. When the reform fails, refused or not, the
+    outermost check drops ``policy``'s cached parameter views and rebuilds the
+    series from the totals and population the tree keeps
+    (``refresh_per_capita_series_after_reform``), so ``policy`` reads its
+    parameters as after a reform that applies.
     """
     tree = _tree_without_detaching(policy)
     refuse_series_keys(tree, reform)
@@ -3578,39 +3602,50 @@ def apply_refusing_series_writes(policy, reform, apply):
     )
     checks = not isinstance(reform, tuple)
     before = per_capita_series_state(tree) if checks and not copy_on_write else None
-    cache = policy._parameters_at_instant_cache
     open_checks = _open_series_checks(policy)
     policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks + 1)
     try:
-        result = apply()
+        try:
+            result = apply()
+        except DerivedSeriesWriteError as inner:
+            # A check inside the reform (a ``modify_parameters`` or
+            # ``apply_reform_set`` in its ``apply``) names only what it saw.
+            written = _written_series(policy, tree, before) if checks else {}
+            if written.keys() - inner.written.keys():
+                raise DerivedSeriesWriteError({**written, **inner.written}) from inner
+            raise
         if checks:
             written = _written_series(policy, tree, before)
             if written:
                 raise DerivedSeriesWriteError(written)
-    except DerivedSeriesWriteError:
-        # An inner check (a member of a tuple, or a ``modify_parameters``
-        # inside a reform's ``apply``) may have raised, naming only what it
-        # saw; undo from this check's own copy too, so the outermost check
-        # leaves no series the reform wrote.
-        after = _tree_without_detaching(policy)
-        if copy_on_write and after is not tree:
-            policy.__dict__["shared_parameters"] = tree
-            policy._parameters_at_instant_cache = cache
-        elif before is not None and after is not None:
-            put_back_per_capita_series(after, before)
-            policy._parameters_at_instant_cache.clear()
-        if open_checks == 0:
-            refresh_per_capita_series_after_reform(policy, tree)
-        raise
     except Exception:
-        # A reform that fails for another reason keeps what it applied, as
-        # core leaves it.
         if open_checks == 0:
+            _drop_parameter_views(policy, tree)
             refresh_per_capita_series_after_reform(policy, tree)
         raise
     finally:
         policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks)
     return result
+
+
+def _drop_parameter_views(policy, tree) -> None:
+    """Empty the parameter views ``policy`` has cached, after a reform that
+    failed.
+
+    A view keeps a child's value once it has read it, so a view read before
+    the reform wrote in place would still give the old value. A policy that
+    still borrows the shared tree it held before the reform (``tree``) wrote
+    nothing to it, and its views are the lender's, so they are kept.
+    """
+    if (
+        isinstance(policy, SharedParameterPolicy)
+        and policy.shares_parameters
+        and _tree_without_detaching(policy) is tree
+    ):
+        return
+    cache = getattr(policy, "_parameters_at_instant_cache", None)
+    if cache:
+        cache.clear()
 
 
 OPEN_SERIES_CHECKS = "_open_series_checks"
@@ -3648,13 +3683,20 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
     ``Reform.modify_parameters`` installs a deep copy of its baseline's tree,
     which carries the baseline's mark. A simulation calls this before its
     branches adopt the tree, so that tree has one reader.
+
+    A tree put in place of ``tree_before`` also gets back every series
+    ``tree_before`` held that it lacks, whether or not an input reads it now.
+    A branch shares its parent's variable registry but can hold another tree,
+    so a series dropped from the branch's tree could later be read through an
+    input the parent points at it on the parent's tree.
     """
     if not getattr(policy, "_per_capita_uprating_built", False):
         return False
+    tree = _tree_without_detaching(policy)
     if (
         isinstance(policy, SharedParameterPolicy)
         and policy.shares_parameters
-        and (tree_before is None or _tree_without_detaching(policy) is tree_before)
+        and (tree_before is None or tree is tree_before)
     ):
         if not isinstance(policy, CountryTaxBenefitSystem):
             # A core ``Reform`` instance's class has no ``load_variable``
@@ -3664,10 +3706,14 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
         # series as they loaded (``load_variable``).
         return False
     _own_retargeted_variables(policy)
-    # After construction, refresh only the series the tree holds, and any an
-    # input already reads: branches share this system's variables but not
+    # After construction, refresh only the series the tree holds, any an
+    # input already reads and, on a tree a reform put in place, any the
+    # replaced tree held: branches share this system's variables but not
     # always its tree.
-    changed = add_per_capita_uprating(policy, add_missing=False)
+    replaced = (
+        tree_before if tree_before is not None and tree is not tree_before else None
+    )
+    changed = add_per_capita_uprating(policy, add_missing=False, replaced=replaced)
     if changed:
         # Branches that adopt this tree hold this same cache, so empty it
         # rather than replace it.
@@ -3744,13 +3790,19 @@ def dataset_extension_system(policy, reform, system_supplied, start_instant):
     # ``derive_reform_system`` does, so the reform reads no simulation here,
     # as while ``CountryTaxBenefitSystem(reform=...)`` builds.
     extension.__dict__.pop("simulation", None)
-    # A clone of a core ``Reform`` instance keeps that instance's class, whose
-    # ``apply_reform_set`` is core's and checks no series, member or whole, so
-    # check the reform's keys, then compare the series around all of it.
-    refuse_series_keys(_tree_without_detaching(extension), reform)
-    apply_refusing_series_writes(
-        extension, None, lambda: extension.apply_reform_set(reform)
-    )
+    if isinstance(extension, CountryTaxBenefitSystem):
+        # Refuses keys, checks each member and rebuilds the series after each
+        # top-level member, as the simulation's own system does.
+        extension.apply_reform_set(reform)
+    else:
+        # A clone of a core ``Reform`` instance keeps that instance's class,
+        # whose ``apply_reform_set`` is core's and checks no series, member or
+        # whole, so check the reform's keys, then compare the series around
+        # all of it.
+        refuse_series_keys(_tree_without_detaching(extension), reform)
+        apply_refusing_series_writes(
+            extension, None, lambda: extension.apply_reform_set(reform)
+        )
     structural = create_structural_reforms_from_parameters(
         extension.parameters, start_instant
     )
@@ -4434,16 +4486,28 @@ class PerCapitaReformMixin:
     as it applies.
 
     Core binds the holders to the system and clears cached results only after
-    a reform's ``apply`` returns, and ``SPMSimulationMixin`` rebinds them
-    after that. A refusal raised inside ``apply`` (a ``modify_parameters``
-    there) skips all three, though the reform may have kept parameter changes
-    on a tree the simulation owns, or changed variables. So a refused reform
-    that got as far as its ``apply`` is followed by the same three steps.
+    a reform's ``apply`` returns, and ``SPMSimulationMixin`` primes a traced
+    simulation's new parameter root and rebinds the holders after that. A
+    reform that fails once it has begun, refused or for another reason, skips
+    some or all of these, though it keeps what it applied
+    (``apply_refusing_series_writes``). So it is followed by the same steps,
+    and the simulation calculates under the policy it keeps rather than
+    return results computed before the reform.
     """
 
     def apply_reform(self, reform):
         policy = self.tax_benefit_system
         tree = _tree_without_detaching(policy)
+        if isinstance(reform, tuple):
+            # Refuse a reform dictionary in any member by key before any
+            # member applies. Core then applies each member through this
+            # method, which checks it and rebuilds the series after it, so a
+            # later member reads the series an earlier one moved.
+            refuse_series_keys(tree, reform)
+            return super().apply_reform(reform)
+        # Called from inside another reform's ``apply``: leave the series to
+        # whatever applies that reform, as ``apply_reform_set`` does.
+        within_reform = _open_series_checks(policy) > 0
         apply = super().apply_reform
         applied = []
 
@@ -4453,15 +4517,18 @@ class PerCapitaReformMixin:
 
         try:
             apply_refusing_series_writes(policy, reform, apply_once)
-        except DerivedSeriesWriteError:
+        except Exception:
             if applied:
                 self._bind_to_tax_benefit_system()
                 self._invalidate_all_caches()
+                isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
+                if isolate_tracing is not None:
+                    isolate_tracing()
                 rebind_holders = getattr(self, "_rebind_holders", None)
                 if rebind_holders is not None:
                     rebind_holders()
             raise
-        if not isinstance(reform, tuple):
+        if not within_reform:
             # Core calls the reform's ``apply`` on this simulation's system
             # directly, so a dict reform never reaches ``modify_parameters``.
             refresh_per_capita_series_after_reform(policy, tree)
@@ -4471,7 +4538,12 @@ def _series_before_core_replay(policy, reform, system_supplied):
     """The tree of a supplied system, and a copy of its series, before core's
     ``Simulation`` applies ``reform`` to it, if that system's
     ``apply_reform_set`` is core's (a core ``Reform`` instance) and so checks
-    nothing; else None."""
+    nothing; else None.
+
+    A reform dictionary anywhere in ``reform`` that names a derived series is
+    refused here, before any of ``reform`` applies. ``policy`` is the copy
+    ``_prepare_spm_system`` made of the caller's system, so the refusal
+    changes nothing the caller holds."""
     if (
         not system_supplied
         or reform is None
@@ -4479,6 +4551,7 @@ def _series_before_core_replay(policy, reform, system_supplied):
     ):
         return None
     tree = _tree_without_detaching(policy)
+    refuse_series_keys(tree, reform)
     return tree, per_capita_series_state(tree)
 
 
@@ -4530,6 +4603,12 @@ class Simulation(
             kwargs.get("situation"),
             kwargs.get("default_input_period") or self.default_input_period,
         )
+        if system_supplied and kwargs.get("reform") is not None:
+            # Core applies the reform to this copy of the caller's system
+            # below, and the reform may read a per-capita series, so rebuild
+            # any stale series first, as ``Microsimulation`` does. Core builds
+            # a ``Reform`` instance without updating them.
+            refresh_stale_per_capita_series(kwargs["tax_benefit_system"])
         replay_before = _series_before_core_replay(
             kwargs["tax_benefit_system"], kwargs.get("reform"), system_supplied
         )

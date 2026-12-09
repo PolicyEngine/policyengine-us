@@ -497,3 +497,31 @@ def test_reformed_simulations_leave_the_shared_system_untouched():
     assert all(series[path] is node for path, node in DEFAULT_SERIES.items())
     assert stale_per_capita_series(system.parameters) == []
     assert system.can_derive_reform_systems()
+
+
+def test_a_zero_in_the_last_stored_year_recovers_after_it():
+    """An uprating index that is zero in the last year asked for and nonzero
+    after it still recovers. Core uprates a later year from the latest stored
+    one and keeps the stored value where the index is zero there, so the
+    extension stores through the first year the index is nonzero again, aged
+    from the last nonzero year, and core grows the years after it from
+    there."""
+    sim = Microsimulation(
+        dataset=_dataset(),
+        dataset_end_year=2026,
+        reform={SSA_UPRATING: {"2026-01-01.2026-12-31": 0}},
+    )
+    index = sim.tax_benefit_system.parameters.get_child(SSA_UPRATING)
+    assert index("2026-01-01") == 0
+    assert sim.dataset.years == [2024, 2025, 2026, 2027]
+    assert not sim.calculate("veterans_benefits", 2026).values.any()
+    for year in (2027, 2030):
+        expected = 10_000 * index(f"{year}-01-01") / index("2024-01-01")
+        assert sim.calculate("veterans_benefits", year).values[0] == pytest.approx(
+            expected, rel=1e-6
+        ), year
+
+
+def test_with_no_zero_the_stored_years_end_where_asked():
+    multi = extend_single_year_dataset(_dataset(), end_year=2026, system=system)
+    assert multi.years == [2024, 2025, 2026]
