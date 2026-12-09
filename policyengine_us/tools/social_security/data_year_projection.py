@@ -1202,6 +1202,9 @@ def _sibling_benefits(person, period, *, stored_only=False):
 def projection_basis(person, period):
     """Which records Stage 1 projects, and their data-year inputs.
 
+    Projects no record where ``social_security_retirement_base`` is stored
+    for the scoring period, which core pays as stored.
+
     Runs ``check_data_year_inputs`` first. Then raises, with the switch on,
     for a record that Stage 1 covers in the scoring year and that has a
     public retirement amount but no data year, since projecting nothing for
@@ -1273,6 +1276,12 @@ def projection_basis(person, period):
         & (eligibility_then >= FIRST_ELIGIBILITY_YEAR)
         & claimed_by_then
     )
+    # Core pays a benefit base stored for the scoring period as stored and
+    # runs no base formula, so Stage 1 supplies no record's base. A household
+    # situation may store one; a dataset may not with the switch on
+    # (check_dataset_input, check_stored_at_use).
+    if _stored_for(simulation, f"{PREFIX}_base", period):
+        modeled = np.zeros_like(modeled)
     # On every loader, judged on the key core stores and reads the scoring
     # period's inputs under. Core answers a request for twelve months from
     # July from inputs it carries in from calendar years, which the checks

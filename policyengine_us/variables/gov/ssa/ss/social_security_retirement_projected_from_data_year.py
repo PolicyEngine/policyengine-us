@@ -18,8 +18,9 @@ class social_security_retirement_projected_from_data_year(Variable):
         "the dataset holds it (a reported amount, a final override, a stored "
         "benefit base or a calculated source): its retirement amount "
         "identifies no own-worker PIA, so it stays on the reported route. So "
-        "does a record with a data year and no data-year amount. A dataset "
-        "may not store it."
+        "does a record with a data year and no data-year amount. False for "
+        "every record where social_security_retirement_base is stored for "
+        "the period, which pays as stored. A dataset may not store it."
     )
 
     def formula(person, period, parameters):

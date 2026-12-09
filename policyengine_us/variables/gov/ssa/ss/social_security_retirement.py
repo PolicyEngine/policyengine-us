@@ -13,14 +13,17 @@ class social_security_retirement(Variable):
     documentation = "Selected source with applicable benefit levers; an explicit public input is a final override."
 
     def formula(person, period, parameters):
-        pia_ratio = person("social_security_retirement_pia_ratio_factor", period)
-        if parameters(
-            period
-        ).gov.simulation.project_reported_social_security_retirement:
-            # A projected base already applies the PIA formula path.
-            pia_ratio = where(
+        def adjust_pia_ratio(pia_ratio):
+            if not parameters(
+                period
+            ).gov.simulation.project_reported_social_security_retirement:
+                return pia_ratio
+            # A projected base already applies the PIA formula path, so a
+            # stored factor does not apply to it either.
+            return where(
                 person("social_security_retirement_projected_from_data_year", period),
                 1,
                 pia_ratio,
             )
-        return benefit_with_levers(person, period, "retirement", pia_ratio)
+
+        return benefit_with_levers(person, period, "retirement", adjust_pia_ratio)

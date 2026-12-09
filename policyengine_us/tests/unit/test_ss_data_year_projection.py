@@ -1082,3 +1082,85 @@ def test_a_branch_rechecks_a_multi_year_total_after_storing_data_year_inputs():
     branch.set_input("social_security_retirement_data_year", 2029, np.array([2024]))
     with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
         branch.calculate("social_security_retirement", MULTI_YEAR)
+
+
+class _RecordingPerson:
+    """Records the variables a formula reads, in order, and answers each with
+    an array for two records on the reported route."""
+
+    def __init__(self):
+        self.reads = []
+
+    def __call__(self, name, period):
+        from policyengine_us.tools.social_security_benefit_levers import (
+            SocialSecurityBenefitSource,
+        )
+
+        self.reads.append(name)
+        if name.endswith("_source"):
+            return np.array([SocialSecurityBenefitSource.reported] * 2, dtype=object)
+        if name.endswith("_projected_from_data_year"):
+            return np.array([True, False])
+        return np.full(2, 2.0)
+
+
+def _switch_parameters(on):
+    from types import SimpleNamespace
+
+    def parameters(period):
+        return SimpleNamespace(
+            gov=SimpleNamespace(
+                simulation=SimpleNamespace(
+                    project_reported_social_security_retirement=on
+                )
+            )
+        )
+
+    return parameters
+
+
+def _lever_reads(component, extra=()):
+    prefix = f"social_security_{component}"
+    return [
+        f"{prefix}_base",
+        f"{prefix}_source",
+        f"{prefix}_joint_cola_factor",
+        f"{prefix}_pia_ratio_factor",
+        *extra,
+        "social_security_across_the_board_factor",
+        f"{prefix}_payable_factor",
+    ]
+
+
+@pytest.mark.parametrize("component", ["survivors", "dependents", "disability"])
+def test_the_benefit_levers_read_their_inputs_in_one_order(component):
+    """Every benefit reads its base, source, joint COLA factor and PIA-ratio
+    factor in that order, so a reform's ``requires_computation_after`` on any
+    of them holds as it does without the data-year projection."""
+    from policyengine_us.tools.social_security_benefit_levers import (
+        benefit_with_levers,
+    )
+
+    person = _RecordingPerson()
+    benefit_with_levers(person, 2026, component)
+    assert person.reads == _lever_reads(component)
+
+
+@pytest.mark.parametrize("switch", [False, True])
+def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
+    """With the switch off, the retirement benefit reads what the others
+    read, in the same order. With it on, it reads whether each record is
+    projected right after the PIA-ratio factor, and applies the factor only
+    to records that are not: 2 x 2 x 2 x 2 x 2 for the second record, and one
+    factor less for the first."""
+    from policyengine_us.variables.gov.ssa.ss.social_security_retirement import (
+        social_security_retirement,
+    )
+
+    person = _RecordingPerson()
+    benefit = social_security_retirement.formula(
+        person, 2026, _switch_parameters(switch)
+    )
+    extra = ("social_security_retirement_projected_from_data_year",) if switch else ()
+    assert person.reads == _lever_reads("retirement", extra)
+    assert list(benefit) == ([16.0, 32.0] if switch else [32.0, 32.0])

@@ -15,7 +15,8 @@ class social_security_retirement_pia_ratio_factor(Variable):
         "gov.simulation.project_reported_social_security_retirement on, it is "
         "also one for records projected from their data year, whose projected "
         "amount already follows the PIA formula path, and the inference does "
-        "not run for them."
+        "not run for them; a factor stored for such a record does not apply "
+        "to its benefit either."
     )
 
     def formula(person, period, parameters):

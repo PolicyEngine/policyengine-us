@@ -152,6 +152,52 @@ def single_year(year, person_columns, reweighted=None, ages=AGES):
     )
 
 
+def load_like_policyengine_py(dataset, **kwargs):
+    """Load ``dataset`` in the order policyengine.py's US model does from
+    version 6.19.0 (``src/policyengine/tax_benefit_models/us/model.py``): a
+    simulation built from ``situation={}``, marked as over a dataset, its
+    populations built from the person table's group IDs, then each table's
+    columns set with ``set_input`` for the dataset's year. Its input
+    validation and SPM steps are left out."""
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    from policyengine_us import Microsimulation
+
+    class InputMicrosimulation(Microsimulation):
+        default_dataset = None
+
+    year = int(dataset.time_period)
+    sim = InputMicrosimulation(situation={}, default_input_period=year, **kwargs)
+    sim.is_over_dataset = True
+    builder = SimulationBuilder()
+    builder.populations = sim.tax_benefit_system.instantiate_entities()
+    person = dataset.person
+    builder.declare_person_entity("person", person["person_id"].values)
+    for entity in GROUP_ENTITIES:
+        builder.declare_entity(entity, np.unique(person[f"person_{entity}_id"]))
+    for entity in GROUP_ENTITIES:
+        builder.join_with_persons(
+            builder.populations[entity],
+            person[f"person_{entity}_id"].values,
+            np.array(["member"] * len(person)),
+        )
+    sim.build_from_populations(builder.populations)
+    for entity in ("person", *GROUP_ENTITIES):
+        table = getattr(dataset, entity).set_index(f"{entity}_id", drop=False)
+        table = table.loc[sim.populations[entity].ids]
+        for column in table.columns:
+            if column in sim.tax_benefit_system.variables:
+                sim.set_input(column, year, table[column].values)
+    return sim
+
+
+SWITCH_DICT = {
+    "gov.simulation.project_reported_social_security_retirement": {
+        "2024-01-01.2100-12-31": True
+    }
+}
+
+
 def values(sim, name, year):
     return np.asarray(sim.calculate(name, year))
 
@@ -585,6 +631,18 @@ def build(case, switched_system):
         )
         sim.set_input("social_security_retirement", 2026, np.array(PUBLIC[PREFIX]))
         return sim
+    if case == "public_amount_through_the_policyengine_py_loader":
+        # The public amount is set like every other column, after the data
+        # year columns, so it is a final override beside them and raises as
+        # it is stored.
+        return load_like_policyengine_py(
+            single_year(2026, {**DATA_YEAR_COLUMNS, **PUBLIC}, reweighted=True),
+            reform=SWITCH_DICT,
+        )
+    if case == "unmarked_year_through_the_policyengine_py_loader":
+        return load_like_policyengine_py(
+            single_year(2026, DATA_YEAR_COLUMNS), reform=SWITCH_DICT
+        )
     if case == "data_year_without_an_amount_column":
         return Microsimulation(
             dataset=single_year(
@@ -750,6 +808,16 @@ def build(case, switched_system):
         ),
         ("public_amount_set_after_loading", 2026, "beside data-year inputs"),
         (
+            "public_amount_through_the_policyengine_py_loader",
+            2026,
+            "beside data-year inputs",
+        ),
+        (
+            "unmarked_year_through_the_policyengine_py_loader",
+            2026,
+            r"^3 records would be projected .*does not declare 2026 reweighted",
+        ),
+        (
             "final_override_with_a_supplied_system_and_reform",
             2026,
             SWITCHED_OVERRIDE,
@@ -798,7 +866,10 @@ def test_projected_year_datasets_fail_closed(case, year, message, switched_syste
     the override touches, including a switch that the reform core applies
     after loading into a supplied system turns on: the public amount beside
     its reported twin as it loads, the public amount set after loading, or a
-    retirement base for two years or for 24 months. A dataset with a data
+    retirement base for two years or for 24 months. A dataset loaded in the
+    order policyengine.py's US model loads one is held to the same checks:
+    its public amount is a final override, and an unmarked year raises. A
+    dataset with a data
     year needs the
     data-year amount column for the scoring year or an earlier one, since
     core does not carry a later input back. A dataset whose stored ages

@@ -409,3 +409,22 @@
         social_security_retirement_data_year_reported: 20_000
   output:
     social_security: 26_000
+- name: A stored benefit base pays as stored, with its stored PIA-ratio factor
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      stored_base:
+        # Covered and stored in data-year form, but core pays the stored base
+        # and runs no base formula, so the projection supplies no base and
+        # the stored factor applies: 100 x 1.25 with the other levers at 1.
+        age: 70
+        social_security_retirement_base: 100
+        social_security_retirement_pia_ratio_factor: 1.25
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement: 125
+    social_security_retirement_projected_from_data_year: false
+    social_security_retirement_projected: 0

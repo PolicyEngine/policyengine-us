@@ -125,15 +125,15 @@ def cola_events(parameters, through_year):
     )
 
 
-def benefit_with_levers(person, period, component, pia_ratio=None):
+def benefit_with_levers(person, period, component, adjust_pia_ratio=None):
     """Selected benefit source with applicable levers, before any pension offset.
 
-    ``pia_ratio`` replaces the component's PIA-ratio factor where given: the
-    retirement formula passes one that is 1 for a base the data-year
-    projection already moved along the PIA formula path."""
+    ``adjust_pia_ratio``, where given, maps the component's PIA-ratio factor
+    to the one applied: the retirement formula's sets it to 1 for a base the
+    data-year projection already moved along the PIA formula path. It is
+    called where the factor is read, so the variables are read in the same
+    order with or without it."""
     prefix = f"social_security_{component}"
-    if pia_ratio is None:
-        pia_ratio = person(f"{prefix}_pia_ratio_factor", period)
     base = person(f"{prefix}_base", period)
     reported = (
         person(f"{prefix}_source", period) == SocialSecurityBenefitSource.reported
@@ -142,7 +142,10 @@ def benefit_with_levers(person, period, component, pia_ratio=None):
         base
         * np.where(
             reported,
-            person(f"{prefix}_joint_cola_factor", period) * pia_ratio,
+            person(f"{prefix}_joint_cola_factor", period)
+            * _pia_ratio(
+                person(f"{prefix}_pia_ratio_factor", period), adjust_pia_ratio
+            ),
             1,
         )
         * person("social_security_across_the_board_factor", period)
@@ -151,6 +154,10 @@ def benefit_with_levers(person, period, component, pia_ratio=None):
     # The calculator applies the complete payment policy before its
     # earnings test. Its public route must not repeat any of those factors.
     return np.where(reported, reported_benefit, base)
+
+
+def _pia_ratio(factor, adjust):
+    return factor if adjust is None else adjust(factor)
 
 
 def _first_entitled_month(person, period, component):
