@@ -16,8 +16,8 @@ county's anchor block. For every draw:
    GeographyConflictError.
 4. Multi-year scoping matches households by exact id: a target id found in
    no year, another spelling of an existing id ("7" or "007" for 7), a
-   repeated id or a missing household_id column raises
-   GeographyConflictError before any simulation is built.
+   repeated id or a missing household_id column raises USDatasetIdError,
+   not GeographyConflictError, before any simulation is built.
 
 Territories and Armed Forces codes have their own passthrough rules and are
 covered by the example tests in test_block_geography_spine.py.
@@ -34,6 +34,7 @@ from hypothesis import strategies as st
 from policyengine_us.tools.geography.block_resolver import (
     STATE_FIPS_TO_CODE,
     GeographyConflictError,
+    USDatasetIdError,
     load_block_spine,
     lookup_blocks,
     reconcile_us_household_frame_for_scoping,
@@ -135,6 +136,13 @@ def _scope(target: pd.DataFrame, years: dict) -> pd.DataFrame:
     )
 
 
+def _raises_id_error(target: pd.DataFrame, years: dict, match: str) -> None:
+    # An id fault must not be catchable as a geography conflict.
+    with pytest.raises(USDatasetIdError, match=match) as raised:
+        _scope(target, years)
+    assert not isinstance(raised.value, GeographyConflictError)
+
+
 @settings(max_examples=50, deadline=None, derandomize=True)
 @given(st.lists(st.integers(1, 10**9), min_size=1, max_size=5, unique=True))
 def test_scoping_matches_household_ids_exactly(ids):
@@ -144,9 +152,10 @@ def test_scoping_matches_household_ids_exactly(ids):
         [str(ids[0])],
         [str(ids[0]).zfill(12)],
     ):
-        with pytest.raises(GeographyConflictError, match="household_id"):
-            _scope(_frame(target_ids), years)
-    with pytest.raises(GeographyConflictError, match="more than once"):
-        _scope(_frame(ids), {2025: _frame(ids + ids[:1]), 2026: _frame(ids)})
-    with pytest.raises(GeographyConflictError, match="column missing"):
-        _scope(_frame(ids).drop(columns="household_id"), years)
+        _raises_id_error(_frame(target_ids), years, "household_id")
+    _raises_id_error(
+        _frame(ids),
+        {2025: _frame(ids + ids[:1]), 2026: _frame(ids)},
+        "more than once",
+    )
+    _raises_id_error(_frame(ids).drop(columns="household_id"), years, "column missing")

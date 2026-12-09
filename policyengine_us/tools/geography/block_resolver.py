@@ -8763,6 +8763,15 @@ def _canon_state_code_for_scoping(val: str) -> str:
     return t
 
 
+class USDatasetIdError(ValueError):
+    """A US dataset's household ids cannot be matched exactly.
+
+    Raised for a missing ``household_id`` column, a null, unhashable or
+    repeated id, or an id found in no year. This is a dataset fault, not a
+    conflict between geography inputs, so it is not a GeographyConflictError.
+    """
+
+
 def reconcile_us_household_frame_for_scoping(
     hh_df,
     year: int,
@@ -8777,6 +8786,10 @@ def reconcile_us_household_frame_for_scoping(
     with native calculations for ``zip_code`` vs ``zcta``, ``three_digit_zip_code``,
     locality flags (``in_nyc``, etc.), ``county``/``state_code``, and anchorless
     military/territory rows.
+
+    Multi-year scoping matches households by exact ``household_id`` and raises
+    USDatasetIdError when the ids cannot be matched; geography that cannot
+    share a block raises GeographyConflictError.
     """
     import pandas as pd
 
@@ -8808,7 +8821,7 @@ def reconcile_us_household_frame_for_scoping(
         are three households, and no type or zero-padding normalisation runs.
         """
         if "household_id" not in frame_df.columns:
-            raise GeographyConflictError(
+            raise USDatasetIdError(
                 f"household_id column missing from the {yr} US scoping frame; "
                 "multi-year scoping matches households by exact household_id."
             )
@@ -8820,13 +8833,13 @@ def reconcile_us_household_frame_for_scoping(
                 or not pd.api.types.is_hashable(hid)
                 or (pd.api.types.is_scalar(hid) and bool(pd.isna(hid)))
             ):
-                raise GeographyConflictError(
+                raise USDatasetIdError(
                     f"household_id={hid!r} in the {yr} US scoping frame is "
                     "null or unhashable; multi-year scoping matches households "
                     "by exact household_id."
                 )
             if hid in seen_in_frame:
-                raise GeographyConflictError(
+                raise USDatasetIdError(
                     f"household_id={hid!r} appears more than once in the {yr} "
                     "US scoping frame; multi-year scoping matches households "
                     "by exact household_id."
@@ -9202,7 +9215,7 @@ def reconcile_us_household_frame_for_scoping(
         target_ids = _exact_household_ids(hh_df, year)
         for hid in target_ids:
             if hid not in exact_pos:
-                raise GeographyConflictError(
+                raise USDatasetIdError(
                     f"household_id={hid!r} in the {year} US scoping frame "
                     "matches no household_id in multi_year_hh; scoping matches "
                     "households by exact household_id."
@@ -9328,6 +9341,7 @@ __all__ = [
     "BlockAttributes",
     "GeographyConflictError",
     "ResolvedGeography",
+    "USDatasetIdError",
     "coarse_geo_row_indices",
     "county_enum_to_fips",
     "decode_us_enum_value",
