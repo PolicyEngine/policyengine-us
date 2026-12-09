@@ -4,10 +4,8 @@
 These parameters previously stopped at their last hand-entered year because the
 ``uprating:`` block sat beside ``values:`` (not under ``metadata:``) and was
 silently discarded by the loader (see policyengine-us #8905). The fix adds
-explicit dated entries from each state's official annual release. Several of the
-parameters are not (currently) reachable through a household calculation -- e.g.
-New York's itemized-deduction ``phase_out.start`` is not referenced by any
-formula -- so they are pinned here rather than in a YAML household test.
+explicit dated entries from each state's official annual release. These tests
+pin those dated parameter values directly.
 
 Sources (one per state; see the parameter YAML ``reference`` blocks for the rest):
   * NE -- 2026 Nebraska Estimated Income Tax Rate Schedule (Form 1040N-ES,
@@ -18,7 +16,8 @@ Sources (one per state; see the parameter YAML ``reference`` blocks for the rest
   * RI -- RI Division of Taxation Advisory ADV 2025-22 (Nov. 3, 2025).
   * ND -- 2026 North Dakota Form ND-1ES tax rate schedules (SFN 28709,
     Dec. 2025), page 2.
-  * NY -- Form IT-196-I "Table 1" applicable amounts, tax years 2024 and 2025.
+  * NY -- Form IT-196-I "Table 1" applicable amounts, tax years 2024 and 2025,
+    and former 26 U.S.C. 68(b)(1)(D) for 2025 married filing separately.
 """
 
 import pytest
@@ -150,9 +149,7 @@ def test_nd_2026_income_tax_brackets(status, thresholds):
 
 
 # --- New York: 2024 and 2025 itemized-deduction phase-out applicable amount ----
-# NY Tax Law 615 conforms to the pre-TCJA federal 26 U.S.C. 68 applicable amount,
-# which NY continues to inflation-adjust. This parameter is not currently consumed
-# by any formula, so it is pinned here rather than in a household test.
+# NY Tax Law 615 conforms to the pre-TCJA federal 26 U.S.C. 68 applicable amount.
 NY_ITEMIZED_START = {
     "2024-01-01": {
         "SINGLE": 330_200,
@@ -165,7 +162,8 @@ NY_ITEMIZED_START = {
         "SINGLE": 340_700,
         "JOINT": 408_850,
         "SURVIVING_SPOUSE": 408_850,
-        "SEPARATE": 204_400,
+        # Former IRC § 68(b)(1)(D) takes half of the adjusted joint amount.
+        "SEPARATE": 204_425,
         "HEAD_OF_HOUSEHOLD": 374_800,
     },
 }

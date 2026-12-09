@@ -702,6 +702,20 @@ def set_ut_taxpayer_credit_cpi(parameters: ParameterNode, end_year: int) -> None
     _set_annual_index(index, values, end_year)
 
 
+def set_ny_itemized_phase_out_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the pre-TCJA 26 U.S.C. § 68(b)(2) index retained by NY Tax Law § 615(a).
+
+    Tax year Y uses the CPI-U for the 12 months ending August 31 of Y - 1.
+    The 2013 index holds the corresponding calendar year 2012 base.
+    """
+    index = parameters.gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+    values = {
+        year: get_cpi_u_average_for_12_months_ending_august(parameters, year - 1)
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
@@ -3102,6 +3116,8 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # amounts. Must run after the tax-year CPI projection extension above so
     # projected windows are available.
     set_nyc_income_tax_elimination_credit_cpi(parameters, end_year=END_YEAR)
+
+    set_ny_itemized_phase_out_cpi(parameters, end_year=END_YEAR)
 
     # The Utah taxpayer credit index under Utah Code 59-10-1018(5)(d) and
     # (6)(c) (the 26 U.S.C. 1(f)(4)-(5) CPI-U for the 12 months ending August

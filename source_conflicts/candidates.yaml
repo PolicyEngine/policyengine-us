@@ -11082,6 +11082,32 @@ candidates:
     subsection (a)") over the IT-201 line 48 addition. The model has no IT-201/IT-203 split for this rule. The IT-196
     line 40-49 layout and the Worksheets 3 and 4 "25% (.25) of line 45" wording are the same on the 2018-2025 forms
     and instructions checked (forms 2018-2021 and 2025; instructions 2018-2022, 2024 and 2025).
+- id: us-ny:separate-itemized-phase-out-rounding
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Is the applicable amount for a married taxpayer filing separately half the adjusted joint threshold, or is it rounded down again?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law § 615(a)
+    url: https://www.nysenate.gov/legislation/laws/TAX/615
+  - kind: statute
+    citation: Pre-TCJA 26 U.S.C. § 68(b)(1)(D) and (2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partI-sec68.htm
+  - kind: instructions
+    citation: 2025 Form IT-196-I, Line 40 worksheet and Table 1
+    url: https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=18
+  readings:
+    statute: Halve the rounded joint amount of $408,850 to get $204,425 under former IRC § 68(b)(1)(D).
+    other: The Line 40 worksheet and Table 1 give a separate-filer threshold of $204,400.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/tax/income/deductions/itemized/phase_out/start.yaml
+    prs: []
+  state: unreviewed
 - id: us-ny:real-property-credit-claimable-spouse
   program: income-tax
   years:

@@ -6,6 +6,12 @@ SINGLE:
     2023-01-01: 313_200
     2024-01-01: 330_200
     2025-01-01: 340_700
+    2026-01-01: 349_750
+  metadata:
+    uprating:
+      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      base: {period: 2013, value: 250_000, floor: true}
+      rounding: {type: downwards, interval: 50}
 JOINT:
   values:
     2021-01-01: 338_850
@@ -13,6 +19,12 @@ JOINT:
     2023-01-01: 375_850
     2024-01-01: 396_250
     2025-01-01: 408_850
+    2026-01-01: 419_700
+  metadata:
+    uprating:
+      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      base: {period: 2013, value: 300_000, floor: true}
+      rounding: {type: downwards, interval: 50}
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 338_850
@@ -20,13 +32,28 @@ SURVIVING_SPOUSE:
     2023-01-01: 375_850
     2024-01-01: 396_250
     2025-01-01: 408_850
+    2026-01-01: 419_700
+  metadata:
+    uprating:
+      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      base: {period: 2013, value: 300_000, floor: true}
+      rounding: {type: downwards, interval: 50}
 SEPARATE:
   values:
     2021-01-01: 169_400
     2022-01-01: 174_500
     2023-01-01: 187_900
     2024-01-01: 198_100
-    2025-01-01: 204_400
+    # Candidate: us-ny:separate-itemized-phase-out-rounding
+    # Former IRC § 68(b)(1)(D) halves the joint amount after its adjustment.
+    2025-01-01: 204_425
+    2026-01-01: 209_850
+  metadata:
+    uprating:
+      # Scale the $209,850 anchor with the rounded joint threshold to keep it at one-half.
+      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.start.JOINT
+      base: {period: 2026}
+      rounding: {type: nearest, interval: 25}
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 310_600
@@ -34,30 +61,32 @@ HEAD_OF_HOUSEHOLD:
     2023-01-01: 344_500
     2024-01-01: 363_250
     2025-01-01: 374_800
+    2026-01-01: 384_750
+  metadata:
+    uprating:
+      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      base: {period: 2013, value: 275_000, floor: true}
+      rounding: {type: downwards, interval: 50}
 metadata:
   propagate_metadata_to_children: true
   label: New York itemized deduction AGI phase out threshold
   breakdown:
     - filing_status
-  uprating:
-    parameter: gov.irs.uprating
-    rounding:
-      type: nearest
-      interval: 50
   unit: currency-USD
   period: year
   reference:
-    # New York continued to increase the federal applicable amount with inflation
-    - title: 26 U.S. Code § 68 - Overall limitation on itemized deductions (b)(1)
-      href: https://www.law.cornell.edu/uscode/text/26/68#b_1
+    # Section 615(a) retains the pre-TCJA adjustment in IRC § 68(b).
+    - title: New York Tax Law § 615(a)
+      href: https://www.nysenate.gov/legislation/laws/TAX/615
+    - title: Pre-TCJA 26 U.S.C. § 68(b) - Applicable amount and inflation adjustment
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partI-sec68.htm
     - title: 2021 NY Form IT-196 Instructions Line 40
       href: https://www.tax.ny.gov/pdf/2021/inc/it196i_2021.pdf#page=18
     - title: 2022 NY Form IT-196 Instructions Line 40
       href: https://www.tax.ny.gov/pdf/2022/inc/it196i_2022.pdf#page=18
     - title: 2023 NY Form IT-196 Instructions Line 40
       href: https://web.archive.org/web/20240724212741/https://www.tax.ny.gov/pdf/2023/printable-pdfs/inc/it196i-2023.pdf#page=25
-    # 2024 and 2025 applicable amounts (NY itemized deduction limitation) from Form IT-196-I, "Table 1" (Line 41 instructions).
     - title: 2024 NY Form IT-196 Instructions, Table 1 (applicable amount)
       href: https://www.tax.ny.gov/pdf/2024/inc/it196i_2024.pdf#page=19
     - title: 2025 NY Form IT-196 Instructions, Table 1 (applicable amount)
-      href: https://www.tax.ny.gov/pdf/current_forms/it/it196i.pdf#page=19
+      href: https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=19
