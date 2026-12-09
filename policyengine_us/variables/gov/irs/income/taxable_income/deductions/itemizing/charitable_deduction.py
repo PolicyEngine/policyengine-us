@@ -125,6 +125,7 @@ def charitable_deduction_before_floor_given_contribution_base(
     positive_agi,
     ceiling_all=None,
     non_50_pct_cash_add_back=None,
+    eligible_members=None,
     *,
     charity_rules=None,
 ):
@@ -134,6 +135,7 @@ def charitable_deduction_before_floor_given_contribution_base(
     P.L. 119-21 § 70425 changed. A state can supply charity_rules to set
     all its own ceilings and the qualified cash election.
     """
+
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
     # interactions, calculated sequentially per IRS Publication 526, Worksheet 2:
     #   (G) Cash to 50% limit orgs: 60% AGI (post-TCJA; 50% pre-2018; 100% 2020-2021)
@@ -141,28 +143,19 @@ def charitable_deduction_before_floor_given_contribution_base(
     #   (B) Cash & non-cash ordinary to non-50% limit orgs: 30% AGI (reduced by 50% gifts)
     #   (C) Capital gain property to 50% limit orgs: 30% AGI (reduced by ordinary 50% gifts)
     #   (D) Capital gain property to non-50% limit orgs: 20% AGI (taken into account last)
-    cash_50 = add(tax_unit, period, ["resolved_charitable_cash_donations_50_pct"])
-    cash_non_50 = add(
-        tax_unit, period, ["resolved_charitable_cash_donations_non_50_pct"]
-    )
-    ordinary_50 = add(
-        tax_unit, period, ["resolved_charitable_non_cash_donations_50_pct"]
-    )
-    ordinary_non_50 = add(
-        tax_unit,
-        period,
-        ["resolved_charitable_non_cash_donations_non_50_pct"],
-    )
-    cg_50 = add(
-        tax_unit,
-        period,
-        ["resolved_charitable_capital_gain_donations_50_pct"],
-    )
-    cg_non_50 = add(
-        tax_unit,
-        period,
-        ["resolved_charitable_capital_gain_donations_non_50_pct"],
-    )
+    def contributions(variable):
+        if eligible_members is None:
+            return add(tax_unit, period, [variable])
+        return tax_unit.sum(
+            where(eligible_members, tax_unit.members(variable, period), 0)
+        )
+
+    cash_50 = contributions("resolved_charitable_cash_donations_50_pct")
+    cash_non_50 = contributions("resolved_charitable_cash_donations_non_50_pct")
+    ordinary_50 = contributions("resolved_charitable_non_cash_donations_50_pct")
+    ordinary_non_50 = contributions("resolved_charitable_non_cash_donations_non_50_pct")
+    cg_50 = contributions("resolved_charitable_capital_gain_donations_50_pct")
+    cg_non_50 = contributions("resolved_charitable_capital_gain_donations_non_50_pct")
 
     p = charity_rules
     if p is None:
@@ -191,12 +184,12 @@ def charitable_deduction_before_floor_given_contribution_base(
 
 
 def charitable_deduction_given_contribution_base(
-    tax_unit, period, parameters, positive_agi
+    tax_unit, period, parameters, positive_agi, eligible_members=None
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
-        tax_unit, period, parameters, positive_agi
+        tax_unit, period, parameters, positive_agi, eligible_members=eligible_members
     )
     p = parameters(period).gov.irs.deductions.itemized.charity
 
