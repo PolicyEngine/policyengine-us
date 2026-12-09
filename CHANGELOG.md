@@ -1,3 +1,10 @@
+## [2.193.1] - 2026-12-09
+
+### Fixed
+
+- Stop capping Illinois LIHEAP matrix totals at the heating bill for households that report their heating type.
+
+
 ## [2.193.0] - 2026-12-09
 
 ### Changed
