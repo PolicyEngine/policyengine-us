@@ -109,12 +109,80 @@
   output:
     is_parent_for_medicaid_nfc: [false, false]
 
+# Florida State Plan S25 removes the parental deprivation requirement.
+# https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/FL/FL-13-0015-MM1.pdf#page=12
+# DCF ESS Manual section 2030.0201 covers parents and spouses living together.
+# https://ffic.myflfamilies.com/manual/2000.pdf#page=11
+- name: Case 5, Florida covers both married parents with dependent children and zero income.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 0
+        immigration_status: CITIZEN
+      person2:
+        age: 29
+        employment_income: 0
+        immigration_status: CITIZEN
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+      person4:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: FL
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid: [true, true, false, false]
+    is_medicaid_eligible: [true, true, true, true]
+
+# The April 2026 DCF schedule sets the size-four parent limit at $723/month.
+# https://www.myflfamilies.com/documents/Medicaid%20Income%20Limits%20April%202026.pdf
+# Annual earnings of $8,688 yield $724/month in countable income.
+- name: Case 6, Florida married parents meet non-financial criteria above the income limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 8_688
+      person2:
+        age: 29
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: FL
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid:
+      2026-04: [false, false, false, false]
+
 # Issue 11099: each state below checks the 18-year-old full-time student
 # option on its approved state plan S25 page (student_option.yaml lists
 # the transmittal numbers), so a parent living only with an 18-year-old
 # full-time student cares for a dependent child. The case tests the
 # non-financial criteria and carries no income.
-- name: Case 5, parents living with an 18-year-old full-time student in AK, AZ, CA, CO, CT, DC, DE, IA, ID, LA, ME, MI, NE, NH, NM, NY, OR, PA, RI, SD, UT, VA and VT meet the parent criteria.
+- name: Case 7, parents living with an 18-year-old full-time student in AK, AZ, CA, CO, CT, DC, DE, IA, ID, LA, ME, MI, NE, NH, NM, NY, OR, PA, RI, SD, UT, VA and VT meet the parent criteria.
   period: 2026
   input:
     people:
@@ -412,7 +480,7 @@
 # any-adult option on its approved state plan S25 page
 # (any_adult_option.yaml lists the transmittal numbers), so an unrelated
 # adult caring for a child in foster care is the child's caretaker.
-- name: Case 6, unrelated adults caring for a foster child in Colorado, Delaware, Hawaii, Iowa, Pennsylvania, Rhode Island and Vermont count as caretakers.
+- name: Case 8, unrelated adults caring for a foster child in Colorado, Delaware, Hawaii, Iowa, Pennsylvania, Rhode Island and Vermont count as caretakers.
   period: 2026
   input:
     people:
@@ -520,7 +588,7 @@
 # checked the any-adult option effective April 1, 2015. The yearly
 # parameter takes its January 1 value, so 2015 still excludes the foster
 # child and 2016 is the first year the election applies.
-- name: Case 7, Iowa did not count an unrelated adult caring for a foster child as a caretaker in 2015.
+- name: Case 9, Iowa did not count an unrelated adult caring for a foster child as a caretaker in 2015.
   period: 2015
   input:
     people:
