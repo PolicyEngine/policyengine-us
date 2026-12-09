@@ -15,10 +15,10 @@ class ms_liheap(Variable):
     )
     defined_for = "ms_liheap_eligible"
     reference = (
-        # Rule 7.4 A (page 36), Rule 7.8 A-D (page 39) and the Appendix benefit
-        # matrix (pages 59-64).
-        "https://www.sos.ms.gov/adminsearch/ACCode/00000693c.pdf#page=39",
-        # Rule 6.4 A-B (page 24), energy included in the rent.
+        # Rule 6.4 A-B (page 24), energy included in the rent; Rule 7.4 A
+        # (page 36); Rule 7.8 A-D (page 39); and the Appendix benefit matrix
+        # (pages 59-64).
+        # PDF pages 24, 36, 39, 59-64
         "https://www.sos.ms.gov/adminsearch/ACCode/00000693c.pdf#page=24",
         # FY2027 benefit matrix, Revision 1. PDF pages 49-52
         "https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=49",
@@ -91,8 +91,22 @@ class ms_liheap(Variable):
         # Electric column. An unspecified fuel has no fuel column, so it is
         # capped at the Electric column. The in-rent payment fills the room the
         # household's own bills leave under that amount.
+        # Rule 7.8 C (page 39): "A client cannot exceed their cap by energy
+        # type." A household that names a heating fuel and pays its own
+        # electric bill has its electricity billed apart from the rent, so the
+        # energy in the rent is the heating fuel. Its in-rent payment fills only
+        # the room left in that fuel's column. SOLAR and NONE have no fuel
+        # column, so such a household receives no in-rent payment.
         matrix_amount = where(
             fuel == types.ELECTRICITY, fuel_cap, fuel_cap + electric_cap
+        )
+        fuel_in_rent_only = (
+            receives_electric_column & (fuel != types.UNSPECIFIED) & (electricity > 0)
+        )
+        rent_energy_room = where(
+            fuel_in_rent_only,
+            fuel_cap - heating_payment,
+            matrix_amount - bill_payment,
         )
         itemized = max_(spm_unit("ms_liheap_rent_energy_charge", period), 0)
         intakes = max_(spm_unit("ms_liheap_rent_energy_intakes", period), 0)
@@ -101,7 +115,7 @@ class ms_liheap(Variable):
         )
         rent_energy_payment = where(
             heat_in_rent,
-            min_(rent_energy_amount, max_(matrix_amount - bill_payment, 0)),
+            min_(rent_energy_amount, max_(rent_energy_room, 0)),
             0,
         )
         # FY2026 source gaps (sizes 11/15 and upper ranges for 10/18/20) and

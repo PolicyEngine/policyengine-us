@@ -525,10 +525,12 @@
     # Households 2 and 3, the 1,400 matrix amount and one dollar above: 1,400.
     # Household 4, total electric: min(1,800, 1,500) = 1,500.
     # Household 5, unspecified fuel, has no fuel column: min(900, 700) = 700.
-    # Household 6 pays its own electric bill: min(700, 600) = 600, plus
-    # min(900, 1,400 - 600) = 800, so 1,400.
+    # Household 6 pays its own electric bill: min(700, 600) = 600. The energy
+    # in the rent is then the natural gas, and Rule 7.8 C (page 39) says "A
+    # client cannot exceed their cap by energy type": min(900, 700) = 700, so
+    # 600 + 700 = 1,300.
     # Household 7 does not have energy in the rent, so the charge is not read: 0.
-    ms_liheap: [900, 1_400, 1_400, 1_500, 700, 1_400, 0]
+    ms_liheap: [900, 1_400, 1_400, 1_500, 700, 1_300, 0]
 - name: Case 27, FY2027 energy included in the rent with no itemized amount is paid per intake.
   period: 2027
   input:
@@ -564,3 +566,27 @@
     # band 2. Band 1: Natural Gas 700 + Electric 700 = 1,400. Band 2: 650 +
     # 650 = 1,300. The 2,000 itemized charge exceeds both amounts.
     ms_liheap: [1_400, 1_300]
+- name: Case 29, FY2027 per-intake payment with an own electric bill stops at the heating fuel column.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true]
+    ms_liheap_household_size: [1, 1, 1, 1]
+    ms_liheap_income: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, UNSPECIFIED]
+    heat_expense_included_in_rent: [true, true, true, true]
+    ms_liheap_rent_energy_intakes: [6, 7, 10, 10]
+    pre_subsidy_electricity_expense: [600, 600, 600, 600]
+  output:
+    # Rule 6.4 B (manual PDF page 24): 100 per intake until the matrix amount
+    # is met. Rule 7.8 C (page 39): "A client cannot exceed their cap by energy
+    # type." FY2027 matrix, household size 1, first band: Natural Gas 700,
+    # Electric 700.
+    # Each household pays its own electric bill: min(700, 600) = 600.
+    # Natural gas in the rent: 6 x 100 = 600, below 700: 600 + 600 = 1,200.
+    # 7 x 100 = 700: 600 + 700 = 1,300. 10 x 100 = 1,000, capped at the 700
+    # Natural Gas column: 600 + 700 = 1,300.
+    # Household 4 does not name a fuel, so there is no fuel column. The
+    # in-rent payment fills the room left under the Electric column:
+    # 600 + min(1,000, 700 - 600) = 700.
+    ms_liheap: [1_200, 1_300, 1_300, 700]
