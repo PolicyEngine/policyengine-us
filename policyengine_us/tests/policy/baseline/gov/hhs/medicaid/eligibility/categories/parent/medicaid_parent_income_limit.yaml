@@ -3613,7 +3613,9 @@
 # state sets a dollar standard, so each entry converts the family-of-three
 # standard against that year's guideline, 5-point disregard included. KFF's
 # January Table 4 truncates the same conversions to whole percentages.
-# $667 x 12 = $8,004; $8,004 / $21,960 + 0.05 = 0.414 (KFF: 41%).
+# North Carolina and South Dakota apply their dollar standard for each
+# household size through state routes; these cases check size three.
+# $667 x 12 = $8,004; $8,004 / $21,960 + 0.05 = 0.414481 (KFF: 41%).
 - name: Case 49, North Carolina parent limit converts the $667 MAF standard in 2021.
   period: 2021
   input:
@@ -3626,10 +3628,10 @@
         members: [person1]
         state_code: NC
   output:
-    medicaid_parent_income_limit: 0.414
-  absolute_error_margin: 0.0001
+    medicaid_parent_income_limit: 0.414481
+  absolute_error_margin: 0.000001
 
-# $796 x 12 = $9,552; $9,552 / $21,960 + 0.05 = 0.485 (KFF: 48%).
+# $796 x 12 = $9,552; $9,552 / $21,960 + 0.05 = 0.484973 (KFF: 48%).
 - name: Case 50, South Dakota parent limit converts the $796 ARSD 67:46:12:08 standard in 2021.
   period: 2021
   input:
@@ -3642,8 +3644,8 @@
         members: [person1]
         state_code: SD
   output:
-    medicaid_parent_income_limit: 0.485
-  absolute_error_margin: 0.0001
+    medicaid_parent_income_limit: 0.484973
+  absolute_error_margin: 0.000001
 
 # The Tennessee dollar route applies from 2018 until June 1, 2024.
 # Size 2: $1,329 x 12 = $15,948; $15,948 / $17,420 + 0.05 = 0.965499.
@@ -3766,12 +3768,12 @@
   absolute_error_margin: 0.000001
 
 # 2022 guideline for a family of three: $23,030.
-# NC: $8,004 / $23,030 + 0.05 = 0.398 (KFF: 39%).
-# SD: $9,552 / $23,030 + 0.05 = 0.465 (KFF: 46%).
+# NC dollar route: $8,004 / $23,030 + 0.05 = 0.397547 (KFF: 39%).
+# SD dollar route: $9,552 / $23,030 + 0.05 = 0.464763 (KFF: 46%).
 # TX: $2,760 / $23,030 + 0.05 = 0.170 (KFF: 16%); a lone adult is not a parent,
 # so the national entry applies.
 # WY size 5 (national entry): $10,476 / $23,030 + 0.05 = 0.505 (KFF: 50%).
-- name: Case 56, North Carolina, South Dakota, Texas and Wyoming national entries in 2022.
+- name: Case 56, North Carolina, South Dakota, Texas and Wyoming size-three and national limits in 2022.
   period: 2022
   absolute_error_margin: 0.0001
   input:
@@ -3792,17 +3794,17 @@
     - 5
   output:
     medicaid_parent_income_limit:
-    - 0.398
-    - 0.465
+    - 0.397547
+    - 0.464763
     - 0.170
     - 0.505
 
 # 2023 guideline for a family of three: $24,860.
-# NC: $8,004 / $24,860 + 0.05 = 0.372 (KFF: 37%).
-# SD: $9,552 / $24,860 + 0.05 = 0.434 (KFF: 43%).
+# NC dollar route: $8,004 / $24,860 + 0.05 = 0.371963 (KFF: 37%).
+# SD dollar route: $9,552 / $24,860 + 0.05 = 0.434232 (KFF: 43%).
 # TX: $2,760 / $24,860 + 0.05 = 0.161 (KFF: 16%).
 # WY size 5 (national entry): $10,476 / $24,860 + 0.05 = 0.471 (KFF: 47%).
-- name: Case 57, North Carolina, South Dakota, Texas and Wyoming national entries in 2023.
+- name: Case 57, North Carolina, South Dakota, Texas and Wyoming size-three and national limits in 2023.
   period: 2023
   absolute_error_margin: 0.0001
   input:
@@ -3823,12 +3825,12 @@
     - 5
   output:
     medicaid_parent_income_limit:
-    - 0.372
-    - 0.434
+    - 0.371963
+    - 0.434232
     - 0.161
     - 0.471
 
-# $9,552 / $25,820 + 0.05 = 0.420.
+# SD dollar route, size 3: $9,552 / $25,820 + 0.05 = 0.419946.
 - name: Case 58, South Dakota parent limit in 2024.
   period: 2024
   input:
@@ -3841,10 +3843,10 @@
         members: [person1]
         state_code: SD
   output:
-    medicaid_parent_income_limit: 0.420
-  absolute_error_margin: 0.0001
+    medicaid_parent_income_limit: 0.419946
+  absolute_error_margin: 0.000001
 
-# $9,552 / $26,650 + 0.05 = 0.408.
+# SD dollar route, size 3: $9,552 / $26,650 + 0.05 = 0.408424.
 - name: Case 59, South Dakota parent limit in 2025.
   period: 2025
   input:
@@ -3857,10 +3859,10 @@
         members: [person1]
         state_code: SD
   output:
-    medicaid_parent_income_limit: 0.408
-  absolute_error_margin: 0.0001
+    medicaid_parent_income_limit: 0.408424
+  absolute_error_margin: 0.000001
 
-# $9,552 / $27,320 + 0.05 = 0.400.
+# SD dollar route, size 3: $9,552 / $27,320 + 0.05 = 0.399634.
 - name: Case 60, South Dakota parent limit in 2026.
   period: 2026
   input:
@@ -3873,8 +3875,8 @@
         members: [person1]
         state_code: SD
   output:
-    medicaid_parent_income_limit: 0.400
-  absolute_error_margin: 0.0001
+    medicaid_parent_income_limit: 0.399634
+  absolute_error_margin: 0.000001
 
 # The 100% FPL standard starts June 1, 2024, after the January 1 value the
 # annual variable reads, so 2024 still uses the dollar route.
@@ -3954,38 +3956,62 @@
 
 # Two-parent column, size 3, 2021: $251 + 5% of the $1,830 monthly guideline
 # ($91.50) = $342.50, rounded up to $343; $343 x 12 / $21,960 = 0.1874316940.
-# $4,000 of income is $4,000 / $21,960 = 0.1821493625. One parent sits
-# 0.00001 below the effective limit and the other 0.00001 above it.
+# Each household's members share one Medicaid household and so one income
+# level: 0.00001 below the effective limit in the first household, where
+# both parents qualify, and 0.00001 above it in the second, where neither
+# does. The children read the national 0.176, whose effective limit is
+# $323 x 12 / $21,960 = 0.1765027322, so neither child qualifies as a parent.
 - name: Case 64, Texas two-parent financial eligibility around the 2021 effective limit.
   period: 2021
   absolute_error_margin: 0.000001
   input:
     people:
-      parent1:
+      below_parent1:
         age: 30
         own_children_in_household: 1
         medicaid_income_level: 0.1874216940
-      parent2:
+      below_parent2:
+        age: 29
+        own_children_in_household: 1
+        medicaid_income_level: 0.1874216940
+      below_child:
+        age: 8
+        is_tax_unit_dependent: true
+        medicaid_income_level: 0.1874216940
+      above_parent1:
+        age: 30
+        own_children_in_household: 1
+        medicaid_income_level: 0.1874416940
+      above_parent2:
         age: 29
         own_children_in_household: 1
         medicaid_income_level: 0.1874416940
-      child:
+      above_child:
         age: 8
         is_tax_unit_dependent: true
-        medicaid_income_level: 0.1821493625
+        medicaid_income_level: 0.1874416940
     tax_units:
-      tax_unit:
-        members: [parent1, parent2, child]
+      below_unit:
+        members: [below_parent1, below_parent2, below_child]
+      above_unit:
+        members: [above_parent1, above_parent2, above_child]
     spm_units:
-      spm_unit:
-        members: [parent1, parent2, child]
+      below_spm_unit:
+        members: [below_parent1, below_parent2, below_child]
+      above_spm_unit:
+        members: [above_parent1, above_parent2, above_child]
     households:
-      household:
-        members: [parent1, parent2, child]
+      below_household:
+        members: [below_parent1, below_parent2, below_child]
+        state_code: TX
+      above_household:
+        members: [above_parent1, above_parent2, above_child]
         state_code: TX
   output:
-    medicaid_parent_income_limit: [0.187158, 0.187158, 0.176]
-    is_parent_for_medicaid_fc: [true, false, false]
+    medicaid_household_size: [3, 3, 3, 3, 3, 3]
+    medicaid_parent_income_limit:
+      [0.187158, 0.187158, 0.176, 0.187158, 0.187158, 0.176]
+    is_parent_for_medicaid_fc: [true, true, false, false, false, false]
 
 # Two-parent column, size 3, 2024: $3,012 / $25,820 + 0.05 = 0.166654. The
 # national 0.157 entry follows the one-parent column.
@@ -4015,3 +4041,251 @@
         state_code: TX
   output:
     medicaid_parent_income_limit: [0.166654, 0.166654, 0.157]
+
+# Married parents who live together and file separately. Both tax units flag
+# cohabiting spouses, so 42 CFR 435.603(f)(4) and handbook A-241.1.1 put each
+# spouse in the other's Medicaid household. parent1 claims the child, so
+# parent1's household is 3: $251 x 12 / $21,960 + 0.05 = 0.187158. parent2's
+# household is parent2 and the spouse, 2 people: $161 x 12 / $17,420 + 0.05
+# = 0.160907. The child reads the national 0.176.
+- name: Case 66, Texas married parents filing separately use the two-parent column in 2021.
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent1:
+        age: 30
+        own_children_in_household: 1
+      parent2:
+        age: 29
+        own_children_in_household: 1
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      unit1:
+        members: [parent1, child]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+        cohabitating_spouses: true
+      unit2:
+        members: [parent2]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+        cohabitating_spouses: true
+    marital_units:
+      couple:
+        members: [parent1, parent2]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TX
+  output:
+    is_parent: [true, true, false]
+    medicaid_household_size: [3, 2, 3]
+    medicaid_parent_income_limit: [0.187158, 0.160907, 0.176]
+
+# A joint-filing couple and their child live with one parent's own parent,
+# whom own_children_in_household flags as a parent. The couple's Medicaid
+# household is their tax household of 3, so both parents use the two-parent
+# column: $251 x 12 / $21,960 + 0.05 = 0.187158, an effective limit of
+# $343 x 12 / $21,960 = 0.1874316940. $4,000 of earnings is $4,000 / $21,960
+# = 0.1821493625 of the guideline, so both parents qualify. The grandparent
+# has no spouse and is not the home's only adult, so they keep the national
+# 0.176 and, with no income, qualify. The child reads the national 0.176,
+# whose effective limit of 0.1765027322 is below the child's 0.1821493625.
+- name: Case 67, Texas married parents living with a grandparent flagged as a parent use the two-parent column in 2021.
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 4_000
+        own_children_in_household: 1
+      parent2:
+        age: 29
+        own_children_in_household: 1
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      grandparent:
+        age: 60
+        own_children_in_household: 1
+    tax_units:
+      couple_unit:
+        members: [parent1, parent2, child]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+      grandparent_unit:
+        members: [grandparent]
+    marital_units:
+      couple:
+        members: [parent1, parent2]
+      child_unit:
+        members: [child]
+      grandparent_marital_unit:
+        members: [grandparent]
+    families:
+      family:
+        members: [parent1, parent2, child, grandparent]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child, grandparent]
+    households:
+      household:
+        members: [parent1, parent2, child, grandparent]
+        state_code: TX
+  output:
+    is_parent: [true, true, false, true]
+    medicaid_income_level: [0.1821493625, 0.1821493625, 0.1821493625, 0]
+    medicaid_parent_income_limit: [0.187158, 0.187158, 0.176, 0.176]
+    is_parent_for_medicaid_fc: [true, true, false, true]
+
+# Unmarried parents who live together and each file a return. Neither tax
+# unit flags cohabiting spouses and the parents are in separate marital units,
+# so neither is the other's spouse, and both keep the national 0.176, which
+# follows the one-parent column.
+- name: Case 68, Texas unmarried parents living together keep the national ratio in 2021.
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent1:
+        age: 30
+        own_children_in_household: 1
+      parent2:
+        age: 29
+        own_children_in_household: 1
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      unit1:
+        members: [parent1, child]
+        tax_unit_is_filer: true
+      unit2:
+        members: [parent2]
+        tax_unit_is_filer: true
+    marital_units:
+      parent1_unit:
+        members: [parent1]
+      parent2_unit:
+        members: [parent2]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: TX
+  output:
+    is_parent: [true, true, false]
+    medicaid_parent_income_limit: [0.176, 0.176, 0.176]
+
+# NC DHHS MA-3321 MAF-C/N standards plus the 5-point disregard, with the 2021
+# guidelines of $12,880 plus $4,540 per additional person:
+# size 2: $569 x 12 = $6,828; $6,828 / $17,420 + 0.05 = 0.441963;
+# size 3: $667 x 12 = $8,004; $8,004 / $21,960 + 0.05 = 0.414481;
+# size 11: ($1,169 + $78) x 12 = $14,964; $14,964 / $58,280 + 0.05 = 0.306760.
+# Size 2 effective limit: $569 + 5% of $1,451.67 ($72.58) = $641.58, rounded
+# up to $642; $642 x 12 / $17,420 = 0.4422502870. A parent with one child at
+# 43% of the guideline qualifies; one at 44.3% does not.
+- name: Case 69, North Carolina applies the MAF standard for each household size in 2021.
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    age:
+    - 30
+    - 30
+    - 30
+    - 30
+    state_code:
+    - NC
+    - NC
+    - NC
+    - NC
+    medicaid_household_size:
+    - 2
+    - 2
+    - 3
+    - 11
+    medicaid_income_level:
+    - 0.43
+    - 0.443
+    - 0
+    - 0
+  output:
+    medicaid_parent_income_limit:
+    - 0.441963
+    - 0.441963
+    - 0.414481
+    - 0.306760
+    is_parent_for_medicaid_fc:
+    - true
+    - false
+    - true
+    - true
+
+# ARSD 67:46:12:08 amounts plus five percent of the 2021 guidelines:
+# size 2: $703 x 12 = $8,436; $8,436 / $17,420 + 0.05 = 0.534271;
+# size 3: $796 x 12 = $9,552; $9,552 / $21,960 + 0.05 = 0.484973;
+# size 10: $1,431 x 12 = $17,172; $17,172 / $53,740 + 0.05 = 0.369539;
+# size 11: the rule lists no amount, so the national 0.485 entry applies.
+# Size 2 effective limit: $703 + $72.58 = $775.58, rounded up to $776;
+# $776 x 12 / $17,420 = 0.5345579793. A parent with one child at 51% of the
+# guideline qualifies; one at 53.5% does not.
+- name: Case 70, South Dakota applies the rule's amount for each family size in 2021.
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    age:
+    - 30
+    - 30
+    - 30
+    - 30
+    - 30
+    state_code:
+    - SD
+    - SD
+    - SD
+    - SD
+    - SD
+    medicaid_household_size:
+    - 2
+    - 2
+    - 3
+    - 10
+    - 11
+    medicaid_income_level:
+    - 0.51
+    - 0.535
+    - 0
+    - 0
+    - 0
+  output:
+    medicaid_parent_income_limit:
+    - 0.534271
+    - 0.534271
+    - 0.484973
+    - 0.369539
+    - 0.485
+    is_parent_for_medicaid_fc:
+    - true
+    - false
+    - true
+    - true
+    - true

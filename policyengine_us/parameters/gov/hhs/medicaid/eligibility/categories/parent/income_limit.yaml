@@ -17,12 +17,14 @@ metadata:
       href: https://files.kff.org/attachment/REPORT-Medicaid-and-CHIP-Eligibility-and-Enrollment-Policies-as-of-January-2022.pdf#page=40
     - title: "Medicaid and CHIP Eligibility, Enrollment, and Renewal Policies as States Prepare for the Unwinding of the Pandemic-Era Continuous Enrollment Provision | KFF - Table 4, January 2023 Section 1931 parent limits for a family of three as a truncated percentage of the 2023 guideline ($24,860), 5-point disregard included #page 50-51"
       href: https://files.kff.org/attachment/REPORT-Medicaid-and-CHIP-Eligibility-Enrollment-and-Renewal-Policies-as-States-Prepare-for-the-Unwinding-of-the-Pandemic-Era-Continuous-Enrollment-Provision.pdf#page=50
-    - title: "Basic Medicaid Eligibility chart (updated April 2019) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, $667/month for a family of three under MAGI methodology #page 2"
+    - title: "Basic Medicaid Eligibility chart (updated April 2019) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, $667/month for a family of three under MAGI methodology"
       href: https://medicaid.ncdhhs.gov/documents/files/basic-medicaid-eligibility-chart-2019-1/open#page=2
-    - title: "Medicaid Eligibility chart (updated April 2024) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, $667/month for a family of three under MAGI methodology #page 2"
+    - title: "Medicaid Eligibility chart (updated April 2024) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, $667/month for a family of three under MAGI methodology"
       href: https://policies.ncdhhs.gov/wp-content/uploads/MEDICAID-ELIGIBILITY.pdf#page=2
     - title: ARSD 67:46:12:08, Income limit - Parent/caretaker relative | South Dakota Legislature - $796/month for a family of three "plus five percent of the current year's federal poverty guidelines" (41 SDR 7, effective July 29, 2014)
       href: https://sdlegislature.gov/Rules/Administrative/67:46:12:08
+    - title: South Dakota Expands Medicaid Bringing Health Coverage to More than 52,000 State Residents (June 30, 2023) | CMS - adults aged 19 to 64 under 138% of the guidelines qualify from July 1, 2023
+      href: https://www.cms.gov/newsroom/press-releases/south-dakota-expands-medicaid-bringing-health-coverage-more-52000-state-residents
     - title: "TennCare Families and Children Manual 015.040, Caretaker Relative MAGI (revised June 11, 2024) - section 4.b, \"The income standard for the Caretaker Relative MAGI category is 100% FPL,\" with the MAGI 5% deduction in the section 4.c budget #page 2-3"
       href: https://www.tn.gov/content/dam/tn/tenncare/documents/CaretakerRelativeMAGI.pdf#page=2
     - title: CMS Approves TennCare III Amendment (May 21, 2024) | TennCare - more parents and caregivers qualify for TennCare beginning June 1, 2024
@@ -224,7 +226,10 @@ NC:
   # held from 2021 through 2023. $667/month = $8,004/year, plus the 5-point
   # MAGI disregard: $8,004 / $21,960 + 0.05 = 0.414 (2021), $8,004 / $23,030
   # + 0.05 = 0.398 (2022) and $8,004 / $24,860 + 0.05 = 0.372 (2023). KFF's
-  # January Table 4 truncates these to 41%, 39% and 37%.
+  # January Table 4 truncates these to 41%, 39% and 37%. The North Carolina
+  # dollar route (gov.states.nc.ncdhhs.medicaid.parent) applies the MAF-C/N
+  # standard for each household size in 2021-2023, so these family-of-three
+  # entries record KFF's figures rather than set any household's limit.
   2021-01-01: 0.414
   2022-01-01: 0.398
   2023-01-01: 0.372
@@ -301,7 +306,16 @@ SD:
   # 0.05 = 0.434 (2023), which KFF's January Table 4 truncates to 48%, 46%
   # and 43%. The same standard gives $9,552 / $25,820 + 0.05 = 0.420 (2024),
   # $9,552 / $26,650 + 0.05 = 0.408 (2025) and $9,552 / $27,320 + 0.05 =
-  # 0.400 (2026).
+  # 0.400 (2026). From 2021 the South Dakota dollar route
+  # (gov.states.sd.dss.medicaid.parent) applies the rule's amount for each
+  # family size from 1 to 10; these family-of-three entries remain the limit
+  # only for families of 11 or more, which the rule does not list.
+  # South Dakota expanded Medicaid to adults aged 19 to 64 under 138% of the
+  # guidelines on July 1, 2023 (CMS, June 30, 2023; the adult group's SD
+  # entry). The annual variable reads the January 1 value, so from 2024 a
+  # parent of that age between this limit and 138% falls to the adult group
+  # instead of losing coverage; the 2024-2026 entries only move parents from
+  # the parent group to the adult group.
   2021-01-01: 0.485
   2022-01-01: 0.465
   2023-01-01: 0.434
@@ -326,8 +340,10 @@ TX:
   2018-01-01: 0.20
   # $230/month C-131.2 one-parent standard = $2,760/year: $2,760 / $21,960
   # + 0.05 = 0.176, which KFF's January 2021 Table 4 truncates to 17%.
-  # Households with two identified adult parents use the C-131.2 two-parent
-  # column through the Texas dollar route instead of this entry.
+  # Married adult parents who share a Medicaid household, on a joint return
+  # or as cohabiting spouses filing separately, use the C-131.2 two-parent
+  # column through the Texas dollar route instead of this entry. Unmarried
+  # parents keep this entry, which follows the one-parent column.
   2021-01-01: 0.176
   # $2,760 / $23,030 + 0.05 = 0.170 (2022) and $2,760 / $24,860 + 0.05 =
   # 0.161 (2023); KFF's January Table 4 truncates both to 16%.

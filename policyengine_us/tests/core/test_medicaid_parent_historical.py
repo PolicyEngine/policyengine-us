@@ -271,6 +271,13 @@ MS_FPG = {
     2026: (15_960, 5_680),
 }
 
+# NC DHHS MA-3321 MAF-C/N row: sizes 1-10 and each additional person.
+# Monthly standards before the five-point MAGI disregard.
+NC_MONTHLY = (434, 569, 667, 744, 824, 901, 975, 1036, 1096, 1169)
+NC_ADDITIONAL = 78
+# ARSD 67:46:12:08: family sizes 1-10, before five percent of the guidelines.
+SD_MONTHLY = (563, 703, 796, 885, 977, 1070, 1160, 1249, 1340, 1431)
+
 # Wyoming Medicaid SFY2018 report p95 and SFY2025 report p103.
 # Family Care monthly standards before the five-point MAGI disregard.
 WY_MONTHLY = (529, 737, 873, 999)
@@ -422,6 +429,19 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
         guideline = first + (size - 1) * additional
         monthly = TN_MONTHLY[min(size, 20) - 1]
         expected[states.index("TN")] = monthly * 12 / guideline + 0.05
+    if 2021 <= year <= 2023:
+        # North Carolina's MAF-C/N route runs from 2021 until expansion on
+        # December 1, 2023.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = NC_MONTHLY[min(size, 10) - 1] + max(size - 10, 0) * NC_ADDITIONAL
+        expected[states.index("NC")] = monthly * 12 / guideline + 0.05
+    if year >= 2021 and size <= 10:
+        # South Dakota's rule lists family sizes 1-10; larger families keep
+        # the national entry.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        expected[states.index("SD")] = SD_MONTHLY[size - 1] * 12 / guideline + 0.05
     if year < 2018:
         # Keep Utah's existing 0.49 input before the historical correction.
         expected[states.index("UT")] = 0.49

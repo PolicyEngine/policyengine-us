@@ -35,18 +35,17 @@
     - 0.169623
     - 0.170622
 
-# The column starts at size 2, so a size-1 record reads the size-2 dollars
-# only to keep the lookup defined: $1,932 / $12,880 + 0.05 = 0.200000. The
-# parent router does not send size-1 households to this column.
-- name: Texas two-parent helper floors the table lookup at the smallest listed size.
+# C-131.2 shows N/A for a two-parent household of one, so the helper has no
+# standard to return there and gives zero. The parent router does not send
+# size-1 households to this column.
+- name: Texas two-parent helper has no standard for a household of one.
   period: 2021
-  absolute_error_margin: 0.000001
   input:
     age: 30
     state_code: TX
     medicaid_household_size: 1
   output:
-    tx_medicaid_two_parent_income_limit: 0.2
+    tx_medicaid_two_parent_income_limit: 0
 
 - name: Texas two-parent helper is zero outside Texas.
   period: 2021
