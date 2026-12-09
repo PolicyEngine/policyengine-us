@@ -584,8 +584,8 @@
         state_code: ND
   output:
     # The parent and caretaker relative group has its own deprivation
-    # parameter, which is false for North Dakota and true for Florida.
-    is_parent_for_medicaid_nfc: [true, true, false, false, false, false, true, false]
+    # parameter, which is false for both North Dakota and Florida.
+    is_parent_for_medicaid_nfc: [true, true, false, true, true, false, true, false]
     # N.D.A.C. 75-02-02.1-19.1(2) covers caretakers of a child deprived of
     # a parent's support or care, and a single parent stands for an absent
     # parent. Florida's ESS Policy Manual 1430.0005 has no deprivation
@@ -741,14 +741,14 @@
     # March 1, 2015; the model reads the rule on January 1.
     is_in_medicaid_medically_needy_category: [false, false, true]
 
-- name: Case 17, a Kansas mother 200 days after giving birth is not in a medically needy category, while her infant is.
+- name: Case 17, a Kansas mother between 60 days and 12 months after giving birth is not in a medically needy category, while her infant is.
   period: 2026
   input:
     people:
       person1:
         age: 28
         is_tax_unit_head: true
-        count_days_postpartum: 200
+        under_12_months_postpartum: true
       person2:
         age: 0
         is_tax_unit_dependent: true
