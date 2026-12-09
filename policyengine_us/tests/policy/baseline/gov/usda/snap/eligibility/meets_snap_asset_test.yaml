@@ -109,12 +109,31 @@
         members: [person1]
         has_snap_elderly_disabled_member: false
         snap_assets:
-          2029: 3_100
+          2029: 3_250
     households:
       household:
         members: [person1]
         state_code: TX
   output:
     # 7 U.S.C. 2014(g)(1)(B): $2,000 x June 2028 CPI-U / June 2007 CPI-U
-    # (projected about $3,366), rounded down to $3,250.
+    # (projected 350.71 / 208.352, about $3,366), rounded down to $3,250.
     meets_snap_asset_test: true
+
+- name: Assets $1 above the FY2029 standard limit of $3,250 fail.
+  period: 2029-01
+  input:
+    people:
+      person1:
+        age: 35
+    spm_units:
+      spm_unit:
+        members: [person1]
+        has_snap_elderly_disabled_member: false
+        snap_assets:
+          2029: 3_251
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    meets_snap_asset_test: false
