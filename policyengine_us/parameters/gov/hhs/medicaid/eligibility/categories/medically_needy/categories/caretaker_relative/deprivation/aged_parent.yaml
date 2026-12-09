@@ -1,4 +1,4 @@
-description: States count a parent who has reached the aged threshold as a ground of deprivation for the Medicaid medically needy parent group, if this is true.
+description: States count an aged parent as a ground of deprivation for the Medicaid medically needy parent group, if this is true.
 metadata:
   label: Medicaid medically needy deprivation by an aged parent
   breakdown:
@@ -10,6 +10,7 @@ metadata:
       href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=3
 
 # Only states that require deprivation (requires_deprivation.yaml) read this.
+# aged_parent_age.yaml holds the age.
 AK:
   2015-01-01: false
 AL:

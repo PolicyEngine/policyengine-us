@@ -12,6 +12,8 @@ metadata:
       href: https://www.law.cornell.edu/cfr/text/42/435.308
     - title: "Arkansas DHS Medical Services Policy Manual, O-420 and O-450 Medically Needy - Under 18 Categorical Relatedness #page 415,420"
       href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
+    - title: "Arkansas Medicaid state plan, Attachment 2.2-A pages 24 and 25 (individuals under age 18; classes to 21), replaced August 1, 2026 #page 36-37"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/2.2-Attach.pdf#page=36
     - title: Arkansas Medicaid state plan amendment AR-26-0009, Medically Needy Reasonable Classifications of Individuals under Age 21 (under age 19 from August 1, 2026)
       href: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=74
     - title: California Medicaid state plan amendment CA-25-0037, Medically Needy Reasonable Classifications of Individuals under Age 21
@@ -20,6 +22,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/california/22-CCR-50030
     - title: Connecticut DSS Uniform Policy Manual 2540.57 - HUSKY A Medically Needy Ribicoff Children (F95, F99)
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2540_57.doc?rev=30b7729bb17c46a7848f622ae9787337
+    - title: Connecticut DSS medical coverage groups guide (June 2021), F99 HUSKY A Medically Needy Children under 21 and Caretaker Relatives
+      href: https://portal.ct.gov/-/media/departments-and-agencies/dss/hit/medcoveragegroupsold.pdf#page=6
     - title: Connecticut Medicaid state plan amendment CT-26-0022, Medically Needy Options for Coverage (children under age 18)
       href: https://www.medicaid.gov/medicaid/spa/downloads/CT-26-0022.pdf#page=9
     - title: Connecticut DSS Spend-Down Expense Support Process and Procedure Guide v1.0 (child under 19 years)
@@ -44,7 +48,7 @@ metadata:
       href: https://medquest.hawaii.gov/content/dam/formsanddocuments/med-quest/hawaii-state-plan/hawaii-medicaid-state-plan-attachments/Attachment_2_Rev.%2006.2026je06.30.26.pdf#page=49
     - title: Iowa Administrative Code 441-75.8(2)"b" - FMAP-related persons under 19
       href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
-    - title: Iowa Administrative Rules ARC 9763C, chapter 75 rescinded and replaced effective January 1, 2026
+    - title: "Iowa Administrative Rules ARC 9763C, chapter 75 rescinded and replaced effective January 1, 2026 #page 2,22"
       href: https://www.legis.iowa.gov/docs/aco/arc/9763C.pdf#page=2
     - title: Iowa Administrative Code 441-75.1(35)"a"(3) as of January 7, 2015 - CMAP-related persons under the age of 21
       href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2015.441.75.pdf#page=11
@@ -158,6 +162,8 @@ metadata:
       href: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.1.htm
     - title: Wisconsin Medicaid state plan, Attachment 2.2-A page 25 (ages 21 and 19 both marked)
       href: https://dhs.wisconsin.gov/mandatoryreports/mastateplan/2-2a.pdf#page=53
+    - title: Wisconsin Medicaid state plan amendment WI-26-0001-A, Medically Needy Options for Coverage (classifications of individuals under age 21 covered, no age shown)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WI-26-0001-A.pdf#page=9
     - title: "West Virginia Income Maintenance Manual 3.3.1.B and 23.10.7 #page 334,1863"
       href: https://bfa.wv.gov/media/40020/download?inline#page=334
     - title: "West Virginia Medicaid state plan amendment WV-25-0003, Medically Needy Children under Age 18 and Reasonable Classifications of Individuals under Age 21 #page 77,83"
@@ -173,9 +179,11 @@ AK:
 AL:
   2015-01-01: 18
 AR:
-  # Manual O-420 and O-450 set "under 18 years old". State plan amendment
-  # AR-26-0009 selects "Under age 19" from August 1, 2026.
+  # Manual O-420 and O-450 set "under 18 years old", as paper state plan
+  # page 24 did. State plan amendment AR-26-0009 selects "Under age 19"
+  # from August 1, 2026.
   2015-01-01: 18
+  2026-08-01: 19
 AZ:
   2015-01-01: 18
 CA:
@@ -300,7 +308,9 @@ WA:
   2015-01-01: 19
 WI:
   # Wis. Stat. 49.471 and handbook 17.1 limit the deductible to children
-  # under 19. The 1991 state plan page marks both 21 and 19.
+  # under 19. The 1991 state plan page marks both 21 and 19, and state plan
+  # amendment WI-26-0001-A lists the under-21 classifications group as
+  # covered without showing an age.
   2015-01-01: 19
 WV:
   # Manual 3.3.1.B and state plan amendment WV-25-0003 set under 18, with

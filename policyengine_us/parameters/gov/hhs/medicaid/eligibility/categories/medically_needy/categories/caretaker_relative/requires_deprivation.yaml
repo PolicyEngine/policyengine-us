@@ -24,6 +24,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/california/22-CCR-50205
     - title: Connecticut DSS Uniform Policy Manual 2540.68 - HUSKY A for Medically Needy Caretaker Relatives (F95, F99)
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2540_68.doc?rev=e4f20399efa14a6089f347ac4b7aa989
+    - title: Connecticut DSS medical coverage groups guide (June 2021), F99 HUSKY A Medically Needy Children under 21 and Caretaker Relatives, no deprivation requirement
+      href: https://portal.ct.gov/-/media/departments-and-agencies/dss/hit/medcoveragegroupsold.pdf#page=6
     - title: "Connecticut Medicaid state plan page S25 (CT-14-0001-MM1), deprivation requirement eliminated #page 14-15"
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-14-0001-MM1.pdf#page=14
     - title: 29 DCMR 9515.3 - medically needy spend down coverage groups
@@ -50,8 +52,10 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=12
     - title: COMAR 10.09.24.02B(10) - definition of caretaker relative
       href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.02
-    - title: Maryland Medicaid state plan page S25 (MD-13-0020-MM1), deprivation requirement eliminated
-      href: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=86
+    - title: COMAR 10.09.24.03E - a caretaker relative and spouse covered as medically needy
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+    - title: "Maryland Medicaid state plan, Attachment 2.2-A page 26 (medically needy caretaker relatives) and page S25 (MD-13-0020-MM1), deprivation requirement eliminated for the mandatory group #page 59,86"
+      href: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=59
     - title: 10-144 C.M.R. ch. 332, Part 3, Section 2.2 - parent and caretaker relative
       href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
     - title: Maine Medicaid state plan page S25 (ME-14-0016-MM1), deprivation requirement eliminated
@@ -76,6 +80,8 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=13
     - title: "477 NAC 24-005.04 as of January 1, 2014 - two-parent medically needy families #page 9-10"
       href: https://web.archive.org/web/20151116184351id_/http://www.sos.ne.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-477/Chapter-24.pdf#page=9
+    - title: Nebraska DHHS N-FOCUS Major Release, November 8, 2015 - Deprivation Requirements Removed for Medicaid
+      href: https://dhhs.ne.gov/NFOCUS%20Documents/MajRel_15_Nov_MLTC.pdf#page=26
     - title: 477 NAC 27-005.03 as amended March 13, 2018 - medically needy families
       href: https://web.archive.org/web/20190923071915id_/https://sos.nebraska.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-477/Chapter-27.pdf#page=11
     - title: Nebraska Medicaid state plan page S25 (NE 15-0009-MM1), no deprivation option elected
@@ -126,9 +132,11 @@ AL:
   2015-01-01: false
 AR:
   # Manual O-420 requires deprivation by death, continued absence or
-  # incapacity. State plan amendment AR-26-0009 defines the group by the
-  # mandatory group's definition, which page S25 sets without deprivation.
+  # incapacity. From August 1, 2026, state plan amendment AR-26-0009
+  # defines the group by the mandatory group's definition, which page S25
+  # sets without deprivation.
   2015-01-01: true
+  2026-08-01: false
 AZ:
   2015-01-01: false
 CA:
@@ -167,9 +175,11 @@ LA:
 MA:
   2015-01-01: false
 MD:
-  # Page S25 eliminates the requirement from January 1, 2014. COMAR
-  # 10.09.24.02B(10) still defines a caretaker relative by a deprived child.
-  2015-01-01: false
+  # COMAR 10.09.24.03E covers a caretaker relative as medically needy, and
+  # 10.09.24.02B(10) defines one by a child deprived of parental support.
+  # Page S25 eliminates the requirement for the mandatory parent group,
+  # and the medically needy plan page, a 1991 form, states no definition.
+  2015-01-01: true
 ME:
   2015-01-01: false
 MI:
@@ -185,14 +195,19 @@ MT:
 NC:
   2015-01-01: false
 ND:
-  # N.D.A.C. 75-02-02.1-19.1(2) requires a child deprived of a parent's
-  # support or care, and page S25 elects no change.
+  # State plan amendment ND-23-0034 defines this group by the parent and
+  # caretaker relative group's definition. N.D.A.C. 75-02-02.1-19.1(2),
+  # that group's rule, requires a child deprived of a parent's support or
+  # care, and page S25 elects no change.
   2015-01-01: true
 NE:
-  # 477 NAC 24-005.04 required deprivation for two-parent families until
-  # the chapter was replaced on March 13, 2018. Page S25 elects no change.
+  # 477 NAC 24-005.04 required deprivation for two-parent families. The
+  # N-FOCUS release notice of November 8, 2015 ended the requirement for
+  # Medicaid, medically needy cases included, from November 1, 2015, and
+  # the chapter adopted on March 13, 2018 has no such rule. Page S25
+  # elects no change.
   2015-01-01: true
-  2018-03-13: false
+  2015-11-01: false
 NH:
   # He-W 828 and manual 219 require deprivation, and page S25 elects no
   # change.
