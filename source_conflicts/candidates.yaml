@@ -8517,6 +8517,101 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
+- id: us-mt:529-joint-cap-single-contributor
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a Montana joint return subtract up to the $9,000 joint cap when only one spouse contributes from
+    separate funds, as MCA 15-30-2120(5)(a) and the Form 2 instructions say, or only when both spouses contribute or
+    the contributions come from joint funds, as the Department's family education savings account page says?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(5)(a)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: statute
+    citation: HB 845, 2025 Mont. Laws ch. 734, sections 1 and 5 (enrolled bill, PDF pages 5 and 7)
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=5
+  - kind: instructions
+    citation: 2025 Montana Form 2 instructions, line 16, PDF page 26
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
+  - kind: guidance
+    citation: Montana Department of Revenue, Family Education Savings Account page, Montana Income Tax Deduction
+    url: https://revenue.mt.gov/taxes/individual-income-tax/family-education-savings-account
+  readings:
+    statute: '(5)(a) as HB 845 amended it: "Married taxpayers who file a joint return are entitled to a reduction, not
+      in excess of $9,000, for their contributions to the accounts." HB 845 struck the earlier rule that each spouse
+      is entitled to a reduction of up to $3,000 and the spouses'' election to treat half of the total as made by each
+      spouse, and it applies to tax years beginning after December 31, 2024 (section 5). The 2025 Form 2
+      instructions, line 16, print "up to $4,500 ($9,000 if married filing jointly)" with no condition.'
+    other: 'The Department''s page says HB 845 "increased the maximum deduction to $4,500 ($9,000 for joint filers if
+      both contribute or the contributions come from joint funds)", and gives "$4,600 ($9,200 for joint filers if both
+      contribute or the contributions come from joint funds)" for 2026.'
+  example: A 2025 joint couple with $100,000 of wages, where one spouse contributes $9,000 from separate funds,
+    subtracts $9,000 under the statute and $4,500 under the Department page's condition. Montana tax is $3,004.10
+    against $3,269.60, a difference of $265.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/tuition/mt_tuition_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/tuition/joint_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11802
+  state: ruled
+  note: The statute sets the joint cap with no condition on who contributes or from which funds, and the Form 2
+    instructions agree, so the statute-first rule applies. PolicyEngine caps the spouses' combined contributions on a
+    joint return at the joint cap. The model also has no input for whether contributions come from joint funds, so it
+    could not apply the Department page's condition in full. The YAML case "Joint return where one spouse
+    contributes the full joint cap in 2025" in mt_tuition_subtraction.yaml pins the statutory reading.
+- id: us-mt:529-pre-2025-spousal-split-election
+  program: income-tax
+  years:
+    from: 2017
+    to: 2024
+    type: tax
+  question: Before HB 845, does a Montana joint return subtract up to $6,000 when only one spouse contributes, because
+    the spouses may elect to treat half of their total contributions as made by each spouse, or only $3,000, as the
+    2024 Form 2 instructions limit the $6,000 to returns where both spouses separately make deposits?
+  sources:
+  - kind: statute
+    citation: Former MCA 15-30-2110(11)(a), 2017
+    url: https://leg.mt.gov/bills/2017/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html
+  - kind: statute
+    citation: HB 845, 2025 Mont. Laws ch. 734, section 1, struck text of 15-30-2120(5)(a) (enrolled bill, PDF page 5)
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=5
+  - kind: instructions
+    citation: 2024 Montana Form 2 instructions, line 18, PDF page 27
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27
+  - kind: instructions
+    citation: 2023 Montana Form 2 instructions, line 17, PDF page 31
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=31
+  readings:
+    statute: 'Former 15-30-2110(11)(a) (2017) and 15-30-2120(5)(a) before HB 845: "In the case of married taxpayers,
+      each spouse is entitled to a reduction, not in excess of $3,000, for the spouses'' contributions to the accounts.
+      Spouses may jointly elect to treat half of the total contributions made by the spouses as being made by each
+      spouse." With the election, each spouse is treated as contributing half of the total, so a joint return
+      subtracts the smaller of the total and $6,000. HB 845 strikes the election sentence for tax years beginning
+      after December 31, 2024.'
+    other: 'The 2024 Form 2 instructions, line 18: "Eligible taxpayers can deduct up to $3,000 ($6,000 if married
+      filing jointly and both spouses separately make deposits)". The 2017, 2022 and 2023 instructions say "both you
+      and your spouse can exclude up to $3,000 for contributions that you made" and do not mention the election.'
+  example: A 2024 joint couple with $100,000 of wages, where one spouse contributes $6,000, subtracts $6,000 under
+    the statute and $3,000 under the 2024 instructions. Montana tax is $3,331.20 against $3,508.20, a difference of
+    $177.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/tuition/mt_tuition_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/tuition/joint_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11802
+  state: ruled
+  note: The statute gives the spouses the election, and the instructions add a condition the statute does not have,
+    so the statute-first rule applies. PolicyEngine gives a joint return the smaller of the spouses' combined
+    contributions and the $6,000 joint cap from 2017 through 2024, the result of the election. The 2019 code
+    has the same sentence in 15-30-2110(11)(a). The YAML case "Before HB 845 the spousal election lets one spouse's
+    contributions reach twice the individual cap in 2024" in mt_tuition_subtraction.yaml pins the statutory
+    reading. Separate returns still cap each spouse on that spouse's own contributions.
 - id: us-mt:abd-spouse-deeming-threshold
   program: medicaid
   years:
