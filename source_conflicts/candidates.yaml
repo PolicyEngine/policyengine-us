@@ -17979,7 +17979,7 @@ candidates:
   - kind: manual
     citation: Pennsylvania DHS Medical Assistance Eligibility Handbook, 319 Appendix A, Income and Resource Limits for
       Healthy Horizons, 100% of the Federal Poverty Guidelines
-    url: http://services.dpw.state.pa.us/oimpolicymanuals/ma/319_Healthy_Horizons/319_Appendix_A.htm
+    url: null
   readings:
     statute: 'The income level "may not exceed a percentage (not more than 100 percent) of the official poverty line ...
       applicable to a family of the size involved". At a 100 percent share the monthly limit is 1/12 of the annual
@@ -18016,7 +18016,8 @@ candidates:
     and the limit keeps the cents in every year. Missouri''s standard for blind people is at 100 percent and rounds up
     under us-mo:medicaid-published-dollar-limit-rounding; pull request 11890 does not change it. Pinning cases in
     medicaid_optional_senior_or_disabled_income_limit.yaml: the 2025 one-person case for AZ, IN, ME, NC, NE, PA, SC and
-    UT, the Illinois case (2021) and the California case (2020).'
+    UT, the Illinois case (2021) and the California case (2020). Pennsylvania''s handbook is served only over http, at
+    http://services.dpw.state.pa.us/oimpolicymanuals/ma/319_Healthy_Horizons/319_Appendix_A.htm.'
 - id: us:medicaid-adult-group-child-coverage-requirement
   program: medicaid
   years:
