@@ -870,6 +870,131 @@ def test_a_supplied_instance_that_declares_inputs_is_retargeted_at_construction(
     assert _find(lender.parameters, expected) is None
 
 
+class _StubInput:
+    def __init__(self, uprating):
+        self.uprating = uprating
+
+    def is_input_variable(self):
+        return True
+
+
+SPENDING_TOTAL = "calibration.gov.cbo.spending"
+
+
+def _spending_tree():
+    from policyengine_core.parameters import ParameterNode
+
+    return ParameterNode(
+        "",
+        data={
+            "calibration": {
+                "gov": {
+                    "cbo": {
+                        "spending": {
+                            "values": {"2024-01-01": 100.0, "2026-01-01": 132.0}
+                        },
+                        "other_spending": {"values": {"2024-01-01": 50.0}},
+                    },
+                    "census": {
+                        "populations": {
+                            "total": {
+                                "values": {"2024-01-01": 10.0, "2026-01-01": 12.0}
+                            }
+                        }
+                    },
+                }
+            }
+        },
+    )
+
+
+def test_a_refresh_puts_back_a_series_an_input_reads_and_adds_no_other():
+    """A reform can leave a tree without a series an input already reads.
+    The refresh after it puts that series back; it still adds none for a
+    total no input reads through a series."""
+    from types import SimpleNamespace
+
+    other = "calibration.gov.cbo.other_spending"
+    tree = _spending_tree()
+    policy = SimpleNamespace(
+        parameters=tree,
+        variables={
+            "reads_the_series": _StubInput(per_capita_path(SPENDING_TOTAL)),
+            "on_the_same_total": _StubInput(SPENDING_TOTAL),
+            "on_another_total": _StubInput(other),
+        },
+    )
+    assert add_per_capita_uprating(policy, add_missing=False) is True
+    series = tree.get_child(per_capita_path(SPENDING_TOTAL))
+    assert series.metadata[DERIVED_FROM] == SPENDING_TOTAL
+    assert series("2024-01-01") == pytest.approx(10.0)
+    assert series("2026-01-01") == pytest.approx(11.0)
+    for name in ("reads_the_series", "on_the_same_total"):
+        assert policy.variables[name].uprating == per_capita_path(SPENDING_TOTAL)
+    assert _find(tree, per_capita_path(other)) is None
+    assert policy.variables["on_another_total"].uprating == other
+    assert add_per_capita_uprating(policy, add_missing=False) is False
+
+
+def test_the_construction_check_puts_back_a_series_a_supplied_input_reads(
+    monkeypatch,
+):
+    """A supplied system's input can read a series its tree lacks: core
+    applies a ``reform=`` passed with a core ``Reform`` instance after the
+    construction check first runs, and core's ``Reform.modify_parameters``
+    installs a copy of the instance's baseline tree. The check puts the
+    series back."""
+    from types import SimpleNamespace
+
+    economic_assumptions = importlib.import_module(
+        "policyengine_us.data.economic_assumptions"
+    )
+    # The stub tree holds none of the totals the dataset overrides name.
+    monkeypatch.setattr(economic_assumptions, "MICRODATA_UPRATING_OVERRIDES", {})
+    tree = _spending_tree()
+    policy = SimpleNamespace(
+        _per_capita_uprating_built=True,
+        _parameters_at_instant_cache={},
+        parameters=tree,
+        variables={"reads_the_series": _StubInput(per_capita_path(SPENDING_TOTAL))},
+    )
+    assert refresh_stale_per_capita_series(policy) is True
+    series = tree.get_child(per_capita_path(SPENDING_TOTAL))
+    assert series("2026-01-01") == pytest.approx(11.0)
+    assert refresh_stale_per_capita_series(policy) is False
+
+
+class KeepsParametersThroughCore(Reform):
+    def apply(self):
+        self.modify_parameters(lambda parameters: parameters)
+
+
+def test_a_core_tree_replacement_keeps_the_series_a_supplied_input_reads():
+    """Construction builds a supplied core ``Reform`` instance's missing
+    series on a private copy and points its input at it. A later reform
+    that reaches core's ``Reform.modify_parameters`` installs a copy of the
+    instance's baseline tree, which lacks that series; the refresh after the
+    reform puts it back, so the simulation and its parent both still uprate
+    the input per capita."""
+    instance = DeclaresBothInputs(system)
+    expected = per_capita_path(INCOME_TAX_TOTAL)
+    parent = Simulation(situation={"people": {"you": {}}}, tax_benefit_system=instance)
+    branch = parent.get_branch("scenario")
+    branch.apply_reform(KeepsParametersThroughCore)
+    for simulation in (parent, branch):
+        policy = simulation.tax_benefit_system
+        label = "parent" if simulation is parent else "branch"
+        assert policy.variables["income_tax_reform_input"].uprating == expected, label
+        series = get_parameter(policy.parameters, expected)
+        simulation.set_input("income_tax_reform_input", 2024, [100.0])
+        assert simulation.calculate("income_tax_reform_input", 2026)[0] == (
+            pytest.approx(100.0 * _growth_between(series, 2024, 2026), rel=1e-6)
+        ), label
+    assert _find(instance.parameters, expected) is None
+    assert instance.variables["income_tax_reform_input"].uprating == INCOME_TAX_TOTAL
+    assert _find(system.parameters, expected) is None
+
+
 def test_construction_and_a_reform_after_it_scan_no_variables(monkeypatch):
     """A reform's inputs are pointed at the per-capita series as they load,
     so no household construction (which re-applies the structural reform)

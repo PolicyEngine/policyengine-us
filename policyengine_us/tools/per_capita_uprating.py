@@ -254,6 +254,11 @@ def add_per_capita_uprating(
     passes false: a simulation's branches share its variables but may read
     other trees, so a series added to one tree would leave an input the
     others read pointing at a series they lack.
+
+    Either way, a series a variable already reads is rebuilt where the tree
+    lacks it (``series_read_but_missing``): a reform that replaces the tree,
+    such as core's ``Reform.modify_parameters``, which installs a copy of its
+    baseline's tree, would otherwise leave that variable unable to uprate.
     """
     from policyengine_us.data.economic_assumptions import (
         MICRODATA_UPRATING_OVERRIDES,
@@ -282,6 +287,10 @@ def add_per_capita_uprating(
         totals = {
             path for path in totals if derived_series_path(system.parameters, path)
         }
+    # A series a variable already reads is not a new one: put it back where a
+    # reform left the tree without it. Every system sharing the variable
+    # needs it already, so no reader gains a dependency.
+    totals |= series_read_but_missing(in_use, system.parameters)
     changed = False
     for path in sorted(totals):
         changed |= _add_per_capita_parameter(
@@ -331,6 +340,33 @@ def derived_series_path(parameters, total: str) -> str | None:
     if series is not None and series.metadata.get(DERIVED_FROM) == total:
         return path
     return None
+
+
+def series_read_but_missing(paths, parameters) -> set[str]:
+    """The national totals whose derived series one of ``paths`` names but
+    ``parameters`` lacks, where the tree holds the total and the population.
+
+    A variable pointed at ``<total>_per_capita`` reads that node in every
+    tree a system sharing the variable holds. A reform can replace a tree
+    with one that lacks it: core's ``Reform.modify_parameters`` installs a
+    deep copy of the reform's baseline tree, which, for a supplied core
+    ``Reform`` instance, lacks the series construction built on a private
+    copy (``refresh_stale_per_capita_series``).
+    """
+    totals = set()
+    if _find(parameters, POPULATION_PATH) is None:
+        return totals
+    for path in paths:
+        if not path or not path.endswith(PER_CAPITA_SUFFIX):
+            continue
+        total = path[: -len(PER_CAPITA_SUFFIX)]
+        if (
+            is_national_total_path(total)
+            and _find(parameters, path) is None
+            and _find(parameters, total) is not None
+        ):
+            totals.add(total)
+    return totals
 
 
 def refuse_direct_writes(parameters) -> None:
@@ -515,6 +551,7 @@ __all__ = [
     "restore_child_order",
     "per_capita_targets",
     "restore_per_capita_series",
+    "series_read_but_missing",
     "stale_per_capita_series",
     "total_uprated_inputs",
 ]

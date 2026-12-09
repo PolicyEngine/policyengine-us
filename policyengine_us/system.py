@@ -75,6 +75,7 @@ from .tools.per_capita_uprating import (
     remove_per_capita_series,
     restore_child_order,
     restore_per_capita_series,
+    series_read_but_missing,
     stale_per_capita_series,
     total_uprated_inputs,
 )
@@ -3529,9 +3530,17 @@ def refresh_stale_per_capita_series(policy) -> bool:
         # A supplied system can hold inputs on a national total that no
         # ``load_variable`` hook saw (a core ``Reform`` instance's), or that
         # loaded before the tree had the total's series.
-        if not _retarget_inputs_in_place(
-            policy, total_uprated_inputs(policy.variables)
-        ):
+        left = _retarget_inputs_in_place(policy, total_uprated_inputs(policy.variables))
+        # It can also hold an input already pointed at a series its tree
+        # lacks: core applies a ``reform=`` passed with a core ``Reform``
+        # instance after this check first ran, and core's
+        # ``Reform.modify_parameters`` installs a copy of the instance's
+        # baseline tree.
+        missing = series_read_but_missing(
+            (variable.uprating for variable in policy.variables.values()),
+            _tree_without_detaching(policy),
+        )
+        if not left and not missing:
             return False
         # One whose total has no series yet gets it on a private copy. Only
         # construction reaches here, before any branch shares this system.
