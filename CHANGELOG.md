@@ -1,3 +1,10 @@
+## [2.192.3] - 2026-12-09
+
+### Fixed
+
+- Pay Mississippi LIHEAP households whose energy is included in the rent: the itemized charge, or $100 per intake, up to the benefit matrix amount (Rule 6.4).
+
+
 ## [2.192.2] - 2026-12-09
 
 ### Fixed
