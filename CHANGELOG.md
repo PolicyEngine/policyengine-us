@@ -1,3 +1,10 @@
+## [2.196.1] - 2026-12-09
+
+### Fixed
+
+- Apply Montana's tuition (529) subtraction cap per joint return from 2025 and index the caps to CPI-U under HB 845.
+
+
 ## [2.196.0] - 2026-12-09
 
 ### Added
