@@ -21,11 +21,13 @@ Two checks enforce this:
 - The source scan covers reforms, whose variables are not in the baseline
   system. It flags assignments to the name (plain, annotated, augmented,
   unpacked, walrus, or through an object, a class or a literal subscript),
-  literal ``setattr`` and ``builtins.setattr`` calls, and the name as a key
-  in any dict literal or a keyword to ``dict()``, the forms a ``type()``
-  namespace takes. It flags these even for an unrelated local or dict, so
+  any ``setattr`` call (including ``builtins.setattr`` or a method of that
+  name) with the name as a literal, and the name as a key in any dict
+  literal or a keyword to ``dict()``, the forms a ``type()`` namespace
+  takes. It flags these even for an unrelated local, dict or method, so
   don't reuse the name in these folders. It can't see a name built at run
-  time or a write through ``__setattr__`` or ``vars()``.
+  time, a ``__setattr__`` call, or a keyword passed to another function
+  that builds the namespace, such as ``vars().update(...)``.
 """
 
 import ast
