@@ -23445,6 +23445,58 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Controlling federal spenddown regulation (42 C.F.R. § 435.831(g)(1)) and CMS-approved State Plan SPA RI-19-0002 p. 5 govern projected spenddown expense deductions (deducting medicaid_ltss_cost_of_care at the Medicaid rate), while 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A)'s projected private-pay rate (ri_medicaid_ltss_private_pay_rate, defaulting to $10,190/mo for nursing facilities) continues to operate as the separate § 2.5(A) medically needy private-pay income ceiling.
+- id: us-hi:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does Hawaiʻi count ordinary interest and dividends from countable assets in aged, blind, or disabled
+    Medicaid, including when deeming a live-in parent's income to a blind or disabled child in medically needy Medicaid?
+  sources:
+  - kind: plan
+    citation: "CMS-approved Hawaiʻi Medicaid State Plan Amendment HI-19-0001, Non-MAGI Methodologies A and C and More Restrictive Requirements C and D #page 11-12,17-18"
+    url: https://www.medicaid.gov/sites/default/files/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=11
+  - kind: regulation
+    citation: 42 CFR 435.602(b), financial responsibility of relatives in states using more restrictive requirements
+    url: https://www.ecfr.gov/current/title-42/section-435.602
+  - kind: regulation
+    citation: 20 CFR 416.1124(c)(22), SSI exclusion for the applicant's own income
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1124.htm
+  - kind: regulation
+    citation: 20 CFR 416.1161(a)(26), SSI exclusion for the ineligible parent's income
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1161.htm
+  - kind: regulation
+    citation: "Hawaiʻi Administrative Rules §§ 17-1724.1-16(5)(A) and 17-1724.1-38(14) #page 5,18"
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=5
+  readings:
+    statute: The CMS-approved plan uses SSI financial methods for aged, blind, or disabled eligibility subject to
+      its stated exceptions. Its more restrictive income elections do not list ordinary investment income, and
+      its election for more restrictive financial responsibility of relatives is unchecked. SSI excludes returns
+      from countable assets from both an applicant's own income and an ineligible parent's income for deeming.
+    other: HAR § 17-1724.1-38(14) includes received, set-aside, or credited interest and dividends in unearned
+      income, subject to exemptions. HAR § 17-1724.1-16(5)(A) makes a co-resident parent's income available to a
+      blind or disabled child under 18. Read together, the state provisions support including a parent's
+      available, nonexempt investment income in the budget before deductions.
+  example: >-
+    A parent living with a blind 12-year-old applicant receives $50 of savings interest and $33 of stock dividends
+    in a month. The state-rule reading includes $83 in the parent's unearned income before applicable deductions.
+    The SSI reading excludes all $83 before deeming. In either reading the child's final countable income depends
+    on the rest of the budget.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/blind_child.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/disabled_child.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+    - https://github.com/PolicyEngine/policyengine-us/pull/12021
+  state: open
+  note: PR 12021 retains the approved plan's SSI exclusion for medically needy parental deeming. The broader
+    aged, blind, or disabled income flag still counts these sources under the HAR reading and requires a
+    separate decision on its other uses. A later approved exception or a Med-QUEST explanation of how the
+    sources are reconciled remains unverified.
 - id: us-il:medicaid-aabd-savings-interest
   program: medicaid
   years:
@@ -23478,8 +23530,11 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
     - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/blind_child.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/disabled_child.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11663
+    - https://github.com/PolicyEngine/policyengine-us/pull/12021
   state: ruled
   note: Ruled 2026-12-03 for the regulation by the project lead for the Medicaid fixes. PolicyEngine counts interest
     and dividends for Illinois, as the rule does. Section 120.382(a) now holds only paragraphs (1) and (2), so the
