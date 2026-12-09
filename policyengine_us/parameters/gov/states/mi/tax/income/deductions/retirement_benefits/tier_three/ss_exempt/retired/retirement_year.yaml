@@ -1,4 +1,4 @@
-description: Michigan limits the tier three retirement and pension benefits deduction for recipients of benefits from employment with a governmental agency not covered by the federal Social Security Act to heads and spouses who retired in or before this year.
+description: Michigan counts heads and spouses who receive benefits from employment with a governmental agency that the federal Social Security Act does not cover, and who retired in or before this year, in the retired calculation of the tier three retirement and pension benefits deduction.
 values:
   2017-01-01: 2013
 metadata:

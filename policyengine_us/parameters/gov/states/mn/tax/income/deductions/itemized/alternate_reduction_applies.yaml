@@ -1,4 +1,4 @@
-description: Minnesota adds the higher reduction rate above the higher adjusted gross income threshold, and reduces itemized deductions by the full alternate amount above the alternate income threshold, if this is true.
+description: Minnesota applies the higher reduction rate instead of the lower rate to adjusted gross income above the higher threshold, and reduces itemized deductions by the full alternate amount when adjusted gross income exceeds the alternate income threshold, if this is true. Either way, Minnesota caps the reduction at the alternate amount, which it computes from itemized deductions other than medical expenses, investment interest, casualty and theft losses and wagering losses.
 values:
   2021-01-01: false
   2023-01-01: true

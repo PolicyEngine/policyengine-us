@@ -12,10 +12,8 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(1)
-    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.5
-  - title: Minnesota Statutes, 290.0123 Subd. 6.Inflation adjustment.
-    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.6
+  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(1), (e)
+    href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.2
   - title: 2021 Minnesota Schedule M1SA form, Worksheet for Line 26
     href: https://taxsim.nber.org/historical_state_tax_forms/MN/2021/m1sa_21.pdf#page=7
   - title: 2022 Minnesota Schedule M1SA form, Worksheet for Line 26
