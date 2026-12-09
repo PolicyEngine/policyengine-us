@@ -72,20 +72,33 @@ class ny_household_gross_income(Variable):
         # railroad tier left out of line 9 lands here. A dependent's taxable
         # railroad benefits are in their own AGI. Each tier is floored on its
         # own, so a tier 1 repayment does not offset the tax-free annuity.
+        # Line 9 holds a tier's taxable part only while federal gross income
+        # counts it, so a tier that a reform drops from gross income counts
+        # here in full.
+        sources = parameters(period).gov.irs.gross_income.sources
+        tier_1_in_agi = (
+            "taxable_railroad_social_security_equivalent_benefits" in sources
+        )
+        annuity_in_agi = "taxable_railroad_pension_benefits" in sources
         tier_1 = person("railroad_social_security_equivalent_benefits", period)
+        # dependent_adjusted_gross_income adds a dependent's taxable tier 1
+        # benefits whatever the list holds.
         taxable_tier_1 = where(
             is_dependent,
             person(
                 "dependent_taxable_railroad_social_security_equivalent_benefits",
                 period,
             ),
-            person("taxable_railroad_social_security_equivalent_benefits", period),
+            tier_1_in_agi
+            * person("taxable_railroad_social_security_equivalent_benefits", period),
         )
         untaxed_tier_1 = max_(tier_1 - taxable_tier_1, 0)
-        # The taxable rest of the annuity is in federal AGI, so only its
-        # tax-free part is left.
-        untaxed_annuity = max_(
-            person("tax_exempt_railroad_pension_benefits", period), 0
+        # While gross income counts the taxable rest of the annuity, only its
+        # tax-free part is left out of line 9.
+        taxable_annuity = max_(person("taxable_railroad_pension_benefits", period), 0)
+        untaxed_annuity = (
+            max_(person("tax_exempt_railroad_pension_benefits", period), 0)
+            + (not annuity_in_agi) * taxable_annuity
         )
         line_13 = (
             person("tax_exempt_pension_income", period)

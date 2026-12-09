@@ -359,3 +359,87 @@
     # stays at the parent's 30,000.
     ri_property_tax_dependent_railroad_benefits: 0
     ri_property_tax_household_income: 30_000
+
+- name: A dependent's tier 1 benefits and both parts of their annuity count.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 10
+        railroad_social_security_equivalent_benefits: 6_000
+        taxable_railroad_pension_benefits: 3_000
+        tax_exempt_railroad_pension_benefits: 1_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: RI
+  output:
+    # 44-33-3 counts "the gross amount of any pension or annuity (including
+    # Railroad Retirement Act benefits". All of the child's benefits are
+    # outside the parent's AGI of 30,000: 30,000 + 6,000 tier 1 + 3,000
+    # taxable annuity + 1,000 tax-free annuity = 40,000.
+    ri_property_tax_dependent_railroad_benefits: 6_000
+    ri_property_tax_dependent_taxable_railroad_pension_benefits: 3_000
+    ri_property_tax_household_income: 40_000
+
+- name: A dependent's taxable railroad annuity counts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 10
+        taxable_railroad_pension_benefits: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: RI
+  output:
+    # The annuity is on the child's own return, outside the parent's AGI of
+    # 30,000: 30,000 + 5,000 = 35,000.
+    ri_property_tax_dependent_railroad_benefits: 0
+    ri_property_tax_dependent_taxable_railroad_pension_benefits: 5_000
+    ri_property_tax_household_income: 35_000
+
+- name: A dependent's net tier 1 repayment does not offset their title II benefits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 10
+        social_security_survivors: 6_000
+        railroad_social_security_equivalent_benefits: -2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: RI
+  output:
+    # 44-33-3(7) counts "the gross amount" of the payments received, so the
+    # repayment does not reduce the 6,000 of title II, and the tier 1 amount
+    # is floored at 0 (candidate us-ri:property-tax-relief-benefit-repayments;
+    # Form 1040 line 6a would net them to 4,000). 30,000 + 6,000 = 36,000.
+    ri_property_tax_dependent_railroad_benefits: 0
+    ri_property_tax_household_income: 36_000

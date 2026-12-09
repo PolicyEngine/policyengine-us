@@ -10,8 +10,10 @@ class ri_property_tax_dependent_railroad_benefits(Variable):
         "Tier 1 railroad retirement benefits that a tax unit's dependents "
         "receive. A dependent's benefits stay out of the claimant's federal "
         "adjusted gross income, and R.I. Gen. Laws 44-33-3(6) counts all "
-        "income of all persons of a household. Each dependent's net repayment "
-        "is floored at zero."
+        "income of all persons of a household. 44-33-3(7) counts the gross "
+        "amount of the benefits, so a dependent's repayment does not lower "
+        "their other income: each dependent's net repayment is floored at "
+        "zero, the gross amount the net input allows."
     )
     definition_period = YEAR
     reference = (
@@ -29,4 +31,5 @@ class ri_property_tax_dependent_railroad_benefits(Variable):
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
         benefits = person("railroad_social_security_equivalent_benefits", period)
+        # Candidate: us-ri:property-tax-relief-benefit-repayments
         return tax_unit.sum(dependent * max_(benefits, 0))

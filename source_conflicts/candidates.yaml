@@ -13136,6 +13136,42 @@ candidates:
   state: ruled
   note: The code already uses a strict comparison and the eligibility tests pin AGI equal to the threshold as
     ineligible. Verify the statute's and the worksheet's wording before registering.
+- id: us-ri:property-tax-relief-benefit-repayments
+  program: property-tax-relief
+  years:
+    from: 2021
+    type: tax
+  question: Does a household member's repayment of tier 1 railroad benefits reduce the Social Security benefits that
+    count in household income, as the net benefits on Form 1040 line 6a do?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 44-33-3(6)-(7)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-3.htm
+  - kind: form
+    citation: 2025 Form RI-1040H, line 24
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf#page=2
+  - kind: instructions
+    citation: IRS Publication 915, How To Report Your Benefits
+    url: https://www.irs.gov/publications/p915
+  readings:
+    statute: 'Income counts "the gross amount of any pension or annuity (including Railroad Retirement Act ... benefits, all
+      payments received under the federal Social Security Act", so a repayment does not reduce the benefits received.'
+    other: 'Line 24 takes "Social security benefits ... taxable and nontaxable, and Railroad Retirement Benefits from Federal
+      Form 1040 or 1040-SR, line 6a", where Publication 915 says to "Report your net benefits (the total amount from box
+      5 of all your Forms SSA-1099 and RRB-1099)", so a tier 1 repayment offsets title II benefits.'
+  example: A claimant with $30,000 of AGI whose dependent receives $6,000 of title II benefits and repays $2,000 of tier 1
+    benefits has household income of $36,000 on the first reading and $34,000 on the second. PE-US follows the first.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/tax/income/credits/property_tax/ri_property_tax_dependent_railroad_benefits.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10722
+  state: ruled
+  note: Ruled for the first reading (statute first). The benefit inputs are net of repayments (box 5), so a dependent's tier
+    1 amount is floored at zero, the closest the inputs come to the gross amount. The head's and spouse's benefits reach
+    household income through federal AGI and the tax-exempt Social Security and tier 1 amounts, which net repayments as
+    line 6a does; following the statute for them needs gross benefits and repayments as separate inputs.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:
@@ -16497,6 +16533,37 @@ candidates:
   note: 'PE-US counts exemptions_count plus wv_claimable_filer_exemptions_count, capped at eight, and sets no
     zero-exemption bar. Main used tax_unit_size, which gave the same family size for these childless returns. Only the
     2025 IT-140 was read; earlier editions are assumed to match.'
+- id: us-wv:heptc-gross-household-income-other-members
+  program: property-tax-credit
+  years:
+    from: 2012
+    type: tax
+  question: Does gross household income for the homestead excess property tax credit count the income of household members
+    outside the claimant's return, such as a dependent's Social Security benefits?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 11-21-23(a) and (d)(1)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: form
+    citation: 2025 Schedule HEPTC-1, lines 4d and 4e
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  readings:
+    statute: 'The credit compares property tax with "the taxpayer''s gross household income", which "is defined as federal
+      adjusted gross income plus the sum of the following", so only the claimant''s return counts.'
+    other: 'Line 4e adds "the income of all individuals living in the household but would file a separate tax return",
+      which reaches a dependent who files their own return.'
+  example: A claimant with $20,000 of AGI whose dependent receives $5,000 of title II benefits has gross household income
+    of $20,000 on the first reading and $25,000 on the second, a $200 difference at four percent. PE-US follows the first.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/gross_household_income/sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10722
+  state: ruled
+  note: Ruled for the first reading (statute first). Before PR 10722 PE-US counted every tax unit member's title II
+    benefits and no other income of other members. Line 4d, Social Security benefits "received that are NOT included
+    in your Federal Adjusted Gross Income", does not say whose benefits it means.
 - id: us-wv:liheap-income-limit-above-federal-ceiling
   program: liheap
   years:

@@ -89,3 +89,52 @@
     # Line 8: 1,001 > 1,000. Line 9: 1,001 - 1,000 = 1.
     wv_homestead_excess_property_tax_credit_eligible: true
     wv_homestead_excess_property_tax_credit: 1
+
+- name: A dependent's title II benefits are not the claimant's gross household income.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 10
+        social_security_survivors: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # 11-21-23(a) uses "the taxpayer's gross household income": the parent's
+    # federal AGI of 20,000 plus the listed amounts of the parent's return.
+    # The child's 5,000 of title II benefits are the child's own.
+    wv_gross_household_income: 20_000
+
+- name: A dependent's tier 1 benefits are not the claimant's gross household income.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 10
+        railroad_social_security_equivalent_benefits: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # As with title II benefits, the child's 5,000 of tier 1 benefits are the
+    # child's own: 20,000.
+    wv_gross_household_income: 20_000
