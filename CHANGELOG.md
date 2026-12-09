@@ -1,3 +1,44 @@
+## [2.190.1] - 2026-12-09
+
+### Fixed
+
+- Make Arizona LIHEAP renters in subsidized housing ineligible when their HUD utility reimbursement exceeds their energy bill, and add the HUD utility reimbursement variable.
+- Allow Idaho LIHEAP renters who pay heat as a designated portion of rent, under IDAPA 16.03.08.200.07.
+- Use Treasury's Table A income ceilings, by exemptions, for Michigan home heating standard credit eligibility instead of 110% of the poverty guideline by tax unit size.
+- Use a reported room count in New Hampshire's Fuel Assistance Program heating cost estimate, with bedrooms as the fallback.
+- Pay Georgia LIHEAP heating to kerosene households at the benefit matrix oil amount, and add period-2027 Georgia LIHEAP tests.
+- Pay South Carolina's FY2027 LIHEAP cooling award in full to households served in the cooling season, and count energy included in the rent toward the energy burden.
+- Cite Washington's FY2027 LIHEAP plan for the heating benefit bounds and add FY2027 end-to-end Washington LIHEAP tests.
+- Use the reported room count in the Wisconsin WHEAP heat proxy, with bedrooms as the fallback, and add period-2027 WHEAP tests.
+
+
+## [2.190.0] - 2026-12-09
+
+### Added
+
+- Count Massachusetts TAFDC and EAEDC income from roomers and boarders as earned income, net of the 25% and 75% standard business expenses in 106 CMR 704.210(F), and keep the dependent care deduction from reducing that income (106 CMR 704.275(B)(3)).
+- Model the Social Security Windfall Elimination Provision and Government Pension Offset for 2021-2023, with new noncovered_government_pension, noncovered_other_pension and years_of_substantial_earnings inputs.
+
+
+## [2.189.0] - 2026-12-09
+
+### Added
+
+- Add Colorado's Property Tax/Rent/Heat (PTC) Rebate for seniors, surviving spouses and, before 2025, people with disabilities.
+- Compute South Carolina's tuition tax credit from qualified tuition expenses for full-time college students, including the pre-2018 rate and caps.
+
+
+## [2.188.0] - 2026-12-09
+
+### Added
+
+- Added Census Bureau money income for people, families and households, with the Appendix A income sources, a retirement withdrawal age test that reads an optional survey-age input (census_survey_age) and otherwise income-year age, and separate attribution for each group cash payment, with SSI state supplements going to members in proportion to their own amounts.
+
+### Fixed
+
+- Updated the CBO household income measures to net Medicare premiums from 2015, including the average Part D premium and the person's Part D income-related surcharge, subtract the premium tax credit, count corporate tax incidence in both market income and taxes, and include more retirement income, private cash income and means-tested programs.
+
+
 ## [2.187.6] - 2026-12-09
 
 ### Fixed
