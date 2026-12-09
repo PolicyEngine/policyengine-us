@@ -1,1 +1,0 @@
-Rule on the four Social Security benefit formulas in the income concept parity test, which read their benefit levers by computed names since the Windfall Elimination Provision and Government Pension Offset change.

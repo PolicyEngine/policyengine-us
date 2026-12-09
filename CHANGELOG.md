@@ -1,3 +1,10 @@
+## [2.190.2] - 2026-12-09
+
+### Fixed
+
+- Rule on the four Social Security benefit formulas in the income concept parity test, which read their benefit levers by computed names since the Windfall Elimination Provision and Government Pension Offset change.
+
+
 ## [2.190.1] - 2026-12-09
 
 ### Fixed
