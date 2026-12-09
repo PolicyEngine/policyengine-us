@@ -3635,7 +3635,9 @@ def apply_refusing_series_writes(policy, reform, apply):
     outermost check drops ``policy``'s cached parameter views and rebuilds the
     series from the totals and population the tree keeps
     (``refresh_per_capita_series_after_reform``), so ``policy`` reads its
-    parameters as after a reform that applies.
+    parameters as after a reform that applies. The one exception is a tree in
+    place that ``policy`` did not put there (``refuse_unowned_tree``): nothing
+    is rebuilt on it, and the reform's own error is raised.
     """
     tree = _tree_without_detaching(policy)
     refuse_series_keys(tree, reform)
@@ -4596,7 +4598,9 @@ class PerCapitaReformMixin:
     some or all of these, though it keeps what it applied
     (``apply_refusing_series_writes``). So it is followed by the same steps,
     and the simulation calculates under the policy it keeps rather than
-    return results computed before the reform.
+    return results computed before the reform. That is no reason to keep
+    using it, and a simulation refused for a tree its system did not build
+    (``ForeignParameterTreeError``) still holds that tree: discard it.
     """
 
     def apply_reform(self, reform):

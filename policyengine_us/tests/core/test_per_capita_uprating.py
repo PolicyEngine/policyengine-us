@@ -3314,6 +3314,7 @@ _ASSIGNING_ROUTES = [
     "construction",
     "supplied_instance",
     "apply_reform_set",
+    "own_apply_reform_set",
     "extension",
 ]
 
@@ -3321,17 +3322,20 @@ _ASSIGNING_ROUTES = [
 @pytest.mark.parametrize("route", _ASSIGNING_ROUTES)
 def test_a_reform_that_assigns_another_systems_tree_is_refused(route):
     """A reform whose ``apply`` assigns ``parameters`` itself can put in place
-    a tree another system reads, marked shared or not. Its own writes reach
-    that tree, as on main, and then it is refused, on every route that
-    applies a reform, before any series is rebuilt or added on that tree: its
-    derived series keep their state from before the reform, so the stale AGI
-    series stays stale and the missing Social Security series stays missing,
-    and only the deduction the reform set differs. The parent, the lending
-    system and the module-level ``system`` keep their trees and values. The
-    routes: ``Simulation.apply_reform`` on a simulation and on a branch;
-    ``reform=`` at construction; core's application of ``reform=`` to a
-    supplied core ``Reform`` instance; ``apply_reform_set`` called on such
-    an instance's simulation system; and the copy that ages its dataset."""
+    a tree another system reads, such as another simulation's own tree,
+    which is not marked shared (the next test covers a marked one). Its own
+    writes reach that tree, as on main, and then it is refused, on every
+    route that applies a reform, before any series is rebuilt or added on
+    that tree: its derived series keep their state from before the reform,
+    so the stale AGI series stays stale and the missing Social Security
+    series stays missing, and only the deduction the reform set differs. The
+    parent (which holds its own tree), the lending system and the
+    module-level ``system`` keep their trees and values. The routes:
+    ``Simulation.apply_reform`` on a simulation and on a branch; ``reform=``
+    at construction; core's application of ``reform=`` to a supplied core
+    ``Reform`` instance; ``apply_reform_set`` called on such an instance's
+    simulation system, and on a policyengine-us simulation's system after
+    construction; and the copy that ages the instance's dataset."""
     foreign = unmark_tree_shared(system.parameters.clone())
     _find(foreign, CBO_AGI).update(
         start=instant(AGI_AT), value=2 * _value(CBO_AGI, 2027)
@@ -3363,7 +3367,11 @@ def test_a_reform_that_assigns_another_systems_tree_is_refused(route):
             simulation.apply_reform(reform)
     elif route == "branch":
         parent = Simulation(situation=situation)
+        # Give the parent a tree of its own, so it is checked apart from the
+        # module-level system's.
+        parent.apply_reform({STANDARD_DEDUCTION: {"2026-01-01": 3_000.0}})
         parent_policy = parent.tax_benefit_system
+        assert parent_policy.parameters is not module_tree
         kept.append(
             (
                 parent_policy,
@@ -3384,6 +3392,11 @@ def test_a_reform_that_assigns_another_systems_tree_is_refused(route):
         simulation = Simulation(situation=situation, tax_benefit_system=lender)
         with pytest.raises(ForeignParameterTreeError):
             simulation.tax_benefit_system.apply_reform_set(reform)
+    elif route == "own_apply_reform_set":
+        simulation = Simulation(situation=situation)
+        assert getattr(type(simulation.tax_benefit_system), "owns_installed_tree")
+        with pytest.raises(ForeignParameterTreeError):
+            simulation.tax_benefit_system.apply_reform_set(reform)
     else:
         with pytest.raises(ForeignParameterTreeError):
             dataset_extension_system(
@@ -3402,6 +3415,45 @@ def test_a_reform_that_assigns_another_systems_tree_is_refused(route):
         )
         assert held is tree
         assert _tree_snapshot(tree) == snapshot
+    gc.collect()
+
+
+@pytest.mark.parametrize("route", ["apply_reform", "construction"])
+def test_a_reform_that_assigns_a_marked_tree_and_reads_it_gets_a_copy_or_is_refused(
+    route,
+):
+    """A tree marked shared that a reform assigns and then reads through
+    ``self.parameters`` is copied by that read where the copy-on-write
+    barrier is armed (``Simulation.apply_reform``), as any shared tree is:
+    the simulation holds its own copy with the reform's write and calculates
+    with it, and the assigned tree keeps its values. Construction arms no
+    barrier, so there the write reaches the assigned tree, as on main, and
+    the tree is refused before any series is rebuilt on it."""
+    marked = mark_tree_shared(system.parameters.clone())
+    before = _tree_snapshot(marked)
+
+    class AssignsAMarkedTreeThenSetsTheDeduction(Reform):
+        def apply(self):
+            self.parameters = marked
+            self.parameters.get_child(STANDARD_DEDUCTION).update(
+                start=instant("2026-01-01"), value=1.0
+            )
+
+    reform = AssignsAMarkedTreeThenSetsTheDeduction
+    situation = {"people": {"you": {"age": {2026: 40}}}}
+    if route == "apply_reform":
+        simulation = Simulation(situation=situation)
+        simulation.apply_reform(reform)
+        parameters = simulation.tax_benefit_system.parameters
+        assert parameters is not marked
+        assert _value(STANDARD_DEDUCTION, 2026, parameters) == 1.0
+        assert _tree_snapshot(marked) == before
+    else:
+        with pytest.raises(ForeignParameterTreeError):
+            Simulation(situation=situation, reform=reform)
+        assert get_parameter(marked, STANDARD_DEDUCTION)("2026-01-01") == 1.0
+        assert _series_snapshot(marked) == before[0]
+        assert _values_at(marked, CBO_AGI) == before[2]
     gc.collect()
 
 

@@ -437,7 +437,18 @@ def refuse_unowned_tree(system, tree_before) -> None:
     only if it is ``tree_before`` or the tree this system last put in place
     itself (``holds_own_tree``: a copy-on-write clone, or a tree
     ``modify_parameters`` copied or kept). Anything else is refused, marked
-    shared or not.
+    shared or not. One case passes: where the copy-on-write barrier is armed
+    (``Simulation.apply_reform``, a branch, a core ``Reform`` instance's
+    ``apply_reform_set``), a reform that assigns a tree marked shared and then
+    reads ``self.parameters`` gets a copy-on-write clone of it, as for any
+    shared tree, so it holds its own copy and the assigned tree gets nothing
+    written after that read.
+
+    The refused system keeps the assigned tree (nothing is rolled back), and
+    a simulation or branch that borrows its tree keeps sharing its lender's
+    parameter views. Used further, it would calculate on that tree and
+    rebuild series in it after a later reform, so it must be discarded: a
+    refused branch stays in its parent's ``branches`` under its name.
     """
     if isinstance(system, SharedParameterPolicy):
         tree = system.__dict__.get("shared_parameters")
