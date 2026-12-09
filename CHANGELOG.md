@@ -1,3 +1,10 @@
+## [2.195.0] - 2026-12-09
+
+### Removed
+
+- Removed `BranchedSimulation`, `get_stored_variables`, `PERCENT`, `variable_alias` and `get_next_threshold`, which nothing used, along with `Microsimulation.default_dataset_year` and the special case that labelled datasets whose path contains `cps_2023` as 2023 data; removed checks and notes for policyengine-core versions older than the required 3.40.0.
+
+
 ## [2.194.0] - 2026-12-09
 
 ### Added
