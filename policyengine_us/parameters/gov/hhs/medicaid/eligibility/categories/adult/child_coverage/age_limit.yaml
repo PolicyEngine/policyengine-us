@@ -32,6 +32,8 @@ metadata:
       href: https://www.medicaid.gov/medicaid/spa/downloads/GA-23-0001-FFFC.pdf#page=9
     - title: Hawaii approved state plan S32 (HI-13-0007-MM1), under age 21 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=24
+    - title: Hawaii Administrative Rules 17-1718-10(b), amended effective November 10, 2016, under nineteen years of age
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1718-ADULT-GROUP-Final-10-31-16-1.pdf#page=4
     - title: Iowa approved state plan S32 (IA-14-0007-MM1), under age 21 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-14-0007-MM1.pdf#page=4
     - title: Idaho approved state plan Adult Group page (ID-19-0007), under age 19 selected
@@ -76,8 +78,8 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=32
     - title: Nevada approved state plan S32 (NV-13-0035-MM), under age 19 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-13-0035-MM.pdf#page=4
-    - title: New York approved state plan S32 (NY-13-0040-MM1), under age 19 selected
-      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0040-MM1.pdf#page=4
+    - title: N.Y. Social Services Law 366(1)(b)(1)(v), under twenty-one years of age
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
     - title: Ohio approved state plan S32 (OH-16-0030), under age 21 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-0030.pdf#page=20
     - title: Oklahoma approved state plan Adult Group page (OK-21-0001), under age 19 selected
@@ -116,27 +118,30 @@ metadata:
 # state plan's Adult Group page (S32). The comment above each state gives the
 # selection marked on the page cited for that state.
 # - "Sourced" states take the age selected on the page. The election rests on
-#   the state's coverage on March 23, 2010, so each state has one value from
-#   2014, including states that adopted the adult group later.
+#   the state's coverage on March 23, 2010, so each state but Hawaii has one
+#   value from 2014, including states that adopted the adult group later.
 # - "Moot" states select "No" for the adult group on the cited page. Their
 #   plans carry no age election, and the value stays at the federal default
 #   of 19.
-# - "Not settled" states keep the value 19: the state's own statute,
-#   regulation or manual gives a different age than its page.
-# - In Arkansas, Colorado, Delaware and Nebraska the page selects under 19
-#   and a state rule reaches only younger children. The value follows the
-#   page.
+# - New York takes the age in its statute, which is higher than the age its
+#   page selects. The value is provisional.
+# - Hawaii takes the age on its page until its administrative rule set a
+#   lower age, effective 2016-11-10. The model reads the age at the start of
+#   each year, so 2017 is the first year at the lower age.
+# - In Alaska, Arkansas, Colorado, Delaware and Nebraska a state rule reaches
+#   only younger children than the age the page selects. The value follows
+#   the page.
 # - Utah covers the adult group under a section 1115 demonstration and not
 #   under its state plan, so its age comes from the state's policy manual.
 # - Wisconsin's state plan does not elect the adult group. Its section 1115
 #   demonstration covers childless adults to 100% of the poverty line, so
 #   the age applies there and comes from the demonstration's terms.
-# Not settled: Alaska's S32 page, effective 2015-09-01, selects "Under age
-# 21". Alaska's MAGI Medicaid Manual 816-1 D applies the requirement to
-# "dependent children", defined as under 18, or 18 and a full-time student.
-# The value stays at the federal default of 19.
+# Sourced: Alaska's S32 page, effective 2015-09-01, selects "Under age 21".
+# Alaska's MAGI Medicaid Manual 816-1 D applies the requirement to "dependent
+# children", defined as under 18, or 18 and a full-time student. The value
+# follows the page.
 AK:
-  2014-01-01: 19
+  2014-01-01: 21
 # Moot: Alabama's Mandatory Eligibility Groups page, effective 2023-01-01,
 # selects "No" for the adult group.
 AL:
@@ -176,11 +181,14 @@ FL:
 # selects "No" for the adult group.
 GA:
   2014-01-01: 19
-# Not settled: Hawaii's S32 page selects "Under age 21". Hawaii Administrative
-# Rules 17-1718-10(b) reads "a child under nineteen years of age". The value
-# stays at the federal default of 19.
+# Sourced: Hawaii's S32 page selects "Under age 21". Hawaii Administrative
+# Rules 17-1718-10 had no child condition until the amendment effective
+# 2016-11-10, whose subsection (b) reads "a child under nineteen years of
+# age". The value follows the page, then the rule as Hawaii administers it.
+# The page still selects under 21.
 HI:
-  2014-01-01: 19
+  2014-01-01: 21
+  2016-11-10: 19
 # Sourced: Iowa's S32 page selects "Under age 21".
 IA:
   2014-01-01: 21
@@ -257,11 +265,14 @@ NM:
 # Sourced: Nevada's S32 page selects "Under age 19".
 NV:
   2014-01-01: 19
-# Not settled: New York's S32 page selects "Under age 19". N.Y. Social
-# Services Law 366(1)(b)(1)(v) reads "a dependent child under twenty-one years
-# of age". The value stays at the federal default of 19.
+# Provisional: N.Y. Social Services Law 366(1)(b)(1)(v) reads "a dependent
+# child under twenty-one years of age", and the value follows it. New York's
+# S32 page (NY-13-0040-MM1) selects "Under age 19". New York's Medicaid
+# Reference Guide described all children under 21 as potentially eligible
+# before and after March 23, 2010. The approved 42 CFR 435.222 election in
+# force on that date was not located.
 NY:
-  2014-01-01: 19
+  2014-01-01: 21
 # Sourced: Ohio's S32 page, effective 2017-01-01, selects "Under age 21", as
 # did the page it replaced.
 OH:
