@@ -1,0 +1,10 @@
+description: Wisconsin limits ordinary gifts to 50-percent limit organizations to this fraction of the contribution base for its itemized deduction credit.
+metadata:
+  unit: /1
+  period: year
+  label: Wisconsin itemized deduction credit limit for ordinary gifts to 50-percent limit organizations
+  reference:
+    - title: 26 U.S.C. (2022 edition) 170(b)(1)(A)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2022-title26/html/USCODE-2022-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+values:
+  2026-01-01: 0.5
