@@ -1,4 +1,6 @@
 description: Missouri provides this Energy Assistance amount to households that heat with cylinder propane under the Low Income Home Energy Assistance Program.
+# 13 CSR 40-19.020(14) prints a 2017 cylinder propane row ($161 to $68 by income
+# range); see amount.yaml for why the agency chart is followed instead.
 values:
   2023-10-01: 177
 

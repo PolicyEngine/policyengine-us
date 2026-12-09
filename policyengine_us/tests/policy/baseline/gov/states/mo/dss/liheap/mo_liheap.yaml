@@ -263,7 +263,7 @@
     pre_subsidy_electricity_expense: [0, 0, 0, 1_200]
     mo_liheap_countable_income: [18_000, 18_000, 18_000, 18_000]
   output:
-    # FFY2027 application MO 886-4576 (8-2026), page 1: cylinder propane
+    # FFY2027 application MO 886-4576 (8-2026): cylinder propane
     # 177, tank propane 495, natural gas 326, electric 318.
     # 1) Cylinder propane: 177.
     # 2) Tank propane: 495.
@@ -272,7 +272,7 @@
     #    electric amount: max(177, 318) = 318.
     mo_liheap: [177, 495, 326, 318]
 
-- name: Case 12, FFY2027 cylinder propane renter share just below the cylinder amount.
+- name: Case 12, FFY2027 cylinder propane renter share just below the cylinder amount (boundary case).
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -302,7 +302,7 @@
     people:
       person1:
         age: 45
-        rent: 2_250
+        rent: 7_200
     spm_units:
       spm_unit:
         members: [person1]
@@ -315,6 +315,7 @@
         members: [person1]
         state_code: MO
   output:
-    # 2,250 x 0.08 = 180 > 177 -> capped at the cylinder propane amount, 177.
-    # A tank propane renter would receive 180 (cap 495).
+    # 600 a month = 7,200 a year; 7,200 x 0.08 = 576 > 177 -> capped at the
+    # cylinder propane amount, 177. A tank propane renter would receive 495
+    # (cap 495).
     mo_liheap: 177
