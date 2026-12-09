@@ -9,7 +9,11 @@ class ny_pass_through_entity_tax_direct_share(Variable):
     documentation = (
         "The person's direct share of the New York State pass-through entity tax "
         "(Tax Law Article 24-A) paid by electing partnerships and S corporations, "
-        "summed across entities, as reported on Form IT-653 Schedule A column C."
+        "summed across entities, as reported on Form IT-653 Schedule A column C. "
+        "Enter the person's partnership and S corporation income net of the "
+        "pass-through entity tax the entity deducted federally. Entering income "
+        "before that deduction would count the tax twice, because New York adds "
+        "this credit back to federal adjusted gross income (Form IT-225 code A-219)."
     )
     definition_period = YEAR
     reference = (

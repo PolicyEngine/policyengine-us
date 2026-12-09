@@ -20,14 +20,10 @@
 #   at $215,400; NYC $1,813.17 at $50,000), not the published rounded bases
 #   ($12,356 and $1,813), so the NYS tax is $0.25 lower and the NYC tax
 #   $0.17 higher than with the published bases. No rounding to whole dollars.
-# - absolute_error_margin is 1, not 0.01: the tax amounts are float32 sums of
-#   bracket pieces at about $1,000,000 of income, where float32 spacing is
-#   $0.0625, so cent-level agreement is not guaranteed. Every asserted value
-#   is still hand-derived to the cent.
 
 - name: Case 1, single New York resident outside NYC with a state PTET credit larger than the tax.
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -90,7 +86,7 @@
 
 - name: Case 2, single NYC resident with state and NYC PTET credits.
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person1:

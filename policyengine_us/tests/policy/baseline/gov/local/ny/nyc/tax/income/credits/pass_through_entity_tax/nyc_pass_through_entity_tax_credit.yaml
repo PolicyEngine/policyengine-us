@@ -19,6 +19,7 @@
     people:
       person1:
         age: 45
+        s_corp_income: 225_000
         nyc_pass_through_entity_tax_direct_share: 9_000
     tax_units:
       tax_unit:
@@ -42,9 +43,11 @@
     people:
       person1:
         age: 52
+        partnership_income: 150_000
         nyc_pass_through_entity_tax_direct_share: 6_000
       person2:
         age: 50
+        partnership_income: 100_000
         nyc_pass_through_entity_tax_direct_share: 4_000
     tax_units:
       tax_unit:
@@ -69,10 +72,12 @@
     people:
       person1:
         age: 45
+        s_corp_income: 175_000
         nyc_pass_through_entity_tax_direct_share: 7_000
       person2:
         age: 17
         is_tax_unit_dependent: true
+        partnership_income: 60_000
         nyc_pass_through_entity_tax_direct_share: 2_500
     tax_units:
       tax_unit:
@@ -96,6 +101,7 @@
     people:
       person1:
         age: 45
+        s_corp_income: 225_000
         nyc_pass_through_entity_tax_direct_share: 9_000
     tax_units:
       tax_unit:
@@ -225,3 +231,31 @@
     # earned income, school tax credit income over the limits).
     ny_refundable_credits: 10_000
     nyc_refundable_credits: 0
+
+- name: Case 9, the NYC credit is zero in 2021, before it applies.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 225_000
+        nyc_pass_through_entity_tax_direct_share: 9_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    # IT-653-I: the NYC credit applies to tax years beginning on or after
+    # January 1, 2022, so the in_effect parameter is false in 2021 and the
+    # 9,000 direct share gives no credit.
+    nyc_pass_through_entity_tax_credit: 0
+    # No A-222 addback (and no state share) in 2021.
+    ny_additions: 0

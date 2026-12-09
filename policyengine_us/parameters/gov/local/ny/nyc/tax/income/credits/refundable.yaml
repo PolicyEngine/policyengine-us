@@ -1,11 +1,7 @@
 description: NYC refundable tax credits.
 values:
-  # The first entry also applies to earlier years. The City pass-through entity
-  # tax credit applies to taxable years beginning on or after 2022 (IT-653-I).
-  2021-01-01:
-    - nyc_cdcc
-    - nyc_eitc
-    - nyc_school_tax_credit
+  # The first entry also applies to earlier years, where the City pass-through
+  # entity tax credit is zero (its in_effect parameter starts in 2022).
   2022-01-01:
     - nyc_cdcc
     - nyc_eitc

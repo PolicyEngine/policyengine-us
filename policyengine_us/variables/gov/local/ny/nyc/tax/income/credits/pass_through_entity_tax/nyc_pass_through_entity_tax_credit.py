@@ -18,7 +18,12 @@ class nyc_pass_through_entity_tax_credit(Variable):
     defined_for = "in_nyc"
 
     def formula(tax_unit, period, parameters):
+        p = parameters(
+            period
+        ).gov.local.ny.nyc.tax.income.credits.pass_through_entity_tax
         # Dependents claim their own direct shares on their own returns.
-        return tax_unit_non_dep_add(
+        direct_shares = tax_unit_non_dep_add(
             tax_unit, period, ["nyc_pass_through_entity_tax_direct_share"]
         )
+        # IT-653-I: tax years beginning on or after January 1, 2022.
+        return where(p.in_effect, direct_shares, 0)

@@ -19,6 +19,7 @@
     people:
       person1:
         age: 45
+        s_corp_income: 160_000
         ny_pass_through_entity_tax_direct_share: 12_000
     tax_units:
       tax_unit:
@@ -41,9 +42,11 @@
     people:
       person1:
         age: 50
+        partnership_income: 270_000
         ny_pass_through_entity_tax_direct_share: 20_000
       person2:
         age: 48
+        s_corp_income: 75_000
         ny_pass_through_entity_tax_direct_share: 5_500
     tax_units:
       tax_unit:
@@ -67,10 +70,12 @@
     people:
       person1:
         age: 45
+        s_corp_income: 110_000
         ny_pass_through_entity_tax_direct_share: 8_000
       person2:
         age: 16
         is_tax_unit_dependent: true
+        partnership_income: 40_000
         ny_pass_through_entity_tax_direct_share: 3_000
     tax_units:
       tax_unit:
@@ -94,6 +99,7 @@
     people:
       person1:
         age: 45
+        s_corp_income: 160_000
         ny_pass_through_entity_tax_direct_share: 12_000
     tax_units:
       tax_unit:
@@ -203,3 +209,30 @@
   output:
     ny_pass_through_entity_tax_credit: 10_000
     ny_refundable_credits: 10_000
+
+- name: Case 9, the credit is zero in 2020, before it applies.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 160_000
+        ny_pass_through_entity_tax_direct_share: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # IT-653-I: the credit applies to tax years beginning on or after
+    # January 1, 2021, so the in_effect parameter is false in 2020 and the
+    # 12,000 direct share gives no credit.
+    ny_pass_through_entity_tax_credit: 0
+    # No A-219 addback before 2021.
+    ny_additions: 0
