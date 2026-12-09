@@ -1701,3 +1701,194 @@ class TestDefaultHorizonFromTheShippedFile:
             RENT_BASE * 1.05 ** (2030 - BASE_YEAR),
             rtol=1e-9,
         )
+
+
+def _extend_on_two_indices(first, second, end_year):
+    """Extend two columns, each on its own real parameter, through
+    ``end_year``; return each column's stored values by year."""
+    system = SimpleNamespace(
+        variables={
+            "some_income": MockVariable("some_income", uprating="test.param"),
+            "other_income": MockVariable("other_income", uprating="test.other"),
+        },
+        parameters=_listed_tree({"test.param": first, "test.other": second}),
+    )
+    dataset = USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "some_income": [100.0, -40.0],
+                "other_income": [10.0, 20.0],
+            }
+        ),
+        household=pd.DataFrame({"household_id": [1]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+        time_period=BASE_YEAR,
+    )
+    result = call_extend_with_mock_system(system, dataset, end_year=end_year)
+    return {
+        column: {
+            year: result.datasets[year].person[column].tolist() for year in result.years
+        }
+        for column in ("some_income", "other_income")
+    }
+
+
+class TestEveryIndexInTheAddedYears:
+    """Each year the search adds is checked again: another column's index
+    can be zero there, or undefined."""
+
+    def test_a_second_index_zero_in_an_added_year_is_stored_through_its_end(self):
+        """The first index is zero in the last year asked for and recovers a
+        year later, when the second is zero; storage continues until both
+        are nonzero, so neither column keeps a zero in later years."""
+        values = _extend_on_two_indices(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 126.0,
+                "2028-01-01": 132.3,
+            },
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 110.0,
+                "2026-01-01": 121.0,
+                "2027-01-01": 0.0,
+                "2028-01-01": 146.41,
+            },
+            end_year=2026,
+        )
+        assert list(values["some_income"]) == [2024, 2025, 2026, 2027, 2028]
+        assert values["other_income"][2027] == [0.0, 0.0]
+        assert values["some_income"][2028] == pytest.approx([132.3, -52.92], rel=1e-12)
+        assert values["other_income"][2028] == pytest.approx(
+            [14.641, 29.282], rel=1e-12
+        )
+
+    def test_an_index_that_zeroes_again_is_stored_through_its_last_end(self):
+        """The first index recovers, then is zero again in the year the
+        second recovers; storage continues through the first recovers again."""
+        values = _extend_on_two_indices(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 126.0,
+                "2028-01-01": 0.0,
+                "2029-01-01": 140.0,
+            },
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 110.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 0.0,
+                "2028-01-01": 130.0,
+                "2029-01-01": 140.0,
+            },
+            end_year=2026,
+        )
+        assert list(values["some_income"]) == [2024, 2025, 2026, 2027, 2028, 2029]
+        assert values["some_income"][2029] == pytest.approx([140.0, -56.0], rel=1e-12)
+        assert values["other_income"][2029] == pytest.approx([14.0, 28.0], rel=1e-12)
+
+    def test_an_undefined_index_in_an_added_year_adds_no_years(self):
+        """Aging the second column into a year its index leaves undefined
+        would raise, so nothing is added: the extension builds, as before
+        the search added years."""
+        values = _extend_on_two_indices(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 126.0,
+            },
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 110.0,
+                "2026-01-01": 121.0,
+                "2027-01-01": None,
+                "2028-01-01": 146.41,
+            },
+            end_year=2026,
+        )
+        assert list(values["some_income"]) == [2024, 2025, 2026]
+
+    def test_a_zero_for_good_in_an_added_year_adds_no_year_for_it(self):
+        """A second index that is zero from an added year through its last
+        listed value is zero in every later year whether or not that year is
+        stored, so the first column still gets its recovery year."""
+        values = _extend_on_two_indices(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 126.0,
+            },
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 110.0,
+                "2026-01-01": 121.0,
+                "2027-01-01": 0.0,
+            },
+            end_year=2026,
+        )
+        assert list(values["some_income"]) == [2024, 2025, 2026, 2027]
+        assert values["some_income"][2027] == pytest.approx([126.0, -50.4], rel=1e-12)
+        assert values["other_income"][2027] == [0.0, 0.0]
+
+    def test_a_zero_past_the_bound_in_an_added_year_adds_no_years(self):
+        """A second index that is zero from an added year and recovers only
+        more than ten years later would be held at zero after its recovery
+        if that year were stored, so nothing is added."""
+        values = _extend_on_two_indices(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 126.0,
+            },
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 110.0,
+                "2026-01-01": 121.0,
+                "2027-01-01": 0.0,
+                "2040-01-01": 150.0,
+            },
+            end_year=2026,
+        )
+        assert list(values["some_income"]) == [2024, 2025, 2026]
+
+    def test_a_column_whose_index_cannot_be_resolved_is_left_to_aging(self):
+        """The search skips a column whose national total lacks its
+        per-capita series; aging that column raises with the reason."""
+        from policyengine_core.parameters import ParameterNode
+
+        total = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
+        system = SimpleNamespace(
+            variables={"some_income": MockVariable("some_income", uprating=total)},
+            parameters=ParameterNode(
+                "",
+                data={
+                    "calibration": {
+                        "gov": {
+                            "cbo": {
+                                "income_by_source": {
+                                    "adjusted_gross_income": {
+                                        "values": {"2024-01-01": 1.0}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            ),
+        )
+        dataset = USSingleYearDataset(
+            person=pd.DataFrame({"person_id": [1], "some_income": [100.0]}),
+            household=pd.DataFrame({"household_id": [1]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            time_period=BASE_YEAR,
+        )
+        with pytest.raises(ValueError, match="per_capita is missing"):
+            call_extend_with_mock_system(system, dataset, end_year=2025)

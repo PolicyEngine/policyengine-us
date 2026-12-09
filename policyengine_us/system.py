@@ -15,6 +15,7 @@ from policyengine_core.simulations import (
     Microsimulation as CoreMicrosimulation,
     IndividualSim as CoreIndividualSim,
 )
+from policyengine_core.errors.read_only_simulation_error import refuse_on_read_only
 from policyengine_us.variables.household.demographic.geographic.state.in_state import (
     create_50_state_variables,
 )
@@ -3397,6 +3398,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # made before this call before the check around the reform could see
         # it. ``apply_reform_set`` defers in the same way.
         within_reform = _open_series_checks(self) > 0
+        tree = _tree_without_detaching(self)
         # Core's ``modify_parameters`` also takes a reform dictionary, which
         # can be refused by key before it writes anything.
         result = apply_refusing_series_writes(
@@ -3408,7 +3410,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # Reforms applied after init (core's Simulation applies the
             # reform once more) must reach the derived per-capita series too.
             _own_retargeted_variables(self)
-            add_per_capita_uprating(self, add_missing=False)
+            # A modifier can return another tree: it gets back the series
+            # this one held (``refresh_per_capita_series_after_reform``).
+            replaced = tree if _tree_without_detaching(self) is not tree else None
+            add_per_capita_uprating(self, add_missing=False, replaced=replaced)
         return result
 
     def apply_reform_set(self, reform):
@@ -3719,6 +3724,38 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
         # rather than replace it.
         policy._parameters_at_instant_cache.clear()
     return changed
+
+
+def refuse_supplied_instance_writes(policy) -> None:
+    """Raise if a supplied core ``Reform`` instance's own ``apply``, or that
+    of an instance it was built on, wrote a derived series: an assignment, a
+    removed ``derived_from`` mark or an unmarked node at a series' path
+    (``written_per_capita_series``).
+
+    Core builds such an instance before policyengine-us sees it, but each
+    instance keeps the system it was built from (its ``baseline``), whose
+    series are those the instance's tree started with. So each link of the
+    chain is compared with its own baseline: a series that went stale
+    because the instance reformed a total or the population still equals
+    its baseline's, and one rebuilt on an earlier link is that link's
+    starting point for the next. A simulation calls this on its copy of the
+    supplied system before anything rebuilds a series or applies its own
+    reform; ``refuse_direct_writes`` finds what ``Parameter.update`` marked.
+    """
+    node = policy
+    while True:
+        baseline = node.__dict__.get("baseline")
+        if baseline is None:
+            return
+        tree = _tree_without_detaching(node)
+        baseline_tree = _tree_without_detaching(baseline)
+        if tree is not None and baseline_tree is not None and tree is not baseline_tree:
+            written = written_per_capita_series(
+                tree, derived_per_capita_series(baseline_tree)
+            )
+            if written:
+                raise DerivedSeriesWriteError(written)
+        node = baseline
 
 
 def refresh_stale_per_capita_series(policy) -> bool:
@@ -4481,7 +4518,8 @@ class PerCapitaReformMixin:
     inside the window in which a reform reaches a shared tree only through a
     private copy, and before ``SPMSimulationMixin`` hands that copy to the
     branches sharing the tree (``_adopt_detached_parameters``): a refused
-    reform reaches no branch. Core applies each member of a tuple through
+    reform reaches no branch's tree. Its changes to variables reach every
+    simulation sharing the variable registry, as any reform's do. Core applies each member of a tuple through
     ``apply_reform`` again, so each member is checked, and the series rebuilt,
     as it applies.
 
@@ -4496,6 +4534,9 @@ class PerCapitaReformMixin:
     """
 
     def apply_reform(self, reform):
+        # Core refuses a read-only simulation before it changes anything;
+        # refuse it before the failure steps below could change it.
+        refuse_on_read_only(self, "apply_reform")
         policy = self.tax_benefit_system
         tree = _tree_without_detaching(policy)
         if isinstance(reform, tuple):
@@ -4522,7 +4563,12 @@ class PerCapitaReformMixin:
                 self._bind_to_tax_benefit_system()
                 self._invalidate_all_caches()
                 isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
-                if isolate_tracing is not None:
+                if (
+                    isolate_tracing is not None
+                    and _tree_without_detaching(policy) is not tree
+                ):
+                    # Only a new tree needs a traced root of its own; reading
+                    # the parameters here would take a copy of a shared tree.
                     isolate_tracing()
                 rebind_holders = getattr(self, "_rebind_holders", None)
                 if rebind_holders is not None:
@@ -4599,6 +4645,8 @@ class Simulation(
         spm = kwargs.pop("spm", None)
         system_supplied = _supplies_system(args, kwargs)
         args, kwargs = self._prepare_spm_system(args, kwargs, spm, start_instant)
+        if system_supplied:
+            refuse_supplied_instance_writes(kwargs["tax_benefit_system"])
         validate_section_911_batch_inputs(
             kwargs.get("situation"),
             kwargs.get("default_input_period") or self.default_input_period,
@@ -6527,9 +6575,13 @@ class Microsimulation(
         set it when a reform's parameter turns on outside those dates.
         dataset_end_year(int | None): Optional; The final year to create when
         automatically extending an entity-level single-year dataset. Defaults
-        to the latest supported economic-assumption year. This option applies
-        only to the default dataset, entity-level HDFStore paths, and
-        USSingleYearDataset instances.
+        to the last year of the shipped ``gov.bls.cpi.cpi_u`` file. If a
+        reform makes an uprating index zero in that year and nonzero later,
+        storage continues through the first later year in which every such
+        index is nonzero, at most ten years on, so later years uprate from a
+        nonzero year; the added years store the dataset's columns, formula
+        variables included. This option applies only to the default dataset,
+        entity-level HDFStore paths, and USSingleYearDataset instances.
     """
 
     default_tax_benefit_system = CountryTaxBenefitSystem
@@ -6552,6 +6604,8 @@ class Microsimulation(
         spm = kwargs.pop("spm", None)
         system_supplied = _supplies_system(args, kwargs)
         args, kwargs = self._prepare_spm_system(args, kwargs, spm, start_instant)
+        if system_supplied:
+            refuse_supplied_instance_writes(kwargs["tax_benefit_system"])
         if system_supplied:
             refresh_stale_per_capita_series(kwargs["tax_benefit_system"])
 

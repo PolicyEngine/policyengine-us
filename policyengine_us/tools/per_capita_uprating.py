@@ -435,8 +435,9 @@ def refuse_direct_writes(parameters) -> None:
     """Raise if ``Parameter.update`` marked a derived series modified.
 
     Used for a supplied system: core builds a ``Reform`` instance before
-    policyengine-us sees it, so there is no earlier state to compare with
-    (``written_per_capita_series``).
+    policyengine-us sees it. A mark is found whatever the value; the
+    instance's other writes are found by comparing its series with those of
+    the system it was built from (``refuse_supplied_instance_writes``).
     """
     written = marked_per_capita_series(parameters)
     if written:

@@ -1423,6 +1423,14 @@ def test_a_refused_reform_reaches_no_branch_of_the_simulation():
         for path, values in expected.items():
             assert _history(branch, path) == values, (refused, path)
         assert branch.calculate("age", 2026)[0] == 70
+        # The parent's view holds what it kept (a tuple's first member sets
+        # the index); the branch's view, read after it, the shared tree's.
+        viewed = _viewed(parent.tax_benefit_system, unrelated, "2026-01-01")
+        if isinstance(refused, tuple):
+            assert viewed == 500.0
+        assert _viewed(branch.tax_benefit_system, unrelated, "2026-01-01") == (
+            _value(unrelated, 2026, tree)
+        )
     gc.collect()
 
 
@@ -1994,6 +2002,15 @@ def _values_at(tree, path):
     return [(entry.instant_str, entry.value) for entry in node.values_list]
 
 
+def _viewed(policy, path, date):
+    """``path``'s value in ``policy``'s parameter view at ``date``, which a
+    calculation reads (``get_parameters_at_instant``), not its tree."""
+    node = policy.get_parameters_at_instant(date)
+    for name in path.split("."):
+        node = node[name]
+    return node
+
+
 class _SetsDeductionThenAssignsSeries(Reform):
     """Sets the deduction with ``Parameter.update``, then assigns a derived
     series, so the check around the reform finds the write after ``apply``
@@ -2071,6 +2088,51 @@ def test_a_refused_reform_on_a_branch_leaves_its_parent_alone():
     assert parent.calculate("basic_standard_deduction", 2026)[0] == deduction
     assert branch.tax_benefit_system.__dict__["shared_parameters"] is not tree
     assert branch.calculate("basic_standard_deduction", 2026)[0] == 1.0
+    # The parent's view is read afresh, after the branch cached its own.
+    viewed = _viewed(parent.tax_benefit_system, STANDARD_DEDUCTION, "2026-01-01")
+    assert viewed == _value(STANDARD_DEDUCTION, 2026, tree) != 1.0
+    gc.collect()
+
+
+def test_a_refused_modifier_on_a_branch_leaves_its_parent_alone():
+    """A branch's own ``modify_parameters`` copies the tree it shares with its
+    parent before the modifier runs. A modifier that sets the deduction and
+    assigns a derived series is refused. The parent keeps its tree, every
+    value in it, its parameter view and what it calculates, and the
+    module-level system keeps its values; the branch keeps its copy."""
+    parent = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
+    # The parent now owns its tree, until the branch shares it.
+    parent.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
+    branch = parent.get_branch("scenario")
+    tree = parent.tax_benefit_system.__dict__["shared_parameters"]
+    assert branch.tax_benefit_system.__dict__["shared_parameters"] is tree
+    series = per_capita_path(SOI_SOCIAL_SECURITY)
+    paths = (series, STANDARD_DEDUCTION, "gov.ssa.uprating")
+    expected = {path: _values_at(tree, path) for path in paths}
+    lender = {path: _values_at(system.parameters, path) for path in paths}
+    deduction = parent.calculate("basic_standard_deduction", 2026)[0]
+    assert deduction != 1.0
+
+    def modifier(parameters):
+        parameters.get_child(STANDARD_DEDUCTION).update(
+            start=instant("2026-01-01"), value=1.0
+        )
+        parameters.get_child(series).values_list[0].value = 1.0
+        return parameters
+
+    with pytest.raises(DerivedSeriesWriteError) as refused:
+        branch.tax_benefit_system.modify_parameters(modifier)
+    assert refused.value.written == {series: SOI_SOCIAL_SECURITY}
+    assert parent.tax_benefit_system.__dict__["shared_parameters"] is tree
+    for path, values in expected.items():
+        assert _values_at(tree, path) == values, path
+    for path, values in lender.items():
+        assert _values_at(system.parameters, path) == values, path
+    assert branch.tax_benefit_system.__dict__["shared_parameters"] is not tree
+    assert _viewed(branch.tax_benefit_system, STANDARD_DEDUCTION, "2026-01-01") == 1.0
+    viewed = _viewed(parent.tax_benefit_system, STANDARD_DEDUCTION, "2026-01-01")
+    assert viewed == _value(STANDARD_DEDUCTION, 2026, tree) != 1.0
+    assert parent.calculate("basic_standard_deduction", 2026)[0] == deduction
     gc.collect()
 
 
@@ -2674,3 +2736,180 @@ def test_a_supplied_core_instance_refuses_a_tuple_naming_a_series_before_it_appl
     assert applied == []
     assert _value(series, 2027, supplied.parameters) == default
     assert _value(series, 2027) == default
+
+
+def _assigns_through_a_chain(baseline):
+    """An instance that assigns a series, built on another instance."""
+    return AssignsSocialSecuritySeries(Reform.from_dict({}, country_id="us")(baseline))
+
+
+def _built_on_one_that_assigns(baseline):
+    """An instance that writes nothing, built on one that assigns a series."""
+    return Reform.from_dict({}, country_id="us")(AssignsSocialSecuritySeries(baseline))
+
+
+@pytest.mark.parametrize("with_reform", [False, True], ids=["alone", "with_reform"])
+@pytest.mark.parametrize(
+    "build, written",
+    [
+        pytest.param(_UnmarksAgiSeries, AGI_SERIES, id="unmarked"),
+        pytest.param(_PutsPlainAgiSeries, AGI_SERIES, id="plain"),
+        pytest.param(
+            AssignsSocialSecuritySeries,
+            per_capita_path(SOI_SOCIAL_SECURITY),
+            id="assigned",
+        ),
+        pytest.param(
+            _assigns_through_a_chain,
+            per_capita_path(SOI_SOCIAL_SECURITY),
+            id="chained",
+        ),
+        pytest.param(
+            _built_on_one_that_assigns,
+            per_capita_path(SOI_SOCIAL_SECURITY),
+            id="chained_inner",
+        ),
+    ],
+)
+def test_a_supplied_instance_that_wrote_a_series_is_refused(
+    build, written, with_reform
+):
+    """A core ``Reform`` instance applies its reform before policyengine-us
+    sees it. Removing a series' mark, putting a plain parameter at its path
+    or assigning its values marks nothing as ``Parameter.update`` does, so
+    the simulation compares the instance's series with those of the system
+    it was built from, through any chain of instances, and refuses the
+    instance, with or without a reform of its own. The default system keeps
+    its series."""
+    paths = (AGI_SERIES, per_capita_path(SOI_SOCIAL_SECURITY))
+    expected = {path: _values_at(system.parameters, path) for path in paths}
+    instance = build(system)
+    kwargs = (
+        {"reform": {STANDARD_DEDUCTION: {"2026-01-01": 1.0}}} if with_reform else {}
+    )
+    with pytest.raises(
+        DerivedSeriesWriteError, match="Reform the national total"
+    ) as refused:
+        Simulation(
+            situation={"people": {"you": {}}}, tax_benefit_system=instance, **kwargs
+        )
+    assert written in refused.value.written
+    for path, values in expected.items():
+        assert _values_at(system.parameters, path) == values, path
+    assert system.parameters.get_child(AGI_SERIES).metadata[DERIVED_FROM] == CBO_AGI
+
+
+def test_a_supplied_instance_that_reformed_only_a_total_is_accepted():
+    """An instance that reforms a total leaves its series as they were, so
+    they still equal those of the system it was built from: nothing is
+    refused, and the simulation rebuilds them from the reformed total."""
+    total = 2 * _value(CBO_AGI, 2027)
+    instance = Reform.from_dict({CBO_AGI: {AGI_AT: total}}, country_id="us")(system)
+    simulation = Simulation(
+        situation={"people": {"you": {}}}, tax_benefit_system=instance
+    )
+    parameters = simulation.tax_benefit_system.parameters
+    check_per_capita_series_is_current(parameters, CBO_AGI, AGI_AT)
+    assert _value(AGI_SERIES, 2027, parameters) == pytest.approx(
+        total / _value(POPULATION_PATH, 2027), rel=1e-12
+    )
+
+
+def test_an_instance_on_one_whose_series_were_rebuilt_is_accepted():
+    """Each instance in a chain is compared with the system it was built
+    from. An instance whose stale series were rebuilt in place, as the error
+    message suggests, is the starting point of one built on it, so a
+    population reform on top refuses nothing, and the simulation rebuilds
+    the series from both reforms."""
+    total = 2 * _value(CBO_AGI, 2027)
+    population = 1.1 * _value(POPULATION_PATH, 2027)
+    inner = Reform.from_dict({CBO_AGI: {AGI_AT: total}}, country_id="us")(system)
+    assert refresh_stale_per_capita_series(inner)
+    outer = Reform.from_dict({POPULATION_PATH: {AGI_AT: population}}, country_id="us")(
+        inner
+    )
+    simulation = Simulation(situation={"people": {"you": {}}}, tax_benefit_system=outer)
+    parameters = simulation.tax_benefit_system.parameters
+    check_per_capita_series_is_current(parameters, CBO_AGI, AGI_AT)
+    assert _value(AGI_SERIES, 2027, parameters) == pytest.approx(
+        total / population, rel=1e-12
+    )
+
+
+def test_a_read_only_simulation_refuses_a_reform_before_it_changes_anything():
+    """Core refuses a reform to a read-only simulation. The refusal comes
+    before the steps that follow a failed reform, so the simulation keeps
+    its tree, its tracing root and its cached results: its next calculation
+    gives the same result rather than raising for changed parameters."""
+    from policyengine_core.errors.read_only_simulation_error import (
+        ReadOnlySimulationError,
+    )
+
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}}, trace=True
+    )
+    deduction = simulation.calculate("basic_standard_deduction", 2026)[0]
+    policy = simulation.tax_benefit_system
+    tree = policy.__dict__["shared_parameters"]
+    simulation.make_read_only()
+    with pytest.raises(ReadOnlySimulationError):
+        simulation.apply_reform(_SetsDeductionThenAssignsSeries)
+    assert policy.__dict__["shared_parameters"] is tree
+    assert simulation.calculate("basic_standard_deduction", 2026)[0] == deduction
+
+
+class _FailsBeforeReadingParameters(Reform):
+    def apply(self):
+        raise RuntimeError("fails before reading any parameter")
+
+
+def test_a_traced_reform_that_fails_before_reading_parameters_copies_nothing():
+    """A reform that fails before it reads a parameter leaves a shared tree
+    in place, so the steps after the failure give a traced simulation no new
+    tracing root: that would take a private copy of the whole tree."""
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}}, trace=True
+    )
+    policy = simulation.tax_benefit_system
+    tree = policy.__dict__["shared_parameters"]
+    assert tree_is_shared(tree)
+    with pytest.raises(RuntimeError, match="before reading"):
+        simulation.apply_reform(_FailsBeforeReadingParameters)
+    assert policy.__dict__["shared_parameters"] is tree
+    assert simulation.calculate("age", 2026)[0] == 40
+
+
+def test_a_branch_keeps_a_series_no_input_reads_through_a_modifier_tree():
+    """As through core's tree replacement, a branch whose standalone
+    ``modify_parameters`` returns another tree gets back each series the
+    tree it replaced held, though no input reads it, so when its parent
+    points the shared input back at the series, the branch can uprate it."""
+
+    class income_tax_reform_input(Variable):
+        uprating = CPI_U
+
+    class MovesInputToCpi(Reform):
+        def apply(self):
+            self.update_variable(income_tax_reform_input)
+
+    expected = per_capita_path(INCOME_TAX_TOTAL)
+    parent = Simulation(situation={"people": {"you": {}}}, reform=DeclaresBothInputs)
+    assert _find(parent.tax_benefit_system.parameters, expected) is not None
+    parent.apply_reform(MovesInputToCpi)
+    branch = parent.get_branch("scenario")
+    branch.tax_benefit_system.modify_parameters(lambda _: system.parameters.clone())
+    branch_tree = branch.tax_benefit_system.parameters
+    assert branch_tree is not parent.tax_benefit_system.parameters
+    assert _find(branch_tree, expected) is not None
+    parent.apply_reform(DeclaresBothInputs)
+    for simulation in (parent, branch):
+        policy = simulation.tax_benefit_system
+        label = "parent" if simulation is parent else "branch"
+        assert policy.variables["income_tax_reform_input"].uprating == expected, label
+        series = get_parameter(policy.parameters, expected)
+        simulation.set_input("income_tax_reform_input", 2024, [100.0])
+        assert simulation.calculate("income_tax_reform_input", 2026)[0] == (
+            pytest.approx(100.0 * _growth_between(series, 2024, 2026), rel=1e-6)
+        ), label
+    assert _find(system.parameters, expected) is None
+    gc.collect()

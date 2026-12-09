@@ -313,25 +313,84 @@ def _storage_end_year(dataset, end_year, system):
     index is zero in that stored year. A column whose index is zero in
     ``end_year`` would then keep its ``end_year`` value in every later year,
     however the index recovers. So storage continues through the first
-    later year at which such an index is nonzero: the extension ages that
-    year from the last year the index was nonzero, as within the stored
-    years, and core uprates the years after it from there. A zero that
-    reaches an undefined value first, or still lasts ``_MAX_YEARS_PAST_END``
-    years after ``end_year``, is treated as open-ended, and nothing more is
-    stored for it.
+    later year at which every such index is nonzero: the extension ages
+    those years from the last year each index was nonzero, as within the
+    stored years, and core uprates the years after them from there. Each
+    added year is checked again, since another column's index can be zero
+    there.
+
+    An index that is zero for good (through its last listed value, from
+    which it never changes) needs no added year, wherever its zero starts:
+    its column is zero in every later year either way. A zero in
+    ``end_year`` that reaches an undefined value first, or still lasts
+    ``_MAX_YEARS_PAST_END`` years after ``end_year``, is treated the same
+    way. The extension stores through ``end_year`` only, as when no index is
+    zero, when a year it would add holds an undefined index, ends more than
+    ``_MAX_YEARS_PAST_END`` years after ``end_year``, or starts a zero that
+    is not for good and does not end within that bound: storing that year
+    would hold a column at zero after its index recovers.
     """
-    at = f"{end_year}-01-01"
-    last = end_year
+    params = {}
     for table in dataset.tables:
         for column in table.columns:
             if column in _EXACT_YEAR_DERIVED_COLUMNS:
                 # Generated years drop these, so they are never aged.
                 continue
-            param = _uprating_parameter(column, system)
-            if param is None or param(at) != 0:
+            try:
+                param = _uprating_parameter(column, system)
+            except ValueError:
+                # A column whose index cannot be resolved fails when it is
+                # aged, with the reason; the search need not say it first.
                 continue
-            last = max(last, _first_nonzero_year_after(param, end_year) or last)
-    return last
+            if param is not None:
+                params[id(param)] = param
+    params = list(params.values())
+    settled = {
+        id(param)
+        for param in params
+        if param(f"{end_year}-01-01") == 0
+        and _first_nonzero_year_after(param, end_year) is None
+    }
+    limit = end_year + _MAX_YEARS_PAST_END
+    last = end_year
+    while True:
+        ends = []
+        for param in params:
+            if id(param) in settled or param(f"{last}-01-01") != 0:
+                continue
+            end = _first_nonzero_year_after(param, last)
+            if end is not None:
+                ends.append(end)
+            elif _zero_for_good(param, last):
+                settled.add(id(param))
+            else:
+                return end_year
+        if not ends:
+            return last
+        later = max(ends)
+        if later > limit or any(
+            param(f"{year}-01-01") is None
+            for param in params
+            for year in range(last + 1, later + 1)
+        ):
+            return end_year
+        last = later
+
+
+def _zero_for_good(param, year):
+    """Whether ``param``, zero in ``year``, is zero in every later year: in
+    each year through the one after its last listed value, from which its
+    value never changes, with that year at most ``_MAX_YEARS_PAST_END``
+    years after ``year``."""
+    listed = getattr(param, "values_list", None)
+    if not listed:
+        return True
+    last_listed = max(int(entry.instant_str[:4]) for entry in listed)
+    if last_listed + 1 > year + _MAX_YEARS_PAST_END:
+        return False
+    return all(
+        param(f"{later}-01-01") == 0 for later in range(year + 1, last_listed + 2)
+    )
 
 
 def _first_nonzero_year_after(param, year):
