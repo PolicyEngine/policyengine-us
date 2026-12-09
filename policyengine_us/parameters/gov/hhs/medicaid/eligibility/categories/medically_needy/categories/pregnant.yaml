@@ -11,6 +11,8 @@ metadata:
       href: https://medicaid.alabama.gov/documents/9.0_Resources/9.8_State_Plan/9.8_A2.2-A_Groups_Covered_and_Agencies_Responsible_for_Eligibility_Determination.pdf#page=52
     - title: Arkansas Medicaid state plan amendment AR-26-0009, Medically Needy Options for Coverage
       href: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=41
+    - title: Arkansas DHS Medical Services Policy Manual, O-430 Medically Needy Pregnant Women Categories
+      href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=418
     - title: Arizona Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
       href: https://www.azahcccs.gov/Resources/Downloads/StatePlans/Section2/SP_2.2-A.pdf#page=49
     - title: California DHCS All County Welfare Directors Letter 14-28, linkage for the Aid to Families with Dependent Children-Medically Needy program
@@ -117,7 +119,8 @@ AK:
 AL:
   2015-01-01: false
 AR:
-  # State plan AR-26-0009 covers medically needy pregnant women.
+  # Medical Services Policy Manual O-430 covers medically needy pregnant women. State plan
+  # AR-26-0009 covers them from 2026-08-01.
   2015-01-01: true
 AZ:
   # Arizona's state plan does not include the medically needy (Attachment 2.2-A, section C).
