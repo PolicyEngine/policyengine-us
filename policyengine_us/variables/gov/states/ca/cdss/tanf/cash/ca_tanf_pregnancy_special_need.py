@@ -6,6 +6,10 @@ class ca_tanf_pregnancy_special_need(Variable):
     entity = SPMUnit
     label = "California CalWORKs pregnancy special need payment"
     unit = USD
+    documentation = (
+        "The pregnancy special need amount before the CalWORKs eligibility "
+        "check. Only ca_tanf, which gates on eligibility, pays it."
+    )
     definition_period = MONTH
     # The recipient financial test reads this payment, so CalWORKs
     # eligibility is applied in ca_tanf rather than here.
