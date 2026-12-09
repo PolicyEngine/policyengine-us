@@ -29,7 +29,9 @@ from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
 from policyengine_us.model_api import YEAR, Person, Variable
 from policyengine_us.spm import (
     BEHAVIORAL_RESPONSE_CACHE_ATTR,
+    holds_own_tree,
     mark_tree_shared,
+    own_installed_tree,
     record_own_tree,
     tree_is_shared,
     share_spm_policy,
@@ -3353,3 +3355,44 @@ def test_a_parameter_reform_on_a_shared_tree_takes_one_copy():
     assert tree is not root
     assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 2_000.0
     gc.collect()
+
+
+def test_a_collected_record_vouches_for_no_new_tree():
+    """The record of a system's own tree holds that tree weakly. Once the
+    tree is collected, the record matches no tree, so a new object Python
+    puts at the collected tree's address is not the system's own, and a tree
+    put in place there is copied."""
+    from policyengine_core.parameters import ParameterNode
+
+    spm = importlib.import_module("policyengine_us.spm")
+    before = _toy_tree()
+    policy = _ToyPolicy(before)
+    reused = None
+    # CPython hands a freed block to the next object of its size, so a bare
+    # node allocated right after the collection usually takes the old
+    # address. Repeat until one does.
+    for _ in range(50):
+        recorded = ParameterNode("", data={})
+        record_own_tree(policy, recorded)
+        assert holds_own_tree(policy, recorded)
+        address = id(recorded)
+        del recorded
+        gc.collect()
+        assert spm._OWN_TREES[policy]() is None
+        made = []
+        for _ in range(1_000):
+            made.append(ParameterNode.__new__(ParameterNode))
+            if id(made[-1]) == address:
+                reused = made[-1]
+                break
+        for node in made:
+            assert not holds_own_tree(policy, node)
+        if reused is not None:
+            break
+    assert reused is not None, "no new node took a collected tree's address"
+    ParameterNode.__init__(reused, "", data={"calibration": {"gov": {}}})
+    policy.parameters = reused
+    assert not holds_own_tree(policy, reused)
+    assert own_installed_tree(policy, before) is True
+    assert policy.parameters is not reused
+    assert holds_own_tree(policy, policy.parameters)
