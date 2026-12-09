@@ -2,8 +2,8 @@
 # under the state's age limit qualifies for the adult group only if the
 # child has Medicaid, CHIP, Marketplace or other minimum essential coverage.
 # New Jersey's state plan S32 page sets the age at under 21; Colorado's sets
-# it at under 19. Case 8 covers the twelve other states whose pages select
-# under 21.
+# it at under 19. Cases 8 and 9 cover the twelve other states whose pages
+# select under 21, on each side of the age.
 
 # Issue 10776: a Household API partner reported this household (a parent
 # with $24,000 of employment income and a 10-year-old) in New Jersey for
@@ -434,3 +434,241 @@
     meets_medicaid_adult_group_child_coverage_requirement:
       [false, true, false, true, false, true, false, true, false, true, false, true,
       false, true, false, true, false, true, false, true, false, true, false, true]
+    is_adult_for_medicaid:
+      [false, true, false, true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false, true]
+
+# Case 8's households with the student aged 21, the first age the limit does
+# not reach. An age limit above 21 would bar these parents.
+- name: Case 9, parents of an uninsured 21-year-old in the twelve other under-21 states meet the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ct:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ct:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_dc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_dc:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ia:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ia:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_md:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_md:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_me:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_me:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_mn:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_mn:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nc:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nd:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nd:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_oh:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_oh:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_pa:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_pa:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_va:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_va:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_vt:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_vt:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ct:
+        members: [parent_ct, child_ct]
+      tax_unit_dc:
+        members: [parent_dc, child_dc]
+      tax_unit_ia:
+        members: [parent_ia, child_ia]
+      tax_unit_md:
+        members: [parent_md, child_md]
+      tax_unit_me:
+        members: [parent_me, child_me]
+      tax_unit_mn:
+        members: [parent_mn, child_mn]
+      tax_unit_nc:
+        members: [parent_nc, child_nc]
+      tax_unit_nd:
+        members: [parent_nd, child_nd]
+      tax_unit_oh:
+        members: [parent_oh, child_oh]
+      tax_unit_pa:
+        members: [parent_pa, child_pa]
+      tax_unit_va:
+        members: [parent_va, child_va]
+      tax_unit_vt:
+        members: [parent_vt, child_vt]
+    spm_units:
+      spm_unit_ct:
+        members: [parent_ct, child_ct]
+      spm_unit_dc:
+        members: [parent_dc, child_dc]
+      spm_unit_ia:
+        members: [parent_ia, child_ia]
+      spm_unit_md:
+        members: [parent_md, child_md]
+      spm_unit_me:
+        members: [parent_me, child_me]
+      spm_unit_mn:
+        members: [parent_mn, child_mn]
+      spm_unit_nc:
+        members: [parent_nc, child_nc]
+      spm_unit_nd:
+        members: [parent_nd, child_nd]
+      spm_unit_oh:
+        members: [parent_oh, child_oh]
+      spm_unit_pa:
+        members: [parent_pa, child_pa]
+      spm_unit_va:
+        members: [parent_va, child_va]
+      spm_unit_vt:
+        members: [parent_vt, child_vt]
+    families:
+      family_ct:
+        members: [parent_ct, child_ct]
+      family_dc:
+        members: [parent_dc, child_dc]
+      family_ia:
+        members: [parent_ia, child_ia]
+      family_md:
+        members: [parent_md, child_md]
+      family_me:
+        members: [parent_me, child_me]
+      family_mn:
+        members: [parent_mn, child_mn]
+      family_nc:
+        members: [parent_nc, child_nc]
+      family_nd:
+        members: [parent_nd, child_nd]
+      family_oh:
+        members: [parent_oh, child_oh]
+      family_pa:
+        members: [parent_pa, child_pa]
+      family_va:
+        members: [parent_va, child_va]
+      family_vt:
+        members: [parent_vt, child_vt]
+    households:
+      household_ct:
+        members: [parent_ct, child_ct]
+        state_code: CT
+      household_dc:
+        members: [parent_dc, child_dc]
+        state_code: DC
+      household_ia:
+        members: [parent_ia, child_ia]
+        state_code: IA
+      household_md:
+        members: [parent_md, child_md]
+        state_code: MD
+      household_me:
+        members: [parent_me, child_me]
+        state_code: ME
+      household_mn:
+        members: [parent_mn, child_mn]
+        state_code: MN
+      household_nc:
+        members: [parent_nc, child_nc]
+        state_code: NC
+      household_nd:
+        members: [parent_nd, child_nd]
+        state_code: ND
+      household_oh:
+        members: [parent_oh, child_oh]
+        state_code: OH
+      household_pa:
+        members: [parent_pa, child_pa]
+        state_code: PA
+      household_va:
+        members: [parent_va, child_va]
+        state_code: VA
+      household_vt:
+        members: [parent_vt, child_vt]
+        state_code: VT
+  output:
+    # Each pair is a parent, then the 21-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true]
+    is_adult_for_medicaid:
+      [true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true]
