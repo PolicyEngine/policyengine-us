@@ -129,3 +129,24 @@
     il_liheap_countable_income: [45_000, 45_000]
   output:
     il_liheap_income_eligible: [false, false]
+
+# DCEO PY2027 one-person limit for a Nicor Gas customer: 3,990 a month, or
+# 47,880 a year. Social Security of 4,000 a month is over that limit before
+# the Medicare premium and under it after: 4,000 - 202.90 = 3,797.10 a month,
+# or 45,565.20 a year.
+- name: Case 11, Social Security net of the Part B premium passes the PY2027 state-funded income limit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    ssi: 0
+    il_aabd: 0
+    il_liheap_electricity_provider: OTHER
+    il_liheap_natural_gas_provider: NICOR_GAS
+    social_security_retirement: 48_000
+    # 12 * 202.90, the standard premium when the PY2027 season opened.
+    medicare_part_b_premium: 2_434.80
+  output:
+    il_liheap_countable_income: 45_565.20
+    il_liheap_income_eligible: true
