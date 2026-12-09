@@ -19,8 +19,7 @@ class dc_liheap_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.hhs.liheap
         p_dc = parameters(period).gov.states.dc.doee.liheap
-        # The income concept is not clearly defined, assuming IRS gross income
-        income = add(spm_unit, period, ["irs_gross_income"])
+        income = spm_unit("dc_liheap_countable_income", period)
         size = spm_unit("spm_unit_size", period)
         state = spm_unit.household("state_code_str", period)
         # HHS's 60% state median income amounts, rounded down by household

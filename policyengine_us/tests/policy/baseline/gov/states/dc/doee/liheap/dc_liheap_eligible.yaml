@@ -1,7 +1,7 @@
 - name: Case 1, household size of 4, eligible.
   period: 2023
   input: 
-    irs_gross_income: 91_000
+    dc_liheap_countable_income: 91_000
     spm_unit_size: 4
     state_code: DC
   output:
@@ -12,7 +12,7 @@
 - name: Case 2, household size of 4, ineligible.
   period: 2023
   input: 
-    irs_gross_income: 92_000
+    dc_liheap_countable_income: 92_000
     spm_unit_size: 4
     state_code: DC
   output: 
@@ -23,7 +23,7 @@
   input:
     state_code: [DC, DC, DC, DC, DC]
     spm_unit_size: [36, 36, 36, 36, 35]
-    irs_gross_income: [212_000, 213_927.99, 213_928, 213_929, 210_000]
+    dc_liheap_countable_income: [212_000, 213_927.99, 213_928, 213_929, 210_000]
   output:
     # 42 U.S.C. 8624(b)(2)(B) bars excluding a household on income below 110%
     # of the poverty guideline. FY2024 uses the 2023 guidelines (LIHEAP IM
@@ -43,7 +43,7 @@
   input:
     state_code: DC
     spm_unit_size: 36
-    irs_gross_income: 215_000
+    dc_liheap_countable_income: 215_000
   output:
     # FY2024 uses the 2023 guidelines, so the floor is 213,928. The 2024
     # guidelines would give 110% x (15,060 + 5,380 x 35) = 223,696.
@@ -54,7 +54,7 @@
   input:
     state_code: [DC, DC]
     spm_unit_size: [39, 39]
-    irs_gross_income: [212_244.99, 212_245]
+    dc_liheap_countable_income: [212_244.99, 212_245]
   output:
     # 110% x (13,590 + 4,720 x 38) = 212,245 for 39 people, above the
     # 210,729 FY2023 60% SMI limit (91,225 x 2.31, rounded down).
@@ -65,7 +65,7 @@
   input:
     state_code: [DC, DC]
     spm_unit_size: [2, 2]
-    irs_gross_income: [80_869, 80_870]
+    dc_liheap_countable_income: [80_869, 80_870]
   output:
     # FY2026: 198,211 x 0.6 = 118,926 (rounded down) x 0.68 = 80,869 (rounded
     # down), DOEE's published two-person limit. The unrounded 80,870.09 would
@@ -77,7 +77,7 @@
   input:
     state_code: [DC, DC, DC, DC]
     spm_unit_size: [1, 1, 6, 6]
-    irs_gross_income: [63_024, 63_025, 159_984, 159_985]
+    dc_liheap_countable_income: [63_024, 63_025, 159_984, 159_985]
   output:
     # FY 2027 table: $63,024 for one person and $159,984 for six. 202,000 x 0.6
     # = 121,200, times 0.52 = 63,024 and times 1.32 = 159,984.

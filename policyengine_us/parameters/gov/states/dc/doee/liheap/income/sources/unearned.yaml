@@ -1,0 +1,50 @@
+description: The District of Columbia counts these person-level unearned income sources under the Low Income Home Energy Assistance Program.
+# Each source maps to a row that plan section 1.9 ticks. The formula floors
+# each source at zero, so a rental loss does not offset other income.
+values:
+  2025-10-01:
+    # "Unemployment insurance" and "Strike Pay".
+    - total_unemployment_compensation
+    - strike_benefits
+    # "Supplemental Security Income (SSI)".
+    - ssi
+    # "Retirement / pension benefits": pensions and annuities, retirement
+    # account distributions, military retirement pay and Railroad Retirement
+    # annuities.
+    - pension_income
+    - retirement_distributions
+    - military_retirement_income
+    - railroad_benefits
+    # "General Assistance benefits": reported amounts. The formula adds the
+    # modeled District cash programs.
+    - general_assistance
+    # "Rental income"; farm rent is counted with it.
+    - rental_income
+    - farm_rent_income
+    # "Alimony" and "Child support".
+    - alimony_income
+    - child_support_received
+    # "Interest, dividends, or royalties". Royalties have no separate input.
+    - interest_income
+    - ordinary_dividend_income
+    # "Veterans Administration (VA) benefits".
+    - veterans_benefits
+
+# Social Security is added in the formula, net of the Medicare Part B premium.
+# The plan leaves these rows empty, so they are not counted: both insurance
+# payment rows (disability_benefits), cash gifts, one-time lump-sum payments,
+# legal settlements, commissions, jury duty compensation, loans, savings
+# account balances and income tax refunds. Commissions reported inside wages
+# cannot be separated. The plan has no row for workers' compensation,
+# survivor benefits other than Social Security, or capital gains.
+# The plan also ticks mortgage or sales contract payments, senior companion
+# stipends, foster care payments and AmeriCorps payments, which have no input.
+metadata:
+  unit: list
+  period: year
+  label: District of Columbia LIHEAP unearned income sources
+  reference:
+    - title: "District of Columbia FY2026 LIHEAP State Plan, section 1.9 #page 5-7"
+      href: https://liheapch.acf.gov/docs/2026/state-plans/DC_Plan_2026.pdf#page=5
+    - title: "District of Columbia FY2027 LIHEAP State Plan, section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2027/state-plans/DC_Plan_2027.pdf#page=6
