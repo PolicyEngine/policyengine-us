@@ -70,6 +70,10 @@ def build(units):
                     itemized_deductions_less_salt={YEAR: u["base"]},
                     capped_property_taxes={YEAR: 0},
                     salt_deduction={YEAR: u["income_tax"]},
+                    # The SALT deduction holds income taxes. Without wages the
+                    # Maryland withholding estimate is zero, so report the
+                    # election rather than let line 5a match the sales tax.
+                    state_and_local_tax_election={YEAR: "INCOME_TAX"},
                 )
             elif state == "ME":
                 common.update(
