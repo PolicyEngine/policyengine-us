@@ -6,6 +6,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: 42 U.S.C. 1396a(m)(2)(A) - income level "may not exceed a percentage (not more than 100 percent) of the official poverty line"
+      href: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
     - title: DC Department of Health Care Finance, Aged, Blind and Disabled (ABD) Individuals, 2024 monthly income thresholds ($1,703 for two, $2,152 for three) (archived August 11, 2024)
       href: https://web.archive.org/web/20240811175650/https://dhcf.dc.gov/node/892152
     - title: Florida DCF ESS Program Policy Manual, Appendix A-9, July 2023, MEDS-AD 88% FPL ($1,069 / $1,446) (archived July 12, 2024)
@@ -19,9 +21,13 @@ metadata:
 
 # rounds_monthly_limit_down.yaml lists every state's method, its basis and the
 # years checked. No state has a written rule for rounding to the nearest
-# dollar; each value follows the monthly dollars the state published in those
-# years. Half a dollar rounds up ($1,133 for $1,132.50 in Illinois and
-# Oklahoma in 2022).
+# dollar. True here: Florida in 2023 (88%), by its chart.
+# DC (2023-2024), Hawaii (through 2024), Illinois (through 2024) and Oklahoma
+# (2021-2023) published their 100% standard to the nearest dollar, half a
+# dollar up ($1,133 for 1,132.50 in Illinois and Oklahoma in 2022), and their
+# charts are cited above. A standard rounded that way is above 1/12 of the
+# guideline whenever the cents reach 50, more than 42 U.S.C. 1396a(m)(2)(A)
+# allows, so their value is false and the limit keeps the cents.
 AK:
   2018-01-01: false
 AL:
@@ -38,8 +44,6 @@ CT:
   2018-01-01: false
 DC:
   2018-01-01: false
-  2023-01-01: true
-  2025-01-01: false
 DE:
   2018-01-01: false
 FL:
@@ -49,15 +53,13 @@ FL:
 GA:
   2018-01-01: false
 HI:
-  2018-01-01: true
-  2025-01-01: false
+  2018-01-01: false
 IA:
   2018-01-01: false
 ID:
   2018-01-01: false
 IL:
-  2018-01-01: true
-  2025-01-01: false
+  2018-01-01: false
 IN:
   2018-01-01: false
 KS:
@@ -102,8 +104,6 @@ OH:
   2018-01-01: false
 OK:
   2018-01-01: false
-  2021-01-01: true
-  2024-01-01: false
 OR:
   2018-01-01: false
 PA:

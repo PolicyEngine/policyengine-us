@@ -59,11 +59,14 @@ class medicaid_optional_senior_or_disabled_income_limit(Variable):
         state_group = person.household("state_group_str", period)
         unit_fpg = fpg(where(is_couple, 2, 1), state_group, period, parameters)
         limit = p.income.limit
-        # Most states set the monthly standard in whole dollars: their share
+        # Some states set the monthly standard in whole dollars: their share
         # of the monthly guideline rounded down (New Jersey, N.J.A.C.
         # 10:72-4.1(a)), up (Massachusetts, 130 CMR 520.009(B); Missouri,
         # MHABD Appendix J) or to the nearest dollar. California and Florida
-        # round the monthly guideline up before they apply the share. Each
+        # round the monthly guideline up before they apply the share. A state
+        # at a 100% share with no written rounding rule keeps the cents: 42
+        # U.S.C. 1396a(m)(2)(A) allows no more than 100 percent of the
+        # poverty line, which a rounded-up monthly standard exceeds. Each
         # amount is fixed at cent precision before it is rounded, so
         # floating-point noise cannot move an exact whole dollar (as in
         # medicaid_medically_needy_income_limit).

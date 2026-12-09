@@ -6,6 +6,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: 42 U.S.C. 1396a(m)(2)(A) - income level "may not exceed a percentage (not more than 100 percent) of the official poverty line"
+      href: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
     - title: AHCCCS Eligibility Policy Manual MA615, SSI-MAO Standards, 100% of FPL ($1,305.00 / $1,763.00 effective 2/1/2025; $1,330.00 / $1,804.00 effective 2/1/2026)
       href: https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_600_Income_Eligibility/MA0615.htm
     - title: California DHCS All County Welfare Directors Letter 26-01, Enclosure 1, 2026 FPL Calculation Chart, "MONTHLY FPL VALUES (Rounded up to next higher dollar)" (monthly FPL $1,330 / $1,804; 138% $1,836 / $2,490)
@@ -42,10 +44,17 @@ metadata:
       href: https://www.dmas.virginia.gov/media/ff1bdyne/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=21
 
 # rounds_monthly_limit_down.yaml lists every state's method, its basis and the
-# years checked. Only Massachusetts has a written rule (130 CMR 520.009(B));
-# the other values follow the monthly dollars the state publishes. At a 100%
-# share a rounded-up standard is up to 99 cents a month above 1/12 of the
-# guideline.
+# years checked. True here: Massachusetts by written rule (130 CMR
+# 520.009(B)); Virginia (80%), Florida (88%), Missouri and California from its
+# 138% share, by the monthly dollars each publishes.
+# AZ, DC, HI, IN, ME, NC, NE, OK, PA, SC and UT also publish a rounded-up
+# standard, as California did at its 100% share, and their charts are cited
+# above. At a 100% share that standard is up to 99 cents a month above 1/12 of
+# the guideline, the most 42 U.S.C. 1396a(m)(2)(A) allows, so their value is
+# false and the limit keeps the cents (backlog candidate
+# us:medicaid-abd-monthly-limit-whole-dollar-rounding). Massachusetts's
+# regulation directs the same round-up at 100%; its value is true, and the
+# question is open as us-ma:medicaid-abd-income-standard-round-up.
 AK:
   2018-01-01: false
 AL:
@@ -53,16 +62,18 @@ AL:
 AR:
   2018-01-01: false
 AZ:
-  2018-01-01: true
+  2018-01-01: false
 CA:
-  2018-01-01: true
+  2018-01-01: false
+  # The share is 138% from this date; the value first applies in 2021
+  # annual calculations.
+  2020-12-01: true
 CO:
   2018-01-01: false
 CT:
   2018-01-01: false
 DC:
   2018-01-01: false
-  2025-01-01: true
 DE:
   2018-01-01: false
 FL:
@@ -73,7 +84,6 @@ GA:
   2018-01-01: false
 HI:
   2018-01-01: false
-  2025-01-01: true
 IA:
   2018-01-01: false
 ID:
@@ -81,7 +91,7 @@ ID:
 IL:
   2018-01-01: false
 IN:
-  2018-01-01: true
+  2018-01-01: false
 KS:
   2018-01-01: false
 KY:
@@ -93,7 +103,7 @@ MA:
 MD:
   2018-01-01: false
 ME:
-  2018-01-01: true
+  2018-01-01: false
 MI:
   2018-01-01: false
 MN:
@@ -105,11 +115,11 @@ MS:
 MT:
   2018-01-01: false
 NC:
-  2018-01-01: true
+  2018-01-01: false
 ND:
   2018-01-01: false
 NE:
-  2018-01-01: true
+  2018-01-01: false
 NH:
   2018-01-01: false
 NJ:
@@ -123,17 +133,15 @@ NY:
 OH:
   2018-01-01: false
 OK:
-  2018-01-01: true
-  2021-01-01: false
-  2024-01-01: true
+  2018-01-01: false
 OR:
   2018-01-01: false
 PA:
-  2018-01-01: true
+  2018-01-01: false
 RI:
   2018-01-01: false
 SC:
-  2018-01-01: true
+  2018-01-01: false
 SD:
   2018-01-01: false
 TN:
@@ -141,7 +149,7 @@ TN:
 TX:
   2018-01-01: false
 UT:
-  2018-01-01: true
+  2018-01-01: false
 VA:
   2018-01-01: true
 VT:

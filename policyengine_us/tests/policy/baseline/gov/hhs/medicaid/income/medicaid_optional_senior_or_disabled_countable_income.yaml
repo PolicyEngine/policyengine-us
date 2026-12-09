@@ -604,8 +604,8 @@
     # 22 CCR 50555.2(c) and MC 176 line 17: Part B counts in the months that
     # the person pays it (135.50 a month in 2019). The person's income is over
     # the QI limit, so no Medicare Savings Program pays it.
-    # (1,450 - 20 - 230 - 100 - 135.50) x 12 = 11,574, under the 12,492 limit
-    # (1,041 a month). Without the Part B deduction, 13,200 would be over it.
+    # (1,450 - 20 - 230 - 100 - 135.50) x 12 = 11,574, under the 12,490 limit.
+    # Without the Part B deduction, 13,200 would be over it.
     medicaid_optional_senior_or_disabled_countable_income: 11_574
 
 - name: California gives an applicant whose spouse is not aged or disabled the 230-dollar individual disregard in 2019.
@@ -747,9 +747,8 @@
     # Monthly, 1,100 + 790 - 100 = 1,790, or 21,480 a year split between
     # the spouses.
     medicaid_optional_senior_or_disabled_countable_income: [10_740, 10_740]
-    # 21,480 is under the 2026 limit for two, 21,648 (the 21,640 guideline is
-    # 1,803.33 a month, rounded up to 1,804). A 75-dollar disregard would
-    # leave 21,780, over the limit.
+    # 21,480 is under the 2026 guideline for two (21,640). A 75-dollar
+    # disregard would leave 21,780, over the guideline.
     is_optional_senior_or_disabled_income_eligible: [true, true]
 
 # Omitted marital units form one default group. 22 CCR 50555.2(a) deducts

@@ -767,10 +767,10 @@
 # No marital units given, so the three adults form one default marital unit, and the
 # spouse test pairs only the head and spouse of the first tax unit. Arizona budgets
 # the couple together (AHCCCS MA611 A), so the applicant and spouse use the
-# two-person limit of 21,648 and the unpaired 67-year-old the one-person 15,960.
+# two-person limit of 21,640 and the unpaired 67-year-old the one-person 15,960.
 # Countable income is 10,000 - 240 = 9,760 for the applicant, 0 for the spouse, who
 # is not aged, blind or disabled, and 20,000 - 240 = 19,760 for the 67-year-old. The
-# couple's 9,760 + 0 is within 21,648; adding the 67-year-old's 19,760 would give
+# couple's 9,760 + 0 is within 21,640; adding the 67-year-old's 19,760 would give
 # 29,520, above it. The 67-year-old's 19,760 is above 15,960.
 - name: Arizona couple's income test leaves out an unrelated aged adult's income when marital units are omitted.
   period: 2026
@@ -799,8 +799,7 @@
         state_code: AZ
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [true, true, false]
-    # Two-person limit: ceil(21,640 / 12) = ceil(1,803.33) = 1,804 monthly
-    medicaid_optional_senior_or_disabled_income_limit: [21_648, 21_648, 15_960]
+    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640, 15_960]
     medicaid_optional_senior_or_disabled_countable_income: [9_760, 0, 19_760]
     is_optional_senior_or_disabled_income_eligible: [true, true, false]
 
@@ -858,14 +857,42 @@
     # unrounded 21,640.
     is_optional_senior_or_disabled_income_eligible: [false, false]
 
-# Oklahoma's Appendix C-1, Schedule VI (edition 7/1/2026) prints 1,824 a month
-# for a couple: 1/12 of the 21,640 guideline rounded up to 1,804, plus the $20
-# disregard. Countable income "must be equal to or less than" the schedule's
-# standards (OAC 317:35-7-40(1) and the schedule's heading), so a couple with
-# Social Security of 1,824 a month, 21,888 a year, qualifies: 21,888 - 240 =
-# 21,648, equal to the limit. OAC 317:35-7-38(b) reads "less than the standards
-# on OKDHS Appendix C-1, Schedule VI", which would leave this couple out.
-- name: Threshold case, Oklahoma couple with countable income exactly at the 2026 couple standard is eligible.
+# Oklahoma's Appendix C-1, Schedule VI (edition 7/1/2026) covers countable
+# income "equal to or less than" the standard, as OAC 317:35-7-40(1) does, so
+# income equal to the limit qualifies. The limit is 1/12 of the 21,640
+# guideline to the cent, 1,803.33 a month, and the $20 disregard comes off
+# income. Each spouse's 10,820 makes 21,640 for the couple, equal to the limit.
+- name: Threshold case, Oklahoma couple with countable income exactly at the 2026 couple limit is eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        medicaid_optional_senior_or_disabled_countable_income: 10_820
+      person2:
+        age: 67
+        medicaid_optional_senior_or_disabled_countable_income: 10_820
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640]
+    is_optional_senior_or_disabled_income_eligible: [true, true]
+
+# Schedule VI prints 1,824 a month for a couple: 1/12 of the guideline rounded
+# up to 1,804, plus the $20 disregard. A rounded-up standard at a 100% share is
+# above the 100 percent of the poverty line that 42 U.S.C. 1396a(m)(2)(A)
+# allows, so the limit keeps the cents. A couple with Social Security of 1,824
+# a month, 21,888 a year, is over it: 21,888 - 240 = 21,648, above 21,640.
+- name: Threshold case, Oklahoma couple at the 1,824 a month that Schedule VI prints is over the 2026 couple limit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -886,32 +913,7 @@
         members: [person1, person2]
         state_code: OK
   output:
-    medicaid_optional_senior_or_disabled_income_limit: [21_648, 21_648]
+    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640]
     # (21,888 - 240) / 2 for each spouse.
     medicaid_optional_senior_or_disabled_countable_income: [10_824, 10_824]
-    is_optional_senior_or_disabled_income_eligible: [true, true]
-
-- name: Threshold case, Oklahoma couple one dollar a month over the 2026 couple standard is ineligible.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 67
-        social_security_retirement: 21_900
-      person2:
-        age: 67
-    tax_units:
-      tax_unit:
-        members: [person1, person2]
-    marital_units:
-      marital_unit1:
-        members: [person1, person2]
-    households:
-      household:
-        members: [person1, person2]
-        state_code: OK
-  output:
-    # 21,900 - 240 = 21,660, which is 1,805 a month, over the 1,804 standard.
-    medicaid_optional_senior_or_disabled_countable_income: [10_830, 10_830]
     is_optional_senior_or_disabled_income_eligible: [false, false]

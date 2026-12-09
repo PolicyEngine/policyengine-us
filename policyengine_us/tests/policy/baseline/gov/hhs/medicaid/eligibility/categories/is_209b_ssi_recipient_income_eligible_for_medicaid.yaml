@@ -259,7 +259,7 @@
     medicaid_category: [SSI_RECIPIENT, ADULT]
 
 # 20 CFR 416.414(b)(3): SSI computes each spouse on their own income. Hawaii's limit is
-# then the one-person 18,360, not the two-person 24,900. person1 has no income, and
+# then the one-person 18,360, not the two-person 24,890. person1 has no income, and
 # person2's 9,600 - 240 = 9,360 is within the limit and below 11,928, so both receive SSI.
 - name: Case 13, Hawaii SSI recipients split by a facility are each tested alone.
   period: 2026

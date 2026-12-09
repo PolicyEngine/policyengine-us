@@ -119,27 +119,19 @@ STATE_STANDARD_BELOW_ONLY_STATES = ["ID"]
 # dollars, keyed by the first year of each method (sources cited in
 # rounds_monthly_limit_down.yaml, rounds_monthly_limit_up.yaml and
 # rounds_monthly_limit_to_nearest.yaml). New Jersey rounds down (N.J.A.C.
-# 10:72-4.1(a)) and Massachusetts up (130 CMR 520.009(B)); the other entries
-# follow the monthly dollars each state publishes. States not listed keep the
-# cents.
+# 10:72-4.1(a)) and Massachusetts up (130 CMR 520.009(B)). The other entries
+# follow the monthly dollars a state publishes where no more than 100 percent
+# of the poverty line results (42 U.S.C. 1396a(m)(2)(A)): Florida, Missouri
+# and Virginia below a 100% share, California from its 138% share, and
+# Illinois, which drops the cents from 2025. States not listed keep the
+# cents, including those that publish a rounded-up standard at a 100% share.
 ROUNDING_METHODS = {
-    "AZ": {2018: "up"},
-    "CA": {2018: "up"},
-    "DC": {2018: "cents", 2022: "down", 2023: "nearest", 2025: "up"},
+    "CA": {2021: "up"},
     "FL": {2018: "up", 2023: "nearest", 2024: "up"},
-    "HI": {2018: "nearest", 2025: "up"},
-    "IL": {2018: "nearest", 2025: "down"},
-    "IN": {2018: "up"},
+    "IL": {2025: "down"},
     "MA": {2018: "up"},
-    "ME": {2018: "up"},
     "MO": {2018: "up"},
-    "NC": {2018: "up"},
-    "NE": {2018: "up"},
     "NJ": {2018: "down"},
-    "OK": {2018: "up", 2021: "nearest", 2024: "up"},
-    "PA": {2018: "up"},
-    "SC": {2018: "up"},
-    "UT": {2018: "up"},
     "VA": {2018: "up"},
 }
 # States that round the monthly guideline up before applying their share, by

@@ -6,6 +6,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: 42 U.S.C. 1396a(m)(2)(A) - income level "may not exceed a percentage (not more than 100 percent) of the official poverty line"
+      href: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
     - title: Arkansas DHS Medical Services Policy Manual, Appendix F, Federal Poverty Levels, Monthly Levels April 1, 2026 through March 31, 2027, ARSeniors Equal to or Below 80% (1,064.00 / 1,442.67)
       href: https://humanservices.arkansas.gov/wp-content/uploads/Medical-Services-Appendices-8-26.pdf#page=37
     - title: Connecticut DSS Program Standards Chart effective March 1, 2026, HUSKY C Medically Needy Income Limit (MNIL) (851 / 1,153)
@@ -34,28 +36,40 @@ metadata:
 #
 # Written rule:
 #   NJ rounds down (N.J.A.C. 10:72-4.1(a)).
-#   MA rounds up (130 CMR 520.009(B)).
-# No written rule found for the other states. Where the state publishes the
-# monthly standard, the value follows the published dollars (years checked):
-#   Rounds up: AZ (2018-2026), CA (2020-2026), IN (2020-2026), ME (2019-2020,
-#     2022, 2024-2026), MO (2025-2026), NC (2016, 2019-2026), NE (2020-2021,
-#     2023, 2025-2026), PA (2023-2026), SC (2022, 2025-2026), UT (2020-2026)
-#     and VA (2020-2026).
-#   Keeps cents: AR (2023-2026).
-#   Changed method:
-#     DC kept cents through 2021, rounded down in 2022, to the nearest dollar
-#       in 2023-2024 and up from 2025.
-#     FL rounds up (2021, 2024-2026). Its 2023 chart fits the nearest dollar
-#       and rounding down alike; the two give the same limits for one and
-#       two people, and the value records the nearest dollar.
-#     HI rounded to the nearest dollar through 2024 (the 2024 chart; the 2022
-#       and 2023 charts fit rounding up too) and up from 2025.
-#     IL rounded to the nearest dollar through 2024 (2019-2024 checked) and
-#       drops the cents from 2025 (2025: $1,304 / $1,762 for 1,304.17 /
-#       1,762.50; for one and two people in 2026 the nearest dollar gives
-#       the same figures, and the three-person $2,276 separates the two).
-#     OK rounded up in 2020, to the nearest dollar in 2021-2023 and up from
-#       2024.
+#   MA rounds up (130 CMR 520.009(B)), at a 100% share. The value follows
+#     the regulation; whether that fits the cap below is open (backlog
+#     candidate us-ma:medicaid-abd-income-standard-round-up).
+#
+# No written rule found for the other states. The level may not be more than
+# 100 percent of the poverty line (42 U.S.C. 1396a(m)(2)(A)), so:
+#   At a 100% share, a published standard above 1/12 of the guideline does
+#   not set the value, and the limit keeps the cents (backlog candidate
+#   us:medicaid-abd-monthly-limit-whole-dollar-rounding). Published, by years
+#   checked:
+#     Rounded up: AZ (2018-2026), CA at its 100% share (2020), IN (2020-2026),
+#       ME (2019-2020, 2022, 2024-2026), NC (2016, 2019-2026), NE (2020-2021,
+#       2023, 2025-2026), PA (2023-2026), SC (2022, 2025-2026), UT
+#       (2020-2026), DC from 2025, HI from 2025, OK in 2020 and from 2024.
+#     To the nearest dollar: DC in 2023-2024, HI through 2024 (the 2024
+#       chart; the 2022 and 2023 charts fit rounding up too), IL through 2024
+#       (2019-2024 checked), OK in 2021-2023.
+#   A published standard at or under 1/12 of the guideline sets the value
+#   where it is an instruction to eligibility workers:
+#     IL drops the cents from 2025 (WAG 25-03-02(2): $1,304 / $1,762 for
+#       1,304.17 / 1,762.50 in 2025; for one and two people in 2026 the
+#       nearest dollar gives the same figures, and the three-person $2,276
+#       separates the two).
+#     DC's page for the public printed the 2022 limits with the cents
+#       dropped ($1,132 / $1,525) and kept cents through 2021. It is not an
+#       instruction to workers, and the value keeps the cents in every year.
+#   Below a 100% share the value follows the published dollars:
+#     VA (80%) rounds up (2020-2026).
+#     FL (88%) rounds up (2021, 2024-2026). Its 2023 chart fits the nearest
+#       dollar and rounding down alike; the two give the same limits for one
+#       and two people, and the value records the nearest dollar.
+#     CA rounds up from its 138% share (2021-2026).
+#     MO rounds up (2025-2026).
+#     AR (80%) keeps cents (2023-2026).
 #   California from 2022 and Florida from 2025 round the monthly guideline up
 #   before applying the share (rounds_monthly_guideline_up).
 # The earliest method found applies back to 2018, and years before the first
@@ -87,8 +101,6 @@ CT:
   2018-01-01: false
 DC:
   2018-01-01: false
-  2022-01-01: true
-  2023-01-01: false
 DE:
   2018-01-01: false
 FL:
