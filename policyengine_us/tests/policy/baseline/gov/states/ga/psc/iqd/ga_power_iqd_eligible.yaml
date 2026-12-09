@@ -12,8 +12,11 @@
 #  (b) receipt of Social Security Disability or Supplemental Security Income; or
 #  (c) participation in the Housing Choice Voucher Program (HUD Section 8).
 # The tests in (a) and (b) apply to the customer. The model has no account holder
-# input, so a tax unit head or spouse stands in; a child or other dependent does
-# not qualify the household. Only (a) has an income test.
+# input, so any tax unit head or spouse in the household stands in. A person
+# supplied or inferred as a dependent does not qualify the household. When no
+# roles are supplied, the model infers the oldest adult in a tax unit as its
+# head, so an older adult who lives with a worker qualifies the household. Only
+# (a) has an income test.
 #
 # Income limits for January 2026 (2026 HHS poverty guidelines, $15,960 for the first
 # person plus $5,680 for each further person):
@@ -399,3 +402,69 @@
   output:
     ga_power_iqd_income_eligible: true
     ga_power_iqd_eligible: false
+
+# The Case 14 household without the dependent flag. With no roles supplied, the
+# model infers the oldest adult as the tax unit head, so the 70-year-old parent
+# stands in for the account holder. Combined income is $26,000 + $14,400 =
+# $40,400, within the two-person limit of $43,280.
+- name: Case 15, senior living with a worker qualifies the household when no roles are supplied.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 26_000
+      person2:
+        age: 70
+        social_security_retirement: 14_400
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: true
+    ga_power_iqd_eligible: true
+
+# Qualification (b) through the spouse. A married couple: the older spouse, the
+# inferred tax unit head, earns $20 an hour full time ($20 x 2,080 hours =
+# $41,600), and the younger spouse receives $1,500 a month in Social Security
+# Disability. Combined income is $41,600 + $18,000 = $59,600 > $43,280, and
+# nobody is 65, so the household qualifies only because the spouse's benefit
+# counts.
+- name: Case 16, SSDI received by the younger spouse qualifies the household.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 60
+        employment_income_before_lsr: 41_600
+      person2:
+        age: 58
+        social_security_disability: 18_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_power_iqd_income_eligible: false
+    ga_power_iqd_eligible: true

@@ -31,9 +31,12 @@ class ga_power_iqd_eligible(Variable):
         # tenant_pays_utilities approximates this.
         has_own_account = household("tenant_pays_utilities", period.this_year)
         # The rider applies the age and benefit tests to the customer, the
-        # account holder. The model has no account holder input, so a tax unit
-        # head or spouse stands in. Children and other dependents do not
-        # qualify the household.
+        # account holder. The model has no account holder input, so any tax
+        # unit head or spouse in the household stands in. This is wider than
+        # the rider where such a person is not on the account, and narrower
+        # where the account holder is a dependent. A person supplied or
+        # inferred as a dependent does not qualify the household; with no
+        # roles supplied, the oldest adult in a tax unit is inferred as head.
         person = household.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         age = person("age", period.this_year)
