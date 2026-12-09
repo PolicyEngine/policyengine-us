@@ -23693,3 +23693,326 @@ candidates:
     in the gross amount and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C.
     1382b(a) can stay countable, and the inputs do not identify those resources. Only the 2026 texts were read, and
     the formula applies the same reading to every year it runs.
+- id: us-ca:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does California count interest and dividends from countable property as unearned income for aged, blind
+    and disabled Medi-Cal, as 22 CCR 50507(a)(19) and (20) list them with no exemption in the regulations, although
+    All County Welfare Directors Letter 05-17 exempts them for programs that use SSI income methodologies?
+  sources:
+  - kind: statute
+    citation: Cal. Welf. & Inst. Code 14005.40(c)(1) and (e)(1), version operative January 1, 2026
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=14005.40
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(1)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: 22 CCR 50507(a)(19) and (20)
+    url: https://www.law.cornell.edu/regulations/california/22-CCR-50507
+  - kind: regulation
+    citation: 22 CCR 50521
+    url: https://www.law.cornell.edu/regulations/california/22-CCR-50521
+  - kind: guidance
+    citation: "California Department of Health Services, All County Welfare Directors Letter 05-17, Exemption for Certain Interest and Dividend Income (June 7, 2005) #page 1-2"
+    url: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/c05-17.pdf#page=1
+  - kind: guidance
+    citation: California Department of Health Care Services, All County Welfare Directors Letter 23-21, Treatment of
+      Interest and Dividend Payments from Assets after January 1, 2024 (October 31, 2023)
+    url: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/23-21.pdf#page=1
+  readings:
+    statute: >-
+      Welfare and Institutions Code 14005.40(c)(1) tests the aged and disabled poverty level program on "Countable
+      income, as determined in accordance with Section 1902(m) of the federal Social Security Act (42 U.S.C. Sec.
+      1396a(m))". 42 U.S.C. 1396a(m)(1)(B) measures income "as determined under section 1382a of this title for
+      purposes of the supplemental security income program", and 42 U.S.C. 1382a(b)(23) excludes "interest or
+      dividend income from resources" that are "not excluded under section 1382b(a)" or are "excluded pursuant to
+      Federal law other than section 1382b(a)". Letter 05-17 says "Interest and dividends paid to an individual from
+      his or her Medi-Cal countable property is exempt for purposes of determining Medi-Cal income eligibility for
+      those Medi-Cal programs which determine countable income using the income methodologies of the Supplemental
+      Security Income/State Supplemental Payment program", for determinations from August 1, 2005. Letter 23-21 says
+      "there will be no change to how interest and dividend income are treated for purposes of Non-MAGI Medi-Cal
+      eligibility effective January 1, 2024." Section 14005.40(e)(1) has the department implement the section "by
+      means of all-county letters, plan letters, plan or provider bulletins, or similar instructions until regulations
+      are adopted."
+    other: >-
+      22 CCR 50507(a) lists under gross unearned income "(19) Dividends." and "(20) Interest payments from any source,
+      including trust, trust deeds and contracts of sale." 22 CCR 50521 says "Income specified in Sections 50523
+      through 50544 shall be exempt", and none of those section headings names interest or dividends. Read alone, the
+      regulations count them. Section 50507 was last amended in 1997, before the federal exclusion.
+  example: >-
+    A Medi-Cal applicant aged 70 with $9,000 in a savings account earns $30 a month of interest. Letter 05-17 leaves
+    the $30 out of countable income. The regulation's list, read alone, adds $30 of unearned income, which changes the
+    result only when the applicant's other countable income is within $30 of the program's limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: open
+  note: >-
+    Open, with no ruling. PolicyEngine leaves interest and dividends out for California, as the statute's SSI
+    reference and the two letters do. Letter 05-17 keeps counting interest and dividends from property that is
+    excluded from the property reserve, and the inputs do not identify that property. Both letters were read from
+    Internet Archive copies of the department's files. Not read for this entry are 22 CCR 50523 to 50541 and 50543 to
+    50544 in full (headings only), Attachment 2.6-A of the state plan (an archived January 2024 copy of Supplement 8a
+    has no interest or dividend item), and Welfare and Institutions Code 14005.7 on the medically needy.
+- id: us-co:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Colorado count interest and dividends from countable resources as unearned income for aged, blind
+    and disabled Medical Assistance, as 10 CCR 2505-10 8.100.5.F.5.e says, although its state plan applies SSI methods
+    and any more liberal methods, which exclude them?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(r)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#r_2_A
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: 42 CFR 435.601(b)(2) and (d)(2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.601
+  - kind: plan
+    citation: "Colorado Medicaid State Plan as of September 15, 2026, Attachment 2.6-A pages 7a, 9 and 10 and Supplement 8a page 2 #page 90,92-93,150"
+    url: https://hcpf.colorado.gov/sites/hcpf/files/Colorado%20Medicaid%20State%20Plan%209.15.26.pdf#page=90
+  - kind: regulation
+    citation: "10 CCR 2505-10 8.100.3.K.11.a.viii, 8.100.5.F.1, F.5.e and F.6, version effective November 14, 2026 #page 74,125-126,128-132"
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12735&fileName=10%20CCR%202505-10%208.100#page=74
+  - kind: guidance
+    citation: Colorado Staff Development Division, Countable vs Exempt Income Matrix, version 23 (July 2026), Interest,
+      Dividends
+    url: https://training.colorado.gov/sites/g/files/lrnvjt4586/files/documents/Countable_vs_Exempt_Income_Matrix_Jul2026.pdf#page=21
+  readings:
+    statute: >-
+      Attachment 2.6-A page 7a marks, for the countable income of aged individuals, "The methods of the SSI program
+      and/or any more liberal methods described in Supplement 8a to ATTACHMENT 2.6-A", and pages 9 and 10 mark "SSI
+      methods and/or any more liberal methods described in Supplement 8a to ATTACHMENT 2.6-A" for blind and disabled
+      individuals. Supplement 8a page 2 lists "The income exclusions in addition to standard SSI methodology", and none
+      concerns interest or dividends. 42 U.S.C. 1396a(r)(2)(A) says the income methodology for these groups "may be
+      less restrictive, and shall be no more restrictive, than the methodology" of the SSI program, and 42 CFR
+      435.601(d)(2) repeats the limit "(except in States using more restrictive requirements than SSI)". 42 U.S.C.
+      1382a(b)(23) excludes "interest or dividend income from resources" that are "not excluded under section
+      1382b(a)" or are "excluded pursuant to Federal law other than section 1382b(a)".
+    other: >-
+      10 CCR 2505-10 8.100.5.F.1 says the section "reviews how income is looked at for the ABD and Long Term Care
+      Medical Programs". F.5 says "Unearned income includes, but is not limited to, the following" and lists "e.
+      Interest or dividend payments received from any resources." The exemptions in F.6, items a to dd, include none
+      for interest or dividends on ordinary resources. 8.100.3.K.11.a.viii lists "Interest, dividends and certain
+      royalties on countable resources" as unearned income. The state's Countable vs Exempt Income Matrix marks
+      "Interest, Dividends" as "Countable" for Non-MAGI and long-term care.
+  example: >-
+    A Colorado resident aged 70 with $1,800 in a savings account earns $6 a month of interest. The rule counts the $6
+    as unearned income in the month received. SSI methods count none of it. The two readings give different results
+    only when the person's other countable income is within $6 of the limit of the group being tested.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: open
+  note: >-
+    Open, with no ruling. PolicyEngine leaves interest and dividends out for Colorado, which follows the plan's SSI
+    methods. The unearned income list in F.5 also names promissory notes "established on or after March 1, 2007", so
+    the list was revised after the federal exclusion took effect in 2004. Section 8.100 has no medically needy group.
+    Not read for this entry are the adoption history of F.5.e, the department's policy memos, and how county workers
+    apply the list.
+- id: us-ks:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Kansas count a family group's interest and dividend income in full once it passes $50 a month for
+    aged, blind and disabled Medicaid, as K.A.R. 129-6-113(r) and the eligibility manual provide, although its state
+    plan uses SSI methodologies, which exclude interest and dividends from countable resources?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(r)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#r_2_A
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: 42 CFR 435.601(b)(2) and (d)(2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.601
+  - kind: plan
+    citation: CMS-approved Kansas Medicaid State Plan Amendment KS-25-0019, Medically Needy Populations Based on Age,
+      Blindness or Disability, C. Financial Methodologies
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=46
+  - kind: regulation
+    citation: "K.A.R. 129-6-111(b) and 129-6-113(r), Kansas Administrative Regulations 2022 volume 5 #page 849,852"
+    url: https://sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_5.pdf#page=849
+  - kind: manual
+    citation: Kansas Medical KEESM (October 2026), section 6410, item 36, Interest and Dividends
+    url: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/6000/6400-Exempt-Income.htm
+  readings:
+    statute: >-
+      State plan amendment KS-25-0019 (approved October 27, 2025, effective July 1, 2025) says of the medically needy
+      based on age, blindness or disability that the financial methodology used is "SSI methodologies", and marks as a
+      less restrictive methodology "Interest is disregarded", described as "Interest income which does not exceed
+      $50.00 a month is exempt." It names no method more restrictive than SSI. 42 U.S.C. 1396a(r)(2)(A) says the
+      income methodology for these groups "may be less restrictive, and shall be no more restrictive, than the
+      methodology" of the SSI program, and 42 CFR 435.601(d)(2) repeats the limit "(except in States using more
+      restrictive requirements than SSI)". 42 U.S.C. 1382a(b)(23) excludes "interest or dividend income from
+      resources" that are "not excluded under section 1382b(a)" or are "excluded pursuant to Federal law other than
+      section 1382b(a)".
+    other: >-
+      K.A.R. 129-6-111(b) says of the MAGI-excepted groups "all earned income and unearned income shall be considered
+      applicable income, unless exempted in accordance with K.A.R. 129-6-112 and 129-6-113", and (b)(3) says "All net
+      unearned income shall be considered to be applicable income". K.A.R. 129-6-113(r) exempts "interest and dividend
+      income that does not exceed $50 per month per family group". The manual says "Interest and Dividend income that
+      does not exceed $50.00 per month is exempt as income in the month received. If in excess of that amount, the
+      full amount shall be counted."
+  example: >-
+    A Kansas resident with $60 a month of interest and dividends from countable resources has $60 of unearned income
+    under the regulation, because the amount is over $50. SSI methods count none of it. At $45 a month neither reading
+    counts anything.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: open
+  note: >-
+    Open, with no ruling. PolicyEngine leaves interest and dividends out for Kansas at every amount, which follows SSI
+    methods. The plan's disregard names interest only, and the regulation and the manual name dividends too. At
+    ordinary rates of return a person within a low resource limit earns far less than $50 a month, so the readings
+    differ mainly in groups with a higher resource limit; those limits were not read for this entry. Also not read are
+    the plan's Non-MAGI Methodologies unit and its pages for the categorically needy aged, blind and disabled groups.
+- id: us-nj:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does New Jersey count interest and dividends from countable resources as unearned income for aged, blind
+    and disabled Medicaid, as N.J.A.C. 10:71-5.4(a)9 says, although its state plan applies only the methods of the SSI
+    program, which exclude them?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(1)(B) and (r)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: 42 CFR 435.601(b)(2) and (d)(2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.601
+  - kind: plan
+    citation: "New Jersey Medicaid State Plan, Attachment 2.6-A pages 7a, 9 and 10 and Supplement 8a #page 83,85-86,151-154"
+    url: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/state-plan/Attachment2_Eligibility.pdf#page=83
+  - kind: regulation
+    citation: "N.J.A.C. 10:71-5.1(b), 5.3(a) and 5.4(a) #page 223,231-233,237-238"
+    url: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_71%20%20MEDICAID%20ONLY.PDF#page=223
+  - kind: regulation
+    citation: "N.J.A.C. 10:72-4.1(a) and 4.4(a) #page 56,65"
+    url: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_72%20NEW%20JERSEY%20CARE%20SPECIAL%20MEDICAID%20PROGRAMS%20MANUAL.PDF#page=56
+  - kind: regulation
+    citation: N.J.A.C. 10:70-4.6(a)
+    url: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_70%20MEDICALLY%20NEEDY%20PROGRAM.PDF#page=57
+  readings:
+    statute: >-
+      The state plan, Attachment 2.6-A page 7a, marks "The methods of the SSI program only" for the countable income
+      of aged individuals, "including aged individuals with incomes up to the Federal poverty level described in
+      section 1902(m)(1) of the Act". Page 9 marks the same choice for blind individuals, and page 10 marks "The
+      methods of the SSI program" for disabled individuals. Supplement 8a, the more liberal methods, has no interest
+      or dividend item. 42 U.S.C. 1396a(m)(1)(B) measures income "as determined under section 1382a of this title for
+      purposes of the supplemental security income program", and (r)(2)(A) says the income methodology "may be less
+      restrictive, and shall be no more restrictive, than the methodology" of the SSI program. 42 CFR 435.601(d)(2)
+      repeats the limit "(except in States using more restrictive requirements than SSI)". 42 U.S.C. 1382a(b)(23)
+      excludes "interest or dividend income from resources" that are "not excluded under section 1382b(a)" or are
+      "excluded pursuant to Federal law other than section 1382b(a)".
+    other: >-
+      N.J.A.C. 10:71-5.4(a) says "Any income which is not specifically excluded under the provisions of N.J.A.C.
+      10:71-5.3 shall be includable in the determination of countable income", and paragraph 9 says "Dividends,
+      interest, and royalties shall be included as unearned income." N.J.A.C. 10:71-5.3(a) opens "Only the following
+      income shall be excluded in the determination of countable income", and its only interest item is paragraph 17,
+      "Interest on or appreciation in value of burial funds excluded from consideration as resources". N.J.A.C.
+      10:72-4.4(a) applies the "rules applicable to income in Medicaid Only--Aged, Blind, and Disabled (see N.J.A.C.
+      10:71-5)" to the group at 100 percent of the poverty guideline, and N.J.A.C. 10:70-4.6(a) applies them to the
+      medically needy.
+  example: >-
+    In 2026 a person aged 70 living alone with $1,340 a month of Social Security and $15 a month of interest on $3,600
+    of savings has $1,320 of countable income under SSI methods after the $20 exclusion, within the $1,330 limit at
+    100 percent of the poverty guideline. The regulation counts $1,335, $5 over the limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: open
+  note: >-
+    Open, with no ruling. PolicyEngine leaves interest and dividends out for New Jersey, which follows the plan's SSI
+    methods. N.J.A.C. 10:71-5.3 and 5.4 were last amended effective December 18, 1995, before the federal exclusion
+    took effect in 2004. The plan pages carry transmittals of 1991 and 1992, and they are scanned images in a file the
+    state posted in May 2024. Not read for this entry are N.J.S.A. 30:4D, the division's Medicaid Communications, plan
+    amendments later than that file, and how county boards apply the rule.
+- id: us-wa:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington count interest and dividends as unearned income for SSI-related Apple Health, as the Health
+    Care Authority's Treatment of Income chart shows, although WAC 182-512-0860(26) excludes any interest or dividend?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: WAC 182-512-0860(26)
+    url: https://app.leg.wa.gov/WAC/default.aspx?cite=182-512-0860
+  - kind: regulation
+    citation: WAC 182-512-0700(3)
+    url: https://app.leg.wa.gov/WAC/default.aspx?cite=182-512-0700
+  - kind: plan
+    citation: "Washington Medicaid State Plan, Attachment 2.6-A pages 7a, 9 and 10 #page 78,80-81"
+    url: https://www.hca.wa.gov/assets/SP_Att_2_Coverage_and_Eligibility.pdf#page=78
+  - kind: manual
+    citation: Washington Health Care Authority, Apple Health eligibility manual, Treatment of Income chart (revised
+      October 23, 2026)
+    url: https://www.hca.wa.gov/free-or-low-cost-health-care/i-help-others-apply-and-access-apple-health/treatment-income-chart
+  readings:
+    statute: >-
+      WAC 182-512-0860(26) says "Any interest or dividend is excluded as income, except for the community spouse of an
+      institutionalized person". WAC 182-512-0700(3) says "The agency follows income and resource methodologies of the
+      supplemental security income (SSI) program defined in federal law when determining eligibility for apple health
+      SSI-related medical or medicare savings programs unless the agency adopts rules that are less restrictive than
+      those of the SSI program." The state plan, Attachment 2.6-A pages 7a, 9 and 10, marks SSI methods "and/or any
+      more liberal methods described in Supplement 8a to ATTACHMENT 2.6-A" for aged, blind and disabled individuals.
+      42 U.S.C. 1382a(b)(23) excludes "interest or dividend income from resources" that are "not excluded under
+      section 1382b(a)" or are "excluded pursuant to Federal law other than section 1382b(a)".
+    other: >-
+      The Treatment of Income chart has the row "Dividends or Interest" with "Unearned" in its "SSI-related medical"
+      column, where other rows of that column say "Excluded". Read alone, the chart counts dividends and interest as
+      unearned income.
+  example: >-
+    A Washington resident aged 70 with $1,800 in a savings account earns $6 a month of interest. WAC 182-512-0860(26)
+    leaves the $6 out of countable income. The chart's row, read alone, adds $6 of unearned income, which changes the
+    result only when the person's other countable income is within $6 of the limit of the group being tested.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: open
+  note: >-
+    Open, with no ruling. PolicyEngine leaves interest and dividends out for Washington, as the regulation does. The
+    same manual's page for WAC 182-512-0860 reproduces the exclusion, so the manual disagrees with itself. The
+    regulation still counts the interest part of sales contract payments under WAC 182-512-0700(4)(c), and the inputs
+    do not identify those payments. Supplement 8a of the plan was searched and has no general interest or dividend
+    item.
