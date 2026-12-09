@@ -13,12 +13,13 @@ values:
     # "Supplemental Security Income (SSI)".
     - ssi
     # "Retirement / pension benefits": pensions and annuities, retirement
-    # account distributions, military retirement pay and Railroad Retirement
-    # annuities.
+    # account distributions, military retirement pay, Railroad Retirement
+    # annuities and survivor pensions and annuities.
     - pension_income
     - retirement_distributions
     - military_retirement_income
     - railroad_benefits
+    - survivor_benefits
     # "General Assistance benefits": reported amounts. The formula adds the
     # modeled state cash programs.
     - general_assistance
@@ -40,15 +41,18 @@ values:
     - workers_compensation
     # "Veterans Administration (VA) benefits".
     - veterans_benefits
+    # "One-time lump-sum payments, such as rebates/credits, winnings from
+    # lotteries, refund deposits, etc.". Other lump sums have no input.
+    - gambling_winnings
 
 # The plan leaves these rows empty, so they are not counted: loans, savings
 # account balances, jury duty compensation, income from the Workforce
 # Investment Act and work study programs, insurance payments made to repay a
 # bill, retirement account balances, income tax refunds and stipends. The
-# plan has no row for survivor benefits other than Social Security or for
-# capital gains.
-# The plan also ticks mortgage or sales contract payments, one-time lump-sum
-# payments and legal settlements, which have no input.
+# plan has no row for capital gains, estate and trust income or other
+# reported income (miscellaneous_income).
+# The plan also ticks mortgage or sales contract payments and legal
+# settlements, which have no input.
 metadata:
   unit: list
   period: year

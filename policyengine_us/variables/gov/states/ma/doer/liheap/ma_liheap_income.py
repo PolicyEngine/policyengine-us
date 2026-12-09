@@ -10,15 +10,14 @@ class ma_liheap_income(Variable):
     defined_for = StateCode.MA
     documentation = (
         "Annual gross household income counted for the Massachusetts Home "
-        "Energy Assistance Program. The state plan's countable income "
-        "checklist is the only published list of income types, so each "
-        "counted source maps to a ticked row. Wages count before deductions, "
-        "and each net business, rental and other source is floored at zero. "
-        "Earnings of members under 18 are excluded. Social Security counts "
-        "before the Medicare premium is taken out. State cash assistance "
-        "(TAFDC, EAEDC and the state supplement to SSI) counts as income. "
-        "Capital gains are not counted. Supply this amount directly when the "
-        "detailed program amount is known."
+        "Energy Assistance Program. Each counted source maps to a row ticked "
+        "in the state plan's countable income checklist. Wages count before "
+        "deductions, and each net business, rental and other source is "
+        "floored at zero. Earnings of members under 18 are excluded. Social "
+        "Security counts before the Medicare premium is taken out. State "
+        "cash assistance (TAFDC, EAEDC and the state supplement to SSI) "
+        "counts as income. Capital gains are not counted. Supply this amount "
+        "directly when the detailed program amount is known."
     )
     reference = (
         "https://www.mass.gov/info-details/learn-about-home-energy-assistance-heap",

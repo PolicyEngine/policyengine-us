@@ -2,17 +2,19 @@
 # ticked rows counted. Social Security counts before the Medicare premium is
 # taken out ("Including MediCare deduction").
 
-- name: Case 1, wages count before deductions.
+- name: Case 1, wages and self-employment income count before deductions.
   period: 2026
   absolute_error_margin: 0.01
   input:
     state_code: MA
     age: 40
     employment_income: 24_000
+    self_employment_income: 6_000
   output:
-    ma_liheap_income: 24_000
+    # 24,000 + 6,000 = 30,000
+    ma_liheap_income: 30_000
 
-- name: Case 2, a business loss does not offset wages.
+- name: Case 2, a business loss and a rental loss do not offset wages.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -20,10 +22,11 @@
     age: 40
     employment_income: 12_000
     self_employment_income: -3_000
+    rental_income: -2_000
   output:
     ma_liheap_income: 12_000
 
-- name: Case 3, a minor's wages are excluded and the parent's child support counts.
+- name: Case 3, wages of a 17-year-old are excluded and wages of an 18-year-old count.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -33,20 +36,24 @@
         employment_income: 12_000
         child_support_received: 3_000
       person2:
-        age: 16
+        age: 17
         employment_income: 2_000
+      person3:
+        age: 18
+        employment_income: 4_000
     spm_units:
       spm_unit:
-        members: [person1, person2]
+        members: [person1, person2, person3]
         ma_tafdc: 0
         ma_eaedc: 0
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3]
         state_code: MA
   output:
-    # 12,000 wages + 3,000 child support; the 16-year-old's 2,000 is left out.
-    ma_liheap_income: 15_000
+    # 12,000 wages + 3,000 child support + the 18-year-old's 4,000.
+    # The 17-year-old's 2,000 is left out.
+    ma_liheap_income: 19_000
 
 - name: Case 4, Social Security counts before the Medicare Part B premium is taken out.
   period: 2026
@@ -97,7 +104,20 @@
   output:
     ma_liheap_income: 6_000
 
-- name: Case 7, each listed unearned source counts in full.
+- name: Case 7, EAEDC counts in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 50
+    ssi: 0
+    ma_state_supplement: 0
+    # One person, living arrangement A: 12 * 441.10.
+    ma_eaedc: 5_293.20
+  output:
+    ma_liheap_income: 5_293.20
+
+- name: Case 8, each listed unearned source counts in full.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -124,11 +144,13 @@
     disability_benefits: 16_000
     workers_compensation: 17_000
     veterans_benefits: 18_000
+    survivor_benefits: 19_000
+    gambling_winnings: 20_000
   output:
-    # 1,000 + 2,000 + ... + 18,000 = 171,000
-    ma_liheap_income: 171_000
+    # 1,000 + 2,000 + ... + 20,000 = 210,000
+    ma_liheap_income: 210_000
 
-- name: Case 8, income types with no ticked plan row are not counted.
+- name: Case 9, income types with no ticked plan row are not counted.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -137,12 +159,13 @@
     ssi: 0
     ma_state_supplement: 0
     ma_eaedc: 0
-    survivor_benefits: 3_000
+    estate_income: 3_000
+    miscellaneous_income: 2_000
     long_term_capital_gains: 10_000
   output:
     ma_liheap_income: 0
 
-- name: Case 9, the Massachusetts income calculation is zero outside Massachusetts.
+- name: Case 10, the Massachusetts income calculation is zero outside Massachusetts.
   period: 2026
   absolute_error_margin: 0.01
   input:
