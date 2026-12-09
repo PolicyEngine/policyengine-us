@@ -64,3 +64,49 @@
     household_income_ami_ratio: 0.7
   output:
     residential_efficiency_electrification_rebate: 4_000
+
+- name: Over 80% of AMI in Illinois, energy savings of 17%, uses the state average without an input override.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    residential_efficiency_electrification_retrofit_expenditures: 10_000
+    residential_efficiency_electrification_retrofit_energy_savings: 340
+    current_home_energy_use: 2_000
+    household_income_ami_ratio: 1
+    state_code: IL
+  output:
+    # Illinois average: 34,587 / 12 = 2,882.25 kWh-equivalent per month.
+    # Payment rate: $2,000 / (20% x 2,882.25) = $3.4695 per kWh saved.
+    # Savings-based amount: 340 x $2,000 / 576.45 = $1,179.63.
+    # Cost-based amount: 50% x $10,000 = $5,000.
+    residential_efficiency_electrification_rebate: 1_179.63
+
+- name: Under 80% of AMI in Hawaii, energy savings of 16%, uses the state average without an input override.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    residential_efficiency_electrification_retrofit_expenditures: 10_000
+    residential_efficiency_electrification_retrofit_energy_savings: 160
+    current_home_energy_use: 1_000
+    household_income_ami_ratio: 0.7
+    state_code: HI
+  output:
+    # Hawaii average: 9,847 / 12 = 820.58 kWh-equivalent per month.
+    # Payment rate: $4,000 / (20% x 820.58) = $24.373 per kWh saved.
+    # Savings-based amount: 160 x $4,000 x 12 / (20% x 9,847) = $3,899.66.
+    # Cost-based amount: 80% x $10,000 = $8,000.
+    residential_efficiency_electrification_rebate: 3_899.66
+
+- name: Over 80% of AMI in Illinois, energy savings of 17%, project cost limit binds.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    residential_efficiency_electrification_retrofit_expenditures: 2_000
+    residential_efficiency_electrification_retrofit_energy_savings: 340
+    current_home_energy_use: 2_000
+    household_income_ami_ratio: 1
+    state_code: IL
+  output:
+    # Savings-based amount: $1,179.63 (as above).
+    # Cost-based amount: 50% x $2,000 = $1,000.
+    residential_efficiency_electrification_rebate: 1_000

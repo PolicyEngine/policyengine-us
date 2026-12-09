@@ -10,4 +10,4 @@ class ct_agi(Variable):
     defined_for = StateCode.CT
 
     adds = ["adjusted_gross_income", "ct_additions"]
-    subtracts = ["ct_agi_subtractions"]
+    subtracts = ["ct_subtractions"]
