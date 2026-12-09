@@ -363,14 +363,14 @@
     state_code: [ME, ME, ME, ME, ME]
     age: [40, 40, 40, 40, 40]
     county: [KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME, KENNEBEC_COUNTY_ME]
-    heating_type: [WOOD, OTHER, WOOD, OTHER, FUEL_OIL]
+    heating_type: [WOOD, OTHER, WOOD, OTHER, ELECTRICITY]
     me_heap_heats_with_wood_pellets: [true, true, false, false, true]
     me_heap_income_multiplier: [1, 1, 1, 1, 1]
   output:
     # Base 8 + stick-built 3 + Kennebec 1 = 12, plus: wood pellet 4 = 16 (reported
     # as WOOD or OTHER); cordwood 3 = 15; OTHER without pellets, biobrick 3 = 15;
-    # oil 4 = 16, since the pellet input is ignored for FUEL_OIL.
-    me_heap_points: [16, 16, 15, 15, 16]
+    # electricity 8 = 20, since the pellet input is ignored for ELECTRICITY.
+    me_heap_points: [16, 16, 15, 15, 20]
 
 - name: Case 15, the pellet row raises fractional adjusted points across a rounding boundary in 2027.
   period: 2027

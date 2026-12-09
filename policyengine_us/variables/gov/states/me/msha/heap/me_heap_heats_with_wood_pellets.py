@@ -6,12 +6,14 @@ class me_heap_heats_with_wood_pellets(Variable):
     entity = SPMUnit
     definition_period = YEAR
     default_value = False
+    defined_for = StateCode.ME
     label = "Maine HEAP household heats primarily with wood pellets"
     documentation = (
         "Whether the household's primary heating fuel is wood pellets, which "
         "have their own Fuel Source row in the Maine HEAP points matrix. "
         "heating_type has no pellet value, so a pellet household reports WOOD "
-        "(with its pellet bill in wood_expense) or OTHER and sets this input. "
+        "(with its pellet bill in wood_expense) or OTHER (with its bill in "
+        "other_heating_fuel_expense) and sets this input. "
         "It is ignored for any other heating_type."
     )
     reference = (
