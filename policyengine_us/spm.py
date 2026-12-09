@@ -681,7 +681,8 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Core switches the baseline system after cloning its populations.
+        # Bind this simulation's populations, holders and system to its own
+        # policy, and those of any branch core built while constructing it.
         self._rebind_holders()
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
@@ -922,7 +923,9 @@ class SPMSimulationMixin:
         where the stored input is still whatever the caller supplied. Record it
         on this simulation's own provider and on its branches', because a
         reform simulation's baseline arm is handed a separate provider that
-        never sees an input of its own.
+        never sees an input of its own. Core builds that arm only when
+        current-law values are first needed, so the arm also records the
+        inputs it holds when it is built (``_build_current_law_simulation``).
         """
         holder = self.get_holder("county_fips")
         periods = (
@@ -942,6 +945,20 @@ class SPMSimulationMixin:
                 )
                 if record is not None:
                     record(year, array)
+
+    def _build_current_law_simulation(self):
+        """Core's current-law copy, given the county input types it holds.
+
+        Core builds a reform simulation's baseline arm the first time
+        current-law values are needed, after this simulation's constructor and
+        ``set_input`` have recorded which county inputs were not text, and
+        gives it the provider ``_prepare_spm_system`` made for it, which has
+        recorded nothing. The arm keeps the inputs this simulation holds, so
+        it records them from its own holder.
+        """
+        current_law = super()._build_current_law_simulation()
+        current_law._record_county_input_types()
+        return current_law
 
     def _simulation_family(self):
         """This simulation and every branch that reads the same inputs."""
