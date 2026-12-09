@@ -5031,8 +5031,44 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12053
   state: unreviewed
   note: The unearned source list leaves out financial_assistance (cash help from friends or relatives outside the
-    household). One-time lump-sum payments have no input. The plan's tick boxes are not in the PDF text layer; they
+    household) and gambling_winnings, which the plan's lump-sum row calls "winnings from lotteries". Other one-time
+    lump-sum payments have no input. The plan's tick boxes are not in the PDF text layer; they
     were read from page images.
+- id: us-il:liheap-social-security-medicare-premium
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does Illinois LIHEAP count Social Security before the Medicare premium is taken out, although the state
+    plan ticks "Excluding MediCare deduction"?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 defines household income as "Gross income received by all
+      members of the household who are residing in the household at the time of application", and its "Income does
+      not include" list names no Medicare premium.
+    other: Plan 1.9 ticks "Social Security Administration (SSA) benefits" with "Excluding MediCare deduction" in FY2026
+      and FY2027, which counts the benefit net of the premium.
+  example: A person with $24,000 of Social Security who pays the 2026 standard Part B premium of $202.90 a month has
+    $24,000 of household income under 47 Ill. Adm. Code 100.30 and $21,565.20 under the plan's election.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: unreviewed
+  note: The unearned source list counts social_security in full. The plan's tick boxes are not in the PDF text layer;
+    they were read from page images.
 - id: us-il:msp-exemption-applicant-without-income
   program: medicare-savings-programs
   years:

@@ -7,6 +7,11 @@ values:
   2025-10-01:
     - total_unemployment_compensation
     - strike_benefits
+    # The rule counts gross income and its list names no Medicare premium, so
+    # the benefit counts before the premium is taken out. The plan ticks
+    # "Excluding MediCare deduction".
+    # Candidate: us-il:liheap-social-security-medicare-premium until registered.
+    - social_security
     - ssi
     # Pensions and annuities, retirement account distributions and military
     # retirement pay. The plan's "Other" note names Railroad Retirement
@@ -34,14 +39,19 @@ values:
     - child_support_received
     - interest_income
     - ordinary_dividend_income
+    # Estate and trust income and other reported income are gross income that
+    # the exclusion list does not name.
+    - estate_income
+    - miscellaneous_income
 
-# Social Security is added in the formula, net of the Medicare Part B premium.
 # Not counted, because the rule's list excludes them: "Gifts"
 # (financial_assistance; the plan ticks "Cash gifts", candidate
-# us-il:liheap-gifts-and-one-time-payments), "One-time payments", "Sale of
-# property" and "Sale of house or car" (capital gains), "Tax refunds",
-# "Loans", "Scholarships, subsistence amounts or student grants", "Food
-# Stamps" and "Earned income of dependent minors (children under 18)".
+# us-il:liheap-gifts-and-one-time-payments), "One-time payments"
+# (gambling_winnings, which the plan's lump-sum row calls "winnings from
+# lotteries"), "Sale of property" and "Sale of house or car" (capital gains),
+# "Tax refunds", "Loans", "Scholarships, subsistence amounts or student
+# grants", "Food Stamps" and "Earned income of dependent minors (children
+# under 18)".
 metadata:
   unit: list
   period: year

@@ -40,21 +40,22 @@
 
 # Model year 2026 uses the 2025 one-person guideline, 15,650. The 30-day band
 # tops are 652, 1,304 and 1,956.
-# 24,000 - 2,434.80 = 21,565.20, or 1,797.10 a month: above 1,304 and at most
-# 1,956, so band 3.
-- name: Case 4, Social Security net of the Part B premium sets the band.
+# Social Security of 24,000 counts in full: 2,000 a month, above 1,956, so
+# band 4.
+- name: Case 4, Social Security before the Part B premium sets the band.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     state_code: IL
     age: 67
     ssi: 0
     il_aabd: 0
     social_security_retirement: 24_000
-    # 2026 standard premium: 12 * 202.90.
+    # 2026 standard premium: 12 * 202.90. It is not deducted.
     medicare_part_b_premium: 2_434.80
   output:
-    il_liheap_countable_income: 21_565.20
-    il_liheap_income_bracket: 3
+    il_liheap_countable_income: 24_000
+    il_liheap_income_bracket: 4
 
 # SSI at the 2026 federal benefit rate, 12 * 994 = 11,928, is 994 a month:
 # above 652 and at most 1,304, so band 2.

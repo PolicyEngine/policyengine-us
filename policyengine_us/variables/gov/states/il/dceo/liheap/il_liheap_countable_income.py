@@ -14,9 +14,9 @@ class il_liheap_countable_income(Variable):
         "for twelve times the rule's 30-day income. Wages count before "
         "deductions, and each net business, rental and other source is "
         "floored at zero. Earnings of members under 18 are excluded. Social "
-        "Security counts net of the Medicare Part B premium, as the state "
-        "plan elects. TANF and Aid to the Aged, Blind or Disabled count as "
-        "income. Gifts, one-time payments and capital gains are not counted. "
+        "Security counts before the Medicare premium is taken out. TANF and "
+        "Aid to the Aged, Blind or Disabled count as income. Gifts, one-time "
+        "payments and capital gains are not counted. "
         "Supply this amount directly when the detailed program amount is "
         "known."
     )
@@ -41,14 +41,7 @@ class il_liheap_countable_income(Variable):
         unearned = 0
         for source in p.sources.unearned:
             unearned = unearned + max_(person(source, period), 0)
-        # Plan section 1.9 ticks "Excluding MediCare deduction" for Social
-        # Security, so each person's benefit counts net of the Part B premium
-        # that person pays. medicare_part_b_premium is zero for a person not
-        # enrolled and excludes any share a Medicare Savings Program pays.
-        social_security = max_(person("social_security", period), 0)
-        premium = person("medicare_part_b_premium", period)
-        net_social_security = max_(social_security - premium, 0)
-        personal_income = where(adult, earned, 0) + unearned + net_social_security
+        personal_income = where(adult, earned, 0) + unearned
         # TANF and Aid to the Aged, Blind or Disabled are gross income that
         # the rule's list does not name, and plan section 1.9 ticks TANF and
         # General Assistance benefits. Each grant is added once per SPM unit.
