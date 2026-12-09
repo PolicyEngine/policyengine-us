@@ -505,6 +505,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             person("medicaid_ltss_csra_override", period), dtype=np.float32
         )
         csra_ov_explicit = csra_ov_v >= 0
+        ri_csra_alias = (state == states.RI) & csra_ov_explicit
+        selected_csra_f32 = np.where(ri_csra_alias, csra_ov_v, csra_f32)
         direct_csra_override_mask = direct_csra_override_mask | csra_ov_explicit
         csra_reformed = False
         var_fn = None
@@ -718,7 +720,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 person.simulation._cast_formula_result(fb_arr, var_obj)
             )
 
-        base_csra64 = _recover_cents_legacy(csra)
+        base_csra64 = _recover_cents_legacy(selected_csra_f32)
         if direct_csra_period and np.any(~direct_csra_override_mask):
             var_default = float(getattr(var_obj, "default_value", 0.0))
             var_end = getattr(var_obj, "end", None)
@@ -805,8 +807,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         _csra_eff_res = np.where(csra_ov_explicit, _csra_ov_res, _csra_dir_res)
         base_csra64 = np.where(
             direct_csra_override_mask & (_csra_eff_res != 0.0),
-            np.asarray(csra, dtype=np.float32).astype(np.float64)
-            + _csra_eff_res.astype(np.float64),
+            selected_csra_f32.astype(np.float64) + _csra_eff_res.astype(np.float64),
             base_csra64,
         )
         csra64 = where(
@@ -1704,7 +1705,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 _recover_cents(co_prior_award),
                 float(p.federal.csra.maximum),
             ),
-            effective_csra64,
+            where(ri_csra_alias, csra64, effective_csra64),
         )
         raw_awaiting_transfer = person(
             "medicaid_ltss_csra_resources_awaiting_transfer", period
@@ -2129,7 +2130,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_initial64 = where(
             exact_snapshot_active,
             exact_snapshot_csra64,
-            where(is_batch4_state | b4_csra_exact_mask, csra_u64, csra64),
+            where(
+                (is_batch4_state | b4_csra_exact_mask) & ~ri_csra_alias,
+                csra_u64,
+                csra64,
+            ),
         )
         initial_limit64 = csra_initial64 + ak_additional_csra64 + resource_limit64
         ordinary_initial_eligible = np.where(

@@ -339,6 +339,13 @@ def _should_invalidate_ltss(var_name, sim=None):
 
 COUNTABLE_INCOME_VAR = "medicaid_ltss_countable_income"
 COUNTABLE_INCOME_OVERRIDE_VAR = "medicaid_ltss_countable_income_override"
+_INCOME_COMPANIONS = frozenset(
+    (COUNTABLE_INCOME_OVERRIDE_VAR, *DIRECT_GROSS_OVERRIDE_MAP.values())
+)
+_INCOME_COMPANION_BY_SOURCE = {
+    COUNTABLE_INCOME_VAR: COUNTABLE_INCOME_OVERRIDE_VAR,
+    **DIRECT_GROSS_OVERRIDE_MAP,
+}
 MN_EXPENSES_VAR = "medicaid_ltss_medically_needy_expenses"
 MN_EXPENSES_MARKER_VAR = "medicaid_ltss_medically_needy_expenses_explicit_marker"
 VA_OLD_BILLS_VAR = "va_medicaid_ltss_prior_period_unpaid_medical_bills"
@@ -1293,8 +1300,8 @@ def preprocess_ltss_mn_situation(
         ]
 
     # 0. Record Batch 9 per-person explicit markers (_ALL_MARKER_MAP, incl. axes)
-    #    BEFORE sparse redirection pops/rewrites COUNTABLE_INCOME/GROSS_U/GROSS_E/CSRA,
-    #    and redirect 2026+ unreformed CSRA inputs/axes into CSRA_OVERRIDE_VAR.
+    #    before redirecting sparse income inputs to their companion variables.
+    #    CSRA and its alias remain independent inputs.
     b9_axis_periods = {pk: {vk: set() for vk in _ALL_MARKER_MAP} for pk in person_keys}
     if axes_list is not None:
         for dim in axes_list:
@@ -2014,6 +2021,15 @@ def preprocess_ltss_mn_situation(
                     (qit_var, _canon_period_str(default_period)), set()
                 ).add(p_idx)
 
+        for companion in _INCOME_COMPANIONS:
+            raw_companion = p_data.get(companion)
+            if isinstance(raw_companion, dict):
+                p_data[companion] = {
+                    _canon_period_str(key): value
+                    for key, value in raw_companion.items()
+                    if value is not None
+                }
+
         for var_name, res_name in PRECISION_RESIDUAL_MAP.items():
             if var_name not in p_data:
                 continue
@@ -2547,6 +2563,63 @@ def install_ltss_mn_input_hooks():
             cur = parent
         return sim_obj
 
+    def _builder_companion_mask(sim, variable_name, period):
+        count = sim.populations["person"].count
+        situation = getattr(sim, "_ltss_builder_input", None) or getattr(
+            sim, "situation_input", None
+        )
+        people = situation.get("people") if isinstance(situation, dict) else None
+        if not isinstance(people, dict) or not people or count % len(people):
+            return np.zeros(count, dtype=bool)
+        default_period = (
+            getattr(sim, "_ltss_builder_default_period", None)
+            or getattr(sim, "default_input_period", None)
+            or getattr(sim, "default_period", None)
+        )
+        period_key = str(period)
+        default_matches = _canon_period_str(default_period) == period_key
+        base_mask = np.zeros(len(people), dtype=bool)
+        for index, inputs in enumerate(people.values()):
+            if not isinstance(inputs, dict):
+                continue
+            value = inputs.get(variable_name)
+            if isinstance(value, dict):
+                base_mask[index] = any(
+                    item is not None and _canon_period_str(key) == period_key
+                    for key, item in value.items()
+                )
+            else:
+                base_mask[index] = value is not None and default_matches
+
+        for dimension in situation.get("axes") or ():
+            for axis in dimension:
+                if axis.get("name") != variable_name:
+                    continue
+                index = axis.get("index", 0)
+                if (
+                    0 <= index < len(base_mask)
+                    and _canon_period_str(axis.get("period") or default_period)
+                    == period_key
+                ):
+                    base_mask[index] = True
+        return np.tile(base_mask, count // len(base_mask))
+
+    def _explicit_companion_mask(sim, holder, period, branch):
+        if period in holder.get_input_periods(branch_name=branch):
+            stored_branch = holder._branch_storing(period, branch)
+            masks = getattr(sim, "_ltss_explicit_companion_override_masks", {})
+            variable_name = holder.variable.name
+            recorded = masks.get((variable_name, period, stored_branch))
+            if recorded is not None:
+                return recorded
+            if stored_branch == "default":
+                return _builder_companion_mask(sim, variable_name, period)
+        return np.zeros(sim.populations["person"].count, dtype=bool)
+
+    def _record_companion_mask(sim, variable_name, period, branch, mask):
+        masks = sim.__dict__.setdefault("_ltss_explicit_companion_override_masks", {})
+        masks[(variable_name, period, branch)] = mask
+
     _WATCHED_SET_INPUT_VARS = frozenset(
         set(PRECISION_RESIDUAL_MAP)
         | set(CARRY_FORWARD_VAR_BITS)
@@ -2721,7 +2794,16 @@ def install_ltss_mn_input_hooks():
             except (TypeError, ValueError, OverflowError, SyntaxError):
                 residual = None
         call_array = norm_scalar_arr if norm_scalar_arr is not None else array
+        record_inherited_write = False
+        if is_noop_write and var_name in _INCOME_COMPANIONS:
+            explicit = _explicit_companion_mask(sim, holder, p_norm_np, branch_name)
+            is_noop_write = bool(np.all(explicit))
+            record_inherited_write = is_noop_write and not holder._stores(
+                p_norm_np, branch_name
+            )
         result = set_input(holder, period, call_array, branch_name)
+        if record_inherited_write:
+            _record_companion_mask(sim, var_name, p_norm_np, branch_name, explicit)
         if is_noop_write and var_name not in (
             "medicaid_ltss_is_hospital_inpatient",
             "medicaid_ltss_setting",
@@ -3075,67 +3157,13 @@ def install_ltss_mn_input_hooks():
                     )
                     set_input(bmk_holder, yr_by, np.ones(n_p, dtype=bool), branch_name)
 
-            def _explicit_companion_ov_mask(ov_nm_chk):
-                n_p_ov = sim.populations["person"].count
-                mask = np.zeros(n_p_ov, dtype=bool)
-                ov_h_chk = sim.get_holder(ov_nm_chk)
-                if period_obj not in set(
-                    ov_h_chk.get_input_periods(branch_name=branch_name)
-                ):
-                    return mask
-                _exp_masks = getattr(
-                    sim, "_ltss_explicit_companion_override_masks", None
-                )
-                if isinstance(_exp_masks, dict):
-                    _m_b = _exp_masks.get((ov_nm_chk, period_obj, branch_name))
-                    if _m_b is not None and len(_m_b) == n_p_ov:
-                        mask |= np.asarray(_m_b, dtype=bool)
-                _sit_in = getattr(sim, "situation_input", None) or getattr(
-                    sim, "_ltss_builder_input", None
-                )
-                _ppl_in = _sit_in.get("people") if isinstance(_sit_in, dict) else None
-                if isinstance(_ppl_in, dict):
-                    _def_p_raw = getattr(sim, "default_input_period", None) or getattr(
-                        sim, "default_period", None
-                    )
-                    for _p_i, _pd in enumerate(_ppl_in.values()):
-                        if _p_i >= n_p_ov or not isinstance(_pd, dict):
-                            continue
-                        if ov_nm_chk not in _pd:
-                            continue
-                        _ov_v = _pd[ov_nm_chk]
-                        if isinstance(_ov_v, dict):
-                            for _ok, _ov_val in _ov_v.items():
-                                if _ov_val is None:
-                                    continue
-                                try:
-                                    if pe_periods.period(str(_ok)) == period_obj:
-                                        mask[_p_i] = True
-                                        break
-                                except Exception:
-                                    pass
-                        elif _ov_v is not None and _def_p_raw is not None:
-                            try:
-                                if pe_periods.period(str(_def_p_raw)) == period_obj:
-                                    mask[_p_i] = True
-                            except Exception:
-                                pass
-                return mask
-
-            if var_name in (
-                COUNTABLE_INCOME_OVERRIDE_VAR,
-                GROSS_U_OVERRIDE_VAR,
-                GROSS_E_OVERRIDE_VAR,
-                CSRA_OVERRIDE_VAR,
-            ):
-                _exp_masks = getattr(
-                    sim, "_ltss_explicit_companion_override_masks", None
-                )
-                if not isinstance(_exp_masks, dict):
-                    _exp_masks = {}
-                    sim._ltss_explicit_companion_override_masks = _exp_masks
-                _exp_masks[(var_name, period_obj, branch_name)] = np.ones(
-                    sim.populations["person"].count, dtype=bool
+            if var_name in _INCOME_COMPANIONS:
+                _record_companion_mask(
+                    sim,
+                    var_name,
+                    period_obj,
+                    branch_name,
+                    np.ones(sim.populations["person"].count, dtype=bool),
                 )
             if (
                 var_name == ABD_VAR
@@ -3152,125 +3180,54 @@ def install_ltss_mn_input_hooks():
                     set_input(
                         abmk_holder, yr_abd, np.ones(n_p, dtype=bool), branch_name
                     )
+            companion = _INCOME_COMPANION_BY_SOURCE.get(var_name)
             if (
-                var_name == COUNTABLE_INCOME_VAR
+                companion in sim.tax_benefit_system.variables
                 and arr64 is not None
-                and _is_2026_or_later(str(period_obj))
-                and not _is_var_reformed(
-                    sim.tax_benefit_system, COUNTABLE_INCOME_VAR, period_obj=period_obj
-                )
-                and COUNTABLE_INCOME_OVERRIDE_VAR in sim.tax_benefit_system.variables
-            ):
-                _ci_exp_mask = _explicit_companion_ov_mask(
-                    COUNTABLE_INCOME_OVERRIDE_VAR
-                )
-                if not np.all(_ci_exp_mask):
-                    ov_holder = sim.get_holder(COUNTABLE_INCOME_OVERRIDE_VAR)
-                    if not ov_holder.variable.is_neutralized:
-                        new_ov_f32 = arr64.astype(np.float32)
-                        if np.any(_ci_exp_mask):
-                            cur_ov_arr = ov_holder.get_array(
-                                period_obj, branch_name=branch_name
-                            )
-                            if cur_ov_arr is None:
-                                cur_ov_f32 = np.full(
-                                    len(_ci_exp_mask),
-                                    ov_holder.variable.default_value,
-                                    dtype=np.float32,
-                                )
-                            else:
-                                cur_ov_f32 = np.asarray(cur_ov_arr, dtype=np.float32)
-                            new_ov_f32 = np.where(_ci_exp_mask, cur_ov_f32, new_ov_f32)
-                        set_input(
-                            ov_holder,
-                            period,
-                            new_ov_f32,
-                            branch_name,
-                        )
-                        ov_res_name = PRECISION_RESIDUAL_MAP.get(
-                            COUNTABLE_INCOME_OVERRIDE_VAR
-                        )
-                        if (
-                            residual is not None
-                            and ov_res_name in sim.tax_benefit_system.variables
-                        ):
-                            ov_res_h = sim.get_holder(ov_res_name)
-                            if not ov_res_h.variable.is_neutralized:
-                                new_res = residual
-                                if np.any(_ci_exp_mask):
-                                    cur_res_arr = ov_res_h.get_array(
-                                        period_obj, branch_name=branch_name
-                                    )
-                                    cur_res_f32 = (
-                                        np.asarray(cur_res_arr, dtype=np.float32)
-                                        if cur_res_arr is not None
-                                        else np.zeros(
-                                            len(_ci_exp_mask), dtype=np.float32
-                                        )
-                                    )
-                                    new_res = np.where(
-                                        _ci_exp_mask, cur_res_f32, residual
-                                    )
-                                set_input(ov_res_h, period, new_res, branch_name)
-            if (
-                var_name in DIRECT_GROSS_OVERRIDE_MAP
-                and arr64 is not None
+                and (var_name != COUNTABLE_INCOME_VAR or _is_2026_or_later(period_obj))
                 and not _is_var_reformed(
                     sim.tax_benefit_system, var_name, period_obj=period_obj
                 )
             ):
-                gross_ov_var = DIRECT_GROSS_OVERRIDE_MAP[var_name]
-                if gross_ov_var in sim.tax_benefit_system.variables:
-                    _g_exp_mask = _explicit_companion_ov_mask(gross_ov_var)
-                    if not np.all(_g_exp_mask):
-                        gov_holder = sim.get_holder(gross_ov_var)
-                        if not gov_holder.variable.is_neutralized:
-                            new_gov_f32 = arr64.astype(np.float32)
-                            if np.any(_g_exp_mask):
-                                cur_gov_arr = gov_holder.get_array(
+                override = sim.get_holder(companion)
+                explicit = _explicit_companion_mask(
+                    sim, override, period_obj, branch_name
+                )
+                if not override.variable.is_neutralized and not np.all(explicit):
+                    overrides = arr64.astype(np.float32)
+                    if np.any(explicit):
+                        current = override.get_array(
+                            period_obj, branch_name=branch_name
+                        )
+                        if current is None:
+                            current = override.variable.default_value
+                        overrides = np.where(explicit, current, overrides)
+                    set_input(override, period, overrides, branch_name)
+                    _record_companion_mask(
+                        sim, companion, period_obj, branch_name, explicit
+                    )
+                    precision = PRECISION_RESIDUAL_MAP[companion]
+                    if (
+                        residual is not None
+                        and precision in sim.tax_benefit_system.variables
+                    ):
+                        precision_holder = sim.get_holder(precision)
+                        if not precision_holder.variable.is_neutralized:
+                            precision_values = residual
+                            if np.any(explicit):
+                                current_precision = precision_holder.get_array(
                                     period_obj, branch_name=branch_name
                                 )
-                                cur_gov_f32 = (
-                                    np.asarray(cur_gov_arr, dtype=np.float32)
-                                    if cur_gov_arr is not None
-                                    else np.full(
-                                        len(_g_exp_mask),
-                                        gov_holder.variable.default_value,
-                                        dtype=np.float32,
-                                    )
-                                )
-                                new_gov_f32 = np.where(
-                                    _g_exp_mask, cur_gov_f32, new_gov_f32
+                                precision_values = np.where(
+                                    explicit,
+                                    current_precision
+                                    if current_precision is not None
+                                    else 0,
+                                    residual,
                                 )
                             set_input(
-                                gov_holder,
-                                period,
-                                new_gov_f32,
-                                branch_name,
+                                precision_holder, period, precision_values, branch_name
                             )
-                            gov_res_name = PRECISION_RESIDUAL_MAP.get(gross_ov_var)
-                            if (
-                                residual is not None
-                                and gov_res_name in sim.tax_benefit_system.variables
-                            ):
-                                gov_res_h = sim.get_holder(gov_res_name)
-                                if not gov_res_h.variable.is_neutralized:
-                                    new_gres = residual
-                                    if np.any(_g_exp_mask):
-                                        cur_gres_arr = gov_res_h.get_array(
-                                            period_obj, branch_name=branch_name
-                                        )
-                                        cur_gres_f32 = (
-                                            np.asarray(cur_gres_arr, dtype=np.float32)
-                                            if cur_gres_arr is not None
-                                            else np.zeros(
-                                                len(_g_exp_mask), dtype=np.float32
-                                            )
-                                        )
-                                        new_gres = np.where(
-                                            _g_exp_mask, cur_gres_f32, residual
-                                        )
-                                    set_input(gov_res_h, period, new_gres, branch_name)
             if (
                 var_name in _ALL_MARKER_MAP
                 and var_name not in (AGE_VAR, STUDENT_REG_VAR)
@@ -3316,6 +3273,55 @@ def install_ltss_mn_input_hooks():
             except Exception:
                 return cand_p == del_p
 
+        def _clear_companion_masks(sim, variable_name, period, branch):
+            masks = getattr(sim, "_ltss_explicit_companion_override_masks", None)
+            if not masks:
+                return
+            for key in tuple(masks):
+                name, month, stored_branch = key
+                if (
+                    name == variable_name
+                    and stored_branch == branch
+                    and _period_matches_delete(month, period)
+                ):
+                    del masks[key]
+
+        def _delete_synthesized_companion(sim, variable_name, period, branch):
+            override = sim.get_holder(variable_name)
+            precision_name = PRECISION_RESIDUAL_MAP[variable_name]
+            precision = (
+                sim.get_holder(precision_name)
+                if precision_name in sim.tax_benefit_system.variables
+                else None
+            )
+            for month in override.get_input_periods(branch_name=branch):
+                if not _period_matches_delete(month, period) or not override._stores(
+                    month, branch
+                ):
+                    continue
+                explicit = _explicit_companion_mask(sim, override, month, branch)
+                if np.all(explicit):
+                    continue
+                preserve_explicit = bool(np.any(explicit))
+                for stored in (override, precision):
+                    if stored is None:
+                        continue
+                    if preserve_explicit:
+                        values = stored._get_array_from_storage(month, branch)
+                        if values is None:
+                            continue
+                        updated = np.where(
+                            explicit, values, stored.variable.default_value
+                        )
+                        set_input(stored, month, updated, branch)
+                    else:
+                        orig_delete_arrays(stored, month, branch_name=branch)
+                    _evict_fast_cache(sim, stored.variable.name, month)
+                if preserve_explicit:
+                    _record_companion_mask(sim, variable_name, month, branch, explicit)
+                else:
+                    _clear_companion_masks(sim, variable_name, month, branch)
+
         def _branch_owns_stored_array(holder_obj, p_check, bn_check):
             try:
                 return holder_obj._get_array_from_storage(p_check, bn_check) is not None
@@ -3343,18 +3349,7 @@ def install_ltss_mn_input_hooks():
                 res_name = PRECISION_RESIDUAL_MAP.get(var_name)
                 if res_name is not None:
                     companions.append(res_name)
-                if var_name == COUNTABLE_INCOME_VAR:
-                    companions.append(COUNTABLE_INCOME_OVERRIDE_VAR)
-                    ov_rn = PRECISION_RESIDUAL_MAP.get(COUNTABLE_INCOME_OVERRIDE_VAR)
-                    if ov_rn is not None:
-                        companions.append(ov_rn)
-                elif var_name in DIRECT_GROSS_OVERRIDE_MAP:
-                    ov_gv = DIRECT_GROSS_OVERRIDE_MAP[var_name]
-                    companions.append(ov_gv)
-                    ov_grn = PRECISION_RESIDUAL_MAP.get(ov_gv)
-                    if ov_grn is not None:
-                        companions.append(ov_grn)
-                elif var_name == MN_EXPENSES_VAR:
+                if var_name == MN_EXPENSES_VAR:
                     companions.append(MN_EXPENSES_MARKER_VAR)
                 elif var_name == VA_OLD_BILLS_VAR:
                     companions.append(VA_OLD_BILLS_MARKER_VAR)
@@ -3371,8 +3366,6 @@ def install_ltss_mn_input_hooks():
                 sparse_comp = SPARSE_EXPLICIT_MARKER_MAP.get(var_name)
                 if sparse_comp is not None:
                     companions.append(sparse_comp)
-                if var_name == CSRA_VAR:
-                    companions.append(CSRA_OVERRIDE_VAR)
                 if (
                     var_name in _ALL_MARKER_MAP
                     and _ALL_MARKER_MAP[var_name] not in companions
@@ -3382,6 +3375,13 @@ def install_ltss_mn_input_hooks():
                 try:
                     sim_bn = getattr(sim, "branch_name", "default")
                     eff_bn = target_bn if target_bn is not None else sim_bn
+                    if var_name in _INCOME_COMPANIONS:
+                        _clear_companion_masks(sim, var_name, p_obj, eff_bn)
+                    income_companion = _INCOME_COMPANION_BY_SOURCE.get(var_name)
+                    if income_companion in sim.tax_benefit_system.variables:
+                        _delete_synthesized_companion(
+                            sim, income_companion, p_obj, eff_bn
+                        )
                     # Delete companions on the exact target branch FIRST so
                     # any precision residuals rebuilt by carry-forward below
                     # are never discarded immediately after being restored.
@@ -4237,6 +4237,10 @@ def install_ltss_mn_input_hooks():
             return
         if not force and getattr(dst_sim, "_ltss_meta_initialized", False):
             return
+        if hasattr(src_sim, "_ltss_explicit_companion_override_masks"):
+            dst_sim._ltss_explicit_companion_override_masks = dict(
+                src_sim._ltss_explicit_companion_override_masks
+            )
         if (
             not getattr(src_sim, "_ltss_ever_computed", False)
             and not getattr(src_sim, "_ltss_has_any_input", False)
