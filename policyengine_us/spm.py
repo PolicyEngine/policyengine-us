@@ -1194,6 +1194,11 @@ class SPMSimulationMixin:
             else None
         )
 
+        # Slots are captured and remapped by exact household id. A repeated
+        # household id is not refused here: that belongs to a US dataset id
+        # contract, which does not exist yet. With repeats, a captured slot
+        # applies to every household that shares the id, and a captured
+        # constraint keeps the last such row's values.
         def _resolve_hh_ids_for_year(hh_h, hh_ps, phh_h, phh_ps, y_str: str, fallback):
             hh_arr = None
             if hh_h is not None:
