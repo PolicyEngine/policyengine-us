@@ -1427,12 +1427,17 @@ class TestZeroUpratingIndex:
 # Default horizon
 # ---------------------------------------------------------------------------
 
+# The default horizon comes from CPI-U's shipped file. Rent uprates by CPI-U
+# less food and energy (``MICRODATA_UPRATING_OVERRIDES``), so these tests
+# give their mock rent CPI-U itself, to see the replacement's values age it.
+CPI_U_UPRATING = "gov.bls.cpi.cpi_u"
+
 
 class TestDefaultHorizon:
     def test_an_in_memory_cpi_u_keeps_the_shipped_horizon(self):
         """A reform can replace gov.bls.cpi.cpi_u with a Parameter that has
         no YAML file. The default horizon stays the shipped file's, and the
-        replacement's values still age rent."""
+        replacement's values still age a variable uprated by CPI-U."""
         from policyengine_us.system import system as default_system
 
         shipped = _get_default_end_year(default_system)
@@ -1668,8 +1673,8 @@ class TestDefaultHorizonFromTheShippedFile:
     def test_a_file_backed_cpi_u_keeps_the_shipped_horizon(self, tmp_path):
         """A reform can replace gov.bls.cpi.cpi_u with a Parameter read from
         another YAML file, here one that ends in 2030. The default horizon
-        stays the shipped file's, and the replacement's values still age
-        rent, which holds its 2030 value after 2030."""
+        stays the shipped file's, and the replacement's values still age a
+        variable uprated by CPI-U, which holds its 2030 value after 2030."""
         import yaml
         from policyengine_core.parameters import Parameter
 
