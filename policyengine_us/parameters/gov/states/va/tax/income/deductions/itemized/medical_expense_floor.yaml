@@ -1,8 +1,8 @@
 description: Virginia allows itemized medical expenses above this share of federal adjusted gross income.
 values:
-  # Virginia has used the 10% floor since 2019 (2019 Schedule A
-  # instructions). The 2024 date is where PolicyEngine's worksheet path
-  # starts; earlier years keep the federal medical deduction.
+  # Va. Code 58.1-301(B)(6) sets the 10% floor for 2017 and from 2019. The
+  # 2024 date is where PolicyEngine's worksheet path starts; earlier years
+  # keep the federal medical deduction.
   2024-01-01: 0.1
 metadata:
   unit: /1

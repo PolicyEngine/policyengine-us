@@ -512,7 +512,8 @@
 
 - name: Virginia recomputes charity with conformity AGI in the limited worksheet
   period: 2025
-  absolute_error_margin: 0.01
+  # Float32 spacing is 0.03 above $262,144, so allow ten cents.
+  absolute_error_margin: 0.1
   input:
     state_code: VA
     filing_status: SINGLE
