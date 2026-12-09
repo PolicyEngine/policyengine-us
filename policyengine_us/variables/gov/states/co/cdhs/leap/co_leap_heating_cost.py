@@ -28,10 +28,11 @@ class co_leap_heating_cost(Variable):
         # It cannot identify actual prior November-April history.
         # Explicit zero does not trigger a missing-history flat rate.
         expense = max_(spm_unit("heating_expense", period), 0)
-        # No Colorado source lists solar heat. A solar home is treated as
-        # electric: heating_expense reads its electric bill, and the rate
-        # tables have no solar column, so it takes the electric share and
-        # the electric rates.
+        # Inference: no Colorado source lists solar heat. A solar home is
+        # treated as electric for its bill and heat in rent: heating_expense
+        # reads its electric bill, and it takes the electric share and the
+        # electric rent standard. Neither flat-rate chart prints a solar
+        # column, so a solar home has no flat rate.
         electric = (fuel == fuels.ELECTRICITY) | (fuel == fuels.SOLAR)
         propane = fuel == fuels.PROPANE
         wood = fuel == fuels.WOOD
@@ -42,13 +43,14 @@ class co_leap_heating_cost(Variable):
         oil_kerosene_coal = (
             (fuel == fuels.FUEL_OIL) | (fuel == fuels.KEROSENE) | (fuel == fuels.COAL)
         )
-        # Step C applies to every Step A cost basis (Step G), so the
-        # electric rent standard and electric flat rate also take the share.
+        # Inference: Step C applies to every Step A cost basis (Step G), so
+        # the electric rent standard and electric flat rate also take the
+        # share.
         electric_share = where(electric, p.electric_heat_share[dwelling], 1)
 
         rent = p.heat_in_rent
-        # The heat-in-rent chart has no wood-gathering column; gathered
-        # wood included in rent uses the wood column.
+        # Inference: the heat-in-rent chart has no wood-gathering column;
+        # gathered wood included in rent uses the wood column.
         included_cost = select(
             [
                 fuel == fuels.NATURAL_GAS,
@@ -69,13 +71,16 @@ class co_leap_heating_cost(Variable):
             default=0,
         )
 
+        # The manual prints two flat-rate charts. The LEAP 2026-2027 Rates
+        # handout governs; the Section 5 chart still shows 2025-2026 values.
+        # A fuel with no flat-rate column, including solar, has no flat rate.
         flat = p.flat_rate
         flat_cost = select(
             [
                 fuel == fuels.NATURAL_GAS,
                 propane & bottles,
                 propane,
-                electric,
+                fuel == fuels.ELECTRICITY,
                 wood & gathered,
                 wood,
                 oil_kerosene_coal,
@@ -93,7 +98,8 @@ class co_leap_heating_cost(Variable):
         )
         # An EHHC comes only from an approved vendor; otherwise the flat
         # rate applies (9 CCR 2503-7 3.750.1 and 3.758.47 Step A.2).
-        # Gathered wood has no vendor, so it always takes the flat rate.
+        # Inference: gathered wood has no vendor, so it always takes the
+        # flat rate.
         vendor_cost = spm_unit("co_leap_vendor_heating_cost_available", period)
         uses_flat_rate = ~vendor_cost | (wood & gathered)
         direct_cost = where(uses_flat_rate, flat_cost, expense)

@@ -809,9 +809,9 @@
     co_leap_eligible: [false, true]
     co_leap: [0, 900]
 
-# FY2027 flat-rate awards. Rates: Colorado 2026–27 LEAP Training Operations Manual, LEAP 2026–2027 Rates handout,
-# PDF pages 5-6: https://drive.google.com/file/d/1Mi5cX6cmtm9u0hX1GkMFpg7M-bIzjg3J/view#page=5
-# Size-one limit 3,774*12 = 45,288 (PDF page 5); one cent a month above it is ineligible.
+# FY2027 flat-rate awards. Rates: Colorado 2026–27 LEAP Training Operations Manual, LEAP 2026–2027 Rates handout:
+# https://drive.google.com/file/d/1Mi5cX6cmtm9u0hX1GkMFpg7M-bIzjg3J/view#page=5
+# Size-one limit 3,774*12 = 45,288; one cent a month above it is ineligible.
 # Income 45,288 is above 175% FPG, so the contribution is 30%; awards clip to 200-1,000.
 # 1: gathered wood, mobile home, no income: 200.
 # 2: gathered wood at the limit: 200*0.7 = 140, raised to the 200 minimum.
