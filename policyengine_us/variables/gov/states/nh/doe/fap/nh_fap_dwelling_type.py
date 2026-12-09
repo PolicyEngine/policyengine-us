@@ -17,4 +17,4 @@ class nh_fap_dwelling_type(Variable):
     label = "New Hampshire FAP dwelling type"
     reference = "https://www.energy.nh.gov/sites/g/files/ehbemt551/files/inline-documents/sonh/fuel-assistance-program-procedures-manual.pdf#page=77"
     # The single-family/modular default is a modeling assumption. Private
-    # rented rooms require room-use details absent from the bedroom proxy.
+    # rented rooms require room-use details; enter them through rooms.
