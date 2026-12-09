@@ -494,3 +494,38 @@
   output:
     id_liheap_estimated_heating_cost: [875, 977]
     id_liheap: [183, 132]
+
+- name: Case 23, FY2027 renters paying heat as a designated portion of rent receive the fuel and area amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  # IDAPA 16.03.08.200.07 and FY2027 plan 2.3 (page 9): heating costs paid directly or
+  # through rent. The PY26 chart has no rent column, so the fuel and area cell applies.
+  # Ada gas: 977 / 16_283 = 6.0001% is medium (127); 977 / 16_284 = 5.9997% is low (122).
+  # Bannock electricity: 1_455 / 40_000 = 3.64% is low (378); age 60 adds the 25 bonus.
+  # Heat in rent without a designated portion still receives nothing.
+  input:
+    state_code: [ID, ID, ID, ID]
+    county: [ADA_COUNTY_ID, ADA_COUNTY_ID, BANNOCK_COUNTY_ID, ADA_COUNTY_ID]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, ELECTRICITY, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true, true]
+    id_liheap_heat_designated_in_rent: [true, true, true, false]
+    age: [40, 40, 60, 40]
+    id_liheap_countable_income: [16_283, 16_284, 40_000, 16_283]
+    id_liheap_income_eligible: [true, true, true, true]
+  output:
+    id_liheap: [127, 122, 403, 0]
+
+- name: Case 24, FY2025 heat in rent paid the rent column with or without a designated portion.
+  period: 2025
+  absolute_error_margin: 0.01
+  # PY25 chart Rent column: 75 for any fuel, burden and area.
+  input:
+    state_code: [ID, ID]
+    county: [BANNOCK_COUNTY_ID, BANNOCK_COUNTY_ID]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    heat_expense_included_in_rent: [true, true]
+    id_liheap_heat_designated_in_rent: [true, false]
+    id_liheap_countable_income: [8_000, 8_000]
+    id_liheap_income_eligible: [true, true]
+  output:
+    id_liheap: [75, 75]

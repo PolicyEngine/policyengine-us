@@ -1,3 +1,49 @@
+- name: Fresno foster youth qualifies starting January 2022
+  period: 2022-01
+  input:
+    state_code: {2021: CA, 2022: CA}
+    county_str: {2021: FRESNO_COUNTY_CA, 2022: FRESNO_COUNTY_CA}
+    age: {2021: 19, 2022: 19}
+    is_in_foster_care: {2021-12: true, 2022-01: true}
+    current_pregnancy_month: {2021-12: 7, 2022-01: 7}
+  output:
+    ca_la_expectant_parent_payment_eligible:
+      2021-12: false
+      2022-01: true
+    ca_la_expectant_parent_payment:
+      2021-12: 0  # 0 eligible months before launch, so $0.
+
+- name: Apply the launch and pregnancy limits separately to each person
+  period: 2022-01
+  input:
+    people:
+      month_eight:
+        age: {2021: 19, 2022: 19}
+        is_in_foster_care: {2021-12: true, 2022-01: true}
+        current_pregnancy_month: {2021-12: 7, 2022-01: 8}
+      month_nine:
+        age: {2021: 20, 2022: 20}
+        is_in_foster_care: {2021-12: true, 2022-01: true}
+        current_pregnancy_month: {2021-12: 8, 2022-01: 9}
+      month_zero:
+        age: {2021: 19, 2022: 19}
+        is_in_foster_care: {2021-12: true, 2022-01: true}
+        current_pregnancy_month: {2021-12: 0, 2022-01: 0}
+      negative_month:
+        age: {2021: 19, 2022: 19}
+        is_in_foster_care: {2021-12: true, 2022-01: true}
+        current_pregnancy_month: {2021-12: -1, 2022-01: -1}
+    households:
+      home:
+        members: [month_eight, month_nine, month_zero, negative_month]
+        state_code: {2021: CA, 2022: CA}
+  output:
+    ca_la_expectant_parent_payment_eligible:
+      2021-12: [false, false, false, false]  # 0 eligible before launch.
+      2022-01: [true, true, false, false]  # Months 8 and 9 meet the month 7 minimum.
+    ca_la_expectant_parent_payment:
+      2021-12: [0, 0, 0, 0]  # 0 eligible months per person, so $0 each.
+
 - name: Pregnancy month 6 does not qualify in Los Angeles
   period: 2022-01
   input:

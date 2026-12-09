@@ -1,0 +1,9 @@
+description: Rhode Island institutional Medicaid LTSS special income limit as a multiple of the federal SSI individual benefit rate (300%).
+values:
+  2026-01-01: 3.0
+metadata:
+  unit: /1
+  label: Rhode Island Medicaid LTSS special income limit rate
+  reference:
+    - title: Rhode Island Code of Regulations, 210-RICR-50-00-6 § 6.4(C)(2)
+      href: https://rules.sos.ri.gov/regulations/part/210-50-00-6

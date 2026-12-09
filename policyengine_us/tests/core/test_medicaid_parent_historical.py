@@ -38,7 +38,8 @@ TN_MONTHLY = (
     4557,
     4693,
 )
-# Utah DAR 43706, R414-303-4, Table 1.
+# Utah DAR 43706, R414-303-4(3); Utah Medicaid Manual Table VII (2026).
+# Section 440-5(C)(1)(b) excludes PCR from the five-point disregard.
 UT_MONTHLY = (
     438,
     544,
@@ -315,6 +316,7 @@ def expected_limit(year, state, size, group):
         if year < 2020:
             return 0.60
         monthly = UT_MONTHLY[min(size, 16) - 1] + max(size - 16, 0) * 62
+        return monthly * 12 / guideline
     else:
         table = VA_MONTHLY[year][GROUPS.index(group)]
         monthly = table[min(size, 8) - 1] + max(size - 8, 0) * table[8]
@@ -363,8 +365,9 @@ def test_historical_limits_bound_income_and_preserve_size_schedules(year, size, 
     first, additional = FPG[year]
     guideline = first + (size - 1) * additional
     next_guideline = guideline + additional
-    current_allowance = (actual[::3] - 0.05) * guideline
-    next_allowance = (actual[2::3] - 0.05) * next_guideline
+    disregards = np.array([0.05, 0 if year == 2020 else 0.05, 0.05, 0.05, 0.05])
+    current_allowance = (actual[::3] - disregards) * guideline
+    next_allowance = (actual[2::3] - disregards) * next_guideline
     # Allow five cents when converting the computed FPG ratios back to dollars.
     assert np.all(next_allowance + 0.05 >= current_allowance)
     current_effective = np.ceil(np.round(actual[::3] * guideline / 12, 2)) * 12
@@ -413,6 +416,12 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
     if year < 2018:
         # Keep Utah's existing 0.49 input before the historical correction.
         expected[states.index("UT")] = 0.49
+    elif year >= 2021:
+        # Utah's fixed PCR standards continue in agency Table VII.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = UT_MONTHLY[min(size, 16) - 1] + max(size - 16, 0) * 62
+        expected[states.index("UT")] = monthly * 12 / guideline
     mo_limit = simulation.calculate("mo_mhf_parent_income_limit", year)
     for index, state in enumerate(states):
         if state == "MO":
