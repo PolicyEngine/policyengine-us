@@ -8795,52 +8795,53 @@ def reconcile_us_household_frame_for_scoping(
     if not target_cols:
         return hh_df.copy()
 
-    def _norm_us_id_key(val: Any) -> Any:
-        if isinstance(val, bytes):
-            val = val.decode("utf-8", errors="replace")
-        if isinstance(val, str):
-            s = val.strip()
-            if s.isdigit():
-                return int(s)
-            try:
-                f = float(s)
-                if f.is_integer():
-                    return int(f)
-            except ValueError:
-                pass
-            return s
-        if isinstance(val, (int, np.integer)) and not isinstance(val, bool):
-            return int(val)
-        if isinstance(val, (float, np.floating)):
-            return int(val) if float(val).is_integer() else float(val)
-        return str(val).strip()
+    def _exact_household_ids(frame_df, yr: Any) -> list[Any]:
+        """Return a frame's household ids as given, or raise.
+
+        Multi-year scoping matches households by exact id: "1", "001" and 1
+        are three households, and no type or zero-padding normalisation runs.
+        """
+        if "household_id" not in frame_df.columns:
+            raise GeographyConflictError(
+                f"household_id column missing from the {yr} US scoping frame; "
+                "multi-year scoping matches households by exact household_id."
+            )
+        ids_as_given = frame_df["household_id"].to_numpy(dtype=object).tolist()
+        seen_in_frame: set[Any] = set()
+        for hid in ids_as_given:
+            if (
+                hid is None
+                or not pd.api.types.is_hashable(hid)
+                or (pd.api.types.is_scalar(hid) and bool(pd.isna(hid)))
+            ):
+                raise GeographyConflictError(
+                    f"household_id={hid!r} in the {yr} US scoping frame is "
+                    "null or unhashable; multi-year scoping matches households "
+                    "by exact household_id."
+                )
+            if hid in seen_in_frame:
+                raise GeographyConflictError(
+                    f"household_id={hid!r} appears more than once in the {yr} "
+                    "US scoping frame; multi-year scoping matches households "
+                    "by exact household_id."
+                )
+            seen_in_frame.add(hid)
+        return ids_as_given
 
     def _build_minimal_single(
         yr: int,
         frame,
         aligned_ids: list[Any] | None = None,
-        aligned_norm_ids: list[Any] | None = None,
     ) -> USSingleYearDataset:
         df_f = pd.DataFrame(frame)
-        if aligned_ids is not None and "household_id" in df_f.columns:
-            raw_col = df_f["household_id"].to_numpy(dtype=object).tolist()
-            exact_idx = pd.Index(raw_col, dtype=object)
-            aligned_idx = pd.Index(aligned_ids, dtype=object)
-            if exact_idx.is_unique and exact_idx.isin(aligned_idx).all():
-                df_f = df_f.copy()
-                df_f.index = exact_idx
-                df_f = df_f.reindex(aligned_idx).reset_index(drop=True)
-            elif aligned_norm_ids is not None:
-                norm_idx = pd.Index([_norm_us_id_key(v) for v in raw_col], dtype=object)
-                target_norm_idx = pd.Index(aligned_norm_ids, dtype=object)
-                if norm_idx.is_unique:
-                    df_f = df_f.copy()
-                    df_f.index = norm_idx
-                    df_f = df_f.reindex(target_norm_idx).reset_index(drop=True)
-                else:
-                    df_f = df_f.reset_index(drop=True)
-            else:
-                df_f = df_f.reset_index(drop=True)
+        if aligned_ids is not None:
+            # The caller built aligned_ids from every year's exact ids, so
+            # each id here is in it: rows move to their household's slot.
+            df_f = df_f.copy()
+            df_f.index = pd.Index(_exact_household_ids(df_f, yr), dtype=object)
+            df_f = df_f.reindex(pd.Index(aligned_ids, dtype=object)).reset_index(
+                drop=True
+            )
             ids = np.arange(1, len(df_f) + 1, dtype=np.int64)
             df_f["household_id"] = ids
         else:
@@ -9177,55 +9178,35 @@ def reconcile_us_household_frame_for_scoping(
             marital_unit=pd.DataFrame({"marital_unit_id": ids}),
         )
 
-    hh_ids_raw = (
-        hh_df["household_id"].to_numpy(dtype=object).tolist()
-        if "household_id" in hh_df.columns
-        else list(range(1, n_hh + 1))
-    )
-    aligned_id_list: list[Any] | None = None
-    aligned_norm_list: list[Any] | None = None
+    target_surrogate = np.arange(1, n_hh + 1, dtype=np.int64)
     if multi_year_hh and len(multi_year_hh) > 1 and int(year) in multi_year_hh:
-        # Align every annual frame by household_id before building USMultiYearDataset
-        # so reordered or mixed-type IDs across years never cross-contaminate households.
-        # Only collapse distinct raw IDs via numeric normalization when every year has
-        # unique normalized IDs (so distinct ["1", "001"] in the same year stay separate).
-        year_id_lists: list[list[Any]] = []
-        for _, frm in sorted(multi_year_hh.items()):
-            frm_pdf = pd.DataFrame(frm)
-            if "household_id" in frm_pdf.columns:
-                year_id_lists.append(
-                    frm_pdf["household_id"].to_numpy(dtype=object).tolist()
+        # Align every annual frame by exact household_id before building
+        # USMultiYearDataset, so reordered rows never cross-contaminate
+        # households. A household may be absent from some years (its rows stay
+        # empty there); a missing column, a null or repeated id, or a target
+        # id found in no year raises.
+        aligned_id_list: list[Any] = []
+        seen_ids: set[Any] = set()
+        for yr_k, frm in sorted(multi_year_hh.items()):
+            for hid in _exact_household_ids(pd.DataFrame(frm), yr_k):
+                if hid not in seen_ids:
+                    seen_ids.add(hid)
+                    aligned_id_list.append(hid)
+        exact_pos = {hid: idx + 1 for idx, hid in enumerate(aligned_id_list)}
+        target_ids = _exact_household_ids(hh_df, year)
+        for hid in target_ids:
+            if hid not in exact_pos:
+                raise GeographyConflictError(
+                    f"household_id={hid!r} in the {year} US scoping frame "
+                    "matches no household_id in multi_year_hh; scoping matches "
+                    "households by exact household_id."
                 )
-        can_use_norm = bool(year_id_lists) and all(
-            len({_norm_us_id_key(v) for v in ys}) == len(ys) for ys in year_id_lists
+        target_surrogate = np.array(
+            [exact_pos[hid] for hid in target_ids], dtype=np.int64
         )
-        all_id_list: list[Any] = []
-        seen_exact: set[Any] = set()
-        seen_norm: set[Any] = set()
-        for ys in year_id_lists:
-            for hid in ys:
-                if hid in seen_exact:
-                    continue
-                if can_use_norm:
-                    nk = _norm_us_id_key(hid)
-                    if nk in seen_norm:
-                        continue
-                    seen_norm.add(nk)
-                seen_exact.add(hid)
-                all_id_list.append(hid)
-        if all_id_list:
-            aligned_id_list = all_id_list
-            aligned_norm_list = (
-                [_norm_us_id_key(v) for v in all_id_list] if can_use_norm else None
-            )
         ds_obj: Any = USMultiYearDataset(
             datasets=[
-                _build_minimal_single(
-                    int(yr_k),
-                    frm,
-                    aligned_ids=aligned_id_list,
-                    aligned_norm_ids=aligned_norm_list,
-                )
+                _build_minimal_single(int(yr_k), frm, aligned_ids=aligned_id_list)
                 for yr_k, frm in sorted(multi_year_hh.items())
             ]
         )
@@ -9233,25 +9214,6 @@ def reconcile_us_household_frame_for_scoping(
         ds_obj = USMultiYearDataset(datasets=[_build_minimal_single(int(year), hh_df)])
 
     ms = Microsimulation(dataset=ds_obj)
-    if aligned_id_list is not None:
-        exact_pos = {hid: idx + 1 for idx, hid in enumerate(aligned_id_list)}
-        norm_pos = (
-            {nk: idx + 1 for idx, nk in enumerate(aligned_norm_list)}
-            if aligned_norm_list is not None
-            else {}
-        )
-        target_surrogate = np.array(
-            [
-                exact_pos.get(
-                    hid,
-                    norm_pos.get(_norm_us_id_key(hid), -1) if norm_pos else -1,
-                )
-                for hid in hh_ids_raw
-            ],
-            dtype=np.int64,
-        )
-    else:
-        target_surrogate = np.arange(1, n_hh + 1, dtype=np.int64)
     order = pd.Index(ms.populations["household"].ids).get_indexer(target_surrogate)
     out = hh_df.copy()
     for col in sorted(target_cols):
