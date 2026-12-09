@@ -2781,6 +2781,17 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_day=1,
     )
 
+    # CPI-U less food and energy (February values, last projection year
+    # 2036), as for CPI-U. Non-food, non-energy expense inputs such as rent,
+    # child care and tuition use this as their uprater.
+    extend_parameter_values(
+        parameters.gov.bls.cpi.cpi_u_less_food_and_energy,
+        last_projected_year=2036,
+        end_year=END_YEAR,
+        period_month=2,
+        period_day=1,
+    )
+
     # Arkansas uses capped positive CPI-U changes over September-August
     # windows, independently of the shared IRS chained CPI index.
     extend_ar_income_tax_uprating(parameters, end_year=END_YEAR)

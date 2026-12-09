@@ -15,6 +15,7 @@ class ny_heap_dwelling_type(Variable):
     default_value = NYHEAPDwellingType.STANDARD
     entity = SPMUnit
     definition_period = YEAR
+    defined_for = StateCode.NY
     label = "New York HEAP dwelling arrangement"
     # PDF pages 45, 46, 47; 18 NYCRR 393.4(c)(3)-(4).
     reference = (
