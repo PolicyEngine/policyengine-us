@@ -160,6 +160,7 @@ CASH_PAYMENTS = [
     ("nj_property_tax_relief", "tax_unit", "NJ", 2026),
     ("ny_drive_clean_rebate", "household", "NY", 2026),
     # Property tax and rent refunds paid outside the income tax.
+    ("co_ptc_rebate", "tax_unit", "CO", 2026),
     ("mn_homestead_credit_refund", "tax_unit", "MN", 2026),
     ("mt_property_tax_rebate", "tax_unit", "MT", 2024),
     ("nd_renters_refund", "tax_unit", "ND", 2026),
