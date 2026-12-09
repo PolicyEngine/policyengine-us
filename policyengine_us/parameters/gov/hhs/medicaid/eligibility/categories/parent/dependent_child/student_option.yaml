@@ -163,6 +163,7 @@ AK:
 # Moot: Alabama's S25 leaves the option unchecked (AL 14-0005-MM1),
 # and its current admin code applies an under-19 age limit with no
 # student condition (see age_limit.yaml).
+# Candidate: us-al:medicaid-parent-dependent-child-age until registered.
 AL:
   2014-01-01: false
 # Sourced: Arkansas's S25 leaves the student option unchecked (AR
@@ -198,6 +199,7 @@ FL:
 # Moot: Georgia applies an under-19 age limit with no student
 # condition (see age_limit.yaml). Its S25 leaves the student option
 # unchecked (GA-13-0020-MM1).
+# Candidate: us-ga:medicaid-parent-dependent-child-age until registered.
 GA:
   2014-01-01: false
 # Sourced: Hawaii's S25 checks the student option (HI-13-0007-MM1).
@@ -206,6 +208,7 @@ GA:
 # 18-year-old full-time student counts under either text, so the value
 # follows the page. Whether an 18-year-old who is not a student counts
 # is the age_limit.yaml question; that file holds 18 for Hawaii.
+# Candidate: us-hi:medicaid-parent-dependent-child-age until registered.
 HI:
   2014-01-01: true
 # Sourced: Iowa's S25 checks the student option (IA-15-0005, effective
@@ -221,6 +224,7 @@ ID:
 # Code 120.312(d), last amended in 1983 for AFDC-MANG cases, still
 # lists a child who is "age 18 and a full time high school senior";
 # the value follows the newer S25 page.
+# Candidate: us-il:medicaid-parent-student-option until registered.
 IL:
   2014-01-01: false
 # Sourced: Indiana's S25 leaves the student option unchecked
@@ -234,6 +238,7 @@ IN:
 # Guard: if Kansas's age_limit is ever returned to 18, flip this to
 # true - the stored false would otherwise silently drop the state's
 # actual S25 election.
+# Candidate: us-ks:medicaid-parent-dependent-child-age until registered.
 KS:
   2014-01-01: false
 # Sourced: Kentucky's S25 leaves the student option unchecked
@@ -241,6 +246,7 @@ KS:
 # 07/01/2024, covers a parent or caretaker relative of "a child under
 # the age of 19" with no student condition, while age_limit.yaml holds
 # 18 for Kentucky. The value is false under either text.
+# Candidate: us-ky:medicaid-parent-dependent-child-age until registered.
 KY:
   2014-01-01: false
 # Sourced: Louisiana's S25 checks the student option (LA 13-49).
@@ -256,6 +262,7 @@ LA:
 # Guard: if Massachusetts's age_limit is ever returned to 18, read the
 # page in force before setting this value - the 2014 page elects the
 # option, and the stored false would otherwise silently drop it.
+# Candidate: us-ma:medicaid-parent-dependent-child-age until registered.
 MA:
   2014-01-01: false
 # Sourced: Maryland's S25 checks the student option (MD-18-0005,
@@ -266,6 +273,7 @@ MA:
 # 18-year-old full-time student counts under either text, so the value
 # follows the page. Whether an 18-year-old who is not a student counts
 # is the age_limit.yaml question; that file holds 18 for Maryland.
+# Candidate: us-md:medicaid-parent-dependent-child-age until registered.
 MD:
   2014-01-01: true
 # Sourced: Maine's S25 checks the student option (ME-14-0016-MM1,
@@ -281,6 +289,7 @@ MI:
 # full-time student counts under either text, so the value follows the
 # page. Whether an 18-year-old who is not a student counts is the
 # age_limit.yaml question; that file holds 18 for Minnesota.
+# Candidate: us-mn:medicaid-parent-dependent-child-age until registered.
 MN:
   2014-01-01: true
 # Sourced: Missouri elects the option (DSS Manual § 1810.020.20.20),
@@ -300,6 +309,7 @@ MS:
 # counts under either text, so the value follows the page. Whether an
 # 18-year-old who is not a student counts is the age_limit.yaml
 # question; that file holds 18 for Montana.
+# Candidate: us-mt:medicaid-parent-dependent-child-age until registered.
 MT:
   2014-01-01: true
 # Sourced: North Carolina's S25 leaves the student option unchecked
@@ -335,6 +345,7 @@ NM:
 # full-time student counts under either text, so the value follows the
 # page. Whether an 18-year-old who is not a student counts is the
 # age_limit.yaml question; that file holds 18 for Nevada.
+# Candidate: us-nv:medicaid-parent-dependent-child-age until registered.
 NV:
   2014-01-01: true
 # Sourced: New York's S25 checks the student option (NY-13-0053-MM1).
@@ -405,6 +416,7 @@ WA:
 # expected to complete before 19. (The BadgerCare Plus Handbook §
 # 2.2.1.3 paraphrase omits the full-time qualifier; the statute and
 # state plan control.)
+# Candidate: us-wi:medicaid-parent-student-option-full-time until registered.
 WI:
   2014-01-01: true
 # Sourced: West Virginia's S25 leaves the student option unchecked

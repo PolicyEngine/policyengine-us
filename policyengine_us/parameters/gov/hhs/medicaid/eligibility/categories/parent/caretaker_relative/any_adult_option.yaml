@@ -283,6 +283,7 @@ NH:
 # parent role to listed relatives (10:69-1.5 "Dependent child" and
 # "Parent-person"; 10:69-3.10(a)1); this file follows the approved
 # state plan.
+# Candidate: us-nj:medicaid-caretaker-relative-any-adult until registered.
 NJ:
   2014-01-01: true
 # Sourced: New Mexico's S25 checks the other relatives option and

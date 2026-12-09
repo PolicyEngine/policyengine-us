@@ -561,6 +561,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
   state: unreviewed
   note: 'PE-US follows the administrative code: Alabama''s age limit is 19 from 2014 with no student condition,
     and the file''s comment records the S25 conflict (age_limit.yaml). Verify overlapping effective dates and any
@@ -5365,8 +5366,9 @@ candidates:
     plan, or any child under 19 under its manual?
   sources:
   - kind: plan
-    citation: SPA KS 14-0002-MM1, S25 student-option election
-    url: null
+    citation: Kansas approved state plan S25 (KS-14-0021-MM1, effective 12/01/2014; unchanged from KS 14-0002-MM1),
+      student option checked
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0021.pdf#page=4
   - kind: manual
     citation: KFMAM § 02100
     url: https://khap.kdhe.ks.gov/kfmam/main.asp?tier1=02000&tier2=02100
@@ -5381,10 +5383,376 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
   state: unreviewed
   note: 'PE-US follows the manual: Kansas''s age limit is 19 from 2014 and its student option is off, and the age-limit
     comment records the S25 student-option election (age_limit.yaml, student_option.yaml). Verify applicable versions
     of the state-plan/manual conflict, for which no statute is supplied.'
+- id: us-ga:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Georgia's parent and caretaker relative group, as the DFCS manual
+    reads, or under 18, as the approved state plan indicates?
+  sources:
+  - kind: plan
+    citation: Georgia approved state plan S25 (GA-13-0020-MM1), effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual, section 2255, Age (Family Medicaid)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2255/
+  readings:
+    statute: No statute or state regulation is supplied; S25 covers the parents and caretaker relatives of dependent
+      children under 18 and leaves the option for 18-year-old full-time students unchecked.
+    other: Section 2255 of the manual requires "a child in the assistance unit under the age of 19", with no student
+      condition.
+  example: A Georgia parent whose only child is 18 is in the parent group under the manual and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: unreviewed
+  note: 'PolicyEngine follows the manual: Georgia''s age limit is 19 from 2014 and its student option is off (age_limit.yaml,
+    student_option.yaml). The S25 page was read for pull request 11889. Only the current manual was read, and the
+    model applies 19 from 2014.'
+- id: us-hi:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Hawaii's parent and caretaker relative group, as HAR 17-1717-10 reads,
+    or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: regulation
+    citation: HAR 17-1717-10(a), amended 11/10/2016, PDF page 3
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1717-PARENTCARETAKER-RELATIVE-Final-10-31-16-1.pdf#page=3
+  - kind: plan
+    citation: Hawaii approved state plan S25 (HI-13-0007-MM1), approved 09/13/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=14
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; HAR 17-1717-10(a) requires a caretaker "to have primary responsibility for
+      the care and control of a child under age nineteen years with whom the individual is living", with no student
+      condition.
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training".
+  example: A Hawaii parent whose only child is an 18-year-old who has left school is in the parent group under HAR
+    17-1717-10 and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: PolicyEngine keeps Hawaii's age limit at 18 and, from pull request 11889, sets the student option to true
+    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
+    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
+    the same reading to every year from 2014. PolicyEngine has recorded no ruling.
+- id: us-il:medicaid-parent-student-option
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does Illinois's parent and caretaker relative group count an 18-year-old full-time high school senior
+    as a dependent child, as 89 Ill. Adm. Code 120.312(d) reads, or only a child under 18, as the approved state
+    plan and the DHS manual read?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.312(d), amended effective July 5, 1983, with 120.32(a) and 120.390(a)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.312
+  - kind: plan
+    citation: Illinois approved state plan S25 (IL-14-0003-MM1), approved 06/03/2016, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-14-0003-MM1.pdf#page=26
+  - kind: manual
+    citation: Illinois DHS Policy Manual PM 03-05-01
+    url: https://www.dhs.state.il.us/page.aspx?Item=13286
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; 120.312(d) reads "To be included in an AFDC-MANG case as a dependent child,
+      a child must be under age 18 or age 18 and a full time high school senior (or equivalent level) and will finish
+      school before reaching age 19." Section 120.32(a), the parent group, covers "A caretaker relative (see Section
+      120.390)", and 120.390(a) builds the assistance unit from eligible children.
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and leaves the option for
+      18-year-old full-time students unchecked. PM 03-05-01 reads "A dependent child is defined as a child less
+      than 18 years old. For example, a parent whose only child is 18 years old would not qualify for the FamilyCare
+      program as a parent/caretaker relative."
+  example: An Illinois parent whose only child is an 18-year-old full-time high school senior is in the parent group
+    under 120.312(d) and moves to the adult group under S25 and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: 'PolicyEngine follows S25 and the manual: Illinois''s student option is off. The state elects the 42 CFR
+    435.4 option through its state plan, and 120.312(d) was last amended in 1983 for AFDC cases with no grant. PolicyEngine
+    has recorded no ruling.'
+- id: us-ky:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Kentucky's parent and caretaker relative group, as 907 KAR 20:001
+    and the DCBS manual read, or under 18, as the approved state plan indicates?
+  sources:
+  - kind: regulation
+    citation: 907 KAR 20:001, Section 1(17) and (19), effective 03/10/2022
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/001/
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual Volume IVB, MS 1050 and MS 1070, revised 07/01/2024, PDF pages 8 and
+      13
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=13
+  - kind: plan
+    citation: Kentucky approved state plan S25 (KY-13-0008-MM1), approved 11/18/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=14
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; 907 KAR 20:001, Section 1(19)(b), counts as a child a person who "Has not attained
+      the age of nineteen (19) years in accordance with 42 U.S.C. 1396a(l)(1)(D)", and Section 1(17) defines a caretaker
+      relative as a listed relative "Who is the caregiver of a child". MS 1070 reads "This category includes individuals
+      who are either the parents of, or a relative providing care for, a child under the age of 19."
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and leaves the option for
+      18-year-old full-time students unchecked.
+  example: A Kentucky parent whose only child is 18 is in the parent group under 907 KAR 20:001 and the manual and
+    is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: 'PolicyEngine follows S25: Kentucky''s age limit is 18 and its student option is off, so no 18-year-old
+    counts. Only the current regulation and manual were read, and the model applies the same reading to every year
+    from 2014. PolicyEngine has recorded no ruling.'
+- id: us-ma:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Massachusetts's parent and caretaker relative group, as 130 CMR 505.002
+    reads, or under 18 with 18-year-old full-time students added, as the state plan page approved in 2014 elects?
+  sources:
+  - kind: regulation
+    citation: 130 CMR 505.002(C)(1), revised 02/13/2026
+    url: https://www.mass.gov/doc/130-cmr-505000-masshealth-coverage-types-6/download
+  - kind: plan
+    citation: Massachusetts state plan S25 as approved in 2014 (MA-13-0024-MM1), approved 03/27/2014, effective
+      01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=12
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; 130 CMR 505.002(C)(1) reads "A parent or caretaker relative of a child younger
+      than 19 years old is eligible for MassHealth Standard coverage if" the listed conditions are met, with no
+      student condition.
+    other: The S25 approved in 2014 covers the parents and caretaker relatives of dependent children under 18 and
+      checks the option for 18-year-olds who "are full-time students in a secondary school or the equivalent level
+      of vocational or technical training". A later page replaced it between 12/12/2019 and 06/01/2023 and was not
+      found, so its election is unread.
+  example: A Massachusetts parent whose only child is an 18-year-old who has left school is in the parent group
+    under 130 CMR 505.002 and is not under the 2014 page.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: unreviewed
+  note: 'PolicyEngine follows the regulation: Massachusetts''s age limit is 19 from 2014 and its student option
+    is off because the higher age makes it moot (age_limit.yaml, student_option.yaml). The page in force was searched
+    for under pull request 11889 and not found. Only the current regulation was read, and the model applies 19 from
+    2014.'
+- id: us-md:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 21 for Maryland's parent and caretaker relative group, as COMAR 10.09.24.02
+    reads, or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: regulation
+    citation: COMAR 10.09.24.02B(10)(a) and B(13)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.02
+  - kind: plan
+    citation: Maryland approved state plan S25 (MD-18-0005), approved 03/15/2019, effective 07/01/2018
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-18-0005.pdf#page=14
+  - kind: guidance
+    citation: Guide to Maryland Medical Assistance Coverage Groups, April 2025, PDF pages 3 and 6
+    url: https://health.maryland.gov/mmcp/Coverage%20Groups/coverage-group-guide.pdf#page=6
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; COMAR 10.09.24.02B(10)(a) reads "“Caretaker relative” means a parent or other
+      person related by blood, marriage, or adoption and living with and caring for an unmarried child younger than
+      21 years old who is deprived of parental support", and B(13) reads "“Child” means an unmarried person younger
+      than 21 years old."
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training", and eliminates the deprivation requirement. The coverage group guide describes the parent group
+      as "parents or primary caretakers" with no age.
+  example: A Maryland parent whose only child is 19 or 20, or is an 18-year-old who has left school, is a caretaker
+    relative under COMAR 10.09.24.02 and is not in the parent group under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: PolicyEngine keeps Maryland's age limit at 18 and, from pull request 11889, sets the student option to true
+    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
+    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
+    the same reading to every year from 2014. PolicyEngine has recorded no ruling. 42 CFR 435.4 ends the dependent
+    child definition at an 18-year-old full-time student, and the COMAR definition still requires deprivation, which
+    the page approved in 2019 eliminates.
+- id: us-mn:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Minnesota's parent and caretaker relative group, as Minn. Stat. 256B.055
+    reads, or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256B.055, subdivision 3a
+    url: https://www.revisor.mn.gov/statutes/cite/256B.055
+  - kind: manual
+    citation: Minnesota Health Care Programs Eligibility Policy Manual 2.2.2.1, published 06/03/2026
+    url: https://hcopub.dhs.state.mn.us/epm/2_2_2_1.htm
+  - kind: plan
+    citation: Minnesota approved state plan S25 (MN-13-0027-MM1), approved 12/27/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM1.pdf#page=12
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: Subdivision 3a reads "Medical assistance may be paid for a person who is a child under the age of 19;
+      the parent or stepparent of a child under the age of 19, including a pregnant woman; or a caretaker relative
+      of a child under the age of 19." The manual reads "Living with a child younger than age 19".
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training".
+  example: A Minnesota parent whose only child is an 18-year-old who has left school is in the parent group under
+    subdivision 3a and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: PolicyEngine keeps Minnesota's age limit at 18 and, from pull request 11889, sets the student option to
+    true as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Only the current texts were read, and the model
+    applies the same reading to every year from 2014. PolicyEngine has recorded no ruling.
+- id: us-mt:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Montana's parent and caretaker relative group, as ARM 37.82.701 and
+    the Family Medicaid Manual read, or under 18 with 18-year-old full-time students added, as the approved state
+    plan elects?
+  sources:
+  - kind: regulation
+    citation: ARM 37.82.701(1)(k)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-R-37-82-701
+  - kind: manual
+    citation: Montana Family Medicaid Manual FMA 201-1, effective 07/01/2016
+    url: https://www.dphhs.mt.gov/assets/hcsd/mamanual/FMA201.1.pdf
+  - kind: plan
+    citation: Montana approved state plan S25 (MT-17-0010), approved 05/22/2017, effective 07/01/2017
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-17-0010.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; ARM 37.82.701(1)(k) covers caretaker relatives "who have in their care an individual
+      under age 19", and FMA 201-1 reads "An eligible child is a child under age 19 who is within the 5th degree
+      of kinship of the caretaker relative".
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training". MT-13-0042-MM, effective 01/01/2014, and MT-15-0025 carry the same election.
+  example: A Montana parent whose only child is an 18-year-old who has left school is in the parent group under
+    ARM 37.82.701 and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: PolicyEngine keeps Montana's age limit at 18 and, from pull request 11889, sets the student option to true
+    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
+    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
+    the same reading to every year from 2014. PolicyEngine has recorded no ruling.
+- id: us-nv:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Nevada's parent and caretaker relative group, as the Medical Assistance
+    Manual reads, or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: plan
+    citation: Nevada approved state plan S25 (NV-15-0002-MM1), approved 05/07/2015, effective 01/01/2015
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: manual
+    citation: Nevada Medical Assistance Manual A-200, November 2024, PDF page 3
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/A-200_Definitions_and_Acronyms_Nov_24_ADA.pdf#page=3
+  - kind: form
+    citation: Transmittal form CMS-179 for NV-15-0002-MM1, box 10, PDF page 3
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=3
+  readings:
+    statute: No statute or state regulation is supplied; S25 covers the parents and caretaker relatives of dependent
+      children under 18 and checks the option for 18-year-olds who "are full-time students in a secondary school
+      or the equivalent level of vocational or technical training".
+    other: Manual A-200 reads "Dependent Child/Children - a child or dependent child up to the age of 19." The amendment's
+      transmittal form reads "Removed the first option under 'Parents and Other Caretaker Relatives' regarding the
+      requirement for the child(ren) to be enrolled in school full-time", yet the approved page shows the option
+      checked.
+  example: A Nevada parent whose only child is an 18-year-old who has left school is in the parent group under Manual
+    A-200 and is not under S25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: PolicyEngine keeps Nevada's age limit at 18 and, from pull request 11889, sets the student option to true
+    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
+    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
+    the same reading to every year from 2014. PolicyEngine has recorded no ruling.
 - id: us-ks:snap-crop-share-farm-rent-classification
   program: snap
   years:
