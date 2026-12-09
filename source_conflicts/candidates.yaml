@@ -17924,7 +17924,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11890
-  state: unreviewed
+  state: open
   note: 'PE-US follows each state''s own rule or, where it has none, the monthly standard the state publishes.
     rounds_monthly_limit_up.yaml, rounds_monthly_limit_to_nearest.yaml and rounds_monthly_guideline_up.yaml hold the
     states and years, and the comment in rounds_monthly_limit_down.yaml records the basis and the years checked for each.
