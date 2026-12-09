@@ -6,10 +6,17 @@ class hud_minimum_rent(Variable):
     entity = SPMUnit
     label = "HUD minimum rent"
     unit = USD
-    documentation = "Minimum Rent for HUD programs"
+    documentation = (
+        "The annual minimum rent for HUD programs: the minimum monthly rent "
+        "(24 CFR 5.630(a)) for each month of the year."
+    )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/5.630#a_3"
+    reference = (
+        "https://www.ecfr.gov/current/title-24/section-5.630#p-5.630(a)",
+        "https://www.law.cornell.edu/uscode/text/42/1437a#a_3_A",
+    )
 
     def formula(spm_unit, period, parameters):
-        # Assume all Section 8. Public housing is $50.
-        return 25
+        # 24 CFR 5.630(a): families pay "no less than a minimum monthly rent".
+        p = parameters(period).gov.hud.total_tenant_payment
+        return p.minimum_rent * MONTHS_IN_YEAR

@@ -1,0 +1,18 @@
+description: The Department of Housing and Urban Development requires families to pay at least this minimum monthly rent toward total tenant payment.
+values:
+  # HUD sets $25 a month for the Section 8 programs other than vouchers and
+  # moderate rehabilitation (24 CFR 5.630(a)(3)). For public housing,
+  # vouchers and moderate rehabilitation, each housing agency sets a minimum
+  # rent from $0 to $50 a month (5.630(a)(2); 42 U.S.C. 1437a(a)(3)(A)), so
+  # this single national amount is an assumption for those programs. The
+  # hardship exemption in 5.630(b) is not modeled.
+  2000-05-29: 25
+metadata:
+  unit: currency-USD
+  period: month
+  label: HUD minimum monthly rent
+  reference:
+    - title: 24 CFR 5.630, Minimum rent
+      href: https://www.ecfr.gov/current/title-24/section-5.630
+    - title: 42 U.S.C. 1437a(a)(3)(A), minimum monthly rent of not more than $50
+      href: https://www.law.cornell.edu/uscode/text/42/1437a#a_3_A
