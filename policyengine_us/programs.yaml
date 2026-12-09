@@ -409,7 +409,7 @@ programs:
       Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, Idaho,
       Arizona, Tennessee, New Mexico, South Dakota, Alaska, Mississippi,
       Oklahoma, Kentucky, Arkansas, Iowa, Nevada, South Carolina, Wyoming,
-      Virginia, and Pennsylvania are unmodeled.
+      Virginia, Pennsylvania, Michigan, Wisconsin, and Rhode Island are unmodeled.
     state_implementations:
       - state: TX
         status: partial
