@@ -1,5 +1,5 @@
 """Regression checks for the opt-in Medicaid LTSS financial-threshold screen:
-batch 5 and batch 6 review rounds 8-28.
+batch 5 and batch 6 review rounds 8-31.
 
 Moved verbatim from test_medicaid_ltss_financial_invariants.py, which had grown
 to over an hour in one file, longer than a CI shard can safely run.
