@@ -9,10 +9,18 @@ class medicaid_ltss_csra_override(Variable):
     definition_period = MONTH
     default_value = -1
     documentation = (
-        "Independent per-person CSRA input. In Rhode Island's resource test, "
-        "a nonnegative value takes precedence over a canonical "
-        "medicaid_ltss_csra dollar input for the same person and month, and "
-        "a nonnegative medicaid_ltss_csra_cents input takes precedence over "
-        "this value: exact cents first, then this alias, then the canonical "
-        "dollar amount."
+        "Independent per-person CSRA input. Rhode Island's resource test uses "
+        "one order for the initial limit and the pending-transfer cap, whether "
+        "or not this value is supplied: a nonnegative "
+        "medicaid_ltss_csra_cents, then a nonnegative value here, then a "
+        "direct medicaid_ltss_csra dollar input, then the calculated "
+        "allowance. The resource test uses the cents only when "
+        "medicaid_ltss_csra is neither reformed nor abolished and is defined "
+        "for the person. Outside Rhode Island, a direct medicaid_ltss_csra "
+        "dollar input outranks this value, and either outranks "
+        "medicaid_ltss_csra_cents. The reported "
+        "medicaid_ltss_csra is a direct medicaid_ltss_csra input, else this "
+        "value, else medicaid_ltss_csra_cents, else the calculated allowance, "
+        "so in Rhode Island it can differ from the amount the resource test "
+        "uses when a caller supplies more than one of these inputs."
     )

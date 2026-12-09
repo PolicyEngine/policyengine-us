@@ -2633,8 +2633,9 @@ def install_ltss_mn_input_hooks():
             return companion
         return None
 
-    def _companion_matches_source(sim, companion, period, branch, values):
-        """Whether every companion row that is not explicit holds ``values``."""
+    def _companion_matches_source(sim, companion, period, branch, values, residual):
+        """Whether every companion row that is not explicit holds ``values``
+        and, where a source write stores one, the precision ``residual``."""
         override = sim.get_holder(companion)
         if override.variable.is_neutralized:
             return True
@@ -2647,7 +2648,18 @@ def install_ltss_mn_input_hooks():
         if current is None:
             return False
         synthesized = np.asarray(values).astype(np.float32)
-        return bool(np.all(explicit | (np.asarray(current) == synthesized)))
+        if not np.all(explicit | (np.asarray(current) == synthesized)):
+            return False
+        precision_name = PRECISION_RESIDUAL_MAP[companion]
+        if residual is None or precision_name not in sim.tax_benefit_system.variables:
+            return True
+        precision = sim.get_holder(precision_name)
+        if precision.variable.is_neutralized:
+            return True
+        stored = precision.get_array(period, branch_name=branch)
+        if stored is None:
+            stored = precision.variable.default_value
+        return bool(np.all(explicit | (np.asarray(stored) == residual)))
 
     _WATCHED_SET_INPUT_VARS = frozenset(
         set(PRECISION_RESIDUAL_MAP)
@@ -2831,14 +2843,14 @@ def install_ltss_mn_input_hooks():
                 p_norm_np, branch_name
             )
         # An equal source write is a no-op only while each companion row that
-        # is not explicit holds the source value; after the companion is
-        # deleted, the write fills it again.
+        # is not explicit holds the source value and its precision residual;
+        # otherwise, as after the companion is deleted, the write fills it again.
         noop_companion = (
             _synthesized_companion(sim, var_name, p_norm_np) if is_noop_write else None
         )
         if noop_companion is not None and arr64 is not None:
             is_noop_write = _companion_matches_source(
-                sim, noop_companion, p_norm_np, branch_name, arr64
+                sim, noop_companion, p_norm_np, branch_name, arr64, residual
             )
         result = set_input(holder, period, call_array, branch_name)
         if record_inherited_write:
@@ -3325,7 +3337,12 @@ def install_ltss_mn_input_hooks():
                     return holder._get_array_from_storage(month, name)
             return None
 
-        def _delete_synthesized_companion(sim, variable_name, period, branch):
+        def _delete_synthesized_companion(
+            sim, variable_name, period, branch, source=None
+        ):
+            """Revert the companion rows ``branch`` synthesized for the months
+            in ``period``, skipping months where ``source`` stores a value on
+            ``branch``. Returns whether any month was reverted."""
             override = sim.get_holder(variable_name)
             precision_name = PRECISION_RESIDUAL_MAP[variable_name]
             precision = (
@@ -3334,14 +3351,18 @@ def install_ltss_mn_input_hooks():
                 else None
             )
             holders = [stored for stored in (override, precision) if stored is not None]
+            reverted = False
             for month in override.get_input_periods(branch_name=branch):
-                if not _period_matches_delete(month, period) or not override._stores(
-                    month, branch
+                if (
+                    not _period_matches_delete(month, period)
+                    or not override._stores(month, branch)
+                    or (source is not None and source._stores(month, branch))
                 ):
                     continue
                 explicit = _explicit_companion_mask(sim, override, month, branch)
                 if np.all(explicit):
                     continue
+                reverted = True
                 # Rows synthesized on this branch revert to what the branch
                 # inherits, else to the unset default.
                 stored_rows = {}
@@ -3376,6 +3397,7 @@ def install_ltss_mn_input_hooks():
                     _record_companion_mask(sim, variable_name, month, branch, explicit)
                 else:
                     _clear_companion_masks(sim, variable_name, month, branch)
+            return reverted
 
         def _branch_owns_stored_array(holder_obj, p_check, bn_check):
             try:
@@ -3437,6 +3459,23 @@ def install_ltss_mn_input_hooks():
                         _delete_synthesized_companion(
                             sim, income_companion, p_obj, eff_bn
                         )
+                        # Simulation.delete_arrays deletes this simulation's
+                        # own branch before its ancestors. Each branch that
+                        # reads through eff_bn reverts its synthesized rows
+                        # again, nearest first, against the rows it now
+                        # inherits, for months where it stores no source.
+                        readable = holder._readable_branches(sim_bn)
+                        if eff_bn in readable:
+                            for below in reversed(readable[: readable.index(eff_bn)]):
+                                if _delete_synthesized_companion(
+                                    sim, income_companion, p_obj, below, holder
+                                ) and _should_invalidate_ltss(var_name, sim):
+                                    _invalidate_ltss_dependents(
+                                        sim,
+                                        p_obj,
+                                        branch_name=below,
+                                        trigger_var=var_name,
+                                    )
                     # Delete companions on the exact target branch FIRST so
                     # any precision residuals rebuilt by carry-forward below
                     # are never discarded immediately after being restored.

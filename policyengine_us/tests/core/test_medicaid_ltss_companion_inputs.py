@@ -220,3 +220,59 @@ def test_item_3_clone_copies_companion_mask_arrays():
     for key, mask in masks.items():
         assert clone_masks[key].tolist() == mask.tolist()
         assert not np.shares_memory(clone_masks[key], mask)
+
+
+@pytest.mark.parametrize("source", SOURCES)
+def test_item_3_equal_child_source_replay_rebuilds_companion_cents(source):
+    companion = source + "_override"
+    parent = Simulation(situation=_situation({companion: {JULY: 6_000}}, {}))
+    parent.set_input(source, JULY, [500, 131_072.01])
+    child = parent.get_branch("ltss_child")
+    child.set_input(source, JULY, [500, 131_072.02])
+    child.get_holder(companion).delete_arrays(JULY, branch_name=child.branch_name)
+    child.set_input(source, JULY, [500, 131_072.02])
+    values = child.calculate(companion, JULY).tolist()
+    residuals = child.calculate(companion + "_precision_residual", JULY).tolist()
+    assert (values, residuals) == (
+        [6_000, 131_072.015625],
+        pytest.approx([0, 0.004375]),
+    )
+
+
+def test_item_3_child_source_delete_and_purge_keep_child_cents():
+    companion = COUNTABLE + "_override"
+    precision = companion + "_precision_residual"
+    parent = Simulation(
+        situation=_situation(
+            {companion: {JULY: 131_072.02}},
+            {COUNTABLE: {JULY: 2_000}},
+        )
+    )
+
+    def child_with_local_cents(name):
+        child = parent.get_branch(name)
+        child.set_input(COUNTABLE, JULY, [500, 1_000])
+        child.set_input(precision, JULY, [-0.005625, 0])
+        return child
+
+    def companion_rows(simulation):
+        values = simulation.calculate(companion, JULY).tolist()
+        residuals = simulation.calculate(precision, JULY).tolist()
+        return values, residuals
+
+    named = child_with_local_cents("ltss_named_delete")
+    named.get_holder(COUNTABLE).delete_arrays(JULY, branch_name=named.branch_name)
+    assert companion_rows(named) == (
+        [131_072.015625, 2_000],
+        pytest.approx([-0.005625, 0]),
+    )
+    purged = child_with_local_cents("ltss_purge")
+    purged.delete_arrays(COUNTABLE, JULY)
+    assert companion_rows(purged) == (
+        [131_072.015625, -1],
+        pytest.approx([-0.005625, 0]),
+    )
+    assert companion_rows(parent) == (
+        [131_072.015625, 2_000],
+        pytest.approx([0.004375, 0]),
+    )

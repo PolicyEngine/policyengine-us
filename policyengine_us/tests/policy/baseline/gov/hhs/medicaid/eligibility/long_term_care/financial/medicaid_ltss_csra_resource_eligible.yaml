@@ -6950,10 +6950,11 @@
 
 
 - name: Item 5 RI exact CSRA cents set the limit at the boundary
-  # With a RI alias present, exact cents come first even when the canonical CSRA differs.
+  # In RI, exact cents come first with or without the alias, even when the canonical CSRA differs.
   # The $34,000 exact cents give a $38,000 limit: $38,000 passes and $38,500 fails.
   # The $32,532 federal minimum would fail $38,000; the $35,000 alias or a $36,000
-  # canonical CSRA would pass $38,500.
+  # canonical CSRA would pass $38,500. The reported medicaid_ltss_csra is the direct
+  # canonical input on every row.
   period: 2026-07
   input:
     people:
@@ -7005,13 +7006,133 @@
         medicaid_ltss_countable_resources_cents: 400_000
         medicaid_ltss_community_spouse_countable_resources_cents: 3_400_000
         medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 3_400_000
+      other_canonical_no_alias_over_limit:
+        # No alias: $4,000 + $34,500 = $38,500 > $34,000 + $4,000 -> fails.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra: 36_000
+        medicaid_ltss_csra_cents: 3_400_000
+        medicaid_ltss_countable_resources_cents: 400_000
+        medicaid_ltss_community_spouse_countable_resources_cents: 3_450_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 3_400_000
+      other_canonical_no_alias_at_limit:
+        # No alias: $4,000 + $34,000 = $38,000 <= $38,000 -> passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: true
+        medicaid_ltss_csra: 36_000
+        medicaid_ltss_csra_cents: 3_400_000
+        medicaid_ltss_countable_resources_cents: 400_000
+        medicaid_ltss_community_spouse_countable_resources_cents: 3_400_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 3_400_000
     marital_units:
       m1: {members: [same_canonical_at_limit]}
       m2: {members: [other_canonical_over_limit]}
       m3: {members: [other_canonical_at_limit]}
+      m4: {members: [other_canonical_no_alias_over_limit]}
+      m5: {members: [other_canonical_no_alias_at_limit]}
     households:
       h1: {members: [same_canonical_at_limit], state_code: {2026: RI}}
       h2: {members: [other_canonical_over_limit], state_code: {2026: RI}}
       h3: {members: [other_canonical_at_limit], state_code: {2026: RI}}
+      h4: {members: [other_canonical_no_alias_over_limit], state_code: {2026: RI}}
+      h5: {members: [other_canonical_no_alias_at_limit], state_code: {2026: RI}}
   output:
-    medicaid_ltss_csra_resource_eligible: [true, false, true]
+    medicaid_ltss_csra_resource_eligible: [true, false, true, false, true]
+    medicaid_ltss_csra: [34_000, 36_000, 36_000, 36_000, 36_000]
+
+
+- name: Item 5 RI exact CSRA cents cap the pending transfer with or without the alias
+  # Continuing determination with no canonical CSRA input. The $150,000.02 exact cents
+  # cap the $160,000 awaiting transfer: $154,000.02 - $150,000.02 = $4,000 <= $4,000.
+  # The float32 cap $150,000.015625 would leave $4,000.004375 and fail; a $160,000
+  # alias cap would leave $0 and pass the one-cent-over row.
+  # 210-RICR-50-00-6 § 6.5.2(D) compares the remaining resources to the $4,000 limit.
+  period: 2026-07
+  input:
+    people:
+      cents_alias_transfer:
+        # $154,000.02 - $150,000.02 = $4,000 <= $4,000 -> passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_csra_override: 160_000
+        medicaid_ltss_countable_resources_cents: 15_400_002
+        medicaid_ltss_community_spouse_countable_resources_cents: 0
+        medicaid_ltss_csra_resources_awaiting_transfer_cents: 16_000_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 3_400_000
+      cents_no_alias_transfer:
+        # No alias: $154,000.02 - $150,000.02 = $4,000 <= $4,000 -> passes.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_countable_resources_cents: 15_400_002
+        medicaid_ltss_community_spouse_countable_resources_cents: 0
+        medicaid_ltss_csra_resources_awaiting_transfer_cents: 16_000_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 3_400_000
+      cents_alias_transfer_one_cent_over:
+        # $154,000.03 - $150,000.02 = $4,000.01 > $4,000 -> fails.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_csra_override: 160_000
+        medicaid_ltss_countable_resources_cents: 15_400_003
+        medicaid_ltss_community_spouse_countable_resources_cents: 0
+        medicaid_ltss_csra_resources_awaiting_transfer_cents: 16_000_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 3_400_000
+      cents_no_alias_transfer_one_cent_over:
+        # No alias: $154,000.03 - $150,000.02 = $4,000.01 > $4,000 -> fails.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+        medicaid_ltss_has_community_spouse: true
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_csra_cents: 15_000_002
+        medicaid_ltss_countable_resources_cents: 15_400_003
+        medicaid_ltss_community_spouse_countable_resources_cents: 0
+        medicaid_ltss_csra_resources_awaiting_transfer_cents: 16_000_000
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents: 3_400_000
+    marital_units:
+      m1: {members: [cents_alias_transfer]}
+      m2: {members: [cents_no_alias_transfer]}
+      m3: {members: [cents_alias_transfer_one_cent_over]}
+      m4: {members: [cents_no_alias_transfer_one_cent_over]}
+    households:
+      h1: {members: [cents_alias_transfer], state_code: {2026: RI}}
+      h2: {members: [cents_no_alias_transfer], state_code: {2026: RI}}
+      h3: {members: [cents_alias_transfer_one_cent_over], state_code: {2026: RI}}
+      h4: {members: [cents_no_alias_transfer_one_cent_over], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_csra_resource_eligible: [true, true, false, false]

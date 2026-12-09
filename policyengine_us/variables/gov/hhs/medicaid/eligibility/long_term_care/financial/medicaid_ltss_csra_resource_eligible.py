@@ -573,19 +573,24 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_abolished = bool(
             parameters(period).gov.abolitions.medicaid_ltss_csra
         ) or bool(getattr(var_obj, "is_neutralized", False))
-        # A direct medicaid_ltss_csra or medicaid_ltss_csra_override dollar
-        # input outranks medicaid_ltss_csra_cents, except on a Rhode Island row
-        # with a nonnegative medicaid_ltss_csra_override. There the order is
-        # exact cents, then the override, then the canonical dollar input, and
-        # csra64 carries the selected amount to both the initial limit and the
-        # transfer cap.
+        # Rhode Island's resource test uses one order for the initial limit and
+        # the transfer cap, whether or not the override is present:
+        # medicaid_ltss_csra_cents, then medicaid_ltss_csra_override, then a
+        # direct medicaid_ltss_csra dollar input, then the calculated
+        # allowance. Outside Rhode Island a direct medicaid_ltss_csra or
+        # medicaid_ltss_csra_override dollar input outranks
+        # medicaid_ltss_csra_cents. Cents apply only when medicaid_ltss_csra
+        # is neither reformed nor abolished and is defined for the person.
         has_csra_cents = (
             (csra_cents >= 0)
-            & (~direct_csra_override_mask | ri_csra_alias)
+            & (~direct_csra_override_mask | (state == states.RI))
             & (not csra_abolished)
             & (not csra_reformed)
             & csra_df_mask
         )
+        # Rhode Island rows whose allowance comes from cents or the override
+        # read csra64 in both the initial limit and the transfer cap.
+        ri_csra_selected = ri_csra_alias | ((state == states.RI) & has_csra_cents)
 
         def _resolve_csra_carryover_64(explicit_mask_in):
             fb_arr = np.array(
@@ -1711,7 +1716,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 _recover_cents(co_prior_award),
                 float(p.federal.csra.maximum),
             ),
-            where(ri_csra_alias, csra64, effective_csra64),
+            where(ri_csra_selected, csra64, effective_csra64),
         )
         raw_awaiting_transfer = person(
             "medicaid_ltss_csra_resources_awaiting_transfer", period
@@ -2137,7 +2142,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             exact_snapshot_active,
             exact_snapshot_csra64,
             where(
-                (is_batch4_state | b4_csra_exact_mask) & ~ri_csra_alias,
+                (is_batch4_state | b4_csra_exact_mask) & ~ri_csra_selected,
                 csra_u64,
                 csra64,
             ),
