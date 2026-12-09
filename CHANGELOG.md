@@ -1,3 +1,10 @@
+## [2.187.2] - 2026-12-09
+
+### Fixed
+
+- Test Idaho's charitable deduction with a directly supplied negative contribution base.
+
+
 ## [2.187.1] - 2026-12-09
 
 ### Fixed
