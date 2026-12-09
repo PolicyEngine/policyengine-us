@@ -13,11 +13,13 @@ the longest path of every PR.
 each file's time from the JUnit reports of a recent CI run. A group longer
 than the target splits into chunks of about the target, longest files first,
 each chunk keeping the group's file order. Chunks and whole groups then go to
-the least-loaded shard, longest first, over as few shards as keep the longest
-near the target or the longest single chunk. A process still runs files of
-one group only, so none holds more than its group did. A file without a
-recorded time counts as its group's median. Without any reports every file
-counts the same, and the plan still runs each file once, only less evenly.
+the least-loaded shard, longest first, over as few shards as keep each shard
+near the target, or near its own longest chunk when that is longer, so a
+chunk past the target runs alone instead of setting every shard's length. A
+process still runs files of one group only, so none holds more than its group
+did. A file without a recorded time counts as its group's median. Without any
+reports every file counts the same, and the plan still runs each file once,
+only less evenly.
 
 `run` runs one shard's processes in turn, each with its own JUnit and GNU
 time report when given a report directory, and fails if any of them fails.
@@ -255,6 +257,20 @@ def chunk_group(group, files, cost, target_seconds):
     return [(f"{group}-{i}", chunk) for i, chunk in enumerate(chunks, start=1)]
 
 
+def shard_bound(shard, target, weight):
+    """How long a shard may run: the target, or its longest process when that
+    is longer, within MAKESPAN_TOLERANCE.
+
+    A bound set by the longest process in the whole plan let every shard run
+    that long. On 2026-12-09 one 63-minute file stretched the plan to five
+    shards of 63 minutes each, and slower runners pushed them past the
+    90-minute timeout. A process longer than the target now runs alone while
+    the other shards keep to the target.
+    """
+    longest = max((weight(process) for process in shard), default=0)
+    return MAKESPAN_TOLERANCE * max(target, longest)
+
+
 def make_plan(
     groups,
     seconds=None,
@@ -267,9 +283,9 @@ def make_plan(
     """Shards of processes that run every group's files once.
 
     Each process runs files of one group, in that group's order. The shard
-    count is the smallest in [min_shards, max_shards] whose longest shard is
-    within MAKESPAN_TOLERANCE of the target, or of the longest process when
-    that is longer. The variables YAML runs on the least-loaded shard.
+    count is the smallest in [min_shards, max_shards] whose every shard is
+    within its shard_bound: the target, or its own longest process when that
+    is longer. The variables YAML runs on the least-loaded shard.
     """
     seconds = seconds or {}
     overhead = DEFAULT_PROCESS_SECONDS if overhead is None else overhead
@@ -286,12 +302,14 @@ def make_plan(
     if not processes:
         raise ValueError("no test files to plan")
     weight = lambda process: process["seconds"]  # noqa: E731
-    bound = MAKESPAN_TOLERANCE * max(target, max(map(weight, processes)))
     upper = max(1, min(max_shards, len(processes)))
     count = min(min_shards, upper)
     while True:
         contents, loads = longest_first(processes, count, weight)
-        if max(loads) <= bound or count == upper:
+        if count == upper or all(
+            load <= shard_bound(shard, target, weight)
+            for shard, load in zip(contents, loads)
+        ):
             break
         count = count + 1
     lightest = min(range(count), key=lambda i: (loads[i], i))
