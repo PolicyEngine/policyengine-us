@@ -187,3 +187,20 @@
     # Comparing income as supplied puts 74_563.01 in level 3.
     ma_liheap_fpg: [59_650, 59_650]
     ma_liheap_benefit_level: [2, 3]
+
+- name: Case 18, FY2026 Social Security counts in full toward the benefit band.
+  period: 2026
+  input:
+    state_code: MA
+    age: 67
+    ssi: 0
+    ma_state_supplement: 0
+    ma_eaedc: 0
+    social_security_retirement: 24_000
+    # 2026 standard premium: 12 * 202.90. It is not deducted.
+    medicare_part_b_premium: 2_434.80
+  output:
+    # The one-person guideline is 15_650. 150% is 23_475 and 175% is
+    # 27_387.50, so 24_000 is level 4.
+    ma_liheap_income: 24_000
+    ma_liheap_benefit_level: 4

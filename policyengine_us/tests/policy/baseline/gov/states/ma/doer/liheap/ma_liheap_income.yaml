@@ -1,0 +1,153 @@
+# FY2026 and FY2027 state plans, sections 1.8 and 1.9: gross income, with the
+# ticked rows counted. Social Security counts before the Medicare premium is
+# taken out ("Including MediCare deduction").
+
+- name: Case 1, wages count before deductions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    employment_income: 24_000
+  output:
+    ma_liheap_income: 24_000
+
+- name: Case 2, a business loss does not offset wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    employment_income: 12_000
+    self_employment_income: -3_000
+  output:
+    ma_liheap_income: 12_000
+
+- name: Case 3, a minor's wages are excluded and the parent's child support counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+        child_support_received: 3_000
+      person2:
+        age: 16
+        employment_income: 2_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ma_tafdc: 0
+        ma_eaedc: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    # 12,000 wages + 3,000 child support; the 16-year-old's 2,000 is left out.
+    ma_liheap_income: 15_000
+
+- name: Case 4, Social Security counts before the Medicare Part B premium is taken out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 67
+    ssi: 0
+    ma_state_supplement: 0
+    ma_eaedc: 0
+    social_security_retirement: 24_000
+    # 2026 standard premium: 12 * 202.90. It is not deducted.
+    medicare_part_b_premium: 2_434.80
+  output:
+    ma_liheap_income: 24_000
+
+- name: Case 5, SSI and the state supplement count in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 67
+    # 2026 federal benefit rate: 12 * 994.
+    ssi: 11_928
+    # Aged individual, full cost of living: 12 * 128.82.
+    ma_state_supplement: 1_545.84
+    ma_eaedc: 0
+  output:
+    # 11,928 + 1,545.84 = 13,473.84
+    ma_liheap_income: 13_473.84
+
+- name: Case 6, TAFDC counts once for the household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 30, ssi: 0}
+      person2: {age: 5, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ma_tafdc: 6_000
+        ma_eaedc: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    ma_liheap_income: 6_000
+
+- name: Case 7, each listed unearned source counts in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 62
+    ssi: 0
+    ma_state_supplement: 0
+    ma_eaedc: 0
+    unemployment_compensation: 1_000
+    strike_benefits: 2_000
+    social_security_retirement: 3_000
+    pension_income: 4_000
+    retirement_distributions: 5_000
+    military_retirement_pay: 6_000
+    railroad_benefits: 7_000
+    general_assistance: 8_000
+    financial_assistance: 9_000
+    rental_income: 10_000
+    farm_rent_income: 11_000
+    alimony_income: 12_000
+    child_support_received: 13_000
+    interest_income: 14_000
+    ordinary_dividend_income: 15_000
+    disability_benefits: 16_000
+    workers_compensation: 17_000
+    veterans_benefits: 18_000
+  output:
+    # 1,000 + 2,000 + ... + 18,000 = 171,000
+    ma_liheap_income: 171_000
+
+- name: Case 8, income types with no ticked plan row are not counted.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 50
+    ssi: 0
+    ma_state_supplement: 0
+    ma_eaedc: 0
+    survivor_benefits: 3_000
+    long_term_capital_gains: 10_000
+  output:
+    ma_liheap_income: 0
+
+- name: Case 9, the Massachusetts income calculation is zero outside Massachusetts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 40
+    employment_income: 24_000
+  output:
+    ma_liheap_income: 0

@@ -1,0 +1,15 @@
+description: Massachusetts counts earnings from people at or above this age under the Low Income Home Energy Assistance Program.
+# Plan section 1.9 leaves "Earned income of a child under the age of 18"
+# empty.
+values:
+  2025-10-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Massachusetts LIHEAP minimum age for countable earnings
+  reference:
+    - title: Massachusetts FY2026 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2026/state-plans/MA_Plan_2026.pdf#page=7
+    - title: Massachusetts FY2027 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2027/state-plans/MA_Plan_2027.pdf#page=7

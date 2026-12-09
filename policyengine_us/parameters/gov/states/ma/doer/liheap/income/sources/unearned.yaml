@@ -1,0 +1,60 @@
+description: Massachusetts counts these person-level unearned income sources under the Low Income Home Energy Assistance Program.
+# Each source maps to a row that plan section 1.9 ticks. The formula floors
+# each source at zero, so a rental loss does not offset other income.
+values:
+  2025-10-01:
+    # "Unemployment insurance" and "Strike Pay".
+    - total_unemployment_compensation
+    - strike_benefits
+    # "Social Security Administration (SSA) benefits", with "Including
+    # MediCare deduction" ticked: the benefit counts before the Medicare
+    # premium is taken out.
+    - social_security
+    # "Supplemental Security Income (SSI)".
+    - ssi
+    # "Retirement / pension benefits": pensions and annuities, retirement
+    # account distributions, military retirement pay and Railroad Retirement
+    # annuities.
+    - pension_income
+    - retirement_distributions
+    - military_retirement_income
+    - railroad_benefits
+    # "General Assistance benefits": reported amounts. The formula adds the
+    # modeled state cash programs.
+    - general_assistance
+    # "Cash gifts": cash help from friends or relatives outside the household.
+    - financial_assistance
+    # "Rental income"; farm rent is counted with it.
+    - rental_income
+    - farm_rent_income
+    # "Alimony" and "Child support".
+    - alimony_income
+    - child_support_received
+    # "Interest, dividends, or royalties". Royalties have no separate input.
+    - interest_income
+    - ordinary_dividend_income
+    # "Insurance payments made directly to the insured": disability insurance
+    # benefits, and workers' compensation, which an insurer pays to the
+    # injured worker.
+    - disability_benefits
+    - workers_compensation
+    # "Veterans Administration (VA) benefits".
+    - veterans_benefits
+
+# The plan leaves these rows empty, so they are not counted: loans, savings
+# account balances, jury duty compensation, income from the Workforce
+# Investment Act and work study programs, insurance payments made to repay a
+# bill, retirement account balances, income tax refunds and stipends. The
+# plan has no row for survivor benefits other than Social Security or for
+# capital gains.
+# The plan also ticks mortgage or sales contract payments, one-time lump-sum
+# payments and legal settlements, which have no input.
+metadata:
+  unit: list
+  period: year
+  label: Massachusetts LIHEAP unearned income sources
+  reference:
+    - title: "Massachusetts FY2026 LIHEAP State Plan, section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2026/state-plans/MA_Plan_2026.pdf#page=6
+    - title: "Massachusetts FY2027 LIHEAP State Plan, section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2027/state-plans/MA_Plan_2027.pdf#page=6
