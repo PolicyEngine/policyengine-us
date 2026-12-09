@@ -1,3 +1,10 @@
+## [2.194.0] - 2026-12-09
+
+### Added
+
+- Add the Pennsylvania LIHEAP Blended Fuel input and its county heating bases for FY2025-FY2027.
+
+
 ## [2.193.2] - 2026-12-09
 
 ### Changed
