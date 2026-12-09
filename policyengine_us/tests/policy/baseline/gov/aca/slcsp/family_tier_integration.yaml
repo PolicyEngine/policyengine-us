@@ -503,6 +503,9 @@
     basic_health_program_family_tier_category: CHILD_ONLY
     basic_health_program_family_tier_multiplier: 2
     basic_health_program_family_tier_amount: 2626.66
-    medicaid_slcsp_family_tier_category: CHILD_ONLY
-    medicaid_slcsp_family_tier_multiplier: 2
-    medicaid_slcsp_family_tier_person_share: 1313.33
+    medicaid_slcsp_family_tier_category:
+      2027: CHILD_ONLY
+    medicaid_slcsp_family_tier_multiplier:
+      2027: 2
+    medicaid_slcsp_family_tier_person_share:
+      2027: 1313.33
