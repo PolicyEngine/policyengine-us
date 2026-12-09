@@ -1,4 +1,4 @@
-description: Minnesota applies an alternate standard deduction reduction if this is true.
+description: Minnesota adds the higher reduction rate above the higher adjusted gross income threshold, and reduces the standard deduction by the full alternate amount above the alternate income threshold, if this is true.
 values:
   2021-01-01: false
   2023-01-01: true

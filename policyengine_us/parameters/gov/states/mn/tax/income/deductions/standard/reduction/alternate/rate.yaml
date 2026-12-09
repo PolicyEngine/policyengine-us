@@ -1,11 +1,11 @@
-description: Minnesota reduces the standard deduction when federal adjusted gross income is above a threshold by applying this fraction to a subset of the standard deduction.
+description: Minnesota limits the standard deduction reduction to this fraction of the full standard deduction, including the additional amounts for age and blindness.
 values:
   2021-01-01: 0.8
 
 metadata:
   period: year
   unit: /1
-  label: Minnesota fraction of subset of itemized deductions that can limit total itemized deductions
+  label: Minnesota alternate standard deduction reduction rate
   reference:
   - title: Minnesota Statutes 290.0123 STANDARD DEDUCTION. Subd. 5.Deduction limited.
     href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.5

@@ -1,4 +1,4 @@
-description: Oregon caps its federal tax liability subtraction for surviving spouse filers at this amount, depending on federal AGI.
+description: Oregon subtracts these sources from federal adjusted gross income when computing Oregon adjusted gross income.
 metadata:
   label: Oregon subtractions
   period: year

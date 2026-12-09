@@ -1,4 +1,4 @@
-description: Minnesota applies an alternate itemized deduction reduction if this is true.
+description: Minnesota adds the higher reduction rate above the higher adjusted gross income threshold, and reduces itemized deductions by the full alternate amount above the alternate income threshold, if this is true.
 values:
   2021-01-01: false
   2023-01-01: true
@@ -7,7 +7,7 @@ metadata:
   period: year
   label: Minnesota itemized deduction alternate reduction applies
   reference:
-    - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(1)
-      href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.5
+    - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)-(b)
+      href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.2
     - title: 2025 Minnesota Schedule M1SA, Itemized Deductions, Worksheet for Line 26
       href: https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf#page=8
