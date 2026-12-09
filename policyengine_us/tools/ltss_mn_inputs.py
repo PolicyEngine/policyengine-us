@@ -2679,6 +2679,25 @@ def install_ltss_mn_input_hooks():
             if not storage.is_derived(known, stored_branch)
         ]
 
+    def _branch_simulation(sim, branch):
+        """The simulation whose own ``calculate`` gives ``branch``'s values
+        for a holder of ``sim``: ``sim`` when ``branch`` is its own name,
+        else the nearest of its ``parent_branch`` ancestors named
+        ``branch``, the branch whose storage ``_lookup_order`` reads first.
+        A name outside ``sim``'s lineage keeps ``sim``, as
+        ``_lookup_order`` keeps Core's order for it."""
+        own = getattr(sim, "branch_name", "default")
+        if branch == own or own == "default":
+            return sim
+        seen = {id(sim)}
+        current = getattr(sim, "parent_branch", None)
+        while current is not None and id(current) not in seen:
+            if getattr(current, "branch_name", "default") == branch:
+                return current
+            seen.add(id(current))
+            current = getattr(current, "parent_branch", None)
+        return sim
+
     def _core_value(sim, holder, period, branch):
         """What ``Simulation.calculate`` returns for ``holder``'s variable
         at ``period`` on ``branch``, read without calculating or storing
@@ -2689,15 +2708,19 @@ def install_ltss_mn_input_hooks():
         variable's definition period (``uprating``), or else carries over
         the latest input that starts no later than ``period``
         (auto-carry-over), or else uses the default, and then applies the
-        ``defined_for`` mask, calculated on ``sim``, the simulation the
-        write runs in."""
+        ``defined_for`` mask. The parameters and the mask come from
+        ``branch``'s own simulation (``_branch_simulation``): through a
+        holder of a descendant that names ``branch``, the descendant's
+        inputs (its own ``is_blind``, say) would decide applicability
+        that Core decides on ``branch``."""
         from policyengine_us.system import (
             _core_latest_input_key,
             _core_uprating_factor,
         )
 
         variable = holder.variable
-        system = sim.tax_benefit_system
+        branch_sim = _branch_simulation(sim, branch)
+        system = branch_sim.tax_benefit_system
         try:
             abolished = bool(system.parameters(period).gov.abolitions[variable.name])
         except Exception:
@@ -2747,7 +2770,9 @@ def install_ltss_mn_input_hooks():
             value = holder.default_array()
         if variable.defined_for is not None:
             mask = (
-                sim.calculate(variable.defined_for, period, map_to=variable.entity.key)
+                branch_sim.calculate(
+                    variable.defined_for, period, map_to=variable.entity.key
+                )
                 > 0
             )
             value = np.where(mask, value, variable.default_value)

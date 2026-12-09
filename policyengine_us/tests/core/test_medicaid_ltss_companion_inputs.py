@@ -535,27 +535,41 @@ def test_item_3_named_root_source_delete_keeps_middle_branch_months():
     assert leaf_rows_after_root_delete("forked", fork=True) == expected
 
 
-def test_item_3_ended_residual_source_write_respects_defined_for_mask():
+def _wa_blind_cents_case(is_blind=(False, False)):
+    """Two Washington institutional applicants whose 2026 blindness is
+    ``is_blind``, and a reform that ends the countable-income residual on
+    June 30, 2026 and applies it only to blind people. A's explicit July
+    companion is $2,982 and A's June residual $0.01; B's June residual is
+    zero."""
     companion = COUNTABLE + "_override"
     precision = companion + "_precision_residual"
     # Washington financial pathway Case 3 facts. The special income level is
     # 300% of the 2026 SSI federal benefit rate, 3 x $994 = $2,982 (WAC
     # 182-513-1100); only income in excess of it is medically needy (WAC
     # 182-513-1395(2)(b)).
-    applicant = {
-        "is_ssi_aged_blind_disabled": {2026: True},
-        "is_blind": {2026: False},
-        "medicaid_ltss_setting": {JULY: "INSTITUTIONAL"},
-        "medicaid_ltss_waiver": {JULY: "NONE"},
-        "medicaid_ltss_non_delaware_assistance_unit_size": {JULY: 1},
-        "medicaid_ltss_reported_gross_unearned_income": {JULY: 2_982},
-    }
+    a, b = (
+        {
+            "is_ssi_aged_blind_disabled": {2026: True},
+            "is_blind": {2026: blind},
+            "medicaid_ltss_setting": {JULY: "INSTITUTIONAL"},
+            "medicaid_ltss_waiver": {JULY: "NONE"},
+            "medicaid_ltss_non_delaware_assistance_unit_size": {JULY: 1},
+            "medicaid_ltss_reported_gross_unearned_income": {JULY: 2_982},
+        }
+        for blind in is_blind
+    )
     situation = _situation(
-        {**applicant, companion: {JULY: 2_982}, precision: {JUNE: 0.01}},
-        {**applicant, precision: {JUNE: 0}},
+        {**a, companion: {JULY: 2_982}, precision: {JUNE: 0.01}},
+        {**b, precision: {JUNE: 0}},
         state="WA",
     )
     reform = _variable_reform(precision, end="2026-06-30", defined_for="is_blind")
+    return situation, reform
+
+
+def test_item_3_ended_residual_source_write_respects_defined_for_mask():
+    precision = COUNTABLE + "_override_precision_residual"
+    situation, reform = _wa_blind_cents_case()
 
     def july_rows(warm):
         simulation = Simulation(situation=situation, reform=reform)
@@ -687,3 +701,45 @@ def test_item_3_named_ancestor_source_write_reads_that_branch_carry():
         JULY, middle.branch_name
     )
     assert stored.tolist() == [0, 0]
+
+
+def _named_middle_write_rows(is_blind, leaf_is_blind):
+    """Through the source holder of the leaf of default -> middle -> fork ->
+    leaf, write July income naming the middle branch, after the leaf alone
+    sets 2026 blindness to ``leaf_is_blind``. Returns the residual stored
+    under the middle branch's July key and the leaf's July pathways."""
+    precision = COUNTABLE + "_override_precision_residual"
+    situation, reform = _wa_blind_cents_case(is_blind)
+    root = Simulation(situation=situation, reform=reform)
+    # No July residual is stored, so the middle branch carries June's.
+    root.get_holder(precision).delete_arrays(JULY)
+    middle = root.get_branch("ltss_mask_middle")
+    leaf = middle.get_branch("ltss_mask_fork").get_branch("ltss_mask_leaf")
+    leaf.set_input("is_blind", 2026, leaf_is_blind)
+    leaf.get_holder(COUNTABLE).set_input(JULY, [500, 2_000], middle.branch_name)
+    stored = leaf.get_holder(precision)._get_array_from_storage(
+        JULY, middle.branch_name
+    )
+    pathways = leaf.calculate("medicaid_ltss_financial_pathway", JULY)
+    return stored.tolist(), pathways.decode_to_str().tolist()
+
+
+def test_item_3_named_ancestor_source_write_uses_that_branch_mask():
+    # Neither applicant is blind on the middle branch, so Core masks the
+    # June cents it carries into July to zero there, though the leaf has A
+    # blind. The leaf reads the middle branch's July input as stored: A's
+    # income stays at $2,982, within the special income level.
+    assert _named_middle_write_rows([False, False], [True, False]) == (
+        [0, 0],
+        ["SPECIAL_INCOME", "SPECIAL_INCOME"],
+    )
+
+
+def test_item_3_named_ancestor_source_write_keeps_that_branch_cents():
+    # A is blind on the middle branch, so Core carries A's June cents into
+    # July there, though the leaf has A not blind. The leaf reads them as
+    # stored: A's $2,982.01 exceeds the special income level.
+    assert _named_middle_write_rows([True, False], [False, False]) == (
+        pytest.approx([0.01, 0]),
+        ["INSTITUTIONAL_MEDICALLY_NEEDY", "SPECIAL_INCOME"],
+    )
