@@ -12,7 +12,7 @@ metadata:
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf
     - title: DC Department of Health Care Finance, Aged, Blind and Disabled (ABD) Individuals, 2022 monthly income thresholds ($1,132 / $1,525) (archived July 6, 2022)
       href: https://web.archive.org/web/20220706032511/https://dhcf.dc.gov/node/892152
-    - title: Illinois DHS Workers' Action Guide WAG 25-03-02(2), Medical FPLs, 2026 Monthly Income Standards, AABD 100% FPL ($1,330 / $1,803)
+    - title: Illinois DHS Workers' Action Guide WAG 25-03-02(2), Medical FPLs, 2026 Monthly Income Standards, AABD 100% FPL ($1,330 / $1,803; $2,276 for three people, where 1/12 of the guideline is 2,276.67)
       href: https://www.dhs.state.il.us/page.aspx?item=21741
     - title: Michigan MDHHS Reference Tables Manual RFT 242, AD-Care and Medicare Savings Program Income Limits, Table 1 ($1275.00 / $1723.50 effective 4/1/2024; $1325.00 / $1783.00 effective 4/1/2025, each with the $20 disregard)
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/242.pdf
@@ -51,7 +51,9 @@ metadata:
 #     HI rounded to the nearest dollar through 2024 (the 2024 chart; the 2022
 #       and 2023 charts fit rounding up too) and up from 2025.
 #     IL rounded to the nearest dollar through 2024 (2019-2024 checked) and
-#       drops the cents from 2025.
+#       drops the cents from 2025 (2025: $1,304 / $1,762 for 1,304.17 /
+#       1,762.50; for one and two people in 2026 the nearest dollar gives
+#       the same figures, and the three-person $2,276 separates the two).
 #     OK rounded up in 2020, to the nearest dollar in 2021-2023 and up from
 #       2024.
 #   California from 2022 and Florida from 2025 round the monthly guideline up

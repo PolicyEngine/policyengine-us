@@ -16,7 +16,10 @@ metadata:
 # printed 1,801; 1.38 x 15,650 / 12 = 1,799.75 would print 1,800). The 2020 and
 # 2021 charts round once. Florida's Appendix A-9 does the same from April 2025
 # (2025, couple: 0.88 x 1,763 = 1,551.44, printed $1,552; 0.88 x 21,150 / 12 =
-# 1,551.00). Neither state announced the change.
+# 1,551.00). Neither state announced the change. In Florida the two steps are
+# the MEDS-AD row's alone: the July 2026 chart prints $3,607 for a Working
+# Disabled couple at 200%, which is 2 x 21,640 / 12 = 3,606.67 rounded once
+# (2 x 1,804 would print $3,608).
 AK:
   2018-01-01: false
 AL:
