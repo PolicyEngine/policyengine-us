@@ -55,6 +55,10 @@ metadata:
       href: https://leg.colorado.gov/bill_files/117165/download#page=2
     - title: "Colorado Department of Health Care Policy and Financing, Cover All Coloradans frequently asked questions"
       href: https://hcpf.colorado.gov/cac-frequently-asked-questions
+    - title: "Colorado Department of Health Care Policy and Financing, House Bill 26-1411 key messages (updated July 2026) #page 2-3"
+      href: https://hcpf.colorado.gov/sites/g/files/lrnvjt4251/files/FINAL_HB1411%20English%20Key%20Messages_Updated%20July%202026%20%281%29.pdf#page=2
+    - title: "Colorado Department of Health Care Policy and Financing, Cover All Coloradans webinar slides (December 2, 2026) #page 14,19,23"
+      href: https://drive.google.com/file/d/1eXJKK73T-tpTnOfDKuc-dQLxiC_WJfeb/view#page=14
     - title: "Connecticut General Statutes, chapter 319v, sections 17b-261(l) and 17b-292(a)"
       href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-261
     - title: "Connecticut Public Act 22-118, sections 232 and 233 #page 372-373"
@@ -209,9 +213,16 @@ CO:
   # assistance up to 260% of the poverty line.
   # Not modeled: House Bill 26-1411 caps enrollment of these children at 25,000
   # in state fiscal year 2026-27 if enrollment passes 25,000 or a quarter's
-  # spending passes a set share of the appropriation (25.5-2-104(3.5)). No
-  # source found shows whether the cap took effect. The act also limits dental
-  # and long-term services for them.
+  # spending passes a set share of the appropriation (25.5-2-104(3.5)). The cap
+  # starts on the first day of the month that follows 60 days after the
+  # department finds a condition met. The department's July 2026 key messages
+  # say the limit "will only take effect if" a condition is met, with 20,000
+  # children enrolled, and its December 2, 2026 presentation still says new
+  # child enrollment "will be frozen if" one is met, with about 20,000 children
+  # enrolled on "State only funding". The act also limits dental and long-term
+  # services for them. On January 1, 2027 the department moves the children in
+  # the Child Health Plan Plus income band into state medical assistance; the
+  # model keeps that band in CHIP.
   2021-01-01: 0
   2025-01-01: 19
 CT:
