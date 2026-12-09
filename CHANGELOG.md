@@ -1,3 +1,10 @@
+## [2.200.0] - 2026-12-09
+
+### Added
+
+- Add ACA annual cost-sharing limits for self-only and other than self-only coverage from 2018 through 2027.
+
+
 ## [2.199.0] - 2026-12-09
 
 ### Added
