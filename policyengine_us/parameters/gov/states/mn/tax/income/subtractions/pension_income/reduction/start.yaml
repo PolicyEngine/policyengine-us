@@ -1,4 +1,4 @@
-description: Minnesota provides the full public pension income subtraction for filers with adjusted gross income below this amount, based on filing status.
+description: Minnesota provides the full public pension income subtraction to filers whose adjusted gross income does not exceed this threshold for their filing status, and reduces it for each full or partial increment of adjusted gross income above the threshold.
 metadata:
   label: Minnesota public pension income subtraction agi threshold
   period: year

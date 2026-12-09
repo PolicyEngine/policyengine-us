@@ -1,4 +1,4 @@
-description: New York limits the pension and annuity income exclusion to heads and spouses this age or older.
+description: PolicyEngine applies the New York pension and annuity income exclusion to each head or spouse who has reached this age.
 values:
   2020-01-01: 59.5
 metadata:
@@ -8,6 +8,8 @@ metadata:
   reference:
     - title: 2023 New York Instructions for Form IT-201 Line 29
       href: https://www.tax.ny.gov/forms/html-instructions/2023/it/it201i-2023.htm#line-29
+    - title: 2023 New York Instructions for Form IT-201 Line 29, Beneficiaries
+      href: https://www.tax.ny.gov/forms/html-instructions/2023/it/it201i-2023.htm#beneficiaries
     - title: 2024 NY Form IT-201 Instructions Line 29
       href: https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf#page=9
     - title: N.Y. Comp. Codes R. & Regs. tit. 20 § 112.3

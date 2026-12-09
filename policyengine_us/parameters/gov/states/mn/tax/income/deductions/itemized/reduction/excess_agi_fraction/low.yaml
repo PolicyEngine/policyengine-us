@@ -1,4 +1,4 @@
-description: Minnesota reduces itemized deductions by this fraction of the excess of adjusted gross income above the lower threshold.
+description: Minnesota applies this rate to adjusted gross income above the lower threshold to compute the preliminary reduction of itemized deductions, and reduces itemized deductions by the lesser of that preliminary reduction and the alternate amount. When the alternate reduction switch is on, Minnesota applies this rate only to adjusted gross income up to the higher threshold, applies the higher rate above it, and reduces itemized deductions by the full alternate amount once adjusted gross income exceeds the alternate income threshold.
 values:
   2021-01-01: 0.03
 

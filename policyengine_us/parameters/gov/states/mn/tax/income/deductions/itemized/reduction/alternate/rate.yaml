@@ -7,7 +7,11 @@ metadata:
   unit: /1
   label: Minnesota alternate itemized deduction reduction rate
   reference:
-  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(2), (b)
+  - title: Minnesota Statutes 2021, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(2), tax year 2021
+    href: https://www.revisor.mn.gov/statutes/2021/cite/290.0122#stat.290.0122.2
+  - title: Minnesota Statutes 2022, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(2), tax year 2022
+    href: https://www.revisor.mn.gov/statutes/2022/cite/290.0122#stat.290.0122.2
+  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(2), (b), tax years 2023 and later
     href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.2
   - title: 2021 Minnesota Schedule M1SA form, Worksheet for Line 26
     href: https://taxsim.nber.org/historical_state_tax_forms/MN/2021/m1sa_21.pdf#page=7

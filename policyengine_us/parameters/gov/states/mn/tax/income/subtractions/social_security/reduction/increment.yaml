@@ -1,4 +1,4 @@
-description: Minnesota reduces the simplified social security subtraction by the reduction rate for each increment of this amount, or fraction of it, by which adjusted gross income exceeds the reduction threshold, based on filing status.
+description: Minnesota sets this increment by filing status and reduces the simplified social security subtraction by the reduction rate for each increment, or fraction of one, by which adjusted gross income exceeds the reduction threshold.
 metadata:
   propagate_metadata_to_children: true
   label: Minnesota social security subtraction reduction increment

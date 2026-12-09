@@ -1,4 +1,4 @@
-description: Michigan counts heads and spouses who receive benefits from employment with a governmental agency that the federal Social Security Act does not cover, and who retired in or before this year, in the retired calculation of the tier three retirement and pension benefits deduction.
+description: PolicyEngine counts a head or spouse in the retired calculation of the Michigan tier three retirement and pension benefits deduction if that person receives retirement benefits from employment that the federal Social Security Act does not cover. That person also needs a retirement year above zero and no later than this year.
 values:
   2017-01-01: 2013
 metadata:
