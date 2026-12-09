@@ -6,7 +6,7 @@ values:
     - receives_medicaid
     - has_medicaid_health_coverage_at_interview
     - has_chip_health_coverage_at_interview
-    - is_chip_eligible
+    - is_chip_eligible_for_own_coverage
     - medicare_enrolled
     - has_other_means_tested_health_coverage_at_interview
     - has_tricare_health_coverage_at_interview
@@ -21,3 +21,5 @@ metadata:
       href: https://www.law.cornell.edu/uscode/text/26/5000A#f_1
     - title: 26 CFR § 1.36B-2(c)(2) - Minimum essential coverage
       href: https://www.law.cornell.edu/cfr/text/26/1.36B-2#c_2
+    - title: CMS SHO #14-002, unborn child CHIP coverage does not bar the pregnant woman's APTC
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho-14-002.pdf#page=5
