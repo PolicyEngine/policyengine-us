@@ -531,3 +531,37 @@
         state_code: TX
   output:
     aca_magi_fraction: 1.5
+
+# 2014 Form 8962 instructions, line 5: round to the nearest whole percentage
+# from 1.00 to 3.99, down below 1.00 and between 3.99 and 4.00, up above 4.00,
+# and to 999 above 9.99. Each example below is one the instructions give.
+- name: For 2014, household income is rounded to whole percentages as the instructions show.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    aca_fpg: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000]
+    aca_magi: [18_540, 35_650, 9_960, 39_980, 40_000, 40_040, 104_560]
+  output:
+    # 1.854 -> 185; 3.565 -> 357; .996 -> 99; 3.998 -> 399; 4.00 -> 400;
+    # 4.004 -> 401; 10.456 -> 999.
+    aca_magi_fraction: [1.85, 3.57, 0.99, 3.99, 4.00, 4.01, 9.99]
+
+- name: For 2014, a single filer at 249.78% of the 2013 guideline is at 250%.
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    aca_fpg: 11_490
+    aca_magi: 28_700
+  output:
+    # $28,700 / $11,490 = 2.4978, which rounds to 250%.
+    aca_magi_fraction: 2.50
+
+- name: From 2015, household income is truncated to whole percentages.
+  period: 2015
+  absolute_error_margin: 0.000001
+  input:
+    aca_fpg: 11_490
+    aca_magi: 28_700
+  output:
+    # The 2015 instructions: "do not round".
+    aca_magi_fraction: 2.49
