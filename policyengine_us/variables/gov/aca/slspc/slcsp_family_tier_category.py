@@ -34,7 +34,8 @@ def coverage_family_tier_enrollees(person, period, group, enrolled):
     age-rated premium to the whole policy can add one to a smaller coverage
     family. In Vermont the tier counts the whole policy's family-tier
     enrollees instead, so a supplied pays_aca_premium takes precedence there,
-    as it does for slcsp.
+    as it does for slcsp. Vermont ignores `enrolled`: a caller that passes its
+    own enrollee mask gets the whole policy's enrollees there.
     """
     state_code = person.household("state_code", period)
     return group & where(
