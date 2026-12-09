@@ -1,3 +1,80 @@
+## [2.193.1] - 2026-12-09
+
+### Fixed
+
+- Stop capping Illinois LIHEAP matrix totals at the heating bill for households that report their heating type.
+
+
+## [2.193.0] - 2026-12-09
+
+### Changed
+
+- Use policyengine-core's holder binding in place of spm.py's copy, and drop spm.py's repairs of subsample and of method aliases on clones, which core already makes. When a reform moves a variable to another entity or into or out of `ETERNITY` storage, a reform simulation's baseline now drops the reform's holder for that variable and its supplied input, and reads the baseline's default, as core's baselines already do.
+
+### Fixed
+
+- Compute California's LIHEAP wood, propane and oil liquid-fuel benefit in all 58 counties, not only Madera County, and include kerosene households.
+- Encode Colorado LEAP's 2025-26 and 2026-27 flat-rate charts (used when no approved vendor provides prior-season heating costs, and always for gathered wood) and the bottled-propane heat-in-rent amounts.
+
+### Removed
+
+- Removed `policyengine_us.tools.period_branch.delete_input_values`: the pre-response input moves call policyengine-core's `Holder.delete_arrays`, which in policyengine-core 3.40.0 and later (the versions policyengine-us requires) also drops deleted values from the simulation's input record. Removed the `select = np.select` and `where = np.where` assignments from `policyengine_us.tools.general`, which now uses the same functions that `policyengine_core.model_api` exports. The Colorado CCAP, New Hampshire FAP heating cost, Utah CCAP income group and Los Angeles County rating area formulas list a parameter node's children by iterating the node instead of reading core's private `_children` mapping. No calculated value changes.
+
+
+## [2.192.3] - 2026-12-09
+
+### Fixed
+
+- Pay Mississippi LIHEAP households whose energy is included in the rent: the itemized charge, or $100 per intake, up to the benefit matrix amount (Rule 6.4).
+
+
+## [2.192.2] - 2026-12-09
+
+### Fixed
+
+- Count the rental unit's heating and cooling cost included in the rent toward Louisiana LIHEAP total energy cost, and add period-2027 Louisiana LIHEAP tests.
+
+
+## [2.192.1] - 2026-12-09
+
+### Fixed
+
+- Pay Nebraska LIHEAP heating to corn-heating households from the natural gas, electricity and coal column, and qualify households with a provider-verified heat-aggravated condition for cooling assistance.
+
+
+## [2.192.0] - 2026-12-09
+
+### Added
+
+- Add the mo_liheap_cylinder_propane input and a $177 cylinder propane amount, so Missouri LIHEAP households that heat with cylinder propane receive $177 instead of the $495 tank propane amount.
+
+
+## [2.191.2] - 2026-12-09
+
+### Fixed
+
+- Score Maine HEAP wood pellet households on the Wood Pellet fuel row instead of the OTHER (biobrick) row.
+
+
+## [2.191.1] - 2026-12-09
+
+### Fixed
+
+- Pay Alaska Heating Assistance Program households that heat with self-harvested wood or coal at 0.5 and wood pellets at 0.9 of community oil points, through a new ak_hap_wood_coal_source input.
+
+
+## [2.191.0] - 2026-12-09
+
+### Added
+
+- Add the CalWORKs pregnancy special needs payment ($47 a month, $100 from May 2022) to the CalWORKs grant.
+- Add Iowa's health insurance premium deduction for taxpayers 65 and older with income below $100,000.
+
+### Fixed
+
+- New York's pre-2018 overall limit on itemized deductions now applies to state income or sales taxes too, and Form IT-196 Worksheet 2 shrinks their line 41 subtraction pro rata, so the limit no longer falls wholly on the deductions New York allows (New York City income tax is not yet counted).
+
+
 ## [2.190.3] - 2026-12-09
 
 ### Fixed

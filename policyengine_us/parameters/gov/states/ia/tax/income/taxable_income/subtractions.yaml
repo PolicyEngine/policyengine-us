@@ -14,7 +14,8 @@ values:
     - ia_pension_exclusion
     # Railroad unemployment income
     # Bonus Depreciation
-    # Iowa Health Insurance Deduction
+    # Schedule 1, line 15
+    - ia_health_insurance_deduction
     # Iowa capital gains deduction
     # Schedule 1, line 16
     - ia_capital_gains_deduction
