@@ -30,11 +30,11 @@ metadata. It is never divided by population, and nothing may uprate by it:
 - registering a variable that uprates by it raises, during the build or after
   it, as when a reform is applied to a running simulation
   (``CountryTaxBenefitSystem.load_variable``);
+- calculating a variable that uprates by it raises, however it was registered
+  or its ``uprating`` set, including on a core ``Reform`` instance, which
+  registers variables through core's own loader
+  (``ScoringOnlyUpratingCheck`` in ``system.py``);
 - dataset extension rejects a column that uprates by it.
-
-Assigning ``uprating`` to a variable already registered bypasses these checks,
-as does registering a variable on a core ``Reform(baseline)`` instance, which
-uses core's own ``load_variable``.
 """
 
 import math

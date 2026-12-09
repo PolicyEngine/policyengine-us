@@ -1,6 +1,8 @@
 """Dollar inputs uprate by per-capita growth, so weighted totals track the
 national totals they follow instead of counting population growth twice."""
 
+import sys
+import types
 from copy import copy
 from functools import lru_cache
 
@@ -10,11 +12,12 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
-from policyengine_core.periods import YEAR
+from policyengine_core.periods import YEAR, instant
 from policyengine_core.reforms import Reform
+from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.variables import Variable
 
-from policyengine_us import CountryTaxBenefitSystem, Simulation
+from policyengine_us import CountryTaxBenefitSystem, Microsimulation, Simulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
 from policyengine_us.data.economic_assumptions import (
     MICRODATA_UPRATING_OVERRIDES,
@@ -26,7 +29,11 @@ from policyengine_us.parameters.uprating_extensions import (
 )
 from policyengine_us.entities import Person
 from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
-from policyengine_us.system import system
+from policyengine_us.system import (
+    ScoringOnlyUpratingCheck,
+    _core_uprating_factor,
+    system,
+)
 from policyengine_us.tests.microsimulation.data.fixtures.test_extend_single_year_dataset import (  # noqa: E501
     MockSystem,
     MockVariable,
@@ -950,6 +957,103 @@ def test_reform_set_on_a_built_system_cannot_uprate_by_a_scoring_only_series():
     )
     assert "scoring_only_uprated_income" not in policy.variables
     assert "scoring_only_uprated_income" not in system.variables
+
+
+class cpi_uprated_income(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    label = "Income a test reform uprates by CPI-U"
+    uprating = CPI_U
+
+
+class _UprateByCpi(Reform):
+    def apply(self):
+        self.update_variable(cpi_uprated_income)
+
+
+class _UprateByCpiAndByScoringOnlyCount(Reform):
+    def apply(self):
+        self.update_variable(cpi_uprated_income)
+        self.update_variable(scoring_only_uprated_income)
+
+
+def _one_adult(**inputs):
+    return {
+        "people": {"adult": {"age": {BASE_YEAR: 40}, **inputs}},
+        "households": {"household": {"members": ["adult"]}},
+    }
+
+
+def test_a_core_reform_cannot_uprate_by_a_scoring_only_series(monkeypatch):
+    """``apply_reform`` given a reform's import path builds a core ``Reform``
+    instance, which registers variables through core's own loader, and a
+    simulation accepts that system. Calculating the variable must raise,
+    while one that uprates by CPI-U still uprates."""
+    module = types.ModuleType("scoring_only_core_reform")
+    module.Reform = _UprateByCpiAndByScoringOnlyCount
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    policy = system.apply_reform(f"{module.__name__}.Reform")
+    # Core's loader registered the variable without the country check.
+    assert not isinstance(policy, CountryTaxBenefitSystem)
+    assert "scoring_only_uprated_income" in policy.variables
+    simulation = Simulation(
+        tax_benefit_system=policy,
+        situation=_one_adult(
+            cpi_uprated_income={BASE_YEAR: 1_000},
+            scoring_only_uprated_income={BASE_YEAR: 1_000},
+        ),
+    )
+    assert simulation.calculate("cpi_uprated_income", BASE_YEAR + 1)[0] == (
+        pytest.approx(1_000 * _growth(CPI_U, BASE_YEAR + 1))
+    )
+    with pytest.raises(ValueError) as error:
+        simulation.calculate("scoring_only_uprated_income", BASE_YEAR + 1)
+    assert (
+        f"Variable scoring_only_uprated_income uprates by {OASDI_SCORING_ONLY[0]}"
+        in str(error.value)
+    )
+
+
+def test_uprating_set_after_registration_is_checked_when_calculated():
+    simulation = Simulation(situation=_one_adult())
+    # Registered through the country loader, which accepts CPI-U.
+    simulation.apply_reform(_UprateByCpi)
+    simulation.set_input("cpi_uprated_income", BASE_YEAR, [1_000])
+    # This simulation's own variable object, not the shared system's.
+    policy = simulation.tax_benefit_system
+    assert "cpi_uprated_income" not in system.variables
+    policy.variables["cpi_uprated_income"].uprating = OASDI_SCORING_ONLY[0]
+    with pytest.raises(ValueError) as error:
+        simulation.calculate("cpi_uprated_income", BASE_YEAR + 1)
+    assert f"Variable cpi_uprated_income uprates by {OASDI_SCORING_ONLY[0]}" in str(
+        error.value
+    )
+
+
+@pytest.mark.parametrize("simulation_class", [Simulation, Microsimulation])
+def test_both_simulation_classes_check_uprating_before_core(simulation_class):
+    order = simulation_class.__mro__
+    assert ScoringOnlyUpratingCheck in order
+    assert order.index(ScoringOnlyUpratingCheck) < order.index(CoreSimulation)
+
+
+@pytest.mark.parametrize("by_per_capita_name", [False, True])
+def test_the_us_uprating_factor_rejects_a_scoring_only_series(by_per_capita_name):
+    """Long-term care insurance income also uprates through this helper,
+    when a situation is preprocessed or an input is set, outside
+    ``_calculate``. The helper returns 1 on any failure, so the check must
+    raise before its ``try``."""
+    path = OASDI_SCORING_ONLY[0] + (PER_CAPITA_SUFFIX if by_per_capita_name else "")
+    with pytest.raises(ValueError) as error:
+        _core_uprating_factor(
+            system.parameters,
+            path,
+            instant(f"{BASE_YEAR}-01-01"),
+            instant(f"{BASE_YEAR + 1}-01-01"),
+            user="Variable stub",
+        )
+    assert f"Variable stub uprates by {path}" in str(error.value)
 
 
 @pytest.mark.parametrize("path", [CMS_MOOP, CMS_ESI, CMS_DIRECT_PURCHASE, CMS_PART_B])

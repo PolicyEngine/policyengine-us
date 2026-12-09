@@ -50,6 +50,15 @@ HALF_TENTH_OF_A_BILLION = 50_000_000
 HALF_THOUSAND = 500
 # CBO 51308, page 3: "* = between zero and $500 million".
 STAR_CEILING = 500_000_000
+# CBO prints the parents' outlays as * in every year, but their sums as 0.1
+# for 2027-2031 and 0.2 for 2027-2036, which are rounded from sums under
+# $150 million and from $150 million to $250 million. No year is negative, so
+# a year in 2027-2031 is under $150 million, and a year in 2032-2036 is under
+# $250 million less the $50 million or more that 2027-2031 hold.
+PARENTS_CEILING = {
+    **{year: 150_000_000 for year in range(2027, 2032)},
+    **{year: 200_000_000 for year in range(2032, 2037)},
+}
 FILES = (
     "oasi/outlays.yaml",
     "oasi/beneficiaries.yaml",
@@ -129,42 +138,51 @@ def test_every_value_is_a_whole_number_of_printed_units(name):
             assert type(value) is int and value % step == 0, (name, path, year)
 
 
-def oasi_outlay_residual_is_possible(residual):
+def oasi_outlay_residual_is_possible(residual, year):
     """Whether the OASI outlay total less its eight stored rows can take this
-    value. Nine figures are rounded, each to within $50 million: the total,
-    seven types and the lump-sum death benefit. The rest is the parents' row,
-    which CBO prints as * and defines as "between zero and $500 million"."""
+    value in ``year``. Nine figures are rounded, each to within $50 million:
+    the total, seven types and the lump-sum death benefit. The rest is the
+    parents' row, which CBO prints as * and defines as "between zero and $500
+    million"; from 2027 its printed sums bound it more tightly."""
     rounding = (len(OASI_TYPES) + 2) * HALF_TENTH_OF_A_BILLION
-    return -rounding <= residual < rounding + STAR_CEILING
+    ceiling = PARENTS_CEILING.get(year, STAR_CEILING)
+    return -rounding <= residual < rounding + ceiling
 
 
 @pytest.mark.parametrize(
-    "residual, possible",
+    "year, residual, possible",
     [
-        (-450_000_000, True),
-        (-450_000_001, False),
-        (600_000_000, True),
-        (950_000_000, False),
+        (2025, -450_000_000, True),
+        (2025, -450_000_001, False),
+        (2026, 900_000_000, True),
+        (2026, 950_000_000, False),
+        (2027, 500_000_000, True),
+        (2031, 600_000_000, False),
+        (2032, 600_000_000, True),
+        (2036, 650_000_000, False),
     ],
 )
-def test_oasi_outlay_residual_bound_follows_the_footnote(residual, possible):
-    """A $400 million parents' row plus $200 million of rounding gives $600
-    million, which the footnote allows."""
-    assert oasi_outlay_residual_is_possible(residual) is possible
+def test_oasi_outlay_residual_bound_follows_cbos_figures(year, residual, possible):
+    """Rounding moves the residual by up to $450 million either way. In 2025
+    and 2026 only the footnote bounds the parents' row, so a residual of $900
+    million is possible; in 2031 it must be under $600 million and in 2032
+    under $650 million."""
+    assert oasi_outlay_residual_is_possible(residual, year) is possible
 
 
 def test_oasi_outlay_rows_sum_to_the_total():
     """Parents of deceased workers print as * in every year and are omitted,
     so the total minus the eight rows shown is the parents' outlays plus
-    rounding: at least -$450 million and less than $950 million. This table
+    rounding: at least -$450 million, and less than $950 million in 2025 and
+    2026, $600 million in 2027-2031 and $650 million in 2032-2036. This table
     prints rows of $0.2 billion as numbers, so each * is probably under $50
-    million, but the test uses the bound CBO states."""
+    million, but the test uses only bounds CBO's figures state."""
     data = load("oasi/outlays.yaml")
     rows = OASI_TYPES + ("lump_sum_death_benefit",)
     total = series(data["total"])
     for year in YEARS:
         residual = total[year] - sum(series(data[row])[year] for row in rows)
-        assert oasi_outlay_residual_is_possible(residual), year
+        assert oasi_outlay_residual_is_possible(residual, year), year
 
 
 def test_oasi_beneficiary_rows_sum_to_the_total():
@@ -223,8 +241,9 @@ def test_di_beneficiaries_and_flows_agree():
     "name", ["oasi/average_monthly_benefit.yaml", "di/average_monthly_benefit.yaml"]
 )
 def test_every_average_benefit_rises_every_year(name):
-    """Every average in both tables rises each year, so a row whose cells
-    are partly moved past its anchors fails here."""
+    """Every average in both tables rises each year. Moving part of a row
+    past its anchors fails here if it leaves a value at or below the one
+    before; a move that keeps every step rising passes."""
     found = list(leaves(load(name)))
     assert found
     for path, node in found:

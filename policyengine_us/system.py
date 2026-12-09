@@ -187,9 +187,13 @@ def _resolve_param_node(parameters, param_path):
     return node
 
 
-def _core_uprating_factor(parameters, uprating_path, src_start, dst_start):
+def _core_uprating_factor(
+    parameters, uprating_path, src_start, dst_start, user="A variable"
+):
     if not uprating_path or parameters is None:
         return 1.0
+    # Outside the try below, which turns any failure into no uprating.
+    check_no_scoring_only_uprating(parameters, {user: uprating_path})
     try:
         from policyengine_core.simulations import simulation as _pe_sim_mod
 
@@ -2483,6 +2487,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         ltci_v.uprating,
                                         win_p.start,
                                         tm.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                             if win_p is None and ltci_can_carry:
                                 carry_cands = [
@@ -4060,7 +4065,32 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
-class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
+class ScoringOnlyUpratingCheck:
+    """Check a variable's ``uprating`` each time it is calculated.
+
+    Core reads ``uprating`` only while it calculates, so this check holds
+    whatever registered the variable or set its ``uprating``. Registration
+    through ``CountryTaxBenefitSystem.load_variable`` is checked already, but
+    a core ``Reform`` instance, such as the one ``apply_reform`` returns for a
+    reform's import path, registers variables through core's own loader, and
+    a simulation accepts that system. The check reads the tree without the
+    copy-on-write barrier, so it clones nothing.
+    """
+
+    def _calculate(self, variable_name, *args, **kwargs):
+        policy = self.tax_benefit_system
+        uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+        if uprating:
+            check_no_scoring_only_uprating(
+                parameters_without_detaching(policy),
+                {f"Variable {variable_name}": uprating},
+            )
+        return super()._calculate(variable_name, *args, **kwargs)
+
+
+class Simulation(
+    ScoringOnlyUpratingCheck, TobCalculationMixin, SPMSimulationMixin, CoreSimulation
+):
     """
     A simulation of the tax-benefit system for the United States,
     defined against the base simulation class in the -core package.
@@ -4841,6 +4871,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                         ltci_v.uprating,
                                         src_p.start,
                                         lp.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                                     if (
                                         can_upr
@@ -5252,6 +5283,7 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
                         ltci_v.uprating,
                         kp.start,
                         period.start,
+                        user=f"Variable {ltci_v.name}",
                     )
                     out = np.where(
                         take, np.asarray(kp_vals, dtype=np.float64) * fac, out
@@ -5983,7 +6015,12 @@ def _is_hdfstore_format(file_path):
         return False
 
 
-class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulation):
+class Microsimulation(
+    ScoringOnlyUpratingCheck,
+    TobCalculationMixin,
+    SPMSimulationMixin,
+    CoreMicrosimulation,
+):
     """
     A microsimulation of the tax-benefit system for the United States,
     defined against the base microsimulation class in the -core package.
