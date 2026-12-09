@@ -6,6 +6,7 @@ county: callers must explicitly select national or a particular metropolitan are
 """
 
 import re
+import weakref
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
@@ -379,40 +380,67 @@ def _private_copy(tree):
     return clone
 
 
+# The tree each system last put in place itself: a copy-on-write clone
+# (``detach_parameters``), a private copy, or core's deep copy of a baseline
+# tree (``own_installed_tree``). Kept here rather than on the system, so a
+# copy or a pickle of a system does not inherit it.
+_OWN_TREES = weakref.WeakKeyDictionary()
+
+
+def record_own_tree(system, tree) -> None:
+    """Note that ``system`` put ``tree`` in place itself, so nothing else
+    reads it."""
+    try:
+        _OWN_TREES[system] = weakref.ref(tree)
+    except TypeError:
+        pass
+
+
+def holds_own_tree(system, tree) -> bool:
+    """Whether ``tree`` is the tree ``system`` last put in place itself, and
+    no branch has adopted it since (adoption marks it shared)."""
+    try:
+        ref = _OWN_TREES.get(system)
+    except TypeError:
+        return False
+    return ref is not None and ref() is tree and not tree_is_shared(tree)
+
+
 def own_installed_tree(system, tree_before, handed=None) -> bool:
-    """Give ``system`` a private copy of the tree a call just put in place of
-    ``tree_before``, if something else may read that tree.
+    """Give ``system`` a private copy of the tree a call put in place of
+    ``tree_before``, unless ``system`` put that tree in place itself.
 
     Core installs whatever tree a ``modify_parameters`` modifier returns, and
-    a modifier can return one other systems read: the module ``system``'s
-    tree, another simulation's, or one a simulation lends its branches. The
-    reform that made the call, and every rebuild of the derived series, would
-    then write to that tree in place. With ``handed``, the trees core handed
-    the modifier (``watch_modifier``), the returned tree is kept only if it
-    is ``tree_before`` or the handed tree, which core's
-    ``Reform.modify_parameters`` makes as a deep copy of its baseline's tree:
-    that copy has one reader, though it carries the baseline's shared mark,
-    which is dropped. Any other tree is copied. Without ``handed`` (a reform
-    that assigned ``parameters`` itself), a tree marked shared
-    (``mark_tree_shared``) is copied. Returns whether a copy was made.
+    a reform's ``apply`` can assign ``parameters`` itself. Either can install
+    a tree other systems read: the module ``system``'s tree, another
+    simulation's, or one a simulation lends its branches. The reform's later
+    writes and every rebuild of the derived series would then reach that
+    tree. So the tree is kept only if it is ``tree_before``, the tree this
+    system last put in place itself (``holds_own_tree``), or, with
+    ``handed`` (``watch_modifier``), the tree core handed the modifier: core's
+    ``Reform.modify_parameters`` makes that one as a deep copy of its
+    baseline's tree, which has one reader though it carries the baseline's
+    shared mark, which is dropped. Any other tree is copied, whether or not
+    it is marked shared. Returns whether a copy was made.
     """
     shared_policy = isinstance(system, SharedParameterPolicy)
     if shared_policy:
         tree = system.__dict__.get("shared_parameters")
     else:
         tree = getattr(system, "parameters", None)
-    if tree is None or tree is tree_before:
+    if tree is None or tree is tree_before or holds_own_tree(system, tree):
         return False
     if handed is not None and any(tree is given for given in handed):
         unmark_tree_shared(tree)
+        record_own_tree(system, tree)
         return False
-    if handed is None and not tree_is_shared(tree):
-        return False
+    private = _private_copy(tree)
     if shared_policy:
-        system.__dict__["shared_parameters"] = _private_copy(tree)
+        system.__dict__["shared_parameters"] = private
     else:
-        system.parameters = _private_copy(tree)
+        system.parameters = private
     system._parameters_at_instant_cache = {}
+    record_own_tree(system, private)
     return True
 
 
@@ -499,7 +527,9 @@ class SharedParameterPolicy:
         # Clear the barrier first: cloning reads the tree through core, and
         # that read must not re-enter this method.
         self.__dict__["detaching_shared_parameters"] = False
-        self.__dict__["shared_parameters"] = unmark_tree_shared(tree.clone())
+        private = unmark_tree_shared(tree.clone())
+        self.__dict__["shared_parameters"] = private
+        record_own_tree(self, private)
         # The lender keeps its warm at-instant cache; this system starts cold
         # because its parameter values are about to differ.
         self._parameters_at_instant_cache = {}

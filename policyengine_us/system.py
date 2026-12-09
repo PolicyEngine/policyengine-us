@@ -3711,13 +3711,13 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
     that still holds the shared tree it held before the reform
     (``tree_before``) read none, so changed none, and is left alone: reading
     the tree to check would take the copy, which every structural reform a
-    simulation re-applies would then pay for. A tree a ``modify_parameters``
-    call put in place was copied there if other systems could read it, and
-    core's copy of a ``Reform`` instance's baseline tree lost the shared mark
-    it carried (``own_installed_tree``). A tree the reform put in place of
-    ``tree_before`` that still reads as shared was assigned by the reform
-    itself, and is copied before it is refreshed. A simulation calls this
-    before its branches adopt the tree, so the copy has one reader.
+    simulation re-applies would then pay for. A tree put in place of
+    ``tree_before`` that this system did not put in place itself (a
+    copy-on-write clone, or a tree a ``modify_parameters`` call vetted) was
+    assigned by the reform, and may be another system's: it is copied before
+    the series are rebuilt (``own_installed_tree``), so they are rebuilt on
+    the copy and that tree gets only what the reform wrote to it. A simulation
+    calls this before its branches adopt the tree, so the copy has one reader.
 
     A tree put in place of ``tree_before`` also gets back every series
     ``tree_before`` held that it lacks, whether or not an input reads it now.
