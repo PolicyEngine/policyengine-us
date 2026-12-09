@@ -58,3 +58,55 @@
     is_chip_eligible: true
   output:
     chip_federal_share: 0
+
+- name: New Jersey Cover All Kids has zero federal match for state-funded coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 55_000
+      undocumented_child:
+        age: 12
+        immigration_status: UNDOCUMENTED
+        takes_up_chip_if_eligible: true
+        per_capita_chip: 4_000
+      citizen_child:
+        age: 7
+        immigration_status: CITIZEN
+        takes_up_chip_if_eligible: true
+        per_capita_chip: 4_000
+    tax_units:
+      tax_unit:
+        members: [parent, undocumented_child, citizen_child]
+    households:
+      household:
+        state_code: NJ
+        members: [parent, undocumented_child, citizen_child]
+  output:
+    chip_category: [NONE, CHILD, CHILD]
+    chip_enrolled: [false, true, true]
+    # NJ DHS's January 2026 MAAC presentation (PDF p. 28) confirms
+    # state-only funding for children eligible through Cover All Kids.
+    # 89 FR 94745 gives New Jersey's FY2026 enhanced CHIP match of 65%.
+    chip_federal_share: [0, 0, 0.65]
+    chip_federal_cost: [0, 0, 2_600]
+    chip_state_cost: [0, 4_000, 1_400]
+
+- name: California FCEP retains federal matching regardless of the parent's immigration status
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    immigration_status: UNDOCUMENTED
+    employment_income: 60_000
+    takes_up_chip_if_eligible: true
+  output:
+    # Under 42 CFR 457.10 and 457.310, the beneficiary is the unborn child.
+    # 89 FR 94744 gives California's FY2026 CHIP match of 65%.
+    chip_category: PREGNANT_FCEP
+    chip_enrolled: true
+    chip_federal_share: 0.65
