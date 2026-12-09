@@ -857,3 +857,61 @@
     # 10,818 + 10,819 = 21,637, over the 21,636 limit though under the
     # unrounded 21,640.
     is_optional_senior_or_disabled_income_eligible: [false, false]
+
+# Oklahoma's Appendix C-1, Schedule VI (edition 7/1/2026) prints 1,824 a month
+# for a couple: 1/12 of the 21,640 guideline rounded up to 1,804, plus the $20
+# disregard. Countable income "must be equal to or less than" the schedule's
+# standards (OAC 317:35-7-40(1) and the schedule's heading), so a couple with
+# Social Security of 1,824 a month, 21,888 a year, qualifies: 21,888 - 240 =
+# 21,648, equal to the limit. OAC 317:35-7-38(b) reads "less than the standards
+# on OKDHS Appendix C-1, Schedule VI", which would leave this couple out.
+- name: Threshold case, Oklahoma couple with countable income exactly at the 2026 couple standard is eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        social_security_retirement: 21_888
+      person2:
+        age: 67
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    medicaid_optional_senior_or_disabled_income_limit: [21_648, 21_648]
+    # (21,888 - 240) / 2 for each spouse.
+    medicaid_optional_senior_or_disabled_countable_income: [10_824, 10_824]
+    is_optional_senior_or_disabled_income_eligible: [true, true]
+
+- name: Threshold case, Oklahoma couple one dollar a month over the 2026 couple standard is ineligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        social_security_retirement: 21_900
+      person2:
+        age: 67
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # 21,900 - 240 = 21,660, which is 1,805 a month, over the 1,804 standard.
+    medicaid_optional_senior_or_disabled_countable_income: [10_830, 10_830]
+    is_optional_senior_or_disabled_income_eligible: [false, false]

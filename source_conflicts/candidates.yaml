@@ -11997,6 +11997,56 @@ candidates:
   note: PE-US applies no resource test to winter heating or summer cooling (ok_liheap_eligible.py,
     ok_liheap_cooling_eligible.py), and the heating comment records that the September 15, 2026 amendment removed
     both provisions. Verify agency practice while the rules were in force.
+- id: us-ok:medicaid-abd-income-at-schedule-vi-standard
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Is an aged, blind or disabled Oklahoman whose countable income equals the OKDHS Appendix C-1, Schedule VI
+    standard eligible for full Medicaid, as OAC 317:35-7-40(1) and the schedule's heading read, or ineligible, as OAC
+    317:35-7-38(b) reads?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(1)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+  - kind: regulation
+    citation: OAC 317:35-7-40(1)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/eligibility-as-qualified-medicare-beneficiary-plus.html
+  - kind: regulation
+    citation: OAC 317:35-7-38(a)(5) and (b)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/financial-eligibility-of-categorically-needy-individuals-related.html
+  - kind: manual
+    citation: OKDHS Appendix C-1, Schedule VI (edition 7/1/2026)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=2
+  readings:
+    statute: 'Section 1396a(m)(1)(B) describes people "whose income ... does not exceed an income level established by
+      the State". OAC 317:35-7-40(1) (revised 09-14-20) says income and resources "do not exceed the standard as shown on
+      OKDHS Appendix C-1, Schedule VI" and that total countable income "must be equal to or less than the QMBP standards";
+      the version revised 05-11-01 said "do not exceed the standards". Schedule VI is headed "Monthly countable income and
+      resources must be equal to or less than the following income". Income equal to the standard qualifies.'
+    other: 'OAC 317:35-7-38(b) (revised 7-11-05): "Individuals whose income and resources are at or above the SSP
+      standard but less than the standards on OKDHS Appendix C-1, Schedule VI. are considered categorically needy." Income
+      equal to the standard does not qualify. Subsection (a)(5) of the same section refers to subsection (b) for the
+      Qualified Medicare Beneficiary Plus group and describes the test as whether income and resources "are within
+      standards on OKDHS Appendix C-1, Schedule VI."'
+  example: In 2026, a married couple, both aged 67, with $21,888 of Social Security has $1,824 a month before the $20
+    disregard, equal to the couple standard on Schedule VI (edition 7/1/2026, which includes the $20), and $21,648 a year
+    of countable income, equal to the model's limit. The first reading covers both spouses and the second covers neither.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/requires_income_below_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_optional_senior_or_disabled_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11890
+  state: open
+  note: 'PE-US keeps Oklahoma false in requires_income_below_limit.yaml, so income equal to the limit qualifies. The
+    readings differ only when income equals the standard. A review of pull request 11890, which rounds Oklahoma''s monthly
+    standard up to the whole dollar as Schedule VI prints it, raised the question: with a whole-dollar standard,
+    whole-dollar monthly income can equal it. Following 317:35-7-38(b) would set Oklahoma to true in that file and add it
+    to the below-only states in test_medicaid_abd_ssi_rate_standard_properties.py. Pinning cases: the two Oklahoma
+    threshold cases in is_optional_senior_or_disabled_income_eligible.yaml. Not yet reviewed by the project lead.'
 - id: us-ok:ssp-ineligible-child-allocation
   program: ssi-state-supplement
   years:
