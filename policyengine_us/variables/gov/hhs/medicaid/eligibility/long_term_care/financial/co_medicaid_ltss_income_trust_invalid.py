@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
@@ -167,7 +168,7 @@ class co_medicaid_ltss_income_trust_invalid(Variable):
         has_earned_deposit = (
             max_(person("medicaid_ltss_earned_income_deposited_to_qit", period), 0) > 0
         )
-        is_hospital = person("medicaid_ltss_is_hospital_inpatient", period)
+        is_hospital = ltss_is_hospital_inpatient_at(person, period, parameters)
         return (state == state.possible_values.CO) & (
             over_regional_ceiling | has_earned_deposit | is_hospital
         )

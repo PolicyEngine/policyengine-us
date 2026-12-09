@@ -2305,6 +2305,35 @@ def _resolve_row_carried_pre_1989_flag(person, period, var_name):
     return resolved
 
 
+def _read_optional_snapshot_cents(person, period):
+    from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents import (
+        medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents as _StockSnapCents,
+    )
+
+    var_name = (
+        "medicaid_ltss_couple_countable_resources_at_first_institutionalization_cents"
+    )
+    sim = getattr(person, "simulation", None)
+    if sim is not None:
+        var = sim.tax_benefit_system.variables.get(var_name)
+        formula = var.get_formula(period) if var is not None else None
+        has_custom_calc = var is not None and (
+            (
+                formula is not None
+                and getattr(formula, "__code__", None)
+                != getattr(_StockSnapCents.formula, "__code__", None)
+            )
+            or bool(getattr(var, "adds", None))
+            or bool(getattr(var, "subtracts", None))
+            or getattr(var, "defined_for", None) is not None
+        )
+        if not has_custom_calc:
+            holder = sim.get_holder(var_name)
+            if not holder.get_known_periods():
+                return np.full(person.count, -1, dtype=np.int64)
+    return np.asarray(person(var_name, period), dtype=np.int64)
+
+
 def _compute_batch4_csra_exact64(person, period, parameters):
     from policyengine_core.errors import ParameterNotFoundError
 
@@ -2524,6 +2553,10 @@ def _compute_batch4_csra_exact64(person, period, parameters):
             fallback_arr=None,
             active_rows=needs_cur_snap,
         )
+        snap_cents = _read_optional_snapshot_cents(person, period)
+        snap_arr = np.where(
+            snap_cents >= 0, snap_cents.astype(np.float64) / 100.0, snap_arr
+        )
     else:
         snap_arr = np.zeros(n_people, dtype=np.float64)
     modern64 = np.minimum(
@@ -2592,7 +2625,14 @@ class medicaid_ltss_csra(Variable):
         "resource counting rule is implemented separately in the resource "
         "eligibility screen. The allowance is informational during "
         "continuing eligibility, except where it bounds applicant-held "
-        "resources awaiting transfer during an active state transfer window."
+        "resources awaiting transfer during an active state transfer window. "
+        "For South Dakota, ARSD 67:46:07:02 (as amended by 43 SDR 31, eff. "
+        "Sept. 12, 2016, which repealed the prior 30-day reassessment "
+        "sentence) and the surviving general phrasing of SDCL § 28-6-17 "
+        "('beginning of a continuous period of institutionalization') are "
+        "reconciled under federal statute-first 42 USC 1396r-5(c)(1)(A) so "
+        "the snapshot is fixed at the beginning of the first continuous "
+        "period of institutionalization."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2",
@@ -2617,6 +2657,13 @@ class medicaid_ltss_csra(Variable):
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:07:02",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:07:06",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.506",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=24",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -2635,6 +2682,21 @@ class medicaid_ltss_csra(Variable):
         arizona = state == states.AZ
         tennessee = state == states.TN
         new_mexico = state == states.NM
+        south_dakota = state == states.SD
+        alaska = state == states.AK
+        mississippi = state == states.MS
+        oklahoma = state == states.OK
+        kentucky = state == states.KY
+        arkansas = state == states.AR
+        iowa = state == states.IA
+        nevada = state == states.NV
+        south_carolina = state == states.SC
+        wyoming = state == states.WY
+        virginia = state == states.VA
+        pennsylvania = state == states.PA
+        michigan = state == states.MI
+        wisconsin = state == states.WI
+        rhode_island = state == states.RI
         floor = select(
             [
                 (state == states.TX)
@@ -2646,14 +2708,27 @@ class medicaid_ltss_csra(Variable):
                 | idaho
                 | arizona
                 | tennessee
-                | new_mexico,
+                | new_mexico
+                | south_dakota
+                | oklahoma
+                | kentucky
+                | arkansas
+                | iowa
+                | virginia
+                | pennsylvania
+                | michigan
+                | rhode_island,
                 state == states.DE,
                 washington,
+                south_carolina,
+                wisconsin,
             ],
             [
                 p.federal.csra.minimum,
                 max_(p.de.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wa.csra.state_minimum, p.federal.csra.minimum),
+                max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
+                max_(p.wi.csra.minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -2667,6 +2742,45 @@ class medicaid_ltss_csra(Variable):
         )
         nm_pre_1989 = (state == states.NM) & _resolve_row_carried_pre_1989_flag(
             person, period, "nm_medicaid_ltss_pre_sept_30_1989_institutionalization"
+        )
+        sd_pre_1989 = (state == states.SD) & person(
+            "sd_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ok_pre_1989 = (state == states.OK) & person(
+            "ok_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ky_pre_1989 = (state == states.KY) & person(
+            "ky_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ar_pre_1989 = (state == states.AR) & person(
+            "ar_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ia_pre_1989 = iowa & person(
+            "ia_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        nv_pre_1989 = nevada & person(
+            "nv_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        sc_pre_1989 = south_carolina & person(
+            "sc_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        wy_pre_1989 = wyoming & person(
+            "wy_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        va_pre_1989 = virginia & person(
+            "va_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        pa_pre_1989 = pennsylvania & person(
+            "pa_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        mi_pre_1989 = michigan & person(
+            "mi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        wi_pre_1989 = wisconsin & person(
+            "wi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ri_pre_1989 = rhode_island & person(
+            "ri_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
@@ -2684,7 +2798,27 @@ class medicaid_ltss_csra(Variable):
         else:
             batch4_allowance = np.zeros(person.count, dtype=np.float64)
         need_first_snapshot = has_spouse & ~(
-            batch4_preserve | washington | florida | georgia | colorado | nj_pre_1989
+            batch4_preserve
+            | washington
+            | florida
+            | georgia
+            | colorado
+            | alaska
+            | mississippi
+            | nj_pre_1989
+            | sd_pre_1989
+            | ok_pre_1989
+            | ky_pre_1989
+            | ar_pre_1989
+            | ia_pre_1989
+            | nv_pre_1989
+            | sc_pre_1989
+            | wy_pre_1989
+            | va_pre_1989
+            | pa_pre_1989
+            | mi_pre_1989
+            | wi_pre_1989
+            | ri_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -2836,25 +2970,78 @@ class medicaid_ltss_csra(Variable):
                 )
         else:
             first_snapshot = np.zeros(person.count, dtype=np.float32)
+        if np.any(need_first_snapshot):
+            first_snapshot_cents = _read_optional_snapshot_cents(person, period)
+        else:
+            first_snapshot_cents = np.full(person.count, -1, dtype=np.int64)
+        first_snapshot64 = where(
+            first_snapshot_cents >= 0,
+            first_snapshot_cents.astype(np.float64) / 100.0,
+            np.asarray(first_snapshot, dtype=np.float64),
+        )
         snapshot = where(
             washington,
-            person(
-                "wa_medicaid_ltss_couple_countable_resources_at_most_recent_institutionalization",
-                period,
+            np.asarray(
+                person(
+                    "wa_medicaid_ltss_couple_countable_resources_at_most_recent_institutionalization",
+                    period,
+                ),
+                dtype=np.float64,
             ),
-            first_snapshot,
+            first_snapshot64,
         )
-        modern = min_(
-            max_(snapshot * p.federal.csra.snapshot_share, floor),
-            p.federal.csra.maximum,
+        modern = np.minimum(
+            np.maximum(
+                snapshot * float(p.federal.csra.snapshot_share),
+                np.asarray(floor, dtype=np.float64),
+            ),
+            float(p.federal.csra.maximum),
         )
         is_initial = person(
             "medicaid_ltss_is_initial_eligibility_determination", period
         )
-        current_couple_resources = max_(
-            person("medicaid_ltss_countable_resources", period)
-            + person("medicaid_ltss_community_spouse_countable_resources", period),
-            0,
+
+        def _recover_cents(values):
+            arr32 = np.asarray(values, dtype=np.float32)
+            arr64 = arr32.astype(np.float64)
+            rounded = np.round(arr64, 2)
+            unique_cent = (
+                (rounded.astype(np.float32) == arr32)
+                & (np.round(rounded - 0.01, 2).astype(np.float32) != arr32)
+                & (np.round(rounded + 0.01, 2).astype(np.float32) != arr32)
+            )
+            return np.where(unique_cent, rounded, arr64)
+
+        own_cents = person("medicaid_ltss_countable_resources_cents", period)
+        spouse_cents = person(
+            "medicaid_ltss_community_spouse_countable_resources_cents", period
+        )
+        own_raw = person("medicaid_ltss_countable_resources", period)
+        spouse_raw = person(
+            "medicaid_ltss_community_spouse_countable_resources", period
+        )
+        own_resources = where(
+            own_cents >= 0,
+            own_cents.astype(np.float64) / 100.0,
+            _recover_cents(own_raw),
+        )
+        spouse_resources = where(
+            spouse_cents >= 0,
+            spouse_cents.astype(np.float64) / 100.0,
+            _recover_cents(spouse_raw),
+        )
+        # Preserve exact float32 sum for Colorado when no integer cents override
+        # is supplied (avoiding 1-cent upward drift at e.g. $132,000.01 + $10,000.18).
+        any_co_cents = (own_cents >= 0) | (spouse_cents >= 0)
+        legacy_couple_resources = np.maximum(
+            np.asarray(own_raw, dtype=np.float32)
+            + np.asarray(spouse_raw, dtype=np.float32),
+            np.float32(0.0),
+        ).astype(np.float64)
+        current_couple_resources = where(
+            any_co_cents,
+            np.maximum(own_resources + spouse_resources, 0.0),
+            legacy_couple_resources,
         )
         # 10 CCR 2505-10 § 8.100.7.L–M establishes Colorado's CSRA at initial
         # eligibility from application-date combined countable resources (capped
@@ -2867,6 +3054,7 @@ class medicaid_ltss_csra(Variable):
             min_(current_couple_resources, p.federal.csra.maximum),
             where(co_prior_award >= 0, co_prior_award, 0),
         )
+
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
         )
@@ -2876,12 +3064,34 @@ class medicaid_ltss_csra(Variable):
         onset = start_year * 100 + start_month
         # WAC 182-513-1355(2)(a), (3)(a), and (3)(b). Both statutory
         # boundaries are the first day of the month, so year/month suffices.
+        nv_prior_award = person("nv_medicaid_ltss_prior_csra_award", period)
+        nv_allowance = where(
+            ~is_initial & (nv_prior_award >= 0),
+            nv_prior_award,
+            p.federal.csra.maximum,
+        )
         allowance = select(
             [
                 washington & (onset < p.wa.csra.maximum_regime_start),
                 washington & (onset < p.wa.csra.snapshot_regime_start),
-                nj_pre_1989 | nm_pre_1989 | az_pre_1989,
-                florida | georgia,
+                nj_pre_1989
+                | nm_pre_1989
+                | az_pre_1989
+                | sd_pre_1989
+                | ok_pre_1989
+                | ky_pre_1989
+                | ar_pre_1989
+                | ia_pre_1989
+                | nv_pre_1989
+                | sc_pre_1989
+                | wy_pre_1989
+                | va_pre_1989
+                | pa_pre_1989
+                | mi_pre_1989
+                | wi_pre_1989
+                | ri_pre_1989,
+                florida | georgia | alaska | mississippi | wyoming,
+                nevada,
                 colorado,
                 batch4_preserve,
             ],
@@ -2890,6 +3100,7 @@ class medicaid_ltss_csra(Variable):
                 p.federal.csra.maximum,
                 0,
                 p.federal.csra.maximum,
+                nv_allowance,
                 colorado_allowance,
                 batch4_allowance,
             ],
@@ -2911,6 +3122,21 @@ class medicaid_ltss_csra(Variable):
             | arizona
             | tennessee
             | new_mexico
+            | south_dakota
+            | alaska
+            | mississippi
+            | oklahoma
+            | kentucky
+            | arkansas
+            | iowa
+            | nevada
+            | south_carolina
+            | wyoming
+            | virginia
+            | pennsylvania
+            | michigan
+            | wisconsin
+            | rhode_island
         )
         valid_onset = (
             (start_year >= 1)
@@ -2918,4 +3144,17 @@ class medicaid_ltss_csra(Variable):
             & (start_month <= 12)
             & (onset <= period.start.year * 100 + period.start.month)
         )
-        return where(has_spouse & supported & (~washington | valid_onset), allowance, 0)
+        csra_cents = person("medicaid_ltss_csra_cents", period)
+        mi_existing_ssi_exc = michigan & person(
+            "mi_medicaid_ltss_existing_ssi_related_recipient_exception", period
+        )
+        computed = where(
+            has_spouse & supported & (~washington | valid_onset) & ~mi_existing_ssi_exc,
+            allowance,
+            0,
+        )
+        computed = where(
+            csra_cents >= 0, csra_cents.astype(np.float64) / 100.0, computed
+        )
+        csra_ov = person("medicaid_ltss_csra_override", period)
+        return where(csra_ov >= 0, csra_ov, computed)

@@ -33,8 +33,11 @@ class medicaid_ltss_mmmna(Variable):
         "only the later spousal income allocation after subtracting spouse "
         "income), Arizona (A.A.C. R9-28-410(C)(4), following exact "
         "federal arithmetic rather than rounded manual shelter figures), "
-        "and Tennessee (Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)3, "
-        "formerly (l)3) "
+        "Tennessee (Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(m)3, "
+        "formerly (l)3), and South Dakota (S.D. Admin. R. 67:46:07:12; "
+        "federal 42 USC 1396r-5(d)(3)(C) cap of $4,066.50 governs from "
+        "January 1, 2026 and is codified in 52 SDR 125 effective July 1, "
+        "2026) "
         "use the federal statutory arithmetic (150% FPL minimum and 30% "
         "shelter threshold under 42 USC 1396r-5(d)(3)-(4); Ohio follows the "
         "federal statutory minimum on actual qualifying shelter expenses "
@@ -87,6 +90,12 @@ class medicaid_ltss_mmmna(Variable):
         "https://www.srca.nm.gov/parts/title08/08.281.0500.html",
         "https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=102",
         "https://www.srca.nm.gov/nmac-home/new-mexico-register/volume-xxxvii-issue-16/adopted-rules-issue-16/",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:07:12",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.560",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=29",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-035",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -101,15 +110,15 @@ class medicaid_ltss_mmmna(Variable):
             period,
         )
 
-        minimum = where(
-            state == states.WA,
-            p.wa.mmmna.minimum,
-            p.federal.mmmna.minimum,
+        minimum = select(
+            [state == states.WA, state == states.WI],
+            [p.wa.mmmna.minimum, p.wi.mmmna.base],
+            default=p.federal.mmmna.minimum,
         )
-        shelter_threshold = where(
-            state == states.WA,
-            p.wa.mmmna.shelter_threshold,
-            p.federal.mmmna.minimum * p.federal.mmmna.shelter_threshold_rate,
+        shelter_threshold = select(
+            [state == states.WA, state == states.WI],
+            [p.wa.mmmna.shelter_threshold, p.wi.mmmna.shelter_base],
+            default=p.federal.mmmna.minimum * p.federal.mmmna.shelter_threshold_rate,
         )
         excess_shelter_expenses = max_(shelter_expenses - shelter_threshold, 0)
         formula_mmmna = min_(
@@ -117,7 +126,16 @@ class medicaid_ltss_mmmna(Variable):
             p.federal.mmmna.maximum,
         )
         mmmna = where(
-            (state == states.TX) | (state == states.GA) | (state == states.NM),
+            (state == states.TX)
+            | (state == states.GA)
+            | (state == states.NM)
+            | (state == states.AK)
+            | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
+            | (state == states.WY),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )

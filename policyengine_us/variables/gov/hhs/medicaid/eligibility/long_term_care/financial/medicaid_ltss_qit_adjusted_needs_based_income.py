@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
@@ -21,7 +22,10 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
         "Washington has no qualified income trust exception under "
         "42 USC 1396p(d)(4)(B)(iii), and WAC 182-513-1340 lists no trust "
         "deposit among its exclusions, so deposits leave its needs-based "
-        "income unchanged."
+        "income unchanged; Tennessee hospital inpatients and Mississippi "
+        "explicitly flagged acute-care-only hospital stays likewise disallow "
+        "qualified income trusts and leave gross needs-based income "
+        "unchanged."
     )
     reference = (
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=9",
@@ -55,6 +59,21 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             | (state == states.AZ)
             | (state == states.TN)
             | (state == states.NM)
+            | (state == states.SD)
+            | (state == states.AK)
+            | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -125,22 +144,50 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             period,
         )
         tn_hospital_no_qit = (
-            (state == states.TN)
-            & (
-                _month_scoped_batch3(
-                    "medicaid_ltss_is_hospital_inpatient",
-                    person("medicaid_ltss_is_hospital_inpatient", period),
+            (
+                (state == states.TN)
+                & (
+                    _month_scoped_batch3(
+                        "medicaid_ltss_is_hospital_inpatient",
+                        person("medicaid_ltss_is_hospital_inpatient", period),
+                    )
+                    > 0
                 )
-                > 0
+                & (~is_temp_hosp_from_ltss_facility)
             )
-            & (~is_temp_hosp_from_ltss_facility)
+            | (
+                (state == states.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            | (
+                (state == states.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            | (
+                (state == states.WY)
+                & (
+                    ltss_is_hospital_inpatient_at(person, period, parameters)
+                    | person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
+                )
+            )
+        )
+        wy_hospice_no_qit = (state == states.WY) & person(
+            "wy_medicaid_ltss_is_hospice", period
         )
         invalid_qit = (
             person("tx_medicaid_ltss_qit_opening_month_deposit_invalid", period)
             | person("co_medicaid_ltss_income_trust_invalid", period)
             | person("or_medicaid_ltss_income_trust_invalid", period)
             | tn_hospital_no_qit
+            | wy_hospice_no_qit
             | (state == states.WA)
+            | (state == states.VA)
+            | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         return where(
             invalid_qit,

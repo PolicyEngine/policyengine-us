@@ -1,4 +1,4 @@
-description: States spends this amount on Medicaid for expansion population adults.
+description: States spend this amount on Medicaid for expansion population adults.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
@@ -7,108 +7,166 @@ metadata:
   breakdown:
     - state_code
   reference:
-  - title: EXHIBIT 21. Medicaid Spending by State, Eligibility Group, and Dually Eligible Status | MACPAC 
-    href: https://www.macpac.gov/publication/medicaid-spending-by-state-category-and-source-of-funds/
-  # Spending by enrollment category was created by multiplying total Medicaid spending by state by the percent of spending on expansion adults.
-AL:
-  2023-01-01: 0  # Alabama has not expanded adult Medicaid
+  # FY 2022 from MACStats Dec 2024 archive (2024-MACStats-Excel-Files.zip);
+  # FY 2023 from MACStats Feb 2026 (EXHIBIT-21.-Medicaid-Spending-by-State-
+  # Eligibility-Group-and-Dually-Eligible-Status-FY-2023-1.xlsx, sha256
+  # cd7ef6d1c69bc370a3006365512b7e839bf0aeef1e9daed5ffcaf2355d0e7ef0).
+  # Spending by eligibility group equals state total benefit spending times
+  # the group share published in Exhibit 21 (rounded to nearest $1M). Vermont
+  # group shares are suppressed by MACPAC (Footnote 11) and allocated to its
+  # published total via calculate_vermont_spending_breakdown.py.
+  - title: EXHIBIT 21. Medicaid Spending by State, Eligibility Group, and Dually Eligible Status | MACPAC
+    href: https://www.macpac.gov/publication/medicaid-benefit-spending-by-state-eligibility-group-and-dually-eligible-status/
 AK:
-  2023-01-01: 641_000_000
-AZ:
-  2023-01-01: 6_842_000_000
+  2022-01-01: 641_000_000
+  2023-01-01: 653_000_000
+AL:
+  2022-01-01: 0
+  2023-01-01: 0
 AR:
-  2023-01-01: 2_695_000_000
+  2022-01-01: 2_695_000_000
+  2023-01-01: 2_840_000_000
+AZ:
+  2022-01-01: 6_842_000_000
+  2023-01-01: 7_784_000_000
 CA:
-  2023-01-01: 33_258_000_000
+  2022-01-01: 33_258_000_000
+  2023-01-01: 36_009_000_000
 CO:
-  2023-01-01: 3_920_000_000
+  2022-01-01: 3_920_000_000
+  2023-01-01: 4_061_000_000
 CT:
-  2023-01-01: 2_504_000_000
-DE:
-  2023-01-01: 867_000_000
+  2022-01-01: 2_504_000_000
+  2023-01-01: 2_793_000_000
 DC:
-  2023-01-01: 680_000_000
+  2022-01-01: 680_000_000
+  2023-01-01: 741_000_000
+DE:
+  2022-01-01: 867_000_000
+  2023-01-01: 955_000_000
 FL:
-  2023-01-01: 0 # Florida has not expanded adult Medicaid
+  2022-01-01: 0
+  2023-01-01: 0
 GA:
-  2023-01-01: 0 # Georgia has not expanded adult Medicaid
+  2022-01-01: 0
+  2023-01-01: 0
 HI:
-  2023-01-01: 1_066_000_000
-ID:
-  2023-01-01: 771_000_000
-IL:
-  2023-01-01: 13_687_000_000
-IN:
-  2023-01-01: 3_976_000_000
+  2022-01-01: 1_066_000_000
+  2023-01-01: 1_051_000_000
 IA:
-  2023-01-01: 1_712_000_000
+  2022-01-01: 1_712_000_000
+  2023-01-01: 1_799_000_000
+ID:
+  2022-01-01: 771_000_000
+  2023-01-01: 872_000_000
+IL:
+  2022-01-01: 13_687_000_000
+  2023-01-01: 9_437_000_000
+IN:
+  2022-01-01: 3_976_000_000
+  2023-01-01: 3_962_000_000
 KS:
-  2023-01-01: 0 # Kansas has not expanded adult Medicaid
+  2022-01-01: 0
+  2023-01-01: 0
 KY:
-  2023-01-01: 5_456_000_000
+  2022-01-01: 5_456_000_000
+  2023-01-01: 6_144_000_000
 LA:
-  2023-01-01: 5_282_000_000
-ME:
-  2023-01-01: 667_000_000
-MD:
-  2023-01-01: 3_781_000_000
+  2022-01-01: 5_282_000_000
+  2023-01-01: 6_285_000_000
 MA:
-  2023-01-01: 3_832_000_000
+  2022-01-01: 3_832_000_000
+  2023-01-01: 4_249_000_000
+MD:
+  2022-01-01: 3_781_000_000
+  2023-01-01: 4_325_000_000
+ME:
+  2022-01-01: 667_000_000
+  2023-01-01: 747_000_000
 MI:
-  2023-01-01: 5_888_000_000
+  2022-01-01: 5_888_000_000
+  2023-01-01: 6_442_000_000
 MN:
-  2023-01-01: 3_103_000_000
-MS:
-  2023-01-01: 0  # Mississippi has not expanded adult Medicaid
+  2022-01-01: 3_103_000_000
+  2023-01-01: 3_671_000_000
 MO:
-  2023-01-01: 1_595_000_000
+  2022-01-01: 1_595_000_000
+  2023-01-01: 2_834_000_000
+MS:
+  2022-01-01: 0
+  2023-01-01: 0
 MT:
-  2023-01-01: 889_000_000
-NE:
-  2023-01-01: 697_000_000
-NV:
-  2023-01-01: 2_110_000_000
-NH:
-  2023-01-01: 492_000_000
-NJ:
-  2023-01-01: 5_429_000_000
-NM:
-  2023-01-01: 2_382_000_000
-NY:
-  2023-01-01: 18_465_000_000
+  2022-01-01: 889_000_000
+  2023-01-01: 861_000_000
 NC:
-  2023-01-01: 0 # North Carolina expansion effective late-2023
+  2022-01-01: 0
+  2023-01-01: 0
 ND:
-  2023-01-01: 422_000_000
+  2022-01-01: 422_000_000
+  2023-01-01: 382_000_000
+NE:
+  2022-01-01: 697_000_000
+  2023-01-01: 890_000_000
+NH:
+  2022-01-01: 492_000_000
+  2023-01-01: 501_000_000
+NJ:
+  2022-01-01: 5_429_000_000
+  2023-01-01: 5_730_000_000
+NM:
+  2022-01-01: 2_382_000_000
+  2023-01-01: 2_393_000_000
+NV:
+  2022-01-01: 2_110_000_000
+  2023-01-01: 2_304_000_000
+NY:
+  2022-01-01: 18_465_000_000
+  2023-01-01: 22_250_000_000
 OH:
-  2023-01-01: 7_559_000_000
+  2022-01-01: 7_559_000_000
+  2023-01-01: 8_099_000_000
 OK:
-  2023-01-01: 2_110_000_000
+  2022-01-01: 2_110_000_000
+  2023-01-01: 2_743_000_000
 OR:
-  2023-01-01: 5_584_000_000
+  2022-01-01: 5_584_000_000
+  2023-01-01: 6_248_000_000
 PA:
-  2023-01-01: 8_478_000_000
+  2022-01-01: 8_478_000_000
+  2023-01-01: 8_967_000_000
 RI:
-  2023-01-01: 669_000_000
+  2022-01-01: 669_000_000
+  2023-01-01: 521_000_000
 SC:
+  2022-01-01: 0
   2023-01-01: 0
 SD:
-  2023-01-01: 0
+  2022-01-01: 0
+  2023-01-01: 59_000_000
 TN:
+  2022-01-01: 0
   2023-01-01: 0
 TX:
+  2022-01-01: 0
   2023-01-01: 0
 UT:
-  2023-01-01: 1_120_000_000
-VT:
-  2023-01-01: 542_900_000 # Values generated in calculate_vermont_spending_breakdown.py
+  2022-01-01: 1_120_000_000
+  2023-01-01: 1_236_000_000
 VA:
-  2023-01-01: 5_846_000_000
+  2022-01-01: 5_846_000_000
+  2023-01-01: 7_651_000_000
+VT:
+  2022-01-01: 542_900_000  # Values generated in calculate_vermont_spending_breakdown.py
+  2023-01-01: 593_390_000  # Values generated in calculate_vermont_spending_breakdown.py
 WA:
-  2023-01-01: 7_773_000_000
-WV:
-  2023-01-01: 1_507_000_000
+  2022-01-01: 7_773_000_000
+  2023-01-01: 10_975_000_000
 WI:
+  2022-01-01: 0
   2023-01-01: 0
+WV:
+  2022-01-01: 1_507_000_000
+  2023-01-01: 1_612_000_000
 WY:
+  2022-01-01: 0
   2023-01-01: 0

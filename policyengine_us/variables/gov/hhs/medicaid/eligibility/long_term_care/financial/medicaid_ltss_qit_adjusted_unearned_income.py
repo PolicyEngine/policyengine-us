@@ -58,11 +58,30 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "and neither medicaid_ltss_is_temporary_hospitalization_from_nursing_facility "
         "nor medicaid_ltss_is_temporary_hospitalization_from_icf_iid is true "
         "per TennCare Institutional Medicaid Policy 115.015 p. 3 and MCO "
-        "Contract p. 91), and New Mexico "
+        "Contract p. 91), New Mexico "
         "(N.M. Admin. Code § 8.281.510.11(C); callers must include any "
         "countable trust food/shelter disbursements paid to or for the "
-        "beneficiary outside trust deposits) exclude valid QIT/Miller "
-        "Trust deposits."
+        "beneficiary outside trust deposits), South Dakota (S.D. Admin. "
+        "R. 67:46:05:33.01, Medicaid income trust; callers report gross "
+        "monthly deposits in medicaid_ltss_unearned_income_deposited_to_qit "
+        "and separately report countable monthly distributions returned to "
+        "the beneficiary in medicaid_ltss_qit_countable_distributions), "
+        "Alaska (7 AAC 100.606 and 100.610, qualifying income trust; "
+        "callers report gross monthly deposits in "
+        "medicaid_ltss_unearned_income_deposited_to_qit and separately "
+        "report countable direct beneficiary distributions and countable "
+        "third-party vendor payments in "
+        "medicaid_ltss_qit_countable_distributions), and Mississippi "
+        "(23 Miss. Admin. Code Pt. 103, R. 5.17 and Pt. 105, R. "
+        "6.3(A)(2): disallowed for acute-care-only long-term hospitalization "
+        "when both medicaid_ltss_is_hospital_inpatient and "
+        "ms_medicaid_ltss_is_acute_care_only_hospital_stay are true, while "
+        "hospital swing-bed LTSS stays under MS DOM Eligibility Manual "
+        "Ch. 500 § 500.12 (Revised July 2025, p. 101) remain eligible for "
+        "Income Trusts, and callers "
+        "must only report deposits when pre-trust income is below the "
+        "facility's private-pay rate) exclude valid QIT/Miller Trust "
+        "deposits."
     )
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
@@ -85,6 +104,10 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06",
         "https://www.tn.gov/content/dam/tn/tenncare/documents/InstitutionalMedicaid.pdf#page=3",
         "https://www.srca.nm.gov/parts/title08/08.281.0510.html",
+        "https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-05-33.01",
+        "https://www.law.cornell.edu/regulations/alaska/7-AAC-100.610",
+        "https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-5.17",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=20",
     )
 
     def formula(person, period, parameters):
@@ -108,6 +131,21 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             | (state == states.AZ)
             | (state == states.TN)
             | (state == states.NM)
+            | (state == states.SD)
+            | (state == states.AK)
+            | (state == states.MS)
+            | (state == states.OK)
+            | (state == states.KY)
+            | (state == states.AR)
+            | (state == states.IA)
+            | (state == states.NV)
+            | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -177,7 +215,93 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             return np.where(unique_cent, rounded, arr64)
 
         income = _recover_unique_cent(raw_income_f32)
-        raw_deposits = _recover_unique_cent(raw_dep_f32)
+        rep_res = np.asarray(
+            person(
+                "medicaid_ltss_reported_gross_unearned_income_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        ov_u = person("medicaid_ltss_gross_unearned_income_override", period)
+        ov_res = np.asarray(
+            person(
+                "medicaid_ltss_gross_unearned_income_override_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        rep_u = person("medicaid_ltss_reported_gross_unearned_income", period)
+        sim_q = getattr(person, "simulation", None)
+        bn_q = (
+            getattr(sim_q, "branch_name", "default") if sim_q is not None else "default"
+        )
+        gu_h_q = (
+            person.get_holder("medicaid_ltss_gross_unearned_income")
+            if sim_q is not None
+            else None
+        )
+        gross_u_direct = gu_h_q is not None and period in gu_h_q.get_input_periods(
+            branch_name=bn_q
+        )
+        gross_u_reformed = False
+        if sim_q is not None:
+            from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+            gross_u_reformed = _is_var_reformed(
+                sim_q.tax_benefit_system,
+                "medicaid_ltss_gross_unearned_income",
+                period_obj=period,
+            )
+        direct_res = np.asarray(
+            person("medicaid_ltss_gross_unearned_income_precision_residual", period),
+            dtype=np.float32,
+        )
+        use_direct_res = (
+            gross_u_direct
+            & (direct_res != 0)
+            & (np.abs(direct_res) <= 0.51 * np.spacing(np.abs(raw_income_f32)))
+        )
+        use_ov_res = (
+            (not gross_u_direct)
+            & (not gross_u_reformed)
+            & (ov_res != 0)
+            & (ov_u >= 0)
+            & (raw_income_f32 == np.asarray(ov_u, dtype=np.float32))
+        )
+        use_rep_res = (
+            (not gross_u_reformed)
+            & (not gross_u_direct)
+            & (ov_u < 0)
+            & (rep_res != 0)
+            & (raw_income_f32 == np.asarray(rep_u, dtype=np.float32))
+        )
+        income_res = np.where(
+            use_direct_res,
+            direct_res,
+            np.where(use_ov_res, ov_res, np.where(use_rep_res, rep_res, 0.0)),
+        )
+        income = np.where(
+            income_res != 0.0,
+            np.maximum(
+                raw_income_f32.astype(np.float64) + income_res.astype(np.float64), 0.0
+            ),
+            income,
+        )
+        dep_res = np.asarray(
+            person(
+                "medicaid_ltss_unearned_income_deposited_to_qit_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        raw_deposits = np.where(
+            dep_res != 0.0,
+            np.maximum(
+                raw_dep_f32.astype(np.float64) + dep_res.astype(np.float64),
+                0.0,
+            ),
+            _recover_unique_cent(raw_dep_f32),
+        )
         exempt_deposits = _recover_unique_cent(exempt_dep_f32)
         deposits = np.minimum(np.maximum(raw_deposits - exempt_deposits, 0.0), income)
         covered = np.minimum(
@@ -207,6 +331,8 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
         )
         co_invalid_trust = person("co_medicaid_ltss_income_trust_invalid", period)
         or_invalid_trust = person("or_medicaid_ltss_income_trust_invalid", period)
+        ok_invalid_trust = person("ok_medicaid_ltss_income_trust_invalid", period)
+        ia_invalid_trust = person("ia_medicaid_ltss_mait_invalid", period)
         state = person.household("state_code", period)
         base_net = income - deposits
         is_temp_hosp_from_ltss_facility = person(
@@ -216,23 +342,59 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
             "medicaid_ltss_is_temporary_hospitalization_from_icf_iid",
             period,
         )
-        tn_hospital_no_qit = (
-            (state == state.possible_values.TN)
-            & (
-                _month_scoped_batch3(
-                    "medicaid_ltss_is_hospital_inpatient",
-                    person("medicaid_ltss_is_hospital_inpatient", period),
+        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
+
+        hospital_no_qit = (
+            (
+                (state == state.possible_values.TN)
+                & (
+                    _month_scoped_batch3(
+                        "medicaid_ltss_is_hospital_inpatient",
+                        person("medicaid_ltss_is_hospital_inpatient", period),
+                    )
+                    > 0
                 )
-                > 0
+                & (~is_temp_hosp_from_ltss_facility)
             )
-            & (~is_temp_hosp_from_ltss_facility)
+            | (
+                (state == state.possible_values.MS)
+                & person("ms_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            | (
+                (state == state.possible_values.SC)
+                & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
+                & person("medicaid_ltss_is_hospital_inpatient", period)
+            )
+            | (
+                (state == state.possible_values.WY)
+                & (
+                    ltss_is_hospital_inpatient_at(person, period, parameters)
+                    | person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
+                )
+            )
         )
+        wy_hospice_no_qit = (state == state.possible_values.WY) & person(
+            "wy_medicaid_ltss_is_hospice", period
+        )
+        # Nevada follows 42 U.S.C. § 1396p(d)(4)(B) and CMS State Medicaid
+        # Manual § 3259.7(C) allowing both earned and unearned income in a
+        # qualifying Miller Trust over NV MAM F-520.6(a)(2)
+        # (see us-nv:medicaid-ltss-qit-earned-income-restriction).
         return where(
             invalid_opening_deposit
             | co_invalid_trust
             | or_invalid_trust
-            | tn_hospital_no_qit
-            | (state == state.possible_values.WA),
+            | ok_invalid_trust
+            | ia_invalid_trust
+            | hospital_no_qit
+            | wy_hospice_no_qit
+            | (state == state.possible_values.WA)
+            | (state == state.possible_values.VA)
+            | (state == state.possible_values.PA)
+            | (state == state.possible_values.MI)
+            | (state == state.possible_values.WI)
+            | (state == state.possible_values.RI),
             income,
             np.maximum(base_net - additional_exclusion, 0.0),
         )
