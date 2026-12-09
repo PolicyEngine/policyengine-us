@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import lru_cache, wraps
 from typing import Any
 
 import numpy as np
@@ -8330,6 +8330,11 @@ def install_geography_spine_sync() -> None:
     original_build_from_variables = SimulationBuilder.build_from_variables
     original_build_from_entities = SimulationBuilder.build_from_entities
 
+    # ``wraps`` carries the wrapped builders' marker attributes onto these
+    # wrappers. The LTCI installer in system.py runs again at runtime and
+    # re-wraps a builder that lacks its marker, which would put a second
+    # LTCI layer outside the geography step.
+    @wraps(original_build_from_variables)
     def wrapped_build_from_variables(
         self, tax_benefit_system, input_dict, simulation=None
     ):
@@ -8556,6 +8561,7 @@ def install_geography_spine_sync() -> None:
                 build_tbs.simulation = prev_tbs_sim
             raise
 
+    @wraps(original_build_from_entities)
     def wrapped_build_from_entities(
         self, tax_benefit_system, input_dict, simulation=None
     ):
