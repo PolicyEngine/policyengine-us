@@ -1566,7 +1566,7 @@ programs:
         variable: ms_liheap
         parameter_prefix: gov.states.ms.mdhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 regular assistance for heating fuel and electric bills in any season, so it also covers cooling bills, using the published matrices as printed. Crisis assistance and energy equipment are out of scope.
+        notes: FY2026-FY2027 regular assistance for heating fuel and electric bills in any season, so it also covers cooling bills, and energy included in the rent under Rule 6.4, using the published matrices as printed. Crisis assistance and energy equipment are out of scope.
       - state: MT
         status: partial
         name: Montana LIHEAP
