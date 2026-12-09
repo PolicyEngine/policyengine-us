@@ -863,14 +863,14 @@
 # with no separate bill for heating/cooling costs" (manual page 57; page 89, row 2) is
 # the plan page 30 lowest award and does not depend on the fuel. A separate bill takes
 # a vendor payment at the main heating fuel's step 2 amount, and the matrix has none
-# for kerosene, so the model returns $0, an incomplete estimate rather than an
-# ineligibility finding. Each household is one adult with $12,000 of wages, kerosene
-# heat in rent and unsubsidized rent of $9,600 ($800 a month). The size 1 limit is
+# for coal, so the model returns $0, an incomplete estimate rather than an
+# ineligibility finding. (Kerosene takes the step 2 OIL amount; see Case 9.) Each
+# household is one adult with $12,000 of wages, coal heat in rent and unsubsidized rent of $9,600 ($800 a month). The size 1 limit is
 # $34,549 and the Level I cutoff $13,589, so all four are eligible.
 # Household 1: no separate bill: lowest Level II award min($400, $560, $710, $580,
 # $400) = $400, plus $100 in Level I: $500.
-# Household 2: a $1,200 kerosene bill (fuel_oil_expense, which heating_expense reads
-# for kerosene) with tenant_pays_utilities false: $0.
+# Household 2: a $1,200 coal bill (coal_expense, which heating_expense reads for
+# coal) with tenant_pays_utilities false: $0.
 # Household 3: the same bill with tenant_pays_utilities true: $0.
 # Household 4: a $1,200 electric bill (page 89, row 3, the electric-vendor route): $0.
 - name: Case 24, an unpriced main fuel receives the lowest award only with no separate bill.
@@ -883,15 +883,95 @@
     ssi: [0, 0, 0, 0]
     ga_tanf: [0, 0, 0, 0]
     rent: [9_600, 9_600, 9_600, 9_600]
-    heating_type: [KEROSENE, KEROSENE, KEROSENE, KEROSENE]
+    heating_type: [COAL, COAL, COAL, COAL]
     heat_expense_included_in_rent: [true, true, true, true]
     tenant_pays_utilities: [false, false, true, false]
     receives_housing_assistance: [false, false, false, false]
     is_in_public_housing: [false, false, false, false]
-    fuel_oil_expense: [0, 1_200, 1_200, 0]
+    coal_expense: [0, 1_200, 1_200, 0]
     pre_subsidy_electricity_expense: [0, 0, 0, 1_200]
   output:
     heating_expense: [0, 1_200, 1_200, 0]
     ga_liheap_eligible: [true, true, true, true]
     ga_liheap_matrix_amount: [500, 0, 0, 0]
     ga_liheap: [500, 0, 0, 0]
+
+# FY2027 (period 2027). A size 1 kerosene household with $13,000 income is in Level I
+# (FY2026 matrix step 1: $0 - $13,589, carried into FY2027 with no newer matrix).
+# Step 2 OIL pays $810, and kerosene takes the OIL amount (Tallatoona CAP lists
+# kerosene as an eligible primary heating source). The kerosene bill is read from
+# fuel_oil_expense. FY2027 plan item 2.1 (page 8) sets the limit at 60% of state
+# median income: 60% x 52% x $115,118 = $35,916.82, floored to $35,916.
+- name: Case 9, a 2027 kerosene household in Level I receives the oil heating award.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        employment_income: 13_000
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        ga_tanf: 0
+        heating_type: KEROSENE
+        fuel_oil_expense: 600
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_liheap_income_limit: 35_916
+    heating_expense: 600
+    ga_liheap_matrix_amount: 810
+    ga_liheap_eligible: true
+    ga_liheap: 810
+
+# FY2027 income limit boundary for size 1: $35,916 qualifies at Level II, and $35,917
+# does not. Kerosene pays the Level II OIL amount of $710.
+- name: Case 10, a 2027 kerosene household at the income limit receives $710.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        employment_income: 35_916
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        ga_tanf: 0
+        heating_type: KEROSENE
+        fuel_oil_expense: 600
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_liheap_eligible: true
+    ga_liheap: 710
+
+- name: Case 11, a 2027 kerosene household one dollar above the income limit receives nothing.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        employment_income: 35_917
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        ga_tanf: 0
+        heating_type: KEROSENE
+        fuel_oil_expense: 600
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_liheap_eligible: false
+    ga_liheap: 0

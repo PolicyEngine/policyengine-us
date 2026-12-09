@@ -1,0 +1,1 @@
+New York's pre-2018 overall limit on itemized deductions now applies to state income or sales taxes too, and Form IT-196 Worksheet 2 shrinks their line 41 subtraction pro rata, so the limit no longer falls wholly on the deductions New York allows (New York City income tax is not yet counted).

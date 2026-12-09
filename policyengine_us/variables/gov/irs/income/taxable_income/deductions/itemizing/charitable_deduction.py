@@ -126,11 +126,19 @@ def charitable_deduction_before_floor_given_contribution_base(
     ceiling_all=None,
     non_50_pct_cash_add_back=None,
     eligible_members=None,
+    *,
+    cash_exclusion=None,
+    cash_exclusion_non_50_pct=0,
+    charity_rules=None,
 ):
     """Apply charitable deduction ceilings to the contribution base.
 
     ceiling_all and non_50_pct_cash_add_back replace the federal values that
-    P.L. 119-21 § 70425 changed, for states that follow an earlier section 170.
+    P.L. 119-21 § 70425 changed. A state can supply charity_rules to set
+    all its own ceilings and the qualified cash election. A state can supply
+    cash_exclusion to remove cash gifts before the ceilings, and
+    cash_exclusion_non_50_pct for the part given to non-50% organizations.
+    cash_exclusion_non_50_pct has no effect without cash_exclusion.
     """
 
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
@@ -149,12 +157,27 @@ def charitable_deduction_before_floor_given_contribution_base(
 
     cash_50 = contributions("resolved_charitable_cash_donations_50_pct")
     cash_non_50 = contributions("resolved_charitable_cash_donations_non_50_pct")
+    if cash_exclusion is not None:
+        # Use the reported category first. Allocate unclassified exclusions to
+        # 50% organizations, then to other cash gifts if there is a remainder.
+        cash_exclusion = max_(cash_exclusion, 0)
+        excluded_non_50 = min_(
+            max_(cash_exclusion_non_50_pct, 0),
+            min_(cash_exclusion, max_(cash_non_50, 0)),
+        )
+        unclassified = cash_exclusion - excluded_non_50
+        excluded_50 = min_(max_(cash_50, 0), unclassified)
+        spill = min_(max_(cash_non_50 - excluded_non_50, 0), unclassified - excluded_50)
+        cash_50 = cash_50 - excluded_50
+        cash_non_50 = cash_non_50 - excluded_non_50 - spill
     ordinary_50 = contributions("resolved_charitable_non_cash_donations_50_pct")
     ordinary_non_50 = contributions("resolved_charitable_non_cash_donations_non_50_pct")
     cg_50 = contributions("resolved_charitable_capital_gain_donations_50_pct")
     cg_non_50 = contributions("resolved_charitable_capital_gain_donations_non_50_pct")
 
-    p = parameters(period).gov.irs.deductions.itemized.charity
+    p = charity_rules
+    if p is None:
+        p = parameters(period).gov.irs.deductions.itemized.charity
     if ceiling_all is None:
         ceiling_all = p.ceiling.all
     if non_50_pct_cash_add_back is None:
@@ -179,12 +202,25 @@ def charitable_deduction_before_floor_given_contribution_base(
 
 
 def charitable_deduction_given_contribution_base(
-    tax_unit, period, parameters, positive_agi, eligible_members=None
+    tax_unit,
+    period,
+    parameters,
+    positive_agi,
+    eligible_members=None,
+    *,
+    cash_exclusion=None,
+    cash_exclusion_non_50_pct=0,
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
-        tax_unit, period, parameters, positive_agi, eligible_members=eligible_members
+        tax_unit,
+        period,
+        parameters,
+        positive_agi,
+        eligible_members=eligible_members,
+        cash_exclusion=cash_exclusion,
+        cash_exclusion_non_50_pct=cash_exclusion_non_50_pct,
     )
     p = parameters(period).gov.irs.deductions.itemized.charity
 
