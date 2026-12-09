@@ -372,11 +372,11 @@
 - name: Case 10, working teen parent claims the dependent care deduction.
   # Grandmother earns 42,000 a year, works 40 hours a week and pays 3,000 a
   # year for the 15-year-old sister's care; the 17-year-old earns 9,360 a year
-  # (780 a month), works 20 hours a week and pays 6,000 a year for her baby's
-  # care. The parents' unit is not eligible, so the teen parent has her own
+  # (780 a month), 12 hours a week at the 15.00 Massachusetts minimum wage, and
+  # pays 6,000 a year for her baby's care. The parents' unit is not eligible, so the teen parent has her own
   # unit; deemed 213.33 a month as in Case 1. Per 106 CMR 704.275(A), the
   # dependent must be in the unit, so the sister's care is not deducted, the
-  # teen parent pays, and her 20 hours set the cap for a child under two: 100
+  # teen parent pays, and her 12 hours set the cap for a child under two: 100
   # a month (1,200 a year). The grandmother's hours do not count.
   # Full earned income disregard in the first six months; in the last six:
   # (780 - 200) * 50% - 100 = 190 a month.
@@ -395,7 +395,7 @@
         age: 17
         parent_1_id: 1
         employment_income_before_lsr: 9_360
-        weekly_hours_worked_before_lsr: 20
+        weekly_hours_worked_before_lsr: 12
       person3:
         person_id: 3
         age: 0
@@ -480,11 +480,16 @@
     ma_tafdc: 5_076
 
 - name: Case 12, teen parent files in a different tax unit from her mother.
-  # The mother (42,000 a year) claims the 15-year-old; the 17-year-old files
-  # with her baby. The mother's family is her and the 15-year-old, as in
-  # Case 1: deemed 213.33 a month = 2,560 a year. The mother's tax unit is left
-  # out of the teen parent's unit.
-  # Main benefit: (688 - 213.33) * 12 = 5,696; ma_tafdc 5,696 + 2 * 400 + 300 = 6,796.
+  # The mother (42,000 a year) claims the 15-year-old; the 17-year-old heads
+  # her own tax unit with her baby, so she is not a tax dependent. The
+  # mother's family is her and the 15-year-old, as in Case 1: deemed 213.33 a
+  # month = 2,560 a year. The mother's tax unit is left out of the teen
+  # parent's unit.
+  # Main benefit: (688 - 213.33) * 12 = 5,696.
+  # Clothing allowance: DTA pays it for each child under 19 receiving TAFDC, so
+  # the teen parent gets 400 for herself as well as 400 for the baby, though
+  # she is not a tax dependent; infant benefit 300.
+  # ma_tafdc: 5,696 + 2 * 400 + 300 = 6,796.
   period: 2023
   absolute_error_margin: 0.1
   input:
@@ -493,18 +498,22 @@
         person_id: 1
         age: 45
         employment_income_before_lsr: 42_000
+        is_tax_unit_head: true
       person2:
         person_id: 2
         age: 17
         parent_1_id: 1
+        is_tax_unit_head: true
       person3:
         person_id: 3
         age: 0
         parent_1_id: 2
+        is_tax_unit_head: false
       person4:
         person_id: 4
         age: 15
         parent_1_id: 1
+        is_tax_unit_head: false
     tax_units:
       tax_unit1:
         members: [person1, person4]
@@ -518,9 +527,146 @@
         members: [person1, person2, person3, person4]
         state_code: MA
   output:
+    is_tax_unit_head: [true, true, false, false]
+    is_tax_unit_dependent: [false, false, true, true]
     ma_tafdc_teen_parent_own_unit: true
     ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
     ma_tafdc_teen_parent_deemed_income: 2_560
     ma_tafdc_payment_standard: 8_256
     ma_tafdc_potential_main_benefit: 5_696
+    ma_tafdc_clothing_allowance: [0, 400, 400, 0]
+    ma_tafdc_infant_benefit: [0, 0, 300, 0]
     ma_tafdc: 6_796
+
+- name: Case 13, the sibling rule applies month by month.
+  # 106 CMR 704.320(B): the minor parent must be in the parents' assistance
+  # unit when it includes a sibling. TAFDC eligibility is monthly, so in a
+  # month the parents' unit is not eligible there is no unit to join and the
+  # teen parent keeps her own unit.
+  # The mother receives 12,000 a year of unemployment compensation (1,000 a
+  # month) and lives with her 10-year-old, her 17-year-old and the baby.
+  # Parents' unit (four people): the standard is 952 a month from January to
+  # March 2025, below 1,000, so it is not eligible; it rises to 1,043 in
+  # April, so it is eligible from April and pays 1,043 - 1,000 = 43 a month.
+  # Teen parent's own unit (teen and baby) from January to March: the
+  # mother's family for the poverty level is her and the 10-year-old, two
+  # people; 200% of the 2025 guideline is 2 * 21,150 / 12 = 3,525 a month,
+  # above 1,000, so nothing is deemed, and the two-person standard is 688.
+  # Main benefit: 688 * 3 + 43 * 9 = 2,064 + 387 = 2,451.
+  # Clothing allowance 500 for each child, infant benefit 300, each paid
+  # one twelfth a month in the months the child is in the unit: the teen and
+  # baby all year, the 10-year-old from April.
+  # January: 688 + (500 + 500 + 300) / 12 = 796.33.
+  # April: 43 + (3 * 500 + 300) / 12 = 193.
+  # ma_tafdc: 796.33 * 3 + 193 * 9 = 2,389 + 1,737 = 4,126.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 45
+        unemployment_compensation: 12_000
+      person2:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+      person3:
+        person_id: 3
+        age: 0
+        parent_1_id: 2
+      person4:
+        person_id: 4
+        age: 10
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_sibling: [false, false, false, true]
+    ma_tafdc_teen_parent_own_unit:
+      2025-01: true
+      2025-03: true
+      2025-04: false
+      2025-12: false
+    ma_tafdc_excluded_from_teen_parent_unit:
+      2025-01: [true, false, false, true]
+      2025-04: [false, false, false, false]
+    ma_tafdc_teen_parent_deemed_income:
+      2025-01: 0
+    ma_tafdc_payment_standard:
+      2025-01: 688
+      2025-03: 688
+      2025-04: 1_043
+    ma_tafdc_eligible:
+      2025-01: true
+      2025-04: true
+    ma_tafdc_potential_main_benefit:
+      2025-01: 688
+      2025-03: 688
+      2025-04: 43
+      2025-12: 43
+    ma_tafdc:
+      2025-01: 796.33
+      2025-04: 193
+
+- name: Case 14, an eligible parents' unit with a sibling takes the teen parent though her own unit pays more.
+  # The mother receives 7,800 a year of unemployment compensation (650 a
+  # month) and lives with her 15-year-old, her 17-year-old and the baby.
+  # Parents' unit (four people, 2023 standard 952): 650 is below 952, so it is
+  # eligible in every month, and 106 CMR 704.320(B) puts the teen parent in it.
+  # Main benefit: (952 - 650) * 12 = 3,624.
+  # ma_tafdc: 3,624 + 3 * 400 + 300 = 5,124.
+  # Her own unit would pay more: nothing is deemed (650 is below 200% of the
+  # poverty level for the mother and the 15-year-old, 3,286.67 a month), so
+  # 688 * 12 + 2 * 400 + 300 = 9,356. Without the sibling rule the household
+  # would take that arrangement.
+  period: 2023
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 45
+        unemployment_compensation: 7_800
+      person2:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+      person3:
+        person_id: 3
+        age: 0
+        parent_1_id: 2
+      person4:
+        person_id: 4
+        age: 15
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_sibling: [false, false, false, true]
+    ma_tafdc_teen_parent_own_unit:
+      2023-01: false
+      2023-12: false
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, false]
+    ma_tafdc_teen_parent_deemed_income: 0
+    ma_tafdc_payment_standard: 11_424
+    ma_tafdc_potential_main_benefit: 3_624
+    ma_tafdc_clothing_allowance: [0, 400, 400, 400]
+    ma_tafdc_infant_benefit: [0, 0, 300, 0]
+    ma_tafdc: 5_124

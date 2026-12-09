@@ -34,12 +34,12 @@ class ma_tafdc_teen_parent_deemed_income(Variable):
         # describes the family as "the grandparent, grandparent's spouse and
         # other dependents who are not receiving assistance", which would count
         # a stepparent.
-        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period.this_year)
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
         dependent = person("is_tax_unit_dependent", period.this_year)
         family_size = spm_unit.sum(excluded & (deeming_parent | dependent))
         state_group = spm_unit.household("state_group_str", period.this_year)
         monthly_fpg = fpg(family_size, state_group, period, parameters) / MONTHS_IN_YEAR
-        # Per 106 CMR 704.320(B), the income is deemed only when the teen parent
-        # has their own assistance unit.
-        own_unit = spm_unit("ma_tafdc_teen_parent_own_unit", period.this_year)
+        # Per 106 CMR 704.320(B), the income is deemed only in the months the
+        # teen parent has their own assistance unit.
+        own_unit = spm_unit("ma_tafdc_teen_parent_own_unit", period)
         return own_unit * max_(parents_income - monthly_fpg * p.fpg_limit, 0)

@@ -25,7 +25,7 @@ class ma_tafdc_dependent_care_deduction_person(Variable):
         # parents and their other dependents are not in the teen parent's own
         # unit (106 CMR 704.236 and 704.320(B)(1)), so their care is not
         # deducted and their hours do not set the cap.
-        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period.this_year)
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
         total_weekly_hours = person.spm_unit.sum(
             person("weekly_hours_worked_before_lsr", period.this_year) * ~excluded
         )

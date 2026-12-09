@@ -5,7 +5,9 @@ class ma_tafdc_teen_parent_own_unit(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Teen parent living with their parents has their own assistance unit under the Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC)"
-    definition_period = YEAR
+    definition_period = MONTH
+    # An input for a year applies to each of its months.
+    set_input = set_input_dispatch_by_period
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-320",
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-236",
@@ -23,40 +25,42 @@ class ma_tafdc_teen_parent_own_unit(Variable):
         # True means option (1): the teen parent's own unit, with deeming.
         # False means option (2), or no teen parent living with their parents:
         # the whole SPM unit, with no deeming.
+        year = period.this_year
         person = spm_unit.members
-        teen_parent = person("ma_tafdc_teen_parent_living_with_parents", period)
+        teen_parent = person("ma_tafdc_teen_parent_living_with_parents", year)
         has_teen_parent = spm_unit.any(teen_parent)
         if not has_teen_parent.any():
             return has_teen_parent
-        has_sibling = spm_unit.any(person("ma_tafdc_teen_parent_sibling", period))
-        # Calculate TAFDC under each arrangement.
+        has_sibling = spm_unit.any(person("ma_tafdc_teen_parent_sibling", year))
+        # Calculate TAFDC for the year under each arrangement.
         simulation = spm_unit.simulation
         own_unit = get_override_branch(
             simulation,
             "ma_tafdc_teen_parent_own_unit",
-            period,
+            year,
             {"ma_tafdc_teen_parent_own_unit": np.ones(spm_unit.count, dtype=bool)},
         )
         parents_unit = get_override_branch(
             simulation,
             "ma_tafdc_teen_parent_parents_unit",
-            period,
+            year,
             {"ma_tafdc_teen_parent_own_unit": np.zeros(spm_unit.count, dtype=bool)},
         )
-        months = period.get_subperiods(MONTH)
+        months = year.get_subperiods(MONTH)
         own_unit_benefit = sum(
             own_unit.calculate("ma_tafdc_if_claimed", month) for month in months
         )
         parents_unit_benefit = sum(
             parents_unit.calculate("ma_tafdc_if_claimed", month) for month in months
         )
-        parents_unit_eligible = np.logical_or.reduce(
-            [parents_unit.calculate("ma_tafdc_eligible", month) for month in months]
-        )
-        # With a sibling, the teen parent has their own unit only when the
-        # parents' unit is not eligible. Without one, the household takes the
-        # arrangement that pays more, and the teen parent's own unit, option
-        # (1), when both pay the same (including when neither is eligible).
+        # TAFDC eligibility is monthly. With a sibling, the teen parent must be
+        # in the parents' unit in each month that unit is eligible, and has
+        # their own unit in the months it is not, since there is then no
+        # parents' assistance unit to join. Without a sibling, the household
+        # takes the arrangement that pays more over the year, and the teen
+        # parent's own unit, option (1), when both pay the same (including
+        # when neither is eligible).
+        parents_unit_eligible = parents_unit.calculate("ma_tafdc_eligible", period)
         return has_teen_parent & where(
             has_sibling,
             ~parents_unit_eligible,

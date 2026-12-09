@@ -26,13 +26,20 @@ class ma_tafdc_dependent_care_payer(Variable):
         # When a teen parent living with their parents has their own assistance
         # unit (106 CMR 704.320(B)(1)), the parents and their other dependents
         # are not in it, so they cannot receive the deduction, and the teen
-        # parent, often a dependent on a parent's return, can.
+        # parent, often a dependent on a parent's return, can. The payer is
+        # chosen for the year from members in the unit in every month, so a
+        # member left out of it in any month is not chosen.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        months_excluded = person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period, options=[ADD]
+        )
+        own_unit_months = person.spm_unit(
+            "ma_tafdc_teen_parent_own_unit", period, options=[ADD]
+        )
         own_unit_teen_parent = person(
             "ma_tafdc_teen_parent_living_with_parents", period
-        ) & person.spm_unit("ma_tafdc_teen_parent_own_unit", period)
-        candidate = (head_or_spouse | own_unit_teen_parent) & ~excluded
+        ) & (own_unit_months > 0)
+        candidate = (head_or_spouse | own_unit_teen_parent) & (months_excluded == 0)
         earnings = person("ma_tcap_gross_earned_income", period) - person(
             "ma_tcap_roomer_and_boarder_income", period
         )
