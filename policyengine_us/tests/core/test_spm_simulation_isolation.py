@@ -222,9 +222,9 @@ def test_clone_method_aliases_calculate_on_the_clone():
     """``calc`` is documented as ``calculate``; core copies it as a bound method.
 
     Core keeps ``self.calc = self.calculate`` and
-    ``self.df = self.calculate_dataframe`` in the instance dictionary and its
-    ``clone`` copies that dictionary verbatim, so every alias on the clone
-    still called the original simulation, under the original's policy.
+    ``self.df = self.calculate_dataframe`` in the instance dictionary. A clone
+    that kept them as they were would calculate on the original simulation,
+    under the original's policy; core's ``clone`` binds each to the clone.
     """
     original = Simulation(situation=earner_situation())
     assert original.calculate("income_tax", 2024)[0] == BASELINE_INCOME_TAX

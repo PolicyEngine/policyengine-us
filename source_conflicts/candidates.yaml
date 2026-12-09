@@ -23887,3 +23887,55 @@ candidates:
     in the gross amount and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C.
     1382b(a) can stay countable, and the inputs do not identify those resources. Only the 2026 texts were read, and
     the formula applies the same reading to every year it runs.
+- id: us-ia:health-insurance-deduction-retirement-add-backs
+  program: income-tax
+  years:
+    from: 2023
+    to: 2023
+    type: tax
+  question: For the 2023 health insurance deduction income test, does Iowa add back the Social Security benefits and military retirement pay it subtracts, or only Iowa reportable Social Security and the Schedule 1 line 7 pension exclusion that the 2023 worksheet lists?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.7(18)(b)(1)
+    url: https://www.legis.iowa.gov/docs/code/422.7.pdf#page=6
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, Health Insurance Taxable Income Worksheet, lines 2d-2e
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=71
+  readings:
+    statute: Subsection 18(b)(1) adds back "any amount of pensions or other retirement income received from any source which is not taxable under this subchapter, including but not limited to amounts deductible under subsections 8, 19, 20, and 21." Subsection 8 subtracts Social Security benefits taxable under section 86, and subsection 20 subtracts military retirement pay.
+    other: The 2023 worksheet adds back Iowa reportable Social Security (a 50% computation) on line 2d and only Schedule 1 line 7 pensions on line 2e. The 2024 and 2025 worksheets add back federal Form 1040 line 6b and Schedule 1 lines 4 and 7, which covers the subsections the statute names but not Social Security benefits that are not federally taxable.
+  example: A single filer aged 70 in 2023 with $70,000 of wages and $40,000 of Social Security has $34,000 of taxable benefits. The statute's test income is $104,000, so no deduction; the worksheet's is $90,000, so the deduction applies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ia/tax/income/subtractions/health_insurance/income_add_backs.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11765
+  state: unreviewed
+  note: PolicyEngine adds back taxable Social Security, military retirement pay and the pension exclusion in every year from 2023. The statute's "including but not limited to" could also reach Social Security benefits that are not federally taxable; PolicyEngine takes the Department's narrower reading from the 2024 and 2025 worksheets and adds back only the federally taxable amount. The example's outcome is the same under either reading.
+- id: us-ia:health-insurance-deduction-itemizer-2023
+  program: income-tax
+  years:
+    from: 2023
+    to: 2023
+    type: tax
+  question: For 2023, does an itemizer subtract the share of health insurance premiums on federal Schedule A line 1 that the 7.5% medical expense floor disallowed, or nothing for premiums reported on Schedule A line 1?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.7(18)(a)
+    url: https://www.legis.iowa.gov/docs/code/2023/422.7.pdf#page=6
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, Schedule 1, line 15
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=71
+  readings:
+    statute: Subsection 18(a) subtracts premiums "to the extent not otherwise deducted in computing federal taxable income." Premiums that the 7.5% floor disallowed were not deducted, so an itemizer subtracts that share. The 2024 and 2025 instructions compute it with a ratio of premiums to total Schedule A line 1 medical expenses.
+    other: 'The 2023 instructions direct: "Do not include any amount of health insurance that was used as a deduction in the computation of federal taxable income, this includes amounts reported on federal 1040, Schedule A, line 1." They give no ratio method, so an itemizer who reports premiums on Schedule A line 1 subtracts nothing.'
+  example: A single filer aged 65 in 2023 with $26,000 of wages reports $10,000 of medical expenses on Schedule A line 1, of which $8,000 are premiums. The 7.5% floor disallows $1,950. The statute's reading subtracts $1,950 x $8,000 / $10,000 = $1,560; the 2023 instructions' reading subtracts $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/subtractions/ia_health_insurance_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11765
+  state: unreviewed
+  note: The 2024 instructions (pages 68-69) and 2025 instructions (pages 72-73) use the ratio method and give $1,560 for the same household.

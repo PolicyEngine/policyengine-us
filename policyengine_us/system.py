@@ -47,7 +47,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
-from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
@@ -3386,7 +3385,7 @@ def _move_inputs_to_pre_response_variables(simulation):
         for known_period in holder.get_known_periods():
             array = holder.get_array(known_period)
             simulation.set_input(pre_response, known_period, array)
-            delete_input_values(holder, known_period)
+            holder.delete_arrays(known_period)
 
 
 def _sync_input_variables(simulation):
@@ -3446,8 +3445,12 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and remove inputs that exist only in the reform.
+    # restore those bindings and drop holders and inputs the baseline policy
+    # cannot use, as core does for the baseline it builds.
     rebuilt._rebind_holders()
+    # As core's own baseline, this one runs under another system than the
+    # simulation whose list of input variables it copied, so it keeps its own.
+    rebuilt.input_variables = list(rebuilt.input_variables)
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt
     # The rebuilt arm keeps that branch's policy and so its SPM provider.

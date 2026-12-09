@@ -104,36 +104,6 @@ def _input_keys(branch: Simulation) -> Set[Tuple[str, str, Period]]:
     }
 
 
-def delete_input_values(holder, period=None, branch_name="default") -> None:
-    """Delete arrays and forget the inputs whose storage no longer exists.
-
-    Core 3.32.8 keeps deleted inputs in its replay record, making a later
-    formula result at that key look like supplied input. Forget the missing
-    slots before a clone can inherit that stale classification.
-    """
-    holder.delete_arrays(period, branch_name)
-    simulation = holder.simulation
-    input_keys = getattr(simulation, "_user_input_keys", None)
-    if input_keys is None:
-        return
-    eternal_period = to_period(ETERNITY)
-
-    def still_stored(key):
-        name, input_branch, input_period = key
-        if name != holder.variable.name:
-            return True
-        storage_period = (
-            eternal_period if holder._memory_storage.is_eternal else input_period
-        )
-        return f"{input_branch}:{storage_period}" in holder._memory_storage._arrays or (
-            holder._disk_storage is not None
-            and f"{input_branch}_{storage_period}" in holder._disk_storage._files
-        )
-
-    # Older core clones share this set; leave the source's record untouched.
-    simulation._user_input_keys = {key for key in input_keys if still_stored(key)}
-
-
 def has_input(simulation: Simulation, variable: str, period: Period) -> bool:
     """Whether ``set_input`` stored ``variable`` for ``period``.
 
