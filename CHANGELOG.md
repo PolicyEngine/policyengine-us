@@ -1,3 +1,11 @@
+## [2.200.1] - 2026-12-09
+
+### Fixed
+
+- Fix Medicaid LTSS input precedence and restore published federal spousal allowances.
+- Correct units, labels, descriptions and statute references of state income tax parameters in Delaware, Michigan, Minnesota, Colorado, New York, South Carolina and Oregon.
+
+
 ## [2.200.0] - 2026-12-09
 
 ### Added
