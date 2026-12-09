@@ -20911,7 +20911,7 @@ candidates:
   sources:
   - kind: statute
     citation: 42 U.S.C. section 1396r-5(g) (indexing CSRA minimum/maximum and MMMNA maximum by direct BLS CPI-U percentage increase from Sept. 1988 to Sept. of preceding year without intermediate rounding)
-    url: https://uscode.house.gov/us/usc/119-120/t42/s1396r-5/
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
   - kind: guidance
     citation: CMS Informational Bulletins, SSI and Spousal Impoverishment Standards (June 24, 2020, p. 2; April 27, 2026, p. 2; November 24, 2026, p. 3)
     url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3
@@ -20920,7 +20920,7 @@ candidates:
     other: CMS Informational Bulletins round the cumulative CPI-U percentage increase to one-tenth of a percentage point (0.1%) before multiplying statutory bases (and published 181.2% for 2027 despite 181.252...%), yielding $25,728/$128,640/$3,216.00 (2020), $32,532/$162,660/$4,066.50 (2026), and $33,744.00/$168,720.00/$4,218.00 (2027).
   example: For a 2026 initial couple in Arizona, Tennessee, or New Mexico with a $400,000 onset snapshot and $164,665 combined countable resources ($2,000 own + $162,665 community spouse), direct 42 U.S.C. section 1396r-5(g) yields a $162,671.12 CSRA cap (limit $164,671.12 -> eligible, while $164,675 fails), whereas CMS's 0.1%-rounded bulletin yields $162,660 (limit $164,660 -> ineligible); similarly, in 2027 direct statute yields $33,750.25/$168,751.25/$4,218.78 vs CMS $33,744/$168,720/$4,218.00, and in 2020 direct statute yields $25,718.76/$128,593.82 vs CMS $25,728/$128,640.
   pe_us:
-    follows: statute
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/minimum.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/maximum.yaml
@@ -20930,7 +20930,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
-  note: Direct statutory 42 U.S.C. section 1396r-5(g) BLS September CPI-U indexing from September 1988 (119.8) without extra-statutory 0.1% intermediate percentage rounding governs uniformly across all post-1989 service years (1990-2027+, including 2020 $25,718.76/$128,593.82, 2026 $32,534.22/$162,671.12/$4,066.78, and 2027 $33,750.25/$168,751.25/$4,218.78) over CMS Informational Bulletins' 0.1%-rounded schedules.
+  note: Use published federal spousal standards when available. Project later years from the statutory CPI-U ratio until CMS publishes their standards.
 - id: us-az:medicaid-ltss-imd-age-21-continuation-exception
   program: medicaid-ltss
   years:
