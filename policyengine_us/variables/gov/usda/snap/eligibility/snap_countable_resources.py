@@ -20,6 +20,11 @@ class snap_countable_resources(Variable):
         sources = parameters(period).gov.usda.snap.asset_test.sources
         person_resources = add(person, period.this_year, sources)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # TANF is modeled for the whole SPM unit, so every member of a unit
+        # with TANF cash counts as a PA recipient. The regulation applies per
+        # member; this approximation never changes eligibility, because any
+        # TANF cash already makes the unit categorically eligible
+        # (meets_snap_categorical_eligibility).
         unit_receives_tanf = (add(spm_unit, period, ["tanf"]) > 0) | spm_unit(
             "receives_tanf", period
         )
