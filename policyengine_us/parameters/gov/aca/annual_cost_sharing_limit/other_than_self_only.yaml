@@ -1,4 +1,4 @@
-description: The Department of Health and Human Services limits annual cost sharing for other than self-only coverage to this amount under 45 CFR 156.130(a)(2).
+description: The Department of Health and Human Services sets this standard annual limitation on cost sharing for other than self-only coverage under 45 CFR 156.130(a)(2), and from plan year 2027 lets certain individual-market bronze plans exceed it under 45 CFR 156.136.
 metadata:
   unit: currency-USD
   period: year
@@ -26,6 +26,8 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/FR-2025-06-25/html/2025-11606.htm
     - title: 2027 premium adjustment percentage guidance (January 29, 2026)
       href: https://www.cms.gov/files/document/2027-papi-parameters-guidance-2026-01-29.pdf#page=2
+    - title: HHS Notice of Benefit and Payment Parameters for 2027 (May 20, 2026), 45 CFR 156.136 (91 FR 29874)
+      href: https://www.govinfo.gov/content/pkg/FR-2026-05-20/pdf/2026-10050.pdf#page=349
 values:
   2018-01-01: 14_700
   2019-01-01: 15_800
