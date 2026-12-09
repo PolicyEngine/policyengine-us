@@ -283,3 +283,79 @@
     # min(1,500 - 1,080, 700) = 420.
     ri_property_tax_household_income: 18_000
     ri_property_tax_credit: 420
+
+- name: A dependent's tier 1 railroad benefits count in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 10
+        railroad_social_security_equivalent_benefits: 6_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: RI
+  output:
+    # 44-33-3(6) counts "all income received by all persons of a household".
+    # The child's 6,000 of tier 1 is outside the parent's AGI of 30,000, so it
+    # counts in full: 30,000 + 6,000 = 36,000.
+    ri_property_tax_dependent_railroad_benefits: 6_000
+    ri_property_tax_household_income: 36_000
+
+- name: A dependent's title II benefits count the same as tier 1 benefits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 10
+        social_security_survivors: 6_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: RI
+  output:
+    # tax_exempt_social_security holds every member's title II benefits less
+    # the filers' taxable part: 6,000 - 0. 30,000 + 6,000 = 36,000.
+    ri_property_tax_dependent_railroad_benefits: 0
+    ri_property_tax_household_income: 36_000
+
+- name: A dependent's net tier 1 repayment does not lower household income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 10
+        railroad_social_security_equivalent_benefits: -2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: RI
+  output:
+    # The child's net repayment of 2,000 is floored at 0, so household income
+    # stays at the parent's 30,000.
+    ri_property_tax_dependent_railroad_benefits: 0
+    ri_property_tax_household_income: 30_000

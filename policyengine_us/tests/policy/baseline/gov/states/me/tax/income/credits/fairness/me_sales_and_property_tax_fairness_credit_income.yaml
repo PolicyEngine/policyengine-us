@@ -218,3 +218,29 @@
     # 10,000 - 4,000 = 6,000, plus the 4,000 loss = 10,000.
     me_fairness_credit_federal_income: 10_000
     me_sales_and_property_tax_fairness_credit_income: 10_000
+
+- name: A dependent child's railroad benefits are the child's own, not the parent's income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 10
+        railroad_social_security_equivalent_benefits: 6_000
+        tax_exempt_railroad_pension_benefits: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Rule 813 .01(B) and .03: the claimant's individual income. The parent's
+    # 20,000 of wages, not 20,000 + 6,000 + 2,000 = 28,000.
+    me_fairness_credit_railroad_benefits: 0
+    me_sales_and_property_tax_fairness_credit_income: 20_000

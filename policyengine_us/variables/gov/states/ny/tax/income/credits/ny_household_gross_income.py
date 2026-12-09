@@ -70,33 +70,27 @@ class ny_household_gross_income(Variable):
         # Form IT-214 line 13 names "railroad retirement benefits", and line
         # 11 covers only the Social Security Act, so the part of every
         # railroad tier left out of line 9 lands here. A dependent's taxable
-        # railroad benefits are in their own AGI.
-        railroad_benefits = add(
-            person,
-            period,
-            [
-                "railroad_social_security_equivalent_benefits",
-                "taxable_railroad_pension_benefits",
-                "tax_exempt_railroad_pension_benefits",
-            ],
-        )
-        taxable_railroad_benefits = where(
+        # railroad benefits are in their own AGI. Each tier is floored on its
+        # own, so a tier 1 repayment does not offset the tax-free annuity.
+        tier_1 = person("railroad_social_security_equivalent_benefits", period)
+        taxable_tier_1 = where(
             is_dependent,
-            add(
-                person,
+            person(
+                "dependent_taxable_railroad_social_security_equivalent_benefits",
                 period,
-                [
-                    "dependent_taxable_railroad_social_security_equivalent_benefits",
-                    "taxable_railroad_pension_benefits",
-                ],
             ),
-            person("taxable_railroad_benefits", period),
+            person("taxable_railroad_social_security_equivalent_benefits", period),
         )
-        untaxed_railroad_benefits = max_(
-            railroad_benefits - taxable_railroad_benefits, 0
+        untaxed_tier_1 = max_(tier_1 - taxable_tier_1, 0)
+        # The taxable rest of the annuity is in federal AGI, so only its
+        # tax-free part is left.
+        untaxed_annuity = max_(
+            person("tax_exempt_railroad_pension_benefits", period), 0
         )
         line_13 = (
-            person("tax_exempt_pension_income", period) + untaxed_railroad_benefits
+            person("tax_exempt_pension_income", period)
+            + untaxed_tier_1
+            + untaxed_annuity
         )
         # Line 14: cash public assistance and relief (606(e)(1)(C): "the
         # amount of cash public assistance and relief, other than medical

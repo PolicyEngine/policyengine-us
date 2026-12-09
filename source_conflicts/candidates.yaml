@@ -7541,11 +7541,11 @@ candidates:
     other: Below the phase-out threshold, line 12 takes all of Form 1040 line 6b and line 17 leaves out the tier 1
       benefits. Above it, steps 26-29 take the tier 1 benefits subtracted on line 17 out of the worksheet. Step 27 caps
       the alternate subtraction at the other taxable benefits, and step 29 takes the tier 1 benefits from the reduced
-      simplified amount, so the reduction falls on the tier 1 benefits first. Line 17 never gives less than line 12 for
-      them.
+      simplified amount, so the reduced amount covers the tier 1 benefits first. Line 17 never gives less than line 12
+      for them.
   example: A single filer in 2025 with AGI of $92,000, $17,000 of taxable title II benefits and $8,500 of taxable tier 1
     benefits subtracts $11,900 on line 12 and $8,500 on line 17, $20,400 in all (80% of $25,500). Reducing title II
-    benefits alone gives $13,600 + $8,500 = $22,100, and reducing tier 1 benefits last gives $25,500. PE-US gives $20,400.
+    benefits alone gives $13,600 + $8,500 = $22,100, and covering tier 1 benefits last gives $25,500. PE-US gives $20,400.
   pe_us:
     follows: gap-fill
     code:

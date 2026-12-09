@@ -9,8 +9,11 @@ values:
     - tax_exempt_social_security
     # R.I. Gen. Laws 44-33-3: "the gross amount of any pension or annuity
     # (including Railroad Retirement Act benefits ...)". Adjusted gross income
-    # holds the taxable part, so only the rest belongs here.
+    # holds the head's and spouse's taxable part, so only the rest of theirs
+    # belongs here. A dependent's tier 1 benefits are outside that AGI and
+    # count in full; the tax-free annuity input covers every member.
     - tax_exempt_railroad_social_security_equivalent_benefits
+    - ri_property_tax_dependent_railroad_benefits
     - tax_exempt_railroad_pension_benefits
     - tax_exempt_unemployment_compensation
     # "alimony": the part outside federal AGI, since AGI already holds
