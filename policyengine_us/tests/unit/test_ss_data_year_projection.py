@@ -20,7 +20,11 @@ dataset routes. These household-situation tests check what neither can:
   checked on its own. YAML cases cannot expect an error.
 - A record's result does not depend on another person's inputs. A branch
   that stores, after calculating, a data-year input or an input the checks
-  skipped checks it.
+  skipped checks it; a root keeps results already calculated, as core does
+  for every input, so these tests store on a branch. The checks count only
+  calendar years as years that hold
+  an input, since a calendar year never reads an input for a twelve-month
+  period that starts in another month.
 - A multi-year retirement total, which Core pays without the retirement base
   formula, is refused in any year it touches with the switch on, and beside
   data-year inputs.
@@ -538,6 +542,28 @@ def test_missing_dates_do_not_count_as_supplied():
         False,
         True,
     ]
+
+
+def test_only_calendar_year_inputs_count_as_years_held():
+    """A calendar year reads its own input or one carried there, never an
+    input for a twelve-month period that starts in another month or spans
+    several years, so the checks' lookups of the years that hold an input
+    count calendar years only. A small Core model is enough: the lookup reads
+    only which periods the holder stores."""
+    from policyengine_core.country_template import CountryTaxBenefitSystem
+    from policyengine_core.simulations import SimulationBuilder
+
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _input_years,
+    )
+
+    simulation = SimulationBuilder().build_from_entities(
+        CountryTaxBenefitSystem(),
+        {"persons": {"a": {}}, "households": {"h": {"parents": ["a"]}}},
+    )
+    for period in ("2025", "year:2026-07", "year:2027:2"):
+        simulation.set_input("household_weight", period, np.array([1.0]))
+    assert _input_years(simulation, "household_weight") == {2025}
 
 
 def situation(people):

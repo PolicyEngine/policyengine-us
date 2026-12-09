@@ -26,9 +26,11 @@ YAML cases cannot reach:
   with the switch on in any year it touches (the public amount beside its
   reported twin, the public amount set after loading, or the retirement
   base), including a switch that a reform turns on after loading, that
-  stores a data year but no data-year amount, whose stored ages contradict
-  the data-year age, or that carries a calendar year from the data year into
-  a later one, fails rather than paying a wrong amount.
+  stores a data year but no data-year amount for the scoring year or an
+  earlier one, whose stored ages contradict the data-year age, whose year
+  files disagree about a record's data year, data-year amount or data-year
+  age, or that carries a calendar year from the data year into a later one,
+  fails rather than paying a wrong amount.
 
 Each simulation is released after its assertions; the switched system is
 built once for the module.
@@ -362,6 +364,12 @@ def test_a_reported_amount_set_after_loading_is_no_final_override():
     gc.collect()
 
 
+NO_AMOUNT_BY_2026 = (
+    "no social_security_retirement_data_year_reported for 2026 or an earlier year"
+)
+HELD_YEARS_DIFFER = "differs from the same record's in another year the dataset"
+
+
 def build(case, switched_system):
     """The dataset simulation for one fail-closed case."""
     from policyengine_us import Microsimulation
@@ -384,8 +392,8 @@ def build(case, switched_system):
             dataset_end_year=2027,
             **switched,
         )
-    if case == "marker_past_last_year":
-        return Microsimulation(
+    if case in ("marker_past_last_year", "marker_for_a_rolling_year"):
+        sim = Microsimulation(
             dataset=USMultiYearDataset(
                 datasets=[
                     single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}, False),
@@ -394,6 +402,15 @@ def build(case, switched_system):
             ),
             **switched,
         )
+        if case == "marker_for_a_rolling_year":
+            # A marker for the twelve months from July 2026 is no input for
+            # calendar 2026, which reads the 2025 marker carried forward.
+            sim.set_input(
+                "projected_year_reweighted",
+                "year:2026-07",
+                np.zeros(len(AGES), dtype=bool),
+            )
+        return sim
     if case == "public_amount_in_a_year_file":
         return Microsimulation(
             dataset=single_year(2026, PUBLIC, reweighted=True),
@@ -473,6 +490,75 @@ def build(case, switched_system):
             dataset_end_year=2026,
             **switched,
         )
+    if case == "amount_column_first_stored_after_the_scoring_year":
+        # The data year is stored from 2026, the amount only from 2027. Core
+        # does not carry a later input back, so 2026 would read a zero amount
+        # and keep every record on the reported route.
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(
+                        2026,
+                        {
+                            **PUBLIC,
+                            "social_security_retirement_data_year": [2024] * len(AGES),
+                        },
+                        reweighted=True,
+                    ),
+                    single_year(2027, {**PUBLIC, **DATA_YEAR_COLUMNS}, True),
+                ]
+            ),
+            **switched,
+        )
+    # Two year files that disagree about one past report, without a file for
+    # the data year: each file passes on its own. Both forms are left out, so
+    # each record is projected and nothing else raises first.
+    if case == "data_year_age_differs_between_held_years":
+        # Ages 64 and up, so every record is covered. The 2026 file gives
+        # ages two years below those in 2026; the 2027 file gives the 2027
+        # ages themselves, another cohort for the same 2024 amount.
+        later_ages = [64, 70, 85]
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(
+                        year,
+                        {
+                            **DATA_YEAR_COLUMNS,
+                            "social_security_retirement_data_year_age": ages_then,
+                        },
+                        reweighted=True,
+                        ages=later_ages,
+                    )
+                    for year, ages_then in (
+                        (2026, [age - 2 for age in later_ages]),
+                        (2027, later_ages),
+                    )
+                ]
+            ),
+            **switched,
+        )
+    if case in (
+        "data_year_amount_differs_between_held_years",
+        "data_year_differs_between_held_years",
+    ):
+        later = {
+            "data_year_amount_differs_between_held_years": {
+                "social_security_retirement_data_year_reported": [25_000.0] * len(AGES)
+            },
+            "data_year_differs_between_held_years": {
+                "social_security_retirement_data_year": [2025] * len(AGES)
+            },
+        }[case]
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+                    single_year(2027, {**DATA_YEAR_COLUMNS, **later}, reweighted=True),
+                ]
+            ),
+            **switched,
+        )
     if case == "stored_age_outside_the_data_year_range":
         # The 2025 ages run a year past the 2026 ages.
         return Microsimulation(
@@ -535,6 +621,7 @@ def build(case, switched_system):
         ),
         ("marker_carried_by_extension", 2027, "does not declare 2027 reweighted"),
         ("marker_past_last_year", 2026, "does not declare 2026 reweighted"),
+        ("marker_for_a_rolling_year", 2026, "does not declare 2026 reweighted"),
         (
             "public_amount_in_a_year_file",
             2026,
@@ -557,8 +644,16 @@ def build(case, switched_system):
         (
             "data_year_without_an_amount_column",
             2026,
-            "no social_security_retirement_data_year_reported in any year",
+            NO_AMOUNT_BY_2026,
         ),
+        (
+            "amount_column_first_stored_after_the_scoring_year",
+            2026,
+            NO_AMOUNT_BY_2026,
+        ),
+        ("data_year_age_differs_between_held_years", 2026, HELD_YEARS_DIFFER),
+        ("data_year_amount_differs_between_held_years", 2027, HELD_YEARS_DIFFER),
+        ("data_year_differs_between_held_years", 2027, HELD_YEARS_DIFFER),
         (
             "ages_advance_without_a_data_year_age",
             2026,
@@ -577,19 +672,24 @@ def build(case, switched_system):
 def test_projected_year_datasets_fail_closed(case, year, message, switched_system):
     """With the switch on, a dataset that would project records from an
     earlier data year must declare the scoring year reweighted by an input
-    for that year, in each such record's household: extension does not copy
-    the marker into generated years, and a value carried past a multi-year
-    dataset's last year does not count. A year file for t with a public
-    amount Stage 1 covers and no data year raises. A dataset may not store a
-    final override of the public amount in any year while it stores
-    data-year inputs in any year, or with the switch on in any year the
-    override touches, including a switch that the reform core applies after
-    loading into a supplied system turns on: the public amount beside its
-    reported twin as it loads, the public amount set after loading, or a
-    multi-year retirement base. A dataset with a data year needs the data-year
-    amount column. A dataset whose stored ages advance must give each
-    record's data-year age, and its stored ages must fit it. Whatever the
-    switch, a fixed-age record from an earlier data year must not carry a
+    for that year itself, in each such record's household: extension does
+    not copy the marker into generated years, a value carried past a
+    multi-year dataset's last year does not count, and nor does an input for
+    a twelve-month period that starts in another month. A year file for t
+    with a public amount Stage 1 covers and no data year raises. A dataset
+    may not store a final override of the public amount in any year while it
+    stores data-year inputs in any year, or with the switch on in any year
+    the override touches, including a switch that the reform core applies
+    after loading into a supplied system turns on: the public amount beside
+    its reported twin as it loads, the public amount set after loading, or a
+    multi-year retirement base. A dataset with a data year needs the
+    data-year amount column for the scoring year or an earlier one, since
+    core does not carry a later input back. A dataset whose stored ages
+    advance must give each record's data-year age, and its stored ages must
+    fit it. Every year a dataset holds from the data year on, later ones
+    included, must give a record the same data year, data-year amount and
+    data-year age: here two year files, each valid alone, disagree. Whatever
+    the switch, a fixed-age record from an earlier data year must not carry a
     calendar year: here extension carries the base year's into 2026."""
     with pytest.raises(ValueError, match=message):
         sim = build(case, switched_system)

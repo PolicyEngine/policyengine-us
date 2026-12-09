@@ -1085,5 +1085,80 @@ TestSocialSecurityInputStateMachine.settings = settings(
 )
 
 
+class TestStoredAtUseFirstLoad(unittest.TestCase):
+    """The hook loads the check at use on the first dataset calculation."""
+
+    def test_concurrent_first_calculations_leave_the_check_usable(self):
+        """Two first calculations that both find the check unloaded may each
+        load it, but must leave one usable ``(names, check)`` pair: a shared
+        list extended by both broke every later dataset calculation, checked
+        variable or not. A barrier inside the lookup of the checked names
+        holds each first call there until both arrive."""
+        import threading
+        import types
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        backend = Backend()
+        try:
+            check_at_use = backend.hooks["_check_stored_at_use"]
+            arrived = threading.Barrier(2)
+            checked = []
+
+            def lookup(name):
+                if name == "CHECKED_AT_USE":
+                    try:
+                        arrived.wait(timeout=30)
+                    except threading.BrokenBarrierError:
+                        pass  # A lock-based load lets only one call in.
+                    return frozenset({COMPONENTS[0]})
+                if name == "check_stored_at_use":
+                    return lambda simulation, name, period: checked.append(
+                        (name, period)
+                    )
+                raise AttributeError(name)
+
+            projection = types.ModuleType(
+                "policyengine_us.tools.social_security.data_year_projection"
+            )
+            projection.__getattr__ = lookup
+            simulation = SimpleNamespace(
+                is_over_dataset=True,
+                tax_benefit_system=SimpleNamespace(
+                    variables={"social_security_retirement_data_year": None}
+                ),
+            )
+            errors = []
+
+            def first(name):
+                try:
+                    check_at_use(simulation, name, "2026")
+                except Exception as error:
+                    errors.append(error)
+
+            with patch.dict(sys.modules, {projection.__name__: projection}):
+                threads = [
+                    threading.Thread(target=first, args=(name,))
+                    for name in (COMPONENTS[0], "employment_income")
+                ]
+                for thread in threads:
+                    thread.start()
+                for thread in threads:
+                    thread.join(timeout=60)
+                later = []
+                for name in ("employment_income", COMPONENTS[0]):
+                    try:
+                        check_at_use(simulation, name, "2027")
+                    except Exception as error:
+                        later.append(error)
+            self.assertEqual(errors, [])
+            self.assertEqual(later, [])
+            self.assertEqual(
+                checked, [(COMPONENTS[0], "2026"), (COMPONENTS[0], "2027")]
+            )
+        finally:
+            backend.close()
+
+
 if __name__ == "__main__":
     unittest.main()

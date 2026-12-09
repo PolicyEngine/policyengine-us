@@ -904,6 +904,33 @@ def test_a_final_override_beside_data_year_inputs_fails_on_either_loader(wrapper
         simulation.calculate(public, 2026)
 
 
+@pytest.mark.parametrize("wrapper", (Microsimulation, CoreSimulation))
+def test_a_missing_reweighting_marker_fails_on_either_loader(wrapper):
+    """Core does not check a boolean input for NaN and casts a missing value
+    to true, so a household that a merge left without the reweighting marker
+    would count as reweighted. The raw value is checked as it is stored, on
+    the wrapper's loader and on Core's own Simulation."""
+    entities = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
+    frame = pd.DataFrame(
+        {
+            "person_id": [1, 2],
+            **{f"person_{entity}_id": [1, 2] for entity in entities},
+            **{f"{entity}_id": [1, 2] for entity in entities},
+            "projected_year_reweighted__2026": pd.Series([True, np.nan], dtype=object),
+        }
+    )
+    with pytest.raises(
+        ValueError,
+        match="1 households have a missing or non-boolean projected_year_reweighted",
+    ):
+        wrapper(
+            dataset=frame,
+            tax_benefit_system=system,
+            default_input_period=2026,
+            default_calculation_period=2026,
+        )
+
+
 def test_complete_snapshot_preserves_histories_and_separate_final_overrides():
     public = SOCIAL_SECURITY_COMPONENTS[0]
     simulation = make_simulation(

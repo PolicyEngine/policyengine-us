@@ -80,27 +80,36 @@ def _enabled(simulation):
 _DATA_YEAR_INPUT = "social_security_retirement_data_year"
 
 
-# The names ``check_stored_at_use`` checks and the check itself, imported on
-# first use: the projection module is not needed to build the system, and the
-# test fixtures without the country package never load it.
-_STORED_AT_USE = []
+# Stage 1's household reweighting marker. Core casts a missing boolean input
+# to true, so the store hook checks its raw value.
+_REWEIGHTED_MARKER = "projected_year_reweighted"
+
+
+# The names ``check_stored_at_use`` checks and the check itself, as a
+# ``(names, check)`` pair loaded on first use: the projection module is not
+# needed to build the system, and the test fixtures without the country
+# package never load it. Concurrent first calls each bind an equal immutable
+# pair, so the result does not depend on how they interleave.
+_STORED_AT_USE = None
 
 
 def _check_stored_at_use(simulation, name, period):
     """Run the data-year projection's check on a dataset's stored input as
     ``name`` is calculated (``check_stored_at_use``)."""
+    global _STORED_AT_USE
     if not getattr(simulation, "is_over_dataset", False):
         return
     if _DATA_YEAR_INPUT not in simulation.tax_benefit_system.variables:
         return
-    if not _STORED_AT_USE:
+    stored = _STORED_AT_USE
+    if stored is None:
         from policyengine_us.tools.social_security.data_year_projection import (
             CHECKED_AT_USE,
             check_stored_at_use,
         )
 
-        _STORED_AT_USE.extend((CHECKED_AT_USE, check_stored_at_use))
-    names, check = _STORED_AT_USE
+        stored = _STORED_AT_USE = (CHECKED_AT_USE, check_stored_at_use)
+    names, check = stored
     if name in names:
         check(simulation, name, period)
 
@@ -1032,6 +1041,14 @@ def install_social_security_input_compatibility():
         sequence_number=None,
     ):
         simulation, name = holder.simulation, holder.variable.name
+        if name == _REWEIGHTED_MARKER and not derived and _enabled(simulation):
+            # Every loader stores inputs here, with the raw value: check it
+            # before core casts a missing value to true.
+            from policyengine_us.tools.social_security.data_year_projection import (
+                check_reweighting_marker_input,
+            )
+
+            check_reweighting_marker_input(value, period)
         tracked = (
             not derived
             and name in (*SOCIAL_SECURITY_COMPONENTS, *_REPORTED_COMPONENTS)

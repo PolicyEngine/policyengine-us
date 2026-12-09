@@ -69,13 +69,20 @@ The projection fails closed (``check_dataset_input``,
   input. With the switch off and no data-year input it pays as before;
 - a negative or non-finite data-year amount, a negative data year or
   data-year age, and a data-year amount or age without a data year raise. So
-  does a dataset that stores a data year but no data-year amount in any year:
-  a data year without an amount keeps a record on the reported route only
-  where the dataset says so, a zero amount, beside the column. The check is
-  by column, not by record;
+  does a dataset that stores a data year but no data-year amount for the
+  scoring year or an earlier year (core does not carry a later input back,
+  so the scoring year would read a zero): a data year without an amount
+  keeps a record on the reported route only where the dataset says so, a
+  zero amount, beside the column. The check is by column, not by record;
 - where the dataset holds d, a data-year amount in t that differs from the
   record's data-year amount stored for d raises, a zero included: the amount
-  reported in d is one number in every year's file;
+  reported in d is one number in every year's file. On a dataset, for a
+  record whose data year d is earlier than t, so does a data year,
+  data-year amount or data-year age (the age in that year where none is
+  supplied) in t that differs from the record's in any other year the
+  dataset holds from d on, later years included. Only t is compared with
+  each other year, not two other years with each other, and a year whose
+  file gives the record no data year is not compared;
 - a data-year age above the age in t, or below it by more than t - d + 1,
   raises; for a data year equal to t, so does any data-year age other than
   the age in t. On a dataset that stores ages for years from d to t, so does
@@ -114,17 +121,25 @@ The projection fails closed (``check_dataset_input``,
   public form, is not;
 - with the switch on, a dataset run that would project a record from an
   earlier data year raises unless its household's ``projected_year_reweighted``
-  is an input for t and true: without reweighting to projected population
-  totals by age and sex, projected retirement benefits fall below the total
-  that the other components follow. Extension drops the marker from the years
-  it generates, and a value carried from an earlier year's input does not
-  count. Household situations have no weights and are exempt.
+  is an input for t itself and true: without reweighting to projected
+  population totals by age and sex, projected retirement benefits fall below
+  the total that the other components follow. Extension drops the marker from
+  the years it generates, and neither a value carried from an earlier year's
+  input nor an input for a twelve-month period that starts in another month
+  counts. Household situations have no weights and are exempt. Whatever the
+  switch, a marker input that is missing or not true or false for a
+  household raises as it is stored (``check_reweighting_marker_input``),
+  since core would cast NaN, as a merge leaves it, to true.
 
 Every lookup of which years hold an input (the data-year inputs, the
 reported amount, ages, other benefits, calendar dates and the marker) counts
 as a read of that variable. On a branch, an input stored after a calculation
 therefore drops the result and the checks run again, as they do for an input
-whose value the calculation read.
+whose value the calculation read. A root simulation keeps results it has
+already calculated when an input changes, for every variable (core drops
+dependent results only on a branch), so on a root these checks run for a
+result calculated after its inputs are stored, not for one calculated
+before. Store data-year inputs before calculating, or on a branch.
 
 Every other attribute (source, worker links, supplied years, claim age) is
 read in the scoring year; other benefits are read in t, and in d where the
@@ -264,14 +279,16 @@ def _record_presence_read(simulation, name):
 
 
 def _input_years(simulation, name):
-    """The single years that hold an input of ``name`` this branch reads,
-    counted as a read (``_record_presence_read``)."""
+    """The calendar years that hold an input of ``name`` this branch reads,
+    counted as a read (``_record_presence_read``). A twelve-month period
+    that starts in another month is not one: a calendar year reads its own
+    input, or one core carries there, never that period's."""
     _record_presence_read(simulation, name)
     holder = simulation.get_holder(name)
     return {
         known.start.year
         for known in holder.get_input_periods(simulation.branch_name)
-        if known.unit == YEAR and known.size == 1
+        if known.unit == YEAR and known == to_period(known.start.year)
     }
 
 
@@ -281,6 +298,20 @@ def _has_inputs(simulation, name):
     _record_presence_read(simulation, name)
     holder = simulation.get_holder(name)
     return bool(holder.get_input_periods(simulation.branch_name))
+
+
+def _has_input_by(simulation, name, period):
+    """Whether an input of ``name`` this branch reads starts no later than
+    ``period``, so core reads it there or carries it there (a later input
+    does not carry back), counted as a read (``_record_presence_read``)."""
+    _record_presence_read(simulation, name)
+    start = to_period(period).start
+    return any(
+        known.start <= start
+        for known in simulation.get_holder(name).get_input_periods(
+            simulation.branch_name
+        )
+    )
 
 
 def _has_input(simulation, name, period):
@@ -455,6 +486,38 @@ def check_dataset_input(simulation, name, period):
     raise _final_override(years, _DATA_YEAR_REASON if data_year else _SWITCH_REASON)
 
 
+def _boolean_entry(entry):
+    if isinstance(entry, (bool, np.bool_)):
+        return True
+    return isinstance(entry, (int, float, np.integer, np.floating)) and entry in (0, 1)
+
+
+def check_reweighting_marker_input(value, period):
+    """Raise for a ``projected_year_reweighted`` input that is not true or
+    false for every household.
+
+    Core checks only numeric inputs for NaN, and its cast to a boolean turns
+    NaN, as a merge leaves it, into true, which would declare that household
+    reweighted; None, which it turns into false, is rejected too. The store
+    hook in ``tools/social_security_inputs.py`` calls this on the raw value
+    before core stores it, whatever the switch and on every loader. A boolean
+    array, zeros and ones, and a single true or false pass.
+    """
+    raw = np.asarray(value)
+    if raw.dtype.kind == "b":
+        return
+    if raw.dtype.kind in "iuf":
+        bad = ~np.isin(raw, (0, 1))
+    else:
+        bad = np.array([not _boolean_entry(entry) for entry in raw.ravel()])
+    if np.any(bad):
+        raise ValueError(
+            f"{int(np.sum(bad))} households have a missing or non-boolean "
+            f"projected_year_reweighted for {period}; store true or false for "
+            "every household."
+        )
+
+
 def check_stored_at_use(simulation, name, period):
     """Raise as ``name`` is calculated for ``period`` where a dataset's stored
     input for it would pay without the projection and its checks: a Stage 1
@@ -590,7 +653,7 @@ def check_data_year_inputs(person, period):
     - a negative or non-finite data-year amount, or a negative data year or
       data-year age;
     - a data-year amount or age without a data year, and a dataset with a
-      data year but no data-year amount in any year;
+      data year but no data-year amount for t or an earlier year;
     - a data-year amount that differs from the record's data-year amount
       stored for its data year, where the dataset holds that year, including
       an amount dropped to zero or raised from it (``_same_amount``);
@@ -599,6 +662,10 @@ def check_data_year_inputs(person, period):
       stores ages for years from d to t, a stored age other than the
       data-year age (the age in t when none is supplied) in d, or outside the
       range from it to the age in t after d;
+    - on a dataset, a data year, data-year amount or data-year age (the age
+      in that year when none is supplied) that differs from the record's in
+      any other year the dataset holds from d on, later years included,
+      where that year's file gives the record a data year;
     - a record that holds a data-year amount and a different public amount
       for the scoring year. A public amount counts as the same when the
       record's reported input in its data year is positive and equals its
@@ -640,11 +707,13 @@ def check_data_year_inputs(person, period):
     if (
         simulation.is_over_dataset
         and np.any(tagged)
-        and not _has_inputs(simulation, f"{PREFIX}_data_year_reported")
+        and not _has_input_by(simulation, f"{PREFIX}_data_year_reported", period)
     ):
         raise ValueError(
             "Dataset stores social_security_retirement_data_year but no "
-            "social_security_retirement_data_year_reported in any year. A data "
+            "social_security_retirement_data_year_reported for "
+            f"{period.start.year} or an earlier year (core does not carry a "
+            "later input back, so the scoring year would read a zero). A data "
             "year without an amount keeps a record on the reported route only "
             "beside that column: store the amount, zero for a record that "
             "stays on the reported route."
@@ -707,6 +776,36 @@ def check_data_year_inputs(person, period):
                 f"{t} where that is not supplied): it must equal that age in "
                 f"the data year and lie between it and their age in {t} later. "
                 "Supply it for a record that ages."
+            )
+        # One past report: for a record whose data year d is earlier than t,
+        # every other year the dataset holds from d on, later years included,
+        # gives it the same data year, data-year amount and data-year age as
+        # t (its age in that year where none is supplied). Only t is compared
+        # with each other year. A year whose file gives the record no data
+        # year is not compared.
+        conflict = np.zeros(n, dtype=bool)
+        for y in sorted(_input_years(simulation, f"{PREFIX}_data_year") - {t}):
+            held = earlier & (year <= y)
+            if not np.any(held):
+                continue
+            then = to_period(y)
+            year_then = np.asarray(person(f"{PREFIX}_data_year", then), dtype=int)
+            same = held & (year_then == year)
+            conflict |= held & (year_then > 0) & (year_then != year)
+            if y in amount_years:
+                amount_then = np.asarray(
+                    person(f"{PREFIX}_data_year_reported", then), dtype=float
+                )
+                conflict |= same & ~_same_amount(amount_then, amount)
+            conflict |= same & (_data_year_age(person, then)[1] != age_then)
+        if np.any(conflict):
+            raise ValueError(
+                f"{int(conflict.sum())} records hold a Social Security retirement "
+                f"data year, data-year amount or data-year age in {t} that "
+                "differs from the same record's in another year the dataset "
+                "holds. They describe one past report: store the same data "
+                "year, data-year amount and data-year age in every year's file "
+                "(the data-year age is needed where ages advance)."
             )
     public = np.asarray(person(f"{PREFIX}_reported", period), dtype=float) > 0
     both = stored & public
@@ -854,7 +953,8 @@ def projection_basis(person, period):
     public retirement amount but no data year, since projecting nothing for
     it would be a silent no-op; and, on a dataset, for a record it would
     project from an earlier data year into a scoring year whose household is
-    not marked ``projected_year_reweighted`` by an input for that year.
+    not marked ``projected_year_reweighted`` by an input for that year
+    itself.
     """
     check_data_year_inputs(person, period)
     simulation = person.simulation
@@ -919,8 +1019,14 @@ def projection_basis(person, period):
     )
     projecting = modeled & (year < t)
     if simulation.is_over_dataset and np.any(projecting):
-        # A value carried from an earlier year's input does not count.
-        marked = t in _input_years(simulation, "projected_year_reweighted")
+        # Only an input for the scoring period itself counts, so the value
+        # read below is that input: neither a value carried from an earlier
+        # year's input nor an input for a twelve-month period that starts in
+        # another month does.
+        _record_presence_read(simulation, "projected_year_reweighted")
+        marked = to_period(period) in simulation.get_holder(
+            "projected_year_reweighted"
+        ).get_input_periods(simulation.branch_name)
         unmarked = projecting & ~(
             marked
             & np.asarray(
