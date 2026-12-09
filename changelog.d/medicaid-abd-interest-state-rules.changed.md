@@ -1,1 +1,1 @@
-Record open source-conflict candidates on whether California, Colorado, Kansas, New Jersey and Washington count interest and dividends in aged, blind and disabled Medicaid.
+Record open source-conflict candidates on whether 20 states count interest and dividends in aged, blind and disabled Medicaid: Alaska, Arkansas, California, Colorado, Indiana, Kansas, Maine, Maryland, Michigan, Montana, Nebraska, Nevada, New Jersey, New Mexico, Pennsylvania, Rhode Island, South Dakota, Washington, Wisconsin and Wyoming.
