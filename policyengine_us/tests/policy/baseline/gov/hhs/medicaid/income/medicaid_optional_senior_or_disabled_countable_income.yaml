@@ -1239,3 +1239,74 @@
     # (36,000 + 24,000 - 240 - 12,000) / 2 = 23,880 each: the second spouse's
     # half also deducts the child claimed in the first spouse's tax unit.
     medicaid_optional_senior_or_disabled_countable_income: [23_880, 0, 23_880]
+
+# The household that showed the gap in review: $16,930 of Social Security and $56 of
+# interest on $1,400 of savings. Monthly, 1,410.83 + 4.67 - 562 = 853.50, above the
+# 851.20 limit; without the interest 848.83 would be within it.
+- name: Connecticut counts interest that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    taxable_interest_income: 56
+    state_code: CT
+  output:
+    ssi_unearned_income: 16_930
+    # 16,930 + 56 - 12 x 562 = 10,242.
+    medicaid_optional_senior_or_disabled_countable_income: 10_242
+    medicaid_optional_senior_or_disabled_income_limit: 10_214.40
+    is_optional_senior_or_disabled_income_eligible: false
+
+# New Hampshire's household from the same review: $12,226 of Social Security and $52
+# of interest on $1,300 of savings. Monthly, 1,018.83 + 4.33 - 13 = 1,010.17, above
+# the 1,008 limit; without the interest 1,005.83 would be within it.
+- name: New Hampshire counts interest that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 12_226
+    bank_account_assets: 1_300
+    taxable_interest_income: 52
+    state_code: NH
+  output:
+    # 12,226 + 52 - 12 x 13 = 12,122.
+    medicaid_optional_senior_or_disabled_countable_income: 12_122
+    medicaid_optional_senior_or_disabled_income_limit: 12_096
+    is_optional_senior_or_disabled_income_eligible: false
+
+# A supplied marital amount of 1,700 a month (20,400 a year) replaces the
+# 16,930 that the formula would take from the Social Security.
+- name: Connecticut uses a supplied SSI marital unearned income as given.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 16_930
+    ssi_marital_unearned_income: 20_400
+    state_code: CT
+  output:
+    # 20,400 - 12 x 562 = 13,656.
+    medicaid_optional_senior_or_disabled_countable_income: 13_656
+    medicaid_optional_senior_or_disabled_income_limit: 10_214.40
+    is_optional_senior_or_disabled_income_eligible: false
+
+# A reform returns interest to SSI's sources, so SSI's amount holds it and
+# Connecticut adds back only the dividends that SSI still leaves out.
+- name: Connecticut counts interest once when a reform returns it to SSI's sources.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.ssa.ssi.income.sources.unearned: [social_security, interest_income]
+    age: 70
+    social_security_retirement: 16_600
+    taxable_interest_income: 240
+    state_code: CT
+  output:
+    ssi_unearned_income: 16_840
+    # 16,600 + 240 - 12 x 562 = 10,096. Counting the interest twice would give
+    # 10,336, over the limit.
+    medicaid_optional_senior_or_disabled_countable_income: 10_096
+    medicaid_optional_senior_or_disabled_income_limit: 10_214.40
+    is_optional_senior_or_disabled_income_eligible: true

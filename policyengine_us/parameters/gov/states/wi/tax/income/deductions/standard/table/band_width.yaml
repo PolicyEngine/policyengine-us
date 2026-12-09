@@ -1,0 +1,14 @@
+description: Wisconsin uses this income band width for regular rows of the Form 1 standard deduction table.
+values:
+  2024-01-01: 500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Wisconsin standard deduction table band width
+  reference:
+    - title: "2024 Form 1 Instructions, Wisconsin Income Tax #page 35-37"
+      href: https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=35
+    - title: "2025 Form 1 Instructions, Wisconsin Income Tax #page 35-37"
+      href: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=35
+    - title: "2026 Form 1 Instructions, Wisconsin Income Tax #page 35-37"
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=35
