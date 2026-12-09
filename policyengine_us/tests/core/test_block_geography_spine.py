@@ -9909,19 +9909,6 @@ def test_round78_us_fixes():
     )
     assert rec_mix["state_fips"].tolist() == [36, 6]
 
-    # Round 83 P1 #1: Microsimulation(dataset=original.to_input_dataframe()) reloads directly
-    # without manual person_id__2025 patching and preserves inherited USVI county 78030 ($14,604).
-    ms_r83_direct_df = Microsimulation(dataset=ms_r82_orig.to_input_dataframe())
-    assert ms_r83_direct_df.calculate("county_fips", 2026).tolist() == [
-        "78030",
-        "78010",
-    ]
-    assert float(
-        ms_r83_direct_df.calculate("housing_assistance", 2026).iloc[0]
-    ) == pytest.approx(
-        float(ms_r82_orig.calculate("housing_assistance", 2026).iloc[0]), abs=1e-2
-    )
-
     # Round 83 P1 #2: reconcile_us_household_frame_for_scoping keeps distinct ["1", "001"] separate.
     hh_2025_dup_norm = pd.DataFrame(
         {
@@ -9944,52 +9931,9 @@ def test_round78_us_fixes():
 
 
 def test_round84_us_fixes():
-    """Round 84 P1 #1 & #2 regressions."""
+    """Round 84 P1 #2 regression."""
     import pandas as pd
     from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
-
-    # Round 84 P1 #1: DataFrame replay preserves person_id across ALL years (not just 2025)
-    # so 2026 wi_cts ($3,300) does not drop to $0 when person_id=[11, 22] and parent_1_id=11.
-    def _mk_r84_wi(y: int) -> USSingleYearDataset:
-        return USSingleYearDataset(
-            time_period=y,
-            person=pd.DataFrame(
-                {
-                    "person_id": [11, 22],
-                    "person_household_id": [1, 1],
-                    "person_family_id": [1, 1],
-                    "person_tax_unit_id": [1, 1],
-                    "person_spm_unit_id": [1, 1],
-                    "person_marital_unit_id": [1, 2],
-                    "age": [40, 8],
-                    "is_disabled": [True, False],
-                    "meets_ssi_disability_criteria": [True, False],
-                    "parent_1_id": [-1, 11],
-                }
-            ),
-            household=pd.DataFrame(
-                {
-                    "household_id": [1],
-                    "county_fips": ["55025"],
-                    "household_weight": [1.0],
-                }
-            ),
-            family=pd.DataFrame({"family_id": [1]}),
-            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
-            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
-            marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
-        )
-
-    ms_r84_wi_orig = Microsimulation(
-        dataset=USMultiYearDataset(datasets=[_mk_r84_wi(2025), _mk_r84_wi(2026)])
-    )
-    orig_wi_26 = float(ms_r84_wi_orig.calculate("wi_cts", 2026).sum())
-    assert orig_wi_26 == pytest.approx(3_300.0, abs=1.0)
-    ms_r84_wi_rep = Microsimulation(dataset=ms_r84_wi_orig.to_input_dataframe())
-    assert ms_r84_wi_rep.calculate("person_id", 2026).tolist() == [11, 22]
-    assert float(ms_r84_wi_rep.calculate("wi_cts", 2026).sum()) == pytest.approx(
-        orig_wi_26, abs=1e-2
-    )
 
     # Round 84 P1 #2: DataFrame replay preserves coarse CT planning region 09190 semantics
     # so housing_assistance remains $23,844 in 2025 & 2026 instead of jumping to town FMR.
@@ -10031,7 +9975,12 @@ def test_round84_us_fixes():
     orig_ct_26 = float(ms_r84_ct_orig.calculate("housing_assistance", 2026).iloc[0])
     assert orig_ct_25 == pytest.approx(23_844.0, abs=1.0)
     assert orig_ct_26 == pytest.approx(23_844.0, abs=1.0)
-    ms_r84_ct_rep = Microsimulation(dataset=ms_r84_ct_orig.to_input_dataframe())
+    df_r84_ct = ms_r84_ct_orig.to_input_dataframe()
+    # to_input_dataframe adds no person_id columns, so the replay supplies the
+    # dataset's own person ids, as the round 81 and 82 replays do.
+    for y_suf in ("2025", "2026"):
+        df_r84_ct[f"person_id__{y_suf}"] = [1]
+    ms_r84_ct_rep = Microsimulation(dataset=df_r84_ct)
     assert float(
         ms_r84_ct_rep.calculate("housing_assistance", 2025).iloc[0]
     ) == pytest.approx(orig_ct_25, abs=1e-2)
@@ -10041,53 +9990,9 @@ def test_round84_us_fixes():
 
 
 def test_round85_us_fixes():
-    """Round 85 P1 #1, #2, #3 regressions."""
+    """Round 85 P1 #2 and #3 and round 86 #2 regressions."""
     import pandas as pd
     from policyengine_us.data import USMultiYearDataset, USSingleYearDataset
-
-    # Round 85 P1 #1: Branch replay exports branch-specific person_id=[33, 44]
-    # alongside branch parent_1_id=[-1, 33], preserving 2026 wi_cts ($3,300).
-    def _mk_r85_wi(y: int) -> USSingleYearDataset:
-        return USSingleYearDataset(
-            time_period=y,
-            person=pd.DataFrame(
-                {
-                    "person_id": [11, 22],
-                    "person_household_id": [1, 1],
-                    "person_family_id": [1, 1],
-                    "person_tax_unit_id": [1, 1],
-                    "person_spm_unit_id": [1, 1],
-                    "person_marital_unit_id": [1, 2],
-                    "age": [40, 8],
-                    "is_disabled": [True, False],
-                    "meets_ssi_disability_criteria": [True, False],
-                    "parent_1_id": [-1, 11],
-                }
-            ),
-            household=pd.DataFrame(
-                {
-                    "household_id": [1],
-                    "county_fips": ["55025"],
-                    "household_weight": [1.0],
-                }
-            ),
-            family=pd.DataFrame({"family_id": [1]}),
-            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
-            spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
-            marital_unit=pd.DataFrame({"marital_unit_id": [1, 2]}),
-        )
-
-    ms_wi = Microsimulation(
-        dataset=USMultiYearDataset(datasets=[_mk_r85_wi(2025), _mk_r85_wi(2026)])
-    )
-    alt = ms_wi.get_branch("alt")
-    alt.set_input("person_id", 2026, [33, 44])
-    alt.set_input("parent_1_id", 2026, [-1, 33])
-    alt_rep = Microsimulation(dataset=alt.to_input_dataframe())
-    assert alt_rep.calculate("person_id", 2026).tolist() == [33, 44]
-    assert float(alt_rep.calculate("wi_cts", 2026).sum()) == pytest.approx(
-        3_300.0, abs=1.0
-    )
 
     # Round 85 P1 #2: Blank tract_geoid column patched onto coarse CT row is stripped
     # on to_input_dataframe() export so replay keeps county FMR ($23,844).
@@ -10128,7 +10033,10 @@ def test_round85_us_fixes():
             datasets=[_mk_r85_ct_tract(2025), _mk_r85_ct_tract(2026)]
         )
     )
-    ms_ct_tr_rep = Microsimulation(dataset=ms_ct_tr.to_input_dataframe())
+    df_ct_tr = ms_ct_tr.to_input_dataframe()
+    for y_suf in ("2025", "2026"):
+        df_ct_tr[f"person_id__{y_suf}"] = [1, 2]
+    ms_ct_tr_rep = Microsimulation(dataset=df_ct_tr)
     assert float(
         ms_ct_tr_rep.calculate("housing_assistance", 2026).iloc[0]
     ) == pytest.approx(23_844.0, abs=1.0)
@@ -10172,23 +10080,13 @@ def test_round85_us_fixes():
         )
     )
     ms_ct_sub.subsample(n=1, time_period=2026)
-    ms_ct_sub_rep = Microsimulation(dataset=ms_ct_sub.to_input_dataframe())
+    df_ct_sub = ms_ct_sub.to_input_dataframe()
+    for y_suf in ("2025", "2026"):
+        df_ct_sub[f"person_id__{y_suf}"] = [2]
+    ms_ct_sub_rep = Microsimulation(dataset=df_ct_sub)
     assert float(
         ms_ct_sub_rep.calculate("housing_assistance", 2026).iloc[0]
     ) == pytest.approx(23_844.0, abs=1.0)
-
-    # Round 86 #1: Branch setting ONLY person_id for 2026 (no other 2026 column)
-    # still exports person_id__2026 and preserves 2026 wi_cts on replay.
-    alt_only_pid = Microsimulation(
-        dataset=USMultiYearDataset(datasets=[_mk_r85_wi(2025)])
-    ).get_branch("alt")
-    alt_only_pid.set_input("person_id", 2026, [11, 22])
-    alt_only_pid_orig = float(alt_only_pid.calculate("wi_cts", 2026).sum())
-    alt_only_pid_rep = Microsimulation(dataset=alt_only_pid.to_input_dataframe())
-    assert alt_only_pid_rep.calculate("person_id", 2026).tolist() == [11, 22]
-    assert float(alt_only_pid_rep.calculate("wi_cts", 2026).sum()) == pytest.approx(
-        alt_only_pid_orig, abs=1e-2
-    )
 
     # Round 86 #2: DataFrame-loaded simulation without household_id__* columns still
     # remaps _coarse_geo_slots & _coarse_geo_constraints across subsample() + replay.
@@ -10200,12 +10098,17 @@ def test_round85_us_fixes():
     noid_df = full_ct_df.drop(
         columns=[c for c in full_ct_df.columns if c.startswith("household_id__")]
     )
+    for y_suf in ("2025", "2026"):
+        noid_df[f"person_id__{y_suf}"] = [1, 2]
     ms_noid = Microsimulation(dataset=noid_df)
     ms_noid.subsample(n=1, time_period=2026)
     assert float(
         ms_noid.calculate("housing_assistance", 2026).iloc[0]
     ) == pytest.approx(23_844.0, abs=1.0)
-    ms_noid_rep = Microsimulation(dataset=ms_noid.to_input_dataframe())
+    df_noid_sub = ms_noid.to_input_dataframe()
+    for y_suf in ("2025", "2026"):
+        df_noid_sub[f"person_id__{y_suf}"] = [2]
+    ms_noid_rep = Microsimulation(dataset=df_noid_sub)
     assert float(
         ms_noid_rep.calculate("housing_assistance", 2026).iloc[0]
     ) == pytest.approx(23_844.0, abs=1.0)

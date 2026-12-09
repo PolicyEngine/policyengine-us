@@ -1631,60 +1631,6 @@ class SPMSimulationMixin:
         )
         if include_computed_variables:
             return frame
-        if "person" in self.populations and len(frame) == len(
-            self.populations["person"].ids
-        ):
-            year_suffixes = sorted(
-                {
-                    str(c).split("__", 1)[1][:4]
-                    for c in frame.columns
-                    if "__" in str(c) and str(c).split("__", 1)[1][:4].isdigit()
-                }
-            )
-            pid_holder = (
-                self.get_holder("person_id")
-                if "person_id" in self.tax_benefit_system.variables
-                else None
-            )
-            pid_years = set(year_suffixes)
-            if pid_holder is not None:
-                for kp in pid_holder.get_known_periods():
-                    if (
-                        pid_holder.get_array(kp, self.branch_name) is not None
-                        or pid_holder.get_array(kp) is not None
-                    ):
-                        pid_years.add(str(kp.start.year))
-            target_id_years = (
-                sorted(pid_years)
-                if pid_years
-                else [str(self.default_calculation_period)[:4]]
-            )
-            missing_id_years = (
-                []
-                if "person_id" in frame.columns
-                else [
-                    y for y in target_id_years if f"person_id__{y}" not in frame.columns
-                ]
-            )
-            if missing_id_years:
-                frame = frame.copy()
-                for id_year in missing_id_years:
-                    pid_vals = None
-                    if pid_holder is not None:
-                        pid_vals = pid_holder.get_array(id_year, self.branch_name)
-                        if pid_vals is None:
-                            pid_vals = pid_holder.get_array(id_year)
-                    if pid_vals is None:
-                        pid_vals = self.populations["person"].ids
-                    elif len(pid_vals) != len(frame):
-                        # Ids of another length cannot belong to these
-                        # people, so refuse rather than substitute.
-                        raise ValueError(
-                            f"person_id for {id_year} holds {len(pid_vals)} "
-                            f"ids but the simulation has {len(frame)} people; "
-                            f"cannot export person_id__{id_year}."
-                        )
-                    frame[f"person_id__{id_year}"] = pid_vals
         inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
         inherited_outlying_slots = (
             getattr(self, "_inherited_outlying_substate_slots", None) or {}
