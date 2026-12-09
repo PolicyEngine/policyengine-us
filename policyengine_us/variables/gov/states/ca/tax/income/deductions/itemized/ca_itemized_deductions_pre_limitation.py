@@ -58,7 +58,7 @@ class ca_itemized_deductions_pre_limitation(Variable):
             tax_unit,
             period,
             [
-                "investment_interest_expense",
+                "investment_interest_expense_deduction",
                 "deductible_mortgage_insurance_premiums",
             ],
         )

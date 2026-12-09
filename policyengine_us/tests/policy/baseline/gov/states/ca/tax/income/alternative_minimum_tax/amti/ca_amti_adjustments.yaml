@@ -39,3 +39,44 @@
     ca_investment_interest_deduction: 500
   output:
     ca_amti_adjustments: 7_500
+
+- name: California AMT omits investment-interest adjustment for a standard filer
+  period: 2022
+  input:
+    state_code: CA
+    employment_income: 100_000
+    taxable_interest_income: 600
+    form_4952_disallowed_investment_interest_expense_prior_year: 600
+    ca_itemized_deductions: 0
+    ca_standard_deduction: 5_202
+  output:
+    # Federal Form 4952 allows min(600 carryover, 600 income).
+    investment_income_form_4952: 600
+    # Schedule P adds the $5,202 standard deduction and $0 on line 7.
+    ca_amti_adjustments: 5_202
+
+- name: California AMT lowers adjustments when its investment interest is higher
+  period: 2022
+  input:
+    state_code: CA
+    ca_itemized_deductions: 10_000
+    ca_standard_deduction: 5_202
+    real_estate_taxes: 6_000
+    ca_investment_interest_expense_deduction: 1_000
+    ca_amti_investment_interest_expense_deduction: 1_500
+  output:
+    # Schedule P lines 6 and 7 = 6,000 + (1,000 regular - 1,500 AMT).
+    ca_amti_adjustments: 5_500
+
+- name: California AMT omits a nonzero line 7 for a standard filer
+  period: 2022
+  input:
+    state_code: CA
+    ca_itemized_deductions: 0
+    ca_standard_deduction: 5_202
+    ca_investment_interest_expense_deduction: 600
+    ca_amti_investment_interest_expense_deduction: 100
+  output:
+    # The $500 difference (600 - 100) does not enter the standard filer's AMT.
+    ca_investment_interest_deduction: 500
+    ca_amti_adjustments: 5_202

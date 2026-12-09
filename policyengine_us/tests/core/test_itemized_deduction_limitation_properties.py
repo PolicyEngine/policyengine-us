@@ -83,19 +83,18 @@ APPLICABLE_AMOUNTS = {
 SEPARATE_AMOUNTS = {2015: 154_950, 2016: 155_650, 2017: 156_900}
 
 # Components of total_itemized_taxable_income_deductions, split by whether
-# section 68(c) excludes them. Mortgage and investment interest are person
-# inputs that interest_deduction adds up.
+# section 68(c) excludes them. interest_deduction combines each person's
+# deductible mortgage interest with the tax unit's Form 4952 deduction.
 EXCLUDED = (
     "medical_expense_deduction",
     "casualty_loss_deduction",
     "wagering_losses_deduction",
+    "investment_interest_expense_deduction",
 )
-EXCLUDED_PERSON = ("investment_interest_expense",)
 OTHER = ("charitable_deduction", "salt_deduction", "misc_deduction")
 OTHER_PERSON = ("deductible_mortgage_interest",)
 COMPONENTS = EXCLUDED + OTHER
-PERSON_COMPONENTS = EXCLUDED_PERSON + OTHER_PERSON
-ALL_COMPONENTS = COMPONENTS + PERSON_COMPONENTS
+ALL_COMPONENTS = COMPONENTS + OTHER_PERSON
 # PolicyEngine computes in float32, whose spacing near $1 million is 6 cents,
 # so tolerances scale with the size of the operands (not of the result: the
 # 80 percent base is a difference of two such sums).
@@ -132,6 +131,10 @@ def _draw(seed):
     for name in ALL_COMPONENTS:
         amount = np.round(rng.uniform(0, 150_000, N), 2)
         units[name] = np.where(rng.random(N) < 0.5, 0, amount)
+    # About half the units have disallowed investment interest.
+    units["disallowed_investment_interest"] = np.where(
+        rng.random(N) < 0.5, 0, np.round(rng.uniform(0, 50_000, N), 2)
+    )
     # Every fifth unit has only excluded deductions (worksheet line 3 "No").
     only_excluded = np.arange(N) % 5 == 0
     for name in OTHER + OTHER_PERSON:
@@ -147,7 +150,13 @@ def _simulate(
     for i in range(N):
         person = f"p{i}"
         people[person] = {"age": {period: 50}}
-        for name in PERSON_COMPONENTS + tuple(person_inputs):
+        people[person]["investment_interest_expense"] = {
+            period: float(
+                units["investment_interest_expense_deduction"][i]
+                + units["disallowed_investment_interest"][i]
+            )
+        }
+        for name in OTHER_PERSON + tuple(person_inputs):
             people[person][name] = {period: float(units[name][i])}
         tax_units[f"t{i}"] = {
             "members": [person],
@@ -169,7 +178,7 @@ def _simulate(
 
 
 def _split(units):
-    excluded = sum(units[name] for name in EXCLUDED + EXCLUDED_PERSON)
+    excluded = sum(units[name] for name in EXCLUDED)
     other = sum(units[name] for name in OTHER + OTHER_PERSON)
     return excluded, other
 
@@ -267,7 +276,7 @@ def test_reduction_responds_to_components_and_income(year):
         allowed = results["itemized_taxable_income_deductions"]
         # 5. More of any deduction never lowers allowed deductions.
         assert np.all(allowed >= base_allowed - _slack(scale)), name
-        if name in EXCLUDED + EXCLUDED_PERSON:
+        if name in EXCLUDED:
             # 4. Excluded deductions pass through without reduction.
             _close(
                 results["itemized_taxable_income_deductions_reduction"],
