@@ -394,7 +394,7 @@
     oh_rss_countable_income: [240, 240, 380]
     oh_rss: [1560, 1560, 1420]
 
-- name: Case 24, section 1619(a) recipient earning above SGA gets SSI but no RSS.
+- name: Case 24, section 1619(a) recipient earning above SGA gets SSI and RSS.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -412,9 +412,12 @@
     # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
     # SSI: $994 - $857.50 = $136.50.
     ssi: 136.5
-    # POMS SI 02302.010 B.2.b: Ohio does not supplement 1619(a) payments.
-    oh_rss_eligible: false
-    oh_rss: 0
+    # 5160:1-5-01 counts SSI as income and does not bar its receipt.
+    oh_rss_eligible: true
+    # Countable income: $857.50 earned + $136.50 SSI = $994.
+    oh_rss_countable_income: 994
+    # RSS: $1,600 allowable fee + $200 personal needs allowance - $994 = $806.
+    oh_rss: 806
 
 - name: Case 25, section 1619(a) continuing recipient earning below SGA meets RSS eligibility.
   period: 2026-01

@@ -13,7 +13,6 @@ class la_oss_eligible(Variable):
     reference = (
         "https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/J-0000.pdf#page=2",
         "https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-800.pdf#page=9",
-        "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
 
     def formula(person, period, parameters):
@@ -29,13 +28,11 @@ class la_oss_eligible(Variable):
         in_medical_facility = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )
-        # POMS SI 02302.010 B.2 lets States that pay a supplement, under
-        # Federal or State administration, choose whether to supplement
-        # section 1619(a) payments, and B.2.b lists Louisiana among the States
-        # that do not. LDH's OSS policy (J-0000, H-800) does not mention
-        # section 1619, so a person who is SSI disabled only through section
-        # 1619(a) does not qualify.
-        section_1619a_only = person(
-            "is_ssi_disabled_only_under_section_1619a", period.this_year
-        )
-        return ssi_eligible & in_medical_facility & ~section_1619a_only
+        # J-300's list of people the payment is not available to does not
+        # name section 1619(a) recipients, so they are not excluded here.
+        # POMS SI 02302.010 B.2.b lists Louisiana among the States that do not
+        # supplement 1619(a) payments; the model follows the LDH manual
+        # (candidate us:ssi-state-supplement-section-1619a-recipients). Their
+        # countable earnings exceed the personal care needs allowance, so
+        # la_oss is $0 for them either way.
+        return ssi_eligible & in_medical_facility

@@ -24,15 +24,12 @@ class fl_oss_eligible(Variable):
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.032",
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.033",
         "https://ffic.myflfamilies.com/manual/200.pdf",
-        "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
     documentation = """
     Maps the DCF ESS Program Policy Manual 0240.0118 OSS eligibility criteria
     to the inputs the model can represent:
 
-      1. Age 65+ or 18+ blind/disabled (Title XVI)  -> is_ssi_eligible, less
-                                                        people disabled only
-                                                        under section 1619(a)
+      1. Age 65+ or 18+ blind/disabled (Title XVI)  -> is_ssi_eligible
       2. Living in Florida with intent to remain     -> defined_for StateCode.FL
                                                         (state modeled; "intent
                                                         to remain" not an input)
@@ -57,16 +54,7 @@ class fl_oss_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.fl.dcf.oss
-        # POMS SI 02302.010 B.2 lets States that pay a supplement, under
-        # Federal or State administration, choose whether to supplement
-        # section 1619(a) payments, and B.2.b lists Florida among the States
-        # that do not. The ESS Program Policy Manual's OSS chapters (0200 and
-        # 2600) do not mention section 1619, so a person who is SSI disabled
-        # only through section 1619(a) is not categorically eligible.
-        section_1619a_only = person(
-            "is_ssi_disabled_only_under_section_1619a", period.this_year
-        )
-        categorically_eligible = person("is_ssi_eligible", period) & ~section_1619a_only
+        categorically_eligible = person("is_ssi_eligible", period)
         living_arrangement = person("fl_oss_living_arrangement", period)
         LA = living_arrangement.possible_values
         in_facility = living_arrangement != LA.NONE
@@ -74,7 +62,12 @@ class fl_oss_eligible(Variable):
         has_track = program_track != program_track.possible_values.NONE
         is_protected = program_track == program_track.possible_values.PROTECTED
         track_valid = where(is_protected, p.protected.in_effect, has_track)
-        # FAC 65A-2.033(1): "receiving SSI checks" (Group 1).
+        # FAC 65A-2.033(1): "receiving SSI checks" (Group 1). A section
+        # 1619(a) payment is an SSI payment (20 CFR 416.261), so a person SSI
+        # disabled only through section 1619(a) qualifies here too. POMS SI
+        # 02302.010 B.2.b lists Florida among the States that do not
+        # supplement 1619(a) payments; the model follows the Florida rule
+        # (candidate us:ssi-state-supplement-section-1619a-recipients).
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # FAC 65A-2.033(2): income within OSS income standard (Group 2).
         income_standard = person("fl_oss_income_standard", period)

@@ -122,8 +122,9 @@
   output:
     la_oss_eligible: false
 
-- name: Case 9, section 1619(a) recipient earning above SGA in a Medicaid facility is not OSS eligible.
+- name: Case 9, section 1619(a) recipient earning above SGA in a Medicaid facility is OSS eligible but receives nothing.
   period: 2024-01
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -141,8 +142,13 @@
   output:
     is_ssi_disabled_only_under_section_1619a: true
     is_ssi_eligible: true
-    # POMS SI 02302.010 B.2.b: Louisiana does not supplement 1619(a) payments.
-    la_oss_eligible: false
+    # J-300 does not exclude section 1619(a) recipients.
+    la_oss_eligible: true
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: max($30 - $857.50, 0) = $0.
+    ssi: 0
+    # OSS: max($38 - $0 - $857.50, 0) = $0.
+    la_oss: 0
 
 - name: Case 10, aged continuing recipient earning above SGA in a Medicaid facility is OSS eligible.
   period: 2024-01

@@ -387,8 +387,9 @@
   output:
     md_paa_eligible: true
 
-- name: Case 19, section 1619(a) SSI payment does not count as SSI receipt for PAA.
+- name: Case 19, section 1619(a) SSI payment counts as SSI receipt for PAA.
   period: 2025-01
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -409,8 +410,14 @@
     # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
     # SSI: $967 - $857.50 = $109.50.
     ssi: 109.5
-    # POMS SI 02302.010 B.2.b: Maryland does not supplement 1619(a) payments.
-    md_paa_eligible: false
+    # COMAR 07.03.07.03(A)(2): the section 1619(a) payment is a federal
+    # benefit for disability.
+    md_paa_eligible: true
+    # Total cost of care: $875 CARE Home Level B rate + $102 personal needs
+    # allowance = $977.
+    # Available: $857.50 countable income + $109.50 imputed federal SSI = $967.
+    # PAA: $977 - $967 = $10.
+    md_paa: 10
 
 - name: Case 20, section 1619(a) recipient who also receives SSDI qualifies through SSDI.
   period: 2025-01
