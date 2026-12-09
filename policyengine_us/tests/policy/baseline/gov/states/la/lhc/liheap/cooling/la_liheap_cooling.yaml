@@ -214,7 +214,8 @@
         heat_expense_included_in_rent: true
         has_cooling_expense: false
         # The landlord states the rental unit's monthly heating and cooling
-        # costs on the Landlord Verification Form (Appendix L): 2,700 a year.
+        # costs on the Landlord Verification Form (Appendix L): 225 a month
+        # (x12 = 2,700).
         la_liheap_energy_cost_included_in_rent: 2_700
     households:
       household:

@@ -448,7 +448,9 @@
     la_liheap: 750
 
 # Period 2027: the FY2027 income limit is 60% of the FY2027 State Median Income,
-# 31,398 for one person (FY2027 plan item 2.1). The benefit matrix is unchanged.
+# which the model computes as 31,398 for one person (FY2027 plan item 2.1 sets the
+# 60% rate). LIHEAP Clearinghouse has no FY2027 Louisiana benefit matrix yet, so
+# these cases use the FFY2026 matrix amounts that the parameters carry forward.
 # The rental unit's heating and cooling cost that the rent covers, as the landlord
 # states it on the Landlord Verification Form (Service Delivery Guide effective
 # April 1, 2026, Section 3.6 E.1 and Appendix L), counts toward the total energy
@@ -550,3 +552,33 @@
     # 31,399 > 31,398
     la_liheap_eligible: false
     la_liheap: 0
+
+- name: Case 22, a subsidized renter whose utility allowance exceeds the vendor bill is not eligible despite heat included in the rent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        receives_housing_assistance: true
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        la_liheap_energy_cost_included_in_rent: 1_200
+        pre_subsidy_electricity_expense: 600
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+        hud_utility_allowance: 900
+  output:
+    # 600 - 900 = -300: an allowance greater than the bill is not eligible
+    # (FY2027 plan items 2.3 and 3.3; guide Section 4.1 C.1-C.2).
+    la_liheap_energy_cost: -300
+    la_liheap_eligible: false
+    la_liheap_cooling_eligible: false
+    la_liheap: 0
+    la_liheap_cooling: 0
