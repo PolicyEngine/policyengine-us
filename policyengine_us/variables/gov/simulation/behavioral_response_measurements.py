@@ -75,8 +75,8 @@ def _baseline_measurement_branch(simulation):
       baseline keeps them as overrides; later inputs never reach it.
 
     ``simulation.get_branch("baseline")``, used before, was worse: for a branch
-    or an early clone it made a new branch under the *reform* policy, so the
-    response was measured against the reform itself and came out zero.
+    it made a new branch under the *reform* policy, so the response was
+    measured against the reform itself and came out zero.
 
     So branch the simulation itself and give the branch a private copy of the
     baseline policy, as core does for a reform simulation's own baseline. Then

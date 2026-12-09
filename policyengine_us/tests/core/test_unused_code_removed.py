@@ -48,8 +48,9 @@ def test_dataset_path_naming_cps_2023_keeps_the_default_input_period(monkeypatch
 
     The constructor stops where it would load the dataset, so no file is read;
     the input period it has chosen by then is the one core would use. The
-    removed code set the period before this point; a special case added
-    after the dataset is resolved would not be caught here.
+    removed code set the instance's period before this point. A special case
+    added after the dataset is resolved, or one that passes the period to
+    core's constructor as an argument, would not be caught here.
     """
     import policyengine_us.system as us_system
 
