@@ -4993,6 +4993,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
   state: unreviewed
   note: The unearned source list counts child_support_received under the rule's gross income definition. The plan's
     tick boxes are not in the PDF text layer; they were read from page images.
@@ -5025,6 +5027,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
   state: unreviewed
   note: The unearned source list leaves out financial_assistance (cash help from friends or relatives outside the
     household). One-time lump-sum payments have no input. The plan's tick boxes are not in the PDF text layer; they
