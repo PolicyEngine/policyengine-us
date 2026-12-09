@@ -2,7 +2,9 @@
 # https://www.csd.ca.gov/Shared%20Documents/2026-Final-LIHEAP-State-Plan.pdf#page=184
 # PDF pages 191,233-234
 # https://maderacap.org/wp-content/uploads/2025/10/Agenda-and-Packet-for-October-9-2025-Updated.pdf#page=191
-# FY2026 ordinary liquid component; no discretionary vendor supplement.
+# PDF pages 10,197-201,221
+# https://www.csd.ca.gov/Shared%20Documents/2027-Final-LIHEAP-State-Plan.pdf#page=10
+# FY2026 and FY2027 ordinary liquid component; no discretionary vendor supplement.
 # Annual recurring income/costs represent the same application month.
 # Conditional statewide schedule cases explicitly force only coverage, burden
 # and priority; all other cases derive CA LIHEAP intermediates from raw facts.
@@ -208,9 +210,10 @@
     ca_liheap_covered_liquid_heating: [621, 535, 0, 0]
 
 # Every zero here is an uncovered component output, not a legal denial:
-# Fresno local bands, zero-income handling, above100 percent handling, wood
-# prices and Oregon lie outside this staged component. Coverage must always
-# be read with the monetary result.
+# Madera zero-income handling, above100 percent handling, wood prices and
+# Oregon lie outside this staged component. Fresno is covered through its
+# FY2027 county base amount. Coverage must always be read with the monetary
+# result.
 - name: "Case 4, Fresno is covered while unsupported rows expose their coverage flag beside component zero."
   period: 2026
   input:
@@ -4155,7 +4158,8 @@
 # A child aged 5 is a vulnerable member (guide 1.8, p221: 5 or younger): +105.
 # Row 1: 211 + 38 + 70 + 105 = 424. Row 2 has a child aged 6, who is not
 # vulnerable: 211 + 38 + 70 = 319. Both homes also have an electric bill, but a
-# household gets one HEAP or WPO payment a year, so the utility benefit is 0.
+# household gets one HEAP or WPO payment a year, and the model pays the WPO
+# benefit first, so the utility benefit is 0.
 - name: "Case 17, FY2027 Los Angeles oil benefit with a local burden group and the child age boundary."
   period: 2027
   input:
@@ -4245,7 +4249,8 @@
 # Row 3: two people at $1,000 a month are poverty group 1 (561), one more
 # member adds 19, a member aged 70 adds 105, reported burden group 2 adds 35:
 # 561 + 19 + 105 + 35 = 720. Row 3 also has an electric bill, but the
-# household gets one HEAP or WPO payment a year, so the utility benefit is 0.
+# household gets one HEAP or WPO payment a year, and the model pays the WPO
+# benefit first, so the utility benefit is 0.
 - name: "Case 20, FY2027 Humboldt kerosene benefit at the poverty group 2 boundary."
   period: 2027
   input:
@@ -4275,3 +4280,54 @@
     ca_liheap_liquid_heating_covered: [true, true, true]
     ca_liheap_covered_liquid_heating: [510, 459, 720]
     ca_liheap_utility_heating: [0, 0, 0]
+
+# Program Guide 1.8 (FY2027 plan page 221) counts "children under six" as a
+# vulnerable population, so a child aged 5.5 counts and a child aged 6 does
+# not. Madera FY2026: $12,000 a year is income group 1 (10 points), $1,200 of
+# propane is a 10% burden, group 1 (4 points). Row 1: the child under 6 adds
+# 10 points, 24 >= 20. Benefit: base 411, one more member 19, burden group 1
+# adds 0, vulnerable member 105: 411 + 19 + 105 = 535. Row 2: the child aged 6
+# adds no points, 14 < 20, so the Madera plan gives no approval: 0.
+- name: "Case 21, Madera propane benefit for a child aged 5.5 and a child aged 6."
+  period: 2026
+  input:
+    people:
+      p1_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 12000}
+      p1_2: {"age": 5.5, "is_citizen_or_legal_immigrant": true, "ssi": 0}
+      p2_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 12000}
+      p2_2: {"age": 6, "is_citizen_or_legal_immigrant": true, "ssi": 0}
+    spm_units:
+      s1: {"members": ["p1_1", "p1_2"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+      s2: {"members": ["p2_1", "p2_2"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+    households:
+      h1: {"members": ["p1_1", "p1_2"], "state_code": "CA", "county": "MADERA_COUNTY_CA"}
+      h2: {"members": ["p2_1", "p2_2"], "state_code": "CA", "county": "MADERA_COUNTY_CA"}
+  output:
+    ca_liheap_income_group: [1, 1]
+    ca_liheap_energy_burden_group: [1, 1]
+    ca_liheap_madera_priority_points: [24, 14]
+    ca_liheap_covered_liquid_heating: [535, 0]
+
+# The FY2027 WPO table publishes burden groups 1 to 4 (plan page 201). A
+# reported local group outside that range is clipped to the nearest published
+# group. FY2027 plan page 197: one person at $1,000 a month is poverty group 1.
+# Fresno WPO base (page 198) is 384. Row 1 reports group 0, clipped to group 1,
+# which adds 0: 384. Row 2 reports group 5, clipped to group 4, which adds 105:
+# 384 + 105 = 489. No member is vulnerable.
+- name: "Case 22, FY2027 Fresno propane benefit with a reported burden group outside 1 to 4."
+  period: 2027
+  input:
+    people:
+      p1_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 12000}
+      p2_1: {"age": 40, "is_citizen_or_legal_immigrant": true, "ssi": 0, "employment_income": 12000}
+    spm_units:
+      s1: {"members": ["p1_1"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "ca_liheap_local_energy_burden_group": 0, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+      s2: {"members": ["p2_1"], "heating_type": "PROPANE", "bottled_gas_expense": 1200, "ca_liheap_local_energy_burden_group": 5, "snap": 0, "tanf": 0, "ca_state_supplement": 0}
+    households:
+      h1: {"members": ["p1_1"], "state_code": "CA", "county": "FRESNO_COUNTY_CA"}
+      h2: {"members": ["p2_1"], "state_code": "CA", "county": "FRESNO_COUNTY_CA"}
+  output:
+    ca_liheap_income_group: [1, 1]
+    ca_liheap_energy_burden_group: [1, 4]
+    ca_liheap_liquid_heating_covered: [true, true]
+    ca_liheap_covered_liquid_heating: [384, 489]

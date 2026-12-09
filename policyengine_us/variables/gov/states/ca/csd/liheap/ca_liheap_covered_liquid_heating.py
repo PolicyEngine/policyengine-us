@@ -33,11 +33,11 @@ class ca_liheap_covered_liquid_heating(Variable):
         base = p.payment.liquid_base_amount[safe_county][income_group]
         size = spm_unit("ca_liheap_household_size", period)
         extra_people = clip(size - 1, 0, p.payment.maximum_payment_household_size - 1)
-        # Vulnerable populations: a child aged 5 or younger, an elderly person
-        # aged 60 or older, or a disabled person (Program Guide 1.8).
+        # Vulnerable populations: a child under six, an elderly person aged 60
+        # or older, or a disabled person (Program Guide 1.8).
         age = spm_unit.members("age", period)
         vulnerable = (
-            (spm_unit.min(age) <= p.payment.vulnerable_child_max_age)
+            (spm_unit.min(age) < p.payment.vulnerable_child_age_limit)
             | (spm_unit.max(age) >= p.payment.vulnerable_elderly_min_age)
             | (add(spm_unit, period, ["is_disabled"]) > 0)
         )

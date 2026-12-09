@@ -32,7 +32,9 @@ class ca_liheap_utility_eligible(Variable):
         # qualifies on a gas or electric bill. HEAP payments on electric bills
         # from July 1 to October 31 are reported as cooling.
         utility_account = utility_heat | (heating_type_reported & (utility_bills > 0))
-        # A household receives one HEAP or WPO payment per program year.
+        # A household receives one HEAP or WPO payment per program year. The
+        # applicant picks the bill (CSD 43, "CHOOSE ONLY ONE"); the model
+        # assumes a household with a WPO or wood benefit takes that payment.
         other_component = (
             add(
                 spm_unit,

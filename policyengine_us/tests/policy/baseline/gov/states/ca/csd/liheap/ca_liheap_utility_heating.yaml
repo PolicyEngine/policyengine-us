@@ -5250,8 +5250,9 @@
 
 # Contract 8.1.2 (p. 363) allows one HEAP or WPO payment, so HEAP pays only where
 # the liquid and wood components are $0. Wages of $12,000 are group 1 throughout.
-# Fresno has no liquid coverage, so the propane home takes HEAP on its electric
-# bill. A wood home with an approved delivery takes that instead. Madera burden is
+# The applicant picks the bill (CSD 43, "CHOOSE ONLY ONE"); the model pays the
+# WPO benefit first. The Fresno propane home takes WPO from the FY2027 county
+# base amount (plan pp. 198-201), so it gets no HEAP. A wood home with an approved delivery takes that instead. Madera burden is
 # 2,040 / 12,000 = 17%, for 10 + 10 = 20 points: with a $12 propane bill WPO pays
 # 411 + 105 = 516; with no propane bill WPO pays nothing (contract 8.1.5.2, p. 364)
 # and HEAP pays 702. A home without heating takes HEAP on its electric bill
@@ -5356,7 +5357,7 @@
     # spm_unit1 is a Fresno propane home with a propane cost, so the liquid fuel
     # benefit now pays in Fresno too (FY2027 plan pp. 198-201): base 384 in
     # poverty group 1, burden group 1 adds 0. One HEAP or WPO payment a year,
-    # so the utility benefit is 0.
+    # and the model pays the WPO benefit first, so the utility benefit is 0.
     ca_liheap_utility_heating: [0, 716, 0, 0, 702, 484, 0]
     ca_liheap_wood_heating: [0, 0, 600, 0, 0, 0, 0]
     ca_liheap_covered_liquid_heating: [384, 0, 0, 516, 0, 0, 0]

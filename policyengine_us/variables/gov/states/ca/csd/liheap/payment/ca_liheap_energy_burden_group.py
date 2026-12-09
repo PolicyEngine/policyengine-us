@@ -38,8 +38,16 @@ class ca_liheap_energy_burden_group(Variable):
         madera_group = where(supported, local.energy_burden_group.calc(burden), 0)
         # Each local service provider sets its own burden ranges; only the
         # Madera plan was recovered, so other counties take the reported group.
+        # The state payment table publishes groups 1-4, so a reported group
+        # outside that range is clipped to the nearest published group.
+        groups = [int(group) for group in p.payment.liquid_burden_addition]
+        reported_group = clip(
+            spm_unit("ca_liheap_local_energy_burden_group", period),
+            min(groups),
+            max(groups),
+        )
         return where(
             spm_unit("ca_liheap_madera_plan_applies", period),
             madera_group,
-            spm_unit("ca_liheap_local_energy_burden_group", period),
+            reported_group,
         )

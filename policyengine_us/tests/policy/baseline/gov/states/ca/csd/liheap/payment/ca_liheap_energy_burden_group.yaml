@@ -206,3 +206,24 @@
   output:
     ca_liheap_madera_plan_applies: [true, false, false]
     ca_liheap_energy_burden_group: [4, 2, 1]
+
+# The FY2027 WPO table publishes burden groups 1 to 4 (plan page 201). Outside
+# Madera, a reported group below 1 is clipped to group 1 and a reported group
+# above 4 is clipped to group 4. Group 2 is in range and stays 2.
+- name: Case 5, FY2027 reported local burden group is clipped to the published groups 1 to 4.
+  period: 2027
+  input:
+    people:
+      p1: {age: 40, is_citizen_or_legal_immigrant: true, ssi: 0, employment_income: 12_000}
+      p2: {age: 40, is_citizen_or_legal_immigrant: true, ssi: 0, employment_income: 12_000}
+      p3: {age: 40, is_citizen_or_legal_immigrant: true, ssi: 0, employment_income: 12_000}
+    spm_units:
+      s1: {members: [p1], heating_type: PROPANE, bottled_gas_expense: 1_200, ca_liheap_local_energy_burden_group: 0, snap: 0, tanf: 0, ca_state_supplement: 0}
+      s2: {members: [p2], heating_type: PROPANE, bottled_gas_expense: 1_200, ca_liheap_local_energy_burden_group: 5, snap: 0, tanf: 0, ca_state_supplement: 0}
+      s3: {members: [p3], heating_type: PROPANE, bottled_gas_expense: 1_200, ca_liheap_local_energy_burden_group: 2, snap: 0, tanf: 0, ca_state_supplement: 0}
+    households:
+      h1: {members: [p1], state_code: CA, county: FRESNO_COUNTY_CA}
+      h2: {members: [p2], state_code: CA, county: FRESNO_COUNTY_CA}
+      h3: {members: [p3], state_code: CA, county: FRESNO_COUNTY_CA}
+  output:
+    ca_liheap_energy_burden_group: [1, 4, 2]
