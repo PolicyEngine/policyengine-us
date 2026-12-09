@@ -1,1 +1,0 @@
-Project the SNAP resource limits with the June CPI-U adjustment in 7 U.S.C. 2014(g)(1)(B), rounded down to $250 from the $2,000 and $3,000 base, instead of holding them at their last published values.
