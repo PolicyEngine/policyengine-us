@@ -1,4 +1,11 @@
+# Neb. Rev. Stat. 77-2716.01(4) and Form 1040N lines 7-9: federal itemized
+# deductions (Schedule A line 17, or line 18 in 2026) minus the income
+# taxes on Schedule A line 5a, in full, before the federal SALT cap. Nothing is
+# removed when line 5a holds sales taxes.
+
 - name: Unit test 1
+  # Federal: 2,000 + 24,000 + 10,000 capped SALT = 36,000. Income taxes (5,000)
+  # exceed sales taxes (0), so all 5,000 is removed: 36,000 - 5,000 = 31,000.
   period: 2021
   input:
     filing_status: JOINT
@@ -6,11 +13,17 @@
     deductible_interest_expense: 24_000
     salt_deduction: 10_000
     real_estate_taxes: 9_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
     state_code: NE
   output:
-    ne_itemized_deductions: 2_000 + 24_000 + 9_000
+    ne_itemized_deductions: 31_000
 
 - name: Unit test 2
+  # Federal: 3,000 + 7,000 + 10,000 capped SALT = 20,000. Income taxes (5,000)
+  # exceed sales taxes (0): 20,000 - 5,000 = 15,000.
   period: 2022
   input:
     filing_status: JOINT
@@ -18,6 +31,372 @@
     deductible_interest_expense: 7_000
     salt_deduction: 10_000
     real_estate_taxes: 6_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
     state_code: NE
   output:
-    ne_itemized_deductions: 3_000 + 7_000 + 6_000
+    ne_itemized_deductions: 15_000
+
+- name: Sales taxes on Schedule A line 5a stay in the Nebraska deduction
+  # Federal: 15,000 interest + 8,000 SALT = 23,000. Sales taxes (3,000) exceed
+  # income taxes (1,000), so line 5a holds sales taxes and Nebraska removes
+  # nothing: 23,000.
+  period: 2023
+  input:
+    filing_status: SINGLE
+    deductible_interest_expense: 15_000
+    salt_deduction: 8_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    ne_itemized_deductions: 23_000
+
+- name: Income taxes on Schedule A line 5a are removed when the cap does not bind
+  # Federal: 15,000 interest + 7,000 SALT (2,000 income taxes + 5,000 real
+  # estate taxes) = 22,000. Nebraska: 22,000 - 2,000 = 20,000.
+  period: 2023
+  input:
+    filing_status: SINGLE
+    deductible_interest_expense: 15_000
+    salt_deduction: 7_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 2_000
+    local_income_tax: 0
+    state_sales_tax: 500
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    ne_itemized_deductions: 20_000
+
+- name: High-income filer keeps all Nebraska deductions when both elections reach the SALT cap
+  # The SALT cap falls to $10,000. The filer reaches it with $30,000 of real
+  # estate taxes alone, so they can choose sales taxes and leave line 8 blank.
+  # $10,000 SALT plus $20,000 interest leaves $670,000 of taxable income.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    employment_income: 700_000
+    real_estate_taxes: 30_000
+    deductible_mortgage_interest: 20_000
+    state_withheld_income_tax: 35_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 30_000
+    ne_itemized_deductions: 30_000
+    ne_taxable_income: 670_000
+
+- name: Income taxes above federal itemized deductions leave no Nebraska deduction
+  # The SALT cap is $10,000 and sales taxes give $4,000, so the filer claims
+  # income taxes. $30,000 less $35,000 is below zero, and the $8,600 standard
+  # deduction leaves $691,400 of taxable income.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    employment_income: 700_000
+    real_estate_taxes: 4_000
+    deductible_mortgage_interest: 20_000
+    state_withheld_income_tax: 35_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 30_000
+    ne_itemized_deductions: 0
+    ne_taxable_income: 691_400
+
+- name: Sales taxes above income taxes stay when the SALT deduction includes other taxes
+  # The $9,000 SALT deduction holds $5,000 of real estate taxes, $3,000 of sales
+  # taxes and $1,000 of value-based motor vehicle taxes. Line 5a holds sales
+  # taxes, so Nebraska removes nothing from $9,000 plus $15,000 of interest.
+  # Sales taxes exceed income taxes, so the model reads a sales-tax choice
+  # whatever else the supplied SALT holds.
+  period: 2024
+  input:
+    filing_status: SINGLE
+    employment_income: 100_000
+    salt_deduction: 9_000
+    real_estate_taxes: 5_000
+    deductible_mortgage_interest: 15_000
+    state_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    itemized_taxable_income_deductions: 24_000
+    ne_itemized_deductions: 24_000
+    ne_taxable_income: 76_000
+
+- name: Homeowner can choose sales taxes when both elections reach the SALT cap
+  # $12,000 of real estate taxes reaches the $10,000 cap under either
+  # election. The filer keeps $10,000 SALT plus $15,000 mortgage interest.
+  period: 2024
+  input:
+    filing_status: SINGLE
+    employment_income: 150_000
+    real_estate_taxes: 12_000
+    deductible_mortgage_interest: 15_000
+    state_withheld_income_tax: 7_000
+    local_income_tax: 0
+    state_sales_tax: 1_500
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 25_000
+    ne_itemized_deductions: 25_000
+    ne_taxable_income: 125_000
+
+- name: A binding SALT cap does not shield income taxes below the cap
+  # The filer deducts $10,000 of capped SALT and $15,000 of mortgage
+  # interest federally. Nebraska removes all $6,000 in state and $2,000
+  # in local income taxes, leaving $17,000.
+  period: 2024
+  input:
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    deductible_mortgage_interest: 15_000
+    state_withheld_income_tax: 6_000
+    local_income_tax: 2_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 25_000
+    ne_itemized_deductions: 17_000
+
+- name: Income taxes above the cap and above real estate taxes are removed in full
+  # Federal: 15,000 interest + 10,000 capped SALT = 25,000. Income taxes
+  # (12,000) exceed sales taxes (1,000): 25,000 - 12,000 = 13,000.
+  period: 2023
+  input:
+    filing_status: SINGLE
+    deductible_interest_expense: 15_000
+    salt_deduction: 10_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 12_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    state_code: NE
+  output:
+    ne_itemized_deductions: 13_000
+
+- name: Income taxes equal to sales taxes count as sales taxes, so nothing is removed
+  # Income taxes 3,000 = sales taxes 2,000 + 1,000. Line 5a holds 3,000 either
+  # way; a tie counts as sales taxes. SALT: 3,000 + 5,000 real estate taxes =
+  # 8,000. Federal itemized: 8,000 + 15,000 mortgage interest = 23,000.
+  # Nebraska removes nothing: 23,000.
+  period: 2023
+  input:
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    deductible_mortgage_interest: 15_000
+    state_withheld_income_tax: 3_000
+    local_income_tax: 0
+    state_sales_tax: 2_000
+    local_sales_tax: 1_000
+    state_code: NE
+  output:
+    salt_deduction: 8_000
+    itemized_taxable_income_deductions: 23_000
+    ne_itemized_deductions: 23_000
+
+- name: Filer includes their federal wagering loss deduction in Nebraska line 7
+  # The filer deducts $3,000 of losses against $4,000 in winnings.
+  # They also deduct $20,000 in mortgage interest and $7,000 in SALT.
+  # Nebraska subtracts $2,000 in income taxes from $30,000.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 2_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    local_income_tax: 0
+    deductible_mortgage_interest: 20_000
+    gambling_winnings: 4_000
+    gambling_losses: 3_000
+  output:
+    wagering_losses_deduction: 3_000
+    itemized_taxable_income_deductions: 30_000
+    ne_itemized_deductions: 28_000
+
+- name: Filer removes all income taxes after the federal section 68 reduction
+  # The filer starts with $10,000 of capped SALT and $45,500 of interest.
+  # They reduce $55,500 by 2/37 under section 68, leaving $52,500.
+  # Nebraska then removes the full $12,000 from Schedule A line 5a.
+  period: 2026
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 700_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 12_000
+    state_sales_tax: 500
+    local_sales_tax: 0
+    local_income_tax: 0
+    deductible_mortgage_interest: 45_500
+  output:
+    salt_deduction: 10_000
+    total_itemized_taxable_income_deductions: 55_500
+    itemized_taxable_income_deductions_reduction: 3_000
+    itemized_taxable_income_deductions: 52_500
+    ne_itemized_deductions: 40_500
+    ne_taxable_income: 659_500
+
+- name: Nebraska carries the federal charitable floor and section 68 limit through line 7
+  # 2026 Form 1040N lines 7-9, with the filer's $45,000 of income taxes.
+  # Federal: the 0.5% floor leaves 100,000 - 5,000 = 95,000 of gifts, and
+  # SALT reaches the $10,000 phased cap. Section 68 cuts 105,000 by 2/37
+  # to 99,324.32. Nebraska removes all 45,000: 54,324.32, leaving
+  # 945,675.68 of taxable income. Tax: 1,514.58 + 4.55% x (945,675.68 -
+  # 39,900) - 176 personal exemption credit = 42,551.37.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 45_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    real_estate_taxes: 0
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 99_324.32
+    ne_itemized_deductions: 54_324.32
+    ne_taxable_income: 945_675.68
+    ne_income_tax: 42_551.37
+
+- name: Nebraska applies section 68 to an additional $10,000 cash gift
+  # 2026 Form 1040N lines 7-9. Federal: 105,000 of gifts after the floor
+  # plus 10,000 of SALT, cut by 2/37 to 108,783.78. Nebraska removes the
+  # 45,000 of income taxes: 63,783.78. Tax: 1,514.58 + 4.55% x
+  # (936,216.22 - 39,900) - 176 = 42,120.97.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 1_000_000
+    charitable_cash_donations: 110_000
+    state_withheld_income_tax: 45_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    real_estate_taxes: 0
+  output:
+    itemized_taxable_income_deductions: 108_783.78
+    ne_itemized_deductions: 63_783.78
+    ne_taxable_income: 936_216.22
+    ne_income_tax: 42_120.97
+
+- name: Separate filer can choose sales taxes when both elections reach the phased SALT floor
+  # 2025 SALT worksheet: 40,000 - 30% x (350,000 - 250,000) = 10,000, and
+  # half of that for a separate filer is $5,000. Income taxes (20,000 +
+  # 4,000 real estate taxes) and sales taxes (1,000 + 4,000) both reach it,
+  # so the filer can leave line 8 blank. 5,000 + 15,000 interest = 20,000,
+  # and 350,000 - 20,000 = 330,000.
+  period: 2025
+  input:
+    state_code: NE
+    filing_status: SEPARATE
+    employment_income: 350_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 20_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    salt_cap: 5_000
+    salt_deduction: 5_000
+    ne_itemized_deductions: 20_000
+    ne_taxable_income: 330_000
+
+- name: Filer who claims sales taxes keeps them in the Nebraska deduction
+  # Sales taxes (3,000) exceed income taxes (1,000), so SALT is 3,000 +
+  # 5,000 real estate taxes = 8,000. With 15,000 of mortgage interest the
+  # federal total is 23,000, and line 8 is blank: 100,000 - 23,000 = 77,000.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    salt_deduction: 8_000
+    itemized_taxable_income_deductions: 23_000
+    ne_itemized_deductions: 23_000
+    ne_taxable_income: 77_000
+
+- name: Model keeps the income-tax choice that gives the larger federal SALT deduction
+  # Income taxes give min(10,000, 5,000 + 5,000) = 10,000 of SALT and sales
+  # taxes give 4,500 + 5,000 = 9,500. The model keeps income taxes: 25,000
+  # federal, less 5,000 on line 8 = 20,000. It does not weigh the sales-tax
+  # choice, which costs $500 of federal deductions and gives 24,500 in
+  # Nebraska.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 4_500
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 25_000
+    ne_itemized_deductions: 20_000
+    ne_taxable_income: 80_000
+
+- name: Supplied SALT above sales and real estate taxes reads as an income-tax choice
+  # The supplied $9,000 equals 4,000 of income taxes plus 5,000 of real
+  # estate taxes. Sales taxes give 1,000 + 5,000 = 6,000, so the model
+  # removes the income taxes: 9,000 + 15,000 interest - 4,000 = 20,000.
+  # The same $9,000 could hold 1,000 of sales taxes and 3,000 of motor
+  # vehicle taxes; the model cannot tell them apart.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    salt_deduction: 9_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    itemized_taxable_income_deductions: 24_000
+    ne_itemized_deductions: 20_000
+    ne_taxable_income: 80_000
