@@ -29,17 +29,6 @@ def earnings_before_zero_floor(person, period, parameters, taxable_wages):
     return earnings - excluded_wages - adjustment
 
 
-def medicaid_waiver_payments_left_out_of_earnings(person, period):
-    """
-    Medicaid waiver payments excluded from gross income that the person
-    has not elected to count as earned income for the child and dependent
-    care credit (Form 1040 line 1d).
-    """
-    excluded = person("excluded_medicaid_waiver_payments", period)
-    elects = person("elects_medicaid_waiver_payments_in_earned_income", period)
-    return excluded * ~elects
-
-
 class adjusted_earnings(Variable):
     value_type = float
     entity = Person
@@ -66,6 +55,11 @@ class adjusted_earnings(Variable):
         "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf#page=4",
         "https://www.irs.gov/pub/irs-prior/p503--2025.pdf#page=4",
         "https://www.irs.gov/instructions/i1040gi",  # Line 1d
+        # Line 1d: payments go there "if you choose to include nontaxable
+        # payments in earned income for purposes of claiming a credit".
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=24",
+        # Lines 4 and 5: earned income starts from Form 1040 line 1z.
+        "https://www.irs.gov/pub/irs-prior/i2441--2024.pdf#page=4",
     )
 
     def formula(person, period, parameters):
@@ -78,10 +72,17 @@ class adjusted_earnings(Variable):
         # for programs that count wages before these deductions.
         # Form 1040 line 1z holds excluded Medicaid waiver payments only
         # when the person chooses, on line 1d, to count them as earned
-        # income for a credit (IRS Notice 2014-7; Schedule 1 line 8s).
-        taxable_wages = person(
-            "irs_employment_income", period
-        ) - medicaid_waiver_payments_left_out_of_earnings(person, period)
+        # income "for purposes of claiming a credit" (IRS Notice 2014-7;
+        # Schedule 1 line 8s). Either the EITC or the additional child tax
+        # credit election puts them there, and Form 2441 lines 4 and 5 start
+        # from line 1z without taking them back out.
+        excluded = person("excluded_medicaid_waiver_payments", period)
+        elects_eitc = person("elects_medicaid_waiver_payments_in_earned_income", period)
+        elects_actc = person(
+            "elects_medicaid_waiver_payments_in_actc_earned_income", period
+        )
+        on_line_1z = elects_eitc | elects_actc
+        taxable_wages = person("irs_employment_income", period) - excluded * ~on_line_1z
         return max_(
             0,
             earnings_before_zero_floor(person, period, parameters, taxable_wages),

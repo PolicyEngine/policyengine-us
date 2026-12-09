@@ -759,3 +759,42 @@
     adjusted_earnings: [50_000, 0, 0]
     # The spouse has no earned income, so the earned income limit is $0.
     cdcc: 0
+
+- name: The additional child tax credit election alone puts Medicaid waiver pay in child and dependent care credit earned income, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 50_000
+      spouse:
+        age: 35
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: false
+        elects_medicaid_waiver_payments_in_actc_earned_income: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    adjusted_gross_income: 50_000
+    # Form 1040 line 1d takes the nontaxable payments "if you choose to
+    # include nontaxable payments in earned income for purposes of claiming
+    # a credit", here the additional child tax credit. Form 2441 lines 4 and
+    # 5 start from line 1z, which then holds them.
+    adjusted_earnings: [50_000, 20_000, 0]
+    # The EIC worksheet still subtracts them on line 2: 50,000 of earned
+    # income for the EITC, 70,000 on the Schedule 8812 worksheet.
+    eitc_earned_income: 50_000
+    actc_earned_income: 70_000
+    # 20% x min(5,000, 3,000 cap, 20,000 lower earner) = 600.
+    cdcc: 600

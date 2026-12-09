@@ -13,7 +13,9 @@ class elects_medicaid_waiver_payments_in_actc_earned_income(Variable):
         "payments, excluded from gross income, as earned income on the "
         "Schedule 8812 Earned Income Worksheet (line 4). That worksheet asks "
         "separately from the EIC worksheet; this follows the EITC election "
-        "unless set directly. Spouses filing jointly can choose differently."
+        "unless set directly. Electing puts the payments on Form 1040 line "
+        "1d, so they also count for the child and dependent care credit. "
+        "Spouses filing jointly can choose differently."
     )
     definition_period = YEAR
     reference = (
