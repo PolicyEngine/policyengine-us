@@ -1,0 +1,1 @@
+Count two-parent households in the Medicaid parent group in Alabama, Kansas, Mississippi, South Carolina, South Dakota, Tennessee, Wisconsin and Wyoming, sourcing each state's deprivation election from its approved state plan page S25.
