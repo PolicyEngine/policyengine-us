@@ -57,12 +57,15 @@ The projection fails closed (``check_dataset_input``,
   on: ``social_security_retirement`` beside
   ``social_security_retirement_reported`` as it loads,
   ``social_security_retirement`` set after loading, or
-  ``social_security_retirement_base``. A multi-year override counts in every
-  year it spans. A final override pays without the projection and these
-  checks. The same inputs raise again as they are calculated, so the check
-  also holds for inputs that Core's own ``Simulation`` stores and for a
-  switch turned on after loading (a reform Core applies after loading, or
-  ``apply_reform``). Household situations may still supply final overrides;
+  ``social_security_retirement_base``. An override counts in every calendar
+  year its period touches, whatever its unit or length. A final override
+  pays without the projection and these checks. The same inputs raise again
+  as they are calculated, so the check also holds for inputs that Core's own
+  ``Simulation`` stores and for a switch turned on after loading (a reform
+  Core applies after loading, or ``apply_reform``). Stores and requests are
+  compared under the key core stores them under, so twelve months from
+  January, or a year from January 15, is the calendar year. Household
+  situations may still supply final overrides;
 - a multi-year retirement amount, which Core answers from a multi-year
   reported total without running the projection or these checks, raises in
   any calendar year it spans with the switch on, and beside any data-year
@@ -74,6 +77,11 @@ The projection fails closed (``check_dataset_input``,
   so the scoring year would read a zero): a data year without an amount
   keeps a record on the reported route only where the dataset says so, a
   zero amount, beside the column. The check is by column, not by record;
+- a data-year input stored for a period other than a calendar year raises
+  as it is stored, whatever the switch (``check_data_year_input_period``):
+  core carries an input for twelve months from another month, or for
+  several years, into later calendar years, where the checks below, which
+  count calendar-year inputs, would not compare it;
 - where the dataset holds d, a data-year amount in t that differs from the
   record's data-year amount stored for d raises, a zero included: the amount
   reported in d is one number in every year's file. On a dataset, for a
@@ -107,8 +115,8 @@ The projection fails closed (``check_dataset_input``,
   standalone year file stores so a record that was mixed in d, where the
   engine cannot see d;
 - a record from an earlier data year whose cohort moves between d and t
-  stands in for a later cohort in t, so a calendar-year input it holds in t
-  belongs to d: ``birth_year`` other than t minus the age in t, a
+  stands in for a different cohort in t, so a calendar-year input it holds
+  in t belongs to d: ``birth_year`` other than t minus the age in t, a
   component's worker eligibility, entitlement or first COLA year,
   ``social_security_worker_computation_year``, or a household calculator
   birth, eligibility, entitlement or death date or year (fixed for all
@@ -125,11 +133,15 @@ The projection fails closed (``check_dataset_input``,
   population totals by age and sex, projected retirement benefits fall below
   the total that the other components follow. Extension drops the marker from
   the years it generates, and neither a value carried from an earlier year's
-  input nor an input for a twelve-month period that starts in another month
-  counts. Household situations have no weights and are exempt. Whatever the
+  input nor an input for another period (a month, a run of months, or twelve
+  months from another month) counts. Such a run also raises when it
+  requests a period other than a calendar year, such as twelve months from
+  July. Household situations have no weights and are exempt. Whatever the
   switch, a marker input that is missing or not true or false for a
-  household raises as it is stored (``check_reweighting_marker_input``),
-  since core would cast NaN, as a merge leaves it, to true.
+  household raises as a dataset or ``set_input`` stores it, for any period
+  (``check_reweighting_marker_input``), since core would cast NaN, as a
+  merge leaves it, to true. A household situation's builder casts each value
+  first, but situations do not read the marker.
 
 Every lookup of which years hold an input (the data-year inputs, the
 reported amount, ages, other benefits, calendar dates and the marker) counts
@@ -234,7 +246,7 @@ from fractions import Fraction
 
 import numpy as np
 from policyengine_core.data_storage.store_history import next_sequence_number
-from policyengine_core.periods import YEAR
+from policyengine_core.periods import ETERNITY, MONTH, YEAR
 from policyengine_core.periods import period as to_period
 from policyengine_core.simulations.simulation import _untraced
 
@@ -278,17 +290,65 @@ def _record_presence_read(simulation, name):
     simulation._get_store_history().record_derived(name, next_sequence_number())
 
 
+def _storage_key(holder, period):
+    """The period core stores and reads ``holder``'s values under for
+    ``period`` (``Holder._storage_period``). Twelve months from the first of
+    a month share the key of a year from that month, and a period from a
+    later day shares the key of one from the first of its month, so twelve
+    months from January, or a year from January 15, read and write the
+    calendar year's value. The checks of stored inputs compare these keys,
+    never a period as it was requested; ``projection_basis`` judges a
+    scoring period as requested, since the formulas look up inputs for it."""
+    return holder._storage_period(period)
+
+
+def _calendar_year(key):
+    """Whether ``key`` is a calendar year: the one period form the checks
+    count as a year that holds an input (``_input_years``), the data-year
+    inputs may be stored for (``check_data_year_input_period``) and a dataset
+    run may project into (``projection_basis``). Core carries an input for
+    any other period, such as twelve months from July or two years, into
+    later calendar years, and accepts a request for twelve months from
+    another month."""
+    key = to_period(key)
+    return key.unit == YEAR and key == to_period(key.start.year)
+
+
+def _stored_keys(holder, period):
+    """The keys core stores a ``set_input`` for ``period`` under. An input
+    for the variable's own period unit and length is stored under its key;
+    for any other period, core's ``set_input`` helpers store it under each
+    period of the variable's unit from its start, so six months from March
+    of a yearly variable are stored under the year from March, which reaches
+    into the next calendar year."""
+    period = to_period(period)
+    unit = holder.variable.definition_period
+    if (
+        unit not in (YEAR, MONTH)
+        or period.unit == ETERNITY
+        or (period.unit == unit and period.size == 1)
+    ):
+        return {_storage_key(holder, period)}
+    stop = period.start.offset(period.size, period.unit)
+    keys = set()
+    sub = period.start.period(unit)
+    while sub.start < stop:
+        keys.add(_storage_key(holder, sub))
+        sub = sub.offset(1)
+    return keys
+
+
 def _input_years(simulation, name):
     """The calendar years that hold an input of ``name`` this branch reads,
-    counted as a read (``_record_presence_read``). A twelve-month period
-    that starts in another month is not one: a calendar year reads its own
-    input, or one core carries there, never that period's."""
+    counted as a read (``_record_presence_read``). An input for another
+    period is not counted (``_calendar_year``); the data-year inputs refuse
+    one as it is stored, so for them this counts every input."""
     _record_presence_read(simulation, name)
     holder = simulation.get_holder(name)
     return {
         known.start.year
         for known in holder.get_input_periods(simulation.branch_name)
-        if known.unit == YEAR and known == to_period(known.start.year)
+        if _calendar_year(known)
     }
 
 
@@ -315,9 +375,12 @@ def _has_input_by(simulation, name, period):
 
 
 def _has_input(simulation, name, period):
-    """``has_input``, counted as a read (``_record_presence_read``)."""
+    """``has_input`` for the key core stores ``period``'s input under
+    (``_storage_key``), counted as a read (``_record_presence_read``)."""
     _record_presence_read(simulation, name)
-    return has_input(simulation, name, period)
+    return has_input(
+        simulation, name, _storage_key(simulation.get_holder(name), period)
+    )
 
 
 def _same_amount(a, b):
@@ -369,16 +432,27 @@ def _switch_on(simulation, period):
 
 
 def _switched_years(simulation, period):
-    """The calendar years with the projection on that a multi-year YEAR
-    period touches. Any other period is checked at its start."""
+    """The calendar years with the projection on that a period touches,
+    whatever its unit or length: twelve months from July, or a run of months,
+    reach into the next calendar year, where core may read the input. A
+    period that starts after January 1 is also checked at its start, for a
+    switch turned on during the year, and an eternity period at its start
+    only."""
     period = to_period(period)
-    if period.unit != YEAR or period.size == 1:
+    if period.unit == ETERNITY:
         return [period] if _switch_on(simulation, period) else []
-    return [
+    switched = [
         year
         for year in range(period.start.year, period.stop.year + 1)
         if _switch_on(simulation, year)
     ]
+    if (
+        not switched
+        and period.start != to_period(period.start.year).start
+        and _switch_on(simulation, period)
+    ):
+        switched = [period]
+    return switched
 
 
 def _projection_output(name):
@@ -447,10 +521,12 @@ def check_dataset_input(simulation, name, period):
     - ``social_security_retirement_base``.
 
     ``set_input`` calls this on datasets before each store, so whichever of
-    those inputs comes last raises. A multi-year override counts in every
-    calendar year it touches. Household situations may still supply final
-    overrides. ``check_stored_at_use`` checks the same inputs again as they
-    are calculated.
+    those inputs comes last raises. Each store is judged under the key core
+    stores it under (``_storage_key``), as the stored inputs are. An override
+    counts in every calendar year its period touches, whatever its unit or
+    length. Household situations may still supply final overrides.
+    ``check_stored_at_use`` checks the same inputs again as they are
+    calculated.
     """
     if name in PROJECTION_OUTPUTS:
         raise _projection_output(name)
@@ -467,7 +543,9 @@ def check_dataset_input(simulation, name, period):
         # A public amount routed to its source branch is no final override.
         if input_name in periods and not branch_name.startswith(_SOURCE_BRANCH):
             periods[input_name].add(input_period)
-    periods[name].add(to_period(period))
+    # Core records each stored input under its storage key; compare the
+    # pending store under the keys core will store it under.
+    periods[name] |= _stored_keys(simulation.get_holder(name), period)
     public, reported = _PUBLIC_TWINS
     if _initial_social_security_writes.get() is None:
         overrides = set(periods[public])
@@ -498,24 +576,58 @@ def check_reweighting_marker_input(value, period):
 
     Core checks only numeric inputs for NaN, and its cast to a boolean turns
     NaN, as a merge leaves it, into true, which would declare that household
-    reweighted; None, which it turns into false, is rejected too. The store
-    hook in ``tools/social_security_inputs.py`` calls this on the raw value
-    before core stores it, whatever the switch and on every loader. A boolean
-    array, zeros and ones, and a single true or false pass.
+    reweighted; None, which it turns into false, is rejected too. A masked
+    entry counts as missing. The store hook in
+    ``tools/social_security_inputs.py`` calls this on the raw value before
+    core stores it, whatever the switch, for a dataset load and for
+    ``set_input`` and for any period: the marker has no ``set_input`` helper,
+    which would cast the value first. Core's situation builder casts each
+    value before storing it (``Variable.check_set_value``: NaN or a
+    non-empty string becomes true; None or an empty string becomes false);
+    household situations never read the marker. A boolean array, zeros and ones, and a single true or false pass.
     """
     raw = np.asarray(value)
     if raw.dtype.kind == "b":
-        return
-    if raw.dtype.kind in "iuf":
+        bad = np.zeros(raw.shape, dtype=bool)
+    elif raw.dtype.kind in "iuf":
         bad = ~np.isin(raw, (0, 1))
     else:
-        bad = np.array([not _boolean_entry(entry) for entry in raw.ravel()])
+        bad = np.array([not _boolean_entry(entry) for entry in raw.ravel()], dtype=bool)
+    if np.ma.isMaskedArray(value):
+        # np.asarray drops the mask: a masked entry is missing.
+        bad = np.ravel(bad) | np.ravel(np.ma.getmaskarray(value))
     if np.any(bad):
         raise ValueError(
             f"{int(np.sum(bad))} households have a missing or non-boolean "
             f"projected_year_reweighted for {period}; store true or false for "
             "every household."
         )
+
+
+def check_data_year_input_period(holder, period):
+    """Raise for a data-year input stored for a period other than a calendar
+    year (``_calendar_year``), judged on the key core stores it under
+    (``_storage_key``).
+
+    Core carries an input for twelve months from another month, or for
+    several years, into later calendar years, where the history checks,
+    which count calendar-year inputs only (``_input_years``), would not
+    compare it. The store hook in ``tools/social_security_inputs.py`` calls
+    this for every store of a data-year input, whatever the switch and on
+    every loader. Core's ``set_input`` helpers store an input for months
+    under the years that start with them, so one for twelve months from
+    January is the calendar year, and one for twelve months from July is
+    refused.
+    """
+    key = _storage_key(holder, period)
+    if _calendar_year(key):
+        return
+    raise ValueError(
+        f"{holder.variable.name} is stored for {key}, which is not a calendar "
+        "year. Store data-year inputs for calendar years: core carries an "
+        "input for another period into later years, where the data-year "
+        "checks do not see it."
+    )
 
 
 def check_stored_at_use(simulation, name, period):
@@ -533,7 +645,9 @@ def check_stored_at_use(simulation, name, period):
     dataset into a supplied system) and inputs that core's own ``Simulation``
     stores. Household situations are exempt. A public amount stored while a
     dataset is still loading, which may yet move to its source branch, is
-    judged after loading.
+    judged after loading. A request is judged under the key core reads it
+    from (``_storage_key``): twelve months from January, or a year from
+    January 15, read the calendar year's stored input.
     """
     if not getattr(simulation, "is_over_dataset", False):
         return
@@ -544,7 +658,7 @@ def check_stored_at_use(simulation, name, period):
     if _initial_social_security_writes.get() is not None:
         return
     holder = simulation.get_holder(name)
-    period = to_period(period)
+    period = _storage_key(holder, period)
     if period not in holder.get_input_periods(simulation.branch_name):
         return
     try:
@@ -624,7 +738,8 @@ def _carried_calendar_inputs(person, period, year, tagged, age_now, age_then):
 
     The cohort moves unless the age advances by exactly t - d: a fixed-age
     record stands in for a cohort t - d years later, and a record whose age
-    advances by less moves by the difference. A ``birth_year`` equal to t
+    advances by other than t - d moves by the difference (one cohort earlier
+    when it advances by t - d + 1). A ``birth_year`` equal to t
     minus the age in t belongs to t's cohort and does not count.
     """
     t = period.start.year
@@ -952,9 +1067,9 @@ def projection_basis(person, period):
     for a record that Stage 1 covers in the scoring year and that has a
     public retirement amount but no data year, since projecting nothing for
     it would be a silent no-op; and, on a dataset, for a record it would
-    project from an earlier data year into a scoring year whose household is
-    not marked ``projected_year_reweighted`` by an input for that year
-    itself.
+    project from an earlier data year into a scoring period that is not a
+    calendar year, or into a scoring year whose household is not marked
+    ``projected_year_reweighted`` by an input for that year itself.
     """
     check_data_year_inputs(person, period)
     simulation = person.simulation
@@ -1019,10 +1134,26 @@ def projection_basis(person, period):
     )
     projecting = modeled & (year < t)
     if simulation.is_over_dataset and np.any(projecting):
-        # Only an input for the scoring period itself counts, so the value
-        # read below is that input: neither a value carried from an earlier
-        # year's input nor an input for a twelve-month period that starts in
-        # another month does.
+        # Core accepts a request for twelve months from another month. Only a
+        # calendar year's marker input declares its weights reweighted, so a
+        # dataset run projects into calendar years only (``_calendar_year``),
+        # judged on the period as requested: the checks above look up inputs
+        # for that period, and a year from January 15 matches none.
+        if not _calendar_year(period):
+            raise ValueError(
+                f"{int(projecting.sum())} records would be projected from an "
+                "earlier Social Security retirement data year into "
+                f"{to_period(period)} (from {to_period(period).start}), which "
+                "is not a calendar year. On a "
+                "dataset the data-year projection scores calendar years only, "
+                "and only a calendar year's projected_year_reweighted input "
+                "declares its weights reweighted. Request a calendar year, or "
+                "turn off "
+                "gov.simulation.project_reported_social_security_retirement."
+            )
+        # Only an input for the scoring year itself counts, so the value read
+        # below is that input: neither a value carried from an earlier year's
+        # input nor an input for another period does.
         _record_presence_read(simulation, "projected_year_reweighted")
         marked = to_period(period) in simulation.get_holder(
             "projected_year_reweighted"

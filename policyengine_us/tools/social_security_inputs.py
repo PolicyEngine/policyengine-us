@@ -80,6 +80,15 @@ def _enabled(simulation):
 _DATA_YEAR_INPUT = "social_security_retirement_data_year"
 
 
+# Stage 1's data-year inputs, which the store hook accepts for calendar years
+# only.
+_DATA_YEAR_INPUTS = (
+    _DATA_YEAR_INPUT,
+    "social_security_retirement_data_year_reported",
+    "social_security_retirement_data_year_age",
+)
+
+
 # Stage 1's household reweighting marker. Core casts a missing boolean input
 # to true, so the store hook checks its raw value.
 _REWEIGHTED_MARKER = "projected_year_reweighted"
@@ -1042,13 +1051,24 @@ def install_social_security_input_compatibility():
     ):
         simulation, name = holder.simulation, holder.variable.name
         if name == _REWEIGHTED_MARKER and not derived and _enabled(simulation):
-            # Every loader stores inputs here, with the raw value: check it
-            # before core casts a missing value to true.
+            # Dataset loaders and set_input store the marker here with the raw
+            # value, for any period (it has no set_input helper): check it
+            # before core casts a missing value to true. A situation's builder
+            # casts each value first; situations do not read the marker.
             from policyengine_us.tools.social_security.data_year_projection import (
                 check_reweighting_marker_input,
             )
 
             check_reweighting_marker_input(value, period)
+        elif name in _DATA_YEAR_INPUTS and not derived and _enabled(simulation):
+            # Every loader stores inputs here. Core carries an input for
+            # another period into later calendar years, where the data-year
+            # checks do not see it.
+            from policyengine_us.tools.social_security.data_year_projection import (
+                check_data_year_input_period,
+            )
+
+            check_data_year_input_period(holder, period)
         tracked = (
             not derived
             and name in (*SOCIAL_SECURITY_COMPONENTS, *_REPORTED_COMPONENTS)

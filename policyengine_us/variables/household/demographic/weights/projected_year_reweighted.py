@@ -11,13 +11,19 @@ class projected_year_reweighted(Variable):
         "year with uniform population growth. A dataset sets it for each "
         "reweighted projected year. It counts only in a year whose file sets "
         "it: dataset extension drops it from the years it generates, and "
-        "neither a value carried from an earlier year nor an input for a "
-        "twelve-month period that starts in another month counts. Store true "
-        "or false for every household: a missing value raises as it is "
-        "stored, since NaN would otherwise read as true. With "
+        "neither a value carried from an earlier year nor an input for any "
+        "period other than the calendar year (a month, a run of months, or "
+        "twelve months from another month) counts. Store true or false for "
+        "every household: a missing value raises as a dataset or set_input "
+        "stores it, since NaN would otherwise read as true. With "
         "gov.simulation.project_reported_social_security_retirement on, a "
         "dataset run that projects a reported retirement benefit from an "
-        "earlier data year requires it."
+        "earlier data year requires it, and raises for a period other than a "
+        "calendar year."
     )
     definition_period = YEAR
     default_value = False
+    # No helper to spread an input for months over years: the store hook
+    # then sees each input's raw value and period, before core casts NaN to
+    # true, and only an input for the calendar year counts for that year.
+    set_input = None

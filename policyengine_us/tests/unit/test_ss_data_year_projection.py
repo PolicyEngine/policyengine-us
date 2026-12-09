@@ -22,9 +22,10 @@ dataset routes. These household-situation tests check what neither can:
   that stores, after calculating, a data-year input or an input the checks
   skipped checks it; a root keeps results already calculated, as core does
   for every input, so these tests store on a branch. The checks count only
-  calendar years as years that hold
-  an input, since a calendar year never reads an input for a twelve-month
-  period that starts in another month.
+  calendar years as years that hold an input, and each data-year input
+  refuses another period as it is stored, since core carries an input for
+  twelve months from another month, or for several years, into later
+  calendar years. A masked reweighting-marker entry counts as missing.
 - A multi-year retirement total, which Core pays without the retirement base
   formula, is refused in any year it touches with the switch on, and beside
   data-year inputs.
@@ -38,6 +39,7 @@ import pytest
 from policyengine_core.parameters import load_parameter_file
 
 from policyengine_us.tools.social_security.data_year_projection import (
+    check_reweighting_marker_input,
     data_year_claiming_factor,
     parameter_claiming_factor,
 )
@@ -545,11 +547,12 @@ def test_missing_dates_do_not_count_as_supplied():
 
 
 def test_only_calendar_year_inputs_count_as_years_held():
-    """A calendar year reads its own input or one carried there, never an
-    input for a twelve-month period that starts in another month or spans
-    several years, so the checks' lookups of the years that hold an input
-    count calendar years only. A small Core model is enough: the lookup reads
-    only which periods the holder stores."""
+    """The checks' lookups of the years that hold an input count calendar
+    years only, not an input for a twelve-month period that starts in
+    another month or spans several years. Core carries such an input into
+    later calendar years, so the data-year inputs refuse one as it is stored
+    (next test), and for them these lookups count every input. A small Core
+    model is enough: the lookup reads only which periods the holder stores."""
     from policyengine_core.country_template import CountryTaxBenefitSystem
     from policyengine_core.simulations import SimulationBuilder
 
@@ -564,6 +567,71 @@ def test_only_calendar_year_inputs_count_as_years_held():
     for period in ("2025", "year:2026-07", "year:2027:2"):
         simulation.set_input("household_weight", period, np.array([1.0]))
     assert _input_years(simulation, "household_weight") == {2025}
+
+
+DATA_YEAR_VALUES = (
+    ("social_security_retirement_data_year", 2024),
+    ("social_security_retirement_data_year_reported", 20_000.0),
+    ("social_security_retirement_data_year_age", 65),
+)
+
+
+def test_data_year_inputs_are_stored_for_calendar_years_only():
+    """Core carries an input for twelve months from July, or for two years,
+    into later calendar years, where the history checks count calendar years
+    only, so each data-year input refuses such a period as it is stored,
+    whatever the switch. Core stores an input for twelve months from January
+    as the calendar year's, which passes."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(situation=situation({"p": {}}))
+    for name, value in DATA_YEAR_VALUES:
+        for period in ("year:2025-07", "month:2025-07:12", "year:2025:2"):
+            with pytest.raises(ValueError, match="which is not a calendar year"):
+                simulation.set_input(name, period, np.array([value]))
+        simulation.set_input(name, "month:2025-01:12", np.array([value]))
+
+
+def test_a_situation_cannot_hide_a_changed_amount_in_rolling_years(
+    switched_system,
+):
+    """Two reports tagged 2024, for the twelve months from July 2024 and from
+    July 2025, differ. Stored, 2029 would read the later one, 30,000, carried
+    forward, while the amount-history check, which counts calendar years,
+    compared neither; each raises as the situation is built instead."""
+    from policyengine_us import Simulation
+
+    rolling = {"year:2024-07": 20_000, "year:2025-07": 30_000}
+    with pytest.raises(ValueError, match="which is not a calendar year"):
+        Simulation(
+            situation=situation(
+                {
+                    "p": {
+                        "social_security_retirement_data_year": {
+                            period: 2024 for period in rolling
+                        },
+                        "social_security_retirement_data_year_reported": rolling,
+                    }
+                }
+            ),
+            tax_benefit_system=switched_system,
+        )
+
+
+@pytest.mark.parametrize(
+    "value",
+    (
+        np.ma.masked_array([True, True], mask=[True, False]),
+        np.ma.masked_array([1.0, 0.0], mask=[True, False]),
+    ),
+)
+def test_a_masked_reweighting_marker_entry_counts_as_missing(value):
+    """np.asarray drops a mask and would read a masked entry as the value
+    under it, so the marker check counts a masked entry as missing. An
+    unmasked masked array passes."""
+    with pytest.raises(ValueError, match="1 households have a missing"):
+        check_reweighting_marker_input(value, 2026)
+    check_reweighting_marker_input(np.ma.masked_array([True, False]), 2026)
 
 
 def situation(people):

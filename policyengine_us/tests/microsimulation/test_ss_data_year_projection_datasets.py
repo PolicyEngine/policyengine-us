@@ -16,12 +16,16 @@ YAML cases cannot reach:
   switch off.
 - With the switch off and no data-year inputs, a dataset may store a final
   override of the public amount, until a reform applied after loading turns
-  the switch on. A reported amount set after loading a dataset whose public
+  the switch on: then the override raises when requested in any form core
+  reads it from (twelve months from January, or a year from January 15),
+  and one for twelve months from July raises once the switch is on in the
+  next year. A reported amount set after loading a dataset whose public
   amounts moved to their source is no final override.
 - A dataset whose stored ages advance from the data year projects each
   record from its data-year age, keeping its cohort.
 - A dataset that would project a household's records into a year that
-  household does not mark reweighted, that stores a Stage 1 output, that
+  household does not mark reweighted, or into a period that is not a
+  calendar year, that stores a Stage 1 output, that
   stores a final override of the public amount beside data-year inputs or
   with the switch on in any year it touches (the public amount beside its
   reported twin, the public amount set after loading, or the retirement
@@ -288,20 +292,30 @@ SWITCHED_OVERRIDE = (
 )
 
 
-def assert_rejected_once_switched(sim):
+def assert_rejected_once_switched(sim, stored, other_periods=()):
     """Core keeps a dataset's inputs through a reform applied after loading,
-    so the stored override is checked again before it pays."""
+    so the stored override is checked again before it pays: requested for
+    2026 in any form core reads from the 2026 input (twelve months from
+    January, or a year from January 15), for any ``other_periods`` it is
+    stored for, and, for a stored base, through the public amount."""
     sim.apply_reform(switch_on())
-    with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
-        sim.calculate("social_security_retirement", 2026)
+    for period in (2026, "month:2026-01:12", "year:2026-01-15", *other_periods):
+        with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
+            sim.calculate(stored, period)
+    if stored != PREFIX:
+        with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
+            sim.calculate(PREFIX, 2026)
 
 
 def test_switch_off_datasets_may_store_a_final_override():
     """With the switch off and no data-year inputs, each form of final
     override loads and pays its amount: the public amount beside its
     reported twin, the public amount set after loading, and the retirement
-    base. The pair and the base stop paying once a reform applied after
-    loading turns the switch on."""
+    base, also one for the twelve months from July 2023. The pair and the
+    base stop paying once a reform applied after loading turns the switch
+    on, from 2024: requested for 2026 in another form that reads the 2026
+    input, and the base set for the twelve months from July 2023 stops
+    paying because it reaches 2024."""
     from policyengine_us import Microsimulation
 
     year_file = dict(dataset_end_year=2026)
@@ -315,7 +329,7 @@ def test_switch_off_datasets_may_store_a_final_override():
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
         [20_000] * len(AGES), abs=0.01
     )
-    assert_rejected_once_switched(sim)
+    assert_rejected_once_switched(sim, PREFIX)
     del sim
     gc.collect()
     sim = Microsimulation(dataset=single_year(2026, {}), **year_file)
@@ -334,7 +348,14 @@ def test_switch_off_datasets_may_store_a_final_override():
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
         [20_000] * len(AGES), abs=0.01
     )
-    assert_rejected_once_switched(sim)
+    rolling = "year:2023-07"
+    sim.set_input(
+        "social_security_retirement_base", rolling, np.array([20_000.0] * len(AGES))
+    )
+    # Unweighted: the dataset holds no weights for a period before 2026.
+    paid = sim.calculate("social_security_retirement_base", rolling, use_weights=False)
+    assert np.asarray(paid) == pytest.approx([20_000] * len(AGES), abs=0.01)
+    assert_rejected_once_switched(sim, "social_security_retirement_base", (rolling,))
     del sim
     gc.collect()
 
@@ -392,7 +413,11 @@ def build(case, switched_system):
             dataset_end_year=2027,
             **switched,
         )
-    if case in ("marker_past_last_year", "marker_for_a_rolling_year"):
+    if case in (
+        "marker_past_last_year",
+        "marker_for_a_rolling_year",
+        "rolling_scoring_period_with_its_own_marker",
+    ):
         sim = Microsimulation(
             dataset=USMultiYearDataset(
                 datasets=[
@@ -409,6 +434,15 @@ def build(case, switched_system):
                 "projected_year_reweighted",
                 "year:2026-07",
                 np.zeros(len(AGES), dtype=bool),
+            )
+        if case == "rolling_scoring_period_with_its_own_marker":
+            # A true marker for the twelve months from July 2026, scored for
+            # that period itself: no calendar year's input declares it
+            # reweighted, and its inputs are 2025's, carried forward.
+            sim.set_input(
+                "projected_year_reweighted",
+                "year:2026-07",
+                np.ones(len(AGES), dtype=bool),
             )
         return sim
     if case == "public_amount_in_a_year_file":
@@ -464,6 +498,19 @@ def build(case, switched_system):
         sim.set_input(
             "social_security_retirement_base",
             "year:2023:2",
+            np.array([20_000.0] * len(AGES)),
+        )
+        return sim
+    if case == "override_for_months_reaching_a_switched_year":
+        # The same for 24 months from January 2023, which core would split
+        # into 2023 and 2024 inputs: the store raises, since 2023 alone, with
+        # the switch off, would pay it.
+        sim = Microsimulation(
+            dataset=single_year(2023, {}), dataset_end_year=2023, **switched
+        )
+        sim.set_input(
+            "social_security_retirement_base",
+            "month:2023-01:24",
             np.array([20_000.0] * len(AGES)),
         )
         return sim
@@ -623,6 +670,12 @@ def build(case, switched_system):
         ("marker_past_last_year", 2026, "does not declare 2026 reweighted"),
         ("marker_for_a_rolling_year", 2026, "does not declare 2026 reweighted"),
         (
+            "rolling_scoring_period_with_its_own_marker",
+            "year:2026-07",
+            r"would be projected .* into year:2026-07 \(from 2026-07-01\), "
+            "which is not a calendar year",
+        ),
+        (
             "public_amount_in_a_year_file",
             2026,
             "covers but no social_security_retirement_data_year",
@@ -641,6 +694,7 @@ def build(case, switched_system):
             SWITCHED_OVERRIDE,
         ),
         ("multi_year_override_reaching_a_switched_year", 2023, SWITCHED_OVERRIDE),
+        ("override_for_months_reaching_a_switched_year", 2023, SWITCHED_OVERRIDE),
         (
             "data_year_without_an_amount_column",
             2026,
@@ -675,14 +729,16 @@ def test_projected_year_datasets_fail_closed(case, year, message, switched_syste
     for that year itself, in each such record's household: extension does
     not copy the marker into generated years, a value carried past a
     multi-year dataset's last year does not count, and nor does an input for
-    a twelve-month period that starts in another month. A year file for t
+    a twelve-month period that starts in another month; a request for such a
+    period, scored with its own true marker, raises too. A year file for t
     with a public amount Stage 1 covers and no data year raises. A dataset
     may not store a final override of the public amount in any year while it
     stores data-year inputs in any year, or with the switch on in any year
     the override touches, including a switch that the reform core applies
     after loading into a supplied system turns on: the public amount beside
     its reported twin as it loads, the public amount set after loading, or a
-    multi-year retirement base. A dataset with a data year needs the
+    retirement base for two years or for 24 months. A dataset with a data
+    year needs the
     data-year amount column for the scoring year or an earlier one, since
     core does not carry a later input back. A dataset whose stored ages
     advance must give each record's data-year age, and its stored ages must
@@ -694,6 +750,30 @@ def test_projected_year_datasets_fail_closed(case, year, message, switched_syste
     with pytest.raises(ValueError, match=message):
         sim = build(case, switched_system)
         sim.calculate("social_security_retirement", year)
+    gc.collect()
+
+
+def test_a_run_of_months_is_judged_by_the_years_core_stores_it_under(
+    switched_system,
+):
+    """Core stores six months from March 2023 of a yearly amount under the
+    year from March 2023, which reaches 2024, where the switch is on. The
+    store raises as the dataset sets it, before anything is calculated, not
+    only when that year is requested."""
+    from policyengine_us import Microsimulation
+
+    sim = Microsimulation(
+        dataset=single_year(2023, {}),
+        dataset_end_year=2023,
+        tax_benefit_system=switched_system,
+    )
+    with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
+        sim.set_input(
+            "social_security_retirement_base",
+            "month:2023-03:6",
+            np.array([20_000.0] * len(AGES)),
+        )
+    del sim
     gc.collect()
 
 

@@ -876,11 +876,22 @@ def test_dataset_constructor_migrates_stored_original_columns(wrapper, factor):
     assert amount(reloaded, f"{public}_reported", 2024) == 0
 
 
-@pytest.mark.parametrize("wrapper", (Microsimulation, CoreSimulation))
-def test_a_final_override_beside_data_year_inputs_fails_on_either_loader(wrapper):
+@pytest.mark.parametrize(
+    "wrapper, requested",
+    (
+        (Microsimulation, 2026),
+        (CoreSimulation, 2026),
+        (CoreSimulation, "month:2026-01:12"),
+    ),
+)
+def test_a_final_override_beside_data_year_inputs_fails_on_either_loader(
+    wrapper, requested
+):
     """Core's own Simulation stores dataset columns without
     SPMSimulationMixin.set_input, so the check as the amount is calculated
-    rejects what that hook rejects as the wrapper loads."""
+    rejects what that hook rejects as the wrapper loads, also when requested
+    for twelve months from January, which core reads from the 2026 input.
+    (The wrapper raises as it loads, whatever is requested.)"""
     public = SOCIAL_SECURITY_COMPONENTS[0]
     entities = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
     frame = pd.DataFrame(
@@ -901,22 +912,27 @@ def test_a_final_override_beside_data_year_inputs_fails_on_either_loader(wrapper
             default_input_period=2026,
             default_calculation_period=2026,
         )
-        simulation.calculate(public, 2026)
+        simulation.calculate(public, requested)
 
 
+@pytest.mark.parametrize("key", ("2026", "2026-01"))
 @pytest.mark.parametrize("wrapper", (Microsimulation, CoreSimulation))
-def test_a_missing_reweighting_marker_fails_on_either_loader(wrapper):
+def test_a_missing_reweighting_marker_fails_on_either_loader(wrapper, key):
     """Core does not check a boolean input for NaN and casts a missing value
     to true, so a household that a merge left without the reweighting marker
     would count as reweighted. The raw value is checked as it is stored, on
-    the wrapper's loader and on Core's own Simulation."""
+    the wrapper's loader and on Core's own Simulation, also for a column
+    keyed by a month, which a set_input helper would cast before the check
+    and store for the year."""
     entities = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
     frame = pd.DataFrame(
         {
             "person_id": [1, 2],
             **{f"person_{entity}_id": [1, 2] for entity in entities},
             **{f"{entity}_id": [1, 2] for entity in entities},
-            "projected_year_reweighted__2026": pd.Series([True, np.nan], dtype=object),
+            f"projected_year_reweighted__{key}": pd.Series(
+                [True, np.nan], dtype=object
+            ),
         }
     )
     with pytest.raises(
@@ -1523,3 +1539,15 @@ def test_multi_year_microsimulation_uses_raw_source_and_fund_enums():
             branch.set_input(f"{public}_fund", year, [fund])
         drop_inherited_values(branch)
         assert amount(branch, public, multi_year) == pytest.approx(expected)
+
+
+def test_the_store_hook_checks_every_data_year_input():
+    """The store hook keeps its own list of the data-year inputs (its test
+    harness runs the module without the projection's import), so a name
+    added to one list only would skip the period check."""
+    from policyengine_us.tools import social_security_inputs
+    from policyengine_us.tools.social_security.data_year_projection import (
+        DATA_YEAR_INPUTS,
+    )
+
+    assert social_security_inputs._DATA_YEAR_INPUTS == DATA_YEAR_INPUTS
