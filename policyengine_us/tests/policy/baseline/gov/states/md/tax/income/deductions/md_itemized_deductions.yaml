@@ -217,3 +217,23 @@
     capped_property_taxes: 0
   output:
     md_itemized_deductions: 0
+
+- name: Maryland keeps an elected federal sales tax deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    real_estate_taxes: 0
+    charitable_deduction: 20_000
+    state_and_local_tax_election: SALES_TAX
+  output:
+    # Tax-General 10-218(b)(3) removes only taxes on income. Federal itemized
+    # deductions: 20,000 + 1,000 of sales tax; no section 68 reduction or
+    # Maryland phaseout at 80,000.
+    md_itemized_deductions: 21_000

@@ -491,3 +491,73 @@
     charitable_deduction: 105_000
     va_capped_state_and_local_sales_or_income_tax: 10_000
     va_itemized_deductions: 86_942.50
+
+- name: Virginia applies conformity AGI to the charitable ceiling
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    va_conformity_addition: 20_000
+    charitable_cash_donations: 72_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # Federal ceiling: 60% x 100,000 = 60,000. Conformity Worksheet line 5:
+    # 120,000, so Schedule A line 14 is min(72,000, 60% x 120,000) = 72,000.
+    charitable_deduction: 60_000
+    va_charitable_deduction: 72_000
+    # 120,000 is below the 332,700 threshold, so nothing is limited.
+    va_itemized_deductions: 72_000
+
+- name: Virginia recomputes charity with conformity AGI in the limited worksheet
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 400_000
+    va_conformity_addition: 50_000
+    charitable_cash_donations: 270_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # Federal: 60% x 400,000 = 240,000. Virginia: 60% x 450,000 = 270,000.
+    charitable_deduction: 240_000
+    va_charitable_deduction: 270_000
+    # Worksheet lines 1 and 3: 270,000; line 4: 216,000. Line 7: 450,000 -
+    # 332,700 = 117,300; line 8: 3,519; line 9: 3,519. Line 12a: 266,481.
+    va_itemized_deductions: 266_481
+
+- name: Virginia recomputes a federal casualty loss with conformity AGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    va_conformity_addition: 20_000
+    casualty_loss_deduction: 5_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # Form 4684 line 18 of 5,000 after 10% x 100,000 leaves losses of 15,000.
+    # Virginia line 15: 15,000 - 10% x 120,000 = 3,000.
+    va_casualty_loss_deduction: 3_000
+    va_itemized_deductions: 3_000
+
+- name: Virginia takes the election from the filer and the amount from line 5a
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    state_and_local_tax_election: SALES_TAX
+    state_and_local_sales_or_income_tax: 1_250
+  output:
+    # The reported 1,250 of sales tax stays on Virginia Schedule A line 5a.
+    state_and_local_sales_or_income_tax: 1_250
+    va_itemized_deductions: 1_250

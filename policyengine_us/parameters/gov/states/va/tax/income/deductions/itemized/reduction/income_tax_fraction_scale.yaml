@@ -1,5 +1,7 @@
 description: Virginia calculates the reduction fraction on line 11 of the Limited Itemized Deduction Worksheet to three decimal places.
 values:
+  # The 2023 worksheet also rounds line 11 to three decimal places. The 2024
+  # date is where PolicyEngine's worksheet path starts.
   2024-01-01: 1_000
 metadata:
   unit: /1

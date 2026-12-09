@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.schedule_a_line_5a import va_sales_tax_elected
+from policyengine_us.tools.schedule_a_line_5a import line_5a_sales_tax_elected
 
 
 class va_itemized_deductions(Variable):
@@ -44,15 +44,32 @@ class va_itemized_deductions(Variable):
         )
         if p_va.worksheet_allows_sales_tax:
             worksheet_agi = tax_unit("va_conformity_agi", period)
-            medical = tax_unit("va_medical_expense_deduction", period)
-            federal_medical = tax_unit("medical_expense_deduction", period)
-            elects_sales_tax = va_sales_tax_elected(tax_unit, period)
+            # The Conformity Worksheet recomputes Schedule A lines 4, 14 and
+            # 15 with conformity FAGI.
+            conformity_changes = add(
+                tax_unit,
+                period,
+                [
+                    "va_medical_expense_deduction",
+                    "va_charitable_deduction",
+                    "va_casualty_loss_deduction",
+                ],
+            ) - add(
+                tax_unit,
+                period,
+                [
+                    "medical_expense_deduction",
+                    "charitable_deduction",
+                    "casualty_loss_deduction",
+                ],
+            )
+            elects_sales_tax = line_5a_sales_tax_elected(tax_unit, period)
             capped_line_5a = tax_unit(
                 "va_capped_state_and_local_sales_or_income_tax", period
             )
             itemized_ded_reduced_by_uncapped_state_and_local = max_(
                 itm_deds_less_salt
-                + (medical - federal_medical)
+                + conformity_changes
                 + uncapped_property_taxes
                 + where(elects_sales_tax, capped_line_5a, 0),
                 0,

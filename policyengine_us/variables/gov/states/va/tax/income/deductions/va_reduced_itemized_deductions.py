@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.schedule_a_line_5a import va_sales_tax_elected
+from policyengine_us.tools.schedule_a_line_5a import line_5a_sales_tax_elected
 
 
 class va_reduced_itemized_deductions(Variable):
@@ -119,7 +119,7 @@ class va_reduced_itemized_deductions(Variable):
             capped_state_and_local_tax - state_and_local_tax_adj, 0
         )
         if p_va.worksheet_allows_sales_tax:
-            elects_sales_tax = va_sales_tax_elected(tax_unit, period)
+            elects_sales_tax = line_5a_sales_tax_elected(tax_unit, period)
             # Under the Schedule A instructions, filers enter zero when they
             # deduct only state and local income tax.
             return where(

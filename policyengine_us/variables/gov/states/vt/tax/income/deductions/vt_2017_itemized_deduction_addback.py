@@ -23,8 +23,9 @@ class vt_2017_itemized_deduction_addback(Variable):
         "https://legislature.vermont.gov/Documents/2016/Docs/ACTS/ACT057/ACT057%20As%20Enacted.pdf#page=90",
         "https://legislature.vermont.gov/Documents/2018/Docs/ACTS/ACT073/ACT073%20As%20Enacted.pdf#page=21",
         # 2017 Schedule IN-155 and the Department's limited deductions worksheet.
-        "https://tax.vermont.gov/sites/tax/files/documents/IN-155-2017.pdf",
-        "https://tax.vermont.gov/sites/tax/files/documents/2017%20IN-155%20Worksheet.xlsx",
+        # The Department no longer posts them, so these are archived copies.
+        "https://web.archive.org/web/20250629013817/https://tax.vermont.gov/sites/tax/files/documents/IN-155-2017.pdf",
+        "https://web.archive.org/web/20201019064237/https://tax.vermont.gov/sites/tax/files/documents/2017%20IN-155%20Worksheet.xlsx",
     )
 
     def formula_2017(tax_unit, period, parameters):

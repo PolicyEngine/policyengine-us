@@ -54,3 +54,24 @@
     households: {household: {members: [head, spouse], state_code: MO}}
   output:
     mo_net_state_income_taxes: 10_000
+
+- name: Missouri adds back no income tax after a federal sales tax election
+  period: 2025
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    tax_unit_itemizes: true
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    real_estate_taxes: 0
+    charitable_deduction: 20_000
+    state_and_local_tax_election: SALES_TAX
+  output:
+    # Federal line 5a holds 1,000 of sales tax, so MO-A Part 2 line 9 is 0.
+    salt_deduction: 1_000
+    mo_net_state_income_taxes: 0
+    # MO-A Part 2 line 8: 20,000 + 1,000; line 12: 21,000 - 0.
+    mo_itemized_deductions: 21_000

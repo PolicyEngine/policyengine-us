@@ -96,3 +96,21 @@
     tax_unit_itemizes: true
     salt_deduction: 4_000
     co_state_addback: 4_000
+
+- name: Colorado skips the addback when supplied line 5a holds the smaller sales tax
+  period: 2024
+  input:
+    state_code: CO
+    employment_income: 90_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 4_000
+    local_sales_tax: 0
+    state_and_local_sales_or_income_tax: 4_000
+    charitable_cash_donations: 20_000
+  output:
+    # Line 5a matches the sales tax and not the income tax, so the federal
+    # return deducted no state income tax.
+    tax_unit_itemizes: true
+    salt_deduction: 4_000
+    co_state_addback: 0

@@ -15,6 +15,8 @@ class ia_itemized_deductions_pre_limitation(Variable):
         "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/iowa-nonconformity-taxpayer-certainty-and-disaster-tax-relief-act-2019",
         # 2018 IA Schedule A, lines 1 to 25.
         "https://revenue.iowa.gov/media/2298/download?inline=#page=1",
+        # 2018 IA 1040 expanded instructions, Schedule A line 4.
+        "https://revenue.iowa.gov/media/2228/download?inline=#page=51",
     )
     defined_for = StateCode.IA
 
@@ -36,6 +38,13 @@ class ia_itemized_deductions_pre_limitation(Variable):
             period,
             ["itemized_deductions_less_salt", "real_estate_taxes"],
         )
+        # Schedule A line 4b: general sales tax from federal Schedule A line
+        # 5a, for filers who elected it on the federal return. Without a
+        # reported election, the model leaves line 4 out.
+        election = tax_unit("state_and_local_tax_election", period)
+        elects_sales_tax = election == election.possible_values.SALES_TAX
+        line_5a = tax_unit("state_and_local_sales_or_income_tax", period)
+        deductions = deductions + where(elects_sales_tax, max_(line_5a, 0), 0)
         # Iowa did not adopt the retroactive extension of the mortgage
         # insurance premium deduction for 2018 and 2019.
         if p.disallowed_interest_components:

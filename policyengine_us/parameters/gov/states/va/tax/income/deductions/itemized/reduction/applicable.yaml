@@ -3,9 +3,9 @@ values:
   2013-01-01:
     - va_medical_expense_deduction
     - interest_deduction
-    - charitable_deduction
+    - va_charitable_deduction
     - real_estate_taxes
-    - casualty_loss_deduction
+    - va_casualty_loss_deduction
     - va_capped_state_and_local_sales_or_income_tax
     # Schedule A line 16a, gambling losses.
     - wagering_losses_deduction

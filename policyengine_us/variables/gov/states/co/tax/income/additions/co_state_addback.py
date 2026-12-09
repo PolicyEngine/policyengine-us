@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.schedule_a_line_5a import sales_tax_elected
+from policyengine_us.tools.schedule_a_line_5a import line_5a_sales_tax_elected
 
 
 class co_state_addback(Variable):
@@ -16,8 +16,7 @@ class co_state_addback(Variable):
 
     def formula(tax_unit, period, parameters):
         federal_itemizer = tax_unit("tax_unit_itemizes", period)
-        state_withholding = tax_unit("state_withheld_income_tax", period)
-        state_inctax = max_(0, state_withholding)
+        state_inctax = max_(0, tax_unit("state_withheld_income_tax", period))
         property_taxes = add(tax_unit, period, ["real_estate_taxes"])
         # follow worksheet on page 5 of 2021 Book cited above:
         irs_schA_line_5d = state_inctax + property_taxes
@@ -31,10 +30,7 @@ class co_state_addback(Variable):
         ws_line_b = add(tax_unit, period, p.itemized_deductions)
         ws_line_c = tax_unit("standard_deduction", period)
         ws_line_d = max_(0, ws_line_b - ws_line_c)
-        income_tax = state_withholding + tax_unit("local_income_tax", period)
-        sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
-        line_5a = tax_unit("state_and_local_sales_or_income_tax", period)
-        deducts_sales_tax = sales_tax_elected(
-            tax_unit, period, (line_5a == sales_tax) & (sales_tax > income_tax)
-        )
+        # A reported election, or a line 5a amount that matches the sales tax
+        # and not the income tax, means line 5a holds no income tax.
+        deducts_sales_tax = line_5a_sales_tax_elected(tax_unit, period)
         return federal_itemizer * ~deducts_sales_tax * min_(ws_line_a, ws_line_d)
