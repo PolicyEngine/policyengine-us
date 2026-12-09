@@ -320,7 +320,7 @@ def rest_shaped_groups():
     return groups, seconds
 
 
-def test_the_plan_uses_the_fewest_shards_that_keep_the_longest_near_the_bound():
+def test_the_plan_uses_the_fewest_shards_that_keep_each_shard_near_its_bound():
     groups, seconds = rest_shaped_groups()
     plan = shards.make_plan(groups, seconds, overhead=60, variables=70)
     cost = shards.estimates(groups, seconds)
@@ -329,19 +329,53 @@ def test_the_plan_uses_the_fewest_shards_that_keep_the_longest_near_the_bound():
         for shard in plan
         for p in shard["processes"]
     }
-    bound = shards.MAKESPAN_TOLERANCE * max(
-        shards.TARGET_MINUTES * 60, max(weights.values())
+
+    def within(contents, loads):
+        # Each shard keeps to the target, or to its own longest process.
+        return all(
+            load
+            <= shards.MAKESPAN_TOLERANCE
+            * max(shards.TARGET_MINUTES * 60, max(weights[name] for name in names))
+            for names, load in zip(contents, loads)
+        )
+
+    contents = [[p["name"] for p in shard["processes"]] for shard in plan]
+    loads = [sum(weights[name] for name in names) for names in contents]
+    assert within(contents, loads)
+    # One shard fewer cannot meet the bounds, so the plan uses no extra runner.
+    fewer_contents, fewer = shards.longest_first(
+        list(weights), len(plan) - 1, weights.get
     )
-    loads = [sum(weights[p["name"]] for p in shard["processes"]) for shard in plan]
-    assert max(loads) <= bound
-    # One shard fewer cannot meet the bound, so the plan uses no extra runner.
-    _, fewer = shards.longest_first(list(weights), len(plan) - 1, weights.get)
-    assert max(fewer) > bound
+    assert not within(fewer_contents, fewer)
     assert len(plan) == 6
     # The variables YAML goes to the least-loaded shard.
     (marked,) = [i for i, shard in enumerate(plan) if shard["variables"]]
     assert loads[marked] == min(loads)
     assert plan[marked]["minutes"] == round((loads[marked] + 70) / 60, 1)
+
+
+def test_a_process_past_the_target_runs_alone_and_the_rest_keep_the_target():
+    # On 2026-12-09 one 63-minute file let every shard run 63 minutes. Here
+    # that bound would put the six 26-minute chunks two to a shard, at 52
+    # minutes each.
+    groups = {
+        "long": ["long/test_long.py"],
+        "rest": [f"rest/test_{i:03d}.py" for i in range(300)],
+    }
+    seconds = {"long/test_long.py": 63 * 60} | {f: 30 for f in groups["rest"]}
+    plan = shards.make_plan(groups, seconds, overhead=60, variables=70)
+    (alone,) = [
+        shard for shard in plan if any(p["group"] == "long" for p in shard["processes"])
+    ]
+    assert alone["processes"] == [
+        {"name": "long", "group": "long", "files": ["long/test_long.py"]}
+    ]
+    assert alone["minutes"] == 64.0
+    # The other shards each run one 25-minute chunk and its process start;
+    # the least loaded also runs the variables YAML.
+    others = [shard for shard in plan if shard is not alone]
+    assert len(others) == 6
+    assert sorted(shard["minutes"] for shard in others) == [26.0] * 5 + [27.2]
 
 
 def test_plans_without_times_count_files_evenly_and_stay_complete():
