@@ -2604,9 +2604,154 @@ def install_ltss_mn_input_hooks():
                     base_mask[index] = True
         return np.tile(base_mask, count // len(base_mask))
 
+    # One rule for every value the companion helpers read for a branch: they
+    # read what Core's ``Simulation.calculate`` would return for that
+    # variable, period and branch, on the branch's own simulation. That is
+    # the value stored for the period on the branch or the nearest of its
+    # own ancestors (``_lookup_order``; never a descendant through whose
+    # holder the branch was named), and, where none is stored and the
+    # variable has no formula for the period, Core's fallback: the latest
+    # earlier input uprated, or the latest input carried over, else the
+    # default, masked by ``defined_for`` (``_core_value``).
+
+    def _lookup_order(holder, branch):
+        """The branches whose stored values Core reads for ``branch``, in
+        order, within ``holder``'s storage: ``branch``, its own
+        ``parent_branch`` ancestors, then ``default``. Core's
+        ``holder._readable_branches(branch)`` walks the ancestors of the
+        holder's own simulation instead, so through a holder reached from a
+        descendant of ``branch`` it would resolve ``branch``'s fallback
+        through that descendant. A name outside the holder's lineage keeps
+        Core's order."""
+        simulation = getattr(holder, "simulation", None)
+        lineage = holder._readable_branches(
+            getattr(simulation, "branch_name", "default")
+        )
+        if branch in lineage:
+            return lineage[lineage.index(branch) :]
+        return holder._readable_branches(branch)
+
+    def _storing_branch(holder, period, branch):
+        """``holder._branch_storing(period, branch)`` along ``_lookup_order``."""
+        for name in _lookup_order(holder, branch):
+            if holder._stores(period, name):
+                return name
+        return None
+
+    def _read_stored(holder, period, branch):
+        """``holder.get_array(period, branch)`` along ``_lookup_order``."""
+        if holder.variable.is_neutralized:
+            return holder.default_array()
+        name = _storing_branch(holder, period, branch)
+        if name is None:
+            return None
+        return holder._get_array_from_storage(period, name)
+
+    def _input_periods(holder, branch):
+        """``holder.get_input_periods(branch)`` along ``_lookup_order``: the
+        periods whose value read first (branch before ancestors, memory
+        before disk) is an input rather than a calculated value."""
+        order = _lookup_order(holder, branch)
+        if order == holder._readable_branches(branch):
+            return holder.get_input_periods(branch_name=branch)
+        rank = {name: index for index, name in enumerate(order)}
+        storages = [holder._memory_storage]
+        if holder._disk_storage is not None:
+            storages.append(holder._disk_storage)
+        read = {}
+        for position, storage in enumerate(storages):
+            for stored_branch, known in storage.get_known_branch_periods():
+                if stored_branch not in rank:
+                    continue
+                key = (rank[stored_branch], position)
+                if known not in read or key < read[known][0]:
+                    read[known] = (key, storage, stored_branch)
+        return [
+            known
+            for known, (_, storage, stored_branch) in read.items()
+            if not storage.is_derived(known, stored_branch)
+        ]
+
+    def _core_value(sim, holder, period, branch):
+        """What ``Simulation.calculate`` returns for ``holder``'s variable
+        at ``period`` on ``branch``, read without calculating or storing
+        it; None where Core would run a formula. As in Core 3.40's
+        ``_calculate``: a neutralized or abolished variable reads its
+        default; a value stored along ``_lookup_order`` is returned as
+        stored; otherwise Core uprates the latest earlier input at the
+        variable's definition period (``uprating``), or else carries over
+        the latest input that starts no later than ``period``
+        (auto-carry-over), or else uses the default, and then applies the
+        ``defined_for`` mask, calculated on ``sim``, the simulation the
+        write runs in."""
+        from policyengine_us.system import (
+            _core_latest_input_key,
+            _core_uprating_factor,
+        )
+
+        variable = holder.variable
+        system = sim.tax_benefit_system
+        try:
+            abolished = bool(system.parameters(period).gov.abolitions[variable.name])
+        except Exception:
+            abolished = False
+        if variable.is_neutralized or abolished:
+            return holder.default_array()
+        stored = _read_stored(holder, period, branch)
+        if stored is not None:
+            return stored
+        if variable.get_formula(period) is not None:
+            return None
+        definition_period = variable.definition_period
+
+        def latest(candidates):
+            return max(
+                candidates,
+                key=lambda known: _core_latest_input_key(known, definition_period),
+            )
+
+        inputs = [
+            known
+            for known in _input_periods(holder, branch)
+            if known.start <= period.start
+        ]
+        earlier = (
+            [
+                known
+                for known in inputs
+                if known.unit == definition_period and known.start < period.start
+            ]
+            if variable.uprating is not None
+            else []
+        )
+        value = None
+        if earlier:
+            source = latest(earlier)
+            value = _read_stored(holder, source, branch) * _core_uprating_factor(
+                system.parameters, variable.uprating, source.start, period.start
+            )
+        elif (
+            inputs
+            and variable.calculate_output is None
+            and getattr(system, "auto_carry_over_input_variables", False)
+        ):
+            value = _read_stored(holder, latest(inputs), branch)
+        if value is None:
+            value = holder.default_array()
+        if variable.defined_for is not None:
+            mask = (
+                sim.calculate(variable.defined_for, period, map_to=variable.entity.key)
+                > 0
+            )
+            value = np.where(mask, value, variable.default_value)
+        value = np.asarray(value)
+        if value.dtype != variable.dtype:
+            value = value.astype(variable.dtype)
+        return value
+
     def _explicit_companion_mask(sim, holder, period, branch):
-        if period in holder.get_input_periods(branch_name=branch):
-            stored_branch = holder._branch_storing(period, branch)
+        if period in _input_periods(holder, branch):
+            stored_branch = _storing_branch(holder, period, branch)
             masks = getattr(sim, "_ltss_explicit_companion_override_masks", {})
             variable_name = holder.variable.name
             recorded = masks.get((variable_name, period, stored_branch))
@@ -2648,87 +2793,73 @@ def install_ltss_mn_input_hooks():
         return sim.get_holder(precision_name)
 
     def _stored_input(holder, period, branch):
-        """The value ``get_array(period, branch)`` reads when the branch
-        storing it holds it as an input, else None (nothing stored, or a
-        calculated value such as a cached formula result)."""
-        stored_on = holder._branch_storing(period, branch)
+        """The value ``branch`` reads for ``period`` from ``holder`` (along
+        ``_lookup_order``) when the branch storing it holds it as an input,
+        else None (nothing stored, or a calculated value such as a cached
+        formula result)."""
+        stored_on = _storing_branch(holder, period, branch)
         if stored_on is None or not holder._is_input(period, stored_on):
             return None
         return holder._get_array_from_storage(period, stored_on)
 
-    def _read_without_formula(sim, holder, period, branch):
-        """The value ``calculate`` reads for ``period`` on ``branch`` from
-        ``holder``: the value stored for ``period`` on the branch or its
-        nearest ancestor that stores one, else, when the variable has no
-        formula at ``period``, the latest earlier input that Core carries
-        over. None when it reads the default or a formula result."""
-        from policyengine_us.system import _core_latest_input_key
+    def _ignored_precision_write(sim, companion, period, branch, explicit):
+        """The (holder, values) a source write on ``branch`` stores for the
+        precision residual of ``companion`` when ``_is_ignored_ltss_set_input``
+        holds for that residual at ``period`` and it is not neutralized, or
+        None when there is nothing to store.
 
-        variable = holder.variable
-        stored = holder.get_array(period, branch_name=branch)
-        if (
-            stored is not None
-            or variable.get_formula(period) is not None
-            or variable.calculate_output is not None
-            or not getattr(
-                sim.tax_benefit_system, "auto_carry_over_input_variables", False
-            )
-        ):
-            return stored
-        earlier = [
-            known
-            for known in holder.get_input_periods(branch_name=branch)
-            if known.start <= period.start
-        ]
-        if not earlier:
-            return None
-        latest = max(
-            earlier,
-            key=lambda known: _core_latest_input_key(known, variable.definition_period),
-        )
-        return holder.get_array(latest, branch_name=branch)
-
-    def _clear_ignored_precision(sim, companion, period, branch, explicit):
-        """When ``_is_ignored_ltss_set_input`` holds at ``period`` for the
-        precision residual of ``companion`` and the residual is not
-        neutralized, store on ``branch`` the residual's default in the rows
-        not in ``explicit`` and the value the explicit rows read in those
-        rows, unless the branch already stores these values as its input.
-        Without it, the rows not in ``explicit`` could read cents from the
-        branch's own input, an ancestor's, or an earlier month's input that
-        Core carries over, including one written after this write."""
+        The values are the residual's default in the rows not in
+        ``explicit`` and, in the explicit rows, what Core's ``calculate``
+        returns there now (``_core_value``: the branch's stored value, else
+        Core's uprated or carried input masked by ``defined_for``, else the
+        default). Nothing is stored when the branch already stores these
+        values as its own input. Core returns a stored input as stored,
+        ahead of its mask and carry, so the explicit rows keep what Core
+        calculates there, and a write made before or after the residual is
+        calculated stores the same values. Without it, rows not in
+        ``explicit`` could read cents from the branch's own input, an
+        ancestor's, or an earlier month's input that Core carries over."""
         from policyengine_us.system import _is_ignored_ltss_set_input
 
         precision_name = PRECISION_RESIDUAL_MAP[companion]
         if precision_name not in sim.tax_benefit_system.variables or not (
             _is_ignored_ltss_set_input(sim, precision_name, period)
         ):
-            return
+            return None
         precision = sim.get_holder(precision_name)
         if precision.variable.is_neutralized:
-            return
+            return None
         default = precision.variable.default_value
-        current = _read_without_formula(sim, precision, period, branch)
+        current = _core_value(sim, precision, period, branch)
         kept = np.where(explicit, default if current is None else current, default)
         if precision._is_input(period, branch) and np.array_equal(
             precision._get_array_from_storage(period, branch), kept
         ):
-            return
-        set_input(precision, period, kept, branch)
+            return None
+        return precision, kept
+
+    def _clear_ignored_precision(sim, companion, period, branch, explicit):
+        """Store what ``_ignored_precision_write`` gives, if anything."""
+        write = _ignored_precision_write(sim, companion, period, branch, explicit)
+        if write is not None:
+            precision, kept = write
+            set_input(precision, period, kept, branch)
 
     def _companion_matches_source(sim, companion, period, branch, values, residual):
         """Whether every companion row that is not explicit holds ``values``
         and, where a source write stores one, the precision ``residual``.
-        A precision residual with no stored input compares as its default."""
+        A precision residual with no stored input compares as its default.
+        Where the write would instead clear an ignored residual, it matches
+        only when ``_ignored_precision_write`` has nothing to store."""
         override = sim.get_holder(companion)
         if override.variable.is_neutralized:
             return True
         explicit = _explicit_companion_mask(sim, override, period, branch)
         if np.all(explicit):
             return True
-        if period not in override.get_input_periods(branch_name=branch):
+        if period not in _input_periods(override, branch):
             return False
-        current = override.get_array(period, branch_name=branch)
+        current = _read_stored(override, period, branch)
         if current is None:
             return False
         synthesized = np.asarray(values).astype(np.float32)
@@ -2738,7 +2869,10 @@ def install_ltss_mn_input_hooks():
             return True
         precision = _synthesized_precision(sim, companion, period)
         if precision is None:
-            return True
+            return (
+                _ignored_precision_write(sim, companion, period, branch, explicit)
+                is None
+            )
         stored = _stored_input(precision, period, branch)
         if stored is None:
             stored = precision.variable.default_value
@@ -2877,8 +3011,8 @@ def install_ltss_mn_input_hooks():
                     if isinstance(period, pe_periods.Period)
                     else pe_periods.period(period)
                 )
-                if p_norm_np in holder.get_input_periods(branch_name=branch_name):
-                    prev_arr_np = holder.get_array(p_norm_np, branch_name=branch_name)
+                if p_norm_np in _input_periods(holder, branch_name):
+                    prev_arr_np = _read_stored(holder, p_norm_np, branch_name)
                     if prev_arr_np is not None:
                         prev_np = np.asarray(prev_arr_np)
                         new_np = np.asarray(array)
@@ -2968,7 +3102,7 @@ def install_ltss_mn_input_hooks():
                             and hasattr(p_norm_np, "this_year")
                             else p_norm_np
                         )
-                        prev_mk_np = mk_h_np.get_array(p_mk_np, branch_name=branch_name)
+                        prev_mk_np = _read_stored(mk_h_np, p_mk_np, branch_name)
                         if prev_mk_np is None or not bool(
                             np.all(np.asarray(prev_mk_np, dtype=bool))
                         ):
@@ -2995,7 +3129,7 @@ def install_ltss_mn_input_hooks():
                             if isinstance(period, pe_periods.Period)
                             else pe_periods.period(period)
                         )
-                        prev_r = rh_np.get_array(p_n, branch_name=branch_name)
+                        prev_r = _read_stored(rh_np, p_n, branch_name)
                         if prev_r is None and np.all(residual == 0.0):
                             return result
                         if prev_r is not None and np.array_equal(
@@ -3323,9 +3457,7 @@ def install_ltss_mn_input_hooks():
                 if not override.variable.is_neutralized and not np.all(explicit):
                     overrides = arr64.astype(np.float32)
                     if np.any(explicit):
-                        current = override.get_array(
-                            period_obj, branch_name=branch_name
-                        )
+                        current = _read_stored(override, period_obj, branch_name)
                         if current is None:
                             current = override.variable.default_value
                         overrides = np.where(explicit, current, overrides)
@@ -3341,8 +3473,8 @@ def install_ltss_mn_input_hooks():
                     if precision_holder is not None:
                         precision_values = residual
                         if np.any(explicit):
-                            current_precision = precision_holder.get_array(
-                                period_obj, branch_name=branch_name
+                            current_precision = _read_stored(
+                                precision_holder, period_obj, branch_name
                             )
                             precision_values = np.where(
                                 explicit,
@@ -3417,8 +3549,10 @@ def install_ltss_mn_input_hooks():
                     del masks[key]
 
         def _inherited_array(holder, month, branch):
-            """The array ``holder`` reads for ``month`` without ``branch``'s own."""
-            for name in holder._readable_branches(branch)[1:]:
+            """The array ``holder`` reads for ``month`` without ``branch``'s
+            own: the first of ``branch``'s ancestors (``_lookup_order``)
+            that stores one."""
+            for name in _lookup_order(holder, branch)[1:]:
                 if holder._stores(month, name):
                     return holder._get_array_from_storage(month, name)
             return None
@@ -3439,7 +3573,7 @@ def install_ltss_mn_input_hooks():
             )
             holders = [stored for stored in (override, precision) if stored is not None]
             reverted = False
-            for month in override.get_input_periods(branch_name=branch):
+            for month in _input_periods(override, branch):
                 if (
                     not _period_matches_delete(month, period)
                     or not override._stores(month, branch)

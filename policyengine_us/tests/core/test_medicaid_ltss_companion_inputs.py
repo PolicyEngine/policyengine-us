@@ -22,12 +22,14 @@ SOURCES = [
 ]
 
 
-def _situation(*rows):
+def _situation(*rows, state="RI"):
     people = {f"p{i}": {"age": {2026: 75}, **row} for i, row in enumerate(rows)}
     return {
         "people": people,
         "marital_units": {p: {"members": [p]} for p in people},
-        "households": {p: {"members": [p], "state_code": {2026: "RI"}} for p in people},
+        "households": {
+            p: {"members": [p], "state_code": {2026: state}} for p in people
+        },
     }
 
 
@@ -457,6 +459,10 @@ def test_item_3_named_root_source_delete_ignores_child_source_cache():
         child.set_input(precision, JULY, [-0.005625, 0])
         source = child.get_holder(COUNTABLE)
         source.delete_arrays(JULY, branch_name=child.branch_name)
+        # Without the child's copy of the root companion, the root pass below
+        # stores nothing, so Core keeps the seeded source value through the
+        # child's pass: only the input check lets that pass revert row B.
+        child.get_holder(companion).delete_arrays(JULY, branch_name="default")
         if cache == "derived":
             # Stores [500, 1000] on the child's own key, marked derived.
             source.put_in_cache(
@@ -527,3 +533,157 @@ def test_item_3_named_root_source_delete_keeps_middle_branch_months():
     ]
     assert leaf_rows_after_root_delete("direct", fork=False) == expected
     assert leaf_rows_after_root_delete("forked", fork=True) == expected
+
+
+def test_item_3_ended_residual_source_write_respects_defined_for_mask():
+    companion = COUNTABLE + "_override"
+    precision = companion + "_precision_residual"
+    # Washington financial pathway Case 3 facts. The special income level is
+    # 300% of the 2026 SSI federal benefit rate, 3 x $994 = $2,982 (WAC
+    # 182-513-1100); only income in excess of it is medically needy (WAC
+    # 182-513-1395(2)(b)).
+    applicant = {
+        "is_ssi_aged_blind_disabled": {2026: True},
+        "is_blind": {2026: False},
+        "medicaid_ltss_setting": {JULY: "INSTITUTIONAL"},
+        "medicaid_ltss_waiver": {JULY: "NONE"},
+        "medicaid_ltss_non_delaware_assistance_unit_size": {JULY: 1},
+        "medicaid_ltss_reported_gross_unearned_income": {JULY: 2_982},
+    }
+    situation = _situation(
+        {**applicant, companion: {JULY: 2_982}, precision: {JUNE: 0.01}},
+        {**applicant, precision: {JUNE: 0}},
+        state="WA",
+    )
+    reform = _variable_reform(precision, end="2026-06-30", defined_for="is_blind")
+
+    def july_rows(warm):
+        simulation = Simulation(situation=situation, reform=reform)
+        simulation.get_holder(precision).delete_arrays(JULY)
+        if warm:
+            simulation.calculate(precision, JULY)
+        simulation.get_holder(COUNTABLE).set_input(JULY, [500, 2_000])
+        residuals = simulation.calculate(precision, JULY).tolist()
+        pathways = simulation.calculate("medicaid_ltss_financial_pathway", JULY)
+        return residuals, pathways.decode_to_str().tolist()
+
+    # Neither applicant is blind, so Core masks July's residual to zero: A's
+    # income stays at $2,982 and B's at $2,000, both within the limit.
+    expected = ([0, 0], ["SPECIAL_INCOME", "SPECIAL_INCOME"])
+    assert july_rows(warm=False) == expected
+    assert july_rows(warm=True) == expected
+
+
+def test_item_3_ended_residual_source_write_uprates_like_core():
+    companion = COUNTABLE + "_override"
+    precision = companion + "_precision_residual"
+    situation = _situation(
+        {companion: {JULY: 2_000}, precision: {"2025-06": 0.01}},
+        {},
+    )
+    reform = _variable_reform(
+        precision, end="2026-06-30", uprating="gov.ssa.ssi.amount.individual"
+    )
+
+    def july_residuals(warm):
+        simulation = Simulation(situation=situation, reform=reform)
+        if warm:
+            simulation.calculate(precision, JULY)
+        simulation.get_holder(COUNTABLE).set_input(JULY, [500, 2_000])
+        return simulation.calculate(precision, JULY).tolist()
+
+    # Core uprates the June 2025 input by the SSI federal benefit rate,
+    # $994 in 2026 over $967 in 2025: 0.01 x 994 / 967 = 0.0102792...
+    expected = [pytest.approx(0.01 * 994 / 967, rel=1e-6), 0]
+    assert july_residuals(warm=False) == expected
+    assert july_residuals(warm=True) == expected
+
+
+def test_item_3_equal_source_replay_clears_stale_ended_residual():
+    companion = COUNTABLE + "_override"
+    precision = companion + "_precision_residual"
+
+    def rows(simulation, month):
+        values = simulation.calculate(companion, month).tolist()
+        residuals = simulation.calculate(precision, month).tolist()
+        return values, residuals
+
+    # $131,072.02 stores as float32 $131,072.015625, leaving 0.004375.
+    live = Simulation(situation=_situation({}))
+    live.get_holder(COUNTABLE).set_input(JULY, [131_072.02])
+    live.apply_reform(_variable_reform(precision, end="2026-06-30"))
+    assert rows(live, JULY) == ([131_072.015625], pytest.approx([0.004375]))
+    live.get_holder(COUNTABLE).set_input(JULY, [131_072.02])
+    assert rows(live, JULY) == ([131_072.015625], [0])
+
+    carried = Simulation(
+        situation=_situation({}),
+        reform=_variable_reform(precision, end="2026-06-30"),
+    )
+    source = carried.get_holder(COUNTABLE)
+    source.set_input(JUNE, [131_072.02])
+    source.set_input(JULY, [131_072.02])
+    carried.get_holder(precision).delete_arrays(JULY)
+    # Without its July zero, July carries June's residual.
+    assert rows(carried, JULY) == ([131_072.015625], pytest.approx([0.004375]))
+    source.set_input(JULY, [131_072.02])
+    assert [rows(carried, month) for month in (JUNE, JULY)] == [
+        ([131_072.015625], pytest.approx([0.004375])),
+        ([131_072.015625], [0]),
+    ]
+
+
+def test_item_3_named_root_source_delete_reconciles_populated_ancestor_branches():
+    companion = COUNTABLE + "_override"
+    precision = companion + "_precision_residual"
+    root = Simulation(
+        situation=_situation(
+            {companion: {JULY: 131_072.02}},
+            {COUNTABLE: {JULY: 2_000}},
+        )
+    )
+
+    def rows(simulation):
+        values = simulation.calculate(companion, JULY).tolist()
+        residuals = simulation.calculate(precision, JULY).tolist()
+        return values, residuals
+
+    middle = root.get_branch("ltss_populated_middle")
+    middle.set_input(COUNTABLE, JULY, [500, 1_200])
+    middle.set_input(precision, JULY, [-0.005625, 0])
+    middle.get_holder(COUNTABLE).delete_arrays(JULY, branch_name=middle.branch_name)
+    fork = middle.get_branch("ltss_populated_fork")
+    fork.set_input(COUNTABLE, JULY, [500, 900])
+    fork.set_input(precision, JULY, [0.004375, 0])
+    fork.get_holder(COUNTABLE).delete_arrays(JULY, branch_name=fork.branch_name)
+    # Each branch keeps A's own residual and B's inherited $2,000.
+    assert rows(middle) == (
+        [131_072.015625, 2_000],
+        pytest.approx([-0.005625, 0]),
+    )
+    assert rows(fork) == ([131_072.015625, 2_000], pytest.approx([0.004375, 0]))
+    leaf = fork.get_branch("ltss_populated_leaf")
+    leaf.get_holder(COUNTABLE).delete_arrays(JULY, branch_name="default")
+    # B's companion came from the root's source at every level, so it
+    # reverts to the unset -1; A keeps the fork's residual.
+    assert rows(leaf) == ([131_072.015625, -1], pytest.approx([0.004375, 0]))
+
+
+def test_item_3_named_ancestor_source_write_reads_that_branch_carry():
+    companion = COUNTABLE + "_override"
+    precision = companion + "_precision_residual"
+    root = Simulation(
+        situation=_situation({companion: {JULY: 2_000}}, {}),
+        reform=_variable_reform(precision, end="2026-06-30"),
+    )
+    root.set_input(precision, JUNE, [0, 0])
+    middle = root.get_branch("ltss_carry_middle")
+    fork = middle.get_branch("ltss_carry_fork")
+    fork.set_input(precision, JUNE, [0.004375, 0])
+    leaf = fork.get_branch("ltss_carry_leaf")
+    leaf.get_holder(COUNTABLE).set_input(JULY, [500, 2_000], middle.branch_name)
+    # The middle branch reads June from the root, not from its own fork.
+    stored = leaf.get_holder(precision)._get_array_from_storage(
+        JULY, middle.branch_name
+    )
+    assert stored.tolist() == [0, 0]
