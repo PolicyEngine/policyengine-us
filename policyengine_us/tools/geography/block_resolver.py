@@ -8819,6 +8819,9 @@ def reconcile_us_household_frame_for_scoping(
 
         Multi-year scoping matches households by exact id: "1", "001" and 1
         are three households, and no type or zero-padding normalisation runs.
+        Numeric ids keep Python equality, so 1, 1.0 and NumPy's 1 are one id
+        (two of them in one frame are a repeat). Tightening that belongs to a
+        US dataset id contract.
         """
         if "household_id" not in frame_df.columns:
             raise USDatasetIdError(
