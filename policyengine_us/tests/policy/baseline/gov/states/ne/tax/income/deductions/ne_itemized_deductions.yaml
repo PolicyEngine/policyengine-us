@@ -120,8 +120,8 @@
   # The $9,000 SALT deduction holds $5,000 of real estate taxes, $3,000 of sales
   # taxes and $1,000 of value-based motor vehicle taxes. Line 5a holds sales
   # taxes, so Nebraska removes nothing from $9,000 plus $15,000 of interest.
-  # For supplied SALT at the cap, the sales-tax comparison assumes real
-  # estate taxes are the only property taxes. This supplied SALT is below it.
+  # Sales taxes exceed income taxes, so the model reads a sales-tax choice
+  # whatever else the supplied SALT holds.
   period: 2024
   input:
     filing_status: SINGLE
@@ -290,3 +290,49 @@
   output:
     ne_itemized_deductions: 63_987.32
     ne_income_tax: 42_111.71
+
+- name: Model keeps the income-tax choice that gives the larger federal SALT deduction
+  # Income taxes give min(10,000, 5,000 + 5,000) = 10,000 of SALT and sales
+  # taxes give 4,500 + 5,000 = 9,500. The model keeps income taxes: 25,000
+  # federal, less 5,000 on line 8 = 20,000. It does not weigh the sales-tax
+  # choice, which costs $500 of federal deductions and gives 24,500 in
+  # Nebraska.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 4_500
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    salt_deduction: 10_000
+    itemized_taxable_income_deductions: 25_000
+    ne_itemized_deductions: 20_000
+    ne_taxable_income: 80_000
+
+- name: Supplied SALT above sales and real estate taxes reads as an income-tax choice
+  # The supplied $9,000 equals 4,000 of income taxes plus 5,000 of real
+  # estate taxes. Sales taxes give 1,000 + 5,000 = 6,000, so the model
+  # removes the income taxes: 9,000 + 15,000 interest - 4,000 = 20,000.
+  # The same $9,000 could hold 1,000 of sales taxes and 3,000 of motor
+  # vehicle taxes; the model cannot tell them apart.
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    employment_income: 100_000
+    salt_deduction: 9_000
+    real_estate_taxes: 5_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    deductible_mortgage_interest: 15_000
+  output:
+    itemized_taxable_income_deductions: 24_000
+    ne_itemized_deductions: 20_000
+    ne_taxable_income: 80_000

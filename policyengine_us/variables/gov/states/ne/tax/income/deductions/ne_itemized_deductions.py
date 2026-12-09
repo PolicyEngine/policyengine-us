@@ -28,14 +28,21 @@ class ne_itemized_deductions(Variable):
         # Form 1040N line 7: federal Schedule A line 17 (line 18 in 2026).
         federal_itemized = tax_unit("itemized_taxable_income_deductions", period)
         # Remove all income taxes the filer enters on Schedule A line 5a. The
-        # filer enters them if they exceed sales taxes, unless the SALT cap makes
-        # both choices give the same federal deduction.
+        # model infers that choice from the federal return: the filer enters
+        # income taxes if they exceed sales taxes, unless sales taxes give the
+        # same federal SALT deduction.
+        # Limitation: the model chooses on federal SALT alone. It does not
+        # compare combined federal and Nebraska tax, so it removes income
+        # taxes even when the sales-tax choice would cost less federal tax
+        # than it saves in Nebraska tax.
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
-        # For supplied SALT at the cap, assume real estate taxes are the only
-        # property taxes in the sales-tax comparison.
+        # The model counts real estate taxes as the only property taxes. A
+        # supplied salt_deduction can also hold motor vehicle taxes from
+        # Schedule A line 5c, at the cap or below it. The model reads any
+        # supplied SALT above the sales-tax amount as an income-tax choice.
         property_taxes = add(tax_unit, period, ["real_estate_taxes"])
         salt_if_sales = min_(tax_unit("salt_cap", period), property_taxes + sales_taxes)
         claims_income_taxes = (income_taxes > sales_taxes) & (
