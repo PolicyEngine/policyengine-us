@@ -787,9 +787,10 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # Medicaid amounts are current-model calibration pins (state spending x
-        # SLCSP cost index); eligibility derives from 0.0 FPL <= 0.19 TX parent limit.
-        medicaid: 14_179.17
+        # Medicaid amounts use MACPAC FY 2023 Exhibit 22 state-by-cost-group
+        # anchors uprated to 2026 (TX parent $10,426.02, child $5,110.69);
+        # eligibility derives from 0.0 FPL <= 0.19 TX parent limit.
+        medicaid: 10_426.02
         is_medicaid_eligible: true
         chip: 0.0
         chip_category: 3  # NONE
@@ -802,7 +803,7 @@
         msp: 0.0
         msp_eligible: false
         # 0.0 FPL <= 1.49 TX young-child Medicaid limit -> Medicaid, not CHIP.
-        medicaid: 9_556.63
+        medicaid: 5_110.69
         is_medicaid_eligible: true
         chip: 0.0
         chip_category: 3  # NONE

@@ -1,0 +1,13 @@
+description: The Special Supplemental Nutrition Program for Women, Infants, and Children defines postpartum women as women up to this number of months after the end of their pregnancy.
+values:
+  1978-10-01: 6
+
+metadata:
+  unit: month
+  period: year
+  label: WIC postpartum period
+  reference:
+    - title: 42 U.S. Code § 1786(b)(10) - Postpartum women
+      href: https://www.law.cornell.edu/uscode/text/42/1786#b_10
+    - title: 7 CFR 246.2 - Definitions (Postpartum women)
+      href: https://www.ecfr.gov/current/title-7/part-246/section-246.2

@@ -1,7 +1,7 @@
 description: States provide breakfast and lunch at no cost to all students regardless of household income under the National School Lunch Program and School Breakfast Program if this is true.
 # Universal free breakfast alone is in state_universal_free_breakfast.
-# Federal nationwide waivers made all school meals free through June 30, 2022.
-# The model does not represent them.
+# Federal nationwide waivers made all school meals free through June 30, 2022;
+# federal_universal_free_meals represents them in calendar 2021 and 2022.
 # Budget-funded programs end at their enacted funding end; standing statutes
 # carry forward.
 metadata:
