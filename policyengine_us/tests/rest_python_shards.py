@@ -283,8 +283,11 @@ def make_plan(
     """Shards of processes that run every group's files once.
 
     Each process runs files of one group, in that group's order. The shard
-    count is the smallest in [min_shards, max_shards] at which every shard is
-    within its shard_bound. The variables YAML runs on the least-loaded shard.
+    count is the smallest from min_shards up at which every shard's processes
+    are within its shard_bound. The count never passes max_shards or the
+    number of processes, and stops at that cap when no smaller count
+    qualifies. The variables YAML is not part of that test; it then runs on
+    the least-loaded shard.
     """
     seconds = seconds or {}
     overhead = DEFAULT_PROCESS_SECONDS if overhead is None else overhead

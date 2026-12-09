@@ -268,6 +268,21 @@ def within_bounds(contents, weights):
     )
 
 
+def counts_out_of_bounds(groups, seconds, plan, **options):
+    """Whether every count from MIN_SHARDS to one below the plan's own fails
+    within_bounds, each laid out as make_plan lays out that fixed count. A
+    count can meet the bounds and the next one fail, so the plan uses the
+    fewest shards only if every smaller count fails."""
+    weights = process_seconds(plan, groups, seconds, options.get("overhead"))
+    for count in range(shards.MIN_SHARDS, len(plan)):
+        fixed = shards.make_plan(
+            groups, seconds, **options, min_shards=count, max_shards=count
+        )
+        if within_bounds([names_of(shard) for shard in fixed], weights):
+            return False
+    return True
+
+
 def old_rule_plan(groups, seconds, overhead=None, variables=None, **counts):
     """The plan of the rule before December 2026, which bounded every shard by
     the longest process anywhere: the fewest shards whose longest is within
@@ -420,10 +435,9 @@ def test_the_plan_uses_the_fewest_shards_that_keep_each_shard_near_its_bound():
     weights = process_seconds(plan, groups, seconds, overhead=60)
     contents = [names_of(shard) for shard in plan]
     assert within_bounds(contents, weights)
-    # One shard fewer cannot keep every shard near its bound, so the plan
-    # uses no extra runner.
-    fewer, _ = shards.longest_first(list(weights), len(plan) - 1, weights.get)
-    assert not within_bounds(fewer, weights)
+    # No smaller count keeps every shard near its bound, so the plan uses no
+    # extra runner.
+    assert counts_out_of_bounds(groups, seconds, plan, overhead=60, variables=70)
     assert len(plan) == 6
     # Beside the 28-minute chunk every shard already keeps near the target,
     # so the October plan is the one the rule before December 2026 made.
@@ -495,15 +509,16 @@ def test_a_file_past_the_target_runs_alone_and_the_other_shards_stay_near_it():
     assert weights[long_file] == 60 + 62.4 * 60
     others = sum(weights.values()) - weights[long_file]
     assert 245 * 60 <= others <= 255 * 60
-    # The long file's shard holds nothing else over the target's worth...
+    # The long file runs alone...
     (home,) = [shard for shard in plan if long_file in names_of(shard)]
-    beside = [name for name in names_of(home) if name != long_file]
-    assert sum(map(weights.get, beside)) <= target
+    assert names_of(home) == [long_file]
     # ...and every other shard stays within the tolerance of the target.
     for shard in plan:
         if shard is not home:
             load = sum(map(weights.get, names_of(shard)))
             assert load <= shards.MAKESPAN_TOLERANCE * target, shard["shard"]
+    # No smaller count keeps the other shards near the target.
+    assert counts_out_of_bounds(groups, seconds, plan, overhead=60, variables=90)
     # The rule before December 2026 let the long file set every shard's
     # bound: five shards of over an hour each, as in CI run 48240695270.
     old = old_rule_plan(groups, seconds, overhead=60, variables=90)
