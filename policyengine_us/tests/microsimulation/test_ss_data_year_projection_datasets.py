@@ -13,7 +13,9 @@ YAML cases cannot reach:
   columns, which the engine accepts. Each is checked against amounts from an
   independent calculation. Extension carries the data-year amount unchanged,
   and a dataset that holds the data year pays its public amount with the
-  switch off.
+  switch off. After the scoring year is calculated, a request for a year
+  from January 15, which core reads from the calendar year's key, returns
+  the same amounts.
 - With the switch off and no data-year inputs, a dataset may store a final
   override of the public amount, until a reform applied after loading turns
   the switch on: then the override raises when requested in any form core
@@ -29,7 +31,9 @@ YAML cases cannot reach:
   stores a final override of the public amount beside data-year inputs or
   with the switch on in any year it touches (the public amount beside its
   reported twin, the public amount set after loading, or the retirement
-  base), including a switch that a reform turns on after loading, that
+  base), including a switch that a reform turns on after loading and a
+  public amount and its reported twin stored for two years, which core
+  keeps under that period's own key, that
   stores a data year but no data-year amount for the scoring year or an
   earlier one, whose stored ages contradict the data-year age, whose year
   files disagree about a record's data year, data-year amount or data-year
@@ -201,6 +205,14 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
         EXPECTED_2026, abs=0.01
     )
+    # Core reads a year from January 15 from the calendar year's key, and
+    # judges it as 2026: once 2026 is calculated it returns 2026's amounts
+    # (core refuses to cache a result for that period itself). Unweighted:
+    # weights are read for the period as requested.
+    alias = sim.calculate(
+        "social_security_retirement", "year:2026-01-15", use_weights=False
+    )
+    assert np.asarray(alias) == pytest.approx(EXPECTED_2026, abs=0.01)
     del sim
     gc.collect()
 
@@ -774,6 +786,38 @@ def test_a_run_of_months_is_judged_by_the_years_core_stores_it_under(
             np.array([20_000.0] * len(AGES)),
         )
     del sim
+    gc.collect()
+
+
+@pytest.mark.parametrize("reported_first", (False, True))
+def test_a_public_and_reported_pair_for_two_years_raises_as_it_loads(
+    reported_first, switched_system
+):
+    """Core stores an input for two years of a yearly amount under that
+    period's own key, with no set_input helper, so the public amount and its
+    reported twin for 2023 and 2024 are a final override as the dataset
+    loads. The switch is on in 2024, so whichever of the two is stored second
+    raises, before anything is calculated."""
+    from policyengine_us import Microsimulation
+
+    pair = [f"{PREFIX}__year:2023:2", f"{PREFIX}_reported__year:2023:2"]
+    if reported_first:
+        pair.reverse()
+    frame = pd.DataFrame(
+        {
+            "person_id": [1],
+            **{f"person_{entity}_id": [1] for entity in GROUP_ENTITIES},
+            **{f"{entity}_id": [1] for entity in GROUP_ENTITIES},
+            **{column: [20_000.0] for column in pair},
+        }
+    )
+    with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
+        Microsimulation(
+            dataset=frame,
+            tax_benefit_system=switched_system,
+            default_input_period=2023,
+            default_calculation_period=2023,
+        )
     gc.collect()
 
 

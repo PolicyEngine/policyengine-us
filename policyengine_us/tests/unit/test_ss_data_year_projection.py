@@ -15,9 +15,14 @@ dataset routes. These household-situation tests check what neither can:
   model without data-year inputs reads none of them.
 - A record with inconsistent or incomplete data-year inputs, or one the
   projection must pay and cannot, fails rather than paying zero or one of two
-  amounts. So does a record from an earlier data year whose cohort moves and
-  that carries any calendar-year input the Social Security levers read, each
-  checked on its own. YAML cases cannot expect an error.
+  amounts, as does a fractional or negative data year or data-year age,
+  whether a situation or set_input stores it. So does a record from an
+  earlier data year whose cohort moves and that carries any calendar-year
+  input the Social Security levers read, each checked on its own. YAML cases
+  cannot expect an error.
+- No run projects into a period that core does not store as a calendar
+  year, a household situation included, and a survivor base stored for such
+  a period mixes the record there.
 - A record's result does not depend on another person's inputs. A branch
   that stores, after calculating, a data-year input or an input the checks
   skipped checks it; a root keeps results already calculated, as core does
@@ -25,7 +30,8 @@ dataset routes. These household-situation tests check what neither can:
   calendar years as years that hold an input, and each data-year input
   refuses another period as it is stored, since core carries an input for
   twelve months from another month, or for several years, into later
-  calendar years. A masked reweighting-marker entry counts as missing.
+  calendar years. The load check predicts the keys core stores an input
+  under. A masked reweighting-marker entry counts as missing.
 - A multi-year retirement total, which Core pays without the retirement base
   formula, is refused in any year it touches with the switch on, and beside
   data-year inputs.
@@ -119,6 +125,7 @@ DATA_YEAR_ONLY = {
     "social_security_retirement_data_year_reported": {2029: 20_000},
 }
 DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
+WHOLE_NUMBERS = "data-year ages must be nonnegative whole numbers"
 
 
 @pytest.mark.parametrize(
@@ -221,7 +228,7 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
                 }
             },
             False,
-            "data years and data-year ages nonnegative",
+            WHOLE_NUMBERS,
         ),
         (
             {
@@ -231,7 +238,7 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
                 }
             },
             False,
-            "data years and data-year ages nonnegative",
+            WHOLE_NUMBERS,
         ),
         ({"p": DATA_YEAR_ONLY}, False, "must be true to pay"),
         (
@@ -429,6 +436,50 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
             "^2 records hold a Social Security retirement data-year amount in "
             "2029 that differs",
         ),
+        (
+            # Stored as an integer, -0.5 would become zero, which means not
+            # supplied, and the record would be projected at a fixed age.
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_data_year_age": {2029: -0.5},
+                }
+            },
+            True,
+            WHOLE_NUMBERS,
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_data_year": {2029: 2024.5},
+                }
+            },
+            True,
+            WHOLE_NUMBERS,
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_data_year_age": {2029: 69.5},
+                }
+            },
+            True,
+            WHOLE_NUMBERS,
+        ),
+        (
+            # A cast to int would saturate, or wrap to a negative number read
+            # as not supplied, depending on the platform.
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_data_year_age": {2029: 1e19},
+                }
+            },
+            True,
+            WHOLE_NUMBERS,
+        ),
     ],
     ids=[
         "both_forms_in_a_year_file",
@@ -460,6 +511,10 @@ DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
         "calculated_survivor_source",
         "stored_survivor_base",
         "data_year_amount_zero_status_changed",
+        "fractional_negative_data_year_age",
+        "fractional_data_year",
+        "fractional_data_year_age",
+        "too_large_data_year_age",
     ],
 )
 def test_inconsistent_or_unpayable_data_year_inputs_fail(
@@ -616,6 +671,135 @@ def test_a_situation_cannot_hide_a_changed_amount_in_rolling_years(
             ),
             tax_benefit_system=switched_system,
         )
+
+
+@pytest.mark.parametrize("period", ("2029", "2029-01"))
+def test_a_fractional_data_year_age_stored_by_set_input_raises(period, switched_system):
+    """A dataset loader stores each column with set_input, for its year or,
+    through core's set_input helper, for its January. A data-year age of
+    -0.5 reaches the check as it is, rather than truncated to zero, which
+    means not supplied and would project the record at a fixed age."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(
+        situation=situation({"p": DATA_YEAR_ONLY}), tax_benefit_system=switched_system
+    )
+    simulation.set_input(
+        "social_security_retirement_data_year_age", period, np.array([-0.5])
+    )
+    with pytest.raises(ValueError, match=WHOLE_NUMBERS):
+        simulation.calculate("social_security_retirement", 2029)
+
+
+def test_stored_keys_are_the_keys_core_stores():
+    """The load check judges a pending store under the keys core will store
+    it under. Core runs a variable's set_input helper only when it has one
+    and the period's unit differs from its own: two years of a yearly
+    variable stay under year:2023:2, and six months from March of one
+    without a helper under their own key. A small Core model is enough: the
+    prediction reads only the holder's variable."""
+    from policyengine_core.country_template import CountryTaxBenefitSystem
+    from policyengine_core.country_template.entities import Person
+    from policyengine_core.periods import MONTH, YEAR
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_core.variables import Variable
+
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _stored_keys,
+    )
+
+    system = CountryTaxBenefitSystem()
+    probes = {
+        "yearly_with_helper": (YEAR, True),
+        "yearly_without_helper": (YEAR, False),
+        "monthly_with_helper": (MONTH, True),
+        "monthly_without_helper": (MONTH, False),
+    }
+    for name, (unit, helper) in probes.items():
+        attributes = dict(
+            value_type=float, entity=Person, definition_period=unit, label=name
+        )
+        if not helper:
+            attributes["set_input"] = None
+        system.add_variable(type(name, (Variable,), attributes))
+    for name in probes:
+        for period in (
+            "2023",
+            "year:2023:2",
+            "year:2023-07",
+            "year:2023-07:2",
+            "month:2023-01:12",
+            "month:2023-03:6",
+            "month:2023-01:24",
+            "month:2023-07:12",
+            "2023-03",
+        ):
+            simulation = SimulationBuilder().build_default_simulation(system, 2)
+            simulation.set_input(name, period, np.array([10.0, 20.0]))
+            holder = simulation.get_holder(name)
+            stored = set(holder.get_input_periods(simulation.branch_name))
+            assert _stored_keys(holder, period) == stored, (name, period)
+
+
+ROLLING = "year:2026-07"
+
+
+def stored_for_2026(**inputs):
+    """A record aged 70 whose inputs are stored for 2026 only: core carries
+    each into the twelve months from July 2026."""
+    return {
+        "age": {2026: 70},
+        "social_security_retirement_data_year": {2026: 2024},
+        "social_security_retirement_data_year_reported": {2026: 20_000},
+        **inputs,
+    }
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    ({}, {"social_security_retirement_reported": {2024: 20_000}}),
+    ids=("data_year_form_only", "both_forms"),
+)
+def test_no_run_projects_into_a_period_that_is_not_a_calendar_year(
+    inputs, switched_system
+):
+    """Core answers a request for the twelve months from July 2026 from the
+    2026 inputs it carries into it. The projection is for calendar years and
+    its checks compare calendar-year inputs, so a household situation, as a
+    dataset does, raises before it projects a record into that period,
+    rather than paying the projection for 2026 to a record stored only in
+    data-year form or, instead of its reported amount, to one stored in both
+    forms."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(
+        situation=situation({"p": stored_for_2026(**inputs)}),
+        tax_benefit_system=switched_system,
+    )
+    with pytest.raises(ValueError, match="which is not a calendar year"):
+        simulation.calculate("social_security_retirement", ROLLING)
+
+
+def test_a_sibling_base_stored_for_a_rolling_year_mixes_the_record(
+    switched_system,
+):
+    """Core pays a survivor base stored for the twelve months from July 2026
+    for that period, so the record is mixed there and stays on the reported
+    route, which has no amount to pay for a record stored only in data-year
+    form. (The baseline YAML case for this period checks the same record
+    stored in both forms, which the reported route pays.)"""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(
+        situation=situation(
+            {"p": stored_for_2026(social_security_survivors_base={ROLLING: 5_000})}
+        ),
+        tax_benefit_system=switched_system,
+    )
+    with pytest.raises(
+        ValueError, match="the data-year projection does not cover them"
+    ):
+        simulation.calculate("social_security_retirement", ROLLING)
 
 
 @pytest.mark.parametrize(

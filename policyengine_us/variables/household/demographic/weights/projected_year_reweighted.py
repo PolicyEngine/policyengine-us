@@ -18,8 +18,8 @@ class projected_year_reweighted(Variable):
         "stores it, since NaN would otherwise read as true. With "
         "gov.simulation.project_reported_social_security_retirement on, a "
         "dataset run that projects a reported retirement benefit from an "
-        "earlier data year requires it, and raises for a period other than a "
-        "calendar year."
+        "earlier data year requires it, and any run that would project one "
+        "into a period core does not store as a calendar year raises."
     )
     definition_period = YEAR
     default_value = False

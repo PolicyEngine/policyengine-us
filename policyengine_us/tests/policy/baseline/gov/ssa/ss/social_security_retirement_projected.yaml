@@ -295,6 +295,26 @@
     # The stored base pays; current-law levers are one.
     social_security_survivors: [0, 5_000, 0]
 
+- name: A sibling base stored for twelve months from July keeps the record on the reported route for that period
+  period: year:2026-07
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      both_forms_with_a_survivor_base_for_the_period:
+        # Core carries the 2024 and 2026 inputs into the twelve months from
+        # July 2026 and pays the survivor base stored for that period itself,
+        # so the record is mixed there. Not mixed, it would be projected into
+        # a period that is not a calendar year, which raises.
+        age: {2026: 70}
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_data_year: {2026: 2024}
+        social_security_retirement_data_year_reported: {2026: 20_000}
+        social_security_survivors_base:
+          "year:2026-07": 5_000
+  output:
+    social_security_retirement_projected_from_data_year: false
+    social_security_retirement_projected: 0
+
 - name: A record whose age advances by the years since may carry calendar years
   period: 2029
   absolute_error_margin: 0.01
@@ -343,9 +363,16 @@
         age: 66
         social_security_retirement_claim_age_months: 840
         social_security_retirement_reported: 26_000
+      zero_data_year_amount:
+        # A data year with a zero data-year amount and no public amount
+        # holds no amount anywhere: it raises nothing and pays zero on the
+        # reported route, as a record with no amount does.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 0
   output:
-    social_security_retirement_projected_from_data_year: [false, false]
-    social_security_retirement: [26_000, 26_000]
+    social_security_retirement_projected_from_data_year: [false, false, false]
+    social_security_retirement: [26_000, 26_000, 0]
 
 - name: A household situation may supply a final override beside data-year inputs
   period: 2029
