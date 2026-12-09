@@ -53,7 +53,7 @@ MICRODATA_UPRATING_OVERRIDES = {
     "partnership_self_employment_net_earnings": "calibration.gov.irs.soi.self_employment_income",
     "person_weight": "calibration.gov.census.populations.total",
     "pre_tax_contributions": DEFAULT_MICRODATA_UPRATING,
-    "rent": "gov.bls.cpi.cpi_u",
+    "rent": "gov.bls.cpi.cpi_u_less_food_and_energy",
     "savers_credit": DEFAULT_MICRODATA_UPRATING,
     "self_employment_income": "calibration.gov.irs.soi.self_employment_income",
     "self_employed_health_insurance_ald": DEFAULT_MICRODATA_UPRATING,

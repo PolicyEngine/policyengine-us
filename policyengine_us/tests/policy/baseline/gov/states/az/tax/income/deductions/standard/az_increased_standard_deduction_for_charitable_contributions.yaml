@@ -374,3 +374,64 @@
     charitable_deduction: 0
     # min(max($600 gross gifts - $0 credited, $0), $1,000 cap) = $600.
     az_increased_standard_deduction_for_charitable_contributions: 600
+
+- name: 2025 standard deduction leaves unrelated gifts intact when a 2026 gift is credited early
+  period: 2025
+  input:
+    state_code: {'2025': AZ, '2026': AZ}
+    employment_income: 60_000
+    charitable_cash_donations: {'2025': 600, '2026': 400}
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+    az_charitable_credit_contributions_paid_after_year_end: 400
+  output:
+    az_charitable_contributions_credit_potential: 400
+    # 34% * ($600 - ($400 credit - $400 paid in 2026)) = $204.
+    az_increased_standard_deduction_for_charitable_contributions: 204
+
+- name: 2025 standard deduction excludes a gift credited on the 2024 return
+  period: 2025
+  input:
+    state_code: {'2024': AZ, '2025': AZ}
+    employment_income: 60_000
+    charitable_cash_donations: 600
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2024': 400}
+    az_charitable_credit_contributions_paid_after_year_end: {'2024': 400}
+  output:
+    # 34% * ($600 paid in 2025 - $400 credited on the 2024 return) = $68.
+    az_increased_standard_deduction_for_charitable_contributions: 68
+
+- name: 2025 standard deduction excludes a same-year credited gift
+  period: 2025
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_cash_donations: 600
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+  output:
+    # 34% * ($600 paid - $400 credited in 2025) = $68.
+    az_increased_standard_deduction_for_charitable_contributions: 68
+
+- name: 2025 standard deduction excludes credited gifts before the federal ceiling
+  period: 2025
+  input:
+    state_code: {'2024': AZ, '2025': AZ}
+    employment_income: 25_000
+    charitable_cash_donations: 15_200
+    az_charitable_contributions_to_qualifying_charitable_organizations: {'2024': 400}
+    az_charitable_credit_contributions_paid_after_year_end: {'2024': 400}
+  output:
+    # min($15,200 - $400 credited on the 2024 return, 60% * $25,000) = $14,800.
+    az_charitable_deduction_excluding_credited_gifts: 14_800
+    # 34% * $14,800 = $5,032, not 34% * ($15,000 - $400) = $4,964.
+    az_increased_standard_deduction_for_charitable_contributions: 5_032
+
+- name: 2024 standard deduction applies the earlier percentage to a same-year credit
+  period: 2024
+  input:
+    state_code: AZ
+    employment_income: 60_000
+    charitable_cash_donations: 600
+    az_charitable_contributions_to_qualifying_charitable_organizations: 400
+  output:
+    # 33% * ($600 paid - $400 credited in 2024) = $66.
+    az_increased_standard_deduction_for_charitable_contributions: 66
