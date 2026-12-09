@@ -354,6 +354,13 @@ FORMULA_PARTS = {
     "census_retirement_distributions": ("retirement_distributions",),
     # The federally administered payment plus the amount the state pays.
     "ia_ssa": ("ia_ssa_federal",),
+    # The main benefit plus the clothing and infant allowances of members in
+    # the teen parent's unit (106 CMR 704.236).
+    "ma_tafdc_if_claimed": (
+        "ma_tafdc_potential_main_benefit",
+        "ma_tafdc_clothing_allowance",
+        "ma_tafdc_infant_benefit",
+    ),
     # The head's or spouse's share of the tax unit's gain or loss.
     "other_net_gain_person": ("other_net_gain",),
 }

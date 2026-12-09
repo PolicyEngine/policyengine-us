@@ -1,6 +1,7 @@
 - name: Eligible child
   period: 2025
   input:
+    age: 10
     ma_tafdc_eligible_dependent: true
     state_code: MA
   output:
@@ -14,3 +15,102 @@
     state_code: MA
   output:
     ma_tafdc_clothing_allowance: 0
+
+# DTA pays the allowance for children under age 19 receiving TAFDC, and the
+# Table of Need and Payment Standards (106 CMR 704.410 and 704.420) adds it
+# for "each eligible applicant and client under age 19". A parent is found
+# from the tax unit or own_children_in_household when the child's record does
+# not name its parent.
+
+- name: An 18-year-old parent heading her own tax unit, the baby's parent not named
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 18
+      person2:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    ma_tafdc_eligible_dependent: [false, true]
+    ma_tafdc_clothing_allowance: [500, 500]
+
+- name: A 19-year-old parent is over the age limit
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 19
+      person2:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    ma_tafdc_clothing_allowance: [0, 500]
+
+- name: An 18-year-old parent on her mother's return, identified by her own children count
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 18
+        own_children_in_household: 1
+      person3:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MA
+  output:
+    # She is 18 and not in secondary school, so she is not a dependent child,
+    # and she is not the head of the tax unit.
+    ma_tafdc_eligible_dependent: [false, false, true]
+    is_tax_unit_head_or_spouse: [true, false, false]
+    ma_tafdc_clothing_allowance: [0, 500, 500]
+
+- name: A pregnant 18-year-old under the age limit
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 18
+        is_pregnant: true
+        current_pregnancy_month: 6
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_tafdc_pregnancy_eligible: true
+    ma_tafdc_clothing_allowance: 500
