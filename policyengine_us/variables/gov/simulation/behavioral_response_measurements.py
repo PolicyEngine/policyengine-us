@@ -97,8 +97,11 @@ def _baseline_measurement_branch(simulation):
     branch.baseline = None
     # The copied holders were built for reform policy; its entities or
     # ETERNITY storage may differ from the baseline's, as after subsampling.
-    branch._drop_holders_built_for_another_policy()
+    # Binding drops the holders and inputs the baseline policy cannot use.
     branch._rebind_holders()
+    # The branch runs under another system than the simulation whose list of
+    # input variables it copied, so it keeps its own, as core's baseline does.
+    branch.input_variables = list(branch.input_variables)
     drop_inherited_values(branch)
     branch._isolate_parameter_tracing()
     # The policy copy's receipts list the counties the baseline read; record

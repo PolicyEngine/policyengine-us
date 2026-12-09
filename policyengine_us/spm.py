@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
 from functools import lru_cache
-from inspect import ismethod, signature
+from inspect import signature
 
 from policyengine_core import periods as periods_
 from policyengine_core.parameters import Parameter, ParameterScale
@@ -774,10 +774,8 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Core switches the baseline system after cloning its populations.
-        baseline = self.branches.get("baseline")
-        if baseline is not None:
-            baseline._drop_holders_built_for_another_policy()
+        # Core applies the reform set to the system after building the
+        # populations, and does not bind them to the result.
         self._rebind_holders()
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
@@ -824,62 +822,35 @@ class SPMSimulationMixin:
         return branch
 
     def _rebind_holders(self):
-        """Bind populations and cached holders to their branch's policy state."""
-        self.tax_benefit_system.simulation = self
-        variables = self.tax_benefit_system.variables
-        for entity in self.tax_benefit_system.entities:
-            population = self.populations[entity.key]
-            population.entity = entity
-            for name, holder in list(population._holders.items()):
-                if name in variables:
-                    holder.variable = variables[name]
-                else:
-                    # A reform-only variable has no holder in baseline policy.
-                    del population._holders[name]
-        # Core shallow-copies this metadata; detach it before pruning inputs
-        # that exist only in the reform, so later cache invalidation is valid.
-        self._user_input_keys = {
-            key for key in self._user_input_keys if key[0] in variables
-        }
-        self.input_variables = [
-            name for name in self.input_variables if name in variables
-        ]
-        for branch in self.branches.values():
-            branch._rebind_holders()
+        """Bind this simulation and its branches to their own systems.
 
-    def _drop_holders_built_for_another_policy(self):
-        """Drop holders whose storage this simulation's policy cannot use.
+        A simulation's populations and holders can belong to another system
+        than the one it ends up with: construction builds them before core
+        applies the reform set to the system, ``clone`` copies the system,
+        and the baseline ``system.py`` rebuilds and the behavioural-response
+        measurement branch are branches given the baseline's system. Core's
+        ``_bind_to_tax_benefit_system`` binds them, as it binds the baselines
+        core builds: it drops holders for variables the system lacks or
+        defines for another entity or the other kind of ``ETERNITY`` storage,
+        with their input records. Core does not name the simulation on its
+        system, which ``_isolate_parameter_tracing`` reads, so that is done
+        here.
 
-        A reform's baseline arm is a branch of the reform, so its holders were
-        built for the reform's variables. Rebinding a holder to the baseline's
-        variable keeps the holder's population and storage. A holder in
-        another entity's population, or with storage for (or not for) an
-        ``ETERNITY`` variable, therefore cannot hold the baseline's
-        definition. Drop it with its recorded inputs, as core 3.32.21 and
-        later do in ``_bind_to_tax_benefit_system``; core 3.32.8 keeps it.
-
-        Only a baseline arm does this. ``apply_reform`` keeps a simulation's
-        own inputs, as core's does.
+        To be removed later: once this package stops giving existing
+        simulations another system (core does not yet offer a way to share
+        one system between simulations whose policies differ) and stops
+        copying the parameter tree's top node for each traced simulation,
+        nothing needs this, and core's private method is not called from
+        here.
         """
-        variables = self.tax_benefit_system.variables
-        dropped = set()
-        for population in self.populations.values():
-            for name, holder in list(population._holders.items()):
-                variable = variables.get(name)
-                if variable is not None and (
-                    variable.entity.key != population.entity.key
-                    or (variable.definition_period == periods_.ETERNITY)
-                    != holder._memory_storage.is_eternal
-                ):
-                    del population._holders[name]
-                    dropped.add(name)
-        if dropped:
-            self._user_input_keys = {
-                key for key in self._user_input_keys if key[0] not in dropped
-            }
-            self.input_variables = [
-                name for name in self.input_variables if name not in dropped
-            ]
+        self._bind_to_tax_benefit_system()
+        self._claim_tax_benefit_systems()
+
+    def _claim_tax_benefit_systems(self):
+        """Name this simulation, and each of its branches, on its own system."""
+        self.tax_benefit_system.simulation = self
+        for branch in self.branches.values():
+            branch._claim_tax_benefit_systems()
 
     def apply_reform(self, reform):
         policy = self.tax_benefit_system
@@ -889,8 +860,9 @@ class SPMSimulationMixin:
             # reforms into this override again. Reading ``parameters`` inside
             # the armed window would itself trip the barrier and clone the
             # tree, which is exactly what a variable-only reform must not pay.
+            # Core's ``apply_reform`` binds this simulation and its branches.
             super().apply_reform(reform)
-            self._rebind_holders()
+            self._claim_tax_benefit_systems()
             return
         previous_children = getattr(policy.parameters, "children", None)
         with detaching():
@@ -899,7 +871,7 @@ class SPMSimulationMixin:
         # A detached tree is a fresh root, carrying none of the trace state
         # core wrote onto the one it replaced.
         self._isolate_parameter_tracing()
-        self._rebind_holders()
+        self._claim_tax_benefit_systems()
 
     def _adopt_detached_parameters(self, previous_children):
         """Move branches off the pre-reform tree onto the detached copy.
@@ -1032,7 +1004,6 @@ class SPMSimulationMixin:
                 )
             )
         cloned._rebind_holders()
-        self._rebind_method_aliases(cloned)
         cloned._isolate_parameter_tracing()
         # Core copies the instance dictionary by reference, which shared this
         # simulation's measurements dictionary with the clone: a clone given
@@ -1047,23 +1018,6 @@ class SPMSimulationMixin:
         # holders.
         self.__dict__.pop(BEHAVIORAL_RESPONSE_CACHE_ATTR, None)
         super()._invalidate_all_caches()
-
-    def _rebind_method_aliases(self, cloned):
-        """Point copied bound-method aliases at the clone, not the original.
-
-        Core keeps backwards-compatibility aliases as bound methods on the
-        instance (``self.calc = self.calculate``, ``self.df =
-        self.calculate_dataframe``) and its ``clone`` copies the instance
-        dictionary verbatim, so every alias on the clone still called the
-        original simulation. ``clone.calc(...)`` therefore returned the
-        original's values under the original's policy, and recorded the
-        original's SPM receipts, while ``clone.calculate(...)`` - documented as
-        the same call - returned the clone's. Rebind by method name so an alias
-        core adds later is repaired too.
-        """
-        for name, value in list(cloned.__dict__.items()):
-            if ismethod(value) and value.__self__ is self:
-                cloned.__dict__[name] = getattr(cloned, value.__func__.__name__)
 
     def _record_county_input_types(self, period=None):
         """Tell this simulation's providers which counties were not text.
@@ -1126,21 +1080,13 @@ class SPMSimulationMixin:
         result = super().subsample(*args, **kwargs)
         baseline = self.branches.get("baseline")
         if baseline is not None:
-            # Core rebuilds the baseline arm by branching this simulation, so
-            # the new arm starts out as a copy of this one: its holders hold
-            # this simulation's variables, a reform's neutralized or replaced
-            # ones included, and its own ``baseline`` is the arm it replaces,
-            # on the population from before subsampling. Core then hands it
-            # the replaced arm's policy; before 3.32.21 it does not rebind the
-            # holders to that policy, and it never claims the policy for the
-            # new arm or primes the policy's private parameter-tracing root,
-            # which are this package's state. Give it what construction gives
-            # a baseline arm: no baseline of its own, so it computes no
-            # behavioural responses, holders bound to its own policy, and that
-            # policy's tracing primed for this arm.
-            baseline.baseline = None
-            baseline._drop_holders_built_for_another_policy()
-            baseline._rebind_holders()
+            # Core rebuilds the baseline arm as a branch of this simulation,
+            # gives it the replaced arm's policy, binds it to that policy and
+            # leaves it no baseline of its own. That policy still names the
+            # replaced arm as its simulation, and its parameter-tracing root is
+            # primed for that arm: this package's state, which core does not
+            # know about.
+            baseline._claim_tax_benefit_systems()
             baseline._isolate_parameter_tracing()
         # Core hands the rebuilt baseline arm the previous arm's policy and so
         # its provider, which recorded the counties the previous arm read.
