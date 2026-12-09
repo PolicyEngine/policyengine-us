@@ -25,9 +25,10 @@
   output:
     # 18,720 / 15,960 = 117% of the guideline, within 150%: eligible.
     # Above 75%, so the 76-150% cap of 1,200 applies (10 TAC 6.309(e)(3)).
-    # min(1,200, electricity 1,980 + gas 0) = 1,200.
-    tx_ceap: 1_200
-    liheap: 1_200
+    # No Vulnerable Population member, so six bills of 165 are payable
+    # (10 TAC 6.309(i)(1)(C)): 6 * 165 = 990. min(1,200, 990) = 990.
+    tx_ceap: 990
+    liheap: 990
 
 - name: Case 2, a Michigan household's Home Heating Credit is not in the total.
   period: 2025
@@ -197,8 +198,8 @@
   output:
     # Each state's formula runs over all three households. A household has
     # no income level or bracket outside its own state.
-    # Texas, as in Case 1: min(1,200, electricity 1,980) = 1,200.
-    tx_ceap: [1_200, 0, 0]
+    # Texas, as in Case 1: min(1,200, six bills of 165 = 990) = 990.
+    tx_ceap: [990, 0, 0]
     # DC: 9,334 falls in the second 5,000 income step (level 2). FY2026
     # multi-family electricity amount, level 2, one person: 529.
     # min(529, electricity 1,320) = 529.
@@ -209,7 +210,7 @@
     il_liheap_income_bracket: [0, 0, 3]
     il_liheap_regular_heating: [0, 0, 425]
     # No household is paid by another state's program.
-    liheap: [1_200, 529, 425]
+    liheap: [990, 529, 425]
 
 # California's ordinary liquid-fuel payment applies in Madera County only. Base
 # benefit 411 for one person in burden group 4, plus 105 for the priority

@@ -1,0 +1,17 @@
+description: North Carolina uses its household-size MAF dollar standards for parent and caretaker relative Medicaid in these years.
+# PolicyEngine turns this route on from 2021 until Medicaid expansion on
+# December 1, 2023, the years this correction verified. Earlier years keep the
+# national ratio, and from 2024 the national 1.38 entry applies.
+values:
+  0000-01-01: false
+  2021-01-01: true
+  2023-12-01: false
+metadata:
+  unit: bool
+  period: year
+  label: North Carolina Medicaid parent dollar standards in effect
+  reference:
+    - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2020 - MAF-C/N row
+      href: https://medicaid.ncdhhs.gov/documents/county/magi-medicaid-nchc-income-limits/open#page=1
+    - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2022 - MAF-C/N row
+      href: https://policies.ncdhhs.gov/wp-content/uploads/ma-3321.pdf#page=1

@@ -600,14 +600,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 csra_in_ps = list(
                     csra_holder.get_input_periods(branch_name=branch_name)
                 )
-                try:
-                    from policyengine_core.simulations.simulation import (
-                        _latest_input_key as _core_latest_key,
-                    )
-                except ImportError:
-
-                    def _core_latest_key(p_k, dp):
-                        return (p_k.unit == dp, p_k.start, p_k.stop)
+                from policyengine_core.simulations.simulation import (
+                    _latest_input_key as _core_latest_key,
+                )
 
                 # Match Core's exact two-phase fallback order:
                 # 1) Explicit variable.uprating runs first on earlier
