@@ -7,8 +7,8 @@ class co_denver_property_tax_relief_homeowner_income_limit(Variable):
     unit = USD
     label = "Denver Property Tax Relief homeowner income limit"
     definition_period = YEAR
-    # D.R.M.C. 53-495(d), in Chapter 53, Article XI.
-    reference = "https://library.municode.com/co/denver/codes/code_of_ordinances?nodeId=TITIIREMUCO_CH53TAMIRE_ARTXIREPRTAASELLCOPROWTE"
+    # D.R.M.C. 53-495(d).
+    reference = "https://library.municode.com/co/denver/codes/code_of_ordinances?nodeId=TITIIREMUCO_CH53TAMIRE_ARTXIREPRTAASELLCOPROWTE_S53-495ELASPA"
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
