@@ -24,6 +24,13 @@ class meets_tanf_non_cash_net_income_test(Variable):
         net_limit_applies = where(
             hheod, applies.hheod[state], applies.non_hheod[state]
         ).astype(bool)
+        # Some states that otherwise apply the net limit exempt households
+        # small enough for the SNAP minimum allotment.
+        min_allotment = parameters(period).gov.usda.snap.min_allotment
+        size = spm_unit("snap_unit_size", period)
+        small = size <= min_allotment.maximum_household_size
+        exempt_state = applies.minimum_allotment_size_exempt[state].astype(bool)
+        net_limit_applies = net_limit_applies & ~(exempt_state & small)
         net_income = spm_unit("snap_net_income", period)
         net_limit = parameters(period).gov.usda.snap.income.limit.net
         # The state's BBCE net test uses the federal SNAP net standard: the

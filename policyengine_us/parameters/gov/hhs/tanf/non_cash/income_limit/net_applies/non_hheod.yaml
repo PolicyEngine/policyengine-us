@@ -1,6 +1,15 @@
 description: Whether the SNAP net income limit applies to non-elderly/disabled households seeking BBCE.
 # Non-BBCE states skipped.
 AL:
+  # Households authorized to receive TANF non-cash services are expanded
+  # categorically eligible. Section 210 B of the Food Assistance Program
+  # Policy Manual, Chapter 2, denies "Categorically eligible households
+  # whose net income exceeds the food assistance net income limits";
+  # section 900 says households "which are categorically eligible do not
+  # have to meet either the gross or net income eligibility standards", as
+  # does 7 CFR 273.9(a). The model applies no net test to these households
+  # while that question is open.
+  # Candidate: us-al:snap-bbce-net-income-test until registered.
   2015-10-01: false
 AZ:
   2015-10-01: false
@@ -39,12 +48,36 @@ DE:
 FL:
   2015-10-01: false
 GA:
+  # TCOS categorically eligible AUs "are not subject to gross or net income
+  # limits" (DFCS SNAP Policy Manual 3210, January 2025), and 7 CFR 273.9(a)
+  # frees categorically eligible households from the net income standard.
+  # 3210 and 3610 also close TCOS AUs of three or more whose income is above
+  # the net income limit. The model applies no net test while that question
+  # is open.
+  # Candidate: us-ga:snap-bbce-net-income-test until registered.
   2015-10-01: false
 GU:
   2015-10-01: false
 HI:
+  # TANF service households are categorically eligible with gross income at
+  # or below 200% of poverty (HAR 17-663-166(a)). Only their assets go
+  # unverified (17-663-168(b)); until February 1, 2025 the department had to
+  # verify that their "Net monthly income is at or below 100 percent of the
+  # federal poverty limit for Hawaii" (17-663-169(c)(2), effective
+  # 10/07/10). HAR 17-680-26(a) applies the net standard to all households
+  # "except households which are categorically eligible as provided in
+  # chapter 17-663", as does 7 CFR 273.9(a). Before February 2025 the model
+  # keeps the values it had before this audit, which start the test in July
+  # 2022, while that question is open.
+  # Candidate: us-hi:snap-bbce-net-income-test until registered.
   2015-10-01: false
   2022-07-01: true
+  # The amendment and compilation of chapter 17-663 deleted the net income
+  # requirement, effective February 1, 2025 (Lieutenant Governor filing
+  # 3580). DHS: "In 2025, DHS implemented Broad Based Categorical
+  # Eligibility (BBCE) provisions and removed the net income limit for
+  # eligible households" (January 2026).
+  2025-02-01: false
 IA:
   2015-10-01: false
 ID:
@@ -68,6 +101,15 @@ IL:
 IN:
   2018-01-01: true
 KY:
+  # A household that "receives a TANF information sheet at application" is
+  # expanded categorically eligible (ECE) (921 KAR 3:030, Section 6(6)). The
+  # 2023 TANF State Plan gives the sheet a gross income limit only, and 7 CFR
+  # 273.9(a) frees categorically eligible households from the net income
+  # standard. Volume II MS 3160 (from June 5, 2023), MS 3175 (from November
+  # 1, 2024) and, from November 1, 2024 to September 30, 2025, MS 5200 and
+  # MS 5800 deny ECE households over the net standard. The model applies no
+  # net test while that question is open.
+  # Candidate: us-ky:snap-ece-net-income-test until registered.
   2015-10-01: false
 LA:
   2020-04-01: true
@@ -92,14 +134,44 @@ MT:
 NC:
   2015-10-01: false
 ND:
+  # "TANF I & R households must pass the 200% gross income and 100% net
+  # income test" (Manual 430-05-20-85, last in Manual Letter 3858, effective
+  # October 1, 2024). From Manual Letter 3878, effective November 1, 2024,
+  # BBCE (TANF I & R) households "are not required to pass ... the 100% Net
+  # Income Limit (NIL)".
   2015-10-01: true
+  2024-11-01: false
 NE:
+  # "Households which are ERP eligible must meet both the ERP gross and net
+  # income standards" (475 NAC 3-003.02, item 4, effective 7/17/2013). The
+  # rewritten chapter (editions of 09-17-2024 and 07-28-2026) keeps "must
+  # meet the Expanded Resource Program income standards" (3-003.02(4)). The
+  # ERP definition (475 NAC 2-004.10, formerly 2-004.11) sets no income
+  # condition, and 7 CFR 273.9(a) frees categorically eligible households
+  # from the net standard. The model applies no net test to these households
+  # on the regulation alone while that question is open.
+  # Candidate: us-ne:snap-bbce-net-income-test until registered.
   2015-10-01: false
+  # From May 26, 2021 (LB108, passed over the Governor's veto with an
+  # emergency clause), Neb. Rev. Stat. 68-1017.02(3)(b)(ii) requires the
+  # TANF-funded program or policy that establishes categorical eligibility
+  # to raise the gross income limit "but shall not increase the net income
+  # eligibility limit". DHHS's December 2022 report: "ERP households are
+  # subject to the gross and net income tests".
+  2021-05-26: true
 NH:
   2015-10-01: false
 NJ:
   2015-10-01: false
 NM:
+  # A household is broad-based categorically eligible when its "gross
+  # income is less than two hundred percent FPG and the household has
+  # received a non-cash TANF/MOE funded benefit or service" (8.139.420.8(A)(2)
+  # NMAC), and 7 CFR 273.9(a) frees categorically eligible households from
+  # the net income standard. 8.139.520.8(C) NMAC adds that such households
+  # "must meet gross and net income eligibility". The model applies no net
+  # test while that question is open.
+  # Candidate: us-nm:snap-bbce-net-income-test until registered.
   2015-10-01: false
 NV:
   2015-10-01: false
@@ -108,7 +180,27 @@ NY:
 OH:
   2015-10-01: false
 OK:
+  # Until 10-1-23, households were "immediately classified as categorically
+  # eligible" (OAC 340:50-11-112, revised 6-1-11), and households authorized
+  # for the conferring service were then subject to the income limits (OAC
+  # 340:50-11-113(b)); from 9-15-17, to those of OAC 340:50-9-1(b), which
+  # compares gross income and then net income for households without an
+  # elderly or disabled member. 7 CFR 273.9(a) frees categorically eligible
+  # households from the net standard. The model applies no net test to these
+  # households before 10-2-23 while that question is open.
+  # Candidate: us-ok:snap-bbce-net-income-test until registered.
   2015-10-01: false
+  # Since 10-2-23 a household is categorically eligible "upon certification"
+  # (OAC 340:50-11-111(c)), and households categorically eligible through
+  # 2-1-1 "obtain categorical eligibility when they receive the SNAP
+  # certification notice" (Appendix C-3), so applicants first meet both
+  # standards of OAC 340:50-9-1(b). The minimum allotment for one- and
+  # two-person households over the standards applies during the
+  # certification period only. Permanent rulemaking WF 26-50 amends
+  # 340:50-9-1 on that benefit; its rule impact statement says it "does not
+  # expand or reduce SNAP eligibility". Its adopted text has not been
+  # checked.
+  2023-10-02: true
 OR:
   2015-10-01: false
 PA:
@@ -165,9 +257,79 @@ metadata:
       href: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/RevisedSNAPManual-16.pdf#page=253
     - title: "Code of Colorado Regulations 10 CCR 2506-1, sections 4.206(C)(2), 4.401(A)(1) and 4.401(A)(3), and Editor's Notes #page 34-35,81,226"
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10492&fileName=10%20CCR%202506-1#page=34
+    - title: "HAR 17-663-166, 17-663-168 and 17-663-169, Hawaii TANF service categorical eligibility and verification #page 85-88"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/663.pdf#page=85
+    - title: HAR 17-680-26, Hawaii SNAP net income eligibility standard
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=22
+    - title: Hawaii DHS notice of public hearing on chapter 17-663, deleting the net income requirement in 17-663-169
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/Legal-Notice-for-SNAP-Special-HHs-092824-FINAL-10-30-24.pdf#page=1
+    - title: Hawaii DHS amendment and compilation of chapter 17-663 (Ramseyer format), 17-663-169(c)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/HAR-17-663-SNAP-Special-Households-RAMSEYER-sn093024-aao-rev-10-01-24.pdf#page=100
+    - title: Hawaii Office of the Lieutenant Governor, administrative rules 2025 monthly reports (filing 3580, chapter 17-663, effective 2/1/2025)
+      href: https://ltgov.hawaii.gov/administrative-rules-updates-monthly-reports-2025-2/
+    - title: Hawaii Department of Human Services, 2026 Legislative Budget Briefing (January 2026), SNAP
+      href: https://data.capitol.hawaii.gov/CommitteeFiles/HOUSE/FIN/FINfiles/2026_HMS.pdf#page=13
+    - title: "North Dakota SNAP Manual Letter 3858, TANF Information and Referral Services 430-05-20-85 and income limits #page 4,9"
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=4
+    - title: "North Dakota SNAP Manual Letter 3878, Broad Based Categorically Eligible Households #page 1,3"
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=1
+    - title: Nebraska 475 NAC 3-003.02, Income Eligibility Standards, item 4 (ERP), Manual Letter 20-2016
+      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+    - title: "Nebraska 475 NAC 3-003.02(4), Income Eligibility Standards (09-17-2024), Axiom corpus archived copy #page 65-66"
+      href: https://github.com/TheAxiomFoundation/axiom-corpus/blob/e5d6cc5a8dec0ec55be359b772ea6e3803d51dc6/data/corpus/sources/us-ne/regulation/2026-07-17-ne-snap-rules/official-documents/ne-dhhs-title-475-chapter-3.pdf#page=65
+    - title: Nebraska 475 NAC 3-003.02(4), Income Eligibility Standards (07-28-2026)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=57
+    - title: Nebraska DHHS Supplemental Nutrition Assistance Program Report, December 31, 2022
+      href: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
+    - title: Neb. Rev. Stat. 68-1017.02(3)(b)(ii)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1017.02
+    - title: "Nebraska LB108 (2021), slip law amending 68-1017.02, passed over the Governor's veto May 26, 2021 #page 1-3"
+      href: https://nebraskalegislature.gov/FloorDocs/107/PDF/Slip/LB108.pdf#page=1
+    - title: Nebraska 475 NAC 2-004.10, Expanded Resource Program eligible households (09-17-2024)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%202%20%2809-17-2024%29.pdf#page=21
+    - title: "Alabama DHR Food Assistance Program Policy Manual, Chapter 2, section 210, Public Assistance and Categorically Eligible Households #page 29-31"
+      href: https://apps.dhr.alabama.gov/POE/chapters/Chapter%202.pdf#page=29
+    - title: "Alabama DHR Food Assistance Program Policy Manual, Chapter 2, section 210, archived February 2021 #page 31-34"
+      href: https://web.archive.org/web/20210227041657/https://apps.dhr.alabama.gov/POE/chapters/Chapter%202.pdf#page=31
+    - title: "Alabama DHR SNAP Points of Eligibility Manual (April 2022), sections 210 and 900 #page 43,45,92"
+      href: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-I-Food-Assistance-SNAP-Points-of-Eligibility-Manual.pdf#page=43
     - title: 7 CFR 273.2(j)(2)(xi), categorical eligibility exemptions
       href: https://www.law.cornell.edu/cfr/text/7/273.2#j_2_xi
     - title: 7 CFR 273.9(a), income eligibility standards
       href: https://www.law.cornell.edu/cfr/text/7/273.9#a
+    - title: Oklahoma Register, Vol. 28, No. 17 (May 16, 2011), OAC 340:50-11-112 and 340:50-11-113, permanent final adoption
+      href: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/415915/download#page=1
+    - title: OKDHS policy, OAC 340:50-11-113, Financial eligibility factors (revised 9-15-17), archived December 2023
+      href: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
+    - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 7-1-12), archived October 2015
+      href: https://web.archive.org/web/20151029222023/http://www.okdhs.org/library/policy/oac340/050/09/0001000.htm
+    - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 9-16-19), archived December 2020
+      href: https://web.archive.org/web/20201231134701/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-9/determining-the-food-benefit-allotment.html
+    - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 10-02-23), archived June 2025
+      href: https://web.archive.org/web/20250615214724/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-9/determining-the-food-benefit-allotment.html
+    - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household (revised 10-02-23), archived June 2025
+      href: https://web.archive.org/web/20250616182837/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/parts-12/categorically-eligible-household.html
+    - title: OKDHS rule impact statement 26-50 (WF 26-50), SNAP rule amendments, archived June 2026
+      href: https://web.archive.org/web/20260611135627/https://oklahoma.gov/okdhs/library/ris/26-50.html
+    - title: OKDHS Appendix C-3, Maximum Food Benefit Allotments and Standards for Income and Deductions
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-3.pdf#page=1
+    - title: "Kentucky DCBS Operation Manual, Volume II, MS 3160, 3175, 5200 and 5800 #page 100-101,164-165,236"
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
+    - title: "Kentucky DCBS Operation Manual, Volume 9, transmittal index and Transmittal Letters 715, 681, 660 and 626 #page 3,19,59,85,125"
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=3
+    - title: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200 and MS 5800 #page 160,234"
+      href: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+    - title: 921 KAR 3:030, Section 6, categorical eligibility
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
+    - title: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/Kentucky%20TANF%20State%20Plan%202023.pdf#page=36
+    - title: Georgia DFCS SNAP Policy Manual, section 3210, Categorical Eligibility (January 2025, MT-80)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3210/
+    - title: Georgia DFCS SNAP Policy Manual, section 3610, SNAP Budgeting (January 2025, MT-80)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3610/
+    - title: 8.139.520.8(C) NMAC, Eligibility Policy - Income and Deductions (replacement effective November 21, 2023), archived August 2024
+      href: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
+    - title: 8.139.420.8 NMAC, Categorical Eligibility, archived March 2025
+      href: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
   breakdown:
   - state_code

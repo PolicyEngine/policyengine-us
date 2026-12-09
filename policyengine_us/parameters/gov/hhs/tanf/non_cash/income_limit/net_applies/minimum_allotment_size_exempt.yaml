@@ -1,0 +1,48 @@
+description: Whether BBCE households small enough for the SNAP minimum allotment (one or two persons) are exempt from the SNAP net income limit where the state otherwise applies it.
+# States without such an exemption skipped.
+LA:
+  # A one- or two-person BBCE household "that is over the net income limit
+  # is eligible to receive the minimum SNAP allotment" (DCFS Policy Manual
+  # B-640-SNAP; E-281-SNAP-PR gives it the $24 minimum allotment). The
+  # June 2022 rule, effective July 1, 2022, added to LAC 67:III.1987.E
+  # that "One- and two-person households will receive a minimum benefit".
+  # Before that, 1987.E.4 (October 2019; the September 2020 text is the
+  # same) required BBCE households to "meet all Supplemental Nutrition
+  # Assistance Program eligibility factors except as outlined above", and
+  # the only exception outlined was resources, so the exemption starts
+  # July 1, 2022. Households of three or more keep the net test.
+  2015-01-01: false
+  2022-07-01: true
+RI:
+  # "One (1) and two (2) person households that are categorically eligible
+  # do not have to meet the net income standard in order to be eligible for
+  # the minimum monthly benefit" (218-RICR-20-00-1, 1.15(A)(6)(a)). Section
+  # 1008.05 had the same exception in the October 2010 revision and in the
+  # October 2015 rules. Households of three or more keep the net test of
+  # 1.15(E)(1)(b)(2) and (e)(2).
+  2015-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: TANF non-cash net income limit exemption for minimum allotment household sizes
+  reference:
+    - title: Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (October 1, 2026)
+      href: https://public.powerdms.com/LADCFS/documents/399187#page=3
+    - title: Louisiana DCFS Policy Manual, E-280-SNAP, Categorically Eligible Households, E-281-SNAP-PR (November 15, 2026)
+      href: https://public.powerdms.com/LADCFS/documents/398402#page=4
+    - title: Louisiana Register, Vol. 48, No. 6 (June 2022), SNAP Gross Income Limits, LAC 67:III.1987.E, effective July 1, 2022
+      href: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
+    - title: Louisiana Register, Vol. 45, No. 10 (October 2019), LAC 67:III.1987.E.4
+      href: https://www.doa.la.gov/media/4voaz0l1/1910.pdf#page=25
+    - title: "Louisiana Register, Vol. 46, No. 9 (September 2020), LAC 67:III.1987.E #page 27-28"
+      href: https://www.doa.la.gov/media/dzyfxgqd/2009.pdf#page=27
+    - title: Louisiana DCFS, letter to the Senate and House Committees on Health and Welfare on SNAP Gross Income Limits (May 10, 2022)
+      href: https://web.archive.org/web/20250306084857/https://www.dcfs.la.gov/assets/docs/searchable/Rulemaking/2022/SNAP_Gross_Income_Limits/Summary-Report.pdf#page=1
+    - title: 218-RICR-20-00-1, Supplemental Nutrition Assistance Program, 1.15(A)(6)(a)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=204
+    - title: Rhode Island SNAP Rules and Regulations, section 1008.05, Income (revised October 2010)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/6192.pdf#page=1
+    - title: Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), section 1008.05
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=108
+  breakdown:
+  - state_code
