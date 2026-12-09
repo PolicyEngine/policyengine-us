@@ -638,6 +638,42 @@ def test_variable_or_dataset_column_uprating_by_a_scoring_only_series_is_rejecte
     assert _find(tree, per_capita_path(series)) is None
 
 
+@pytest.mark.parametrize("user", ["Variable stub", "Dataset column stub"])
+def test_a_marked_per_capita_sibling_is_checked_before_it_is_refreshed(
+    user, monkeypatch
+):
+    """A variable or dataset column that names an unmarked national total
+    uprates by the total's ``_per_capita`` sibling. If that sibling, built
+    earlier, carries the marker, the refresh would replace it without the
+    marker and point the user at it, so the build checks the sibling first
+    and leaves it in place."""
+    from policyengine_us.data import economic_assumptions
+    from policyengine_us.tools.per_capita_uprating import (
+        NATIONAL_TOTAL_MARKER,
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+    )
+
+    sibling_path = per_capita_path(OASDI_OUTLAYS)
+    tree = _oasdi_tree(sibling_path)
+    add_per_capita_parameters_for_parameter_uprating(tree)
+    sibling = _find(tree, sibling_path)
+    sibling.metadata[NATIONAL_TOTAL_MARKER] = False
+    by_column = user == "Dataset column stub"
+    monkeypatch.setattr(
+        economic_assumptions,
+        "MICRODATA_UPRATING_OVERRIDES",
+        {"stub": OASDI_OUTLAYS} if by_column else {},
+    )
+    stub = _StubSystem(None if by_column else OASDI_OUTLAYS, parameters=tree)
+    with pytest.raises(ValueError) as error:
+        add_per_capita_uprating(stub)
+    assert f"{user} (through {OASDI_OUTLAYS}) uprates by {sibling_path}" in str(
+        error.value
+    )
+    assert _find(tree, sibling_path) is sibling
+
+
 @pytest.mark.parametrize("by_per_capita_name", [False, True])
 @pytest.mark.parametrize("series", OASDI_SCORING_ONLY)
 def test_dataset_extension_rejects_a_scoring_only_series(series, by_per_capita_name):

@@ -35,11 +35,16 @@ metadata. It is never divided by population, and nothing may uprate by it:
   registers variables through core's own loader, and on core's own
   simulation classes, such as the ones core's ``SimulationBuilder`` and the
   YAML test runner build (``ScoringOnlyUpratingCheck`` and
-  ``_install_scoring_only_uprating_check`` in ``system.py``). A result core
-  already holds is returned without calculating;
+  ``_install_scoring_only_uprating_check`` in ``system.py``). The check runs
+  as ``_calculate`` starts, so a holder or macro-cache read inside it is
+  checked; a result core's fast cache already holds is returned by
+  ``calculate`` before ``_calculate`` runs, unchecked;
 - storing long-term care insurance income raises before anything is written
   when the variable uprates by it, since storing it uprates later months
   outside a calculation (``_check_ltci_uprating_before_writing``);
+- building the system, or rebuilding it after a reform, rejects a variable
+  or dataset column that uprates by a national total whose per-capita sibling
+  carries the marker, before the refresh replaces that sibling;
 - dataset extension rejects a column that uprates by it, or by a national
   total whose per-capita sibling is marked.
 """
@@ -362,20 +367,28 @@ def add_per_capita_uprating(system) -> None:
 
     in_use = [variable.uprating for variable in system.variables.values()]
     in_use += list(MICRODATA_UPRATING_OVERRIDES.values())
-    check_no_scoring_only_uprating(
-        system.parameters,
-        {
-            **{
-                f"Variable {name}": variable.uprating
-                for name, variable in system.variables.items()
-                if variable.uprating
-            },
-            **{
-                f"Dataset column {column}": path
-                for column, path in MICRODATA_UPRATING_OVERRIDES.items()
-            },
+    uses = {
+        **{
+            f"Variable {name}": variable.uprating
+            for name, variable in system.variables.items()
+            if variable.uprating
         },
+        **{
+            f"Dataset column {column}": path
+            for column, path in MICRODATA_UPRATING_OVERRIDES.items()
+        },
+    }
+    # A national total resolves to its ``_per_capita`` sibling. A sibling
+    # built earlier may carry the marker, which the refresh below would drop,
+    # so check the series each user ends up uprating by too.
+    uses.update(
+        {
+            f"{user} (through {path})": per_capita_path(path)
+            for user, path in list(uses.items())
+            if is_national_total_path(path, system.parameters)
+        }
     )
+    check_no_scoring_only_uprating(system.parameters, uses)
     unclassified = sorted({p for p in in_use if _is_unclassified_calibration_path(p)})
     if unclassified:
         raise ValueError(

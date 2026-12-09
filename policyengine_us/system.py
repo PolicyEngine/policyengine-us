@@ -4093,15 +4093,19 @@ def _check_ltci_uprating_before_writing(simulation, variable_name):
 
 
 class ScoringOnlyUpratingCheck:
-    """Check a variable's ``uprating`` each time core calculates it afresh.
+    """Check a variable's ``uprating`` each time core's ``_calculate`` runs
+    for it.
 
     Core reads ``uprating`` only in ``_calculate``, so this check holds
     whatever registered the variable or set its ``uprating``. Registration
     through ``CountryTaxBenefitSystem.load_variable`` is checked already, but
     a core ``Reform`` instance, such as the one ``apply_reform`` returns for a
     reform's import path, registers variables through core's own loader, and
-    a simulation accepts that system. A result core already holds is returned
-    without calculating, as for any change to a variable after calculation.
+    a simulation accepts that system. The check runs as ``_calculate``
+    starts, so a holder or macro-cache read inside it is checked; a result
+    core's fast cache already holds is returned by ``calculate`` before
+    ``_calculate`` runs, unchecked, as for any change to a variable after
+    calculation.
     Core's own simulation classes get the same check from
     ``_install_scoring_only_uprating_check``.
     """
