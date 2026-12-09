@@ -1,4 +1,4 @@
-- name: Eligible
+- name: Itemizer is ineligible
   period: 2021
   input:
     tax_unit_itemizes: true
@@ -6,7 +6,7 @@
   output:
     co_charitable_contribution_subtraction_eligible: false
 
-- name: Ineligible
+- name: Non-itemizer is eligible
   period: 2021
   input:
     tax_unit_itemizes: false
