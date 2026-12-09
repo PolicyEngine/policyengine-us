@@ -47,7 +47,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
-from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
@@ -3386,7 +3385,7 @@ def _move_inputs_to_pre_response_variables(simulation):
         for known_period in holder.get_known_periods():
             array = holder.get_array(known_period)
             simulation.set_input(pre_response, known_period, array)
-            delete_input_values(holder, known_period)
+            holder.delete_arrays(known_period)
 
 
 def _sync_input_variables(simulation):
@@ -3446,8 +3445,12 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and remove inputs that exist only in the reform.
+    # restore those bindings and drop holders and inputs the baseline policy
+    # cannot use, as core does for the baseline it builds.
     rebuilt._rebind_holders()
+    # As core's own baseline, this one runs under another system than the
+    # simulation whose list of input variables it copied, so it keeps its own.
+    rebuilt.input_variables = list(rebuilt.input_variables)
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt
     # The rebuilt arm keeps that branch's policy and so its SPM provider.
@@ -4294,12 +4297,9 @@ def _ltci_set_input_per_person(
 
     bn = simulation.branch_name
 
-    try:
-        from policyengine_core.holders.helpers import (
-            get_stored_input as _core_get_stored_input,
-        )
-    except ImportError:
-        _core_get_stored_input = None
+    from policyengine_core.holders.helpers import (
+        get_stored_input as _core_get_stored_input,
+    )
 
     def _own_branch_input_periods(holder_obj, b_name):
         refresh_only = getattr(holder_obj, "_ltss_formula_refresh_only", ())
@@ -4321,9 +4321,8 @@ def _ltci_set_input_per_person(
                         and (b_name, sp) not in refresh_only
                         and not (callable(is_der) and is_der(sp, b_name))
                     ):
-                        if _core_get_stored_input is not None:
-                            if _core_get_stored_input(holder_obj, sp, b_name) is None:
-                                continue
+                        if _core_get_stored_input(holder_obj, sp, b_name) is None:
+                            continue
                         out_ps.add(sp)
         if not used_storage:
             if b_name == "default":
@@ -4336,21 +4335,7 @@ def _ltci_set_input_per_person(
         return out_ps
 
     def _own_branch_input_array(holder_obj, p_in, b_name):
-        if _core_get_stored_input is not None:
-            return _core_get_stored_input(holder_obj, p_in, b_name)
-        for storage in (
-            getattr(holder_obj, "_memory_storage", None),
-            getattr(holder_obj, "_disk_storage", None),
-        ):
-            if storage is None:
-                continue
-            is_der = getattr(storage, "is_derived", None)
-            if callable(is_der) and is_der(p_in, b_name):
-                continue
-            arr = storage.get(p_in, b_name)
-            if arr is not None:
-                return arr
-        return None
+        return _core_get_stored_input(holder_obj, p_in, b_name)
 
     after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
     sub_months = []
@@ -6075,11 +6060,10 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_tax_benefit_system = CountryTaxBenefitSystem
     default_tax_benefit_system_instance = system
     default_dataset = DEFAULT_DATASET
-    # Microdata stays in its base year: core labels a dataset without its own
-    # year with the default input period, and values are not uprated for it.
-    default_dataset_year = _DEFAULT_TIME_PERIOD
     default_role = "member"
     default_calculation_period = _DEFAULT_TIME_PERIOD
+    # Microdata stays in its base year: core labels a dataset without its own
+    # year with the default input period, and values are not uprated for it.
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
@@ -6104,8 +6088,6 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             # variable-centric loader.
             dataset = self.default_dataset
             kwargs["dataset"] = dataset
-        if dataset is not None and isinstance(dataset, str) and "cps_2023" in dataset:
-            self.default_input_period = 2023
 
         # Dataset interception for entity-level HDFStore format.
         #

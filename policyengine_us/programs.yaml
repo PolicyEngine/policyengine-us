@@ -1341,7 +1341,7 @@ programs:
         variable: ca_liheap_utility_heating
         parameter_prefix: gov.states.ca.csd.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 regular utility benefit on gas and electric accounts, which also pays homes without heating on either bill, plus Madera propane and fuel-oil heating (FY2026 local plan) and statewide wood heating from an approved delivery cost; other liquid-fuel service areas and vendor-service supplements are not modeled. Crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2026-FY2027 regular utility benefit on gas and electric accounts, which also pays homes without heating on either bill, plus statewide propane, fuel-oil and kerosene heating from the FY2027 county WPO base amounts (Madera's burden groups and priority minimum from its FY2026 local plan; elsewhere the provider's burden group is an input that defaults to group 1 and is clipped to the published groups 1-4) and statewide wood heating from an approved delivery cost; a household with a liquid-fuel or wood benefit is assumed to take that one payment instead of the utility benefit, because the applicant picks the bill; other local priority plans and vendor-service supplements are not modeled. Crisis, weatherization and equipment assistance are out of scope.
       - state: CO
         status: partial
         name: Colorado LEAP
@@ -1566,7 +1566,7 @@ programs:
         variable: ms_liheap
         parameter_prefix: gov.states.ms.mdhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 regular assistance for heating fuel and electric bills in any season, so it also covers cooling bills, using the published matrices as printed. Crisis assistance and energy equipment are out of scope.
+        notes: FY2026-FY2027 regular assistance for heating fuel and electric bills in any season, so it also covers cooling bills, and energy included in the rent under Rule 6.4, using the published matrices as printed. Crisis assistance and energy equipment are out of scope.
       - state: MT
         status: partial
         name: Montana LIHEAP
@@ -1606,7 +1606,7 @@ programs:
         variable: ne_liheap_cooling
         parameter_prefix: gov.states.ne.dhhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement and prior-air-conditioner routes, crisis assistance and air conditioner purchase or repair are out of scope.
+        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement route of 476 NAC 2-003(C) is modeled through has_medical_need_for_cooling. The prior-air-conditioner route of 2-003(D), crisis assistance and air conditioner purchase or repair are out of scope.
       - state: NH
         status: partial
         name: New Hampshire FAP
@@ -1700,7 +1700,7 @@ programs:
         full_name: Texas Comprehensive Energy Assistance Program
         variable: tx_ceap
         parameter_prefix: gov.states.tx.tdhca.ceap
-        notes: Models the Utility Assistance benefit, which also covers cooling bills under one yearly cap, with the 150% FPG income limit and the benefit maximums by poverty band confirmed in the FY2026 and FY2027 state plans, the alternative 60% SMI limit from the FY2024 state plan (applied through 2024), and categorical eligibility through TANF enrollment, SNAP eligibility, and SSI receipt. Not modeled - net rather than gross gambling winnings, the Medicare premium deduction from counted Social Security, and the exclusion of means-tested veterans' pensions from counted income (10 TAC 6.4(c))
+        notes: Models the Utility Assistance benefit, which also covers cooling bills under one yearly cap, with the 150% FPG income limit and the benefit maximums by poverty band confirmed in the FY2026 and FY2027 state plans, the alternative 60% SMI limit from the FY2024 state plan (applied through 2024), categorical eligibility through TANF enrollment, SNAP eligibility, and SSI receipt, and the six-bill limit for households without a Vulnerable Population member (10 TAC 6.309(i)(1)(C)). Not modeled - net rather than gross gambling winnings, the Medicare premium deduction from counted Social Security, and the exclusion of means-tested veterans' pensions from counted income (10 TAC 6.4(c))
       - state: UT
         status: partial
         name: Utah HEAT
