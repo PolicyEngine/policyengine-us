@@ -104,8 +104,8 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VT/VT-13-0002-MM1.pdf#page=24
     - title: Washington approved state plan S32 (WA-13-0030-MM), under age 19 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WA/WA-13-0030-MM.pdf#page=23
-    - title: Wisconsin approved state plan Mandatory Eligibility Groups page (WI-24-0005), adult group not elected
-      href: https://www.medicaid.gov/medicaid/spa/downloads/WI-24-0005.pdf#page=9
+    - title: Wisconsin BadgerCare Reform section 1115 demonstration approval (May 15, 2025), Table 1, childless adult population
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/wi-badgercare-reform-demo-approval-05152025.pdf#page=10
     - title: West Virginia approved state plan S32 (WV-15-0006), under age 19 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=27
     - title: Wyoming approved state plan Mandatory Eligibility Groups page (WY-23-0003), adult group not elected
@@ -128,6 +128,9 @@ metadata:
 #   page.
 # - Utah covers the adult group under a section 1115 demonstration and not
 #   under its state plan, so its age comes from the state's policy manual.
+# - Wisconsin's state plan does not elect the adult group. Its section 1115
+#   demonstration covers childless adults to 100% of the poverty line, so
+#   the age applies there and comes from the demonstration's terms.
 # Not settled: Alaska's S32 page, effective 2015-09-01, selects "Under age
 # 21". Alaska's MAGI Medicaid Manual 816-1 D applies the requirement to
 # "dependent children", defined as under 18, or 18 and a full-time student.
@@ -309,9 +312,13 @@ VT:
 # Sourced: Washington's S32 page selects "Under age 19".
 WA:
   2014-01-01: 19
-# Moot: Wisconsin's Mandatory Eligibility Groups page, effective 2024-01-01,
-# selects "No" for the adult group. Wisconsin's section 1115 demonstration
-# covers adults who have no dependent child under 19 living with them.
+# Sourced from the section 1115 demonstration: Wisconsin's Mandatory
+# Eligibility Groups page (WI-24-0005), effective 2024-01-01, selects "No"
+# for the adult group. Table 1 of the BadgerCare Reform demonstration's terms
+# covers childless adults, who "may have children, but do not qualify as a
+# parent or caretaker relative (e.g., either the children are not currently
+# living with them or those children living with them are 19 years of age or
+# older)".
 WI:
   2014-01-01: 19
 # Sourced: West Virginia's S32 page, effective 2015-07-01, selects "Under age
