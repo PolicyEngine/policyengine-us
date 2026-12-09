@@ -774,8 +774,8 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Core applies the reform to the system after the populations are
-        # built, and binds only the baseline branch it builds.
+        # Core applies the reform set to the system after building the
+        # populations, and does not bind them to the result.
         self._rebind_holders()
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
@@ -824,22 +824,24 @@ class SPMSimulationMixin:
     def _rebind_holders(self):
         """Bind this simulation and its branches to their own systems.
 
-        This package gives existing simulations other systems: ``clone``
-        copies the system, and the baseline ``system.py`` rebuilds and the
-        behavioural-response measurement branch are branches given the
-        baseline's. Their populations and holders still belong to the system
-        they were built under. Core's ``_bind_to_tax_benefit_system`` binds
-        them, as it binds the baselines core builds: it drops holders for
-        variables the system lacks or defines for another entity or the other
-        kind of ``ETERNITY`` storage, with their input records. Core does not
-        name the simulation on its system, which ``_isolate_parameter_tracing``
-        reads, so that is done here.
+        A simulation's populations and holders can belong to another system
+        than the one it ends up with: construction builds them before core
+        applies the reform set to the system, ``clone`` copies the system,
+        and the baseline ``system.py`` rebuilds and the behavioural-response
+        measurement branch are branches given the baseline's system. Core's
+        ``_bind_to_tax_benefit_system`` binds them, as it binds the baselines
+        core builds: it drops holders for variables the system lacks or
+        defines for another entity or the other kind of ``ETERNITY`` storage,
+        with their input records. Core does not name the simulation on its
+        system, which ``_isolate_parameter_tracing`` reads, so that is done
+        here.
 
         To be removed later: once this package stops giving existing
-        simulations another system (by using core's copy-on-write system
-        sharing) and stops copying the parameter tree's top node for each
-        traced simulation, nothing needs this, and core's private method is
-        not called from here.
+        simulations another system (core does not yet offer a way to share
+        one system between simulations whose policies differ) and stops
+        copying the parameter tree's top node for each traced simulation,
+        nothing needs this, and core's private method is not called from
+        here.
         """
         self._bind_to_tax_benefit_system()
         self._claim_tax_benefit_systems()

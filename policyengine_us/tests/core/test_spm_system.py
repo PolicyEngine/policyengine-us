@@ -837,6 +837,10 @@ def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
     assert changed.calculate("is_household_head", 2024)[0]
     assert "is_household_head" not in baseline.person._holders
     assert "is_household_head" not in baseline.input_variables
+    assert not any(
+        name == "is_household_head" for name, _, _ in baseline._user_input_keys
+    )
+    assert any(name == "is_household_head" for name, _, _ in changed._user_input_keys)
     assert baseline.input_variables is not changed.input_variables
     assert_bound_to_own_policy(baseline)
     assert not baseline.calculate("is_household_head", 2024)[0]
