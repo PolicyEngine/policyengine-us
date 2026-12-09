@@ -1,3 +1,14 @@
+## [2.188.0] - 2026-12-09
+
+### Added
+
+- Added Census Bureau money income for people, families and households, with the Appendix A income sources, a retirement withdrawal age test that reads an optional survey-age input (census_survey_age) and otherwise income-year age, and separate attribution for each group cash payment, with SSI state supplements going to members in proportion to their own amounts.
+
+### Fixed
+
+- Updated the CBO household income measures to net Medicare premiums from 2015, including the average Part D premium and the person's Part D income-related surcharge, subtract the premium tax credit, count corporate tax incidence in both market income and taxes, and include more retirement income, private cash income and means-tested programs.
+
+
 ## [2.187.6] - 2026-12-09
 
 ### Fixed
