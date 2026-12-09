@@ -1,1 +1,1 @@
-Sourced every state's Medicaid parent group elections for the 18-year-old full-time student option and the any-adult caretaker relative option from its approved state plan page S25, turning the student option on in 23 states and the any-adult option on in 7.
+Sourced every state's Medicaid parent group elections for the 18-year-old full-time student option and the any-adult caretaker relative option from its approved state plan page S25, turning the student option on in 28 states and the any-adult option on in 7.

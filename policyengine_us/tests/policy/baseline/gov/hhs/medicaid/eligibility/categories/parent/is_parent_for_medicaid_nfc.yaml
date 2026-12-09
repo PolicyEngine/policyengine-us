@@ -182,7 +182,7 @@
 # the transmittal numbers), so a parent living only with an 18-year-old
 # full-time secondary-school student cares for a dependent child. The
 # case tests the non-financial criteria and carries no income.
-- name: Case 7, parents living with an 18-year-old full-time secondary-school student in AK, AZ, CA, CO, CT, DC, DE, IA, ID, LA, ME, MI, NE, NH, NM, NY, OR, PA, RI, SD, UT, VA and VT meet the parent criteria.
+- name: Case 7, parents living with an 18-year-old full-time secondary-school student in AK, AZ, CA, CO, CT, DC, DE, HI, IA, ID, LA, MD, ME, MI, MN, MT, NE, NH, NM, NV, NY, OR, PA, RI, SD, UT, VA and VT meet the parent criteria.
   period: 2026
   input:
     people:
@@ -242,6 +242,14 @@
         is_tax_unit_dependent: true
         is_in_secondary_school: true
         is_full_time_student: true
+      parent_hi:
+        age: 45
+        is_tax_unit_head: true
+      student_hi:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
       parent_ia:
         age: 45
         is_tax_unit_head: true
@@ -266,6 +274,14 @@
         is_tax_unit_dependent: true
         is_in_secondary_school: true
         is_full_time_student: true
+      parent_md:
+        age: 45
+        is_tax_unit_head: true
+      student_md:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
       parent_me:
         age: 45
         is_tax_unit_head: true
@@ -278,6 +294,22 @@
         age: 45
         is_tax_unit_head: true
       student_mi:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mn:
+        age: 45
+        is_tax_unit_head: true
+      student_mn:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mt:
+        age: 45
+        is_tax_unit_head: true
+      student_mt:
         age: 18
         is_tax_unit_dependent: true
         is_in_secondary_school: true
@@ -302,6 +334,14 @@
         age: 45
         is_tax_unit_head: true
       student_nm:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_nv:
+        age: 45
+        is_tax_unit_head: true
+      student_nv:
         age: 18
         is_tax_unit_dependent: true
         is_in_secondary_school: true
@@ -385,22 +425,32 @@
         members: [parent_dc, student_dc]
       tax_unit_de:
         members: [parent_de, student_de]
+      tax_unit_hi:
+        members: [parent_hi, student_hi]
       tax_unit_ia:
         members: [parent_ia, student_ia]
       tax_unit_id:
         members: [parent_id, student_id]
       tax_unit_la:
         members: [parent_la, student_la]
+      tax_unit_md:
+        members: [parent_md, student_md]
       tax_unit_me:
         members: [parent_me, student_me]
       tax_unit_mi:
         members: [parent_mi, student_mi]
+      tax_unit_mn:
+        members: [parent_mn, student_mn]
+      tax_unit_mt:
+        members: [parent_mt, student_mt]
       tax_unit_ne:
         members: [parent_ne, student_ne]
       tax_unit_nh:
         members: [parent_nh, student_nh]
       tax_unit_nm:
         members: [parent_nm, student_nm]
+      tax_unit_nv:
+        members: [parent_nv, student_nv]
       tax_unit_ny:
         members: [parent_ny, student_ny]
       tax_unit_or:
@@ -439,6 +489,9 @@
       household_de:
         members: [parent_de, student_de]
         state_code: DE
+      household_hi:
+        members: [parent_hi, student_hi]
+        state_code: HI
       household_ia:
         members: [parent_ia, student_ia]
         state_code: IA
@@ -448,12 +501,21 @@
       household_la:
         members: [parent_la, student_la]
         state_code: LA
+      household_md:
+        members: [parent_md, student_md]
+        state_code: MD
       household_me:
         members: [parent_me, student_me]
         state_code: ME
       household_mi:
         members: [parent_mi, student_mi]
         state_code: MI
+      household_mn:
+        members: [parent_mn, student_mn]
+        state_code: MN
+      household_mt:
+        members: [parent_mt, student_mt]
+        state_code: MT
       household_ne:
         members: [parent_ne, student_ne]
         state_code: NE
@@ -463,6 +525,9 @@
       household_nm:
         members: [parent_nm, student_nm]
         state_code: NM
+      household_nv:
+        members: [parent_nv, student_nv]
+        state_code: NV
       household_ny:
         members: [parent_ny, student_ny]
         state_code: NY
@@ -492,6 +557,7 @@
     # households above.
     is_parent_for_medicaid_nfc:
       [
+        true, false, true, false, true, false, true, false, true, false,
         true, false, true, false, true, false, true, false, true, false,
         true, false, true, false, true, false, true, false, true, false,
         true, false, true, false, true, false, true, false, true, false,
