@@ -332,11 +332,12 @@ ME:
   # The MaineCare Eligibility Manual (part 3, section 2.1(V)) applies it with
   # state funds.
   # In model year 2023 this value also opens Maine's separate CHIP income
-  # band, which ended that year. The section's funding sentence provides the
-  # coverage "through the MaineCare program and the children's health
-  # insurance program"; its eligibility sentence, the department's bulletin of
-  # July 1, 2022 and the manual name Medicaid only. The age limit cannot open
-  # one test without the other.
+  # band, which ended that year. The section's funding sentence provides
+  # "state-funded medical assistance through the MaineCare program and the
+  # children's health insurance program"; its eligibility sentence, the
+  # department's bulletin of July 1, 2022 and the manual name Medicaid only.
+  # The model follows the funding sentence: the band is open, and
+  # chip_federal_share gives these children no federal match.
   # Candidate: us-me:medicaid-noncitizen-children-chip-band until registered.
   2021-01-01: 0
   2022-07-01: 21

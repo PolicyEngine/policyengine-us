@@ -10391,22 +10391,26 @@ candidates:
       established MaineCare eligibility groups for "children under 21 years of age who would be otherwise eligible for federal
       Medicaid benefits but are not eligible due to their immigration status". Neither names the children's health insurance
       program for children.
-  example: In 2023 an undocumented 8-year-old in a Maine family with income at 190% of the poverty guideline is above the
-    Medicaid limit for the child's age (162%) and inside the separate children's health insurance program band (213%). PE-US
-    passes the child on the CHIP immigration test, which matches the statute's funding sentence. Under its eligibility sentence,
-    the manual and the bulletin the child would not be covered.
+  example: In 2023 an undocumented 12-year-old in a Maine family of four with income at 191% of the poverty guideline is above
+    the Medicaid limit for the child's age (162%) and inside the separate children's health insurance program band (213%).
+    PE-US passes the child on the CHIP immigration test and gives the coverage no federal match, which follows the statute's
+    funding sentence. Under its eligibility sentence, the manual and the bulletin the child would not be covered.
   pe_us:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/regardless_of_immigration_status/child_age_limit.yaml
+    - policyengine_us/variables/gov/hhs/chip/chip_federal_share.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11893
-  state: open
-  note: 'Not ruled. PE-US sets Maine''s child_age_limit to 21 from 2022-07-01. Both is_medicaid_immigration_status_eligible.py
-    and is_chip_immigration_status_eligible.py read it, so the value cannot open the Medicaid test without the CHIP test.
-    The question affects model year 2023 only: Maine''s separate band in gov.hhs.chip.child.income_limit ends on 2023-03-28.
-    is_chip_immigration_status_eligible.yaml Cases 26 to 28 hold the CHIP side of this reading. A 2022 edition of the manual
-    was not found.'
+  state: ruled
+  note: 'Ruled 2026-12-09 for the statute''s funding sentence by the project lead for the Medicaid fixes: the 2023 children''s
+    health insurance program band stays open, with state-only funding. The statute provides the assistance through both MaineCare
+    and the children''s health insurance program for residents excluded because of immigration status. PE-US sets Maine''s
+    child_age_limit to 21 from 2022-07-01. Both is_medicaid_immigration_status_eligible.py and is_chip_immigration_status_eligible.py
+    read it, and chip_federal_share.py gives no federal share to a child in the CHIP child category who fails the federal
+    immigration test. The question affects model year 2023 only: Maine''s separate band in gov.hhs.chip.child.income_limit
+    ends on 2023-03-28. chip_federal_share.yaml Case 10 and is_chip_immigration_status_eligible.yaml Cases 26 to 28 hold this
+    reading. A 2022 edition of the manual was not found.'
 - id: us-nj:school-meals-income-limit-carryforward
   program: school-meals
   years:
