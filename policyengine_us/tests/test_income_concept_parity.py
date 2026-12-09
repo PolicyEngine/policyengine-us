@@ -385,6 +385,15 @@ SCHOOL_MEAL_SHARE = (
     "allocates the net school meal subsidy by the value of breakfast and "
     "lunch at a single price tier, using separate free and reduced-price tiers"
 )
+SOCIAL_SECURITY_LEVERS = (
+    "applies the benefit levers to its own benefit type's base, reading that "
+    "type's base, source and factors by names built from the type"
+)
+SOCIAL_SECURITY_LEVERS_LESS_GPO = (
+    f"{SOCIAL_SECURITY_LEVERS}, then subtracts its part of the Government "
+    "Pension Offset; it reads the dependents and survivors benefits before "
+    "the offset, and their entitlement dates, only to split the offset"
+)
 FORMULA_READS = {
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
@@ -432,6 +441,10 @@ FORMULA_READS = {
     "sd_ssp_care": OFFSET,
     "sd_ssp_independent": INCOME_TEST,
     "snap_emergency_allotment": TOP_UP,
+    "social_security_dependents": SOCIAL_SECURITY_LEVERS_LESS_GPO,
+    "social_security_disability": SOCIAL_SECURITY_LEVERS,
+    "social_security_retirement": SOCIAL_SECURITY_LEVERS,
+    "social_security_survivors": SOCIAL_SECURITY_LEVERS_LESS_GPO,
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
     "ut_dws_ssp": SPLITS,
@@ -514,15 +527,25 @@ RULED_READS = {
 # constant lists. ia_ssa and sd_ssp_independent loop over SSI's earned and
 # unearned income sources to test for other income. The school meal formulas
 # read school_meal_{meal}_tier and school_meal_child_{meal}_tier for breakfast
-# and lunch to allocate the subsidy by meal and tier. The
-# scan cannot see which variables these reads reach, so a formula that starts
-# to read by a computed name needs a reading first.
+# and lunch to allocate the subsidy by meal and tier. The four Social Security
+# benefits read social_security_{type}_base, _source, _joint_cola_factor,
+# _pia_ratio_factor and _payable_factor for their own type through
+# benefit_with_levers. Through government_pension_offsets, dependents and
+# survivors also read both of their benefits before the Government Pension
+# Offset and both types' _entitlement_year and _entitlement_month, to split the
+# offset, and each subtracts its own part. The scan cannot see which variables
+# these reads reach, so a formula that starts to read by a computed name needs
+# a reading first.
 READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
     "free_school_meals",
     "ia_ssa",
     "reduced_price_school_meals",
     "sd_ssp_independent",
+    "social_security_dependents",
+    "social_security_disability",
+    "social_security_retirement",
+    "social_security_survivors",
 }
 # Helpers that combine a value across people without add or .sum: a
 # couple's total, a spouse's value or a filing unit's total. The scan counts a
