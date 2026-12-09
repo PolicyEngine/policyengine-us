@@ -1429,16 +1429,29 @@ class TestZeroUpratingIndex:
 
 # The default horizon comes from CPI-U's shipped file. Rent uprates by CPI-U
 # less food and energy (``MICRODATA_UPRATING_OVERRIDES``), so these tests
-# give their mock rent CPI-U itself, to see the replacement's values age it.
+# drop rent's override and give their mock rent CPI-U itself, to see the
+# replacement's values age it.
 CPI_U_UPRATING = "gov.bls.cpi.cpi_u"
 
 
+def _rent_on_its_own_uprating(monkeypatch):
+    """Drop rent's override, so the mock rent uprates by its variable's own
+    index."""
+    from policyengine_us.data import economic_assumptions
+
+    overrides = dict(economic_assumptions.MICRODATA_UPRATING_OVERRIDES)
+    overrides.pop("rent", None)
+    monkeypatch.setattr(economic_assumptions, "MICRODATA_UPRATING_OVERRIDES", overrides)
+
+
 class TestDefaultHorizon:
-    def test_an_in_memory_cpi_u_keeps_the_shipped_horizon(self):
+    def test_an_in_memory_cpi_u_keeps_the_shipped_horizon(self, monkeypatch):
         """A reform can replace gov.bls.cpi.cpi_u with a Parameter that has
         no YAML file. The default horizon stays the shipped file's, and the
         replacement's values still age a variable uprated by CPI-U."""
         from policyengine_us.system import system as default_system
+
+        _rent_on_its_own_uprating(monkeypatch)
 
         shipped = _get_default_end_year(default_system)
         cpi = {
@@ -1670,7 +1683,7 @@ class TestZeroInTheLastStoredYear:
 
 
 class TestDefaultHorizonFromTheShippedFile:
-    def test_a_file_backed_cpi_u_keeps_the_shipped_horizon(self, tmp_path):
+    def test_a_file_backed_cpi_u_keeps_the_shipped_horizon(self, tmp_path, monkeypatch):
         """A reform can replace gov.bls.cpi.cpi_u with a Parameter read from
         another YAML file, here one that ends in 2030. The default horizon
         stays the shipped file's, and the replacement's values still age a
@@ -1679,6 +1692,8 @@ class TestDefaultHorizonFromTheShippedFile:
         from policyengine_core.parameters import Parameter
 
         from policyengine_us.system import system as default_system
+
+        _rent_on_its_own_uprating(monkeypatch)
 
         shipped = _get_default_end_year(default_system)
         cpi = {
