@@ -36,6 +36,8 @@ metadata:
       href: https://www.cms.gov/newsroom/fact-sheets/2025-medicare-parts-b-premiums-and-deductibles
     - title: 2026 Medicare Parts A & B Premiums and Deductibles
       href: https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles
+    - title: CY 2027 Medicare Part A premiums for the uninsured aged and certain disabled individuals (91 FR 74556)
+      href: https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23604.pdf#page=1
 values:
   2015-01-01: 407
   2016-01-01: 411
@@ -49,3 +51,4 @@ values:
   2024-01-01: 505
   2025-01-01: 518
   2026-01-01: 565
+  2027-01-01: 597
