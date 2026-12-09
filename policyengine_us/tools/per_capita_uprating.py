@@ -369,24 +369,136 @@ def series_read_but_missing(paths, parameters) -> set[str]:
     return totals
 
 
-def refuse_direct_writes(parameters) -> None:
-    """Raise if a reform wrote to a derived per-capita series.
+class DerivedSeriesWriteError(ValueError):
+    """A reform wrote to a series this module derives from a national total.
 
     The series are rebuilt from their totals after every reform, so a value a
-    reform sets on one would be replaced without notice. Core marks a
-    parameter it updates as modified; the series this module builds are not.
+    reform set on one would be replaced without notice.
     """
-    written = {
-        path: series.metadata[DERIVED_FROM]
-        for path, series in sorted(derived_per_capita_series(parameters).items())
-        if getattr(series, "modified", False)
-    }
-    if written:
-        raise ValueError(
+
+    def __init__(self, written: dict[str, str]):
+        self.written = dict(written)
+        super().__init__(
             f"A reform set {sorted(written)}, which PolicyEngine derives from "
             f"{sorted(set(written.values()))} over population and rebuilds after "
             "every reform. Reform the national total instead."
         )
+
+
+def marked_per_capita_series(parameters) -> dict[str, str]:
+    """The derived series ``Parameter.update`` marked modified, each with its
+    total. The series this module builds are never marked."""
+    return {
+        path: series.metadata[DERIVED_FROM]
+        for path, series in sorted(derived_per_capita_series(parameters).items())
+        if getattr(series, "modified", False)
+    }
+
+
+def refuse_direct_writes(parameters) -> None:
+    """Raise if ``Parameter.update`` marked a derived series modified.
+
+    Used for a supplied system: core builds a ``Reform`` instance before
+    policyengine-us sees it, so there is no earlier state to compare with
+    (``written_per_capita_series``).
+    """
+    written = marked_per_capita_series(parameters)
+    if written:
+        raise DerivedSeriesWriteError(written)
+
+
+def _reform_dictionaries(reform):
+    """The parameter dictionaries ``reform`` applies: itself if it is one, the
+    one a ``Reform.from_dict`` class holds, and each tuple member's."""
+    if isinstance(reform, tuple):
+        for member in reform:
+            yield from _reform_dictionaries(member)
+    elif isinstance(reform, dict):
+        yield reform
+    elif isinstance(getattr(reform, "parameter_values", None), dict):
+        yield reform.parameter_values
+
+
+def refuse_series_keys(parameters, reform) -> None:
+    """Raise, before any of ``reform`` applies, if a reform dictionary in it
+    names a series derived in ``parameters``."""
+    written = {}
+    for values in _reform_dictionaries(reform):
+        for key in values:
+            node = _find(parameters, str(key))
+            total = getattr(node, "metadata", {}).get(DERIVED_FROM)
+            if total:
+                written[str(key)] = total
+    if written:
+        raise DerivedSeriesWriteError(written)
+
+
+def per_capita_series_state(parameters) -> dict[str, Parameter]:
+    """A copy of each derived series in ``parameters``, by path, that later
+    writes to the tree do not reach."""
+    return {
+        path: detached_copy(series)
+        for path, series in derived_per_capita_series(parameters).items()
+    }
+
+
+def _same_series(series: Parameter, other: Parameter) -> bool:
+    return _series_values(series) == _series_values(other) and all(
+        series.metadata.get(key) == other.metadata.get(key) for key in ("unit", "label")
+    )
+
+
+def written_per_capita_series(parameters, before, *also_earlier) -> dict[str, str]:
+    """The derived series in ``parameters`` a reform wrote, each with its total.
+
+    ``before`` maps each path to the series as it stood before the reform
+    (``per_capita_series_state``, or the series of a tree the reform could
+    reach only through a copy). ``also_earlier`` are other states a series
+    may have been copied from. A series was written if ``before`` held it, it
+    matches none of those states, and it no longer holds its total over
+    population. A reform to a total or to population leaves the series as
+    they were until they are rebuilt, and a series that holds its total over
+    population loses nothing when it is rebuilt.
+    """
+    population = _find(parameters, POPULATION_PATH)
+    written = {}
+    for path, series in derived_per_capita_series(parameters).items():
+        if path not in before:
+            continue
+        if any(
+            path in state and _same_series(series, state[path])
+            for state in (before, *also_earlier)
+        ):
+            continue
+        total_path = series.metadata[DERIVED_FROM]
+        total = _find(parameters, total_path)
+        if (
+            total is not None
+            and population is not None
+            and _series_is_current(series, total_path, total, population)
+        ):
+            continue
+        written[path] = total_path
+    return written
+
+
+def refresh_existing_per_capita_series(parameters) -> bool:
+    """Rebuild each derived series already in ``parameters`` from its total
+    over population, leaving a current one in place. Adds no series and
+    touches no variable. Returns whether any series was replaced.
+
+    Construction calls this after each reform it applies, as core's
+    application of the reform after construction does through
+    ``refresh_per_capita_series_after_reform``, so a reform, or a later member
+    of a tuple, that reads a series after another reforms its total reads the
+    same values on every application.
+    """
+    changed = False
+    for series in list(derived_per_capita_series(parameters).values()):
+        changed |= _add_per_capita_parameter(
+            parameters, series.metadata[DERIVED_FROM], keep_unchanged=True
+        )
+    return changed
 
 
 def stale_per_capita_series(parameters) -> list[str]:
@@ -534,6 +646,7 @@ def check_per_capita_series_is_current(parameters, total_path: str, period: str)
 
 __all__ = [
     "DERIVED_FROM",
+    "DerivedSeriesWriteError",
     "NATIONAL_TOTAL_PREFIXES",
     "POPULATION_PATH",
     "PER_CAPITA_SUFFIX",
@@ -544,9 +657,13 @@ __all__ = [
     "derived_series_path",
     "detached_copy",
     "is_national_total_path",
+    "marked_per_capita_series",
     "per_capita_nodes_unchanged",
     "refuse_direct_writes",
     "per_capita_path",
+    "per_capita_series_state",
+    "refresh_existing_per_capita_series",
+    "refuse_series_keys",
     "remove_per_capita_series",
     "restore_child_order",
     "per_capita_targets",
@@ -554,4 +671,5 @@ __all__ = [
     "series_read_but_missing",
     "stale_per_capita_series",
     "total_uprated_inputs",
+    "written_per_capita_series",
 ]
