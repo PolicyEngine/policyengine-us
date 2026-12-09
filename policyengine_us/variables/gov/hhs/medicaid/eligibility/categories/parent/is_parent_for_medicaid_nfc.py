@@ -32,8 +32,8 @@ class is_parent_for_medicaid_nfc(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         is_dependent = person("is_tax_unit_dependent", period)
         # A dependent child is under the state's age limit (the 42 CFR
-        # 435.4 under-18 floor; Georgia and Kansas operate under-19 rules)
-        # or, in states electing the 42 CFR 435.4 student option per their
+        # 435.4 under-18 floor, or 19 where the state's own rules cover
+        # any child under 19; see age_limit.yaml) or, in states electing the 42 CFR 435.4 student option per their
         # state plan S25 page or manual, an 18-year-old full-time student
         # under the student age limit. The is_full_time_student proxy is
         # broader than the regulation's "full-time student in a secondary
