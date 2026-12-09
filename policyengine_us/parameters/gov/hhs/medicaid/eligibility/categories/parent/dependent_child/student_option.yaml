@@ -345,10 +345,12 @@ NM:
 # effective 01/01/2015; unchanged from NV-13-0024-MM; the page in
 # force prints that number as 13-0024-MM1). Medical Assistance Manual
 # A-200, November 2024, defines a dependent child as "up to the age of
-# 19" with no student condition. An 18-year-old full-time student
-# counts under either text, so the value follows the page. Whether an
-# 18-year-old who is not a student counts is the age_limit.yaml
-# question; that file holds 18 for Nevada.
+# 19" with no student condition, and says the definition "is used in
+# determining relationship and eligibility for the parent/caretaker
+# group". An 18-year-old full-time student counts under either text,
+# so the value follows the page. Whether an 18-year-old who is not a
+# student counts is the age_limit.yaml question; that file holds 18
+# for Nevada.
 # Candidate: us-nv:medicaid-parent-dependent-child-age until registered.
 NV:
   2014-01-01: true

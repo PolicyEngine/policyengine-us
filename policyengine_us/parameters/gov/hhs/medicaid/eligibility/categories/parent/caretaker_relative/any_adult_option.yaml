@@ -78,6 +78,8 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=13
     - title: Nevada approved state plan S25 (NV-15-0002-MM1), any-adult caretaker option unchecked
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+    - title: Nevada Medical Assistance Manual B-110 - list of caretakers ends "An adult with whom the child is living"
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-100_MAGI_Medical_Categories_Mar_17.pdf#page=2
     - title: New York approved state plan S25 (NY-13-0053-MM1), any-adult caretaker option not selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0053-MM1.pdf#page=14
     - title: Ohio approved state plan S25 (OH-16-0030), any-adult caretaker option not selected
@@ -297,7 +299,14 @@ NM:
 # Sourced: Nevada's S25 checks the domestic partner and other
 # relatives options and leaves the any-adult option unchecked
 # (NV-15-0002-MM1, effective 01/01/2015; unchanged from NV-13-0024-MM;
-# the page in force prints that number as 13-0024-MM1).
+# the page in force prints that number as 13-0024-MM1). Medical
+# Assistance Manual B-110, April 2025, ends its list of caretakers
+# with "An adult with whom the child is living and who assumes primary
+# responsibility for the dependent child's care", under a lead-in that
+# covers "A relative of a dependent child by blood, adoption, or
+# marriage". The value follows the S25, through which a state elects
+# the option.
+# Candidate: us-nv:medicaid-caretaker-relative-any-adult until registered.
 NV:
   2014-01-01: false
 # Sourced: New York's S25 selects no caretaker relative option

@@ -5738,6 +5738,9 @@ candidates:
   - kind: manual
     citation: Nevada Medical Assistance Manual A-200, November 2024, PDF page 3
     url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/A-200_Definitions_and_Acronyms_Nov_24_ADA.pdf#page=3
+  - kind: manual
+    citation: Nevada Medical Assistance Manual B-110, MTL 05/25 (April 2025), PDF page 2
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-100_MAGI_Medical_Categories_Mar_17.pdf#page=2
   - kind: form
     citation: Transmittal form CMS-179 for NV-15-0002-MM1, box 10, PDF page 3
     url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=3
@@ -5745,10 +5748,11 @@ candidates:
     statute: No statute or state regulation is supplied; S25 covers the parents and caretaker relatives of dependent
       children under 18 and checks the option for 18-year-olds who "are full-time students in a secondary school
       or the equivalent level of vocational or technical training".
-    other: Manual A-200 reads "Dependent Child/Children - a child or dependent child up to the age of 19." The amendment's
-      transmittal form reads "Removed the first option under 'Parents and Other Caretaker Relatives' regarding the
-      requirement for the child(ren) to be enrolled in school full-time", yet the approved page shows the option
-      checked.
+    other: Manual A-200 reads "Dependent Child/Children - a child or dependent child up to the age of 19. A dependent
+      child is used in determining relationship and eligibility for the parent/caretaker group." Manual B-110, the
+      group's own section, covers "A relative of a dependent child" and sets no age. The amendment's transmittal
+      form reads "Removed the first option under 'Parents and Other Caretaker Relatives' regarding the requirement
+      for the child(ren) to be enrolled in school full-time", yet the approved page shows the option checked.
   example: A Nevada parent whose only child is an 18-year-old who has left school is in the parent group under Manual
     A-200 and is not under S25.
   pe_us:
@@ -5763,8 +5767,52 @@ candidates:
     the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
     not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
     option follows S25. The plain age is open. The project lead''s provisional pick is 19, pending confirmation
-    of the cutoff in the manual section for the parent and caretaker relative group; A-200 is the definitions chapter.
-    Only the current texts were read, and the model applies the same reading to every year from 2014.'
+    of the cutoff in the regular caretaker group. A-200''s definition names that group, and B-110 sets no age of
+    its own. Only the current texts were read, and the model applies the same reading to every year from 2014.'
+- id: us-nv:medicaid-caretaker-relative-any-adult
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is an adult who lives with and cares for an unrelated child, such as a foster child, a caretaker relative
+    for Nevada's parent and caretaker relative group, as the last item of the Medical Assistance Manual's list reads,
+    or only a relative or a relative's domestic partner, as the approved state plan elects?
+  sources:
+  - kind: plan
+    citation: Nevada approved state plan S25 (NV-15-0002-MM1), approved 05/07/2015, effective 01/01/2015
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 435.4, caretaker relative, paragraph (3)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: manual
+    citation: Nevada Medical Assistance Manual B-110, MTL 05/25 (April 2025), PDF page 2
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-100_MAGI_Medical_Categories_Mar_17.pdf#page=2
+  - kind: manual
+    citation: Nevada Medical Assistance Manual A-200, MTL 10/24 (November 2024), PDF page 2
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/A-200_Definitions_and_Acronyms_Nov_24_ADA.pdf#page=2
+  readings:
+    statute: No statute or state regulation is supplied; 42 CFR 435.4 paragraph (3) lets a state include "an adult
+      with whom the child is living and who assumes primary responsibility for the dependent child's care", and
+      S25 leaves that option unchecked while checking the domestic partner and other relatives options.
+    other: Manual B-110 covers "A relative of a dependent child by blood, adoption, or marriage with whom the child
+      is living, who assumes primary responsibility for the child's care, and who is one of the following", and
+      the list ends "An adult with whom the child is living and who assumes primary responsibility for the dependent
+      child's care." Manual A-200, MTL 10/24 (November 2024), defines a caretaker relative with the same lead-in
+      and no such item.
+  example: A Nevada adult who lives with and cares for an unrelated 8-year-old foster child is a caretaker under
+    the last item of Manual B-110's list and is not a caretaker relative under S25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/caretaker_relative/any_adult_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: 'PolicyEngine follows S25: Nevada''s any-adult option is off, as on main before pull request 11889, which
+    read the manual. The project lead''s general rule of 2026-12-09 takes a state''s election from its approved
+    plan and records the state''s own text beside it; no ruling names this item. The manual''s lead-in limits the
+    list to relatives by blood, adoption or marriage, and its definitions chapter omits the item, so the item may
+    add no one. Only the current manual was read, and the model applies the same reading to every year from 2014.'
 - id: us-ks:snap-crop-share-farm-rent-classification
   program: snap
   years:
