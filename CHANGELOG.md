@@ -1,3 +1,10 @@
+## [2.195.2] - 2026-12-09
+
+### Fixed
+
+- Use dollar-standard conversions for the 2021-2023 Medicaid parent and caretaker income limits in Florida, North Carolina, South Dakota, Tennessee, Texas and Wyoming, carry South Dakota's standard through 2026, apply North Carolina's (2021-2023) and South Dakota's (2021 onward) dollar standards for each household size, apply Tennessee's dollar schedule through May 2024 and its 100% FPL standard from June 2024, and add the Texas two-parent income standard for married parents in one Medicaid household.
+
+
 ## [2.195.1] - 2026-12-09
 
 ### Fixed
