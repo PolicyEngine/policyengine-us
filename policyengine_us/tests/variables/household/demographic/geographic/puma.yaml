@@ -1,7 +1,7 @@
-- name: PUMA defaults to empty string
+- name: PUMA derives from deterministic state anchor
   period: 2024
   input:
     state_fips: 36
   output:
     puma:
-      - ""
+      - "02001"

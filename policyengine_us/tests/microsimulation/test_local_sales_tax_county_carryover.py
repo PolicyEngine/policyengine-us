@@ -31,12 +31,13 @@ def test_local_sales_tax_uses_county_carried_from_dataset_year():
     )
     simulation.set_input("tax_unit_size", year, np.ones(len(COUNTY_FIPS)))
 
-    assert ("county", simulation.branch_name, as_period(DATASET_YEAR)) in (
+    assert ("block_geoid", simulation.branch_name, as_period(DATASET_YEAR)) in (
         simulation._user_input_keys
     )
     assert simulation.calculate("county", year).iloc[1] == "KINGS_COUNTY_NY"
+    assert simulation.calculate("county_fips", year).iloc[1] == "36047"
     assert not any(
-        name == "county" and input_period == as_period(year)
+        name in ("block_geoid", "county") and input_period == as_period(year)
         for name, _, input_period in simulation._user_input_keys
     )
 

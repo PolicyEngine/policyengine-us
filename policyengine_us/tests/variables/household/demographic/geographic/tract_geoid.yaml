@@ -1,7 +1,7 @@
-- name: Tract GEOID defaults to empty string
+- name: Tract GEOID derives from deterministic state anchor
   period: 2024
   input:
     state_fips: 36
   output:
     tract_geoid:
-      - ""
+      - "36001000100"

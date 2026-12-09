@@ -1,7 +1,7 @@
-- name: ZCTA defaults to empty string
+- name: ZCTA derives from deterministic state anchor
   period: 2024
   input:
     state_fips: 36
   output:
     zcta:
-      - ""
+      - "12204"

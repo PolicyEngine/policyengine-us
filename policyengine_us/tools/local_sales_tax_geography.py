@@ -61,7 +61,30 @@ def _supplied_input(household, period, name):
     keys = _input_keys(simulation)
     if _stored_input(simulation, holder, period, keys):
         return values
-    if name == "county" and simulation.is_over_dataset:
+    if name in ("in_yonkers", "in_nyc"):
+        # Explicit city flags entered for an earlier year carry forward when
+        # no newer input overrides them on this branch.
+        if any(
+            key_name == name and key_period == period
+            for key_name, _, key_period in keys
+        ):
+            return None
+        source_periods = sorted(
+            {
+                p
+                for key_name, _, p in keys
+                if key_name == name and p.start < period.start
+            },
+            key=lambda p: (p.start, p.stop, str(p)),
+            reverse=True,
+        )
+        for source_period in source_periods:
+            if not _is_known(simulation, name, source_period):
+                continue
+            if not _stored_input(simulation, holder, source_period, keys):
+                return None
+            return household(name, source_period)
+    if name in ("county", "county_fips") and simulation.is_over_dataset:
         # The county formula carries stored county data into later dataset
         # years. Core caches that result as calculated, not as a new input.
         # A calculated value shadowing an input for this year still wins.
@@ -107,7 +130,16 @@ def _county_fips_codes():
 def sales_tax_location(household, period):
     state = pd.Series(household("state_code_str", period)).astype(str)
     state_fips = state.map(state_fips_by_state_code()).fillna("")
-    county = pd.Series(household("county_fips", period)).astype(str)
+    supplied_county_fips = _supplied_input(household, period, "county_fips")
+    if supplied_county_fips is not None:
+        county = (
+            pd.Series(np.asarray(supplied_county_fips))
+            .astype(str)
+            .str.strip()
+            .str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
+        )
+    else:
+        county = pd.Series([""] * len(state), index=state.index, dtype=str)
     county = county.where(county.str.fullmatch(r"\d{1,5}"), "").str.zfill(5)
     valid_counties = _county_fips_codes()
     county = county.where(
@@ -132,6 +164,36 @@ def sales_tax_location(household, period):
             enum_county = enum_county.where(enum_county.str[:2] == state_fips, "")
             county = county.where(county != "", enum_county)
 
+    if (county == "").any():
+        supplied_county_str = _supplied_input(household, period, "county_str")
+        if supplied_county_str is not None:
+            from policyengine_us.tools.geography.block_resolver import (
+                _county_lookup_tables,
+            )
+
+            name_to_fips, value_to_fips, _ = _county_lookup_tables()
+            str_counties = []
+            for raw_cs in np.asarray(supplied_county_str).tolist():
+                cs_s = (
+                    raw_cs.decode("utf-8")
+                    if isinstance(raw_cs, bytes)
+                    else str(raw_cs or "")
+                ).strip()
+                upper = cs_s.upper()
+                mapped = (
+                    name_to_fips.get(upper) or value_to_fips.get(upper)
+                    if upper and upper != "UNKNOWN"
+                    else None
+                )
+                str_counties.append(mapped or "")
+            str_county_series = pd.Series(str_counties, index=state.index, dtype=str)
+            str_county_series = str_county_series.where(
+                (str_county_series.str[:2] == state_fips)
+                & str_county_series.isin(valid_counties),
+                "",
+            )
+            county = county.where(county != "", str_county_series)
+
     place = pd.Series(household("place_fips", period)).astype(str)
     is_geoid = place.str.fullmatch(r"\d{7}")
     geoid_in_state = is_geoid & (place.str[:2] == state_fips)
@@ -139,12 +201,43 @@ def sales_tax_location(household, period):
     place = place.where(~is_geoid, place.str[2:].where(geoid_in_state, ""))
     place = place.where(place.str.fullmatch(r"\d{1,5}"), "").str.zfill(5)
     place = place.where(place != "00000", "")
+    _FLAG_EXPECTED_COUNTIES = {
+        "in_nyc": frozenset({"36005", "36047", "36061", "36081", "36085"}),
+        "in_yonkers": frozenset({"36119"}),
+    }
+    sim = household.simulation
+    sim_input_keys = _input_keys(sim)
+    county_at_period = any(
+        _stored_input(sim, sim.get_holder(v), period, sim_input_keys)
+        for v in ("county_fips", "county", "county_str")
+        if v in sim.tax_benefit_system.variables
+    )
+    place_at_period = (
+        "place_fips" in sim.tax_benefit_system.variables
+        and _stored_input(sim, sim.get_holder("place_fips"), period, sim_input_keys)
+    )
     for flag, code in (("in_nyc", "51000"), ("in_yonkers", "84000")):
-        if ((place == "") & (state == "NY")).any():
+        if (state == "NY").any():
             supplied_flag = _supplied_input(household, period, flag)
             if supplied_flag is not None:
-                inferred = (place == "") & (state == "NY") & supplied_flag
+                flag_at_period = _stored_input(
+                    sim, sim.get_holder(flag), period, sim_input_keys
+                )
+                inferred = (state == "NY") & np.asarray(supplied_flag, dtype=bool)
+                if not flag_at_period:
+                    inferred = inferred & ~block_known
+                    if place_at_period:
+                        inferred = inferred & ((place == "") | (place == code))
+                    if county_at_period:
+                        allowed_counties = _FLAG_EXPECTED_COUNTIES[flag]
+                        inferred = inferred & (
+                            (county == "") | county.isin(allowed_counties)
+                        )
                 place = place.where(~inferred, code)
+                if inferred.any():
+                    # An explicit post-init city flag override (e.g. set_input
+                    # on a branch) supersedes a coarse block's default county.
+                    county = county.where(~inferred, "")
     place_geoid = (state_fips + place).where(place != "", "")
     missing_county = county == ""
     if missing_county.any():

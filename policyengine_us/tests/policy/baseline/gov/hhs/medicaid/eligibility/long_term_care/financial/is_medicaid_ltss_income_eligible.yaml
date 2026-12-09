@@ -2372,14 +2372,14 @@
         medicaid_ltss_reported_interest_income: 5
         medicaid_ltss_unearned_income_deposited_to_qit: 5
         medicaid_ltss_exempt_unearned_income_deposited_to_qit: 5
-      co_missing_county_fails_10k:
+      co_state_only_resolves_to_adams_region1:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
         medicaid_ltss_non_delaware_assistance_unit_size: 1
         medicaid_ltss_reported_gross_unearned_income: 10_000
         medicaid_ltss_unearned_income_deposited_to_qit: 7_500
-      co_invalid_fips_fails_10k:
+      co_region4_alamosa_fails_10k:
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -2434,8 +2434,8 @@
       m2c: {members: [fl_irregular_earned_qit_no_double]}
       m2d: {members: [fl_regular_wages_qit_passes]}
       m3: {members: [fl_exempt_interest_qit_no_double]}
-      m4: {members: [co_missing_county_fails_10k]}
-      m5: {members: [co_invalid_fips_fails_10k]}
+      m4: {members: [co_state_only_resolves_to_adams_region1]}
+      m5: {members: [co_region4_alamosa_fails_10k]}
       m6: {members: [co_denver_float32_sum_at_ceiling]}
       m7: {members: [co_mixed_earned_unearned_qit_rejected]}
       m8: {members: [co_hospital_under_cap_passes]}
@@ -2453,13 +2453,13 @@
             fl_exempt_interest_qit_no_double,
           ]
         state_code: {2026: FL}
-      h_co_missing:
-        members: [co_missing_county_fails_10k]
+      h_co_state_only:
+        members: [co_state_only_resolves_to_adams_region1]
         state_code: {2026: CO}
-      h_co_bad_fips:
-        members: [co_invalid_fips_fails_10k]
+      h_co_alamosa:
+        members: [co_region4_alamosa_fails_10k]
         state_code: {2026: CO}
-        county_fips: {2026: "99999"}
+        county_fips: {2026: "08003"}
       h_co_denver:
         members:
           [
@@ -2480,7 +2480,7 @@
         2_995,
         2_970,
         2_980,
-        10_000,
+        2_500,
         10_000,
         11_522.44,
         3_100,
@@ -2496,7 +2496,7 @@
         false,
         true,
         true,
-        false,
+        true,
         false,
         false,
         false,

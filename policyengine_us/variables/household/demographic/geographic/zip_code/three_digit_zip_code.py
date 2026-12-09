@@ -13,4 +13,16 @@ class three_digit_zip_code(Variable):
         result = pd.Series("", index=zip_code.index, dtype=object)
         has_digits = digits.notna()
         result[has_digits] = digits[has_digits].str.zfill(5).str[:3]
-        return result.to_numpy(dtype=str)
+        out = result.to_numpy(dtype=str)
+        if not has_digits.all():
+            from policyengine_us.tools.geography.block_resolver import (
+                carry_preserved_zip3_codes,
+            )
+
+            out = carry_preserved_zip3_codes(
+                household.simulation,
+                period,
+                out,
+                household("block_geoid", period),
+            )
+        return out

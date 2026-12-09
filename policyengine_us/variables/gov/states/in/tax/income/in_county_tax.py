@@ -17,9 +17,9 @@ class in_county_tax(Variable):
         # County calculations are at the person level for each taxpayer in the law
         in_in = tax_unit.household("state_code_str", period) == "IN"
         county = tax_unit.household("county_str", period)
-        safe_county = where(in_in & (county != "UNKNOWN"), county, "ADAMS_COUNTY_IN")
-        rates = parameters(period).gov.states["in"].tax.income.county_rates
         in_valid_county = in_in & (county != "UNKNOWN")
+        safe_county = where(in_valid_county, county, "ADAMS_COUNTY_IN")
+        rates = parameters(period).gov.states["in"].tax.income.county_rates
         rate = np.zeros_like(county, dtype=float)
         rate[in_valid_county] = rates[safe_county[in_valid_county]]
         return rate * max_(0, tax_unit("in_agi", period))

@@ -111,10 +111,11 @@
     hud_utility_allowance: 298 * 12
     # Gross rent adds the utility allowance to the tenant-paid rent.
     hud_gross_rent: 12_000 + 298 * 12  # 15,576
-    # Denton has no encoded local payment standard, so it falls back to FMR.
-    pha_payment_standard: 23_172
+    # Denton County is in the Dallas-Fort Worth mandatory SAFMR metro; its
+    # deterministic 2020 block ZCTA applies the ZIP-level SAFMR ($30,600).
+    pha_payment_standard: 30_600
     hud_ttp: 3_600  # 30% of $12,000 adjusted income
-    hud_max_subsidy: 19_572  # payment standard - TTP = 23,172 - 3,600
+    hud_max_subsidy: 27_000  # payment standard - TTP = 30,600 - 3,600
     # HAP is bound here by (gross rent - TTP) = 15,576 - 3,600 = 11,976, which is
     # below the max subsidy. Because gross rent includes the $3,576 utility
     # allowance, HAP is $3,576 higher than it would be without it - this is the

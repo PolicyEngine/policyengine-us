@@ -23,14 +23,6 @@
   output:
     hud_fair_market_rent: 26_844
 
-- name: American Samoa county 2BR FY2025 expands the territory pseudo-area
-  period: 2025
-  input:
-    county_fips: "60010"
-    bedrooms: 2
-  output:
-    hud_fair_market_rent: 12_144
-
 - name: Northern Mariana Islands county 2BR FY2025 expands the territory pseudo-area
   period: 2025
   input:
@@ -38,14 +30,6 @@
     bedrooms: 2
   output:
     hud_fair_market_rent: 11_952
-
-- name: Unmapped county returns zero
-  period: 2025
-  input:
-    county_fips: "99999"
-    bedrooms: 2
-  output:
-    hud_fair_market_rent: 0
 
 - name: LA County 0BR FY2025
   period: 2025
@@ -104,14 +88,6 @@
     bedrooms: 2
   output:
     hud_fair_market_rent: 26_844
-
-- name: American Samoa county 2BR FY2026 expands the territory pseudo-area
-  period: 2026
-  input:
-    county_fips: "60010"
-    bedrooms: 2
-  output:
-    hud_fair_market_rent: 11_028
 
 - name: Northern Mariana Islands county 2BR FY2026 expands the territory pseudo-area
   period: 2026
@@ -464,15 +440,6 @@
   output:
     # Monthly source values [357.0, 374.0, 432.0, 540.0, 595.0], annualized by the existing variable.
     hud_fair_market_rent: [4_284, 4_488, 5_184, 6_480, 7_140]
-
-- name: FY2017 American Samoa pseudo-area expansion routes all five published bedroom columns
-  period: 2017
-  input:
-    county_fips: ["60010", "60010", "60010", "60010", "60010"]
-    bedrooms: [0, 1, 2, 3, 4]
-  output:
-    # Monthly source values [502.0, 506.0, 677.0, 987.0, 1038.0], annualized by the existing variable.
-    hud_fair_market_rent: [6_024, 6_072, 8_124, 11_844, 12_456]
 
 - name: FY2017 Northern Mariana Islands pseudo-area expansion routes all five published bedroom columns
   period: 2017

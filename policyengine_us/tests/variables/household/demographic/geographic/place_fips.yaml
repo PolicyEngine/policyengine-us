@@ -1,7 +1,7 @@
-- name: Place FIPS defaults to empty string
+- name: Place FIPS derives from deterministic state anchor
   period: 2024
   input:
     state_fips: 36
   output:
     place_fips:
-      - ""
+      - "01000"

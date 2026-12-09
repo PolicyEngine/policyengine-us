@@ -106,13 +106,14 @@
     # $56,956 / $113,912 = 0.5.
     tax_unit_income_ami_ratio: 0.5
 
-- name: Case 5, missing county has no AMI, so the ratio falls back to zero.
+- name: Case 5, a household with no geography uses the default California block in Alameda County.
   period: 2024
+  absolute_error_margin: 0.0001
   input:
     people:
       person1:
         age: 40
-        employment_income: 50_000
+        employment_income: 54_495
     tax_units:
       tax_unit:
         members: [person1]
@@ -120,7 +121,13 @@
       household:
         members: [person1]
   output:
-    tax_unit_income_ami_ratio: 0
+    # A household with no geography takes the default California block, in
+    # Alameda County (FIPS 06001). Its four-person AMI is $155,700 in HUD's
+    # FY2024 income limits.
+    ami: 155_700
+    # Adjusted AMI: $155,700 * 70% = $108,990.
+    # $54,495 / $108,990 = 0.5.
+    tax_unit_income_ami_ratio: 0.5
 
 - name: Case 6, an entered ratio overrides the formula.
   period: 2024

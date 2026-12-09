@@ -6,3 +6,6 @@ class in_denver(Variable):
     entity = Household
     definition_period = YEAR
     label = "Is in Denver County"
+
+    def formula(household, period, parameters):
+        return household("county_str", period) == "DENVER_COUNTY_CO"

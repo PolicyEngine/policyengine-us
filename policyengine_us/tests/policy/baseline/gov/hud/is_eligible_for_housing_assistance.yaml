@@ -23,7 +23,7 @@
 - name: Reported recipients remain eligible even outside the modeled pool.
   period: 2024
   input:
-    county_fips: "99999"
+    county_fips: "06037"
     hud_annual_income: 200_000
     spm_unit_tenure_type: OWNER_WITHOUT_MORTGAGE
     receives_housing_assistance: true

@@ -84,7 +84,7 @@ from policyengine_us.data.dataset_schema import (
     USMultiYearDataset,
 )
 
-from typing import Annotated
+from typing import Annotated, Any
 from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
@@ -1311,6 +1311,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     _social_security_input_compatibility = True
     _ltss_home_share_sync = True
     _ltss_input_sync = True
+    _us_geography_spine = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -1323,8 +1324,15 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         _PENDING_LTCI_MULTIDIM.set(None)
         import math
         import numpy as np
+        from policyengine_us.tools.geography.block_resolver import (
+            _PreprocessedUSSituation,
+            resolve_situation_geography,
+        )
 
+        already_resolved = isinstance(situation, _PreprocessedUSSituation)
         situation = infer_missing_marital_units(situation, default_period, self)
+        if not already_resolved:
+            situation = resolve_situation_geography(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -2627,7 +2635,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                 remapped_pending.append(entry)
                         pending_multidim = remapped_pending
                     if axes_changed:
-                        situation = dict(situation)
+                        # Copy with the input's own class: geography was
+                        # resolved above, and a plain dict would drop the
+                        # marker that stops the builder resolving it again.
+                        situation = type(situation)(situation)
                         if new_axes:
                             situation["axes"] = new_axes
                         else:
@@ -3376,6 +3387,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return clone_spm_system(self)
 
 
+from policyengine_us.tools.geography.block_resolver import (
+    install_geography_spine_sync,
+)
+
+install_geography_spine_sync()
+
+
 system = CountryTaxBenefitSystem()
 
 
@@ -3404,6 +3422,18 @@ def _sync_input_variables(simulation):
         *PRE_RESPONSE_INPUTS.values(),
         "state_code_str",
         "state_code",
+        "state_name",
+        "state_fips",
+        "county",
+        "county_str",
+        "county_fips",
+        "block_geoid",
+        "zip_code",
+        "zcta",
+        "place_fips",
+        "in_nyc",
+        "in_yonkers",
+        "in_wilmington",
     )
 
     def holds_input(variable):
@@ -3482,10 +3512,535 @@ def _backfill_state_code_from_str(simulation):
         # An explicit state_code (e.g. from a dataset or situation) wins.
         return
     state_code_str = simulation.get_holder("state_code_str")
-    for known_period in state_code_str.get_known_periods():
+    import numpy as np
+
+    from policyengine_us.tools.geography.block_resolver import (
+        _canon_state_code_for_scoping,
+    )
+
+    valid_state_codes = set(StateCode._member_map_.keys())
+    for known_period in list(state_code_str.get_known_periods()):
         array = state_code_str.get_array(known_period)
-        simulation.set_input("state_code", known_period, StateCode.encode(array))
+        if array is None:
+            continue
+        raw_vals = array.tolist() if hasattr(array, "tolist") else list(array)
+        vals = [
+            _canon_state_code_for_scoping(
+                v.decode("utf-8")
+                if isinstance(v, bytes)
+                else ("" if v is None else str(v))
+            )
+            for v in raw_vals
+        ]
+        if any(v in ("", "AA", "AE", "AP") or v not in valid_state_codes for v in vals):
+            continue
+        simulation.set_input(
+            "state_code", known_period, StateCode.encode(np.array(vals, dtype=str))
+        )
         state_code_str.delete_arrays(known_period)
+
+
+def _collect_dataset_null_flag_rows(
+    dataset: Any,
+) -> dict[tuple[str, str], set[int]]:
+    """Record row indices where boolean US geo flag columns are null/NA before Core coerces them to False."""
+    if dataset is None:
+        return {}
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo.countries.us import (
+        COUNTY_FLAG_CONDITIONS,
+        PLACE_FLAG_CONDITIONS,
+        STATE_FLAG_CONDITIONS,
+    )
+
+    flag_cols = (
+        set(COUNTY_FLAG_CONDITIONS)
+        | set(PLACE_FLAG_CONDITIONS)
+        | set(STATE_FLAG_CONDITIONS)
+    )
+    out: dict[tuple[str, str], set[int]] = {}
+
+    def _scan_df(yr_str: str, df: Any) -> None:
+        if df is None or not hasattr(df, "columns"):
+            return
+        for col in df.columns:
+            if col not in flag_cols:
+                continue
+            series = df[col]
+            na_mask = pd.isna(series).to_numpy()
+            if na_mask.any():
+                out[(yr_str, str(col))] = set(np.flatnonzero(na_mask).tolist())
+
+    if isinstance(dataset, USMultiYearDataset) and isinstance(dataset.datasets, dict):
+        for yr_k, ds_yr in dataset.datasets.items():
+            _scan_df(str(yr_k), getattr(ds_yr, "household", None))
+    elif isinstance(dataset, USSingleYearDataset):
+        _scan_df(str(dataset.time_period), getattr(dataset, "household", None))
+    return out
+
+
+def _record_loading_null_flag_rows(
+    sim: Any, variable_name: str, period: Any, value: Any
+) -> Any:
+    """Normalize US geography flag booleans and nullable state_fips before Core set_input.
+
+    - Decodes text/integer/nullable boolean geo flags via the shared geography
+      boolean parser (so ``"False"`` is False, never Python-truthy True), and
+      records NA row indices during dataset loading before substituting False.
+    - Normalizes nullable ``state_fips`` (e.g. pandas ``Int64`` with ``pd.NA``)
+      to int64 with the existing ``0`` unspecified sentinel before Core loads it.
+    """
+    from microcosm.geo import GeographyConflictError
+    from microcosm.geo.countries.us import (
+        COUNTY_FLAG_CONDITIONS,
+        PLACE_FLAG_CONDITIONS,
+        STATE_FLAG_CONDITIONS,
+        _parse_bool_flag,
+    )
+    from policyengine_us.tools.geography.block_resolver import (
+        GEOGRAPHY_CONSTRAINT_VARIABLES,
+    )
+
+    if getattr(sim, "_loading_dataset", False) and (
+        variable_name in GEOGRAPHY_CONSTRAINT_VARIABLES
+        and variable_name in sim.tax_benefit_system.variables
+        and getattr(
+            sim.tax_benefit_system.variables[variable_name], "possible_values", None
+        )
+        is not None
+    ):
+        import numpy as np
+        import pandas as pd
+
+        is_pd_ext = isinstance(
+            value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+        )
+        is_already_enum_arr = hasattr(value, "possible_values")
+        arr_e = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
+        is_numeric_enum_input = (
+            not is_already_enum_arr
+            and not np.issubdtype(arr_e.dtype, np.bool_)
+            and (
+                np.issubdtype(arr_e.dtype, np.floating)
+                or np.issubdtype(arr_e.dtype, np.integer)
+                or (
+                    is_pd_ext
+                    and (
+                        pd.api.types.is_float_dtype(
+                            getattr(value, "dtype", arr_e.dtype)
+                        )
+                        or (
+                            pd.api.types.is_integer_dtype(
+                                getattr(value, "dtype", arr_e.dtype)
+                            )
+                            and not pd.api.types.is_bool_dtype(
+                                getattr(value, "dtype", arr_e.dtype)
+                            )
+                        )
+                    )
+                )
+            )
+        )
+        if arr_e.ndim == 0 and is_numeric_enum_input:
+            enum_cls = sim.tax_benefit_system.variables[variable_name].possible_values
+            member_names = list(enum_cls._member_names_)
+            v = arr_e.item()
+            if isinstance(v, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid ordinal value {v!r} for {variable_name}."
+                )
+            if isinstance(v, (int, np.integer)) or (
+                isinstance(v, (float, np.floating))
+                and np.isfinite(v)
+                and float(v).is_integer()
+            ):
+                iv = int(v)
+                if not (0 <= iv < len(member_names)):
+                    raise GeographyConflictError(
+                        f"Out-of-range ordinal {v!r} for {variable_name}."
+                    )
+                return iv
+            if v is not None and not bool(pd.isna(v)):
+                raise GeographyConflictError(
+                    f"Invalid non-integer ordinal {v!r} for {variable_name}."
+                )
+        if arr_e.ndim > 0 and is_numeric_enum_input:
+            enum_cls = sim.tax_benefit_system.variables[variable_name].possible_values
+            member_names = list(enum_cls._member_names_)
+            members = getattr(enum_cls, "_member_map_", {})
+            unk_idx = member_names.index("UNKNOWN") if "UNKNOWN" in members else None
+            default_idx = (
+                unk_idx
+                if unk_idx is not None
+                else (member_names.index("CA") if "CA" in members else 0)
+            )
+            y_key = str(getattr(getattr(period, "start", None), "year", period))
+            decoded_e: list[int] = []
+            na_enum_rows: set[int] = set()
+            for row_i, v in enumerate(np.asarray(arr_e, dtype=object).tolist()):
+                if v is None or bool(pd.isna(v)):
+                    decoded_e.append(default_idx)
+                    if unk_idx is None:
+                        na_enum_rows.add(row_i)
+                    continue
+                if isinstance(v, (bool, np.bool_)):
+                    raise GeographyConflictError(
+                        f"Invalid ordinal value {v!r} for {variable_name}."
+                    )
+                if isinstance(v, (int, np.integer)) or (
+                    isinstance(v, (float, np.floating))
+                    and np.isfinite(v)
+                    and float(v).is_integer()
+                ):
+                    iv = int(v)
+                    if not (0 <= iv < len(member_names)):
+                        raise GeographyConflictError(
+                            f"Out-of-range ordinal {v!r} for {variable_name}."
+                        )
+                    decoded_e.append(iv)
+                    continue
+                raise GeographyConflictError(
+                    f"Invalid non-integer ordinal {v!r} for {variable_name}."
+                )
+            if na_enum_rows:
+                null_enum_map = getattr(sim, "_dataset_null_enum_rows", None)
+                if null_enum_map is None:
+                    null_enum_map = {}
+                    sim._dataset_null_enum_rows = null_enum_map
+                null_enum_map.setdefault((variable_name, y_key), set()).update(
+                    na_enum_rows
+                )
+            return np.array(decoded_e, dtype=np.int64)
+        if arr_e.ndim > 0 and not is_already_enum_arr and not is_numeric_enum_input:
+            obj_vals_e = np.asarray(arr_e, dtype=object).tolist()
+            enum_cls_pre = sim.tax_benefit_system.variables[
+                variable_name
+            ].possible_values
+            members_pre = getattr(enum_cls_pre, "_member_map_", {})
+            has_na_or_num_e = any(
+                v is None
+                or isinstance(v, (int, np.integer, float, np.floating, bool, np.bool_))
+                or (not isinstance(v, (str, bytes)) and bool(pd.isna(v)))
+                or (
+                    isinstance(v, (str, bytes))
+                    and (
+                        (v.decode("utf-8") if isinstance(v, bytes) else v)
+                        .strip()
+                        .upper()
+                        in ("", "UNKNOWN")
+                        or (
+                            variable_name in ("state_name", "state_code")
+                            and (
+                                v.decode("utf-8") if isinstance(v, bytes) else v
+                            ).strip()
+                            not in members_pre
+                        )
+                    )
+                )
+                for v in obj_vals_e
+            )
+            if has_na_or_num_e:
+                from policyengine_us.tools.geography.block_resolver import (
+                    _canon_state_code_for_scoping,
+                )
+
+                enum_cls = enum_cls_pre
+                member_names = list(enum_cls._member_names_)
+                members = members_pre
+                unk_name = "UNKNOWN" if "UNKNOWN" in members else None
+                default_name = (
+                    unk_name
+                    if unk_name is not None
+                    else ("CA" if "CA" in members else member_names[0])
+                )
+                y_key = str(getattr(getattr(period, "start", None), "year", period))
+                cleaned_strs_e: list[str] = []
+                na_text_rows: set[int] = set()
+                for row_i, v in enumerate(obj_vals_e):
+                    is_null_v = (
+                        v is None
+                        or (isinstance(v, (float, np.floating)) and bool(pd.isna(v)))
+                        or (
+                            not isinstance(
+                                v, (str, bytes, int, np.integer, bool, np.bool_)
+                            )
+                            and bool(pd.isna(v))
+                        )
+                    )
+                    if is_null_v:
+                        cleaned_strs_e.append(default_name)
+                        if unk_name is None:
+                            na_text_rows.add(row_i)
+                        continue
+                    if isinstance(v, (bool, np.bool_)):
+                        raise GeographyConflictError(
+                            f"Invalid ordinal value {v!r} for {variable_name}."
+                        )
+                    if isinstance(v, (int, np.integer)) or (
+                        isinstance(v, (float, np.floating))
+                        and np.isfinite(v)
+                        and float(v).is_integer()
+                    ):
+                        iv = int(v)
+                        if not (0 <= iv < len(member_names)):
+                            raise GeographyConflictError(
+                                f"Out-of-range ordinal {v!r} for {variable_name}."
+                            )
+                        cleaned_strs_e.append(member_names[iv])
+                        continue
+                    if isinstance(v, (float, np.floating)):
+                        raise GeographyConflictError(
+                            f"Invalid non-integer ordinal {v!r} for {variable_name}."
+                        )
+                    s_v = (
+                        v.decode("utf-8")
+                        if isinstance(v, bytes)
+                        else (v.name if hasattr(v, "name") else str(v))
+                    ).strip()
+                    if not s_v or s_v.upper() == "UNKNOWN":
+                        cleaned_strs_e.append(default_name)
+                        if unk_name is None:
+                            na_text_rows.add(row_i)
+                        continue
+                    if (
+                        variable_name in ("state_name", "state_code")
+                        and s_v not in members
+                    ):
+                        canon_st = _canon_state_code_for_scoping(s_v)
+                        if canon_st in members:
+                            s_v = canon_st
+                    cleaned_strs_e.append(s_v)
+                if na_text_rows:
+                    null_enum_map = getattr(sim, "_dataset_null_enum_rows", None)
+                    if null_enum_map is None:
+                        null_enum_map = {}
+                        sim._dataset_null_enum_rows = null_enum_map
+                    null_enum_map.setdefault((variable_name, y_key), set()).update(
+                        na_text_rows
+                    )
+                return np.array(cleaned_strs_e, dtype=str)
+
+    if (
+        variable_name not in ("state_fips", "congressional_district_geoid")
+        and variable_name not in COUNTY_FLAG_CONDITIONS
+        and variable_name not in PLACE_FLAG_CONDITIONS
+        and variable_name not in STATE_FLAG_CONDITIONS
+    ):
+        return value
+
+    import numpy as np
+    import pandas as pd
+
+    if variable_name == "state_fips":
+        if not getattr(sim, "_loading_dataset", False):
+            return value
+        from microcosm.geo.countries.us import STATE_FIPS_TO_CODE
+
+        valid_sf_set = {0, *(k for k in STATE_FIPS_TO_CODE if k != 60)}
+
+        def _validate_sf_int(iv: int, raw_v: Any) -> int:
+            if iv not in valid_sf_set:
+                raise GeographyConflictError(
+                    f"Unknown or unsupported state_fips={raw_v!r}."
+                )
+            return iv
+
+        is_pd_ext = isinstance(
+            value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+        )
+        if not is_pd_ext and isinstance(value, (int, np.integer)):
+            if isinstance(value, (bool, np.bool_)):
+                raise GeographyConflictError(f"Invalid state_fips={value!r}.")
+            return _validate_sf_int(int(value), value)
+        arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
+        if arr.ndim == 0:
+            item = arr.item()
+            if pd.isna(item):
+                return 0
+            if isinstance(item, (bool, np.bool_)):
+                raise GeographyConflictError(f"Invalid state_fips={item!r}.")
+            if isinstance(item, (int, np.integer)):
+                return _validate_sf_int(int(item), item)
+            if isinstance(item, (float, np.floating)):
+                if not np.isfinite(item) or float(item) != int(item):
+                    raise GeographyConflictError(f"Invalid state_fips={item!r}.")
+                return _validate_sf_int(int(item), item)
+            return value
+        if (
+            not is_pd_ext
+            and np.issubdtype(arr.dtype, np.integer)
+            and not np.issubdtype(arr.dtype, np.bool_)
+        ):
+            for u_v in np.unique(arr).tolist():
+                _validate_sf_int(int(u_v), u_v)
+            return value
+        na_mask = pd.isna(arr)
+        obj_vals = np.asarray(arr, dtype=object).tolist()
+        decoded_sf: list[int] = []
+        for is_na, v in zip(na_mask.tolist(), obj_vals):
+            if is_na:
+                decoded_sf.append(0)
+                continue
+            if isinstance(v, (bool, np.bool_)):
+                raise GeographyConflictError(f"Invalid state_fips={v!r}.")
+            if isinstance(v, (int, np.integer)):
+                decoded_sf.append(_validate_sf_int(int(v), v))
+                continue
+            if isinstance(v, (float, np.floating)):
+                if not np.isfinite(v) or float(v) != int(v):
+                    raise GeographyConflictError(f"Invalid state_fips={v!r}.")
+                decoded_sf.append(_validate_sf_int(int(v), v))
+                continue
+            if isinstance(v, (str, bytes)):
+                text = (v.decode("utf-8") if isinstance(v, bytes) else v).strip()
+                if not text:
+                    decoded_sf.append(0)
+                    continue
+                if text.isascii() and text.isdigit():
+                    decoded_sf.append(_validate_sf_int(int(text), v))
+                    continue
+            raise GeographyConflictError(f"Invalid state_fips={v!r}.")
+        return np.array(decoded_sf, dtype=np.int64)
+
+    if variable_name == "congressional_district_geoid":
+        if not getattr(sim, "_loading_dataset", False):
+            return value
+        from policyengine_us.tools.geography.block_resolver import resolve_block_geoid
+
+        validated_cds: set[int] = {0}
+
+        def _validate_cd_int(iv: int, raw_v: Any) -> int:
+            if iv in validated_cds:
+                return iv
+            if iv < 0 or iv > 9999:
+                raise GeographyConflictError(
+                    f"Unknown or invalid congressional_district_geoid={raw_v!r}."
+                )
+            resolve_block_geoid({"congressional_district_geoid": iv})
+            validated_cds.add(iv)
+            return iv
+
+        is_pd_ext = isinstance(
+            value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+        )
+        if not is_pd_ext and isinstance(value, (int, np.integer)):
+            if isinstance(value, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid congressional_district_geoid={value!r}."
+                )
+            return _validate_cd_int(int(value), value)
+        arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
+        if arr.ndim == 0:
+            item = arr.item()
+            if pd.isna(item):
+                return 0
+            if isinstance(item, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid congressional_district_geoid={item!r}."
+                )
+            if isinstance(item, (int, np.integer)):
+                return _validate_cd_int(int(item), item)
+            if isinstance(item, (float, np.floating)):
+                if not np.isfinite(item) or not float(item).is_integer():
+                    raise GeographyConflictError(
+                        f"Invalid congressional_district_geoid={item!r}."
+                    )
+                return _validate_cd_int(int(item), item)
+            return value
+        if (
+            not is_pd_ext
+            and np.issubdtype(arr.dtype, np.integer)
+            and not np.issubdtype(arr.dtype, np.bool_)
+        ):
+            for u_v in np.unique(arr).tolist():
+                _validate_cd_int(int(u_v), u_v)
+            return value
+        na_mask = pd.isna(arr)
+        obj_vals = np.asarray(arr, dtype=object).tolist()
+        decoded_cd: list[int] = []
+        for is_na, v in zip(na_mask.tolist(), obj_vals):
+            if is_na:
+                decoded_cd.append(0)
+                continue
+            if isinstance(v, (bool, np.bool_)):
+                raise GeographyConflictError(
+                    f"Invalid congressional_district_geoid={v!r}."
+                )
+            if isinstance(v, (int, np.integer)):
+                decoded_cd.append(_validate_cd_int(int(v), v))
+                continue
+            if isinstance(v, (float, np.floating)):
+                if not np.isfinite(v) or not float(v).is_integer():
+                    raise GeographyConflictError(
+                        f"Invalid congressional_district_geoid={v!r}."
+                    )
+                decoded_cd.append(_validate_cd_int(int(v), v))
+                continue
+            if isinstance(v, (str, bytes)):
+                text = (v.decode("utf-8") if isinstance(v, bytes) else v).strip()
+                if not text or text.upper() == "UNKNOWN":
+                    decoded_cd.append(0)
+                    continue
+                if text.isascii() and text.isdigit():
+                    decoded_cd.append(_validate_cd_int(int(text), v))
+                    continue
+            raise GeographyConflictError(f"Invalid congressional_district_geoid={v!r}.")
+        return np.array(decoded_cd, dtype=np.int32)
+
+    if (
+        variable_name not in COUNTY_FLAG_CONDITIONS
+        and variable_name not in PLACE_FLAG_CONDITIONS
+        and variable_name not in STATE_FLAG_CONDITIONS
+    ):
+        return value
+
+    def _parse_flag(raw: Any) -> bool:
+        if isinstance(raw, (float, np.floating)):
+            if np.isfinite(raw) and raw in (0.0, 1.0):
+                raw = int(raw)
+        return _parse_bool_flag(variable_name, raw)
+
+    is_pd_ext = isinstance(
+        value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+    )
+    is_loading = getattr(sim, "_loading_dataset", False)
+    arr = np.asarray(value, dtype=object) if is_pd_ext else np.asarray(value)
+    if arr.ndim == 0:
+        item = arr.item()
+        if isinstance(item, (bool, np.bool_)):
+            return value
+        if pd.isna(item):
+            return False if is_loading else None
+        return _parse_flag(item)
+    if not is_pd_ext and (arr.dtype == bool or np.issubdtype(arr.dtype, np.bool_)):
+        return value
+    na_mask = pd.isna(arr)
+    obj_vals = np.asarray(arr, dtype=object).tolist()
+    if na_mask.any():
+        if not is_loading:
+            # Post-init partial edits (e.g. set_input("in_nyc", 2026, [None, True]))
+            # preserve missing cells as None so untouched rows keep their geography.
+            return np.array(
+                [
+                    None if is_na else _parse_flag(v)
+                    for is_na, v in zip(na_mask.tolist(), obj_vals)
+                ],
+                dtype=object,
+            )
+        yr_str = str(period)[:4]
+        null_map = getattr(sim, "_dataset_null_flag_rows", None)
+        if null_map is None:
+            null_map = {}
+            sim._dataset_null_flag_rows = null_map
+        null_map[(yr_str, variable_name)] = set(np.flatnonzero(na_mask).tolist())
+    return np.array(
+        [
+            False if is_na else _parse_flag(v)
+            for is_na, v in zip(na_mask.tolist(), obj_vals)
+        ],
+        dtype=bool,
+    )
 
 
 def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None):
@@ -4060,6 +4615,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     default_role = "member"
     default_calculation_period = CURRENT_YEAR
     default_input_period = CURRENT_YEAR
+    # This class's set_input runs prepare/apply_post_init_geography_input
+    # itself, so the core-level geography hook skips it.
+    _us_set_input_applies_geography = True
 
     def __init__(self, *args, **kwargs):
         self._ltss_ever_computed = False
@@ -4074,20 +4632,33 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             kwargs.get("situation"),
             kwargs.get("default_input_period") or self.default_input_period,
         )
-        super().__init__(*args, **kwargs)
-
-        reform = create_structural_reforms_from_parameters(
-            self.tax_benefit_system.parameters, start_instant
+        self._dataset_null_flag_rows = _collect_dataset_null_flag_rows(
+            kwargs.get("dataset")
         )
-        if reform is not None:
-            self.apply_reform(reform)
+        self._loading_dataset = kwargs.get("dataset") is not None
+        try:
+            super().__init__(*args, **kwargs)
 
-        migrate_social_security_inputs(self)
-        _move_inputs_to_pre_response_variables(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
-        _backfill_state_code_from_str(self)
-        _sync_input_variables(self)
-        _rebuild_baseline_branch(self)
+            reform = create_structural_reforms_from_parameters(
+                self.tax_benefit_system.parameters, start_instant
+            )
+            if reform is not None:
+                self.apply_reform(reform)
+
+            migrate_social_security_inputs(self)
+            _move_inputs_to_pre_response_variables(self)
+            # Geography resolution for flat (build_from_variables) situations, plus
+            # legacy state_code_str backfill if needed.
+            from policyengine_us.tools.geography.block_resolver import (
+                resolve_simulation_geography,
+            )
+
+            resolve_simulation_geography(self)
+            _backfill_state_code_from_str(self)
+            _sync_input_variables(self)
+            _rebuild_baseline_branch(self)
+        finally:
+            self._loading_dataset = False
         _fill_ltci_reformed_missing_rows(self, super().set_input)
         self._ltss_init_done = True
 
@@ -4095,11 +4666,40 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        value = _record_loading_null_flag_rows(self, variable_name, period, value)
+        prepared_geo = None
+        skip_raw_super_set = False
+        if getattr(self, "_ltss_init_done", False):
+            from policyengine_us.tools.geography.block_resolver import (
+                REDUNDANT_DERIVED_GEOGRAPHY_INPUTS,
+                prepare_post_init_geography_input,
+            )
+
+            prepared_geo = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
+            if (
+                prepared_geo is not None
+                and variable_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
+            ):
+                skip_raw_super_set = True
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
-        if not _ltci_set_input_per_person(
-            self, super().set_input, variable_name, period, value
-        ):
-            super().set_input(variable_name, period, value)
+        if not skip_raw_super_set:
+            store_value = value
+            if (
+                prepared_geo is not None
+                and prepared_geo.get("preserve_county_fips")
+                and prepared_geo.get("preserved_county_fips_values") is not None
+            ):
+                import numpy as np
+
+                store_value = np.array(
+                    prepared_geo["preserved_county_fips_values"], dtype=object
+                )
+            if not _ltci_set_input_per_person(
+                self, super().set_input, variable_name, period, store_value
+            ):
+                super().set_input(variable_name, period, store_value)
         if _is_noop_s:
             return
         if getattr(self, "_ltss_init_done", False) or (
@@ -4117,6 +4717,12 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
             except Exception:
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
+        if prepared_geo is not None:
+            from policyengine_us.tools.geography.block_resolver import (
+                apply_post_init_geography_input,
+            )
+
+            apply_post_init_geography_input(self, super().set_input, prepared_geo)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
 
@@ -6081,6 +6687,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_role = "member"
     default_calculation_period = _DEFAULT_TIME_PERIOD
     default_input_period = _DEFAULT_TIME_PERIOD
+    # This class's set_input runs prepare/apply_post_init_geography_input
+    # itself, so the core-level geography hook skips it.
+    _us_set_input_applies_geography = True
 
     def __init__(self, *args, **kwargs):
         self._ltss_ever_computed = False
@@ -6147,22 +6756,36 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         # USMultiYearDataset instances are already extended and pass
         # through to core unchanged.
 
-        super().__init__(*args, **kwargs)
-
-        reform = create_structural_reforms_from_parameters(
-            self.tax_benefit_system.parameters, start_instant
+        self._dataset_null_flag_rows = _collect_dataset_null_flag_rows(
+            kwargs.get("dataset")
         )
-        if reform is not None:
-            self.apply_reform(reform)
+        self._loading_dataset = True
+        try:
+            super().__init__(*args, **kwargs)
 
-        migrate_social_security_inputs(self)
-        _move_inputs_to_pre_response_variables(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
-        # Datasets carry state_fips, so this only fires for situations that
-        # explicitly supply state_code_str.
-        _backfill_state_code_from_str(self)
-        _sync_input_variables(self)
-        _rebuild_baseline_branch(self)
+            reform = create_structural_reforms_from_parameters(
+                self.tax_benefit_system.parameters, start_instant
+            )
+            if reform is not None:
+                self.apply_reform(reform)
+
+            migrate_social_security_inputs(self)
+            _move_inputs_to_pre_response_variables(self)
+            # Reconcile dataset geography when block_geoid is present so stale
+            # independently imputed columns cannot override valid block anchors.
+            from policyengine_us.tools.geography.block_resolver import (
+                reconcile_dataset_geography,
+            )
+
+            reconcile_dataset_geography(self)
+            # Geography backfill: state_code_str-only input -> state_code enum.
+            # Datasets carry state_fips, so this only fires for situations that
+            # explicitly supply state_code_str.
+            _backfill_state_code_from_str(self)
+            _sync_input_variables(self)
+            _rebuild_baseline_branch(self)
+        finally:
+            self._loading_dataset = False
         _fill_ltci_reformed_missing_rows(self, super().set_input)
         self._ltss_init_done = True
 
@@ -6170,11 +6793,40 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        value = _record_loading_null_flag_rows(self, variable_name, period, value)
+        prepared_geo = None
+        skip_raw_super_set = False
+        if getattr(self, "_ltss_init_done", False):
+            from policyengine_us.tools.geography.block_resolver import (
+                REDUNDANT_DERIVED_GEOGRAPHY_INPUTS,
+                prepare_post_init_geography_input,
+            )
+
+            prepared_geo = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
+            if (
+                prepared_geo is not None
+                and variable_name in REDUNDANT_DERIVED_GEOGRAPHY_INPUTS
+            ):
+                skip_raw_super_set = True
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
-        if not _ltci_set_input_per_person(
-            self, super().set_input, variable_name, period, value
-        ):
-            super().set_input(variable_name, period, value)
+        if not skip_raw_super_set:
+            store_value = value
+            if (
+                prepared_geo is not None
+                and prepared_geo.get("preserve_county_fips")
+                and prepared_geo.get("preserved_county_fips_values") is not None
+            ):
+                import numpy as np
+
+                store_value = np.array(
+                    prepared_geo["preserved_county_fips_values"], dtype=object
+                )
+            if not _ltci_set_input_per_person(
+                self, super().set_input, variable_name, period, store_value
+            ):
+                super().set_input(variable_name, period, store_value)
         if _is_noop_s:
             return
         if getattr(self, "_ltss_init_done", False) or (
@@ -6192,6 +6844,12 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             except Exception:
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
+        if prepared_geo is not None:
+            from policyengine_us.tools.geography.block_resolver import (
+                apply_post_init_geography_input,
+            )
+
+            apply_post_init_geography_input(self, super().set_input, prepared_geo)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
 
