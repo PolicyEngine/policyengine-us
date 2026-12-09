@@ -544,14 +544,15 @@ def bind_private_entities(policy):
 def isolate_parameter_tracing(system, tracer, branch_name):
     """Give ``system`` its own root parameter node, primed for ``tracer``.
 
-    Core marks a traced request by writing that request's tracer, trace flag
-    and branch name onto the root node of the parameter tree, and the root then
-    caches the resulting ``TracingParameterNodeAtInstant`` in its own
-    at-instant cache. On a shared tree the second request reuses the first
-    request's cached tracing node, so its parameter accesses are recorded
-    against the first request's tracer - or, once that request's trace frame
-    has closed, recorded nowhere at all - and the shared tree is left holding a
-    finished request's tracer for every simulation that reads it afterwards.
+    policyengine-core 3.30.2 marked a traced request by writing that request's
+    tracer, trace flag and branch name onto the root node of the parameter
+    tree, and the root then cached the resulting
+    ``TracingParameterNodeAtInstant`` in its own at-instant cache. On a shared
+    tree the second request reused the first request's cached tracing node, so
+    its parameter accesses were recorded against the first request's tracer -
+    or, once that request's trace frame had closed, recorded nowhere at all -
+    and the shared tree was left holding a finished request's tracer for every
+    simulation that read it afterwards.
 
     Only the root carries those fields: children are wrapped on the fly from
     the root's tracing node and cache plain at-instant nodes. A shallow copy of
@@ -561,16 +562,17 @@ def isolate_parameter_tracing(system, tracer, branch_name):
     children stay shared, so a later reform still detaches the whole tree.
 
     Prime the copy as traced rather than waiting for core to mark it. Core
-    before 3.43.0 set those fields in ``_run_formula``, but ``_calculate`` read
+    3.30.2 set those fields in ``_run_formula``, but ``_calculate`` read
     ``parameters(period).gov.abolitions`` first, so the at-instant node for
     each period was built and cached before the tree was ever marked as traced
     and no parameter access was recorded at all.
 
-    Since policyengine-core 3.43.0, core no longer marks the tree: it traces a
-    formula's reads through a view that belongs to that call
-    (``TracingParameterNode``), which reads through a root marked here, and it
-    reads abolition switches without tracing them. The private root still
-    keeps each traced request's at-instant cache apart from other requests'.
+    Later core releases (3.37.2 among them) no longer mark the tree: they
+    trace a formula's reads through a view that belongs to that call
+    (``TracingParameterNode``), which reads through a root marked here.
+    Releases after 3.37.2 (3.43.0 among them) also read abolition switches
+    without tracing them. The private root still keeps each traced request's
+    at-instant cache apart from other requests'.
     """
     root = system.parameters
     if root is None:
@@ -850,8 +852,10 @@ class SPMSimulationMixin:
         arguments.arguments["tax_benefit_system"] = chosen
 
         # Core builds a baseline branch for a policy reform, the first time
-        # current-law values are needed, under this system. It must use the
-        # same SPM selection while retaining baseline tax/benefit policy.
+        # current-law values are needed, under this simulation's
+        # ``default_tax_benefit_system_instance``, which is set below. It must
+        # use the same SPM selection while retaining baseline tax/benefit
+        # policy.
         if reform is not None:
             # The baseline branch holds unreformed policy, which is the shared
             # instance's own policy, so it shares rather than rebuilds it.
@@ -965,8 +969,9 @@ class SPMSimulationMixin:
         current-law values are needed, after this simulation's constructor and
         ``set_input`` have recorded which county inputs were not text, and
         gives it the provider ``_prepare_spm_system`` made for it, which has
-        recorded nothing. The arm keeps the inputs this simulation holds, so
-        it records them from its own holder.
+        not recorded this simulation's inputs (core also calls this to build
+        the arm again, for ``subsample``). The arm keeps the inputs this
+        simulation holds, so it records them from its own holder.
         """
         current_law = super()._build_current_law_simulation()
         current_law._record_county_input_types()
