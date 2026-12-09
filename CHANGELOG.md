@@ -1,3 +1,10 @@
+## [2.186.2] - 2026-12-09
+
+### Fixed
+
+- Restore interest and dividends to entered SSI unearned income for the Medicaid long-term care screen, honoring each person's reported or direct inputs for the assessment month and using each Oklahoma applicant's own income for the trust check.
+
+
 ## [2.186.1] - 2026-12-09
 
 ### Fixed
