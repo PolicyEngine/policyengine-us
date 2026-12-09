@@ -47,7 +47,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
-from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
@@ -3386,7 +3385,7 @@ def _move_inputs_to_pre_response_variables(simulation):
         for known_period in holder.get_known_periods():
             array = holder.get_array(known_period)
             simulation.set_input(pre_response, known_period, array)
-            delete_input_values(holder, known_period)
+            holder.delete_arrays(known_period)
 
 
 def _sync_input_variables(simulation):
