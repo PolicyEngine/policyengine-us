@@ -1,1 +1,1 @@
-Removed the incomplete `exhaustive_parameter_dependencies` lists from SNAP, WIC and the Alaska, Kentucky and Massachusetts state supplements, so a reform outside the listed parameter trees no longer reuses cached baseline values when a simulation reads the macro cache.
+SNAP, WIC and the Alaska, Kentucky and Massachusetts state supplements no longer read or write the macro cache. Their `exhaustive_parameter_dependencies` lists left out parameter trees they read, so a reform to one of those trees could reuse cached baseline values.
