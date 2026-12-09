@@ -44,8 +44,10 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-13-0016-MM3.pdf#page=5
     - title: Indiana Medicaid State Plan Amendment 13-003-MM3, S10 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-003-MM3.pdf#page=5
-    - title: Kansas Medicaid State Plan Amendment 14-0004-MM3, S10 MAGI-Based Income Methodologies
-      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0004-MM3.pdf#page=5
+    - title: "Kansas Medicaid State Plan Amendment 15-0003, approval letter and S10 MAGI-Based Income Methodologies #page 2,4"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+    - title: Kansas Medicaid State Plan Amendment 19-0023, MAGI-Based Methodologies
+      href: https://www.medicaid.gov/medicaid/spa/downloads/KS-19-0023.pdf#page=11
     - title: Kentucky Medicaid State Plan Amendment 13-0010-MM3, S10 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0010-MM3.pdf#page=6
     - title: Louisiana Medicaid State Plan Amendment 13-51-MM3, S10 MAGI-Based Income Methodologies
@@ -62,7 +64,7 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM3.pdf#page=4
     - title: Missouri Medicaid State Plan Amendment 13-0026-MM3, S10 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MO/MO-13-0026-MM3.pdf#page=4
-    - title: Mississippi Medicaid State Plan Amendment 13-0021-MM3, S10 MAGI-Based Income Methodologies
+    - title: Mississippi Medicaid State Plan, Section 8, page S10 MAGI-Based Income Methodologies (TN 13-0021-MM3)
       href: https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=39
     - title: Montana Medicaid State Plan Amendment 13-0043-MM, S10 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-13-0043-MM.pdf#page=6
@@ -123,9 +125,9 @@ metadata:
 # always counts every expected child. Each state records its choice on state
 # plan page S10, MAGI-Based Income Methodologies, effective 2014-01-01, and
 # each value below follows that page. Hawaii replaced its page from 2015-04-01.
-# Georgia and Kansas keep 0, the treatment the model applied before this
-# parameter, until the sources named at each state are reconciled. Texas keeps
-# 0 until 2016-11-20, when its rule first matched its page.
+# Kansas corrected the mark on its page from 2015-04-01 and is 0 throughout.
+# Georgia, Kansas, New Hampshire, North Carolina and Texas each have a state
+# text that reads differently from the page; the note at each state names it.
 AK:
   # S10 (AK-13-0029-MM3): just herself.
   2014-01-01: 0
@@ -157,10 +159,11 @@ FL:
   # S10 (FL-13-0017-MM3): herself plus her expected children.
   2014-01-01: .inf
 GA:
-  # Kept at 0 until its sources are reconciled. S10 (GA-13-0022-MM3) selects
-  # herself plus one (1). Georgia Medicaid Policy Manual section 2610 adds every
-  # unborn child to the budget group of each MAGI class of assistance (.inf).
-  2014-01-01: 0
+  # S10 (GA-13-0022-MM3): herself plus one. Georgia Medicaid Policy Manual
+  # section 2610 adds every unborn child to the budget group of each MAGI class
+  # of assistance, so the two differ only when she expects more than one child.
+  # Candidate: us-ga:medicaid-pregnant-member-family-size until registered.
+  2014-01-01: 1
 HI:
   # S10 (HI-13-0007-MM3): herself plus her expected children.
   2014-01-01: .inf
@@ -179,10 +182,13 @@ IN:
   # S10 (IN-13-003-MM3): just herself.
   2014-01-01: 0
 KS:
-  # Kept at 0 until its sources are reconciled. S10 (KS-14-0004-MM3) and K.A.R.
-  # 129-6-34(8) select herself plus her expected children (.inf). The Kansas
-  # MAGI Individual Budget Unit examples of March 2014 add them only to her own
-  # household (0).
+  # S10 (KS-15-0003, effective 2015-04-01, and KS-19-0023): just herself. The
+  # first page (KS-14-0004-MM3) marked herself plus her expected children. The
+  # CMS approval letter for KS-15-0003 calls that mark an error and records that
+  # Kansas counted her as one member from the start, so the value is 0 from
+  # 2014. K.A.R. 129-6-34(a)(8) still includes her expected children in household
+  # size.
+  # Candidate: us-ks:medicaid-pregnant-member-family-size until registered.
   2014-01-01: 0
 KY:
   # S10 (KY-13-0010-MM3): herself plus her expected children.
@@ -215,7 +221,10 @@ MT:
   # S10 (MT-13-0043-MM): herself plus her expected children.
   2014-01-01: .inf
 NC:
-  # S10 (NC-13-0015-MM3): just herself.
+  # S10 (NC-13-0015-MM3): just herself, as section MA-3240 of the state's
+  # Medicaid manual also reads. One sentence in section MA-3306 counts her as
+  # herself plus one.
+  # Candidate: us-nc:medicaid-pregnant-member-family-size until registered.
   2014-01-01: 0
 ND:
   # S10 (ND-13-0019-MM): herself plus her expected children.
@@ -224,7 +233,10 @@ NE:
   # S10 (NE-13-0029-MM3): herself plus her expected children.
   2014-01-01: .inf
 NH:
-  # S10 (NH-13-019-MM3): herself plus her expected children.
+  # S10 (NH-13-019-MM3): herself plus her expected children, as Medical
+  # Assistance Manual 259.03 also reads. A flow chart note in the ACA
+  # Director's Memo of 2013-10-01 counts them for the pregnant woman only.
+  # Candidate: us-nh:medicaid-pregnant-member-family-size until registered.
   2014-01-01: .inf
 NJ:
   # S10 (NJ-13-0016-MM3): herself plus her expected children.
@@ -263,11 +275,12 @@ TN:
   # S10 (TN-14-0001-MM3): just herself.
   2014-01-01: 0
 TX:
-  # S10 (TX-14-0003-MM3): herself plus her expected children. Kept at 0 before
-  # 2016-11-20: until then 1 Tex. Admin. Code 366.1107(h) counted an unborn
-  # child only for the pregnant woman and for a child in her household.
-  2014-01-01: 0
-  2016-11-20: .inf
+  # S10 (TX-14-0003-MM3): herself plus her expected children. Until 2016-11-20,
+  # 1 Tex. Admin. Code 366.1107(h) counted an unborn child for the pregnant
+  # woman and for a child in her household, but not for another adult.
+  # gov.states.tx.hhs.medicaid.household.other_adults_count_expected_children
+  # holds that limit.
+  2014-01-01: .inf
 UT:
   # S10 (UT-14-0003-MM): herself plus her expected children.
   2014-01-01: .inf

@@ -1,1 +1,1 @@
-Set how each state counts a pregnant woman's expected children in the Medicaid household size of the other members of her household, from the state's approved state plan.
+Set how each state counts a pregnant woman's expected children in the Medicaid household size of the other members of her household, from the state's approved state plan. In Texas before November 20, 2016, only the pregnant woman and the children in her household count them.

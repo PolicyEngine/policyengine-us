@@ -17,8 +17,8 @@ class medicaid_household_pregnancies(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.603#b",
-        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0023-MM.pdf#page=7",
-        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0016-MM3.pdf#page=5",
+        # 1 Tex. Admin. Code 366.1107(h) as it read before November 20, 2016.
+        "https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html",
     )
 
     def formula(person, period, parameters):
@@ -52,6 +52,15 @@ class medicaid_household_pregnancies(Variable):
             same_unit_spouse + separate_spouse,
             person.tax_unit.sum(head_or_spouse * separate_spouse),
         )
-        # The household sum includes the person's own capped count; her own
-        # household counts every child she expects.
-        return household + expected - counted
+        # The household sum includes the person's own capped count.
+        from_other_members = household - counted
+        tx = parameters(period).gov.states.tx.hhs.medicaid.household
+        if not tx.other_adults_count_expected_children:
+            # 1 Tex. Admin. Code 366.1107(h) then counted an unborn child only
+            # for the pregnant woman and for a child in her household.
+            # Candidate: us-tx:medicaid-pregnant-member-family-size-2014-2016
+            # until registered.
+            child = person("medicaid_non_filer_child_age_eligible", period)
+            from_other_members = where((state == "TX") & ~child, 0, from_other_members)
+        # Her own household counts every child she expects.
+        return expected + from_other_members

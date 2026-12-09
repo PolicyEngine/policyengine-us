@@ -23693,3 +23693,249 @@ candidates:
     in the gross amount and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C.
     1382b(a) can stay countable, and the inputs do not identify those resources. Only the 2026 texts were read, and
     the formula applies the same reading to every year it runs.
+- id: us-ga:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a Georgia Medicaid household includes a pregnant woman, do the other members count her as herself plus
+    one, as the approved state plan page S10 marks, or as herself plus every child she expects, as the Georgia Medicaid
+    Policy Manual reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: Georgia approved state plan page S10, MAGI-Based Income Methodologies (GA-13-0022-MM3), approved 12/06/2013,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0022-MM3.pdf#page=7
+  - kind: manual
+    citation: Georgia Medicaid Policy Manual section 2610, MAGI Budget Groups (effective July 2026)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2610/
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Georgia's S10 marks "The pregnant woman is counted
+      as herself, plus one."
+    other: Manual section 2610 says "The BG also includes any unborn child of an individual included in the BG who is pregnant"
+      and "The BG size, for all other Modified Adjusted Gross Income (MAGI) Medical Assistance Class of Assistance (COA),
+      is increased accordingly if the pregnant woman is carrying more than one fetus per client statement."
+  example: A Georgia husband whose wife expects twins has a household of 3 under S10 (himself, and his wife counted as 2
+    people) and of 4 under the manual. When she expects one child both texts give 3.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: Georgia''s value is 1 from 2014, and Case 15 of medicaid_household_pregnancies.yaml pins
+    it. Both texts settle the case of one expected child. The manual counts every fetus, so the two differ when more than
+    one child is expected. No Georgia regulation on the point was found, and Georgia''s compiled state plan holds no later
+    S10 page. Section 2610 was read as in force in April 2025 and July 2026.'
+- id: us-ks:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a Kansas Medicaid household includes a pregnant woman, do the other members count her as one person, as
+    the corrected state plan page S10 marks, or as herself plus the children she expects, as K.A.R. 129-6-34(a)(8) and the
+    first S10 page read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: 'Kansas approved state plan page S10 (KS-15-0003), approved 08/07/2015, effective 04/01/2015, and its CMS
+      approval letter #page 2,4'
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+  - kind: plan
+    citation: Kansas approved MAGI-Based Methodologies (KS-19-0023), approved 07/10/2020, effective 10/01/2020
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-19-0023.pdf#page=11
+  - kind: plan
+    citation: Kansas first state plan page S10 (KS-14-0004-MM3), approved 05/02/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0004-MM3.pdf#page=5
+  - kind: regulation
+    citation: K.A.R. 129-6-34(a)(8), household size (effective February 28, 2014)
+    url: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-34
+  - kind: manual
+    citation: Kansas Family Medical Assistance Manual 3150 and its MAGI Individual Budget Unit (IBU) Examples of March 1,
+      2014
+    url: https://khap.kdhe.ks.gov/kfmam/policyDocs/MAGI_Individual_Budget_Unit_(IBU)_Examples_030114.pdf#page=1
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Kansas's S10 as replaced by KS-15-0003 from April
+      1, 2015 marks "The pregnant woman is counted just as herself", and KS-19-0023 marks the same from October 1, 2020.
+      The CMS approval letter for KS-15-0003 calls it "a technical amendment to correct an error in marking the original
+      submission" and adds "Kansas has indicated this is how the MAGI policy was implemented originally, so this will not
+      require a change in state procedures." The manual's examples of March 2014 add the expected child only to the pregnant
+      woman's own unit.
+    other: K.A.R. 129-6-34(a)(8), effective February 28, 2014, with no later amendment in its history note, says "For each
+      pregnant woman in the household, the household size shall include the woman and the number of children she is expected
+      to deliver." The first S10 page (KS-14-0004-MM3), in force from January 1, 2014 through March 31, 2015, marked "The
+      pregnant woman is counted as herself, plus the number of children she is expected to deliver."
+  example: A Kansas husband whose wife expects one child has a household of 2 under the corrected S10 page and the manual,
+    and of 3 under K.A.R. 129-6-34(a)(8).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows the corrected S10 page: Kansas''s value is 0 from 2014, and Case 8 of medicaid_household_pregnancies.yaml
+    pins it. For January 2014 through March 2015 the value follows the CMS letter''s account of how Kansas applied the rule,
+    not the mark on the page then in force. The regulation has not been amended to match and was read on Cornell''s copy.'
+- id: us-nc:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a North Carolina Medicaid household includes a pregnant woman, do the other members count her as one person,
+    as the approved state plan page S10 and manual section MA-3240 read, or as herself plus one, as a sentence in manual
+    section MA-3306 reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: North Carolina approved state plan page S10, MAGI-Based Income Methodologies (NC-13-0015-MM3), approved 12/19/2013,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0015-MM3.pdf#page=8
+  - kind: manual
+    citation: North Carolina Family and Children's Medicaid Manual MA-3240, Pregnant Woman Coverage (revised 01/05/2026)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-3240-MPW-2.pdf#page=5
+  - kind: guidance
+    citation: North Carolina DMA Administrative Letter 01-14 (02/03/2014)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/ma_al01-14.pdf#page=2
+  - kind: manual
+    citation: North Carolina Family and Children's Medicaid Manual MA-3306, Modified Adjusted Gross Income, section III.A.3
+      (revised 01/18/2023)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-3306-MAGI-1.pdf#page=3
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. North Carolina's S10 marks "The pregnant woman is
+      counted just as herself." MA-3240 says "When the pregnant woman is included in the household and family size of another
+      individual, they are counted as one. Do not include the unborn(s)." Administrative Letter 01-14 says the same.
+    other: MA-3306 III.A.3 says "When determining the family size of a household containing at least one pregnant woman,
+      each pregnant woman is counted as herself plus one. If there is more than one fetus, request verification is required."
+      It does not separate her own household from another member's.
+  example: A North Carolina husband whose wife expects one child has a household of 2 under S10 and MA-3240, and of 3 under
+    the MA-3306 sentence read for every member.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: North Carolina''s value is 0 from 2014, and Case 18 of medicaid_household_pregnancies.yaml
+    pins it. The plan page and the manual section written for pregnant women support the same choice. The example in MA-3306
+    itself gives the parents of a pregnant daughter a household of 3 and the daughter 4.'
+- id: us-nh:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a New Hampshire Medicaid household includes a pregnant woman, do the other members count the children she
+    expects, as the approved state plan page S10 and Medical Assistance Manual 259.03 read, or does only the pregnant woman
+    count them, as a flow chart note in the ACA Director's Memo of October 1, 2013 reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: New Hampshire approved state plan page S10, MAGI-Based Income Methodologies (NH-13-019-MM3), approved 01/10/2014,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-019-MM3.pdf#page=7
+  - kind: manual
+    citation: New Hampshire Medical Assistance Manual 259.03, Tax Filer Rules and Non-Filer Rules for MAGI
+    url: https://www.dhhs.nh.gov/mam_htm/html/259_03_tax_filer_rules_and_non-filer_rules_for_magi_mam.htm
+  - kind: guidance
+    citation: New Hampshire Medical Assistance Manual, ACA Director's Memo of October 1, 2013, Appendix B flow chart
+    url: https://www.dhhs.nh.gov/mam_htm/html/introduction_aca_directors_memo_mam.htm
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. New Hampshire's S10 marks "The pregnant woman is
+      counted as herself, plus the number of children she is expected to deliver." Manual 259.03 says "Pregnant women include
+      their fetuses in their household composition as well as in all households that also include the pregnant woman."
+    other: 'A note in the Appendix B flow chart of the ACA Director''s Memo of October 1, 2013 says "NOTE: In New Hampshire,
+      unborn children are included in the household size for the pregnant woman only."'
+  example: A New Hampshire husband whose wife expects twins has a household of 4 under S10 and manual 259.03, and of 2 under
+    the flow chart note.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: New Hampshire''s value is unlimited from 2014, and the New Hampshire household in Case
+    12 of medicaid_household_pregnancies.yaml pins it. The plan page and the manual section on household composition support
+    the same choice. Appendix A of the same memo and its worked scenarios count the fetus for the other members.'
+- id: us-tx:medicaid-pregnant-member-family-size-2014-2016
+  program: medicaid
+  years:
+    from: 2014
+    to: 2016
+    type: calendar
+  question: From January 2014 until November 20, 2016, did every member of a Texas Medicaid household count the children
+    a pregnant member expected, as the approved state plan page S10 marks, or only the pregnant woman and a child in her
+    household, as 1 Tex. Admin. Code 366.1107(h) then read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: Texas approved state plan page S10 (TX-14-0003-MM3), approved 09/24/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TX/TX-14-0003-MM3.pdf#page=5
+  - kind: rulemaking
+    citation: Texas Register, February 14, 2014 (39 TexReg 828), proposed amendment to 1 Tex. Admin. Code 366.1107(h), showing
+      the text adopted for January 1, 2014 (38 TexReg 9467) as deletions; adopted without changes with effect from June
+      1, 2014 (39 TexReg 3981)
+    url: https://web.archive.org/web/20140516185232/http://www.sos.state.tx.us/texreg/archive/february142014/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: Texas Register, August 5, 2016 (41 TexReg 5652), proposed amendment to 1 Tex. Admin. Code 366.1107(h), showing
+      the text then in force as deletions
+    url: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: Texas Register, November 11, 2016 (41 TexReg 9008), adoption of the amendment to 1 Tex. Admin. Code 366.1107,
+      effective November 20, 2016
+    url: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+  - kind: manual
+    citation: Texas Works Handbook A-241.1.5, Inclusion of the Unborn, Revision 15-4 (effective October 1, 2015)
+    url: https://web.archive.org/web/20160624205849/http://www.dads.state.tx.us:80/handbooks/TexasWorks/A/200.htm
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Texas's S10, effective January 1, 2014, marks
+      "The pregnant woman is counted as herself, plus the number of children she is expected to deliver." The adoption notice
+      of November 11, 2016 amends section 366.1107 "to align state rules with federally required changes and the Medicaid
+      State Plan".
+    other: 'As adopted for January 1, 2014, 1 Tex. Admin. Code 366.1107(h) read "An unborn child is included in the household
+      composition of: (1) a pregnant woman; and (2) a child living in the household with a pregnant woman." From June 1,
+      2014 until November 20, 2016 paragraph (2) read "a child included in the household composition of a pregnant woman."
+      Section 366.1103(2) defines a child as "An adoptive, step, or natural child who is under age 19." Texas Works Handbook
+      A-241.1.5, Revision 15-4, includes the unborn child for "a pregnant woman, and any child under age 19 whose MAGI household
+      composition includes a pregnant woman certified on Medicaid". None includes the unborn child for another adult.'
+  example: In 2016 a Texas husband, his wife who expects one child and their 8-year-old each have a household of 4 under
+    S10. Under the rule as it then read the wife and the child have 4 and the husband has 3.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/tx/hhs/medicaid/household/other_adults_count_expected_children.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_household_pregnancies.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: PolicyEngine follows the rule Texas then applied. For 2014 through 2016 a pregnant woman and each child under 19
+    whose household includes her count the children she expects, and other adults do not. Cases 16 and 17 of medicaid_household_pregnancies.yaml
+    pin 2016 and 2017. The plan page and the rule agree for the pregnant woman and for a child and differ only for another
+    adult. The annual formula reads the rule in force on January 1, so the amended rule applies from 2017. For January through
+    May 2014 the rule reached any child living with the pregnant woman; the model applies the later wording to all of 2014.
+    From November 20, 2016 the rule matches S10. The earlier text says "An unborn child"; the model counts every child
+    she expects for a child in her household, as S10 does and as the 2016 notices describe the rule ("the number of unborn
+    children a pregnant individual is expected to deliver").
