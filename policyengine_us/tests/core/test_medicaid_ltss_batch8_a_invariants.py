@@ -3674,11 +3674,14 @@ def test_batch8_round13_regressions():
     del sim_pa_exact_decl
 
     # R17 P1 #3a: Canceling interest_income via subtracts on ssi_unearned_income must NOT double-deduct interest -> FAIL.
+    # SSI's source list leaves interest out (20 CFR 416.1124(c)(22)), so the
+    # reform lists it in adds for the subtraction to cancel.
     class _PaSubIntReform(Reform):
         def apply(self):
             from policyengine_core.variables import Variable
 
             class ssi_unearned_income(Variable):
+                adds = ["pension_income", "interest_income"]
                 subtracts = ["interest_income"]
 
             self.update_variable(ssi_unearned_income)
@@ -3746,11 +3749,13 @@ def test_batch8_round13_regressions():
     del sim_pa_abol_int
 
     # R18 P1 #4: Subtracting a component (tax_exempt_interest_income) of interest_income leaves only $12 excludable -> PA & VA FAIL.
+    # The reform lists interest_income in adds, as SSI's source list leaves it out.
     class _SubTaxExemptIntReform(Reform):
         def apply(self):
             from policyengine_core.variables import Variable
 
             class ssi_unearned_income(Variable):
+                adds = ["pension_income", "interest_income"]
                 subtracts = ["tax_exempt_interest_income"]
 
             self.update_variable(ssi_unearned_income)

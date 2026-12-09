@@ -10966,6 +10966,42 @@ candidates:
   state: unreviewed
   note: 'Found in review of the rate reduction amount, where the model now follows the statute over the
     instructions; the fixed amount still follows the instructions'' rounding. The difference is $0.50 per return.'
+- id: us-ny:supplemental-tax-phase-in-fraction-rounding
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Is the New York supplemental tax phase-in fraction the applicable amount (up to $50,000) over $50,000
+    with no rounding, as the statute writes it, or that fraction rounded to four decimal places, as the IT-201 tax
+    computation worksheets direct?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law 601(d-5)(1)(A)(iii), as added by S.3009-C (2025), Part B, section 8 (PDF page 11); paragraph
+      (iii) of subsections (d-2) through (d-4) uses the same words for 2021-2025
+    url: https://legislation.nysenate.gov/pdf/bills/2025/S3009C#page=11
+  - kind: instructions
+    citation: 2025 Instructions for Form IT-201, tax computation worksheets 1-5, 7-10 and 12-15 (worksheets 1, 7 and
+      12 line 7; the others line 8), PDF pages 34-36 and 38
+    url: https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=34
+  readings:
+    statute: 'Paragraph (iii): "the phase-in fraction shall be a fraction, the numerator of which shall be the
+      lesser of fifty thousand dollars or the applicable amount and the denominator of which shall be fifty thousand
+      dollars." It sets no rounding.'
+    other: 'Line 8 of each worksheet says "Divide line 7 by $50,000 and round the result to the fourth decimal place."
+      In worksheets 1, 7 and 12, line 7 divides line 6 the same way.'
+  example: A 2025 joint return with New York AGI of $110,001 has a phase-in fraction of 0.04702 under the statute and
+    0.0470 under the worksheet. Rounding moves the fraction by at most 0.00005, which changes tax by at most about
+    $3 (on the largest 2025 incremental benefit, $60,350 for joint filers with taxable income over $2,155,350).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/supplemental/ny_supplemental_tax_phase_in_fraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11787
+  state: unreviewed
+  note: The model has never rounded the fraction; PR 11787 moved the deciding line into its own variable. Case 10 of
+    ny_supplemental_tax_phase_in_fraction.yaml pins the unrounded reading. The 2025 instructions text is already
+    captured as source_conflicts/sources/us-ny/it201-instructions-2025.html.
 - id: us-ny:pre-tcja-home-equity-room-per-residence
   program: income-tax
   years:
@@ -23409,3 +23445,251 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Controlling federal spenddown regulation (42 C.F.R. § 435.831(g)(1)) and CMS-approved State Plan SPA RI-19-0002 p. 5 govern projected spenddown expense deductions (deducting medicaid_ltss_cost_of_care at the Medicaid rate), while 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A)'s projected private-pay rate (ri_medicaid_ltss_private_pay_rate, defaulting to $10,190/mo for nursing facilities) continues to operate as the separate § 2.5(A) medically needy private-pay income ceiling.
+- id: us-hi:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2019
+    to: 2026
+    type: calendar
+  question: Does Hawaiʻi count ordinary interest and dividends from countable assets in aged, blind, or disabled
+    Medicaid, including in income deemed from an ineligible spouse or parent?
+  sources:
+  - kind: statute
+    citation: 42 USC 1396a(m)(1)(B), SSI income methodology for the optional aged and disabled group
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+  - kind: statute
+    citation: 42 USC 1382a(b)(23), SSI exclusion for interest and dividends from countable resources
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: plan
+    citation: "CMS-approved Hawaiʻi Medicaid State Plan Amendment HI-19-0001, Non-MAGI Methodologies A and C and More Restrictive Requirements C and D #page 11-12,17-18"
+    url: https://www.medicaid.gov/sites/default/files/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=11
+  - kind: regulation
+    citation: 42 CFR 435.602(b), financial responsibility of relatives in states using more restrictive requirements
+    url: https://www.ecfr.gov/current/title-42/section-435.602
+  - kind: regulation
+    citation: 20 CFR 416.1124(c)(22), SSI exclusion for the applicant's own income
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1124.htm
+  - kind: regulation
+    citation: 20 CFR 416.1161(a)(26), SSI exclusion for an ineligible spouse or parent's income
+    url: https://www.ssa.gov/OP_Home/cfr20/416/416-1161.htm
+  - kind: regulation
+    citation: "Hawaiʻi Administrative Rules §§ 17-1724.1-16 and 17-1724.1-38(14) #page 5,18"
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=5
+  readings:
+    statute: Federal law uses SSI income rules for the optional aged and disabled group. The CMS-approved plan
+      uses SSI financial methods subject to its stated exceptions, which do not list ordinary interest and
+      dividends, and its election for more restrictive financial responsibility of relatives is unchecked. SSI
+      excludes these returns from an applicant's own income and from an ineligible spouse or parent's income
+      for deeming.
+    other: HAR § 17-1724.1-38(14) includes received, set-aside, or credited interest and dividends in unearned
+      income. HAR § 17-1724.1-16 makes certain income from a co-resident spouse or parent available to the
+      applicant, including a parent's income for a blind or disabled child under 18. Read together, the state
+      provisions support including available, nonexempt investment income.
+  example: >-
+    A single applicant aged 70 receives $1,550 a month in Social Security, $40 a year in savings interest and
+    $25 a year in stock dividends. After the $20 monthly general exclusion, the SSI reading counts $1,530
+    a month, which meets Hawaiʻi's 2026 optional pathway limit. Including the $65 a year puts the applicant
+    above that limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/blind_child.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/disabled_child.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+    - https://github.com/PolicyEngine/policyengine-us/pull/12021
+    - https://github.com/PolicyEngine/policyengine-us/pull/12025
+  state: open
+  note: The broader income flag applies the SSI exclusion from January 1, 2019, the effective date of
+    SPA HI-19-0001. The medically needy parental deeming flags from PR 12021 apply the same exclusion. A
+    later approved exception or a Med-QUEST explanation reconciling the sources remains unverified.
+- id: us-il:medicaid-aabd-savings-interest
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Illinois count interest on a savings account as unearned income for aged, blind and disabled medical
+    assistance when the person's assets are within the asset limit?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.330(a) and (b)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.330
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.335
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.335
+  - kind: manual
+    citation: Illinois DHS Cash, SNAP, and Medical Policy Manual, PM 08-02-06-i, Interest Income
+    url: https://www.dhs.state.il.us/page.aspx?item=15429
+  readings:
+    statute: Section 120.330(a) says "All currently available, unearned income which is not specified as exempt shall
+      be considered in the determination of eligibility." Subsection (b) adds "Unearned income includes any amount of
+      interest earned from assets disregarded by Section 120.382(a)(3) and (a)(4)." Section 120.335, Exempt Unearned
+      Income, lists no interest or dividend exemption.
+    other: PM 08-02-06-i says "Interest earned on a savings account, or on any assets exempted by Federal Law (see PM
+      07-02-18), is exempt unearned income if total nonexempt assets are less than the asset limit. If nonexempt assets
+      exceed the asset limit, the interest on a savings account or federally exempt assets is nonexempt income."
+  example: In 2026 a person aged 70 living alone with $1,350 a month of Social Security and $50 a month of interest on
+    $15,000 of savings has $1,375 of countable income under the rule, $45 over the $1,330 limit, so a spenddown
+    applies. The manual counts $1,325, within the limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/blind_child.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/disabled_child.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+    - https://github.com/PolicyEngine/policyengine-us/pull/12021
+  state: ruled
+  note: Ruled 2026-12-03 for the regulation by the project lead for the Medicaid fixes. PolicyEngine counts interest
+    and dividends for Illinois, as the rule does. Section 120.382(a) now holds only paragraphs (1) and (2), so the
+    cross-reference in 120.330(b) points at paragraphs that no longer exist. Neither text addresses dividends. No
+    statute was read for this entry.
+- id: us-va:medicaid-abd-interest-and-dividends
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Virginia count interest and dividends from countable resources as unearned income for aged, blind and
+    disabled Medicaid, although 12VAC30-40-100 applies the methods of the SSI program, which exclude them?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: 12VAC30-40-100 E, F and G
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/
+  - kind: regulation
+    citation: 12VAC30-40-240
+    url: https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section240/
+  - kind: manual
+    citation: Virginia Medical Assistance Eligibility Manual, chapter M08 (file m08-1-1-26), M0830.500 B and G (pages 62
+      and 67, PDF pages 186 and 191)
+    url: https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186
+  readings:
+    statute: 12VAC30-40-100 E.1 says of aged individuals "The methods of the SSI program, any more liberal methods
+      described in 12VAC30-40-280, or both apply", and F and G say the same of blind and disabled individuals.
+      12VAC30-40-240 lists the state's "More restrictive methods of treating resources than those of the SSI
+      program", and none of them treats income. 42 U.S.C. 1382a(b)(23) excludes "interest or dividend income from
+      resources" that are countable or are excluded under another federal law.
+    other: M0830.500 B, on a page dated November 1995, says "Dividends and interest are unearned income at the earlier
+      of" the month they are credited to an account and available, set aside or received. Its reference list in G
+      names exclusions for burial funds, disaster assistance and certain reparation payments, and none for countable
+      resources.
+  example: In 2026 a person aged 70 living alone with $1,080 a month of Social Security and $5 a month of interest on
+    $1,500 of savings has $1,060 of countable income under SSI methods, within the $1,064 limit of the group at 80
+    percent of the poverty guideline. The manual counts $1,065, $1 over the limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_senior_or_disabled_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: ruled
+  note: Ruled 2026-12-03 for the regulation by the project lead for the Medicaid fixes. PolicyEngine leaves interest
+    and dividends out for Virginia, as SSI does. The manual page is dated November 1995, and the federal exclusion
+    applies to benefits payable for months from July 2004 (P.L. 108-203, section 430(c), enacted March 2, 2004, covers
+    months in calendar quarters that begin more than 90 days after enactment). Virginia's approved state plan was not
+    read for this entry.
+- id: us-nc:special-assistance-interest-and-dividends
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Does North Carolina Special Assistance count interest and dividends from countable resources as unearned
+    income, although 10A NCAC 71P .0905 adopts the SSI income rules of 42 U.S.C. 1382a, which exclude them?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: regulation
+    citation: 10A NCAC 71P .0905
+    url: null
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (revised June 2026), SA-3210 III.A and III.B (PDF pages 164,
+      168 and 177-179)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=168
+  readings:
+    statute: 10A NCAC 71P .0905 determines eligibility "using the income rules governing the SSI Program found in
+      Title XVI of the Social Security Act as codified in 42 U.S.C. 1382a, which is hereby incorporated by reference
+      including all subsequent amendments and editions". 42 U.S.C. 1382a(b)(23) excludes "interest or dividend income
+      from resources" that are "not excluded under section 1382b(a)" or are "excluded pursuant to Federal law other
+      than section 1382b(a)".
+    other: SA-3210 III, Determining Countable Income for Non-SSI Applicants/Beneficiaries, says to "count the gross
+      incomes as indicated below" and lists "Interest and Dividends from stocks, bonds, other investments" in chart A,
+      Countable Unearned Income. Chart B, Non-Countable Unearned Income, has no interest or dividend entry.
+  example: In January 2026 a special care unit resident aged 70 with $1,636 a month of Social Security and $6 a month
+    of interest on $1,800 of savings has $1,616 of countable income under the rule and a $246 payment against the
+    $1,862 maintenance amount. The manual chart counts $1,622 and pays $240, a difference of $6 a month.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: ruled
+  note: PolicyEngine reads Special Assistance unearned income from ssi_unearned_income, which leaves out interest and
+    dividends. Interest and dividends from a resource excluded under 42 U.S.C. 1382b(a) can stay countable, and the
+    inputs do not identify those resources. Only the 2026 texts were read, and the formula applies the same reading
+    to every year it runs. The rule is served only over http, at
+    http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/10a%20ncac%2071p%20.0905.pdf.
+- id: us-mn:msa-interest-and-dividends
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Does Minnesota Supplemental Aid count interest and dividends from countable resources in net income,
+    although Minn. Stat. 256D.435, subdivision 4a, gives it the income exclusions of Supplemental Security Income,
+    which exclude them?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.435, subdivisions 1 and 4a
+    url: https://www.revisor.mn.gov/statutes/cite/256D.435
+  - kind: statute
+    citation: Minn. Stat. 256P.001
+    url: https://www.revisor.mn.gov/statutes/cite/256P.001
+  - kind: statute
+    citation: Minn. Stat. 256P.06, subdivision 3
+    url: https://www.revisor.mn.gov/statutes/cite/256P.06
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(23)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+  - kind: manual
+    citation: Minnesota DHS Combined Manual 0017.15.42, Interest and Dividend Income, 0017.06, Excluded Income, and
+      0018, Determining Net Income (each issued March 2026)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_00171542
+  readings:
+    statute: Minn. Stat. 256D.435, subdivision 1, sets countable income for a person denied Supplemental Security
+      Income for excess income at "the gross amount of earned and unearned income, minus the exclusions and disregards
+      listed in subdivisions 4a, 5, and 6". Subdivision 4a says "The income exclusions used to determine eligibility
+      for Minnesota supplemental aid are those used to determine benefits for Supplemental Security Income." 42 U.S.C.
+      1382a(b)(23) excludes "interest or dividend income from resources" that are "not excluded under section
+      1382b(a)" or are "excluded pursuant to Federal law other than section 1382b(a)". Minn. Stat. 256P.06,
+      subdivision 3, includes "interest and dividends from investments and savings" in the unearned income of an
+      assistance unit, and 256P.001 applies chapter 256P to Minnesota supplemental aid "unless otherwise specified
+      or exempted". On this reading 256P.06 puts interest and dividends in the gross amount that 256D.435,
+      subdivision 1, starts from, and subdivision 4a is a provision that specifies otherwise for countable income.
+    other: Combined Manual 0017.15.42 says "MFIP, SNAP, MSA, GA, HSP" and then "Count interest or dividends as unearned
+      income." 0017.06, Excluded Income, has "No provisions" for MSA. The net income steps for MSA in 0018 subtract
+      the standard disregard, the earned income disregards, work expenses and income used for a Plan to Achieve
+      Self-Support, and no interest or dividend exclusion. On this reading Minn. Stat. 256P.06, subdivision 3,
+      governs net income as well, because 256P.001 makes Minnesota supplemental aid subject to chapter 256P.
+  example: In January 2026 a person aged 70 living alone with $1,000 a month of Social Security and $16.67 a month
+    of interest on $5,000 of savings has $980 of countable income under subdivision 4a and a $75 payment against the
+    $1,055 standard. The manual counts $996.67 and pays $58.33, a difference of $16.67 a month.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_net_income_eligible.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11663
+  state: ruled
+  note: PolicyEngine reads net-income unearned income from ssi_unearned_income, which leaves out interest and
+    dividends. The gross income test in mn_msa_gross_income keeps them, as 256P.06, subdivision 3, includes them
+    in the gross amount and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C.
+    1382b(a) can stay countable, and the inputs do not identify those resources. Only the 2026 texts were read, and
+    the formula applies the same reading to every year it runs.

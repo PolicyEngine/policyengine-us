@@ -1,0 +1,18 @@
+- name: Maryland limits property taxes before applying its own phaseout
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 600_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 20_000
+    state_withheld_income_tax: 0
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+  output:
+    # Federal cap: max(40,000 - 0.30 * 100,000, 10,000) = 10,000.
+    capped_property_taxes: 10_000
+    # 40,000 + 10,000 - 0.075 * (600,000 - 200,000) = 20,000.
+    # The unreduced property tax cap gave 30,000.
+    md_itemized_deductions: 20_000

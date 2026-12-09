@@ -1,3 +1,109 @@
+## [2.187.0] - 2026-12-09
+
+### Added
+
+- Compute Georgia's Path2College 529 plan contribution subtraction from 529 contributions, capped at $4,000 per beneficiary ($8,000 for joint filers).
+
+
+## [2.186.4] - 2026-12-09
+
+### Changed
+
+- Limit 18 state energy-assistance input variables (AK, DC, HI, IA, IN, KS, MD, ME, NC, NE, NH, NY, OR and VT) to their own state with `defined_for`.
+
+
+## [2.186.3] - 2026-12-09
+
+### Fixed
+
+- Exclude interest and dividends from countable assets in Hawaiʻi's aged, blind, and disabled Medicaid income budgets starting in 2019.
+
+
+## [2.186.2] - 2026-12-09
+
+### Fixed
+
+- Restore interest and dividends to entered SSI unearned income for the Medicaid long-term care screen, honoring each person's reported or direct inputs for the assessment month and using each Oklahoma applicant's own income for the trust check.
+
+
+## [2.186.1] - 2026-12-09
+
+### Fixed
+
+- Count a parent's interest and dividends in each blind child's medically needy Medicaid budget in Connecticut and each blind or disabled child's budget in Illinois.
+
+
+## [2.186.0] - 2026-12-08
+
+### Added
+
+- Compute `tax_unit_income_ami_ratio` from adjusted gross income and county area median income scaled by HUD family-size factors.
+
+
+## [2.185.2] - 2026-12-08
+
+### Changed
+
+- Split the New York supplemental tax formula into recapture base, incremental benefit, phase-in fraction and high-AGI flat-rate variables.
+
+
+## [2.185.1] - 2026-12-08
+
+### Fixed
+
+- Exclude interest and dividends from countable resources from Supplemental Security Income unearned income and deeming (42 U.S.C. 1382a(b)(23)) and from the programs that follow SSI's income rules, including North Carolina Special Assistance and Minnesota Supplemental Aid net income, and set by state whether Medicaid for aged, blind and disabled people counts them.
+
+
+## [2.185.0] - 2026-12-08
+
+### Added
+
+- Add Iowa's capital gains deduction (IA 1040 Schedule 1, line 16) for the employee-owner stock phase-in and farm property and livestock sales from 2023.
+
+
+## [2.184.2] - 2026-12-08
+
+### Changed
+
+- Split Minnesota's child and working family credits into component variables for the child tax credit, the working family credit, the combined amount and the joint phase-out.
+
+
+## [2.184.1] - 2026-12-08
+
+### Fixed
+
+- Cite A.R.S. 43-1022(19) for Arizona's 529 college savings subtraction cap and test the cap for spouses filing separately.
+
+
+## [2.184.0] - 2026-12-08
+
+### Added
+
+- Added CPI-U less food and energy (BLS CUUR0000SA0L1E with CBO projections) and used it to uprate rent, child care, tuition, insurance, phone, broadband and water, sewage and trash expenses.
+- Model the 2020-2022 federal pandemic waivers that made school meals free for all students.
+
+
+## [2.183.3] - 2026-12-08
+
+### Fixed
+
+- Compute the Wisconsin standard deduction from the 2024–2026 Form 1 tables.
+
+
+## [2.183.2] - 2026-12-08
+
+### Fixed
+
+- Apply the income-adjusted federal SALT cap to capped property taxes.
+
+
+## [2.183.1] - 2026-12-08
+
+### Fixed
+
+- Applied Alabama adjusted gross income to the state's charitable deduction limits, including the 0.5% floor from 2026.
+
+
 ## [2.183.0] - 2026-12-08
 
 ### Removed

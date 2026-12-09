@@ -21,8 +21,9 @@ class az_itemized_deductions(Variable):
     defined_for = StateCode.AZ
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.irs.deductions
-        az_itemized = parameters(period).gov.states.az.tax.income.deductions.itemized
+        gov = parameters(period).gov
+        p = gov.irs.deductions
+        az_itemized = gov.states.az.tax.income.deductions.itemized
         # Medical and charitable are handled separately below; the state and
         # local tax deduction is also handled separately so Arizona can cap it.
         # Arizona adds the federal claim of right repayment deduction back to
@@ -55,9 +56,20 @@ class az_itemized_deductions(Variable):
         medical_expenses = tax_unit("itemized_medical_expenses", period)
 
         charitable_deduction = tax_unit("az_itemized_charitable_deduction", period)
-        return (
+        total = (
             federal_deductions
             + capped_salt_deduction
             + medical_expenses
             + charitable_deduction
         )
+
+        limitation = p.itemized.limitation
+        if not (limitation.applies and limitation.obbb.applies):
+            return total
+
+        # Apply section 68 after Arizona's adjustments under A.R.S. 43-1042.
+        filing_status = tax_unit("filing_status", period)
+        top_rate_threshold = gov.irs.income.bracket.thresholds["6"][filing_status]
+        taxable_income = tax_unit("taxable_income_before_itemized_deductions", period)
+        excess = max_(taxable_income - top_rate_threshold, 0)
+        return total - limitation.obbb.rate * min_(total, excess)
