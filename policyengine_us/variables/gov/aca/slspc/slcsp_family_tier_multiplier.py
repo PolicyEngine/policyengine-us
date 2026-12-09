@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.aca.slspc.is_aca_family_tier_dependent_child 
 )
 from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_category import (
     FamilyTierCategory,
+    marketplace_family_tier_enrollees,
 )
 
 
@@ -28,7 +29,7 @@ def family_tier_multiplier(tax_unit, period, parameters, family_category, enroll
         p.ny.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
         p.vt.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
     )
-    child_only = where(in_ny, p.ny.CHILD_ONLY, 0)
+    child_only = where(in_ny, p.ny.CHILD_ONLY, p.vt.CHILD_ONLY * tax_unit.sum(enrolled))
 
     base_multiplier = select(
         [
@@ -84,7 +85,7 @@ class slcsp_family_tier_multiplier(Variable):
 
     def formula_2014(tax_unit, period, parameters):
         family_category = tax_unit("slcsp_family_tier_category", period)
-        enrolled = tax_unit.members("pays_aca_premium", period)
+        enrolled = marketplace_family_tier_enrollees(tax_unit.members, period)
         return family_tier_multiplier(
             tax_unit, period, parameters, family_category, enrolled
         )

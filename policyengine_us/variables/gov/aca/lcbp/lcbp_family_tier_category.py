@@ -14,8 +14,6 @@ class lcbp_family_tier_category(Variable):
     defined_for = "slcsp_family_tier_applies"
 
     def formula(tax_unit, period, parameters):
-        state_code = tax_unit.household("state_code_str", period)
-
         person = tax_unit.members
         pays_premium = person("pays_aca_premium", period)
         dependent_child = person("is_aca_family_tier_dependent_child", period)
@@ -53,15 +51,11 @@ class lcbp_family_tier_category(Variable):
         two_plus_adults_with_children = (eligible_adult_count >= 2) & (
             eligible_child_count > 0
         )
-        ny_child_only = (
-            (state_code == "NY")
-            & (eligible_adult_count == 0)
-            & (eligible_child_count > 0)
-        )
+        child_only = (eligible_adult_count == 0) & (eligible_child_count > 0)
 
         return select(
             [
-                ny_child_only,
+                child_only,
                 one_adult_no_children,
                 two_plus_adults_no_children,
                 one_adult_with_children,

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_category import (
     FamilyTierCategory,
+    marketplace_family_tier_enrollees,
 )
 
 
@@ -17,6 +18,8 @@ class lcbp_family_tier_multiplier(Variable):
         p = parameters(period).gov.aca.family_tier_ratings
         state_code = tax_unit.household("state_code", period)
         in_ny = state_code == state_code.possible_values.NY
+        person = tax_unit.members
+        enrolled = marketplace_family_tier_enrollees(person, period)
 
         base_multiplier = select(
             [
@@ -26,7 +29,7 @@ class lcbp_family_tier_multiplier(Variable):
                 == FamilyTierCategory.ONE_ADULT_AND_ONE_OR_MORE_CHILDREN,
                 family_category
                 == FamilyTierCategory.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
-                (family_category == FamilyTierCategory.CHILD_ONLY) & in_ny,
+                family_category == FamilyTierCategory.CHILD_ONLY,
             ],
             [
                 where(
@@ -49,12 +52,15 @@ class lcbp_family_tier_multiplier(Variable):
                     p.ny.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
                     p.vt.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
                 ),
-                p.ny.CHILD_ONLY,
+                where(
+                    in_ny,
+                    p.ny.CHILD_ONLY,
+                    p.vt.CHILD_ONLY * tax_unit.sum(enrolled),
+                ),
             ],
             default=0,
         )
 
-        person = tax_unit.members
         pays_premium = person("pays_aca_premium", period)
         dependent_child = person("is_aca_family_tier_dependent_child", period)
         adult_count = tax_unit.sum(pays_premium & ~dependent_child)

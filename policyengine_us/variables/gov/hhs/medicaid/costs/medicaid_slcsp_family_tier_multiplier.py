@@ -16,6 +16,10 @@ class medicaid_slcsp_family_tier_multiplier(Variable):
         p = parameters(period).gov.aca
         state_code = tax_unit.household("state_code", period)
         in_ny = state_code == state_code.possible_values.NY
+        members = tax_unit.members
+        medicaid_enrolled = members("medicaid_enrolled", period)
+        medicaid_dependent_child = members("is_medicaid_slcsp_dependent_child", period)
+        child_count = tax_unit.sum(medicaid_enrolled & medicaid_dependent_child)
 
         ratings = p.family_tier_ratings
         one_adult = where(in_ny, ratings.ny.ONE_ADULT, ratings.vt.ONE_ADULT)
@@ -30,7 +34,9 @@ class medicaid_slcsp_family_tier_multiplier(Variable):
             ratings.ny.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
             ratings.vt.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
         )
-        child_only = where(in_ny, ratings.ny.CHILD_ONLY, 0)
+        child_only = where(
+            in_ny, ratings.ny.CHILD_ONLY, ratings.vt.CHILD_ONLY * child_count
+        )
 
         base_multiplier = select(
             [
@@ -52,10 +58,6 @@ class medicaid_slcsp_family_tier_multiplier(Variable):
             default=0,
         )
 
-        members = tax_unit.members
-        medicaid_enrolled = members("medicaid_enrolled", period)
-        medicaid_dependent_child = members("is_medicaid_slcsp_dependent_child", period)
-        child_count = tax_unit.sum(medicaid_enrolled & medicaid_dependent_child)
         adult_count = tax_unit.sum(medicaid_enrolled & ~medicaid_dependent_child)
         family_tier_applies = family_category != FamilyTierCategory.INDIVIDUAL_AGE_RATED
         extra_adults = where(family_tier_applies, max_(adult_count - 2, 0), 0)

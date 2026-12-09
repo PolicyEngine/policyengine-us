@@ -11,6 +11,12 @@ metadata:
       href: https://dfr.vermont.gov/sites/finreg/files/regbul/dfr-order-docket-13-002-i-vermont-health-benefits-exchange.pdf#page=2
     - title: CMS Market Rating Reforms State Specific Age Curve Variations
       href: https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/state-rating
+    - title: Vermont Health Connect carrier contract amendment - medical rate tiers
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Administration/2bcbs-vt-carrier-contract-amendment-2-signed.pdf#page=9
+    - title: Green Mountain Care Board 2022 individual exchange rate filing - child-only rate
+      href: https://ratereview.vermont.gov/sites/dfr/files/PDF/Merged%20Individual%20AM%20for%20Posting.pdf#page=52
+    - title: Vermont Health Connect 2027 silver plan comparison - monthly premiums by tier
+      href: https://info.healthconnect.vermont.gov/sites/vhc/files/documents/2027-PCB-Silver.pdf#page=2
 
 ONE_ADULT:
   2014-01-01: 1.00
@@ -20,3 +26,6 @@ ONE_ADULT_AND_ONE_OR_MORE_CHILDREN:
   2014-01-01: 1.93
 TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN:
   2014-01-01: 2.81
+CHILD_ONLY:
+  # Vermont charges the single-person rate for each covered child.
+  2014-01-01: 1.00

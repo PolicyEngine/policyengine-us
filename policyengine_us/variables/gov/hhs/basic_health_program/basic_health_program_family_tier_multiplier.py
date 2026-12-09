@@ -18,6 +18,8 @@ class basic_health_program_family_tier_multiplier(Variable):
         p = parameters(period).gov.aca.family_tier_ratings
         state_code = tax_unit.household("state_code", period)
         in_ny = state_code == state_code.possible_values.NY
+        person = tax_unit.members
+        enrolled = person("basic_health_program_enrolled", period)
 
         one_adult = where(in_ny, p.ny.ONE_ADULT, p.vt.ONE_ADULT)
         two_adults = where(in_ny, p.ny.TWO_ADULTS, p.vt.TWO_ADULTS)
@@ -31,7 +33,9 @@ class basic_health_program_family_tier_multiplier(Variable):
             p.ny.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
             p.vt.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
         )
-        child_only = where(in_ny, p.ny.CHILD_ONLY, 0)
+        child_only = where(
+            in_ny, p.ny.CHILD_ONLY, p.vt.CHILD_ONLY * tax_unit.sum(enrolled)
+        )
 
         base_multiplier = select(
             [
@@ -53,8 +57,6 @@ class basic_health_program_family_tier_multiplier(Variable):
             default=0,
         )
 
-        person = tax_unit.members
-        enrolled = person("basic_health_program_enrolled", period)
         dependent_child = person(
             "basic_health_program_family_tier_dependent_child", period
         )

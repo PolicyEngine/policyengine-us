@@ -309,6 +309,8 @@
     slcsp_family_tier_category: CHILD_ONLY
     slcsp_family_tier_multiplier: 0.412
     slcsp: 230.72  # 560 * 0.412
+    lcbp_family_tier_category: CHILD_ONLY
+    lcbp_family_tier_multiplier: 0.412
 
 - name: VT high-income family still has gross family-tier SLCSP in 2026
   period: 2026-01
@@ -387,3 +389,120 @@
     slcsp_family_tier_category: INDIVIDUAL_AGE_RATED
     slcsp_family_tier_multiplier: 0
     slcsp: 773.14  # sum of individual premiums
+
+- name: Vermont one child pays the single silver rate from 2014
+  period: 2014-01
+  input:
+    state_code: VT
+    age: 15
+    monthly_age: 15
+    pays_aca_premium: true
+    slcsp_age_0: 500
+  output:
+    slcsp_family_tier_category: CHILD_ONLY
+    slcsp_family_tier_multiplier: 1
+    slcsp: 500
+
+- name: Vermont silver and bronze charge one single rate per covered child
+  period: 2027-01
+  input:
+    people:
+      parent:
+        age: 40
+        monthly_age: 40
+        pays_aca_premium: false
+        is_aca_coverage_family_member: false
+      child_1:
+        age: 15
+        monthly_age: 15
+        pays_aca_premium: true
+        is_aca_coverage_family_member: true
+      child_2:
+        age: 17
+        monthly_age: 17
+        pays_aca_premium: true
+        is_aca_coverage_family_member: false
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: VT
+        slcsp_age_0: 1313.33
+        lcbp_age_0: 850
+  output:
+    slcsp_family_tier_category: CHILD_ONLY
+    slcsp_family_tier_multiplier: 2
+    slcsp: 2626.66
+    aca_ptc_slcsp_family_tier_category: CHILD_ONLY
+    aca_ptc_slcsp_family_tier_multiplier: 1
+    lcbp_family_tier_category: CHILD_ONLY
+    lcbp_family_tier_multiplier: 2
+    lcbp: 1700
+
+- name: Vermont child-only family rates include a fourth Marketplace enrollee
+  period: 2027-01
+  input:
+    people:
+      child_1:
+        age: 17
+        monthly_age: 17
+        is_aca_marketplace_enrollee: true
+      child_2:
+        age: 15
+        monthly_age: 15
+        is_aca_marketplace_enrollee: true
+      child_3:
+        age: 13
+        monthly_age: 13
+        is_aca_marketplace_enrollee: true
+      child_4:
+        age: 11
+        monthly_age: 11
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit:
+        members: [child_1, child_2, child_3, child_4]
+    households:
+      household:
+        members: [child_1, child_2, child_3, child_4]
+        state_code: VT
+        slcsp_age_0: 1313.33
+        lcbp_age_0: 850
+  output:
+    pays_aca_premium: [true, true, true, false]
+    slcsp_family_tier_multiplier: 4
+    slcsp: 5253.32
+    lcbp_family_tier_multiplier: 4
+    lcbp: 3400
+
+- name: Vermont child-only reference premiums use the single rate per enrollee
+  period: 2027-01
+  input:
+    people:
+      child_1:
+        age: 15
+        monthly_age: 15
+        basic_health_program_enrolled: true
+        medicaid_enrolled: true
+      child_2:
+        age: 17
+        monthly_age: 17
+        basic_health_program_enrolled: true
+        medicaid_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [child_1, child_2]
+    households:
+      household:
+        members: [child_1, child_2]
+        state_code: VT
+        slcsp_age_0: 1313.33
+  output:
+    basic_health_program_family_tier_category: CHILD_ONLY
+    basic_health_program_family_tier_multiplier: 2
+    basic_health_program_family_tier_amount: 2626.66
+    medicaid_slcsp_family_tier_category: CHILD_ONLY
+    medicaid_slcsp_family_tier_multiplier: 2
+    medicaid_slcsp_family_tier_person_share: 1313.33

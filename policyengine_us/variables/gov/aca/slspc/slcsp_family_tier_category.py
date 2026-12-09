@@ -13,6 +13,20 @@ class FamilyTierCategory(Enum):
     CHILD_ONLY = "Child_only"
 
 
+def marketplace_family_tier_enrollees(person, period):
+    pays_premium = person("pays_aca_premium", period)
+    if has_input_for_period(person.simulation, "pays_aca_premium", period.this_year):
+        return pays_premium
+
+    state_code = person.household("state_code", period)
+    # Vermont's family tiers use enrollment before the age-rated child cap.
+    return where(
+        state_code == state_code.possible_values.VT,
+        person("is_aca_marketplace_enrollee", period.this_year),
+        pays_premium,
+    )
+
+
 def family_tier_category(tax_unit, period, parameters, enrolled):
     """
     Determine the family tier category for premium calculation in states
@@ -24,7 +38,7 @@ def family_tier_category(tax_unit, period, parameters, enrolled):
     - Two_adults
     - One_adult_and_one_or_more_children
     - Two_adults_and_one_or_more_children
-    - Child_only (only for NY)
+    - Child_only
     """
     # Get inputs
     state_code = tax_unit.household("state_code_str", period)
@@ -64,15 +78,16 @@ def family_tier_category(tax_unit, period, parameters, enrolled):
         eligible_child_count > 0
     )
 
-    # NY-specific condition (child-only households)
-    ny_child_only = (
-        (state_code == "NY") & (eligible_adult_count == 0) & (eligible_child_count > 0)
+    child_only = (
+        ((state_code == "NY") | (state_code == "VT"))
+        & (eligible_adult_count == 0)
+        & (eligible_child_count > 0)
     )
 
     return select(
         [
             # Apply conditions only to family tier states
-            ny_child_only,
+            child_only,
             one_adult_no_children,
             two_plus_adults_no_children,
             one_adult_with_children,
@@ -99,5 +114,5 @@ class slcsp_family_tier_category(Variable):
     defined_for = "slcsp_family_tier_applies"
 
     def formula(tax_unit, period, parameters):
-        enrolled = tax_unit.members("pays_aca_premium", period)
+        enrolled = marketplace_family_tier_enrollees(tax_unit.members, period)
         return family_tier_category(tax_unit, period, parameters, enrolled)
