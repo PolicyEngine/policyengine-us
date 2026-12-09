@@ -1,3 +1,11 @@
+## [2.190.0] - 2026-12-09
+
+### Added
+
+- Count Massachusetts TAFDC and EAEDC income from roomers and boarders as earned income, net of the 25% and 75% standard business expenses in 106 CMR 704.210(F), and keep the dependent care deduction from reducing that income (106 CMR 704.275(B)(3)).
+- Model the Social Security Windfall Elimination Provision and Government Pension Offset for 2021-2023, with new noncovered_government_pension, noncovered_other_pension and years_of_substantial_earnings inputs.
+
+
 ## [2.189.0] - 2026-12-09
 
 ### Added
