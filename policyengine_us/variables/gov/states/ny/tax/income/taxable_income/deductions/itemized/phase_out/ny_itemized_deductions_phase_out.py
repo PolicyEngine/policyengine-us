@@ -38,7 +38,9 @@ class ny_itemized_deductions_phase_out(Variable):
     the fourth decimal place. 20 NYCRR 115.2(b)(2) requires the same pro rata
     reduction of the 615(c) modifications. So line 42 = line 40 - line 41 =
     (deductions other than A) - (P - A x r), and this variable returns
-    P - A x r, floored at zero.
+    P - A x r, floored at zero. Because r is rounded, P - A x r can fall a few
+    cents below zero when almost nothing but A is limited; the floor then
+    leaves line 42 a few cents below the form's.
 
     Mapping of the worksheet's line-total inputs to PolicyEngine variables
     (Form IT-196 line numbers in brackets):

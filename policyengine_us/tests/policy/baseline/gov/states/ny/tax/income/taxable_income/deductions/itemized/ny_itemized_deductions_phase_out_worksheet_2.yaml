@@ -168,6 +168,26 @@
     ny_itemized_deductions_phase_out_applies: false
     ny_itemized_deductions_phase_out: 0
 
+- name: Only gambling losses and no income or sales taxes - worksheet line 3 stop.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000_000
+    gambling_winnings: 50_000
+    gambling_losses: 50_000
+    ny_itemized_deductions_phase_out_applies: true
+    ny_salt_deduction: 0
+    state_withheld_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    state_code: NY
+  output:
+    ny_itemized_deductions_max: 50_000
+    # Worksheet line 1 equals line 2 (gambling losses), so line 3 is 0: the
+    # deduction is not limited, and the Worksheet 2 ratio is not divided by 0.
+    ny_itemized_deductions_phase_out: 0
+
 - name: Issue 12036 household from raw inputs - single filer, 1,000,000 of wages, 100,000 gift.
   period: 2025
   absolute_error_margin: 0.05

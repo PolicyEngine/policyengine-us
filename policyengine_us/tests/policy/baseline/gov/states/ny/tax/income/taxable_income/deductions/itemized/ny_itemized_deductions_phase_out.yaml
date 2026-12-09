@@ -1,7 +1,10 @@
 # IT-196 Line 40 "Total itemized deductions worksheet" (pre-TCJA IRC 68
-# overall limitation, to which NY Tax Law 615 conforms). The reduction is the
+# overall limitation, to which NY Tax Law 615 conforms). The limitation is the
 # LESSER OF 3% of federal AGI over the Table 1 applicable amount, or 80% of the
-# deductions subject to the limitation.
+# deductions subject to the limitation. ny_itemized_deductions_phase_out is the
+# part of it left on the deductions New York allows, after Worksheet 2 returns
+# the share that fell on income or sales taxes (A); cases here set A to zero
+# unless they say otherwise.
 # 2025 applicable amounts (Table 1): SINGLE 340,700; JOINT 408,850.
 
 - name: SINGLE, federal AGI just below the 2025 applicable amount - not limited.
@@ -161,5 +164,8 @@
   output:
     ny_wagering_losses_deduction: 50_000
     ny_itemized_deductions_max: 50_000
-    # Worksheet line 1 equals line 2 (gambling losses), so nothing is limited.
+    # Gambling losses are excluded (worksheet line 2). The only limited item is
+    # the sales tax table amount (A); the 80% limb binds, so Worksheet 2's
+    # ratio is 0.8 and the whole limitation returns to A. Nothing falls on
+    # allowed deductions. The worksheet_2 file tests the line 3 stop (A = 0).
     ny_itemized_deductions_phase_out: 0
