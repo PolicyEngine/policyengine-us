@@ -226,9 +226,10 @@
     # IT-653-I: the state credit applies to tax years beginning on or after
     # January 1, 2021, the NYC credit to those beginning on or after
     # January 1, 2022. The state credit is the only NYS refundable credit
-    # here; the NYC refundable credits exclude the NYC PTET credit in 2021,
-    # and the NYC CDCC, NYC EIC and school tax credit are 0 (no children, no
-    # earned income, school tax credit income over the limits).
+    # here. The NYC PTET credit is 0 in 2021 because of its start-year gate
+    # (in_effect is true from 2022), and the NYC CDCC, NYC EIC and school tax
+    # credit are 0 (no children, no earned income, school tax credit income
+    # over the limits).
     ny_refundable_credits: 10_000
     nyc_refundable_credits: 0
 
