@@ -107,6 +107,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/vermont/13-001-Code-Vt-R-13-170-001-X
     - title: WAC 182-503-0510 - Washington apple health - Program summary
       href: https://app.leg.wa.gov/WAC/default.aspx?cite=182-503-0510
+    - title: Wisconsin Medicaid state plan amendment WI-26-0001-A, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WI-26-0001-A.pdf#page=9
     - title: "Wisconsin Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of Medically Needy #page 52,55"
       href: https://dhs.wisconsin.gov/mandatoryreports/mastateplan/2-2a.pdf#page=52
     - title: West Virginia Medicaid state plan amendment WV-25-0003, Medically Needy Options for Coverage
@@ -229,7 +231,8 @@ VT:
 WA:
   2015-01-01: false
 WI:
-  # Wisconsin's state plan leaves caretaker relatives unmarked (Attachment 2.2-A, item C.6).
+  # State plan WI-26-0001-A leaves medically needy parents and other caretaker relatives uncovered,
+  # as Attachment 2.2-A, item C.6 did before it.
   2015-01-01: false
 WV:
   # State plan WV-25-0003 covers medically needy parents and other caretaker relatives.
