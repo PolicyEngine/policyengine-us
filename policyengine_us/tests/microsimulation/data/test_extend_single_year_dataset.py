@@ -1,8 +1,9 @@
 """
 Tests for extend_single_year_dataset and its internal helpers.
 
-Uses mock system objects to avoid loading the full policyengine-us
-tax-benefit system, keeping tests fast and deterministic.
+Most tests use mock system objects to avoid loading the full
+policyengine-us tax-benefit system, keeping them fast and deterministic;
+``TestDefaultHorizon`` and the default end-year fallback load it.
 """
 
 from types import SimpleNamespace
@@ -1359,9 +1360,11 @@ def _extend_on_index(
 
 
 class TestZeroUpratingIndex:
-    """No growth is defined from a zero index. While it lasts the columns
-    stay at zero; when it ends they grow from the last year the index was
-    nonzero, as core uprates a stored input from that input's own year."""
+    """No growth is defined from a zero index. While a zero that follows a
+    nonzero year lasts, the columns stay at zero; when it ends they grow from
+    the last year the index was nonzero, as core uprates a stored input from
+    that input's own year. An index that is zero from the first year carries
+    the stored values until it is nonzero."""
 
     @pytest.mark.parametrize(
         "column, uprating, base",

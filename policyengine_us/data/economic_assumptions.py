@@ -213,11 +213,11 @@ def _apply_single_year_uprating(current, previous, system, history=None):
     Variables without an uprating parameter are left unchanged and carry the
     base-year values forward. No growth is defined from a zero index: while
     the index stays at zero the previous year's values carry, so a series a
-    reform zeroes keeps its columns at zero. When the index turns positive
+    reform zeroes keeps its columns at zero. When the index is nonzero
     again, the column grows from the latest earlier year at which the index
     was nonzero, as core uprates a stored input from that input's own year.
     If the index has been zero since the earliest year in ``history``, the
-    previous year's values carry, as on main. ``history`` lists the aged
+    previous year's values carry, as before this rule existed. ``history`` lists the aged
     frames up to and including ``previous``, oldest first; ``_apply_uprating``
     passes every earlier year. It defaults to ``previous`` alone, so a caller
     that chains years itself must pass it for a zero to recover.

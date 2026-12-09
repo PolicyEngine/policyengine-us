@@ -29,10 +29,12 @@ from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
 from policyengine_us.model_api import YEAR, Person, Variable
 from policyengine_us.spm import (
     mark_tree_shared,
+    tree_is_shared,
     share_spm_policy,
     with_parameter_barrier,
 )
 from policyengine_us.system import (
+    _open_series_checks,
     _written_series,
     apply_refusing_series_writes,
     dataset_extension_system,
@@ -1439,6 +1441,141 @@ def test_modify_parameters_refuses_a_write_to_a_series_and_puts_it_back(modifier
     assert history(system.parameters) == expected
 
 
+def _set_agi(parameters):
+    parameters.get_child(CBO_AGI).update(start=instant("2027-01-01"), value=3e13)
+    return parameters
+
+
+def _set_population(parameters):
+    parameters.get_child(POPULATION_PATH).update(start=instant("2027-01-01"), value=4e8)
+    return parameters
+
+
+class _AgiByModifierThenPopulation(Reform):
+    def apply(self):
+        self.modify_parameters(_set_agi)
+        _set_population(self.parameters)
+
+
+class _AgiThenPopulationByModifier(Reform):
+    def apply(self):
+        _set_agi(self.parameters)
+        self.modify_parameters(_set_population)
+
+
+@pytest.mark.parametrize(
+    "reform", [_AgiByModifierThenPopulation, _AgiThenPopulationByModifier]
+)
+@pytest.mark.parametrize("path", ["applied_after", "constructor", "supplied_system"])
+def test_a_reform_setting_a_total_and_the_population_is_not_refused(path, reform):
+    """A ``modify_parameters`` inside a reform leaves the series to the
+    rebuild after the whole reform, so a total or population the reform sets
+    before or after it never looks like a write to a series, and the series
+    end at the new total over the new population on every path."""
+    situation = {"people": {"you": {"age": {2026: 70}}}}
+    if path == "applied_after":
+        simulation = Simulation(situation=situation)
+        simulation.apply_reform(reform)
+    elif path == "constructor":
+        simulation = Simulation(situation=situation, reform=reform)
+    else:
+        simulation = Simulation(
+            situation=situation, tax_benefit_system=system, reform=reform
+        )
+    parameters = simulation.tax_benefit_system.parameters
+    assert _value(per_capita_path(CBO_AGI), 2027, parameters) == pytest.approx(
+        3e13 / 4e8, rel=1e-12
+    )
+    gc.collect()
+
+
+STANDARD_DEDUCTION = "gov.irs.deductions.standard.amount.SINGLE"
+
+
+class _MarksOneSeriesThenNamesAnother(Reform):
+    """Updates one series, then hands ``modify_parameters`` a dictionary that
+    names another, which is refused by key."""
+
+    def apply(self):
+        self.parameters.get_child(per_capita_path(SOI_SOCIAL_SECURITY)).update(
+            start=instant("2026-01-01"), value=1.0
+        )
+        self.modify_parameters({per_capita_path(SOI_EMPLOYMENT): {"2026-01-01": 1.0}})
+
+
+class _AssignsSeriesThenModifies(Reform):
+    """Assigns a series, then makes a valid change through
+    ``modify_parameters``, which must not rebuild the series over the
+    assignment."""
+
+    def apply(self):
+        AssignsSocialSecuritySeries.apply(self)
+        self.modify_parameters({"gov.ssa.uprating": {"2027-01-01": 600.0}})
+
+
+class _DoublesTotalThenAssignsSeries(Reform):
+    def apply(self):
+        total = self.parameters.get_child(SOI_EMPLOYMENT)
+        total.update(start=instant("2026-01-01"), value=2 * total("2026-01-01"))
+        AssignsSocialSecuritySeries.apply(self)
+
+
+def _deduction_and_series(parameters):
+    parameters.get_child(STANDARD_DEDUCTION).update(
+        start=instant("2026-01-01"), value=1.0
+    )
+    parameters.get_child(per_capita_path(SOI_SOCIAL_SECURITY)).values_list[
+        0
+    ].value = 1.0
+    return parameters
+
+
+class _DeductionAndSeries(Reform):
+    def apply(self):
+        self.modify_parameters(_deduction_and_series)
+
+
+def test_a_refused_reform_on_a_tree_the_simulation_owns_leaves_no_series_written():
+    """A simulation that owns its tree keeps a refused reform's other
+    parameter changes. Every series the reform wrote is put back, including
+    one an inner refusal did not name, none stays marked, and each series is
+    rebuilt from the totals the tree keeps. The simulation drops results it
+    computed before the reform, so it calculates under the changes it keeps,
+    and it takes a valid reform afterwards."""
+    simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
+    simulation.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
+    series = per_capita_path(SOI_SOCIAL_SECURITY)
+
+    def parameters():
+        return simulation.tax_benefit_system.parameters
+
+    assert not tree_is_shared(parameters())
+    expected = [
+        (e.instant_str, e.value) for e in parameters().get_child(series).values_list
+    ]
+    employment = _value(SOI_EMPLOYMENT, 2026, parameters())
+    deduction = simulation.calculate("basic_standard_deduction", 2026)[0]
+    assert deduction != 1.0
+    for refused in (
+        _MarksOneSeriesThenNamesAnother,
+        _AssignsSeriesThenModifies,
+        _DoublesTotalThenAssignsSeries,
+        _DeductionAndSeries,
+    ):
+        with pytest.raises(ValueError, match="Reform the national total"):
+            simulation.apply_reform(refused)
+        node = parameters().get_child(series)
+        assert [(e.instant_str, e.value) for e in node.values_list] == expected, refused
+        assert not node.modified, refused
+        for total in (SOI_SOCIAL_SECURITY, SOI_EMPLOYMENT):
+            check_per_capita_series_is_current(parameters(), total, "2027-01-01")
+    assert _value("gov.ssa.uprating", 2027, parameters()) == 600.0
+    assert _value(SOI_EMPLOYMENT, 2027, parameters()) == 2 * employment
+    assert simulation.calculate("basic_standard_deduction", 2026)[0] == 1.0
+    simulation.apply_reform({"gov.ssa.uprating": {"2028-01-01": 700.0}})
+    assert _value("gov.ssa.uprating", 2028, parameters()) == 700.0
+
+
 AGI_AT = "2027-01-01"
 
 
@@ -1491,6 +1628,8 @@ def test_construction_reads_the_series_a_reform_moved(reform):
 
 TOY_TOTAL = "calibration.gov.cbo.toy_total"
 TOY_SERIES = per_capita_path(TOY_TOTAL)
+TOY_OTHER = "calibration.gov.cbo.toy_other"
+TOY_OTHER_SERIES = per_capita_path(TOY_OTHER)
 
 
 def _toy_tree():
@@ -1504,7 +1643,10 @@ def _toy_tree():
                     "cbo": {
                         "toy_total": {
                             "values": {"2024-01-01": 100.0, "2025-01-01": 110.0}
-                        }
+                        },
+                        "toy_other": {
+                            "values": {"2024-01-01": 50.0, "2025-01-01": 55.0}
+                        },
                     },
                     "census": {
                         "populations": {
@@ -1518,11 +1660,12 @@ def _toy_tree():
         },
     )
     _add_per_capita_parameter(tree, TOY_TOTAL)
+    _add_per_capita_parameter(tree, TOY_OTHER)
     return tree
 
 
-def _toy_history(tree):
-    return [(e.instant_str, e.value) for e in _find(tree, TOY_SERIES).values_list]
+def _toy_history(tree, path=TOY_SERIES):
+    return [(e.instant_str, e.value) for e in _find(tree, path).values_list]
 
 
 class _ToyPolicy:
@@ -1534,12 +1677,18 @@ class _ToyPolicy:
 def test_a_write_is_a_series_changed_away_from_its_total():
     tree = _toy_tree()
     before = per_capita_series_state(tree)
-    _find(tree, TOY_TOTAL).update(start=instant("2025-01-01"), value=220.0)
+    _find(tree, TOY_TOTAL).update(start=instant("2025-01-01"), value=330.0)
     _find(tree, POPULATION_PATH).update(start=instant("2025-01-01"), value=22.0)
     assert written_per_capita_series(tree, before) == {}
+    # A series rebuilt from the changed total differs from ``before`` (10 in
+    # 2025) but holds its total over population (330 over 22).
+    _add_per_capita_parameter(tree, TOY_TOTAL, keep_unchanged=True)
+    assert _find(tree, TOY_SERIES)("2025-01-01") == 15.0
+    assert written_per_capita_series(tree, before) == {}
+    # ``values_list[0]`` is the latest entry, 2025's.
     _find(tree, TOY_SERIES).values_list[0].value = 1.0
     assert written_per_capita_series(tree, before) == {TOY_SERIES: TOY_TOTAL}
-    _find(tree, TOY_SERIES).values_list[0].value = 10.0  # 100 over 10
+    _find(tree, TOY_SERIES).values_list[0].value = 15.0
     assert written_per_capita_series(tree, before) == {}
 
 
@@ -1556,17 +1705,23 @@ def test_a_reform_dictionary_naming_a_series_is_refused_by_key():
 
 
 def test_a_refused_write_to_a_tree_the_policy_owns_is_put_back():
+    """The written series is put back; the reform's change to another total
+    stays, and that total's series is rebuilt to follow it."""
     tree = _toy_tree()
     expected = _toy_history(tree)
     policy = _ToyPolicy(tree)
 
     def assign():
+        _find(policy.parameters, TOY_OTHER).update(
+            start=instant("2025-01-01"), value=110.0
+        )
         _find(policy.parameters, TOY_SERIES).values_list[0].value = 1.0
 
     with pytest.raises(DerivedSeriesWriteError):
         apply_refusing_series_writes(policy, None, assign)
-    assert policy.parameters is tree
     assert _toy_history(tree) == expected
+    assert _find(tree, TOY_OTHER)("2025-01-01") == 110.0
+    assert _find(tree, TOY_OTHER_SERIES)("2025-01-01") == 110.0 / 11.0
 
 
 def test_a_modifier_returning_another_tree_is_checked():
@@ -1602,26 +1757,73 @@ def test_a_refused_write_to_a_shared_tree_returns_the_policy_to_it():
     assert _toy_history(tree) == expected
 
 
-def test_an_inner_refusal_is_undone_by_the_outer_check_too():
+def test_a_write_before_an_inner_check_is_found_by_the_outer_one():
     """A ``modify_parameters`` inside a reform's ``apply`` checks the series
-    again. When the inner check refuses a write the reform made before it,
-    the outer check still puts back the series it found."""
+    from the state it finds, after a write the reform made before it, so it
+    passes; the check around the whole reform finds the write and puts the
+    series back."""
     tree = _toy_tree()
     expected = _toy_history(tree)
     policy = _ToyPolicy(tree)
     policy._per_capita_uprating_built = True
 
-    def inner():
-        # ``Parameter.update`` marks the series; the inner check sees the mark.
-        _find(policy.parameters, TOY_SERIES).update(
-            start=instant("2024-01-01"), value=1.0
-        )
+    def reform():
+        _find(policy.parameters, TOY_SERIES).values_list[0].value = 1.0
         apply_refusing_series_writes(policy, None, lambda: None)
 
     with pytest.raises(DerivedSeriesWriteError):
-        apply_refusing_series_writes(policy, None, inner)
+        apply_refusing_series_writes(policy, None, reform)
     assert _toy_history(tree) == expected
-    assert not _find(tree, TOY_SERIES).modified
+
+
+def test_an_inner_refusal_puts_back_every_series_the_reform_wrote():
+    """When a check inside the reform refuses one series, the check around
+    the reform puts back every series the reform wrote, not only the one the
+    inner check named, and leaves none marked modified."""
+    tree = _toy_tree()
+    expected = {
+        path: _toy_history(tree, path) for path in (TOY_SERIES, TOY_OTHER_SERIES)
+    }
+    policy = _ToyPolicy(tree)
+    policy._per_capita_uprating_built = True
+
+    def reform():
+        _find(policy.parameters, TOY_SERIES).update(
+            start=instant("2024-01-01"), value=1.0
+        )
+        # Refused by key before it writes; it names only the other series.
+        apply_refusing_series_writes(
+            policy, {TOY_OTHER_SERIES: {"2025-01-01": 1.0}}, lambda: None
+        )
+
+    with pytest.raises(DerivedSeriesWriteError):
+        apply_refusing_series_writes(policy, None, reform)
+    for path, history in expected.items():
+        assert _toy_history(tree, path) == history
+        assert not _find(tree, path).modified
+
+
+def test_a_copy_taken_while_a_check_is_open_inherits_no_open_check():
+    """``modify_parameters`` leaves the series alone while a check is open,
+    so the count of open checks must close with each check, even one that
+    raises, and must not pass to a copy of the system taken meanwhile."""
+    policy = _ToyPolicy(_toy_tree())
+    copies = []
+
+    def reform():
+        assert _open_series_checks(policy) == 1
+        copies.append(copy.copy(policy))
+
+    apply_refusing_series_writes(policy, None, reform)
+    assert _open_series_checks(policy) == 0
+    assert _open_series_checks(copies[0]) == 0
+
+    def refused():
+        _find(policy.parameters, TOY_SERIES).values_list[0].value = 1.0
+
+    with pytest.raises(DerivedSeriesWriteError):
+        apply_refusing_series_writes(policy, None, refused)
+    assert _open_series_checks(policy) == 0
 
 
 def test_a_tree_copied_from_the_baseline_is_not_a_write():

@@ -482,6 +482,26 @@ def written_per_capita_series(parameters, before, *also_earlier) -> dict[str, st
     return written
 
 
+def put_back_per_capita_series(parameters, before) -> None:
+    """Put back each derived series in ``parameters`` that differs from
+    ``before`` (``per_capita_series_state``) or that ``Parameter.update``
+    marked, then rebuild the series from the totals and population the tree
+    now holds.
+
+    Used when a reform to a tree its policy owns is refused: the reform's
+    other parameter changes stay, and the series follow them.
+    """
+    for path, series in derived_per_capita_series(parameters).items():
+        earlier = before.get(path)
+        if earlier is None or (
+            _same_series(series, earlier) and not getattr(series, "modified", False)
+        ):
+            continue
+        if derived_series_path(parameters, earlier.metadata[DERIVED_FROM]) == path:
+            restore_per_capita_series(parameters, path, detached_copy(earlier))
+    refresh_existing_per_capita_series(parameters)
+
+
 def refresh_existing_per_capita_series(parameters) -> bool:
     """Rebuild each derived series already in ``parameters`` from its total
     over population, leaving a current one in place. Adds no series and
@@ -662,6 +682,7 @@ __all__ = [
     "refuse_direct_writes",
     "per_capita_path",
     "per_capita_series_state",
+    "put_back_per_capita_series",
     "refresh_existing_per_capita_series",
     "refuse_series_keys",
     "remove_per_capita_series",
