@@ -23882,6 +23882,10 @@ candidates:
     - policyengine_us/variables/household/income/person/misc/qualified_medicaid_waiver_payments.py
     - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/excluded_medicaid_waiver_payments.py
     - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/irs_gross_income.py
+    - policyengine_us/variables/gov/irs/credits/earned_income/eitc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/credits/ctc/refundable/actc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/adjusted_earnings.py
+    - policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc_excluded_medicaid_waiver_payments.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11788
   state: open

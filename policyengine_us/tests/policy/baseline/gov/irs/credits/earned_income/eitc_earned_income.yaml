@@ -663,6 +663,9 @@
     # EIC worksheet line 2 is $0; Schedule 8812 worksheet line 4 is $20,000.
     eitc_earned_income: 20_000
     actc_earned_income: 0
+    # The EITC election alone puts the pay on Form 1040 line 1z, so Form 2441
+    # earned income keeps it: $20,000 of wages, none taken back out.
+    adjusted_earnings: [20_000, 0]
     # One child, 2024: 34% x $20,000 = $6,800, capped at $4,213.
     eitc: 4_213
     # No ACTC earned income above $2,500, and AGI of $0 leaves no tax for the
