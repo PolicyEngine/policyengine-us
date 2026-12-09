@@ -5455,11 +5455,13 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
-  state: open
-  note: PolicyEngine keeps Hawaii's age limit at 18 and, from pull request 11889, sets the student option to true
-    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
-    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
-    the same reading to every year from 2014. PolicyEngine has recorded no ruling.
+  state: ruled
+  note: 'From pull request 11889 PolicyEngine sets Hawaii''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
+    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
+    year from 2014.'
 - id: us-il:medicaid-parent-student-option
   program: medicaid
   years:
@@ -5498,10 +5500,11 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
-  state: open
-  note: 'PolicyEngine follows S25 and the manual: Illinois''s student option is off. The state elects the 42 CFR
-    435.4 option through its state plan, and 120.312(d) was last amended in 1983 for AFDC cases with no grant. PolicyEngine
-    has recorded no ruling.'
+  state: ruled
+  note: 'Ruled 2026-12-09 by the project lead: the student option stays off, because S25 and the current manual
+    for the group agree and the older rule addresses AFDC-related cases. PolicyEngine follows S25 and the manual:
+    Illinois''s student option is off. The state elects the 42 CFR 435.4 option through its state plan, and 120.312(d)
+    was last amended in 1983 for AFDC cases with no grant.'
 - id: us-ky:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -5542,7 +5545,9 @@ candidates:
   state: open
   note: 'PolicyEngine follows S25: Kentucky''s age limit is 18 and its student option is off, so no 18-year-old
     counts. Only the current regulation and manual were read, and the model applies the same reading to every year
-    from 2014. PolicyEngine has recorded no ruling.'
+    from 2014. The plain age is open. The project lead''s provisional pick, of 2026-12-09, is 19, pending confirmation
+    of the cutoff in the regular caretaker group; MS 1070, paragraph C, is the manual''s Parents and Caretaker Relatives
+    category.'
 - id: us-ma:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -5622,12 +5627,13 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
   state: open
-  note: PolicyEngine keeps Maryland's age limit at 18 and, from pull request 11889, sets the student option to true
-    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
-    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
-    the same reading to every year from 2014. PolicyEngine has recorded no ruling. 42 CFR 435.4 ends the dependent
-    child definition at an 18-year-old full-time student, and the COMAR definition still requires deprivation, which
-    the page approved in 2019 eliminates.
+  note: 'From pull request 11889 PolicyEngine sets Maryland''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age is open. The project lead holds the wider age until COMAR''s general under-21
+    definition is reconciled with the group''s approved election. Only the current texts were read, and the model
+    applies the same reading to every year from 2014. 42 CFR 435.4 ends the dependent child definition at an 18-year-old
+    full-time student, and the COMAR definition still requires deprivation, which the page approved in 2019 eliminates.'
 - id: us-mn:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -5664,11 +5670,13 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
-  state: open
-  note: PolicyEngine keeps Minnesota's age limit at 18 and, from pull request 11889, sets the student option to
-    true as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
-    not. An 18-year-old full-time student counts under either text. Only the current texts were read, and the model
-    applies the same reading to every year from 2014. PolicyEngine has recorded no ruling.
+  state: ruled
+  note: 'From pull request 11889 PolicyEngine sets Minnesota''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
+    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
+    year from 2014.'
 - id: us-mt:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -5706,11 +5714,13 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
-  state: open
-  note: PolicyEngine keeps Montana's age limit at 18 and, from pull request 11889, sets the student option to true
-    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
-    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
-    the same reading to every year from 2014. PolicyEngine has recorded no ruling.
+  state: ruled
+  note: 'From pull request 11889 PolicyEngine sets Montana''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
+    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
+    year from 2014.'
 - id: us-nv:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -5749,10 +5759,12 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
   state: open
-  note: PolicyEngine keeps Nevada's age limit at 18 and, from pull request 11889, sets the student option to true
-    as S25 elects it, so an 18-year-old full-time student counts and an 18-year-old who is not a student does not.
-    An 18-year-old full-time student counts under either text. Only the current texts were read, and the model applies
-    the same reading to every year from 2014. PolicyEngine has recorded no ruling.
+  note: 'From pull request 11889 PolicyEngine sets Nevada''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age is open. The project lead''s provisional pick is 19, pending confirmation
+    of the cutoff in the manual section for the parent and caretaker relative group; A-200 is the definitions chapter.
+    Only the current texts were read, and the model applies the same reading to every year from 2014.'
 - id: us-ks:snap-crop-share-farm-rent-classification
   program: snap
   years:
