@@ -72,8 +72,10 @@ The projection fails closed (``check_dataset_input``,
   input. With the switch off and no data-year input it pays as before;
 - a negative or non-finite data-year amount, a negative, fractional or
   non-finite data year or data-year age (both stored as floats, so that core
-  does not truncate such a value to a valid one first), and a data-year
-  amount or age without a data year raise. So
+  does not truncate such a value to a valid one first; judged as core stores
+  them, as 32-bit floats, so a value within float rounding of a whole number,
+  such as 2024.00001, is that number, as in every float input), and a
+  data-year amount or age without a data year raise. So
   does a dataset that stores a data year but no data-year amount for the
   scoring year or an earlier year (core does not carry a later input back,
   so the scoring year would read a zero): a data year without an amount
@@ -83,7 +85,9 @@ The projection fails closed (``check_dataset_input``,
   as it is stored, whatever the switch (``check_data_year_input_period``):
   core carries an input for twelve months from another month, or for
   several years, into later calendar years, where the checks below, which
-  count calendar-year inputs, would not compare it;
+  count calendar-year inputs, would not compare it. So does a data-year
+  input with a masked entry (``check_data_year_input_value``): core stores
+  it as it is, and every read returns the value under the mask;
 - where the dataset holds d, a data-year amount in t that differs from the
   record's data-year amount stored for d raises, a zero included: the amount
   reported in d is one number in every year's file. On a dataset, for a
@@ -108,7 +112,8 @@ The projection fails closed (``check_dataset_input``,
   forms, which this check accepts under either switch setting; with the
   switch on, a dataset run still needs the reweighting marker below. A
   standalone year file for t holds no input for d, so it must store each
-  record in one form;
+  record in one form. A record with a data year and a negative or
+  non-finite public amount for t raises too;
 - a record stored only in data-year form raises if it is not projected
   (the switch is off, or Stage 1 does not cover it);
 - with the switch on, a record that Stage 1 covers in the scoring year and
@@ -165,6 +170,13 @@ dependent results only on a branch), so on a root these checks run for a
 result calculated after its inputs are stored, not for one calculated
 before. Store data-year inputs before calculating, or on a branch.
 
+On a multi-year dataset, core builds the people and their groups from the
+dataset's first year and sets every year's arrays by row position, whatever
+that year's IDs say, as it does for every variable. The checks that compare
+years (the data-year amount, data year and data-year age across years,
+stored ages, and other benefits in d) therefore compare rows, so such a
+dataset must keep one row order in every year. Nothing here checks that.
+
 Every other attribute (source, worker links, supplied years, claim age) is
 read in the scoring year; other benefits are read in t, and in d where the
 dataset holds d.
@@ -194,13 +206,17 @@ record 67 or older in d, the highest FRA. From data years 2021 on, those are
 the only records at or above their own cohort's FRA in d; from earlier data
 years, a record at or above its own cohort's FRA whose 12 times age is below
 a later cohort's FRA claims at 12 times its age in d and gets a factor below
-1. The convention is close to holding the claiming factor
-at each age. From a 2024 data year the two differ only at ages 65 and 66,
-whose 1959 and 1958 cohorts have an FRA of 66 and 10 or 8 months, against 66
-and 10 months (1959) or 67 (1960 and later) for the later cohort. A supplied
-claim age is held in months. Holding claim months for every
-record is a named sensitivity: in a fixed-age projection a later cohort with a
-higher FRA claims further before it and gets a lower factor. Against holding
+1. In a fixed-age projection the convention is close to holding the claiming
+factor at each age. From a 2024 data year the two differ only at ages 65 and
+66, whose 1959 and 1958 cohorts have an FRA of 66 and 10 or 8 months, against
+66 and 10 months (1959) or 67 (1960 and later) for the later cohort. A record
+whose age advances by other than t - d also moves cohort, and its factor can
+change with the cohort's FRA: one aged 64 in 2024 and 66 in 2025 moves from
+the 1960 cohort to the 1959 cohort and claims 34 months before its FRA in t,
+against 36 in d. A supplied claim age is held in months. Holding claim
+months for every record is a named sensitivity: in a fixed-age projection a
+later cohort with a higher FRA claims further before it and gets a lower
+factor. Against holding
 the factor at each age, it lowers the average projected benefit by about 2.2
 to 2.4 percent by 2029 and 4.5 to 4.6 percent by 2036 (inferred, not a model
 run, from Trustees 2024 populations, recipiency rising from 0.2 at 62 to 0.9
@@ -313,7 +329,9 @@ def _storage_key(holder, period):
     value only once the calendar year holds one, and then that value. The
     checks compare these keys, never a period as it was requested: the
     stored inputs, the scoring period (``projection_basis``) and the inputs
-    read for it (``_stored_for``)."""
+    read for it (``_stored_for``). The one exception is the abolition lookup
+    in ``check_stored_at_use``, which reads the period as requested, as core
+    does."""
     return holder._storage_period(period)
 
 
@@ -426,7 +444,10 @@ def _whole_numbers(person, name, period):
     -0.5 to zero, which means not supplied, or a data year of 2024.5 to
     2024); a negative, fractional, non-finite or too large value raises.
     Too large means above the largest 32-bit integer, which a cast to int
-    could otherwise turn into a valid or a missing value."""
+    could otherwise turn into a valid or a missing value. It judges the
+    value core stores, a 32-bit float: one within float rounding of a whole
+    number (2024.00001, or 70.000001) is that number here, as in every float
+    input, age included."""
     raw = np.asarray(person(name, period), dtype=float)
     bad = (
         ~np.isfinite(raw)
@@ -696,6 +717,29 @@ def check_data_year_input_period(holder, period):
     )
 
 
+def check_data_year_input_value(holder, period, value):
+    """Raise for a data-year input with a masked entry, as the marker check
+    does (``check_reweighting_marker_input``).
+
+    Core stores a masked array as it is, and every read (``np.asarray``)
+    drops the mask and reads the value under it, so a masked data year,
+    data-year amount or data-year age would project from a hidden value.
+    Core's NaN check reads through the mask too. The store hook in
+    ``tools/social_security_inputs.py`` calls this with the raw value,
+    whatever the switch and on every loader; core's ``set_input`` helpers
+    keep the mask. A masked array with no masked entry passes.
+    """
+    if not np.ma.isMaskedArray(value):
+        return
+    masked = np.ma.getmaskarray(value)
+    if np.any(masked):
+        raise ValueError(
+            f"{int(np.sum(masked))} records have a masked "
+            f"{holder.variable.name} for {period}; a masked entry is missing. "
+            "Store a value for every record: zero for none."
+        )
+
+
 def check_stored_at_use(simulation, name, period):
     """Raise as ``name`` is calculated for ``period`` where a dataset's stored
     input for it would pay without the projection and its checks: a Stage 1
@@ -712,14 +756,19 @@ def check_stored_at_use(simulation, name, period):
     dataset into a supplied system) and inputs that core's own ``Simulation``
     stores. Household situations are exempt. A public amount stored while a
     dataset is still loading, which may yet move to its source branch, is
-    judged after loading. A request is judged under the key core reads it
-    from (``_storage_key``): twelve months from January, or a year from
-    January 15, read the calendar year's stored input. The switch is judged
-    on that key too, as on January 1 of each year it touches: core returns
-    the key's stored value for such a request, the same as for the calendar
-    year, and cannot calculate a value for a year that starts on a later day
-    (``check_storable``), so a switch turned on after January 1 does not
-    change what such a request pays.
+    judged after loading. Input presence is judged under the key core reads
+    the request from (``_storage_key``): twelve months from January, or a
+    year from January 15, read the calendar year's stored input. The switch
+    is judged on that key too, as on January 1 of each year it touches: core
+    returns the key's stored value for such a request, the same as for the
+    calendar year, and cannot calculate a value for a year that starts on a
+    later day (``check_storable``), so a switch turned on after January 1
+    does not change what such a request pays. Abolition and neutralization
+    are judged as core judges them (``Simulation._calculate``), on the period
+    as requested: a year from January 15 is judged on January 15, so an
+    abolition from January 1 to January 9 exempts a request for the calendar
+    year, for which core pays its default, and not one for the year from
+    January 15, for which core pays the stored value.
     """
     if not getattr(simulation, "is_over_dataset", False):
         return
@@ -730,27 +779,30 @@ def check_stored_at_use(simulation, name, period):
     if _initial_social_security_writes.get() is not None:
         return
     holder = simulation.get_holder(name)
-    period = _storage_key(holder, period)
-    if period not in holder.get_input_periods(simulation.branch_name):
+    key = _storage_key(holder, period)
+    if key not in holder.get_input_periods(simulation.branch_name):
         return
     try:
-        parameters = _untraced(simulation.tax_benefit_system.parameters(period))
+        parameters = _untraced(
+            simulation.tax_benefit_system.parameters(to_period(period))
+        )
         abolished = bool(parameters.gov.abolitions[name])
     except Exception:
         abolished = False
     if holder.variable.is_neutralized or abolished:
-        # Core returns the default before any stored value.
+        # Core reads abolitions at the period as requested
+        # (Simulation._calculate) and then returns the default before any
+        # stored value, so a year from January 15 is judged on January 15;
+        # input presence and the switch use the storage key.
         return
     if name in PROJECTION_OUTPUTS:
         raise _projection_output(name)
     # The lookups count as reads, so a branch that later stores a data-year
     # input drops what this check let through.
     data_year = any(_has_inputs(simulation, other) for other in DATA_YEAR_INPUTS)
-    if not (data_year or _switched_years(simulation, period)):
+    if not (data_year or _switched_years(simulation, key)):
         return
-    raise _final_override(
-        str(period), _DATA_YEAR_REASON if data_year else _SWITCH_REASON
-    )
+    raise _final_override(str(key), _DATA_YEAR_REASON if data_year else _SWITCH_REASON)
 
 
 def _data_year_age(person, period):
@@ -838,8 +890,9 @@ def check_data_year_inputs(person, period):
     Raises, whatever the switch, for:
 
     - a negative or non-finite data-year amount, or a negative, fractional
-      or non-finite data year or data-year age (``_whole_numbers``; both are
-      stored as floats, so that core does not truncate such a value first);
+      or non-finite data year or data-year age (``_whole_numbers``, which
+      judges the 32-bit float core stores; both are stored as floats, so
+      that core does not truncate such a value first);
     - a data-year amount or age without a data year, and a dataset with a
       data year but no data-year amount for t or an earlier year;
     - a data-year amount that differs from the record's data-year amount
@@ -860,6 +913,9 @@ def check_data_year_inputs(person, period):
       data-year amount, as in a dataset extended from that year; only the
       input in the data year is compared. A public amount of zero counts as
       none;
+    - a negative or non-finite public amount for the scoring year on a
+      record with a data year, which the both-forms check would otherwise
+      read as none;
     - a record from an earlier data year whose cohort moves between d and t
       and that holds a calendar-year input in the scoring year.
 
@@ -991,7 +1047,19 @@ def check_data_year_inputs(person, period):
                 "year, data-year amount and data-year age in every year's file "
                 "(the data-year age is needed where ages advance)."
             )
-    public = np.asarray(person(f"{PREFIX}_reported", period), dtype=float) > 0
+    # A negative public amount compares as none below and would leave a
+    # record in data-year form only, to be projected; the factor formula's
+    # own sign check does not run where the factor is stored or abolished.
+    public_amount = np.asarray(person(f"{PREFIX}_reported", period), dtype=float)
+    negative = tagged & (~np.isfinite(public_amount) | (public_amount < 0))
+    if np.any(negative):
+        raise ValueError(
+            f"{int(negative.sum())} records with a "
+            "social_security_retirement_data_year hold a negative or non-finite "
+            f"social_security_retirement_reported for {t}. Reported Social "
+            "Security benefits must be finite and nonnegative."
+        )
+    public = public_amount > 0
     both = stored & public
     if np.any(both):
         same = np.zeros(n, dtype=bool)

@@ -15,8 +15,10 @@ dataset routes. These household-situation tests check what neither can:
   model without data-year inputs reads none of them.
 - A record with inconsistent or incomplete data-year inputs, or one the
   projection must pay and cannot, fails rather than paying zero or one of two
-  amounts, as does a fractional or negative data year or data-year age,
-  whether a situation or set_input stores it. So does a record from an
+  amounts, as does a fractional or negative data year or data-year age as
+  core stores it (a 32-bit float, so one within float rounding of a whole
+  number is that number), whether a situation or set_input stores it, and a
+  negative public amount on a record with a data year. So does a record from an
   earlier data year whose cohort moves and that carries any calendar-year
   input the Social Security levers read, each checked on its own. YAML cases
   cannot expect an error.
@@ -31,7 +33,8 @@ dataset routes. These household-situation tests check what neither can:
   refuses another period as it is stored, since core carries an input for
   twelve months from another month, or for several years, into later
   calendar years. The load check predicts the keys core stores an input
-  under. A masked reweighting-marker entry counts as missing.
+  under. A masked entry counts as missing, for the reweighting marker and
+  for the data-year inputs, which raise as it is stored.
 - A multi-year retirement total, which Core pays without the retirement base
   formula, is refused in any year it touches with the switch on, and beside
   data-year inputs.
@@ -126,6 +129,7 @@ DATA_YEAR_ONLY = {
 }
 DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
 WHOLE_NUMBERS = "data-year ages must be nonnegative whole numbers"
+NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_reported"
 
 
 @pytest.mark.parametrize(
@@ -480,6 +484,32 @@ WHOLE_NUMBERS = "data-year ages must be nonnegative whole numbers"
             True,
             WHOLE_NUMBERS,
         ),
+        (
+            # A negative public amount compares as none in the both-forms
+            # check, which would leave the record in data-year form only and
+            # project it; a stored factor skips the factor formula's own sign
+            # check.
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_reported": {2029: -100},
+                    "social_security_retirement_pia_ratio_factor": {2029: 1},
+                }
+            },
+            True,
+            NEGATIVE_PUBLIC_AMOUNT,
+        ),
+        (
+            {
+                "p": {
+                    **DATA_YEAR_ONLY,
+                    "social_security_retirement_reported": {2029: float("-inf")},
+                    "social_security_retirement_pia_ratio_factor": {2029: 1},
+                }
+            },
+            True,
+            NEGATIVE_PUBLIC_AMOUNT,
+        ),
     ],
     ids=[
         "both_forms_in_a_year_file",
@@ -515,6 +545,8 @@ WHOLE_NUMBERS = "data-year ages must be nonnegative whole numbers"
         "fractional_data_year",
         "fractional_data_year_age",
         "too_large_data_year_age",
+        "negative_public_amount_with_a_stored_factor",
+        "negative_infinite_public_amount_with_a_stored_factor",
     ],
 )
 def test_inconsistent_or_unpayable_data_year_inputs_fail(
@@ -645,6 +677,23 @@ def test_data_year_inputs_are_stored_for_calendar_years_only():
             with pytest.raises(ValueError, match="which is not a calendar year"):
                 simulation.set_input(name, period, np.array([value]))
         simulation.set_input(name, "month:2025-01:12", np.array([value]))
+
+
+@pytest.mark.parametrize("period", ("2025", "2025-01"))
+def test_a_masked_data_year_input_entry_raises_as_it_is_stored(period):
+    """Core stores a masked array as it is, and every read drops the mask
+    and returns the value under it, so a masked data year, amount or age
+    would project from a hidden value. Each raises as it is stored, whatever
+    the switch: for the year directly, and for its January through core's
+    set_input helper, which keeps the mask and stores the calendar year. A
+    masked array with no masked entry stores."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(situation=situation({"p": {}}))
+    for name, value in DATA_YEAR_VALUES:
+        with pytest.raises(ValueError, match="a masked entry is missing"):
+            simulation.set_input(name, period, np.ma.masked_array([value], mask=[True]))
+        simulation.set_input(name, period, np.ma.masked_array([value]))
 
 
 def test_a_situation_cannot_hide_a_changed_amount_in_rolling_years(

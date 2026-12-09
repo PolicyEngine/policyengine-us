@@ -21,7 +21,8 @@ YAML cases cannot reach:
   the switch on: then the override raises when requested in any form core
   reads it from (twelve months from January, or a year from January 15),
   and one for twelve months from July raises once the switch is on in the
-  next year. A reported amount set after loading a dataset whose public
+  next year. An abolition is judged on the requested period's start day, as
+  core judges it. A reported amount set after loading a dataset whose public
   amounts moved to their source is no final override.
 - A dataset whose stored ages advance from the data year projects each
   record from its data-year age, keeping its cohort.
@@ -327,7 +328,14 @@ def test_switch_off_datasets_may_store_a_final_override():
     base stop paying once a reform applied after loading turns the switch
     on, from 2024: requested for 2026 in another form that reads the 2026
     input, and the base set for the twelve months from July 2023 stops
-    paying because it reaches 2024."""
+    paying because it reaches 2024. Core reads an abolition on the
+    requested period's start day, and so does the check: a base abolished
+    from January 1 to 9, 2026 pays core's default for 2026 and raises for
+    the year from January 15, for which core would pay the stored value;
+    abolished from January 15 instead, it raises for 2026 and pays the
+    default for the year from January 15."""
+    from policyengine_core.reforms import Reform
+
     from policyengine_us import Microsimulation
 
     year_file = dict(dataset_end_year=2026)
@@ -368,6 +376,47 @@ def test_switch_off_datasets_may_store_a_final_override():
     paid = sim.calculate("social_security_retirement_base", rolling, use_weights=False)
     assert np.asarray(paid) == pytest.approx([20_000] * len(AGES), abs=0.01)
     assert_rejected_once_switched(sim, "social_security_retirement_base", (rolling,))
+    # Core reads an abolition on the requested period's start day: abolished
+    # from January 1 to 9, the base pays core's default for 2026, which the
+    # check lets through, and its stored value for the year from January 15,
+    # which the check refuses with the switch on.
+    sim.apply_reform(
+        Reform.from_dict(
+            {
+                "gov.abolitions.social_security_retirement_base": {
+                    "2026-01-01.2026-01-09": True
+                }
+            },
+            country_id="us",
+        )
+    )
+    abolished = sim.calculate(
+        "social_security_retirement_base", 2026, use_weights=False
+    )
+    assert np.asarray(abolished) == pytest.approx([0] * len(AGES))
+    with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
+        sim.calculate(
+            "social_security_retirement_base", "year:2026-01-15", use_weights=False
+        )
+    # The reverse window: abolished from January 15 only, the year from
+    # January 15 pays core's default and the calendar year is refused.
+    sim.apply_reform(
+        Reform.from_dict(
+            {
+                "gov.abolitions.social_security_retirement_base": {
+                    "2026-01-01.2026-01-14": False,
+                    "2026-01-15.2026-12-31": True,
+                }
+            },
+            country_id="us",
+        )
+    )
+    late = sim.calculate(
+        "social_security_retirement_base", "year:2026-01-15", use_weights=False
+    )
+    assert np.asarray(late) == pytest.approx([0] * len(AGES))
+    with pytest.raises(ValueError, match=SWITCHED_OVERRIDE):
+        sim.calculate("social_security_retirement_base", 2026, use_weights=False)
     del sim
     gc.collect()
 

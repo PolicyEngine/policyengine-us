@@ -1063,12 +1063,15 @@ def install_social_security_input_compatibility():
         elif name in _DATA_YEAR_INPUTS and not derived and _enabled(simulation):
             # Every loader stores inputs here. Core carries an input for
             # another period into later calendar years, where the data-year
-            # checks do not see it.
+            # checks do not see it, and stores a masked entry whose hidden
+            # value every read returns.
             from policyengine_us.tools.social_security.data_year_projection import (
                 check_data_year_input_period,
+                check_data_year_input_value,
             )
 
             check_data_year_input_period(holder, period)
+            check_data_year_input_value(holder, period, value)
         tracked = (
             not derived
             and name in (*SOCIAL_SECURITY_COMPONENTS, *_REPORTED_COMPONENTS)

@@ -374,6 +374,25 @@
     social_security_retirement_projected_from_data_year: [false, false, false]
     social_security_retirement: [26_000, 26_000, 0]
 
+- name: A data year and data-year age within float rounding of whole numbers are read as those numbers
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      near_whole:
+        # Core stores every float input as a 32-bit float: 2024.00001 is
+        # stored as 2024 and 70.000001 as 70, so the
+        # record is projected as the fixed-age record aged 70 above.
+        age: 70
+        social_security_retirement_data_year: 2024.00001
+        social_security_retirement_data_year_age: 70.000001
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year: true
+    social_security_retirement_projected: 24_613.62
+    social_security_retirement: 24_613.62
+
 - name: A household situation may supply a final override beside data-year inputs
   period: 2029
   absolute_error_margin: 0.01
