@@ -38,10 +38,10 @@ class az_increased_standard_deduction_for_charitable_contributions(Variable):
 
     def formula_2025(tax_unit, period, parameters):
         p = parameters(period).gov.states.az.tax.income.deductions.standard.increased
-        # Worksheet Note 2 restores the federal credit adjustment before line
-        # 5C subtracts gifts credited on the 2025 or 2024 return. Excluding
-        # those gifts before the ceilings matches the worksheet when the
-        # federal adjustment equals the credit.
+        # Worksheet Note 2 adds back any federal reduction for these credits
+        # before line 5C subtracts gifts credited on the 2025 or 2024 return.
+        # Excluding those gifts before the ceilings matches the worksheet when
+        # the filer's federal deduction was reduced by the full credit.
         charitable_deduction = tax_unit(
             "az_charitable_deduction_excluding_credited_gifts", period
         )

@@ -12,9 +12,9 @@ class az_charitable_deduction_excluding_credited_gifts(Variable):
     definition_period = YEAR
     defined_for = StateCode.AZ
     documentation = (
-        "The federal charitable deduction recomputed without the gifts paid this "
-        "year that earn an Arizona qualifying charity or foster care credit. The "
-        "credited gifts are removed before the federal ceilings and floor."
+        "Recomputes the federal charitable deduction without the gifts paid this "
+        "year that earn an Arizona qualifying charity or foster care credit, "
+        "removing them before the federal ceilings and floor."
     )
     reference = (
         "https://www.azleg.gov/ars/43/01042.htm",
@@ -46,11 +46,10 @@ class az_charitable_deduction_excluding_credited_gifts(Variable):
                 "az_charitable_credit_exclusion_non_50_pct", period
             ),
         )
-        # Recompute from gross gifts when they are reported. With a supplied
-        # federal deduction alone, subtract the credit from it.
-        adjustment = where(
-            cash_gifts > 0,
-            with_credited_gifts - without_credited_gifts,
-            credit,
+        # Exclude credited gifts from the reported cash gifts. Any credit above
+        # those gifts, as when only the federal deduction is supplied, comes off
+        # the deduction directly.
+        adjustment = (with_credited_gifts - without_credited_gifts) + max_(
+            credit - cash_gifts, 0
         )
         return max_(federal_deduction - adjustment, 0)

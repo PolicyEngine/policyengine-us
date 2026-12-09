@@ -20,8 +20,10 @@ class az_itemized_charitable_deduction(Variable):
 
     # A.R.S. 43-1042(C) allows no deduction for gifts claimed for an Arizona
     # credit. The 2025 Schedule A subtracts them from the federal deduction
-    # after the ceilings (line 6). From 2026, the model excludes them before
-    # the ceilings and the federal floor.
+    # after the ceilings (line 6). The model's federal deduction includes
+    # credited gifts, so a filer whose federal return already excluded them
+    # can differ when a ceiling binds. From 2026, the model excludes them
+    # before the ceilings and the federal floor.
     def formula_2025(tax_unit, period):
         federal_deduction = tax_unit("charitable_deduction", period)
         credit = tax_unit("az_charitable_contributions_credit_for_payment_year", period)

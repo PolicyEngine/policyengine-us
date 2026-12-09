@@ -138,6 +138,7 @@ def charitable_deduction_before_floor_given_contribution_base(
     all its own ceilings and the qualified cash election. A state can supply
     cash_exclusion to remove cash gifts before the ceilings, and
     cash_exclusion_non_50_pct for the part given to non-50% organizations.
+    cash_exclusion_non_50_pct has no effect without cash_exclusion.
     """
 
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
