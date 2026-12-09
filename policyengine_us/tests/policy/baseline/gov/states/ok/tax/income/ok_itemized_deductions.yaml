@@ -21,3 +21,91 @@
     state_code: OK
   output:
     ok_itemized_deductions: 3_000 + 7_000 + 6_000  # unlimited
+
+- name: Federal section 68 reduces Oklahoma itemized deductions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    salt_deduction: 10_000
+    state_code: OK
+  output:
+    # Federal deductions are $95,000 of gifts after the floor plus $10,000 SALT.
+    # $359,400 above the 37% bracket exceeds $105,000, so section 68 cuts
+    # $105,000 × 2/37 = $5,675.68. Oklahoma also removes the $10,000 SALT.
+    itemized_taxable_income_deductions_reduction: 5_675.68
+    ok_itemized_deductions: 89_324.32
+
+- name: Federal reduction brings Oklahoma deductions below the state cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    deductible_interest_expense: 20_000
+    salt_deduction: 10_000
+    state_code: OK
+  output:
+    # Section 68 cuts $125,000 × 2/37 = $6,756.76. After removing SALT
+    # and the $95,000 gift deduction, $13,243.24 remains below the cap.
+    ok_itemized_deductions: 108_243.24
+
+- name: Oklahoma deductions still exceed the state cap after the federal reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    deductible_interest_expense: 30_000
+    salt_deduction: 10_000
+    state_code: OK
+  output:
+    # Section 68 cuts $135,000 × 2/37 = $7,297.30. After removing SALT
+    # and gifts, $22,702.70 exceeds the cap. Add $95,000 gifts to $17,000.
+    ok_itemized_deductions: 112_000
+
+- name: Oklahoma itemizer below the federal 37 percent bracket
+  period: 2026
+  input:
+    age: 40
+    employment_income: 600_000
+    charitable_cash_donations: 100_000
+    salt_deduction: 10_000
+    state_code: OK
+  output:
+    itemized_taxable_income_deductions_reduction: 0
+    ok_itemized_deductions: 97_000  # $100,000 gifts less the $3,000 floor
+
+- name: Oklahoma itemized deductions retain the 2025 state cap
+  period: 2025
+  input:
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    deductible_interest_expense: 20_000
+    salt_deduction: 10_000
+    state_code: OK
+  output:
+    itemized_taxable_income_deductions_reduction: 0
+    ok_itemized_deductions: 117_000  # $100,000 gifts plus $17,000 capped interest
+
+- name: Oklahoma applies section 68 after the 2026 SALT cap phase-down
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OK
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    salt_deduction: 10_000
+    real_estate_taxes: 20_000
+  output:
+    # At $1 million the phased SALT cap is the $10,000 floor, so Oklahoma
+    # counts $10,000 of the $20,000 property tax. Section 68 cuts
+    # $105,000 × 2/37 = $5,675.68: $95,000 + $10,000 − $5,675.68 = $99,324.32.
+    itemized_taxable_income_deductions_reduction: 5_675.68
+    ok_itemized_deductions: 99_324.32
