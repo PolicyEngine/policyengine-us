@@ -9,7 +9,7 @@ import re
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
-from functools import lru_cache
+from functools import lru_cache, wraps
 from inspect import ismethod, signature
 
 from policyengine_core import periods as periods_
@@ -351,29 +351,67 @@ def tree_is_shared(tree):
     return tree is not None and getattr(tree, SHARED_TREE_MARK, False)
 
 
-def own_installed_tree(system, tree_before) -> bool:
+def watch_modifier(modifier):
+    """Wrap a ``modify_parameters`` modifier so the caller can see the tree
+    core hands it. Returns the modifier to pass to core and the list that
+    gets that tree, or ``modifier`` and None for a reform dictionary, which
+    core applies to the system's own tree."""
+    if not callable(modifier):
+        return modifier, None
+    handed = []
+
+    @wraps(modifier)
+    def watched(tree):
+        handed.append(tree)
+        return modifier(tree)
+
+    return watched, handed
+
+
+def _private_copy(tree):
+    """A clone of ``tree`` that only its new holder reads, carrying neither
+    the shared mark nor a traced request's tracer (core's clone copies the
+    root's attributes)."""
+    clone = unmark_tree_shared(tree.clone())
+    clone.trace = False
+    clone.tracer = None
+    clone.branch_name = None
+    return clone
+
+
+def own_installed_tree(system, tree_before, handed=None) -> bool:
     """Give ``system`` a private copy of the tree a call just put in place of
     ``tree_before``, if something else may read that tree.
 
     Core installs whatever tree a ``modify_parameters`` modifier returns, and
     a modifier can return one other systems read: the module ``system``'s
-    tree, or one a simulation lends its branches. The reform that made the
-    call, and every rebuild of the derived series, would then write to that
-    tree in place, so a tree marked shared (``mark_tree_shared``) is copied
-    first. Core's ``Reform.modify_parameters`` installs a deep copy of its
-    baseline's tree, which carries the baseline's mark though nothing else
-    reads it; the mark can't tell the two apart, so that copy is copied once
-    more. Returns whether a copy was made.
+    tree, another simulation's, or one a simulation lends its branches. The
+    reform that made the call, and every rebuild of the derived series, would
+    then write to that tree in place. With ``handed``, the trees core handed
+    the modifier (``watch_modifier``), the returned tree is kept only if it
+    is ``tree_before`` or the handed tree, which core's
+    ``Reform.modify_parameters`` makes as a deep copy of its baseline's tree:
+    that copy has one reader, though it carries the baseline's shared mark,
+    which is dropped. Any other tree is copied. Without ``handed`` (a reform
+    that assigned ``parameters`` itself), a tree marked shared
+    (``mark_tree_shared``) is copied. Returns whether a copy was made.
     """
-    if isinstance(system, SharedParameterPolicy):
+    shared_policy = isinstance(system, SharedParameterPolicy)
+    if shared_policy:
         tree = system.__dict__.get("shared_parameters")
-        if tree is None or tree is tree_before or not tree_is_shared(tree):
-            return False
-        return system.detach_parameters()
-    tree = getattr(system, "parameters", None)
-    if tree is None or tree is tree_before or not tree_is_shared(tree):
+    else:
+        tree = getattr(system, "parameters", None)
+    if tree is None or tree is tree_before:
         return False
-    system.parameters = unmark_tree_shared(tree.clone())
+    if handed is not None and any(tree is given for given in handed):
+        unmark_tree_shared(tree)
+        return False
+    if handed is None and not tree_is_shared(tree):
+        return False
+    if shared_policy:
+        system.__dict__["shared_parameters"] = _private_copy(tree)
+    else:
+        system.parameters = _private_copy(tree)
     system._parameters_at_instant_cache = {}
     return True
 
@@ -487,9 +525,16 @@ class SharedParameterPolicy:
         # The documented way for a reform to edit parameters, and core hands
         # the live tree to the modifier rather than a copy.
         self.detach_parameters()
+        if getattr(type(self), "owns_installed_tree", False):
+            # A policyengine-us system copies the tree a modifier returns
+            # itself, before it rebuilds the series on it. Read the class: a
+            # core ``Reform`` instance answers an attribute it lacks from its
+            # baseline, a policyengine-us system.
+            return super().modify_parameters(modifier_function)
         tree = self.__dict__["shared_parameters"]
-        result = super().modify_parameters(modifier_function)
-        own_installed_tree(self, tree)
+        watched, handed = watch_modifier(modifier_function)
+        result = super().modify_parameters(watched)
+        own_installed_tree(self, tree, handed)
         return result
 
     def load_extension(self, extension):

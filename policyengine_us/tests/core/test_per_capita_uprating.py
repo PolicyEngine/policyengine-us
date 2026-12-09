@@ -32,6 +32,7 @@ from policyengine_us.spm import (
     mark_tree_shared,
     tree_is_shared,
     share_spm_policy,
+    unmark_tree_shared,
     with_parameter_barrier,
 )
 from policyengine_us.system import (
@@ -1975,13 +1976,15 @@ def test_a_tree_copied_from_the_baseline_is_not_a_write():
     assert _written_series(policy, own, state) == {TOY_SERIES: TOY_TOTAL}
 
 
-def test_a_refresh_rebuilds_a_tree_a_reform_put_in_place_though_marked_shared(
-    monkeypatch,
-):
-    """Core's ``Reform.modify_parameters`` installs a deep copy of its
-    baseline's tree, which carries the baseline's shared mark. The refresh
-    after the reform tells it from the tree it held before by identity, so
-    it still puts back a series an input reads."""
+@pytest.mark.parametrize("marked", [False, True], ids=["private", "shared"])
+def test_a_refresh_rebuilds_a_tree_a_reform_put_in_place(monkeypatch, marked):
+    """A tree a reform put in place of a shared one gets back a series an
+    input reads, though the tree it replaced is shared. Core's copy of a
+    baseline tree reaches the refresh without the shared mark
+    (``SharedParameterPolicy.modify_parameters`` drops it), and the series
+    is rebuilt on it in place. A tree that still reads as shared was
+    assigned by the reform itself and may be another system's, so the
+    series is rebuilt on a private copy and that tree is left alone."""
     economic_assumptions = importlib.import_module(
         "policyengine_us.data.economic_assumptions"
     )
@@ -1991,12 +1994,17 @@ def test_a_refresh_rebuilds_a_tree_a_reform_put_in_place_though_marked_shared(
     policy.variables = {"reads_the_series": _StubInput(per_capita_path(SPENDING_TOTAL))}
     before = policy.__dict__["shared_parameters"]
     mark_tree_shared(before)
-    replaced = mark_tree_shared(_spending_tree())
+    replaced = _spending_tree()
+    if marked:
+        mark_tree_shared(replaced)
     policy.parameters = replaced
     assert refresh_per_capita_series_after_reform(policy, before) is True
-    assert _find(replaced, per_capita_path(SPENDING_TOTAL)) is not None
-    # The tree it held before is left alone.
-    assert refresh_per_capita_series_after_reform(policy, replaced) is False
+    tree = policy.__dict__["shared_parameters"]
+    assert _find(tree, per_capita_path(SPENDING_TOTAL)) is not None
+    assert (tree is replaced) is not marked
+    if marked:
+        assert _find(replaced, per_capita_path(SPENDING_TOTAL)) is None
+    assert _find(before, per_capita_path(SPENDING_TOTAL)) is None
 
 
 def _values_at(tree, path):
@@ -2574,30 +2582,28 @@ def test_a_refresh_puts_back_every_series_a_replaced_tree_held(monkeypatch):
     policy = with_parameter_barrier(_ToyPolicy(before))
     policy._per_capita_uprating_built = True
     policy.variables = {}
-    # Core's copy of a baseline tree carries the baseline's shared mark.
-    replacement = mark_tree_shared(
-        ParameterNode(
-            "",
-            data={
-                "calibration": {
-                    "gov": {
-                        "cbo": {
-                            "toy_total": {
-                                "values": {"2024-01-01": 100.0, "2025-01-01": 220.0}
-                            },
-                            "toy_extra": {"values": {"2024-01-01": 30.0}},
+    # Core's copy of a baseline tree, which reaches the refresh unmarked.
+    replacement = ParameterNode(
+        "",
+        data={
+            "calibration": {
+                "gov": {
+                    "cbo": {
+                        "toy_total": {
+                            "values": {"2024-01-01": 100.0, "2025-01-01": 220.0}
                         },
-                        "census": {
-                            "populations": {
-                                "total": {
-                                    "values": {"2024-01-01": 10.0, "2025-01-01": 11.0}
-                                }
+                        "toy_extra": {"values": {"2024-01-01": 30.0}},
+                    },
+                    "census": {
+                        "populations": {
+                            "total": {
+                                "values": {"2024-01-01": 10.0, "2025-01-01": 11.0}
                             }
-                        },
-                    }
+                        }
+                    },
                 }
-            },
-        )
+            }
+        },
     )
     policy.parameters = replacement
     assert refresh_per_capita_series_after_reform(policy, before) is True
@@ -2954,13 +2960,22 @@ def _one_person_dataset():
     ],
 )
 def test_a_microsimulation_refuses_a_supplied_instance_that_wrote_a_series(
-    build, with_reform
+    build, with_reform, monkeypatch
 ):
     """``Microsimulation`` checks a supplied core ``Reform`` instance as
-    ``Simulation`` does, before it resolves, extends or loads its dataset, so
-    the write never reaches the extended years."""
+    ``Simulation`` does, before it extends its dataset, so the write never
+    reaches the extended years."""
     from policyengine_us import Microsimulation
 
+    economic_assumptions = importlib.import_module(
+        "policyengine_us.data.economic_assumptions"
+    )
+    extended = []
+    monkeypatch.setattr(
+        economic_assumptions,
+        "extend_single_year_dataset",
+        lambda *args, **kwargs: extended.append(True),
+    )
     written = per_capita_path(SOI_SOCIAL_SECURITY)
     expected = _values_at(system.parameters, written)
     kwargs = (
@@ -2976,6 +2991,7 @@ def test_a_microsimulation_refuses_a_supplied_instance_that_wrote_a_series(
             **kwargs,
         )
     assert written in refused.value.written
+    assert extended == []
     assert _values_at(system.parameters, written) == expected
 
 
@@ -3103,15 +3119,26 @@ def test_a_modifier_that_returns_a_shared_tree_gets_a_copy_of_it(route):
     gc.collect()
 
 
-def test_a_reform_that_puts_a_shared_tree_back_then_writes_a_series_is_refused():
+@pytest.mark.parametrize("supplied", [False, True], ids=["default", "core_instance"])
+def test_a_reform_that_puts_a_shared_tree_back_then_writes_a_series_is_refused(
+    supplied,
+):
     """A branch reform's modifier can return the tree the branch shares with
-    its parent, here also the module system's. That tree is copied as it is
-    put in place, so the series the reform then writes reaches only the
-    copy, and the reform is refused; the parent and the module system keep
-    their values."""
+    its parent. That tree is copied as it is put in place, so the series the
+    reform then writes reaches only the copy, and the reform is refused; the
+    parent and the module system keep their values. On a simulation built on
+    a supplied core ``Reform`` instance, core's ``Reform.modify_parameters``
+    runs the modifier, and the tree it returns is copied the same way."""
     series = per_capita_path(SOI_SOCIAL_SECURITY)
     before = per_capita_series_state(system.parameters)
-    simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
+    kwargs = (
+        {"tax_benefit_system": Reform.from_dict({}, country_id="us")(system)}
+        if supplied
+        else {}
+    )
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}}, **kwargs
+    )
     root = simulation.tax_benefit_system.parameters
     expected = _values_at(root, series)
     branch = simulation.get_branch("review")
@@ -3153,3 +3180,98 @@ def test_a_traced_tuple_whose_later_member_fails_keeps_its_tracing_root():
     root = simulation.tax_benefit_system.__dict__["shared_parameters"]
     assert getattr(root, "tracer", None) is simulation.tracer
     assert root.trace
+
+
+def test_a_modifier_that_returns_another_simulations_tree_gets_a_copy():
+    """A tree a modifier returns is copied unless it is the one core handed
+    it, whether or not it is marked shared: here a branch made with its own
+    system returns its parent's tree, which the parent holds alone (its
+    reform gave it a private copy). The deduction the branch's reform then
+    sets reaches only the copy, and the parent keeps its value."""
+    situation = {"people": {"you": {"age": {2026: 40}}}}
+    parent = Simulation(situation=situation)
+    parent.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
+    root = parent.tax_benefit_system.parameters
+    assert not tree_is_shared(root)
+    deduction = get_parameter(root, STANDARD_DEDUCTION)("2026-01-01")
+    branch = parent.get_branch("scenario", clone_system=True)
+
+    class ReturnsTheParentTreeThenSetsTheDeduction(Reform):
+        def apply(self):
+            self.modify_parameters(lambda _: root)
+            self.parameters.get_child(STANDARD_DEDUCTION).update(
+                start=instant("2026-01-01"), value=1.0
+            )
+
+    branch.apply_reform(ReturnsTheParentTreeThenSetsTheDeduction)
+    tree = branch.tax_benefit_system.parameters
+    assert tree is not root
+    assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 1.0
+    assert parent.tax_benefit_system.parameters is root
+    assert get_parameter(root, STANDARD_DEDUCTION)("2026-01-01") == deduction
+    gc.collect()
+
+
+def test_a_construction_reform_that_returns_an_unmarked_tree_gets_a_copy():
+    """While a system is built with a reform, its tree is its own, and a
+    tree the reform's modifier returns may be read elsewhere though nothing
+    marked it. It is copied, so the reform's later write reaches only the
+    copy."""
+    foreign = unmark_tree_shared(system.parameters.clone())
+    expected = _values_at(foreign, STANDARD_DEDUCTION)
+
+    class ReturnsAnotherTreeThenSetsTheDeduction(Reform):
+        def apply(self):
+            self.modify_parameters(lambda _: foreign)
+            self.parameters.get_child(STANDARD_DEDUCTION).update(
+                start=instant("2026-01-01"), value=1.0
+            )
+
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}},
+        reform=ReturnsAnotherTreeThenSetsTheDeduction,
+    )
+    assert _values_at(foreign, STANDARD_DEDUCTION) == expected
+    tree = simulation.tax_benefit_system.parameters
+    assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 1.0
+    gc.collect()
+
+
+class _HalvesTheDeduction(Reform):
+    def apply(self):
+        def modify(parameters):
+            parameters.get_child(STANDARD_DEDUCTION).update(
+                start=instant("2026-01-01"), value=2_000.0
+            )
+            return parameters
+
+        self.modify_parameters(modify)
+
+
+def test_core_reform_copy_of_a_baseline_tree_is_not_copied_again(monkeypatch):
+    """A reform applied to a simulation built on a supplied core ``Reform``
+    instance reaches core's ``Reform.modify_parameters``, which hands the
+    modifier a deep copy of the instance's baseline tree. That copy carries
+    the baseline's shared mark but has one reader, so it is kept, unmarked,
+    rather than copied once more."""
+    spm = importlib.import_module("policyengine_us.spm")
+    copies = []
+    private_copy = spm._private_copy
+
+    def counted(tree):
+        copies.append(tree)
+        return private_copy(tree)
+
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}},
+        tax_benefit_system=Reform.from_dict({}, country_id="us")(system),
+    )
+    monkeypatch.setattr(spm, "_private_copy", counted)
+    simulation.apply_reform(_HalvesTheDeduction)
+    tree = simulation.tax_benefit_system.__dict__["shared_parameters"]
+    assert copies == []
+    assert not tree_is_shared(tree)
+    assert tree is not system.parameters
+    assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 2_000.0
+    assert get_parameter(system.parameters, STANDARD_DEDUCTION)("2026-01-01") != 2_000.0
+    gc.collect()

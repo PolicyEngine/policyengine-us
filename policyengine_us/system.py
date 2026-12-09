@@ -102,9 +102,11 @@ from policyengine_us.spm import (
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    mark_tree_shared,
     own_installed_tree,
     plain_policy_copy,
     tree_is_shared,
+    watch_modifier,
 )
 
 install_social_security_input_compatibility()
@@ -1322,6 +1324,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     _social_security_input_compatibility = True
     _ltss_home_share_sync = True
     _ltss_input_sync = True
+    # ``modify_parameters`` below copies a tree its modifier returns that
+    # other systems may read; ``SharedParameterPolicy`` leaves it to it.
+    owns_installed_tree = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -3387,19 +3392,21 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     def modify_parameters(self, modifier_function):
         tree = _tree_without_detaching(self)
+        # Core installs whatever tree the modifier returns. Unless that is
+        # the tree core handed it, copy it before anything writes to it: it
+        # can be a tree other systems read (``own_installed_tree``).
+        watched, handed = watch_modifier(modifier_function)
         if not getattr(self, "_per_capita_uprating_built", False):
             # During construction ``apply_reform_set`` checks the reform this
             # modifier belongs to, and the series are built afterwards.
-            result = super().modify_parameters(modifier_function)
-            own_installed_tree(self, tree)
+            result = super().modify_parameters(watched)
+            own_installed_tree(self, tree, handed)
             return result
         modify = super().modify_parameters
 
         def modify_on_own_tree():
-            # Core installs the tree the modifier returns; copy it before
-            # anything writes to it if other systems read it.
-            result = modify(modifier_function)
-            own_installed_tree(self, tree)
+            result = modify(watched)
+            own_installed_tree(self, tree, handed)
             return result
 
         # Part of a reform being applied (a series check is open): whatever
@@ -3694,11 +3701,13 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
     that still holds the shared tree it held before the reform
     (``tree_before``) read none, so changed none, and is left alone: reading
     the tree to check would take the copy, which every structural reform a
-    simulation re-applies would then pay for. A tree the reform put in place
-    of ``tree_before`` that reads as shared is copied before it is refreshed
-    (``own_installed_tree``): a reform can assign another system's tree. A
-    simulation calls this before its branches adopt the tree, so the copy
-    has one reader.
+    simulation re-applies would then pay for. A tree a ``modify_parameters``
+    call put in place was copied there if other systems could read it, and
+    core's copy of a ``Reform`` instance's baseline tree lost the shared mark
+    it carried (``own_installed_tree``). A tree the reform put in place of
+    ``tree_before`` that still reads as shared was assigned by the reform
+    itself, and is copied before it is refreshed. A simulation calls this
+    before its branches adopt the tree, so the copy has one reader.
 
     A tree put in place of ``tree_before`` also gets back every series
     ``tree_before`` held that it lacks, whether or not an input reads it now.
@@ -3869,6 +3878,10 @@ def dataset_extension_system(policy, reform, system_supplied, start_instant):
 
 
 system = CountryTaxBenefitSystem()
+# Every simulation without a system of its own borrows this tree
+# (``share_spm_policy`` marks it then); mark it now, so code that runs before
+# the first such simulation treats it as shared too.
+mark_tree_shared(system.parameters)
 
 
 def _move_inputs_to_pre_response_variables(simulation):
