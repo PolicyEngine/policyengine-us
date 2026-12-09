@@ -1,0 +1,109 @@
+- name: Resources of a member who receives SSI are excluded.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        bank_account_assets: 2_500
+        ssi: 0
+      person2:
+        age: 30
+        bank_account_assets: 4_000
+        ssi: 943
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 7 CFR 273.8(e)(17): only person1's $2,500 counts.
+    snap_countable_resources: 2_500
+
+- name: A member reported to receive SSI has resources excluded.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        stock_assets: 1_000
+        ssi: 0
+      person2:
+        age: 30
+        bond_assets: 3_000
+        ssi: 0
+        receives_ssi: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_countable_resources: 1_000
+
+- name: All resources count when no member receives SSI or TANF.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        bank_account_assets: 2_500
+        ssi: 0
+      person2:
+        age: 30
+        bank_account_assets: 4_000
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_countable_resources: 6_500
+
+- name: Resources of members of a unit that receives TANF cash are excluded.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        bank_account_assets: 2_500
+        ssi: 0
+      person2:
+        age: 5
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf:
+          2026: 3_600
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_countable_resources: 0
+
+- name: Unit-level SNAP assets with no member resources all count.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_assets:
+          2026: 2_600
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    snap_countable_resources: 2_600
