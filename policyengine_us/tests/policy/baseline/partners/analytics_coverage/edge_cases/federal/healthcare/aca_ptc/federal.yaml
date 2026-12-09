@@ -343,10 +343,11 @@
       tax_unit:
         # Adults-only SLCSP = 414.00 x (1.5974 + 1.566) x 12 = 15,715.77.
         # MAGI fraction = floor(100 x 50,000 / 26,650) / 100 = 1.87; figure
-        # = 0.0419 + (1.87 - 1.50) / 0.50 x (0.066 - 0.0419) = 0.059734.
-        # PTC = 15,715.77 - 0.059734 x 50,000 = 12,729.07.
-        aca_ptc: 12_729.07
-        premium_tax_credit: 12_729.07
+        # = 0.0419 + (1.87 - 1.50) / 0.50 x (0.066 - 0.0419) = 0.059734,
+        # rounded to 0.0597.
+        # PTC = 15,715.77 - 0.0597 x 50,000 = 12,730.77.
+        aca_ptc: 12_730.77
+        premium_tax_credit: 12_730.77
 - name: aca_ptc_family_employer_affordable_offer_head_ineligible (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -452,10 +453,10 @@
     tax_units:
       tax_unit:
         # Spouse-only SLCSP = 414.00 x 1.566 x 12 = 7,779.89 (head has an
-        # employer offer; child on CHIP). PTC = 7,779.89 - 0.059734 x 50,000
-        # = 4,793.19.
-        aca_ptc: 4_793.19
-        premium_tax_credit: 4_793.19
+        # employer offer; child on CHIP). PTC = 7,779.89 - 0.0597 x 50,000
+        # = 4,794.89.
+        aca_ptc: 4_794.89
+        premium_tax_credit: 4_794.89
 - name: aca_ptc_married_filing_separately_ineligible (federal)
   period: 2026
   absolute_error_margin: 0.1

@@ -160,7 +160,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -341,7 +341,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -525,7 +525,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -710,7 +710,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -890,7 +890,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:

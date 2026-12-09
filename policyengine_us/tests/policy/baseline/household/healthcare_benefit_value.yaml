@@ -461,9 +461,9 @@
         members: [person1]
         state_code: VT
   output:
-    # assigned_aca_ptc (12_310.752) + vt_premium_assistance (585.00) = 12_895.752.
+    # assigned_aca_ptc (12_312) + vt_premium_assistance (585.00) = 12_897.
     vt_premium_assistance: 585.00
-    healthcare_benefit_value: 12_895.752
+    healthcare_benefit_value: 12_897
 
 - name: Case 23, Rhode Island Marketplace Affordability Program flows into healthcare benefit value.
   # healthcare_benefit_value adds the take-up-gated assigned_ri_rimap, which is

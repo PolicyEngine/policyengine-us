@@ -189,7 +189,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -448,7 +448,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -695,7 +695,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -945,7 +945,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1199,7 +1199,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1457,7 +1457,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1703,7 +1703,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56

@@ -25,12 +25,12 @@
   # Derived: aca_magi = 39_000; aca_magi_fraction = 2.49 (below the 300% ceiling
   #   -> eligible); federal applicable % interpolates within the 250-300% bracket
   #   (8.44% -> 9.96%): position = (2.49-2.50)/0.50 falls just below 250%, so the
-  #   value lands at fed_pct = 0.08403 (read from the model's aca_required_
-  #   contribution_percentage). slcsp annualizes to 15_588.
-  # Federal APTC = max(0, slcsp - income*fed_pct) = 15_588 - 39_000*0.08403 =
-  #   15_588 - 3_277.25 = 12_310.75.
+  #   value lands at 8.403%, rounded to fed_pct = 0.0840 (26 CFR
+  #   1.36B-3(g)(1)). slcsp annualizes to 15_588.
+  # Federal APTC = max(0, slcsp - income*fed_pct) = 15_588 - 39_000*0.0840 =
+  #   15_588 - 3_276 = 12_312.
   # VPA: fed_pct 8.40% > 1.5% -> gap = income*0.015 = 39_000*0.015 = 585.00.
-  #   residual = 15_588 - 12_310.75 = 3_277.25 > gap -> VPA = 585.00 (gap binds).
+  #   residual = 15_588 - 12_312 = 3_276 > gap -> VPA = 585.00 (gap binds).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -51,7 +51,7 @@
     is_aca_ptc_eligible: true
     aca_required_contribution_percentage: 0.08403
     slcsp: 15_588
-    aca_ptc: 12_310.75
+    aca_ptc: 12_312
     vt_premium_assistance_eligible: true
     vt_premium_assistance: 585.00
 
@@ -320,11 +320,12 @@
   # Derived (read from the model): aca_magi = 28_200; aca_magi_fraction = 1.80
   #   exactly (180% FPL, well below the 300% ceiling -> eligible); the federal
   #   applicable % interpolates within the 150-200% bracket (4.19% -> 6.60%) to
-  #   fed_pct = 0.05636. slcsp annualizes to 15_588.
-  # Federal APTC = max(0, slcsp - income*fed_pct) = 15_588 - 28_200*0.05636 =
-  #   15_588 - 1_589.35 = 13_998.65 (matches the model).
-  # VPA: fed_pct 5.636% > 1.5% -> gap = income*0.015 = 28_200*0.015 = 423.00.
-  #   residual = 15_588 - 13_998.65 = 1_589.35 > gap -> VPA = 423.00 (gap binds).
+  #   5.636%, rounded to fed_pct = 0.0564 (26 CFR 1.36B-3(g)(1)). slcsp
+  #   annualizes to 15_588.
+  # Federal APTC = max(0, slcsp - income*fed_pct) = 15_588 - 28_200*0.0564 =
+  #   15_588 - 1_590.48 = 13_997.52 (matches the model).
+  # VPA: fed_pct 5.64% > 1.5% -> gap = income*0.015 = 28_200*0.015 = 423.00.
+  #   residual = 15_588 - 13_997.52 = 1_590.48 > gap -> VPA = 423.00 (gap binds).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -345,7 +346,7 @@
     is_aca_ptc_eligible: true
     aca_required_contribution_percentage: 0.05636
     slcsp: 15_588
-    aca_ptc: 13_998.65
+    aca_ptc: 13_997.52
     vt_premium_assistance_eligible: true
     vt_premium_assistance: 423.00
 
@@ -380,9 +381,10 @@
     aca_magi_fraction: 2.90 # derived
     is_aca_ptc_eligible: true
     slcsp: 15_588 # derived
-    aca_ptc: 11_204.176 # derived
+    aca_ptc: 11_202.36 # derived
     vt_premium_assistance_eligible: true
-    # Derived fed_pct = 0.09656 > 1.5%, so gap = 45_400 * 0.015 = 681.00.
-    # residual = slcsp - aca_ptc = 15_588 - 11_204.176 = 4_383.82 > gap, so the
+    # Derived fed_pct = 0.0966 (9.656% rounded, 26 CFR 1.36B-3(g)(1)) > 1.5%,
+    # so gap = 45_400 * 0.015 = 681.00.
+    # residual = slcsp - aca_ptc = 15_588 - 11_202.36 = 4_385.64 > gap, so the
     # 1.5% GAP arm binds (min picks the gap, not the cap residual): VPA = 681.00.
     vt_premium_assistance: 681.00 # derived

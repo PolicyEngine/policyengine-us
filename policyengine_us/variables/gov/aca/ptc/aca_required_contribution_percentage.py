@@ -7,7 +7,10 @@ class aca_required_contribution_percentage(Variable):
     label = "ACA PTC phase-out rate (i.e., IRS Form 8962 'applicable figure')"
     unit = "/1"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/36B#b_3_A"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/36B#b_3_A",
+        "https://www.ecfr.gov/current/title-26/section-1.36B-3#p-1.36B-3(g)(1)",
+    )
 
     def formula(tax_unit, period, parameters):
         magi_frac = tax_unit("aca_magi_fraction", period)
@@ -51,7 +54,16 @@ class aca_required_contribution_percentage(Variable):
         # Interpolate between initial and final rates
         initial = initial_rates[bracket_idx]
         final = final_rates[bracket_idx]
-        applicable_figure = initial + position * (final - initial)
+        interpolated = initial + position * (final - initial)
+        # 26 CFR 1.36B-3(g)(1): the applicable percentage "increases on a
+        # sliding scale in a linear manner and is rounded to the nearest
+        # one-hundredth of one percent". Form 8962's Table 2 rounds a half
+        # step up (301% of the 2023 guideline gives 6.03% for 2024), so round
+        # half up. Inputs are stored in single precision, so a half step such
+        # as 6.335% can arrive just under it; rates between whole points
+        # never fall within 0.0001 of a half step otherwise.
+        hundredths_of_a_percent = interpolated * 10_000
+        applicable_figure = np.floor(hundredths_of_a_percent + 0.5 + 1e-4) / 10_000
 
         # Cast to bool: single_amount bool brackets return int (0/1), which
         # would make the ~ below a bitwise negation instead of a logical one.

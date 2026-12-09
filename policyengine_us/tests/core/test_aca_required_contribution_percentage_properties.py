@@ -312,6 +312,9 @@ def test_post_2017_credit_matches_existing_rules(drawn):
             )
             if not 2021 <= year <= 2025:
                 expected_rate = np.where(fractions > 4, 0, expected_rate)
+            # 26 CFR 1.36B-3(g)(1): rounded to the nearest one-hundredth of one
+            # percent, a half step up (Form 8962 Table 2).
+            expected_rate = np.floor(expected_rate * 10_000 + 0.5 + 1e-4) / 10_000
             rate = simulation.calculate("aca_required_contribution_percentage", year)
             np.testing.assert_allclose(
                 rate, expected_rate, atol=TOLERANCE, err_msg=str(year)
