@@ -86,20 +86,15 @@ IN:
   2018-01-01: true
 KY:
   # A household that "receives a TANF information sheet at application" is
-  # expanded categorically eligible (ECE) (921 KAR 3:030, Section 6(6)).
-  # From June 5, 2023 (Transmittal 626) MS 3160 required ECE households to
-  # be under the net income standard, while MS 3175, MS 5200 and MS 5800
-  # exempted them. Transmittal 660 (November 1, 2024) revised MS 3175,
-  # MS 5200 and MS 5800 to apply the net test, so every section required
-  # it; MS 5200(C) read "must meet the gross and net income eligibility
-  # standards". Transmittal 681 (October 1, 2025) brought back the MS 5200
-  # and MS 5800 exemption ("Net income limits may not be imposed on CE or
-  # ECE households", MS 5200(C)(4)), while MS 3160 and MS 3175 kept the
-  # test. The model applies the test only while every section agreed.
+  # expanded categorically eligible (ECE) (921 KAR 3:030, Section 6(6)). The
+  # 2023 TANF State Plan gives the sheet a gross income limit only, and 7 CFR
+  # 273.9(a) frees categorically eligible households from the net income
+  # standard. Volume II MS 3160 (from June 5, 2023), MS 3175 (from November
+  # 1, 2024) and, from November 1, 2024 to September 30, 2025, MS 5200 and
+  # MS 5800 deny ECE households over the net standard. The model applies no
+  # net test while that question is open.
   # Candidate: us-ky:snap-ece-net-income-test until registered.
   2015-10-01: false
-  2024-11-01: true
-  2025-10-01: false
 LA:
   2020-04-01: true
 MA:
@@ -281,15 +276,13 @@ metadata:
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-3.pdf#page=1
     - title: "Kentucky DCBS Operation Manual, Volume II, MS 3160, 3175, 5200 and 5800 #page 100-101,164-165,236"
       href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
-    - title: Kentucky DCBS Operation Manual, Volume 9, Transmittal Letter 660 (effective November 1, 2024)
-      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=85
-    - title: Kentucky DCBS Operation Manual, Volume 9, Transmittal Letter 681 (October 1, 2025)
-      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=59
+    - title: "Kentucky DCBS Operation Manual, Volume 9, transmittal index and Transmittal Letters 715, 681, 660 and 626 #page 3,19,59,85,125"
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=3
     - title: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200 and MS 5800 #page 160,234"
       href: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
-    - title: "Kentucky DCBS Operation Manual, Volume II, archived October 2025 (Transmittal 681 text), MS 5200 and MS 5800 #page 160-161,233"
-      href: https://web.archive.org/web/20251031003813/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
     - title: 921 KAR 3:030, Section 6, categorical eligibility
       href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
+    - title: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/Kentucky%20TANF%20State%20Plan%202023.pdf#page=36
   breakdown:
   - state_code
