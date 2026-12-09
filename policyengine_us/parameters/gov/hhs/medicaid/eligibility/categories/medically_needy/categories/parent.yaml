@@ -63,10 +63,14 @@ metadata:
       href: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=12
     - title: "North Carolina Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy #page 238,241"
       href: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=238
+    - title: North Dakota Medicaid state plan amendment ND-14-0017, MAGI-based methodologies for medically needy caretaker relatives
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-14-017.pdf#page=5
     - title: North Dakota Medicaid state plan amendment ND-23-0034, Medically Needy Options for Coverage
       href: https://www.medicaid.gov/medicaid/spa/downloads/ND-23-0034.pdf#page=9
     - title: North Dakota ACA Medicaid Manual 510-03-30-05 - Groups Covered under ACA Medicaid
       href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-30-05.htm
+    - title: "N.D.A.C. 75-02-02.1-05 and 75-02-02.1-19.1 - Coverage groups; Family coverage group #page 11,25"
+      href: https://www.ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=11
     - title: Nebraska Administrative Code Title 477, Chapter 25 - Budgeting for the Medically Needy
       href: https://dhhs.ne.gov/Documents/477%20NAC%2025.pdf#page=1
     - title: New Hampshire Medicaid state plan amendment NH-24-0006, Medically Needy Options for Coverage
@@ -107,6 +111,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/vermont/13-001-Code-Vt-R-13-170-001-X
     - title: WAC 182-503-0510 - Washington apple health - Program summary
       href: https://app.leg.wa.gov/WAC/default.aspx?cite=182-503-0510
+    - title: Wisconsin Medicaid state plan amendment WI-26-0001-A, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WI-26-0001-A.pdf#page=9
     - title: "Wisconsin Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of Medically Needy #page 52,55"
       href: https://dhs.wisconsin.gov/mandatoryreports/mastateplan/2-2a.pdf#page=52
     - title: West Virginia Medicaid state plan amendment WV-25-0003, Medically Needy Options for Coverage
@@ -157,12 +163,17 @@ KS:
   # State plan KS-25-0019 leaves medically needy parents and other caretaker relatives uncovered.
   2015-01-01: false
 KY:
-  # State plan KY-25-0001 covers medically needy parents and other caretaker relatives;
-  # 907 KAR 20:020 Section 9 applies its spend-down rules only to non-MAGI groups.
+  # State plan KY-25-0001 and Operation Manual Volume IVB MS 2700 cover medically needy parents
+  # and other caretaker relatives, for the retroactive quarter only. 907 KAR 20:020 Section 9
+  # keeps that regulation's own spend-down provisions to non-MAGI groups.
+  # Candidate: us-ky:medicaid-medically-needy-parents until registered.
   2015-01-01: true
 LA:
   2015-01-01: true
 MA:
+  # State plan MA-19-0026 marks parents as a covered medically needy group. 130 CMR 520.028 and
+  # 130 CMR 505 give a deductible only to people 65 and over and to disabled adults.
+  # Candidate: us-ma:medicaid-medically-needy-family-groups until registered.
   2015-01-01: true
 MD:
   2015-01-01: true
@@ -183,8 +194,10 @@ MT:
 NC:
   2015-01-01: true
 ND:
-  # State plan ND-23-0034 and manual 510-03-30-05 cover parents and caretaker relatives;
-  # N.D.A.C. 75-02-02.1-05(3) does not list them.
+  # State plan amendments ND-14-0017 (effective 2014-10-01) and ND-23-0034 and manual 510-03-30-05
+  # cover parents and caretaker relatives. N.D.A.C. 75-02-02.1-05 covers the groups in the approved
+  # state plan; its subsection 3 does not list them, and 75-02-02.1-19.1 sets their deprivation test.
+  # Candidate: us-nd:medicaid-medically-needy-parents until registered.
   2015-01-01: true
 NE:
   2015-01-01: true
@@ -229,7 +242,8 @@ VT:
 WA:
   2015-01-01: false
 WI:
-  # Wisconsin's state plan leaves caretaker relatives unmarked (Attachment 2.2-A, item C.6).
+  # State plan WI-26-0001-A leaves medically needy parents and other caretaker relatives uncovered,
+  # as Attachment 2.2-A, item C.6 did before it.
   2015-01-01: false
 WV:
   # State plan WV-25-0003 covers medically needy parents and other caretaker relatives.
