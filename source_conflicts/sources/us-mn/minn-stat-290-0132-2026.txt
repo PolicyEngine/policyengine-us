@@ -1,0 +1,384 @@
+Source: https://www.revisor.mn.gov/statutes/cite/290.0132
+Section text extracted from the official HTML with Python html.parser (scripts and styles dropped, whitespace within each line collapsed); fetched December 9, 2026.
+
+290.0132 INDIVIDUALS, ESTATES, AND TRUSTS; SUBTRACTIONS FROM FEDERAL TAXABLE INCOME OR FEDERAL ADJUSTED GROSS INCOME.
+
+§
+
+Subdivision 1.Definition; scope.
+
+(a) For the purposes of this section, "subtraction" means an amount that shall be subtracted from federal taxable income for a trust or an estate or federal adjusted gross income for an individual in computing net income for the taxable year to which the amounts relate.
+
+(b) The subtractions in this section apply to individuals, estates, and trusts.
+
+(c) Unless specifically indicated or unless the context clearly indicates otherwise, no amount deducted, subtracted, or otherwise excluded in computing federal taxable income for a trust or an estate or federal adjusted gross income for an individual is a subtraction under this section.
+
+§
+
+Subd. 2.Exempt interest.
+
+Net interest income on obligations of any authority, commission, or instrumentality of the United States to the extent includable in taxable income for federal income tax purposes, but exempt from state income tax under the laws of the United States, is a subtraction.
+
+§
+
+Subd. 3.Overpayment of income tax.
+
+The amount of any overpayment of income tax to Minnesota or to any other state, for any previous taxable year, is a subtraction, whether the amount is received as a refund or as a credit to another taxable year's income tax liability.
+
+§
+
+Subd. 4.Education expenses.
+
+(a) Subject to the limits in paragraph (b), the following amounts paid to others for each qualifying child are a subtraction:
+
+(1) education-related expenses; plus
+
+(2) tuition and fees paid to attend a school described in section 290.0674, subdivision 1a, paragraph (b), clause (4), that are not included in education-related expenses; less
+
+(3) any amount used to claim the credit under section 290.0674.
+
+(b) The maximum subtraction allowed under this subdivision is:
+
+(1) $1,625 for each qualifying child in kindergarten through grade 6; and
+
+(2) $2,500 for each qualifying child in grades 7 through 12.
+
+(c) The definitions in section 290.0674, subdivision 1a, apply to this subdivision.
+
+§
+
+Subd. 5.Elderly and disabled.
+
+The subtraction base amount allowed under section 290.0802 is a subtraction.
+
+§
+
+Subd. 6.Gain on forced sale of farm property; foreclosure.
+
+Income realized on disposition of property exempt from tax under section 290.491 is a subtraction.
+
+§
+
+Subd. 7.Charitable contributions for taxpayers who do not itemize.
+
+For an individual who does not itemize deductions under section 290.0132, subdivision 19, for the taxable year, an amount equal to 50 percent of the excess of charitable contributions over $500 allowable as a deduction for the taxable year under section 290.0122, subdivision 4, is a subtraction. The subtraction under this subdivision must not include a distribution that is excluded from federal adjusted gross income and that is not deductible under section 408(d)(8)(E) of the Internal Revenue Code.
+
+§
+
+Subd. 8.
+
+MS 2018 [Repealed, 1Sp2019 c 6 art 1 s 74]
+
+§
+
+Subd. 9.Delayed bonus depreciation.
+
+(a) In each of the five taxable years immediately following the taxable year in which an addition is required under section 290.0131, subdivision 9, or 290.0133, subdivision 11, for a shareholder of a corporation that is an S corporation, an amount equal to one-fifth of the delayed depreciation is a subtraction.
+
+(b) For purposes of this subdivision, "delayed depreciation" means the amount of the addition made by the taxpayer under section 290.0131, subdivision 9, or 290.0133, subdivision 11, for a shareholder of an S corporation, minus the positive value of any net operating loss under section 172 of the Internal Revenue Code generated for the taxable year of the addition. The resulting delayed depreciation cannot be less than zero.
+
+§
+
+Subd. 10.
+
+MS 2020 [Expired, 2016 c 158 art 3 s 9]
+
+§
+
+Subd. 11.National Guard and reserve compensation.
+
+(a) Compensation paid to members of the Minnesota National Guard or other reserve components of the United States military for active service, including compensation for services performed under the Active Guard Reserve (AGR) program, is a subtraction.
+
+(b) For purposes of this subdivision, "active service" means:
+
+(1) state active service as defined in section 190.05, subdivision 5a, clause (1); or
+
+(2) federally funded state active service as defined in section 190.05, subdivision 5b, and includes service performed under section 190.08, subdivision 3.
+
+§
+
+Subd. 12.Armed forces active duty compensation paid to Minnesota residents.
+
+Compensation paid to Minnesota residents who are members of the armed forces of the United States or United Nations for active duty performed under United States Code, title 10, or the authority of the United Nations, is a subtraction.
+
+§
+
+Subd. 13.Organ donation expenses.
+
+(a) An amount, not to exceed $10,000, equal to qualified expenses related to a qualified donor's donation, while living, of one or more of the qualified donor's organs to another person for human organ transplantation, is a subtraction.
+
+(b) For purposes of this subdivision:
+
+(1) "organ" means all or part of an individual's liver, pancreas, kidney, intestine, lung, or bone marrow;
+
+(2) "human organ transplantation" means the medical procedure by which transfer of a human organ is made from the body of one person to the body of another person;
+
+(3) "qualified expenses" means unreimbursed expenses for both the individual and the qualified donor for (i) travel, (ii) lodging, and (iii) lost wages net of sick pay, except that the expenses may be subtracted under this subdivision only once; and
+
+(4) "qualified donor" means the individual or the individual's dependent, as defined in section 152 of the Internal Revenue Code.
+
+(c) An individual may claim the subtraction in this subdivision for each instance of organ donation for transplantation during the taxable year in which the qualified expenses occur.
+
+§
+
+Subd. 14.Section 179 expensing.
+
+In each of the five taxable years immediately following the taxable year in which an addition is required under section 290.0131, subdivision 10, or 290.0133, subdivision 12, for a shareholder of a corporation that is an S corporation, an amount equal to one-fifth of the addition made by the taxpayer under section 290.0131, subdivision 10, or 290.0133, subdivision 12, for a shareholder of a corporation that is an S corporation, minus the positive value of any net operating loss under section 172 of the Internal Revenue Code generated for the taxable year of the addition, is a subtraction. If the net operating loss exceeds the addition for the taxable year, a subtraction is not allowed under this subdivision.
+
+§
+
+Subd. 15.Nonresident military service compensation.
+
+For nonresidents of Minnesota, compensation paid to a service member as defined in United States Code, title 10, section 101(a)(5), for military service as defined in United States Code, title 50, section 3911(2), is a subtraction.
+
+§
+
+Subd. 16.National service educational awards.
+
+National service educational awards received from the National Service Trust under United States Code, title 42, sections 12601 to 12604, for service in an approved Americorps National Service program are a subtraction.
+
+§
+
+Subd. 17.
+
+MS 2018 [Expired]
+
+§
+
+Subd. 18.Net operating losses.
+
+The amount of the net operating loss allowed under section 290.095, subdivision 11, paragraph (c), is a subtraction.
+
+§
+
+Subd. 19.Standard or itemized deductions.
+
+(a) The standard deduction amount allowed under section 290.0123, subdivision 1, is a subtraction.
+
+(b) A taxpayer may elect to claim a subtraction equal to the amount of itemized deductions calculated under section 290.0122, subdivision 1, in lieu of the subtraction for the standard deduction in paragraph (a).
+
+§
+
+Subd. 20.Dependent exemption.
+
+The dependent exemption under section 290.0121, subdivision 1, paragraph (a), is a subtraction.
+
+§
+
+Subd. 21.Military service pension; retirement pay.
+
+To the extent included in federal adjusted gross income, compensation received from a pension or other retirement pay from the federal government for service in the military, as computed under United States Code, title 10, sections 1401 to 1414, 1447 to 1455, and 12733, is a subtraction. The subtraction is limited to individuals who do not claim the credit under section 290.0677.
+
+§
+
+Subd. 22.Railroad track maintenance expenses.
+
+The amount of expenses not allowed for federal income tax purposes due to claiming the railroad track maintenance credit under section 45G(a) of the Internal Revenue Code is a subtraction.
+
+§
+
+Subd. 23.Contributions to a section 529 plan.
+
+(a) The amount equal to the contributions made during the taxable year to a qualified account is a subtraction.
+
+(b) The definitions under section 290.0684 apply for the purposes of this subdivision.
+
+(c) The subtraction under this subdivision must not exceed $3,000 for married couples filing joint returns and $1,500 for all other filers, and is limited to individuals who do not claim the credit under section 290.0684.
+
+§
+
+Subd. 24.Student loan discharges.
+
+(a) The qualified student loan discharge of a taxpayer is a subtraction.
+
+(b) For the purposes of this subdivision, "qualified student loan discharge" means a discharge of indebtedness eligible for the exclusion from gross income under section 9675 of Public Law 117-2. A discharge of indebtedness that occurred after December 31, 2025, but otherwise qualifies for the exclusion under that section is a qualified student loan discharge.
+
+(c) "Qualified student loan discharge" includes but is not limited to a discharge of indebtedness under:
+
+(1) the income-based repayment plan under United States Code, title 20, section 1098e;
+
+(2) the income contingent repayment plan established under United States Code, title 20, section 1087e, subsection (e);
+
+(3) the PAYE program or REPAYE program established by the Department of Education under administrative regulations; and
+
+(4) section 136A.1791.
+
+§
+
+Subd. 25.First-time home buyer savings account.
+
+(a) For purposes of this subdivision, the terms defined in section 462D.02 have the meanings given in that section.
+
+(b) The earnings on a first-time home buyer savings account allowed by section 462D.06, subdivision 1, is a subtraction.
+
+§
+
+Subd. 26.Social Security benefits.
+
+(a) A taxpayer is allowed a subtraction equal to the greater of the simplified subtraction allowed under paragraph (b) or the alternate subtraction determined under paragraph (e).
+
+(b) A taxpayer's simplified subtraction equals the amount of taxable social security benefits, as reduced under paragraphs (c) and (d).
+
+(c) For a taxpayer other than a married taxpayer filing a separate return with adjusted gross income above the phaseout threshold, the simplified subtraction is reduced by ten percent for each $4,000 of adjusted gross income, or fraction thereof, in excess of the phaseout threshold. The phaseout threshold equals:
+
+(1) $100,000 for a married taxpayer filing a joint return or surviving spouse;
+
+(2) $78,000 for a single or head of household taxpayer; and
+
+(3) for a married taxpayer filing a separate return, half the amount for a married taxpayer filing a joint return.
+
+(d) For a married taxpayer filing a separate return, the simplified subtraction is reduced by ten percent for each $2,000 of adjusted gross income, or fraction thereof, in excess of the phaseout threshold.
+
+(e) A taxpayer's alternate subtraction equals the lesser of taxable Social Security benefits or a maximum subtraction subject to the limits under paragraphs (f), (g), and (h).
+
+(f) For married taxpayers filing a joint return and surviving spouses, the maximum subtraction under paragraph (e) equals $5,840. The maximum subtraction is reduced by 20 percent of provisional income over $88,630. In no case is the subtraction less than zero.
+
+(g) For single or head-of-household taxpayers, the maximum subtraction under paragraph (e) equals $4,560. The maximum subtraction is reduced by 20 percent of provisional income over $69,250. In no case is the subtraction less than zero.
+
+(h) For married taxpayers filing separate returns, the maximum subtraction under paragraph (e) equals one-half the maximum subtraction for joint returns under paragraph (f). The maximum subtraction is reduced by 20 percent of provisional income over one-half the threshold amount specified in paragraph (d). In no case is the subtraction less than zero.
+
+(i) For purposes of this subdivision, "provisional income" means modified adjusted gross income as defined in section 86(b)(2) of the Internal Revenue Code, plus one-half of the taxable Social Security benefits received during the taxable year, and "Social Security benefits" has the meaning given in section 86(d)(1) of the Internal Revenue Code.
+
+(j) The commissioner shall adjust the phaseout threshold amounts in paragraph (c), clauses (1) and (2), as provided in section 270C.22. The statutory year is taxable year 2023. The maximum subtraction and threshold amounts as adjusted must be rounded to the nearest $10 amount. If the amount ends in $5, the amount is rounded up to the nearest $10 amount.
+
+§
+
+Subd. 27.Deferred foreign income.
+
+The amount of deferred foreign income under section 965 of the Internal Revenue Code included in federal adjusted gross income or federal taxable income, is a subtraction.
+
+§
+
+Subd. 28.
+
+MS 2022 [Repealed, 2023 c 64 art 1 s 53]
+
+§
+
+Subd. 29.Disallowed section 280E expenses; cannabis licensees.
+
+The amount of expenses of a license holder, as defined under section 342.01, subdivision 48, related to the business of cannabis or hemp and not allowed for federal income tax purposes under section 280E of the Internal Revenue Code is a subtraction.
+
+§
+
+Subd. 30.Volunteer driver reimbursement.
+
+(a) A taxpayer is allowed a subtraction equal to the amount of mileage reimbursement paid by a charitable organization to the taxpayer for work as a volunteer driver. The subtraction is limited to amounts paid by the organization that:
+
+(1) are in excess of the mileage rate for use of an automobile in rendering gratuitous services to a charitable organization under section 170(i) of the Internal Revenue Code; and
+
+(2) do not exceed the standard mileage rate for businesses established under Code of Federal Regulations, title 26, section 1.274-5(j)(2).
+
+(b) For the purposes of this section, "charitable organization" means an organization eligible for a charitable contribution under section 170(c) of the Internal Revenue Code.
+
+§
+
+Subd. 31.Delayed business interest.
+
+(a) For each taxable year an addition is required under section 290.0131, subdivision 19, the amount of the addition, less the sum of all amounts subtracted under this paragraph in all prior taxable years, that does not exceed the limitation on business interest in section 163(j) of the Internal Revenue Code of 1986, as amended through December 15, 2022, notwithstanding the special rule in section 163(j)(10) of the Internal Revenue Code, is a subtraction. Any excess is a delayed business interest carryforward, the entire amount of which must be carried to the earliest taxable year. No subtraction is allowed under this paragraph for taxable years beginning after December 31, 2022.
+
+(b) For each of the five taxable years beginning after December 31, 2022, there is allowed a subtraction equal to one-fifth of the sum of all carryforward amounts that remain after the expiration of paragraph (a).
+
+(c) Entities that are part of a combined reporting group under the unitary rules of section 290.17, subdivision 4, must compute deductions and additions as required under section 290.34, subdivision 5.
+
+§
+
+Subd. 32.Delayed net operating loss deduction.
+
+The amount of the sum of each addition required in section 290.0131, subdivision 20, for each taxable year, except as otherwise provided, less the sum of all amounts subtracted under this subdivision in all prior taxable years, that does not exceed 80 percent of federal taxable income, determined without regard to this subdivision, is a subtraction. Any excess is a delayed net operating loss deduction carryforward, the entire amount of which must be carried to the earliest taxable year. No subtraction under this subdivision is allowed after 20 taxable years from the taxable year in which an operating loss arises. The sum of the additions required under section 290.0131, subdivision 20, paragraph (a), are aggregated and assigned to the taxable year immediately succeeding the taxable year in which the operating loss arises, for purposes of determining the subtraction allowed under this subdivision in that succeeding taxable year and the amount carried forward.
+
+§
+
+Subd. 33.
+
+[Never effective, 2023 c 64 art 2 s 8]
+
+§
+
+Subd. 34.Qualified retirement benefits.
+
+(a) The amount of qualified public pension income is a subtraction. The subtraction in this section is limited to:
+
+(1) $25,000 for a married taxpayer filing a joint return or surviving spouse; or
+
+(2) $12,500 for all other filers.
+
+(b) For a taxpayer with adjusted gross income above the phaseout threshold, the subtraction is reduced by ten percent for each $2,000 of adjusted gross income, or fraction thereof, in excess of the threshold. The phaseout threshold equals:
+
+(1) $100,000 for a married taxpayer filing a joint return or surviving spouse;
+
+(2) $78,000 for a single or head of household taxpayer; or
+
+(3) for a married taxpayer filing a separate return, half the amount for a married taxpayer filing a joint return.
+
+(c) For the purposes of this section, "qualified public pension income" means any amount received:
+
+(1) by a former basic member or the survivor of a former basic member, as an annuity or survivor benefit, from a pension plan governed by chapter 353, 353E, 354, or 354A, provided that the annuity or benefit is based on service for which the member or survivor did not earn Social Security benefits;
+
+(2) as an annuity or survivor benefit from the legislators plan under chapter 3A, the State Patrol retirement plan under chapter 352B, or the public employees police and fire plan under sections 353.63 to 353.666, provided that the annuity or benefit is based on service for which the member or survivor did not earn Social Security benefits;
+
+(3) from any retirement system administered by the federal government that is based on service for which the recipient or the recipient's survivor did not earn Social Security benefits; or
+
+(4) from a public retirement system of or created by another state or any of its political subdivisions, or the District of Columbia, if the income tax laws of the other state or district permit a similar deduction or exemption or a reciprocal deduction or exemption of a retirement or pension benefit received from a public retirement system of or created by this state or any political subdivision of this state.
+
+(d) The commissioner must annually adjust the subtraction limits in paragraph (a) and the phaseout thresholds in paragraph (b), as provided in section 270C.22. The statutory year is taxable year 2023.
+
+§
+
+Subd. 35.Damages for sexual harassment or abuse.
+
+The amount of damages received under a sexual harassment or abuse claim that is not excluded from gross income under section 104(a)(2) of the Internal Revenue Code because the damages are not received on account of personal physical injuries or physical sickness is a subtraction.
+
+§
+
+Subd. 36.Discharges of indebtedness; coerced debt.
+
+The amount of discharge of indebtedness awarded to a claimant under section 332.74, subdivision 3, is a subtraction.
+
+§
+
+Subd. 37.Consumer enforcement public compensation payments.
+
+The amount of consumer enforcement public compensation received as a distribution to an eligible consumer under section 8.37, subdivision 5, is a subtraction.
+
+§
+
+Subd. 38.Student loan education assistance paid by critical access dental clinics.
+
+(a) The amount of student loan educational assistance payments that is received from a critical access dental clinic is a subtraction.
+
+(b) For the purposes of this subdivision, the following terms have the meanings given.
+
+(c) "Critical access dental clinic" means a dentist or dental clinic that is designated as a critical access dental provider under section 256B.76, subdivision 4.
+
+(d) "Student loan educational assistance payments" means payments by an employer on the education loan of an employee that are included in the definition of educational assistance under section 127(c)(1)(B) of the Internal Revenue Code, disregarding the expiration of that clause. Student loan educational assistance payments are limited to amounts in excess of the limit in section 127(a)(2) of the Internal Revenue Code.
+
+§
+
+Subd. 39.Foreign service pension; retirement pay.
+
+(a) Compensation received from a pension or other retirement pay from the federal government for service in the foreign service and established under United States Code, title 22, sections 4041 to 4069 and 4071, is a subtraction.
+
+(b) The subtraction equals the product of:
+
+(1) the amount of compensation received under paragraph (a); and
+
+(2) the number of years of foreign service divided by the total number of years of civil service for which the taxpayer receives pension income.
+
+(c) Any amount used to claim the subtraction in this subdivision must not be used to claim the subtraction in subdivision 34.
+
+§
+
+Subd. 40.Previously taxed capital gains in an opportunity zone.
+
+The amount of a gain that was deferred under section 1400Z-2 of the Internal Revenue Code that was previously recognized as an addition under section 290.0131, subdivision 24, and was recognized in the taxable year is a subtraction. The subtraction is not allowed for the increase in basis described in section 290.0131, subdivision 24, paragraph (b), clause (2).
+
+§
+
+Subd. 41.Net CFC tested income.
+
+The amount calculated under section 290.034, paragraph (a), clause (2), is a subtraction. The subtraction must not exceed the amount of net CFC tested income calculated under section 290.034 for the taxable year.
+
+History:
+
+1961 c 213 art 4 s 1; Ex1961 c 51 s 1; 1971 c 206 s 1; 1973 c 711 s 1; 1974 c 201 s 1; 1975 c 226 s 2; 1975 c 349 s 4; 1977 c 376 s 1; 1977 423 art 1 s 1;1978 c 674 s 30; 1978 c 721 art 6 s 1; 1978 c 763 s 2; 1979 c 303 art 1 s 1; 1980 c 607 art 1 s 1; 1981 c 178 s 3; 1981 c 254 s 2; 1981 c 261 s 20; 1Sp1981 c 1 art 9 s 5; 3Sp1981 c 3 art 3 s 2; 1982 c 207 s 4; 1982 c 523 art 1 s 1; art 40 s 1; 3Sp1982 c 1 art 5 s 2; 1983 c 342 art 1 s 4; 1984 c 514 art 1 s 2; art 2 s 5; 1Sp1985 c 14 art 1 s 10; 1986 c 398 art 21 s 1; 1987 c 268 art 1 s 13; 1988 c 719 art 1 s 4; art 3 s 12; 1989 c 28 s 5,25; 1992 c 549 art 9 s 4; 1995 c 255 art 3 s 1; 1997 c 231 art 5 s 2; art 6 s 4; 1Sp1997 c 4 art 13 s 1; 1998 c 389 art 6 s 4; 1999 c 243 art 2 s 4; art 3 s 3; 2000 c 260 s 50; 2000 c 490 art 4 s 5; 1Sp2001 c 5 art 9 s 3; 2002 c 377 art 2 s 5; 2003 c 127 art 3 s 7; 1Sp2003 c 21 art 1 s 3; 2005 c 151 art 6 s 13; 1Sp2005 c 3 art 3 s 7; art 4 s 4; art 10 s 2; 2007 c 1 s 2; 2008 c 154 art 3 s 3; art 4 s 3; art 11 s 11; 2008 c 277 art 1 s 97; 2008 c 366 art 4 s 4; 2009 c 88 art 1 s 4; art 7 s 7; 2010 c 187 s 2; 2010 c 389 art 3 s 9; 2011 c 112 art 6 s 2; 2012 c 294 art 2 s 9; 2013 c 143 art 6 s 7; 2014 c 150 art 1 s 11; 2014 c 308 art 4 s 12; 2016 c 158 art 3 s 9,31; 2016 c 189 art 13 s 57; 1Sp2017 c 1 art 1 s 7-10; art 17 s 1; 1Sp2019 c 6 art 1 s 24-30; art 2 s 12,13; 1Sp2021 c 14 art 1 s 8; 2023 c 1 s 10-12; 2023 c 63 art 2 s 7; 2023 c 64 art 1 s 22-27; 2024 c 85 s 89,90; 2024 c 121 art 2 s 32; 2025 c 20 s 230; 1Sp2025 c 13 art 1 s 5-8; art 9 s 2,3; 2026 c 88 art 1 s 171; 2026 c 128 art 1 s 12,13

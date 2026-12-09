@@ -1,0 +1,138 @@
+Source: https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf#page=19
+Pages 19-20, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+2024 Utah TC-40 Instructions                                                                                                       17
+(61) Untaxed Income of a Nonresident Trust                           (71) Interest from Utah Municipal Bonds and
+      (UC §59-10-114(1)(g))                                               U. S. Government Obligations
+Enter any distribution received by a Utah resident beneficiary             (UC §59-10-114(2)(a) and (f))
+of a nonresident trust of undistributed distributable net income     Utah Municipal Bonds
+realized by the trust, if the income was taxed at the trust level
+for federal tax purposes but not taxed at the trust level by any     Interest earned on Utah municipal bonds is exempt from Utah
+state. Undistributed distributable net income is considered to       income tax.
+be distributed from the most recently accumulated undistrib-           • Municipal bond interest is usually excluded from federal
+uted distributable net income.                                           adjusted gross income. In these cases, do not subtract
+                                                                         municipal bond interest.
+(67) Tax Paid on Behalf of a Pass-through Entity
+     Taxpayer                                                          • Some municipal bond interest is included in federal
+      (UC §59-10-114(1)(i) and (j))                                      adjusted gross income, (e.g., Build America Bonds, etc.).
+                                                                         In these cases, deduct Utah municipal bond interest from
+Enter the total tax paid on your behalf by a pass-through entity         Utah taxable income. Enter the non-taxable subtraction
+during the tax year to:                                                  on TC-40A, Part 2, using code 71.
+1. Utah under §59-10-1403.2(2), and                                  Keep all records and documentation to support this subtraction.
+2. any other state that imposes a tax similar to the tax described
+   in §59-10-1403.2(2).                                              U.S. Government Obligations
+                                                                     Interest earned on U.S. Government obligations is exempt
+(68) Payroll Protection Program Grant or Loan                        from Utah income tax. These obligations include:
+     Addback
+      (UC §59-10-103(1)(a)(ii))                                        • Treasury bills
+If you received a COVID-19 Payroll Protection Program (PPP)            • Treasury notes
+grant or loan, enter any amount that:                                  • E, EE, H, HH, and I bonds
+1. was forgiven during the 2024 tax year,                            The following income is NOT exempt from Utah income tax:
+2. is exempt from federal income tax, and                              • Interest or dividends from Federal National Mortgage
+3. you used for expenses that you deducted on your federal               Association (FNMA) and Government National Mortgage
+    tax return.                                                          Association (GNMA).
+If you own an interest in an LLC, partnership, S corporation           • Interest on IRS or other federal agency refunds.
+or trust that received a PPP grant or loan meeting these re-         The following conditions determine if the instrument qualifies
+quirements, include your distributed share on this line. (See        as a U.S. Government obligation (see U.S. Supreme Court
+the "Other Income" line of Utah Schedule K-1 received from           decision, Smith vs. Davis, 323 U.S. 111 (1944)). The instru-
+the LLC, partnership, S corporation or trust.)                       ment must:
+(69) Equitable Adjustments                                           1. be a written document,
+      (UC §59-10-115(2))                                             2. bear interest,
+Enter any qualified equitable adjustment needed to prevent           3. contain a binding promise by the U.S. Government to pay
+receiving a double tax benefit.                                          a specific sum on a specific date, and
+                                                                     4. have congressional authorization to pledge the full faith
+                                                                         and credit of the United States in support of the promise
+ Part 2 – Subtractions from Income                                      to pay.
+Enter the following subtractions from income that apply. Attach      You may only deduct interest or dividend income from U.S.
+TC-40A to your return.                                               Government obligations included in your federal adjusted
+Write the code and amount of each subtraction from income            gross income. Before entering an amount, subtract any re-
+in Part 2. Total the amounts and carry the total to TC-40, line 8.   lated interest expense on money borrowed to purchase the
+                                                                     obligation or security.
+       Codes for Subtractions from Income, TC-40A,                   See Pub 33, Interest from U.S. Government Obligations, at
+       Part 2                                                        tax.utah.gov/forms.
+       71 Interest from Utah municipal bonds and U. S.               Keep all records, forms and worksheets to support this
+           government obligations                                    subtraction.
+       77 Native American income
+       78 Railroad retirement income                                 (77) Native American Income
+       79 Equitable adjustments                                            (UC §59-10-114(2)(b) and (e))
+       82 Nonresident active duty military pay
+       85 State tax refund distributed to beneficiary of             Some income of Utah Native Americans is exempt from Utah
+           trust                                                     income tax. To qualify, you must:
+       88 Nonresident military spouse income
+       89 FDIC premiums
+                                                                     1. be an enrolled member of a Native American tribe in Utah,
+       90 Qualified retirement plan distributions                    2. live on your tribe’s reservation, and
+                                                                     3. earn the income on your tribe’s reservation (for active duty
+Each subtraction from income is explained below.                        military income, see Pub 57).
+
+2024 Utah TC-40 Instructions                                                                                                        18
+Also, enrolled members of the Ute tribe who work on the            (88) Nonresident Military Spouse Income
+Uintah and Ouray Reservation and live on land removed from               (50 USC §4001)
+that reservation under Hagen vs. Utah (510 U.S. 399 (1994))
+                                                                   The income of a service member's spouse is exempt from
+are exempt from Utah income tax on income earned on the
+                                                                   Utah tax if the spouse is:
+reservation.
+                                                                   1. not a resident of Utah,
+Enter the exempt income included in your federal total income
+on TC-40A, Part 2, using code 77. Enter your enrollment/cen-       2. not also a service member, and
+sus number and your Nation/Tribe Code from the following list:     3. in Utah solely to be with the service member serving under
+                                                                      military orders.
+       Nation/Tribe Code                                           Enter the total income of the nonresident spouse on TC-40A,
+       1 Confederated Tribes of the Goshute                        Part 2, using code 88.
+           Reservation                                             When completing TC-40B, deduct only the Utah income of
+       2 Navajo Nation Reservation
+       3 Paiute Indian Tribe of Utah                               the nonresident spouse in Column A, line 33.
+       4 Skull Valley Band of Goshute Indians                      See Pub 57, Military Personnel Instructions.
+       5 Ute Indian Tribe
+       6 Other tribe                                               (89) FDIC Premiums
+                                                                          (UC §59-10-114(2)(i))
+Keep all records and documents to support this subtraction.        You may subtract from income FDIC premiums that were not
+                                                                   allowed as a deduction on your federal return under IRC 162(r).
+(78) Railroad Retirement Income
+      (UC §59-10-114(2)(d))                                        (90) Qualified Retirement Plan Distributions
+                                                                         (UC §59-10-114.1)
+Federal law does not permit states to tax railroad retirement,
+disability income, unemployment income, and sickness               Enter the amount of any distribution from a qualified IRC
+benefits received from the Railroad Retirement Board and           Section 401(a) retirement plan that is included in your federal
+reported on form RRB-1099.                                         adjusted gross income if, in the year it was paid into the plan,
+                                                                   the amount was:
+Railroad retirement pensions are deductible only if taxed on
+the federal return. If you received pension payments, disability   1. not included in your federal adjusted gross income; and
+income or unemployment payments under the Railroad Re-             2. taxed by another state, the District of Columbia, the United
+tirement Act and report all or part of the amount received as         States or a U.S. possession.
+income on federal form 1040 or 1040-SR, lines 5b and/or 6b,
+you may deduct that amount from Utah income. If amounts
+from sources other than railroad retirement are included on         Part 3 – Apportionable Nonrefundable Credits
+these lines on your federal return, only deduct the amount of      Apportionable nonrefundable credits can reduce your income tax
+railroad retirement reported on these lines.                       to zero, but any credit greater than the tax will not be refunded.
+(79) Equitable Adjustments                                         Enter the following apportionable nonrefundable credits (cred-
+      (UC §59-10-115(2))                                           its that must be apportioned for nonresidents and part-year
+                                                                   residents) that apply. Attach TC-40A to your Return.
+Enter any qualified equitable adjustment needed to prevent
+paying double tax. Attach an explanation.                          Write the code and amount of each apportionable nonrefund-
+                                                                   able credit in Part 3. Add the amounts and carry the total to
+          Do not use this subtraction to deduct the income         TC-40, line 24.
+          of a nonresident spouse. File TC-40B, Non
+          or Part-year Resident Schedule. See TC-40B
+          instructions on page 28.                                        Codes for Apportionable Nonrefundable
+                                                                          Credits, TC-40A Part 3
+                                                                          04 Capital gain transactions credit
+(82) Nonresident Active Duty Military Pay                                 18 Retirement credit
+      (50 USC §4001)                                                      20 my529 credit
+Nonresident service members do not pay Utah income tax                    23 Health benefit plan credit
+on active duty military pay. Deduct the amount of active duty             26 Gold and silver coin sale credit
+                                                                          AH Social Security benefits credit
+military pay included in your federal adjusted gross income
+                                                                          AJ Military retirement credit
+on TC-40A, Part 2, using code 82.                                         AM Earned income tax credit
+See instructions for TC-40B and Pub 57, Military Personnel                AS Nonrefundable adoption expenses credit
+Instructions.                                                             AT Child tax credit
+
+(85) State Tax Refund Distributed to Beneficiary of
+     Trust                                                         Keep all related documents with your records. You may have
+      (UC §59-10-114(2)(c))                                        to provide this information later to prove a credit claimed on
+                                                                   your return.
+Enter any state tax refund distributed to you by a resident
+trust if the refund was used to compute federal income of the      Each apportionable nonrefundable credit is explained below.
+resident trust for the year.

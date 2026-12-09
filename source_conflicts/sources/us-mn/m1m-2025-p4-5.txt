@@ -1,0 +1,123 @@
+Source: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf#page=4
+Pages 4-5, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+Worksheet for line 12
+ 1 Adjusted gross income from line 1 of Form M1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 2 Enter the amount based on your filing status . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+         Married Filing Jointly or Qualifying Surviving Spouse                               $108,320
+         Single or Head of Household                                                         $84,490
+         Married Filing Separate                                                             $54,160
+ 3 Subtract step 2 from step 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 4 Divide step 3 by $4,000 ($2,000 if married and filing a separate return). Round up to nearest whole number.
+   If greater than ten, enter 10 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 5 Multiply step 4 by 10% (.1). Enter the result as a decimal . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 6 Taxable Social Security benefits from line 6b of Form 1040 or 1040-SR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 7 Multiply step 5 by step 6 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 8 Subtract step 7 from step 6. If less than zero, enter 0. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 9 Enter the amount from line 9 of Form 1040 or 1040-SR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10 Taxable Social Security benefits from line 6b of Form 1040 or 1040-SR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11 Subtract step 10 from step 9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12 Enter the amount from line 6a of federal Form 1040 or 1040-SR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13 Multiply step 12 by 50% (0.50) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14 Enter the amount you included or should have included on line 2a of Form 1040 or 1040-SR . . . . . . . . . . . . . . . . . . . . . . .
+15 Add steps 11, 13, and 14 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16 Enter the amount from line 26 of federal Schedule 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17 Enter the amount from line 21 of federal Schedule 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18 Subtract step 17 from step 16. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19 Subtract step 18 from step 15. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20 Enter the amount based your filing status . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        Married Filing Jointly or Qualifying Surviving Spouse                               $88,630
+        Single or Head of Household                                                         $69,250
+        Married Filing Separate                                                             $44,315
+21 Subtract step 20 from step 19. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22 Multiply step 21 by 20% . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23 Enter the amount based on your filing status . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        Married Filing Jointly or Qualifying Surviving Spouse                               $5,840
+        Single or Head of Household                                                         $4,560
+        Married Filing Separate                                                             $2,920
+24    Subtract step 22 from 23. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25    Enter the amount from step 10 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+26    Enter the amount of Tier 1 railroad retirement benefits included on line 17 of Schedule M1M . . . . . . . . . . . . . . . . . . . . . .
+27    Subtract step 26 from step 25. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28    Enter step 24 or step 27, whichever is less. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29    Subtract step 26 from step 8. If zero or less, enter 0. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30    Enter step 28 or 29, whichever is greater. Also, enter this amount on line 12 of Schedule M1M . . . . . . . . . . . . . . . . . . . . .
+Line 13 — K-12 Education Expense Subtraction
+If you purchased qualifying educational materials or services in 2025 for your qualifying child’s K–12 education, you may be able to reduce
+your taxable income.
+If you qualify for the K-12 Education Credit, complete Schedule M1ED, K-12 Education Credit, before entering an amount on this line (see
+instructions for line 3 of Schedule M1REF, Refundable Credits). For this subtraction, you may use qualifying expenses you did not use for
+the credit and tuition expenses which do not qualify for the credit. You may not claim both the credit and a subtraction for the same expenses.
+Complete the Worksheet for Line 13 if you entered an amount on line 13 of Schedule M1ED.
+To subtract your education expenses, the child must:
+• Be your child, adopted child, stepchild, grandchild, or foster child who lived with you in the United States for more than half of the year
+• Have been in grades K–12 during 2025
+• Have attended a public, private, or home school in Minnesota, Iowa, North Dakota, South Dakota, or Wisconsin
+• Not be claimed as a qualifying child on another individual’s return
+Additionally, you must have purchased educational services or required materials during the year to help your child’s K–12 education. Educa-
+tion expenses that qualify for the credit also qualify for the subtraction, but certain expenses qualify only for the subtraction. For examples of
+qualifying education expenses, see the instructions for Form M1, Individual Income Tax.
+                                                                                                M1M-2                                                                                    Continued
+
+Subtraction Limits
+The maximum subtraction allowed for purchases of personal computer hardware and educational software is $200 per family. You may split
+qualifying computer expenses, up to $200, among your children any way you choose. The maximum amount of education expenses you can
+subtract is $1,625 for each child in grades Kindergarten through 6, and $2,500 for each child in grades 7 through 12.
+If you qualify for the K–12 Education Credit (Schedule M1REF, line 3) and you cannot use all your education expenses on Schedule M1ED,
+complete the Worksheet for Line 13. For more information, see Income Tax Fact Sheet 8, K–12 Education Subtraction and Credit, for more
+information.
+Enter your qualifying education expenses on line 13. Also, enter each child’s name and grade at the time the expenses were paid.
+ Worksheet for Line 13
+ If you qualify for the K–12 Education Credit and you cannot use all of your education expenses on Schedule M1ED,
+ determine line 13 of Schedule M1M by completing these steps:
+ 1 Qualifying tuition expenses . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 2 Qualifying computer expenses, up to a maximum of $200 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ Complete steps 3–6 if on Schedule M1ED line 12 is less than line 11.
+ 3 Line 10 of Schedule M1ED . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 4 Line 13 of Schedule M1ED . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 5 Multiply step 4 by 1.333 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 6 Subtract step 5 from step 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ 7 Add steps 1, 2, and 6 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ Enter the result from step 7—up to the maximum subtraction amount per child—on line 13 of Schedule M1M.
+
+Line 14 — Net Interest from U.S. Bonds
+Include federally taxable interest you received from:
+• U.S. bonds, bills, notes, savings bonds, and certificates of indebtedness
+• Sallie Mae bonds
+• Dividends paid to you by mutual funds that are attributable to these bonds
+• U.S. Government interest and dividends you received as partner of a partnership, shareholder of an S corporation, or beneficiary of a trust or
+   estate
+Reduce these amounts by any related investment interest and other expenses deducted on your federal return relating to this income. Do not
+include interest or dividends attributable to Ginnie Mae, Fannie Mae, or Freddie Mac bonds. If you received interest from a government source
+not listed, see Income Tax Fact Sheet 13, U.S. Government Interest.
+Line 15 — Contributions to a 529 plan
+You may be able to deduct certain contributions made to a 529 plan. To determine the amount of your subtraction, complete and include Sched-
+ule M1529, Education Savings Account Contribution Credit or Subtraction, and enter the amount from line 4 of Schedule M1529 on line 15.
+Line 16 — Subtraction for Persons 65 or Older or Permanently and Totally Disabled (Schedule M1R)
+You may qualify for a subtraction if either of these apply to you (or your spouse, if filing a joint return):
+• You were born before January 2, 1961.
+• You were permanently and totally disabled and received federally taxable disability income in 2025. If you did not receive federally taxable
+   disability income, you do not qualify for this subtraction.
+If you (or your spouse, if filing jointly) meet the age or disability requirement, see the instructions for Form M1 to determine if you meet the
+income requirements. If you meet all eligibility requirements, complete and include Schedule M1R, Age 65 or Older/Disabled Subtraction.
+Line 17 — Railroad Retirement Board Benefits
+If you included unemployment, sick pay, or retirement benefits from the Railroad Retirement Board in your 2025 federal adjusted gross in-
+come, you can subtract these amounts. If line 6b of Form 1040 or 1040-SR included Railroad Retirement Board Benefits and you subtracted this
+amount on line 12 of Schedule M1M, do not include these benefits here.
+Line 18 — Reciprocity Income
+Minnesota has income tax reciprocity agreements with Michigan and North Dakota. Reciprocity applies only to personal service income, such
+as wages, salaries, tips, commissions, fees, and bonuses. Complete line 18 if all of these apply:
+• You are a resident of a reciprocity state.
+• Your only Minnesota income source was wages covered under reciprocity.
+• You had Minnesota income tax withheld from these wages, and you want a refund of the amount withheld. Place an X in the box for the state
+  of which you were a permanent resident during the year, and enter the amount from line 1 of Form M1 on line 18 of Schedule M1M.
+When you file Form M1, follow the steps in the Form M1 instructions. Also complete and include these forms:
+• Schedule M1W, Minnesota Income Tax Withheld
+• Form MWR, Reciprocity Exemption/Affidavit of Residency
+• A copy of your home state tax return
+To avoid having Minnesota tax withheld in the future on wages covered by reciprocity, file Form MWR each year with your employer.
+When to complete Schedule M1NR: If your gross income assignable to Minnesota (other than from performing personal services covered
+under reciprocity) is $14,950 or more, you are not eligible to take the reciprocity subtraction on line 18. Instead, file Form M1 and Schedule
+M1NR. Do not include your personal service income on column B of Schedule M1NR.
+                                                                                                                                                                               Continued
+                                                                                         M1M-3

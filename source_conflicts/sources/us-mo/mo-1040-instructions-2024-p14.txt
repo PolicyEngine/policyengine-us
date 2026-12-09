@@ -1,0 +1,91 @@
+Source: https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=14
+Page 14, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+A federally taxed distribution received from a mutual fund investing                service-members who are required to file a Missouri return may
+exclusively in direct U.S. Government obligations is exempt. If                     subtract the military income received from their federal adjusted
+the mutual fund invests in both exempt (direct) and non-exempt                      gross income. Nonresident service-members’ spouses who are in
+(indirect) federal obligations, the deduction allowed will be the                   Missouri due to as their state of residence may subtract their income
+distribution received from the mutual fund attributable to the interest             from their federal adjusted gross income. Attach a copy of the
+on the direct U.S. Government obligations, as determined by the                     Form(s) W-2 re­porting your military income.
+mutual fund. Attach a copy of the year-end statement received
+                                                                                    Combat Pay Included in Federal Adjusted Gross Income Earned by
+from the mutual fund showing either the amount of money received
+                                                                                    Military Personnel with a Missouri Home of Record. The IRS allows
+or the percentage of funds received from direct U.S. Government
+                                                                                    enlisted members, warrant officers and commissioned warrant
+obligations, or a summary statement received from the mutual fund
+                                                                                    officers to exclude their military pay received while serving in a
+which clearly identifies the exempt and non-exempt portions of the
+                                                                                    combat zone, or while hospitalized as a result of in­juries incurred
+U.S. Government obligation interest. The statement does not need
+                                                                                    while serving in a com­bat zone. The exclusion of combat pay
+to list each obligation separately. Failure to attach the re­quested
+                                                                                    received by a commissioned officer, other than a commissioned
+document will result in the dis­­­­­­­­­­al­­­lowance of the deduction.
+                                                                                    warrant officer, is limited to the highest rate of enlisted pay
+Reduce the amount claimed by related expenses, if expenses were                     Subtract all military income received while serving in a combat
+over $500. To arrive at the amount of related expenses, you may use                 zone, which is included in federal adjusted gross income (FAGI)
+actual expenses or a reasonable estimate. In general, you should use                and is not otherwise excluded. In most cases combat pay is
+the same or similar method used to compute related expenses for                     not included in Box 1, Wages, of Form W-2 and therefore is not
+federal income tax purposes, provided that the method reasonably                    included in FAGI. However if Box 1 includes combat pay, the
+reflects related expenses for Missouri-exempt income.                               por­tion consisting of combat pay may be taken as a subtraction
+                                                                                    for Missouri purposes.
+If you fail to compute reasonable related expenses, the Department
+of Revenue will make an adjustment based on the best information                    		   Example 1: A resident of Missouri, is an enlisted member of 		
+available. If sufficient information is not available or if your records            		   the military. He enters a combat zone in July and is there
+do not provide sufficient information, the department will use the                  		   through December. He earns $12,000 January through June,
+fol­low­ing formula to compute related expenses:                                    		   and earns $20,000 July through December. Box 1 of his Form
+                                                                                    		   W-2 should only indicate the $12,000 he received prior to
+   Exempt Income                 Expense                 Reduction to               		   entering the combat zone. He is not entitled to a subtraction,
+    Total Income          X                       =                                 		   as his combat pay is not included in his FAGI.
+                                  Items                 Exempt Income
+                                                                                    		   Example 2: A resident of Missouri, is a high ranking commissioned
+The principal expense item in this formula is interest expense;                     		   officer. He enters a combat zone in July and is there through
+how­ever, the department may include other expense items                            		   December. He earns $50,000 January through June, and earns
+because of their direct re­la­tionship to the production of exempt                  		   $70,000 July through December. The IRS limits his Form W-2 to
+in­come. You may propose an alter­native method pro­vided that it                   		   indicate $80,000. He is entitled to a subtraction of $30,000,
+properly reflects the amount of related expenses.                                   		   which represents the portion of Box 1 of Form W-2 attributable
+                                                                                    		   to combat pay that is included in his FAGI.
+ LINE 9 - STATE INCOME TAX REFUND                                                   Build America Bonds and Recovery Zone Bonds Interest. Enter
+Enter the amount of any state income tax refund included in                         any interest received from Build America or Recovery Zone Bonds
+your federal adjusted gross income on Form MO-1040, Line 1                          that is included in your federal adjusted gross income. Attach
+(from Federal Form 1040 or Federal Form 1040-SR, Schedule 1,                        a copy of your Interest Income (Form 1099-INT) or any other
+Part 1, Line 1). Attach a copy of Federal Form 1040 or 1040-SR                      applicable documentation.
+(pages 1 and 2) and applicable schedules.                                           Missouri Public-Private Transportation Act. Enter any income
+                                                                                    received in connection with the Missouri Public Private
+  LINE 10 - MILITARY RETIREMENT BENEFITS                                            Transportation Act, that is included in your federal adjusted gross
+                                                                                    income.
+A military pension is a pension received for your service in a
+branch of the armed services of the United States, including the                    Net Operating Loss (NOL). Any amount of Net Operating Loss
+Missouri Army Reserve and Missouri National Guard. On Line 10,                      deduction taken against federal taxable income but disallowed for
+enter your total military retirement benefits reported on Federal                   Missouri income tax purposes after June 18, 2002, may be carried
+Form 1040 or Federal Form 1040-SR, Line 5b.                                         forward and taken against any income on the Missouri income tax
+                                                                                    return for a period of up to 20 years from the year of the initial loss.
+ LINE 11 - PARTNERSHIP, FIDUCIARY,                                                  Attach a calculation of your Net Operating Loss carryback/
+ S CORPORATION, RAILROAD RETIREMENT                                                 carryforward.
+ BENEFITS, OTHER                                                                    Contributions into a Missouri In­divid­ual Medical Account (IMA).
+                                                                                    Con­tri­bu­tions that were made by your employer into an Individual
+Enter subtractions, reported from partnerships, fiduciaries, and S
+                                                                                    Medical Account (IMA) and used to pay your health care expenses
+corporations. The partnership, fiduciary, and S corporation must
+                                                                                    are exempt from Missouri income tax. The interest income earned
+notify you of the amount of any such subtraction to which you are
+                                                                                    on the IMA account is also exempt from Missouri income tax. The
+entitled. Enter amount on Line 11, select the boxes applicable on
+                                                                                    IMA contribution is identified in Box 14 of your Form W-2, Wage and
+Line 11 and attach a copy of the notification received. Failure to
+                                                                                    Tax Statement. Reduce the amount of con­tributions by the amount
+attach a copy of the notification furnished to you will result in the
+                                                                                    of medical and dental expenses deducted on Federal Form 1040 or
+disallowance of the subtraction.
+                                                                                    1040-SR, and included in Missouri itemized deductions.
+Railroad Retirement Benefits Administered by the Railroad                           Accumulation Distribution. If during the taxable year, you
+Re­tire­ment Board, such as all Tier I and Tier II benefits and any railroad        re­ceived a distribution as beneficiary of a trust that was made
+retirement sick pay, disability, and unemployment benefits, included                from accumulated earnings of prior years and you filed Tax on
+in federal adjusted gross income (Form MO-1040, Line 1), are exempt                 Accumulation Distribution of Trusts (Federal Form 4970), the
+from state taxation.                                                                amount of the distribution may be excluded from Missouri in­come to
+Military Income of Nonresident Military Personnel. Enter the                        the extent that it was reported in your
+amount of any military income received by nonresident military                      federal adjusted gross income.
+personnel sta­tioned in Missouri. Nonresident active duty military
+
+                                                                               14

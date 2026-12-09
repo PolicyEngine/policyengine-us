@@ -1,0 +1,66 @@
+Source: https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=9
+Page 9, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+Your Social Security benefits are partially exempt from            Line 45: 50% of Connecticut Teachers’ Retirement
+Connecticut income tax if your federal adjusted gross income       Pay
+is above the threshold for your filing status.                     Subtract 50% of the income received from the Connecticut
+If you used the worksheets in the instructions to federal          Teachers’ Retirement System, provided you properly included
+Forms 1040 and 1040‑SR to calculate the amount of taxable          such income in federal adjusted gross income for federal
+Social Security benefits, complete the Social Security Benefit     income tax purposes. You must have received a Form 1099‑R
+Adjustment Worksheet, on Page 24, and enter the amount from        from the Connecticut Teachers’ Retirement Board to be eligible
+                                                                   for the subtraction modification. See Special Notice 2022(4),
+Line F on Line 41.
+                                                                   2022 Legislative Changes Affecting the Income Tax.
+You may use the online Social Security Benefit
+Adjustment Calculator by visiting myconneCT at                     Line 46: Beneficiary’s Share of Connecticut
+portal.ct.gov/DRS-myconneCT. Below the Individuals                 Fiduciary Adjustment
+panel on the myconneCT homepage, select View Tax                   If you have any income from an estate or trust, your share
+Calculators, then select Social Security Benefit Calculator.       of any Connecticut modifications (that is, your share of the
+If you are using a worksheet not from a federal publication,       Connecticut fiduciary adjustment) that applies to the income
+such as one you printed from a tax preparation program on          will be shown on Form CT‑1041, Schedule CT‑1041B, Part 1,
+your computer or one given to you by your tax preparer, you        Column 5. Your share of these modifications should be
+should verify that the line references from these worksheets       provided to you by the fiduciary on Schedule CT‑1041 K‑1.
+are the same as the equivalent federal publication to be certain   If your share of these modifications is an amount less than
+you are using the proper amounts.                                  zero, enter the amount on this line. If the amount is greater
+Line 42: Refunds of State and Local Income Taxes                   than zero, enter the amount on Line 34.
+Enter the amount of taxable refunds of state and local income      If you are a beneficiary of more than one trust or estate, and
+taxes reported on federal Form 1040, Schedule 1, Line 1,           the net amount of all modifications is less than zero, then enter
+                                                                   the net amount on this line.
+or federal Form 1040‑SR, Schedule 1, Line 1. If federal
+Form 1040, Schedule 1, Line 1, or federal Form 1040‑SR,            Line 47: Gain on Sale of Connecticut State and
+Schedule 1, Line 1, is blank, enter “0.”                           Local Government Bonds
+Line 43: Tier 1 and Tier 2 Railroad Retirement                     Enter the total of all gains from the sale or exchange of notes,
+Benefits and Supplemental Annuities                                bonds, or other obligations of the State of Connecticut or
+                                                                   its municipalities used to determine gain (loss) for federal
+If you received Tier 1 or Tier 2 (or both) railroad retirement     income tax purposes.
+benefits or supplemental annuities during 2024, you may
+deduct the amount included in your federal adjusted                Line 48: Connecticut Higher Education Trust
+gross income, but only to the extent the benefits were not         (CHET) Contributions
+already subtracted on Line 41. Enter the amount of Tier 1          Enter your CHET contributions, the modification cannot
+and Tier 2 railroad retirement benefits reported on federal        exceed the maximum allowable contribution. The maximum
+Form 1040, Line 5b, or federal Form 1040-SR, Line 5b.
+Likewise, enter the amount of railroad unemployment                CHET contribution that may be subtracted is the lesser
+benefits, including sickness benefits paid by the Railroad         of (1) the amount of contributions to all CHET accounts
+Retirement Board (RRB) in lieu of unemployment benefits,           during the taxable year; or (2)(A) $5,000 for each individual
+to the extent included in your federal adjusted gross income.      taxpayer (including individuals whose filing status on their
+However, do not enter sickness benefit paid by the RRB             Connecticut income tax return is single, head of household,
+resulting from an on-the-job injury because these benefits         filing separately, or (B) $10,000 for individuals whose filing
+are not included in your federal adjusted gross income.            status on their Connecticut income tax return is filing jointly
+Line 44: Military Retirement Pay                                   or qualifying surviving spouse.
+Subtract income received as military retirement pay, to the        If your CHET contribution during the taxable year exceeds
+extent included in federal adjusted gross income, if you are       the maximum CHET contribution, the excess may be carried
+a retired member of the armed forces of the United States          forward for the five succeeding taxable years. The CHET
+or the National Guard (retired military member) or if you          carryforward amount subtracted from federal adjusted gross
+are a beneficiary receiving survivor benefits under an option      income in the succeeding taxable years can not exceed the
+or election made by a deceased retired military member.            maximum CHET contribution limitations above. CHET
+Payments received by a former spouse of a retired military         contributions made in the current taxable year should be used
+member, under a final decree of divorce, dissolution,              before using any carryover from prior years.
+annulment, or legal separation or a court ordered, ratified, or    See Special Notice 2006(11), 2006 Legislative Changes
+approved property settlement incident to a decree dividing
+military retirement pay, do not qualify for the military           Affecting the Income Tax.
+retirement pay exclusion.
+
+
+
+
+Form CT-1040 Instructions (Rev. 01/25)                                                                                  Page 9 of 28

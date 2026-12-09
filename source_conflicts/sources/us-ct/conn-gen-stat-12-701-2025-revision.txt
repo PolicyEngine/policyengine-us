@@ -1,0 +1,448 @@
+Source: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+Section text extracted from the official HTML with Python html.parser (scripts and styles dropped, whitespace within each line collapsed); fetched December 9, 2026.
+
+Chapter 229 page note: Readers should refer to the 2026 Supplement, revised to January 1, 2026, for updated versions of statutes amended, repealed or added during the 2025 legislative sessions.
+
+Sec. 12-701. Definitions. Regulations. (a) For purposes of this chapter:
+
+(1) “Resident of this state” means any natural person (A) who is domiciled in this state, unless (i) the person maintains no permanent place of abode in this state, maintains a permanent place of abode elsewhere and spends in the aggregate not more than thirty days of the taxable year in this state, or (ii) within any period of five hundred forty-eight consecutive days the person is present in a foreign country or countries for at least four hundred fifty days, and during such period of five hundred forty-eight consecutive days the person is not present in this state for more than ninety days and does not maintain a permanent place of abode in this state at which such person's spouse, unless such spouse is legally separated, or minor children are present for more than ninety days, and during the nonresident portion of the taxable year with or within which such period of five hundred forty-eight consecutive days begins and the nonresident portion of the taxable year with or within which such period ends, such person is present in this state for a number of days which does not exceed an amount which bears the same ratio to ninety as the number of days contained in such portion of the taxable year bears to five hundred forty-eight, or (B) who is not domiciled in this state but maintains a permanent place of abode in this state and is in this state for an aggregate of more than one hundred eighty-three days of the taxable year, unless such person, not being domiciled in this state, is in active service in the armed forces of the United States.
+
+(2) “Nonresident of this state” means any natural person who is not a resident of this state for any portion of the taxable year.
+
+(3) “Part-year resident of this state” means any natural person who is not either a resident of this state for the entire taxable year or a nonresident of this state for the entire taxable year.
+
+(4) “Resident trust or estate” means (A) the estate of a decedent who at the time of his death was a resident of this state, (B) the estate of a person who, at the time of commencement of a case under Title 11 of the United States Code, was a resident of this state, (C) a trust, or a portion of a trust, consisting of property transferred by will of a decedent who at the time of his death was a resident of this state, and (D) a trust, or a portion of a trust, consisting of the property of (i) a person who was a resident of this state at the time the property was transferred to the trust if the trust was then irrevocable, (ii) a person who, if the trust was revocable at the time the property was transferred to the trust, and has not subsequently become irrevocable, was a resident of this state at the time the property was transferred to the trust or (iii) a person who, if the trust was revocable when the property was transferred to the trust but the trust has subsequently become irrevocable, was a resident of this state at the time the trust became irrevocable. For purposes of this chapter, if any trust or portion of a trust, other than a trust created by the will of a decedent, has one or more nonresident noncontingent beneficiaries, the Connecticut taxable income of the trust, as defined in subdivision (9) of this subsection, shall be modified as follows: The Connecticut taxable income of the trust shall be the sum of all such income derived from or connected with sources within this state and that portion of such income derived from or connected with all other sources which is derived by applying to all such income derived from or connected with all other sources a fraction the numerator of which is the number of resident noncontingent beneficiaries and the denominator of which is the total number of noncontingent beneficiaries. For purposes of section 12-700a, if any trust or portion of a trust, other than a trust created by the will of a decedent, has one or more nonresident noncontingent beneficiaries, its adjusted federal alternative minimum taxable income, as defined in section 12-700a shall be modified as follows: The adjusted federal alternative minimum taxable income of the trust shall be the sum of all such income derived from or connected with sources within this state and that portion of such income derived from or connected with all other sources which is derived by applying to all such income derived from or connected with all other sources a fraction, the numerator of which is the number of resident noncontingent beneficiaries and the denominator of which is the total number of noncontingent beneficiaries. As used in this subdivision, “noncontingent beneficiary” means a beneficiary whose interest is not subject to a condition precedent.
+
+(5) “Nonresident trust or estate” means any trust or estate other than a resident trust or estate or a part-year resident trust.
+
+(6) “Part-year resident trust” means any trust which is not either a resident trust or a nonresident trust for the entire taxable year.
+
+(7) “Taxable year” means taxable year as determined in accordance with section 12-708.
+
+(8) “Connecticut taxable income of a resident” means the Connecticut adjusted gross income of a natural person with respect to any taxable year reduced by the amount of the exemption provided in section 12-702.
+
+(9) “Connecticut taxable income of a resident trust or estate” means the taxable income of the fiduciary of such trust or estate as determined for purposes of the federal income tax, to which (A) there shall be added or subtracted, as the case may be, the share of the trust or estate, as determined under section 12-716, in the Connecticut fiduciary adjustment, and (B) with respect to any trust, there shall be added the amount of any includable gain, reduced by any deductions properly allocable thereto, upon which a tax is imposed for the taxable year pursuant to Section 644 of the Internal Revenue Code.
+
+(10) “Connecticut fiduciary adjustment” means the net positive or negative total of the following items relating to income, gain, loss or deduction of a trust or estate:
+
+(A) There shall be added together:
+
+(i) Any interest income from obligations issued by or on behalf of any state, political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity, exclusive of such income from obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut and exclusive of any such income with respect to which taxation by any state is prohibited by federal law;
+
+(ii) Any exempt-interest dividends, as defined in Section 852(b)(5) of the Internal Revenue Code, exclusive of such exempt-interest dividends derived from obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut and exclusive of such exempt-interest dividends derived from obligations, the income with respect to which taxation by any state is prohibited by federal law;
+
+(iii) Any interest or dividend income on obligations or securities of any authority, commission or instrumentality of the United States that federal law exempts from federal income tax but does not exempt from state income taxes;
+
+(iv) To the extent properly includable in determining the net gain or loss from the sale or other disposition of capital assets for federal income tax purposes, any loss from the sale or exchange of obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut, in the income year such loss was recognized;
+
+(v) To the extent deductible in determining federal taxable income prior to deductions relating to distributions to beneficiaries, any income taxes imposed by this state;
+
+(vi) To the extent deductible in determining federal taxable income prior to deductions relating to distributions to beneficiaries, any interest on indebtedness incurred or continued to purchase or carry obligations or securities the interest on which is exempt from tax under this chapter;
+
+(vii) Expenses paid or incurred during the taxable year for the production or collection of income which is exempt from tax under this chapter, or the management, conservation or maintenance of property held for the production of such income, and the amortizable bond premium for the taxable year on any bond the interest on which is exempt from taxation under this chapter, to the extent that such expenses and premiums are deductible in determining federal taxable income prior to deductions relating to distributions to beneficiaries;
+
+(viii) To the extent deductible in determining federal taxable income prior to deductions relating to distributions to beneficiaries, the deduction allowable as qualified domestic production activities income, pursuant to Section 199 of the Internal Revenue Code; and
+
+(ix) To the extent not includable in federal taxable income prior to deductions relating to distributions to beneficiaries, the total amount of a lump sum distribution for the taxable year.
+
+(B) There shall be subtracted from the sum of such items:
+
+(i) To the extent properly includable in gross income for federal income tax purposes, any income with respect to which taxation by any state is prohibited by federal law;
+
+(ii) To the extent allowable under section 12-718, exempt dividends paid by a regulated investment company;
+
+(iii) With respect to any trust or estate that is a shareholder of an S corporation which is carrying on, or that has the right to carry on, business in this state, as said term is used in section 12-214, the amount of such shareholder's pro rata share of such corporation's nonseparately computed items, as defined in Section 1366 of the Internal Revenue Code, that is subject to tax under chapter 208, in accordance with subsection (c) of section 12-217 multiplied by such corporation's apportionment fraction, if any, as determined in accordance with section 12-218;
+
+(iv) To the extent properly includable in gross income for federal income tax purposes, any interest income from obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut;
+
+(v) To the extent properly includable in determining the net gain or loss from the sale or other disposition of capital assets for federal income tax purposes, any gain from the sale or exchange of obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut, in the income year such gain was recognized;
+
+(vi) Any interest on indebtedness incurred or continued to purchase or carry obligations or securities the interest on which is subject to tax under this chapter, but exempt from federal income tax, to the extent that such interest on indebtedness is not deductible in determining federal taxable income prior to deductions relating to distributions to beneficiaries;
+
+(vii) Ordinary and necessary expenses paid or incurred during the taxable year for the production or collection of income that is subject to taxation under this chapter, but exempt from federal income tax, or the management, conservation or maintenance of property held for the production of such income, and the amortizable bond premium for the taxable year on any bond the interest on which is subject to tax under this chapter, but exempt from federal income tax, to the extent that such expenses and premiums are not deductible in determining federal taxable income prior to deductions relating to distributions to beneficiaries; and
+
+(viii) The amount of any refund or credit for overpayment of income taxes imposed by this state, to the extent properly includable in gross income for federal income tax purposes for the taxable year and to the extent deductible in determining federal taxable income prior to deductions relating to distributions to beneficiaries for the preceding taxable year.
+
+(11) “Estimated tax” means the amount which the individual estimates to be his income tax under this chapter for the taxable year less the amount which such individual estimates to be the sum of any credits allowable for tax withheld.
+
+(12) “Required annual payment” means the lesser of (A) ninety per cent of the tax shown on the return for the taxable year, or, if no return is filed, ninety per cent of the tax for such year, or (B) if the preceding taxable year was a taxable year of twelve months and the individual filed a return for the preceding taxable year, one hundred per cent of the tax shown on the return of the individual for such preceding taxable year.
+
+(13) “Regulated investment company” means a regulated investment company as defined in Section 851 of the Internal Revenue Code.
+
+(14) “Exempt dividends” means any dividend or part thereof, other than a capital gain dividend, paid by a regulated investment company and designated by it as an exempt dividend, in accordance with section 12-718, in a written notice mailed to its shareholders not later than sixty days after the close of its taxable year.
+
+(15) “Taxpayer” means any person, trust or estate subject to the tax imposed under this chapter.
+
+(16) “Internal Revenue Code” means the Internal Revenue Code of 1986, or any subsequent corresponding internal revenue code of the United States, as from time to time amended.
+
+(17) “S corporation” means any corporation which is an S corporation for federal income tax purposes.
+
+(18) “Person” means a person as defined in section 12-1, but shall not include any corporation or association which is taxable as a corporation for the purposes of chapter 208, provided, for purposes of sections 12-735, 12-736 and 12-737, the term “person” shall include an individual, corporation or partnership and any officer or employee of any corporation, including a dissolved corporation, and a member or employee of any partnership who, as such officer, employee or member, is under a duty to perform the act in respect of which the violation occurs.
+
+(19) “Adjusted gross income” means the adjusted gross income of a natural person with respect to any taxable year, as determined for federal income tax purposes and as properly reported on such person's federal income tax return.
+
+(20) “Connecticut adjusted gross income” means adjusted gross income, with the following modifications:
+
+(A) There shall be added thereto:
+
+(i) To the extent not properly includable in gross income for federal income tax purposes, any interest income from obligations issued by or on behalf of any state, political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity, exclusive of such income from obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut and exclusive of any such income with respect to which taxation by any state is prohibited by federal law;
+
+(ii) Any exempt-interest dividends, as defined in Section 852(b)(5) of the Internal Revenue Code, exclusive of such exempt-interest dividends derived from obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut and exclusive of such exempt-interest dividends derived from obligations, the income with respect to which taxation by any state is prohibited by federal law;
+
+(iii) Any interest or dividend income on obligations or securities of any authority, commission or instrumentality of the United States which federal law exempts from federal income tax but does not exempt from state income taxes;
+
+(iv) To the extent included in gross income for federal income tax purposes for the taxable year, the total taxable amount of a lump sum distribution for the taxable year deductible from such gross income in calculating federal adjusted gross income;
+
+(v) To the extent properly includable in determining the net gain or loss from the sale or other disposition of capital assets for federal income tax purposes, any loss from the sale or exchange of obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut, in the income year such loss was recognized;
+
+(vi) To the extent deductible in determining federal adjusted gross income, any income taxes imposed by this state;
+
+(vii) To the extent deductible in determining federal adjusted gross income, any interest on indebtedness incurred or continued to purchase or carry obligations or securities the interest on which is exempt from tax under this chapter;
+
+(viii) Expenses paid or incurred during the taxable year for the production or collection of income which is exempt from taxation under this chapter or the management, conservation or maintenance of property held for the production of such income, and the amortizable bond premium for the taxable year on any bond the interest on which is exempt from tax under this chapter to the extent that such expenses and premiums are deductible in determining federal adjusted gross income;
+
+(ix) For property placed in service after September 27, 2017, any additional allowance for depreciation under subsection (k) of Section 168 of the Internal Revenue Code, to the extent deductible in determining federal adjusted gross income;
+
+(x) To the extent deductible in determining federal adjusted gross income, the deduction allowable as qualified domestic production activities income, pursuant to Section 199 of the Internal Revenue Code;
+
+(xi) To the extent not properly includable in gross income for federal income tax purposes for the taxable year, any income from the discharge of indebtedness, in taxable years ending after December 31, 2008, in connection with any reacquisition, after December 31, 2008, and before January 1, 2011, of an applicable debt instrument or instruments, as those terms are defined in Section 108 of the Internal Revenue Code, as amended by Section 1231 of the American Recovery and Reinvestment Act of 2009, the inclusion of which income in federal gross income for the taxable year is deferred, as provided by said Section 1231;
+
+(xii) To the extent not properly includable in gross income for federal income tax purposes, an amount equal to (I) any distribution from a manufacturing reinvestment account not used in accordance with subdivision (3) of subsection (c) of section 32-9zz to the extent that a contribution to such account was subtracted from federal adjusted gross income pursuant to clause (xix) of subparagraph (B) of this subdivision in computing Connecticut adjusted gross income for the current or a preceding taxable year, and (II) any return of money from a manufacturing reinvestment account pursuant to subsection (d) of section 32-9zz to the extent that a contribution to such account was subtracted from federal adjusted gross income pursuant to clause (xix) of subparagraph (B) of this subdivision in computing Connecticut adjusted gross income for the current or a preceding taxable year;
+
+(xiii) To the extent not properly includable in gross income for federal income tax purposes, an amount equal to any compensation required to be recognized under Section 457A of the Internal Revenue Code that is attributable to services performed within this state; and
+
+(xiv) For taxable years commencing on or after January 1, 2018, eighty per cent of any deduction claimed for federal purposes under Section 179 of the Internal Revenue Code.
+
+(B) There shall be subtracted therefrom:
+
+(i) To the extent properly includable in gross income for federal income tax purposes, any income with respect to which taxation by any state is prohibited by federal law;
+
+(ii) To the extent allowable under section 12-718, exempt dividends paid by a regulated investment company;
+
+(iii) To the extent properly includable in gross income for federal income tax purposes, the amount of any refund or credit for overpayment of income taxes imposed by this state, or any other state of the United States or a political subdivision thereof, or the District of Columbia;
+
+(iv) To the extent properly includable in gross income for federal income tax purposes and not otherwise subtracted from federal adjusted gross income pursuant to clause (x) of this subparagraph in computing Connecticut adjusted gross income, any tier 1 railroad retirement benefits;
+
+(v) To the extent any additional allowance for depreciation under Section 168(k) of the Internal Revenue Code for property placed in service after September 27, 2017, was added to federal adjusted gross income pursuant to subparagraph (A)(ix) of this subdivision in computing Connecticut adjusted gross income, twenty-five per cent of such additional allowance for depreciation in each of the four succeeding taxable years;
+
+(vi) To the extent properly includable in gross income for federal income tax purposes, any interest income from obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut;
+
+(vii) To the extent properly includable in determining the net gain or loss from the sale or other disposition of capital assets for federal income tax purposes, any gain from the sale or exchange of obligations issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district or similar public entity created under the laws of the state of Connecticut, in the income year such gain was recognized;
+
+(viii) Any interest on indebtedness incurred or continued to purchase or carry obligations or securities the interest on which is subject to tax under this chapter but exempt from federal income tax, to the extent that such interest on indebtedness is not deductible in determining federal adjusted gross income and is attributable to a trade or business carried on by such individual;
+
+(ix) Ordinary and necessary expenses paid or incurred during the taxable year for the production or collection of income which is subject to taxation under this chapter but exempt from federal income tax, or the management, conservation or maintenance of property held for the production of such income, and the amortizable bond premium for the taxable year on any bond the interest on which is subject to tax under this chapter but exempt from federal income tax, to the extent that such expenses and premiums are not deductible in determining federal adjusted gross income and are attributable to a trade or business carried on by such individual;
+
+(x) (I) For taxable years commencing prior to January 1, 2019, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is less than fifty thousand dollars, or as a married individual filing separately whose federal adjusted gross income for such taxable year is less than fifty thousand dollars, or for a husband and wife who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income for such taxable year is less than sixty thousand dollars or a person who files a return under the federal income tax as a head of household whose federal adjusted gross income for such taxable year is less than sixty thousand dollars, an amount equal to the Social Security benefits includable for federal income tax purposes;
+
+(II) For taxable years commencing prior to January 1, 2019, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is fifty thousand dollars or more, or as a married individual filing separately whose federal adjusted gross income for such taxable year is fifty thousand dollars or more, or for a husband and wife who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income from such taxable year is sixty thousand dollars or more or for a person who files a return under the federal income tax as a head of household whose federal adjusted gross income for such taxable year is sixty thousand dollars or more, an amount equal to the difference between the amount of Social Security benefits includable for federal income tax purposes and the lesser of twenty-five per cent of the Social Security benefits received during the taxable year, or twenty-five per cent of the excess described in Section 86(b)(1) of the Internal Revenue Code;
+
+(III) For the taxable year commencing January 1, 2019, and each taxable year thereafter, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or as a married individual filing separately whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or for a husband and wife who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars or a person who files a return under the federal income tax as a head of household whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, an amount equal to the Social Security benefits includable for federal income tax purposes; and
+
+(IV) For the taxable year commencing January 1, 2019, and each taxable year thereafter, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is seventy-five thousand dollars or more, or as a married individual filing separately whose federal adjusted gross income for such taxable year is seventy-five thousand dollars or more, or for a husband and wife who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income from such taxable year is one hundred thousand dollars or more or for a person who files a return under the federal income tax as a head of household whose federal adjusted gross income for such taxable year is one hundred thousand dollars or more, an amount equal to the difference between the amount of Social Security benefits includable for federal income tax purposes and the lesser of twenty-five per cent of the Social Security benefits received during the taxable year, or twenty-five per cent of the excess described in Section 86(b)(1) of the Internal Revenue Code;
+
+(xi) To the extent properly includable in gross income for federal income tax purposes, any amount rebated to a taxpayer pursuant to section 12-746;
+
+(xii) To the extent properly includable in the gross income for federal income tax purposes of a designated beneficiary, any distribution to such beneficiary from any qualified state tuition program, as defined in Section 529(b) of the Internal Revenue Code, established and maintained by this state or any official, agency or instrumentality of the state;
+
+(xiii) To the extent allowable under section 12-701a, contributions to accounts established pursuant to any qualified state tuition program, as defined in Section 529(b) of the Internal Revenue Code, established and maintained by this state or any official, agency or instrumentality of the state;
+
+(xiv) To the extent properly includable in gross income for federal income tax purposes, the amount of any Holocaust victims' settlement payment received in the taxable year by a Holocaust victim;
+
+(xv) To the extent properly includable in the gross income for federal income tax purposes of a designated beneficiary, as defined in section 3-123aa, interest, dividends or capital gains earned on contributions to accounts established for the designated beneficiary pursuant to the Connecticut Homecare Option Program for the Elderly established by sections 3-123aa to 3-123ff, inclusive;
+
+(xvi) To the extent properly includable in gross income for federal income tax purposes, any income received from the United States government as retirement pay for a retired member of (I) the Armed Forces of the United States, as defined in Section 101 of Title 10 of the United States Code, or (II) the National Guard, as defined in Section 101 of Title 10 of the United States Code;
+
+(xvii) To the extent properly includable in gross income for federal income tax purposes for the taxable year, any income from the discharge of indebtedness in connection with any reacquisition, after December 31, 2008, and before January 1, 2011, of an applicable debt instrument or instruments, as those terms are defined in Section 108 of the Internal Revenue Code, as amended by Section 1231 of the American Recovery and Reinvestment Act of 2009, to the extent any such income was added to federal adjusted gross income pursuant to subparagraph (A)(xi) of this subdivision in computing Connecticut adjusted gross income for a preceding taxable year;
+
+(xviii) To the extent not deductible in determining federal adjusted gross income, the amount of any contribution to a manufacturing reinvestment account established pursuant to section 32-9zz in the taxable year that such contribution is made;
+
+(xix) To the extent properly includable in gross income for federal income tax purposes, (I) for the taxable year commencing January 1, 2015, ten per cent of the income received from the state teachers' retirement system, (II) for the taxable years commencing January 1, 2016, to January 1, 2020, inclusive, twenty-five per cent of the income received from the state teachers' retirement system, and (III) for the taxable year commencing January 1, 2021, and each taxable year thereafter, fifty per cent of the income received from the state teachers' retirement system or, for a taxpayer whose federal adjusted gross income does not exceed the applicable threshold under clause (xx) of this subparagraph, the percentage pursuant to said clause of the income received from the state teachers' retirement system, whichever deduction is greater;
+
+(xx) To the extent properly includable in gross income for federal income tax purposes, except for retirement benefits under clause (iv) of this subparagraph and retirement pay under clause (xvi) of this subparagraph, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or as a married individual filing separately whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or as a head of household whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or for a husband and wife who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, (I) for the taxable year commencing January 1, 2019, fourteen per cent of any pension or annuity income, (II) for the taxable year commencing January 1, 2020, twenty-eight per cent of any pension or annuity income, (III) for the taxable year commencing January 1, 2021, forty-two per cent of any pension or annuity income, and (IV) for the taxable years commencing January 1, 2022, and January 1, 2023, one hundred per cent of any pension or annuity income;
+
+(xxi) To the extent properly includable in gross income for federal income tax purposes, except for retirement benefits under clause (iv) of this subparagraph and retirement pay under clause (xvi) of this subparagraph, any pension or annuity income for the taxable year commencing on or after January 1, 2024, and each taxable year thereafter, in accordance with the following schedule, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, or as a married individual filing separately whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, or as a head of household whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars:
+
+Federal Adjusted Gross Income
+
+Deduction
+
+Less than $75,000
+
+100.0%
+
+$75,000 but not over $77,499
+
+85.0%
+
+$77,500 but not over $79,999
+
+70.0%
+
+$80,000 but not over $82,499
+
+55.0%
+
+$82,500 but not over $84,999
+
+40.0%
+
+$85,000 but not over $87,499
+
+25.0%
+
+$87,500 but not over $89,999
+
+10.0%
+
+$90,000 but not over $94,999
+
+5.0%
+
+$95,000 but not over $99,999
+
+2.5%
+
+$100,000 and over
+
+0.0%
+
+(xxii) To the extent properly includable in gross income for federal income tax purposes, except for retirement benefits under clause (iv) of this subparagraph and retirement pay under clause (xvi) of this subparagraph, any pension or annuity income for the taxable year commencing on or after January 1, 2024, and each taxable year thereafter, in accordance with the following schedule for married individuals who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income for such taxable year is less than one hundred fifty thousand dollars:
+
+Federal Adjusted Gross Income
+
+Deduction
+
+Less than $100,000
+
+100.0%
+
+$100,000 but not over $104,999
+
+85.0%
+
+$105,000 but not over $109,999
+
+70.0%
+
+$110,000 but not over $114,999
+
+55.0%
+
+$115,000 but not over $119,999
+
+40.0%
+
+$120,000 but not over $124,999
+
+25.0%
+
+$125,000 but not over $129,999
+
+10.0%
+
+$130,000 but not over $139,999
+
+5.0%
+
+$140,000 but not over $149,999
+
+2.5%
+
+$150,000 and over
+
+0.0%
+
+(xxiii) The amount of lost wages and medical, travel and housing expenses, not to exceed ten thousand dollars in the aggregate, incurred by a taxpayer during the taxable year in connection with the donation to another person of an organ for organ transplantation occurring on or after January 1, 2017;
+
+(xxiv) To the extent properly includable in gross income for federal income tax purposes, the amount of any financial assistance received from the Crumbling Foundations Assistance Fund or paid to or on behalf of the owner of a residential building pursuant to sections 8-442 and 8-443;
+
+(xxv) To the extent properly includable in gross income for federal income tax purposes, the amount calculated pursuant to subsection (b) of section 12-704g for income received by a general partner of a venture capital fund, as defined in 17 CFR 275.203(l)-1, as amended from time to time;
+
+(xxvi) To the extent any portion of a deduction under Section 179 of the Internal Revenue Code was added to federal adjusted gross income pursuant to subparagraph (A)(xiv) of this subdivision in computing Connecticut adjusted gross income, twenty-five per cent of such disallowed portion of the deduction in each of the four succeeding taxable years;
+
+(xxvii) To the extent properly includable in gross income for federal income tax purposes, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or as a married individual filing separately whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or as a head of household whose federal adjusted gross income for such taxable year is less than seventy-five thousand dollars, or for a husband and wife who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, for the taxable year commencing January 1, 2023, twenty-five per cent of any distribution from an individual retirement account other than a Roth individual retirement account;
+
+(xxviii) To the extent properly includable in gross income for federal income tax purposes, for a person who files a return under the federal income tax as an unmarried individual whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, or as a married individual filing separately whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, or as a head of household whose federal adjusted gross income for such taxable year is less than one hundred thousand dollars, (I) for the taxable year commencing January 1, 2024, fifty per cent of any distribution from an individual retirement account other than a Roth individual retirement account, (II) for the taxable year commencing January 1, 2025, seventy-five per cent of any distribution from an individual retirement account other than a Roth individual retirement account, and (III) for the taxable year commencing January 1, 2026, and each taxable year thereafter, any distribution from an individual retirement account other than a Roth individual retirement account. The subtraction under this clause shall be made in accordance with the following schedule:
+
+Federal Adjusted Gross Income
+
+Deduction
+
+Less than $75,000
+
+100.0%
+
+$75,000 but not over $77,499
+
+85.0%
+
+$77,500 but not over $79,999
+
+70.0%
+
+$80,000 but not over $82,499
+
+55.0%
+
+$82,500 but not over $84,999
+
+40.0%
+
+$85,000 but not over $87,499
+
+25.0%
+
+$87,500 but not over $89,999
+
+10.0%
+
+$90,000 but not over $94,999
+
+5.0%
+
+$95,000 but not over $99,999
+
+2.5%
+
+$100,000 and over
+
+0.0%
+
+(xxix) To the extent properly includable in gross income for federal income tax purposes, for married individuals who file a return under the federal income tax as married individuals filing jointly whose federal adjusted gross income for such taxable year is less than one hundred fifty thousand dollars, (I) for the taxable year commencing January 1, 2024, fifty per cent of any distribution from an individual retirement account other than a Roth individual retirement account, (II) for the taxable year commencing January 1, 2025, seventy-five per cent of any distribution from an individual retirement account other than a Roth individual retirement account, and (III) for the taxable year commencing January 1, 2026, and each taxable year thereafter, any distribution from an individual retirement account other than a Roth individual retirement account. The subtraction under this clause shall be made in accordance with the following schedule:
+
+Federal Adjusted Gross Income
+
+Deduction
+
+Less than $100,000
+
+100.0%
+
+$100,000 but not over $104,999
+
+85.0%
+
+$105,000 but not over $109,999
+
+70.0%
+
+$110,000 but not over $114,999
+
+55.0%
+
+$115,000 but not over $119,999
+
+40.0%
+
+$120,000 but not over $124,999
+
+25.0%
+
+$125,000 but not over $129,999
+
+10.0%
+
+$130,000 but not over $139,999
+
+5.0%
+
+$140,000 but not over $149,999
+
+2.5%
+
+$150,000 and over
+
+0.0%
+
+(xxx) To the extent properly includable in gross income for federal income tax purposes, for the taxable year commencing January 1, 2022, the amount or amounts paid or otherwise credited to any eligible resident of this state under (I) the 2020 Earned Income Tax Credit enhancement program from funding allocated to the state through the Coronavirus Relief Fund established under the Coronavirus Aid, Relief, and Economic Security Act, P.L. 116-136, and (II) the 2021 Earned Income Tax Credit enhancement program from funding allocated to the state pursuant to Section 9901 of Subtitle M of Title IX of the American Rescue Plan Act of 2021, P.L. 117-2;
+
+(xxxi) For the taxable year commencing January 1, 2023, and each taxable year thereafter, for a taxpayer licensed under the provisions of chapter 420f or 420h, the amount of ordinary and necessary expenses that would be eligible to be claimed as a deduction for federal income tax purposes under Section 162(a) of the Internal Revenue Code but that are disallowed under Section 280E of the Internal Revenue Code because marijuana is a controlled substance under the federal Controlled Substance Act;
+
+(xxxii) To the extent properly includable in gross income for federal income tax purposes, for the taxable year commencing on or after January 1, 2025, and each taxable year thereafter, any common stock received by the taxpayer during the taxable year under a share plan, as defined in section 12-217ss;
+
+(xxxiii) To the extent properly includable in gross income for federal income tax purposes, the amount of any student loan reimbursement payment received by a taxpayer pursuant to section 10a-19m;
+
+(xxxiv) Contributions to an ABLE account established pursuant to sections 3-39k to 3-39q, inclusive, not to exceed five thousand dollars for each individual taxpayer or ten thousand dollars for taxpayers filing a joint return; and
+
+(xxxv) To the extent properly includable in gross income for federal income tax purposes, the amount of any payment received pursuant to subsection (c) of section 3-122a.
+
+(C) With respect to a person who is the beneficiary of a trust or estate, there shall be added or subtracted, as the case may be, from adjusted gross income such person's share, as determined under section 12-714, in the Connecticut fiduciary adjustment.
+
+(21) “Commissioner” means the Commissioner of Revenue Services or his authorized agent.
+
+(22) “Department” means the Department of Revenue Services.
+
+(23) “Federal tentative minimum tax” means tentative minimum tax, as determined pursuant to Section 55 of the Internal Revenue Code, reduced by the alternative minimum tax foreign tax credit.
+
+(24) “Adjusted federal tentative minimum tax” of an individual means such individual's federal tentative minimum tax or, in the case of an individual whose Connecticut adjusted gross income includes modifications described in subparagraph (A)(i), (A)(ii), (A)(v), (A)(vi), (A)(vii) or (A)(viii) of subdivision (20) of this subsection or subparagraph (B)(i), (B)(ii), (B)(v), (B)(vi), (B)(vii), (B)(viii), (B)(ix), (B)(x), (B)(xiii) or (B)(xv) of subdivision (20) of this subsection, the amount that would have been the federal tentative minimum tax if such tax were calculated by including, to the extent not includable in federal alternative minimum taxable income, the modifications described in subparagraph (A)(i), (A)(ii), (A)(v), (A)(vi), (A)(vii) or (A)(viii) of subdivision (20) of this subsection, by excluding, to the extent includable in federal alternative minimum taxable income, the modifications described in subparagraph (B)(i), (B)(ii), (B)(v), (B)(vi), (B)(vii), (B)(viii), (B)(ix), (B)(x), (B)(xiii) or (B)(xv) of subdivision (20) of this subsection, and by excluding, to the extent includable in federal alternative minimum taxable income, the amount of any interest income or exempt-interest dividends, as defined in Section 852(b)(5) of the Internal Revenue Code, from obligations that are issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district, or similar public entity that is created under the laws of the state of Connecticut, or from obligations that are issued by or on behalf of any territory or possession of the United States, any political subdivision of such territory or possession, or public instrumentality, authority, district or similar public entity of such territory or possession, the income with respect to which taxation by any state is prohibited by federal law. If such individual is a beneficiary of a trust or estate, then, in calculating his or her federal tentative minimum tax, his or her federal alternative taxable income shall be increased or decreased, as the case may be, by the net amount of such individual's proportionate share of the Connecticut fiduciary adjustment relating to modifications that are described in, to the extent not includable in federal alternative minimum taxable income, subparagraph (A)(i), (A)(ii), (A)(v), (A)(vi), (A)(vii) or (A)(viii) of subdivision (20) of this subsection or, to the extent includable in federal alternative minimum taxable income, subparagraph (B)(i), (B)(ii), (B)(v), (B)(vi), (B)(vii), (B)(viii), (B)(ix), (B)(x), (B)(xiii) or (B)(xv) of subdivision (20) of this subsection.
+
+(25) “Net Connecticut minimum tax” means the amount by which the Connecticut minimum tax exceeds the income tax imposed under section 12-700.
+
+(26) (A) “Connecticut minimum tax” of an individual means the lesser of (i) nineteen per cent of the adjusted federal tentative minimum tax, as defined in subdivision (24) of this subsection, or (ii) five and one-half per cent of the adjusted federal alternative minimum taxable income, as defined in subdivision (30) of this subsection. (B) “Connecticut minimum tax” of a trust or estate means the lesser of (i) nineteen per cent of the adjusted federal tentative minimum tax, as defined in subdivision (28) of this subsection, or (ii) five and one-half per cent of the adjusted federal alternative minimum taxable income, as defined in subdivision (31) of this subsection.
+
+(27) “Adjusted net Connecticut minimum tax” means (A) if the Connecticut minimum tax is calculated under subparagraph (A)(i) or (B)(i), as the case may be, of subdivision (26) of this subsection, the excess, if any, of (i) the net Connecticut minimum tax, less the credit allowed under subsection (e) of section 12-700a, over (ii) the amount that would have been the net Connecticut minimum tax provided the adjustments and items of preference specified in Section 53(d) of the Internal Revenue Code had been used in determining the net Connecticut minimum tax, less the credit that would have been allowed under subsection (e) of section 12-700a for a similar tax determined by using only the adjustments and items of preference specified in Section 53(d) of the Internal Revenue Code, or (B) if the Connecticut minimum tax is calculated under subparagraph (A)(ii) or (B)(ii), as the case may be, of subdivision (26) of this subsection, then the product of the excess that is described in subparagraph (A) of this subdivision and that is determined without regard to said subparagraph (A)(ii) or (B)(ii), as the case may be, of subdivision (26) of this subsection, multiplied by a fraction, the numerator of which is the net Connecticut minimum tax, as if the Connecticut minimum tax were calculated under said subparagraph (A)(ii) or (B)(ii), as the case may be, of subdivision (26) of this subsection and the denominator of which is the net Connecticut minimum tax, as if the Connecticut minimum tax were calculated under said subparagraph (A)(i) or (B)(i), as the case may be, of subdivision (26) of this subsection.
+
+(28) “Adjusted federal tentative minimum tax” of a trust or estate means its federal tentative minimum tax or, in the case of a trust or estate whose Connecticut taxable income includes modifications described in subparagraph (A)(i), (A)(ii), (A)(iv), (A)(v), (A)(vi) or (A)(vii) of subdivision (10) of this subsection or subparagraph (B)(i), (B)(ii), (B)(iii), (B)(iv), (B)(v), (B)(vi) or (B)(vii) of subdivision (10) of this subsection, the amount that would have been the federal tentative minimum tax if such tax were calculated by including, to the extent not includable in federal alternative minimum taxable income, the modifications described in subparagraph (A)(i), (A)(ii), (A)(iv), (A)(v), (A)(vi) or (A)(vii) of subdivision (10) of this subsection, by excluding, to the extent includable in federal alternative minimum taxable income, the modifications described in subparagraph (B)(i), (B)(ii), (B)(iii), (B)(iv), (B)(v), (B)(vi) or (B)(vii) of subdivision (10) of this subsection, and by excluding, to the extent includable in federal alternative minimum taxable income, the amount of any interest income or exempt-interest dividends, as defined in Section 852(b)(5) of the Internal Revenue Code, from obligations that are issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district, or similar public entity that is created under the laws of the state of Connecticut, or from obligations that are issued by or on behalf of any territory or possession of the United States, any political subdivision of such territory or possession, or public instrumentality, authority, district or similar public entity of such territory or possession, the income with respect to which taxation by any state is prohibited by federal law. If such trust or estate is itself a beneficiary of a trust or estate, then, for purposes of calculating its adjusted federal alternative minimum tax, its federal alternative minimum taxable income shall also be increased or decreased, as the case may be, by the net amount of such trust or estate's proportionate share of the Connecticut fiduciary adjustment relating to modifications that are described, to the extent not includable in federal alternative minimum taxable income, in subparagraph (A)(i), (A)(ii), (A)(iv), (A)(v), (A)(vi) or (A)(vii) of subdivision (10) of this subsection or, to the extent includable in federal alternative minimum taxable income, subparagraph (B)(i), (B)(ii), (B)(iii), (B)(iv), (B)(v), (B)(vi) or (B)(vii) of subdivision (10) of this subsection.
+
+(29) “Federal alternative minimum taxable income” means alternative minimum taxable income, as defined in Section 55(b)(2) of the Internal Revenue Code.
+
+(30) “Adjusted federal alternative minimum taxable income” of an individual means his or her federal alternative minimum taxable income or, in the case of an individual whose Connecticut adjusted gross income includes modifications described in subparagraph (A)(i), (A)(ii), (A)(v), (A)(vi), (A)(vii) or (A)(viii) of subdivision (20) of this subsection or subparagraph (B)(i), (B)(ii), (B)(v), (B)(vi), (B)(vii), (B)(viii), (B)(ix), (B)(x), (B)(xiii) or (B)(xv) of subdivision (20) of this subsection, the amount that would have been the federal alternative minimum taxable income if such amount were calculated by including, to the extent not includable in federal alternative minimum taxable income, the modifications described in subparagraph (A)(i), (A)(ii), (A)(v), (A)(vi), (A)(vii) or (A)(viii) of subdivision (20) of this subsection, by excluding, to the extent includable in federal alternative minimum taxable income, the modifications described in subparagraph (B)(i), (B)(ii), (B)(v), (B)(vi), (B)(vii), (B)(viii), (B)(ix), (B)(x), (B)(xiii) or (B)(xv) of subdivision (20) of this subsection, and by excluding, to the extent includable in federal alternative minimum taxable income, the amount of any interest income or exempt-interest dividends, as defined in Section 852(b)(5) of the Internal Revenue Code, from obligations that are issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district, or similar public entity that is created under the laws of the state of Connecticut, or from obligations that are issued by or on behalf of any territory or possession of the United States, any political subdivision of such territory or possession, or public instrumentality, authority, district or similar public entity of such territory or possession, the income with respect to which taxation by any state is prohibited by federal law. If such individual is a beneficiary of a trust or estate, then, for purposes of calculating his or her adjusted federal alternative minimum taxable income, his or her federal alternative minimum taxable income shall also be increased or decreased, as the case may be, by the net amount of such individual's proportionate share of the Connecticut fiduciary adjustment relating to modifications to the extent not includable in federal alternative minimum taxable income, that are described in subparagraph (A)(i), (A)(ii), (A)(v), (A)(vi), (A)(vii) or (A)(viii) of subdivision (20) of this subsection or, to the extent includable in federal alternative minimum taxable income, subparagraph (B)(i), (B)(ii), (B)(v), (B)(vi), (B)(vii), (B)(viii), (B)(ix), (B)(x), (B)(xiii) or (B)(xv) of subdivision (20) of this subsection.
+
+(31) “Adjusted federal alternative minimum taxable income” of a trust or estate means its federal alternative minimum taxable income or, in the case of a trust or estate whose Connecticut taxable income includes modifications described in subparagraph (A)(i), (A)(ii), (A)(iv), (A)(v), (A)(vi) or (A)(vii) of subdivision (10) of this subsection or subparagraph (B)(i), (B)(ii), (B)(iii), (B)(iv), (B)(v), (B)(vi) or (B)(vii) of subdivision (10) of this subsection, the amount that would have been the federal alternative minimum taxable income if such amount were calculated by including, to the extent not includable in federal alternative minimum taxable income, the modifications described in subparagraph (A)(i), (A)(ii), (A)(iv), (A)(v), (A)(vi) or (A)(vii) of subdivision (10) of this subsection, by excluding, to the extent includable in federal alternative minimum taxable income, the modifications described in subparagraph (B)(i), (B)(ii), (B)(iii), (B)(iv), (B)(v), (B)(vi) or (B)(vii) of subdivision (10) of this subsection, and by excluding, to the extent includable in federal alternative minimum taxable income, the amount of any interest income or exempt-interest dividends, as defined in Section 852(b)(5) of the Internal Revenue Code, from obligations that are issued by or on behalf of the state of Connecticut, any political subdivision thereof, or public instrumentality, state or local authority, district, or similar public entity that is created under the laws of the state of Connecticut, or from obligations that are issued by or on behalf of any territory or possession of the United States, any political subdivision of such territory or possession, or public instrumentality, authority, district or similar public entity of such territory or possession, the income with respect to which taxation by any state is prohibited by federal law. If such trust or estate is itself a beneficiary of a trust or estate, then, for purposes of calculating its adjusted federal alternative minimum taxable income, its federal alternative minimum taxable income shall also be increased or decreased, as the case may be, by the net amount of such trust or estate's proportionate share of the Connecticut fiduciary adjustment relating to modifications that are described, to the extent not includable in federal alternative minimum taxable income, in subparagraph (A)(i), (A)(ii), (A)(iv), (A)(v), (A)(vi) or (A)(vii) of subdivision (10) of this subsection or, to the extent includable in federal alternative minimum taxable income, subparagraph (B)(i), (B)(ii), (B)(iii), (B)(iv), (B)(v), (B)(vi) or (B)(vii) of subdivision (10) of this subsection.
+
+(32) “Pay” means the payment by an individual of the tax imposed on his Connecticut adjusted gross income or the payment by a fiduciary of a trust or estate of the tax imposed on its Connecticut taxable income, and includes the payment over by an employer or other person of the tax that such employer or other person is required to collect, deduct or withhold and to truthfully account for.
+
+(33) “Partnership” means a partnership as defined in Section 7701(a)(2) of the Internal Revenue Code and the regulations adopted thereunder, as from time to time amended, and any reference in this chapter or in regulations adopted under this chapter to a partnership shall include a limited liability company that is treated as a partnership for federal income tax purposes.
+
+(34) “Partner” means a partner as defined in Section 7701(a)(2) of the Internal Revenue Code and the regulations adopted thereunder, as from time to time amended, and any reference in this chapter or in regulations adopted under this chapter to a partner shall include a member of a limited liability company that is treated as a partnership for federal income tax purposes.
+
+(35) “Holocaust victim settlement payment” means a payment received: (A) As a result of a settlement of the action entitled In re Holocaust Victims' Asset Litigation, C.A. No. 96-4849, in the United States District Court for the Eastern District of New York; (B) under the German act regulating unresolved property claims, also known as Gesetz zur Regelung offener Vermogensfragen, or any other foreign law providing payments for Holocaust claims; or (C) as a result of the settlement of any other Holocaust claim, including insurance claims, claims relating to looted art, claims relating to looted financial assets, or claims relating to slave labor wages. “Holocaust victim settlement payment” includes any interest on any such payment accumulated or accrued through the date of payment. “Holocaust victim settlement payment” does not include any amount received from any asset acquired with any asset recovered, returned, or otherwise given as compensation to a Holocaust victim as a Holocaust victim settlement payment or with the proceeds from the sale of any asset recovered, returned, or otherwise given as compensation to a Holocaust victim as a Holocaust victim settlement payment.
+
+(36) “Holocaust victim” means an individual who died or lost property as a result of discriminatory laws, policies or actions targeted against discrete groups of individuals based on race, religion, ethnicity, sexual orientation or national origin, whether or not the individual was actually a member of any of those groups, or because the individual assisted or allegedly assisted any of those groups, between January 1, 1929, and December 31, 1945, in the country of Nazi Germany, areas occupied by Nazi Germany, those European countries allied with Nazi Germany, areas occupied by those European countries allied with Nazi Germany or any other neutral European country or area in Europe under the influence or threat of invasion by Nazi Germany or by any European country allied with or occupied by Nazi Germany. “Holocaust victim” includes the spouse or descendant of a Holocaust victim.
+
+(37) “Organ” means human bone marrow or all or part of a human liver, pancreas, kidney, intestine or lung.
+
+(b) Any term used in this chapter has the same meaning as when used in a comparable context in the laws of the United States relating to income taxes unless a different meaning is clearly required. Any reference in this chapter to the laws of the United States means the provisions of the Internal Revenue Code and any other provisions of the laws of the United States relating to income tax as the same may be or become effective, at any time or from time to time, for the taxable year. Terms preceded by the word “federal” refer to the corresponding terms defined in the laws of the United States.
+
+(c) The commissioner shall, by regulation, define the term “derived from or connected with sources within this state” as used in this chapter.
+
+(June Sp. Sess. P.A. 91-3, S. 52, 168; May Sp. Sess. P.A. 92-5, S. 2, 37; May Sp. Sess. P.A. 92-17, S. 11, 43, 59; P.A. 93-74, S. 38, 39, 57, 58, 67; 93-332, S. 27, 42; May Sp. Sess. P.A. 94-4, S. 26, 71–74, 85; P.A. 95-5, S. 1–3, 6; 95-160, S. 64, 69; P.A. 96-139, S. 9–11, 13; 96-175, S. 2, 3, 5; 96-180, S. 29–31, 166; 96-221, S. 22, 25; P.A. 97-286, S. 2, 3, 8; 97-309, S. 9, 23; 97-322, S. 7, 9; P.A. 98-110, S. 4, 27; 98-252, S. 58, 80; 98-255, S. 3, 24; P.A. 99-173, S. 1, 65; P.A. 00-82, S. 1–4, 6; 00-174, S. 38, 39, 83; 00-192, S. 6, 102; June Sp. Sess. P.A. 01-6, S. 35, 36, 85; May 9 Sp. Sess. P.A. 02-1, S. 77; P.A. 03-225, S. 13; June 30 Sp. Sess. P.A. 03-6, S. 72; P.A. 05-251, S. 71–73; P.A. 06-186, S. 76, 77; P.A. 07-130, S. 7, 8; P.A. 08-140, S. 1; June Sp. Sess. P.A. 09-3, S. 120, 121; June 19 Sp. Sess. P.A. 09-2, S. 5; June 12 Sp. Sess. P.A. 12-1, S. 196; P.A. 14-47, S. 50; 14-69, S. 3; 14-122, S. 99, 100; 14-155, S. 16; P.A. 15-179, S. 3; 15-244, S. 65; P.A. 17-147, S. 2; June Sp. Sess. P.A. 17-2, S. 342, 641, 642; June Sp. Sess. P.A. 17-4, S. 18; P.A. 18-26, S. 27; 18-49, S. 11; 18-147, S. 2; P.A. 19-117, S. 332; June Sp. Sess. P.A. 21-2, S. 433; P.A. 22-110, S. 32, 33; 22-118, S. 410; P.A. 23-117, S. 8; 23-137, S. 57; 23-204, S. 175, 377, 391; P.A. 24-27, S. 2.)
+
+History: June Sp. Sess. P.A. 91-3, S. 52, effective August 22, 1991, and applicable to taxable years of taxpayers occurring on or after January 1, 1991; May Sp. Sess. P.A. 92-5 made various technical and minor changes, effective June 19, 1992, and applicable to taxable years of taxpayers commencing on or after January 1, 1992; May Sp. Sess. P.A. 92-17 amended Subsec. (a)(4) to delete standards for nontaxation of a resident trust and to create a formula for modification of the Connecticut taxable income of a trust based on the residence of the beneficiaries, effective June 19, 1992, and applicable to taxable years of taxpayers commencing on or after January 1, 1993, and added Subsec. (c), concerning a definition of the term “derived from or connected with sources within this state”, effective June 19, 1992, and applicable to taxable years of taxpayers commencing on or after January 1, 1992; P.A. 93-74 amended Subsec. (a)(12), deleting existing definition of “assumed tax” and replacing it with definition of “required annual payment”, amended Subsec. (a)(18), defining “person” by changing statutory citation from Sec. 1-1 to Sec. 12-1, made technical change in Subsec. (a)(20) and added Subdivs. (23) to (27), inclusive, to Subsec. (a) defining “federal tentative minimum tax”, “adjusted federal tentative minimum tax”, “net Connecticut minimum tax”, “Connecticut minimum tax” and “adjusted net Connecticut minimum tax”, effective May 19, 1993, and applicable to taxable years on and after January 1, 1993; P.A. 93-332 amended Subsec. (a)(4) to modify definition of “resident trust or estate” to include trust or estate which has one or more nonresident beneficiaries, effective June 25, 1993, and applicable to taxable years commencing on or after January 1, 1993; May Sp. Sess. P.A. 94-4 in Subsec. (a)(4) made changes in definition of “resident trust or estate” relative to the calculation of the alternative minimum tax, effective June 9, 1994, and applicable to taxable years commencing on or after January 1, 1993, in Subsec. (a)(20) eliminated the modification for moving expenses and added a new Subpara. (x) re eliminating the federal increase in social security taxes, effective June 9, 1994, and applicable to taxable years commencing on or after January 1, 1994, in Subsec. (a)(24) modified definition to exclude the amount of certain interest income or exempt-interest dividends, effective June 9, 1994, and applicable to taxable years commencing on or after January 1, 1993, in Subsec. (a)(26) and (27) modified definitions of “Connecticut minimum tax” and “adjusted net Connecticut minimum tax” to provide that the Connecticut minimum tax is the lesser of 19% of the adjusted federal tentative minimum tax or 5% of the adjusted federal alternative minimum taxable income, effective June 9, 1994, and applicable to taxable years commencing on or after January 1, 1993, and added Subdivs. (28) to (31), inclusive, defining “adjusted federal tentative minimum tax”, “federal alternative minimum taxable income”, “adjusted federal alternative minimum taxable income of an individual” and “adjusted federal alternative minimum taxable income of a trust or an estate”, respectively, effective June 9, 1994, and applicable to taxable years commencing on or after January 1, 1993; P.A. 95-5 amended Subsec. (a)(18) to include reference to Secs. 12-735 and 12-737, amended Subsec. (a)(26) and (27) to add a definition of “Connecticut minimum tax” of a trust or estate and to provide that adjusted net Connecticut minimum tax is less the credit under Sec. 12-700a(e) and made technical changes, and added new Subdiv. (32) defining “pay” effective April 13, 1995, and applicable to taxable years commencing on or after January 1, 1995; P.A. 95-160 revised effective date of May Sp. Sess. P.A. 94-4 but without affecting this section; P.A. 96-139 amended Subsec. (a)(10), (28) and (31) to make technical relettering and renumbering corrections, effective May 29, 1996; P.A. 96-175 amended Subsec. (a)(10) and (20) to add reference to Sec. 12-217(c), effective May 31, 1996, and applicable to income years commencing on or after January 1, 1997; P.A. 96-180 amended Subsec. (a)(10), (28) and (31) to make technical relettering and renumbering changes in Subpara. and clause designations, effective June 3, 1996; P.A. 96-221 added Subsec. (a)(10)(B)(viii) re amount of any refund or credit for overpayment of tax, effective June 4, 1996, and applicable to income years commencing on or after January 1, 1992 (Revisor's note: The Revisors editorially corrected clerical errors in Subdivs. (28), (30) and (31) by changing references to “... such territory of possession, ...” to “... such territory or possession, ...” for consistency with the other references in the section); P.A. 97-286 amended Subsec. (a)(27) to make technical changes to definition and to add new Subdivs. (33) and (34) defining “partnership” and “partner”, effective June 26, 1997, and applicable to taxable years commencing on or after January 1, 1997; P.A. 97-309 amended Subsec. (a)(20)(B)(x) to increase the amount of Social Security income that is exempt, effective July 1, 1997, and applicable to income years commencing on or after January 1, 1998; P.A. 97-322 changed effective date of P.A. 97-309 but without affecting this section; P.A. 98-110 added Subsec. (a)(20)(B)(xi) excluding amount of rebate, effective May 19, 1998, and applicable to taxable years commencing on or after January 1, 1998; P.A. 98-252 and P.A. 98-255 both added Subsec. (a)(20)(B)(xii) re distributions from qualified state tuition programs, effective July 1, 1998; P.A. 99-173 amended Subsec. (a)(20) to exempt the remaining 25% of taxable Social Security income for joint filers and heads of household with an adjusted gross income under $60,000 and single filers with an adjusted gross income under $50,000, effective June 23, 1999, and applicable to taxable years commencing on or after January 1, 1999; P.A. 00-82 amended Subsec. (a)(20) to exclude Holocaust victim's settlement payments from Connecticut adjusted gross income, amended Subsec. (a)(24) and (30) to make said Subdivs. consistent with substantive changes in said act and to make technical changes for purposes of gender neutrality and added Subsec. (a)(35) and (36) defining “Holocaust victim settlement payment” and “Holocaust victim”, respectively, effective May 26, 2000, and applicable to taxable years commencing on or after January 1, 2000; P.A. 00-174 amended Subsec. (a)(1) to modify the domicile provisions in the definition of “resident of this state” and amended Subsec. (a)(20) to eliminate a subtraction modification for tax refunds or credits from any province of Canada, to modify provisions in the Social Security benefit adjustment and to make technical changes, effective May 26, 2000, and applicable to taxable years commencing on or after January 1, 2000; P.A. 00-192 amended Subsec. (a)(20)(B) to delete reference to any province of Canada and to add provisions re interest earned on funds deposited in individual development accounts, effective January 1, 2001, and applicable to taxable years commencing on or after that date; June Sp. Sess. P.A. 01-6, S. 35 amended Subsec. (a)(19) to provide that “adjusted gross income” shall be the income that is properly reported on the taxpayer's federal return, effective July 1, 2001, and applicable to all open tax periods (Revisor's note: June Sp. Sess. P.A. 01-6, S. 36, provided as follows: “Sec. 36. The intent of the amendment made by section 35 of this act to subdivision (19) of subsection (a) of section 12-701 of the general statutes is to clarify that a natural person's adjusted gross income is not further modified in determining such person's Connecticut adjusted gross income for purposes of chapter 229 of the general statutes, except as expressly provided in subdivision (20) of subsection (a) of said section 12-701.”); May 9 Sp. Sess. P.A. 02-1 amended Subsec. (a)(20)(A) to require an addition to income for any allowance for depreciation under the federal Job Creation and Worker Assistance Act of 2002, effective July 1, 2002, and applicable to taxable years commencing on or after January 1, 2002; P.A. 03-225 amended Subsec. (a)(20)(B)(iv) and (v) to provide for a corresponding subtraction modification for the bonus depreciation “decoupling” adopted the previous year and to eliminate an overlap between Social Security and railroad retirement benefits, effective July 9, 2003, and applicable to taxable years commencing on or after January 1, 2003; June 30 Sp. Sess. P.A. 03-6 amended Subsec. (a)(26) to increase applicable percentage of alternative minimum taxable income from 5% to 5.5% and to make a technical change, effective August 20, 2003 and applicable to taxable years commencing on and after January 1, 2003; P.A. 05-251 added Subsec. (a)(20)(B)(xv) excluding 50% of military retirement pay, and amended Subsecs. (a)(24) and (a)(30) to add reference to Subsec. (a)(20)(B)(xv) re military retirement pay, effective June 30, 2005, and applicable for taxable years commencing on or after January 1, 2008; P.A. 06-186 added Subsec. (a)(20)(B)(xiii) re contributions to qualified state tuition programs, and redesignating existing clauses (xiii) to (xv) as clauses (xiv) to (xvi), effective July 1, 2006, and applicable to taxable years commencing on or after January 1, 2006; P.A. 07-130 amended Subsec. (a)(20)(B) by adding new clause (xvi) re contributions to accounts established for designated beneficiary pursuant to Connecticut Homecare Option Program for the Elderly, effective October 1, 2007, and applicable to taxable years commencing on or after January 1, 2007, and by redesignating existing clause (xvi) as clause (xvii), effective October 1, 2007, and applicable to taxable years commencing on or after January 1, 2008; P.A. 08-140 amended Subsec. (a)(20)(B)(xvi) by adding as allowable deduction dividends or capital gains earned on contributions to accounts established under Connecticut Homecare Option Program for the Elderly, effective July 1, 2008, and applicable to taxable years commencing on or after January 1, 2008; June Sp. Sess. P.A. 09-3 amended Subsec. (a) by adding Subdivs. (10)(A)(viii) and (20)(A)(x) re deduction for qualified domestic production activities income, effective September 9, 2009, and applicable to taxable years commencing on or after January 1, 2009; June 19 Sp. Sess. P.A. 09-2 amended Subsec. (a)(20) by adding Subpara. (A)(x), codified by the Revisors as Subpara. (A)(xi), and Subpara. (B)(xviii) re treatment of income from discharge of indebtedness, effective June 22, 2009, and applicable to taxable years ending after December 31, 2008; June 12 Sp. Sess. P.A. 12-1 amended Subsec. (a)(20) by adding clauses (xii) and (xiii) re distribution from a manufacturing reinvestment account in Subpara. (A) and adding clause (xix) re contribution to a manufacturing reinvestment account in Subpara. (B), effective June 15, 2012, and applicable to taxable years commencing on or after January 1, 2011; P.A. 14-47 amended Subsec. (a)(20)(B) by adding clause (xx) re deduction for income from state teachers' retirement system, effective July 1, 2015, and applicable to taxable years commencing on or after January 1, 2015; P.A. 14-69 amended Subsec. (a)(20)(A) by deleting former clause (xii) re manufacturing reinvestment account distribution and redesignating existing clause (xiii) as clause (xii), effective July 1, 2014, and applicable to taxable years commencing on or after January 1, 2014; P.A. 14-122 made technical changes in Subsecs. (a)(9) and (b); P.A. 14-155 amended Subsec. (a)(10)(A) by adding clause (ix) re lump sum distribution, effective June 11, 2014, and applicable to taxable years commencing on or after January 1, 2014; P.A. 15-179 made a technical change in Subsec. (a)(20)(B)(xviii), effective July 1, 2015; P.A. 15-244 amended Subsec. (a)(20)(B)(xvii) to increase deduction for Armed Forces and National Guard retirement income from 50 per cent of such income to any such income, effective July 1, 2015, and applicable to taxable years commencing on or after January 1, 2015; P.A. 17-147 amended Subsec. (a)(20)(A) by adding clause (xiii) re compensation required to be recognized under Sec. 457A of the Internal Revenue Code, effective July 1, 2017, and applicable to taxable years commencing on or after January 1, 2017; June Sp. Sess. P.A. 17-2 amended Subsec. (a)(20) by adding Subpara. (B)(xxi), codified by the Revisors as Subpara. (B)(xxiii), re amount of financial assistance received from Crumbling Foundations Assistance Fund or paid to or on behalf of owner pursuant to Secs. 8-442 and 8-443, effective October 31, 2017, and applicable to taxable years commencing on and after January 1, 2017, and amended Subsec. (a)(20)(B) by adding subclauses (III) and (IV) re deduction of Social Security benefits for taxable years commencing January 1, 2018, in clause (x), replacing “January 1, 2017” with “January 1, 2019” re implementation of 50 per cent deduction of teachers' retirement income, adding provision re percentage, if applicable, pursuant to clause (xxi) and adding subclause designators in clause (xx), adding clause (xxi) re deduction of pension or annuity income, adding clause (xxii) re deduction of lost wages and medical, travel and housing expenses incurred in connection with certain organ donations, and making technical and conforming changes, effective October 31, 2017, and applicable to taxable years commencing on or after January 1, 2017, and further amended Subsec. (a) by adding Subdiv. (37) re definition of “organ”, effective October 31, 2017, and applicable to taxable years commencing on or after January 1, 2017; June Sp. Sess. P.A. 17-4 amended Subsec. (a)(20)(B)(x) by replacing “2018” with “2019”, effective November 21, 2017; P.A. 18-26 amended Subsec. (a)(20) to make technical changes and add “and each taxable year thereafter,” in Subpara. (B)(xxi)(VII); P.A. 18-49 amended Subsec. (a)(20) by replacing “September 10, 2001, but prior to September 11, 2004, in taxable years ending after September 10, 2001” with “September 27, 2017” and deleting reference to Sec. 101 of the Job Creation and Worker Assistance Act of 2002 in Subpara. (A)(ix), adding Subpara. (A)(xiv) re 80 per cent addback of deduction claimed for federal purposes under Sec. 179 of Internal Revenue Code, deleting reference to Sec. 101 of Job Creation and Worker Assistance Act of 2002, replacing “December 31, 2001, but prior to September 10, 2004” with “September 27, 2017” and deleting reference to taxable year ending after December 31, 2001, in Subpara. (B)(v), adding Subpara. (B)(xxiv), codified by the Revisors as Subpara. (B)(xxv), re deduction of disallowed portion pursuant to Subpara. (A)(xiv), and making technical changes, effective May 31, 2018, and applicable to taxable years commencing on or after January 1, 2017; P.A. 18-147 amended Subsec. (a)(20)(B) by adding clause (xxiv) re deduction for venture capital income calculated pursuant to Sec. 12-704g, effective July 1, 2018, and applicable to taxable years commencing on or after January 1, 2018; P.A. 19-117 amended Subsec. (a)(20)(B)(xx) by replacing “January 1, 2017, and January 1, 2018” with “to January 1, 2020, inclusive” in subclause (II) re income received from state teachers' retirement system, and replacing “2019” with “2021” in subclause (III), and made a technical change in Subsec. (a)(20)(B)(xxiii), effective June 26, 2019, and applicable to taxable years commencing on or after January 1, 2019; June Sp. Sess. P.A. 21-2 amended Subsec. (a)(20)(B) by deleting “the percentage, if applicable, pursuant to” in clause (xx) and adding provision re taxpayer whose federal adjusted gross income does not exceed applicable threshold under clause (xxi), and adding clause (xxvi) re deductions for the taxable years commencing on and after January 1, 2023, for distribution from individual retirement account other than Roth individual retirement account, effective June 23, 2021; P.A. 22-110 amended Subsec. (a) by making technical changes in Subdivs. (10), (24), (26), (28), (30) and (31); P.A. 22-118 amended Subsec. (a)(20) by making 100 per cent of pension or annuity income deductible for the taxable year commencing January 1, 2022, and each taxable year thereafter for taxpayers with federal adjusted gross income below certain thresholds in Subpara. (B)(xxi)(IV), and adding Subpara. (B)(xxvii) re amount or amounts paid or otherwise credited under the 2020 and 2021 federal Earned Income Tax Credit enhancement programs, effective May 7, 2022; P.A. 23-117 amended Subsec. (a)(20)(B) by deleting former clause (xv) and making conforming changes, effective June 27, 2023; P.A. 23-137 amended Subsec. (a)(20)(B) by making technical changes in clauses (xxvi) and (xxvii) and adding clause (xxviii), codified by the Revisors as clause (xxxiv), re deduction for contributions to ABLE account, effective January 1, 2024, and applicable to taxable years commencing on or after January 1, 2024; P.A. 23-204 amended Subsec. (a)(20)(B) by replacing “taxable year commencing January 1, 2022, and each taxable year thereafter” with “taxable years commencing January 1, 2022, and January 1, 2023” in clause (xxi)(IV), adding new clauses (xxii) and (xxiii), codified by the Revisors as clauses (xxi) and (xxii), re deductions for pension or annuity income for taxable years commencing on or after January 1, 2024, redesignating existing clauses (xxii) to (xxv) as clauses (xxiv) to (xxvii), redesignating existing clause (xxvi) as clause (xxviii) and amending same to delete subclauses (II) and (III) and subclause (I) designator, adding clauses (xxix) and (xxx), codified by the Revisors as clauses (xxviii) and (xxix), re deductions for distributions from an individual retirement account other than a Roth individual retirement account for taxable years commencing on or after January 1, 2024, redesignating existing clause (xxvii) as clause (xxxi), and adding clause (xxxii), codified by the Revisors as clause (xxxi), re deduction for ordinary and necessary expenses for taxpayer licensed under Ch. 420f or 420h for the taxable year commencing January 1, 2023, and each taxable year thereafter, effective June 12, 2023, and further amended Subsec. (a)(20)(B) by adding clause (xxviii), codified by the Revisors as clause (xxxii), re deduction for common stock received under a share plan for taxable years commencing on or after January 1, 2025, effective January 1, 2024, and further amended Subsec. (a)(20)(B) by adding clause (xxviii), codified by the Revisors as clause (xxxiii), re student loan reimbursement payment and making technical changes in clauses (xxvi) and (xxvii), effective January 1, 2024, and applicable to taxable years commencing on or after January 1, 2024; P.A. 24-27 amended Subsec. (a)(20)(B) by adding clause (xxxv) re payments from Fallen Officer Fund, effective May 14, 2024, and applicable to taxable years commencing on or after January 1, 2024.
+
+Subsec. (a):
+
+Federal tax benefit rule is incorporated into definition of “adjusted gross income”. 253 C. 761.
+
+Cited. 44 CS 461. Subdiv. (4): Commerce and due process clauses do not invalidate Connecticut's tax on testamentary trust income. 45 CS 368.
+
+(Return to Chapter
+
+Table of Contents)
+
+(Return to
+
+List of Chapters)
+
+(Return to
+
+List of Titles)
+
+Sec. 12-701a. Subtraction for contributions to qualified state tuition program. The maximum amount that may be subtracted under subparagraph (B)(xiii) of subdivision (20) of subsection (a) of section 12-701 shall be equal to the amount of contributions to all accounts established pursuant to any qualified state tuition program, as defined in Section 529(b) of the Internal Revenue Code, established and maintained by this state or any official, agency or instrumentality of the state, but shall not exceed five thousand dollars for each individual taxpayer, or ten thousand dollars for taxpayers filing a joint return. Any amount of a contribution that is not subtracted by the taxpayer in the year for which the contribution is made, on or after January 1, 2006, may be carried forward as a subtraction from income for the succeeding five years; provided the amount subtracted shall not exceed the maximum allowed in each subsequent taxable year.
+
+(P.A. 06-186, S. 78; P.A. 22-110, S. 34.)
+
+History: P.A. 06-186 effective July 1, 2006, and applicable to taxable years commencing on or after January 1, 2006; P.A. 22-110 replaced “annual modification” with “amount that may be subtracted”.
+
+(Return to Chapter
+
+Table of Contents)
+
+(Return to
+
+List of Chapters)
+
+(Return to
+
+List of Titles)

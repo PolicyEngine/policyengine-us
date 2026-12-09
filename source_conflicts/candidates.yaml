@@ -7095,7 +7095,7 @@ candidates:
     url: https://www.revisor.mn.gov/statutes/cite/290A.03#stat.290A.03.3
   - kind: instructions
     citation: 2025 Form M1PR instructions, line 6 (additional nontaxable income), "Do not include"
-    url: https://www.taxformfinder.org/forms/2025/2025-minnesota-form-m1pr-instructions.pdf#page=8
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf#page=8
   readings:
     statute: Subd. 3(a)(2)(v) counts "any pension or annuity (including railroad retirement benefits, ...), which was not
       exclusively funded by the claimant or spouse". Railroad employers pay tier 2 tax under 26 U.S.C. 3221(b) as
@@ -7128,7 +7128,7 @@ candidates:
     url: https://www.revisor.mn.gov/statutes/cite/290A.03#stat.290A.03.3
   - kind: instructions
     citation: 2025 Form M1PR instructions, line 2 (nontaxable Social Security and railroad retirement benefits)
-    url: https://www.taxformfinder.org/forms/2025/2025-minnesota-form-m1pr-instructions.pdf#page=7
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf#page=7
   - kind: instructions
     citation: IRS Publication 915, Worksheet 1, line 1, and "Repayments More Than Gross Benefits"
     url: https://www.irs.gov/publications/p915
@@ -18099,7 +18099,7 @@ candidates:
   sources:
   - kind: statute
     citation: 45 U.S.C. 231m(a)
-    url: https://www.law.cornell.edu/uscode/text/45/231m
+    url: https://www.govinfo.gov/content/pkg/USCODE-2023-title45/html/USCODE-2023-title45-chap9-subchapIV-sec231m.htm
   - kind: statute
     citation: 36 M.R.S. 5122(2)(M-2)(1)(a)(ii), reducing Maine's pension deduction by "railroad retirement benefits paid
       by the United States"
