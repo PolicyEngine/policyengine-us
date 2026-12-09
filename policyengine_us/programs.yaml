@@ -1606,7 +1606,7 @@ programs:
         variable: ne_liheap_cooling
         parameter_prefix: gov.states.ne.dhhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement and prior-air-conditioner routes, crisis assistance and air conditioner purchase or repair are out of scope.
+        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement route of 476 NAC 2-003(C) is modeled through has_medical_need_for_cooling. The prior-air-conditioner route of 2-003(D), crisis assistance and air conditioner purchase or repair are out of scope.
       - state: NH
         status: partial
         name: New Hampshire FAP
