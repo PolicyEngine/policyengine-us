@@ -7,8 +7,7 @@ values:
     - ssi
     - receives_ssi # Reported SSI receipt, for people the model gives a $0 payment.
     - receives_housing_assistance # Federal Public Housing Assistance (Section 8 vouchers, public housing, project-based rental assistance), reported receipt.
-    # Also not implemented:
-    # - Veterans and Survivors Pension Benefit
+    - receives_veterans_pension # Veterans and Survivors Pension Benefit, reported receipt.
 metadata:
   period: month
   unit: list
