@@ -16,6 +16,9 @@ class tx_ceap(Variable):
         "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=10",
         # 10 TAC 6.309(i)(1)(B)-(C): bill limit for non-vulnerable households.
         "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-309",
+        # TDHCA CEAP FAQ, PDF pages 4, 7: up to 6 months for non-vulnerable
+        # households; two fuel sources paid in one month count as one month.
+        "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/CEAP-FAQ_0.pdf#page=4",
     )
 
     def formula(spm_unit, period, parameters):
@@ -51,7 +54,9 @@ class tx_ceap(Variable):
         # Per 10 TAC 6.309(i)(1)(B)-(C), Vulnerable Population Households
         # can receive benefits for all remaining bills in the program year,
         # while other households are limited to six bills. Bills are
-        # monthly, so the limit covers that share of annual energy costs.
+        # monthly, so the limit covers that share of annual energy costs. The
+        # TDHCA CEAP FAQ counts electricity and gas paid for one month as one
+        # month's payment, so the share applies to both fuels together.
         vulnerable = spm_unit("tx_ceap_vulnerable_household", period)
         bill_share = min_(p.non_vulnerable_bill_limit / MONTHS_IN_YEAR, 1)
         payable_expenses = where(
