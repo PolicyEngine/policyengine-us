@@ -6,6 +6,19 @@ standard:
     2021-10-01: 2_500
     2022-10-01: 2_750
     2024-10-01: 3_000
+  metadata:
+    uprating:
+      parameter: gov.usda.snap.uprating
+      # 7 U.S.C. 2014(g)(1)(B): from October 1, 2008, the $2,000 in
+      # (g)(1)(A) rises with June CPI-U, rounded down to a $250 increment
+      # and based on the unrounded amount. The index's October value is
+      # the preceding June's CPI-U, so the June 2007 base is 2007-10-01.
+      base:
+        period: 2007-10-01
+        value: 2_000
+      rounding:
+        type: downwards
+        interval: 250
 
 elderly_disabled:
   description: Maximum value of SNAP-visible assets for households with elderly or disabled members
@@ -16,14 +29,24 @@ elderly_disabled:
     2022-10-01: 4_250
     2024-10-01: 4_500
     2026-10-01: 4_750
+  metadata:
+    uprating:
+      parameter: gov.usda.snap.uprating
+      # The same adjustment applied to the $3,000 limit.
+      base:
+        period: 2007-10-01
+        value: 3_000
+      rounding:
+        type: downwards
+        interval: 250
 
 metadata:
   unit: currency-USD
   period: year
   label: SNAP asset limit
   reference:
-    - title: 7 U.S. Code § 2014(g)(1)(A)
-      href: https://www.law.cornell.edu/uscode/text/7/2014#g_1_A
+    - title: 7 U.S. Code § 2014(g)(1)
+      href: https://www.law.cornell.edu/uscode/text/7/2014#g_1
     - title: SNAP FY2015 Resource Limit Memo
       href: https://www.fns.usda.gov/snap/fy-2015-snap-resource-limit-memo
     - title: SNAP FY2018 Cost-of-Living Adjustments

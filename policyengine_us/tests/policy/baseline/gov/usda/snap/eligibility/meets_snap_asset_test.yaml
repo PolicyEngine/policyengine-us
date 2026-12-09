@@ -78,3 +78,43 @@
     # $4,000 is between the $3,000 standard and $4,500 elderly/disabled
     # limits, and the eligible elderly member confers the higher limit.
     meets_snap_asset_test: true
+
+- name: The FY2027 standard limit stays at its published $3,000.
+  period: 2027-01
+  input:
+    people:
+      person1:
+        age: 35
+    spm_units:
+      spm_unit:
+        members: [person1]
+        has_snap_elderly_disabled_member: false
+        snap_assets:
+          2027: 3_100
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    meets_snap_asset_test: false
+
+- name: The FY2029 standard limit rises to $3,250 with June CPI-U.
+  period: 2029-01
+  input:
+    people:
+      person1:
+        age: 35
+    spm_units:
+      spm_unit:
+        members: [person1]
+        has_snap_elderly_disabled_member: false
+        snap_assets:
+          2029: 3_100
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 7 U.S.C. 2014(g)(1)(B): $2,000 x June 2028 CPI-U / June 2007 CPI-U
+    # (projected about $3,366), rounded down to $3,250.
+    meets_snap_asset_test: true
