@@ -4615,6 +4615,9 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     default_role = "member"
     default_calculation_period = CURRENT_YEAR
     default_input_period = CURRENT_YEAR
+    # This class's set_input runs prepare/apply_post_init_geography_input
+    # itself, so the core-level geography hook skips it.
+    _us_set_input_applies_geography = True
 
     def __init__(self, *args, **kwargs):
         self._ltss_ever_computed = False
@@ -6684,6 +6687,9 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_role = "member"
     default_calculation_period = _DEFAULT_TIME_PERIOD
     default_input_period = _DEFAULT_TIME_PERIOD
+    # This class's set_input runs prepare/apply_post_init_geography_input
+    # itself, so the core-level geography hook skips it.
+    _us_set_input_applies_geography = True
 
     def __init__(self, *args, **kwargs):
         self._ltss_ever_computed = False

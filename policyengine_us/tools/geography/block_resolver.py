@@ -8708,9 +8708,13 @@ def install_geography_spine_sync() -> None:
             record(int(p_obj.start.year), cf_arr)
 
     def wrapped_core_set_input(self, variable_name, period, value):
+        # US Simulation and Microsimulation prepare and apply geography in their
+        # own set_input, so this hook skips them by class. It does not key on
+        # _ltss_init_done: the LTCI builder wrappers set that flag on every
+        # simulation the builder makes, core ones included.
         if (
             getattr(self, "_us_geo_post_init_ready", False)
-            and not getattr(self, "_ltss_init_done", False)
+            and not getattr(type(self), "_us_set_input_applies_geography", False)
             and getattr(self.tax_benefit_system, "_us_geography_spine", False)
             and not getattr(self, "_syncing_geo_input", False)
             and not getattr(self, "_loading_dataset", False)
