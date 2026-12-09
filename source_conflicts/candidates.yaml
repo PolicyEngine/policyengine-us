@@ -23693,3 +23693,122 @@ candidates:
     in the gross amount and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C.
     1382b(a) can stay countable, and the inputs do not identify those resources. Only the 2026 texts were read, and
     the formula applies the same reading to every year it runs.
+- id: us-nd:medicaid-medically-needy-parents
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does North Dakota cover parents and other caretaker relatives as a medically needy group, as state
+    plan amendment ND-23-0034 and the ACA Medicaid manual read, although N.D.A.C. 75-02-02.1-05(3) lists no such
+    group?
+  sources:
+  - kind: regulation
+    citation: N.D.A.C. 75-02-02.1-05, opening paragraph and subsection 3, and 75-02-02.1-19.1 (PDF pages 11 and
+      25)
+    url: https://www.ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=11
+  - kind: plan
+    citation: North Dakota state plan amendment ND-14-0017, Attachment 2.6-A, page 14a
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-14-017.pdf#page=5
+  - kind: plan
+    citation: North Dakota state plan amendment ND-23-0034, Medically Needy Options for Coverage
+    url: https://www.medicaid.gov/medicaid/spa/downloads/ND-23-0034.pdf#page=9
+  - kind: manual
+    citation: North Dakota ACA Medicaid Manual 510-03-30-05, Groups Covered under ACA Medicaid
+    url: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-30-05.htm
+  readings:
+    statute: No statute is supplied. Subsection 3 of the rule lists five medically needy groups (individuals
+      under twenty-one, pregnant women, postpartum women, newborns, and aged, blind or disabled individuals) and
+      no parent or caretaker relative group. The rule's opening paragraph lets the department "provide benefits to
+      coverage groups described in the approved Medicaid state plan in effect at the time those benefits are
+      sought".
+    other: ND-14-0017, effective October 1, 2014, applies MAGI-based income methodologies to "medically needy
+      eligibility for" pregnant women, children and "Caretaker Relatives". ND-23-0034 marks "Medically Needy
+      Parents and Other Caretaker Relatives" as covered, and the manual's Medically Needy Group lists "Parents and
+      caretaker relatives of deprived children and their spouses". N.D.A.C. 75-02-02.1-19.1 covers parents and
+      caretaker relatives "who meet the medically needy technical requirements" and live with a deprived child.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11817
+  state: ruled
+  note: Ruled 2026-12-09. The approved plan decides which groups a state elects, so PolicyEngine sets North
+    Dakota's medically needy parent flag to true from 2015. The rule has listed no caretaker group in subsection
+    3 since its amendment of January 1, 2014; its latest amendment took effect January 1, 2024. The flag names a group only; final medically needy
+    eligibility in the model still requires an aged, blind or disabled person.
+- id: us-ky:medicaid-medically-needy-parents
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Kentucky cover parents and other caretaker relatives as a medically needy group, as state plan
+    amendment KY-25-0001 lists and the Operation Manual applies for the retroactive quarter only, although 907 KAR
+    20:020 keeps its spend-down provisions to groups whose eligibility does not use modified adjusted gross income?
+  sources:
+  - kind: regulation
+    citation: 907 KAR 20:020, Section 9
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+  - kind: plan
+    citation: Kentucky state plan amendment KY-25-0001, medically needy eligibility groups (PDF pages 45 and 101)
+    url: https://www.chfs.ky.gov/agencies/dms/Documents/250001NonMAGI.pdf#page=101
+  - kind: manual
+    citation: DCBS Operation Manual Volume IVB, MS 2700, MAGI Spend Down Process (PDF page 91)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=91
+  readings:
+    statute: No statute is supplied. Section 9 applies the regulation to a child in foster care, an aged, blind
+      or disabled individual and a supplemental security income recipient, and not to "an individual whose
+      Medicaid eligibility is determined" using "the modified adjusted gross income standard pursuant to 907 KAR
+      20:100".
+    other: KY-25-0001 lists "Medically Needy Parents and Other Caretaker Relatives" among the covered groups. MS
+      2700 gives a spend down "to individuals in all MAGI categories, except Low Income Adults", including a
+      Parent/Caretaker Relative over the income limit, and adds that "MAGI Spend Down eligibility may only be
+      established in the RETROACTIVE quarter".
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11817
+  state: ruled
+  note: Ruled 2026-12-09. The plan and the manual establish that the coverage exists, for the retroactive
+    period only, and the regulation's exclusion of MAGI determinations from its spend-down provisions is
+    consistent with that. PolicyEngine keeps Kentucky's medically needy parent flag at true. The model has no
+    retroactive quarter, so the flag describes the group as covered in every month. The flag
+    names a group only; final medically needy eligibility in the model still requires an aged, blind or disabled
+    person.
+- id: us-ma:medicaid-medically-needy-family-groups
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Massachusetts cover pregnant women, children and parents as medically needy groups, as state plan
+    amendment MA-19-0026 marks, although its regulations give a deductible only to people 65 and over and to
+    disabled adults?
+  sources:
+  - kind: regulation
+    citation: 130 CMR 520.028 (PDF page 35)
+    url: https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=35
+  - kind: regulation
+    citation: 130 CMR 505 (PDF page 10)
+    url: https://www.sec.state.ma.us/reg_pub/pdf/100/130505.pdf#page=10
+  - kind: plan
+    citation: Massachusetts state plan amendment MA-19-0026, Medically Needy Options for Coverage
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-19-0026.pdf#page=34
+  readings:
+    statute: No statute is supplied. The regulations give a deductible to people 65 and over (130 CMR 520.028)
+      and to disabled adults (130 CMR 505), and to no family group.
+    other: MA-19-0026 marks pregnant women, children and parents as covered medically needy groups.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/child.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/pregnant.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11817
+  state: ruled
+  note: Ruled 2026-12-09. The approved plan elects the three groups, so PolicyEngine keeps the three
+    Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
+    demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
+    model still requires an aged, blind or disabled person.
