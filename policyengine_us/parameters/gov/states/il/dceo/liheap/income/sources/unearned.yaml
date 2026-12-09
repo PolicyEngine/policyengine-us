@@ -1,0 +1,55 @@
+description: Illinois counts these person-level unearned income sources under the Low Income Home Energy Assistance Program.
+# 47 Ill. Adm. Code 100.30 counts "Gross income received by all members of
+# the household" and then lists what income does not include. Each source
+# here is gross income that the list does not name. The formula floors each
+# source at zero, so a rental loss does not offset other income.
+values:
+  2025-10-01:
+    - total_unemployment_compensation
+    - strike_benefits
+    - ssi
+    # Pensions and annuities, retirement account distributions and military
+    # retirement pay. The plan's "Other" note names Railroad Retirement
+    # Benefits.
+    - pension_income
+    - retirement_distributions
+    - military_retirement_income
+    - railroad_benefits
+    - survivor_benefits
+    - veterans_benefits
+    # The exclusion list names only "One-time insurance payments or
+    # compensation for injury". Recurring disability insurance and workers'
+    # compensation payments are read as counted, and the plan ticks
+    # "Insurance payments made directly to the insured".
+    - disability_benefits
+    - workers_compensation
+    # Reported amounts. The formula adds the modeled TANF and AABD grants.
+    - general_assistance
+    - rental_income
+    - farm_rent_income
+    - alimony_income
+    # Child support is gross income that the exclusion list does not name.
+    # The plan's "Child support" row is empty.
+    # Candidate: us-il:liheap-child-support-received until registered.
+    - child_support_received
+    - interest_income
+    - ordinary_dividend_income
+
+# Social Security is added in the formula, net of the Medicare Part B premium.
+# Not counted, because the rule's list excludes them: "Gifts"
+# (financial_assistance; the plan ticks "Cash gifts", candidate
+# us-il:liheap-gifts-and-one-time-payments), "One-time payments", "Sale of
+# property" and "Sale of house or car" (capital gains), "Tax refunds",
+# "Loans", "Scholarships, subsistence amounts or student grants", "Food
+# Stamps" and "Earned income of dependent minors (children under 18)".
+metadata:
+  unit: list
+  period: year
+  label: Illinois LIHEAP unearned income sources
+  reference:
+    - title: 47 Ill. Adm. Code 100.30, "Household Income"
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+    - title: "Illinois FY2026 LIHEAP State Plan, section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+    - title: "Illinois FY2027 LIHEAP State Plan, section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6

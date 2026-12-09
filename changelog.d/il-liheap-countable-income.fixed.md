@@ -1,0 +1,1 @@
+Count SSI, TANF, Aid to the Aged, Blind or Disabled, child support, veterans benefits and Social Security net of the Medicare premium as Illinois LIHEAP income under 47 Ill. Adm. Code 100.30, in place of IRS gross income.

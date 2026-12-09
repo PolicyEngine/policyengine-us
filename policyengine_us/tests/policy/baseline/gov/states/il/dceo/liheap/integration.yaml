@@ -7,12 +7,12 @@
         age: 65
         is_disabled: true
         social_security: 12_000
-        irs_gross_income: 12_000
         rent: 6_000
         heating_expense_person: 1_500
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 12_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
@@ -36,12 +36,10 @@
       person1:
         age: 30
         employment_income: 25_000
-        irs_gross_income: 25_000
         heating_expense_person: 1_800
       person2:
         age: 28
         employment_income: 20_000
-        irs_gross_income: 20_000
       person3:
         age: 4
       person4:
@@ -49,6 +47,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        il_liheap_countable_income: 45_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
@@ -72,11 +71,11 @@
       person1:
         age: 35
         employment_income: 24_000
-        irs_gross_income: 24_000
         rent: 8_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 24_000
         heat_expense_included_in_rent: true
     households:
       household:
@@ -98,11 +97,11 @@
       person1:
         age: 40
         employment_income: 28_000
-        irs_gross_income: 28_000
         rent: 7_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 28_000
         heat_expense_included_in_rent: true
     households:
       household:
@@ -120,15 +119,14 @@
       person1:
         age: 45
         employment_income: 50_000
-        irs_gross_income: 50_000
         heating_expense_person: 1_500
       person2:
         age: 43
         employment_income: 45_000
-        irs_gross_income: 45_000
     spm_units:
       spm_unit:
         members: [person1, person2]
+        il_liheap_countable_income: 95_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
@@ -148,11 +146,11 @@
       person1:
         age: 70
         social_security: 5_000
-        irs_gross_income: 5_000
         heating_expense_person: 1_200
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 5_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: ALL_ELECTRIC
     households:
@@ -175,11 +173,11 @@
     people:
       person1:
         age: 55
-        irs_gross_income: 8_000
         heating_expense_person: 1_200
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 8_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: PROPANE_FUEL_OIL
     households:
@@ -209,7 +207,7 @@
     heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
     il_liheap_electricity_provider: [COMED, AMEREN_ILLINOIS, OTHER, COMED]
     il_liheap_natural_gas_provider: [OTHER, OTHER, OTHER, OTHER]
-    irs_gross_income: [45_000, 45_000, 45_000, 47_881]
+    il_liheap_countable_income: [45_000, 45_000, 45_000, 47_881]
     pre_subsidy_electricity_expense: [5_000, 5_000, 5_000, 5_000]
   output:
     il_liheap_income_bracket: [4, 4, 4, 4]
@@ -225,7 +223,7 @@
     state_code: IL
     age: 40
     heating_type: ELECTRICITY
-    irs_gross_income: 45_000
+    il_liheap_countable_income: 45_000
     pre_subsidy_electricity_expense: 5_000
   output:
     il_liheap_income_bracket: 4
@@ -245,7 +243,7 @@
     age: [40, 40]
     heating_type: [NATURAL_GAS, NATURAL_GAS]
     heat_expense_included_in_rent: [true, true]
-    irs_gross_income: [45_000, 41_292]
+    il_liheap_countable_income: [45_000, 41_292]
     rent: [15_600, 15_600]
   output:
     il_liheap_income_bracket: [4, 4]

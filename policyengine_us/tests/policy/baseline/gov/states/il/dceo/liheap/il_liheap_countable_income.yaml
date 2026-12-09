@@ -1,0 +1,165 @@
+# 47 Ill. Adm. Code 100.30, "Household Income": gross income of all household
+# members, less the listed exclusions. The FY2026 and FY2027 state plans,
+# section 1.9, count Social Security net of the Medicare Part B premium
+# ("Excluding MediCare deduction").
+
+- name: Case 1, wages count before deductions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 24_000
+  output:
+    il_liheap_countable_income: 24_000
+
+- name: Case 2, a business loss does not offset wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 12_000
+    self_employment_income: -3_000
+  output:
+    il_liheap_countable_income: 12_000
+
+- name: Case 3, a dependent minor's wages are excluded and the parent's child support counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+        child_support_received: 3_000
+      person2:
+        age: 16
+        employment_income: 2_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        il_tanf: 0
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    # 12,000 wages + 3,000 child support; the 16-year-old's 2,000 is left out.
+    il_liheap_countable_income: 15_000
+
+- name: Case 4, Social Security counts net of the Medicare Part B premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    ssi: 0
+    il_aabd: 0
+    social_security_retirement: 24_000
+    # 2026 standard premium: 12 * 202.90.
+    medicare_part_b_premium: 2_434.80
+  output:
+    # 24,000 - 2,434.80 = 21,565.20
+    il_liheap_countable_income: 21_565.20
+
+- name: Case 5, a premium above the Social Security benefit does not reduce other income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    ssi: 0
+    il_aabd: 0
+    pension_income: 30_000
+    social_security_retirement: 1_800
+    medicare_part_b_premium: 2_434.80
+  output:
+    # Social Security: max(1,800 - 2,434.80, 0) = 0. Pension: 30,000.
+    il_liheap_countable_income: 30_000
+
+- name: Case 6, SSI and Aid to the Aged, Blind or Disabled count in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    # 2026 federal benefit rate: 12 * 994.
+    ssi: 11_928
+    il_aabd: 600
+  output:
+    # 11,928 + 600 = 12,528
+    il_liheap_countable_income: 12_528
+
+- name: Case 7, TANF counts once for the household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 30, ssi: 0}
+      person2: {age: 5, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        il_tanf: 6_000
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    il_liheap_countable_income: 6_000
+
+- name: Case 8, each listed unearned source counts in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 62
+    ssi: 0
+    il_aabd: 0
+    unemployment_compensation: 1_000
+    strike_benefits: 2_000
+    pension_income: 3_000
+    retirement_distributions: 4_000
+    military_retirement_pay: 5_000
+    railroad_benefits: 6_000
+    survivor_benefits: 7_000
+    veterans_benefits: 8_000
+    disability_benefits: 9_000
+    workers_compensation: 10_000
+    general_assistance: 11_000
+    rental_income: 12_000
+    farm_rent_income: 13_000
+    alimony_income: 14_000
+    child_support_received: 15_000
+    interest_income: 16_000
+    ordinary_dividend_income: 17_000
+  output:
+    # 1,000 + 2,000 + ... + 17,000 = 153,000
+    il_liheap_countable_income: 153_000
+
+- name: Case 9, gifts and proceeds from a sale of property are not income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 50
+    ssi: 0
+    il_aabd: 0
+    # Cash help from a relative outside the household.
+    financial_assistance: 3_000
+    long_term_capital_gains: 10_000
+  output:
+    il_liheap_countable_income: 0
+
+- name: Case 10, the Illinois income calculation is zero outside Illinois.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 24_000
+  output:
+    il_liheap_countable_income: 0

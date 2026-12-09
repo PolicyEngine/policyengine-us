@@ -1,0 +1,56 @@
+from policyengine_us.model_api import *
+
+
+class il_liheap_countable_income(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = YEAR
+    unit = USD
+    label = "Illinois LIHEAP countable income"
+    documentation = (
+        "Annual gross household income counted for Illinois LIHEAP under 47 "
+        "Ill. Adm. Code 100.30: gross income of all household members, less "
+        "the income types the rule lists as not income. Annual amounts stand "
+        "for twelve times the rule's 30-day income. Wages count before "
+        "deductions, and each net business, rental and other source is "
+        "floored at zero. Earnings of members under 18 are excluded. Social "
+        "Security counts net of the Medicare Part B premium, as the state "
+        "plan elects. TANF and Aid to the Aged, Blind or Disabled count as "
+        "income. Gifts, one-time payments and capital gains are not counted. "
+        "Supply this amount directly when the detailed program amount is "
+        "known."
+    )
+    reference = (
+        "https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html",
+        # Sections 1.8-1.9, PDF pages 6-7.
+        "https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6",
+        # Sections 1.8-1.9, PDF pages 6-7.
+        "https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6",
+    )
+    defined_for = StateCode.IL
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.il.dceo.liheap.income
+        person = spm_unit.members
+        earned = 0
+        for source in p.sources.earned:
+            earned = earned + max_(person(source, period), 0)
+        # 47 Ill. Adm. Code 100.30 excludes "Earned income of dependent
+        # minors (children under 18)".
+        adult = person("age", period) >= p.earned_income_min_age
+        unearned = 0
+        for source in p.sources.unearned:
+            unearned = unearned + max_(person(source, period), 0)
+        # Plan section 1.9 ticks "Excluding MediCare deduction" for Social
+        # Security, so each person's benefit counts net of the Part B premium
+        # that person pays. medicare_part_b_premium is zero for a person not
+        # enrolled and excludes any share a Medicare Savings Program pays.
+        social_security = max_(person("social_security", period), 0)
+        premium = person("medicare_part_b_premium", period)
+        net_social_security = max_(social_security - premium, 0)
+        personal_income = where(adult, earned, 0) + unearned + net_social_security
+        # TANF and Aid to the Aged, Blind or Disabled are gross income that
+        # the rule's list does not name, and plan section 1.9 ticks TANF and
+        # General Assistance benefits. Each grant is added once per SPM unit.
+        assistance = add(spm_unit, period, ["tanf", "il_aabd"])
+        return spm_unit.sum(personal_income) + max_(assistance, 0)

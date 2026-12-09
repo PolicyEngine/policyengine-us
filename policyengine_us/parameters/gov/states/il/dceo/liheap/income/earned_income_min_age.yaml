@@ -1,0 +1,13 @@
+description: Illinois counts earnings from people at or above this age under the Low Income Home Energy Assistance Program.
+# The rule excludes "Earned income of dependent minors (children under 18)".
+# Age stands for the dependent minor test.
+values:
+  2025-10-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Illinois LIHEAP minimum age for countable earnings
+  reference:
+    - title: 47 Ill. Adm. Code 100.30, "Household Income"
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html

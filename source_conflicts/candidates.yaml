@@ -4963,6 +4963,72 @@ candidates:
   state: ruled
   note: Ruled statute-first in October 2026; verify the incorporated dependency bar and annual questionnaire routing,
     including the 2026 draft.
+- id: us-il:liheap-child-support-received
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does child support a household member receives count as Illinois LIHEAP household income, although the
+    state plan leaves its "Child support" row empty?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 7)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=7
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 7)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=7
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 defines household income as "Gross income received by all
+      members of the household who are residing in the household at the time of application" and lists what "Income
+      does not include". Child support is not on that list.
+    other: Plan 1.9, "Select all the applicable forms of countable income used to determine a household's income
+      eligibility for LIHEAP", leaves "Child support" empty in FY2026 and FY2027 while it ticks "Alimony".
+  example: A parent with $12,000 of wages and $6,000 of child support has $18,000 of household income under 47 Ill.
+    Adm. Code 100.30 and $12,000 under the plan's checklist.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+  state: unreviewed
+  note: The unearned source list counts child_support_received under the rule's gross income definition. The plan's
+    tick boxes are not in the PDF text layer; they were read from page images.
+- id: us-il:liheap-gifts-and-one-time-payments
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Do cash gifts and one-time lump-sum payments count as Illinois LIHEAP household income, as the state plan
+    ticks, although 47 Ill. Adm. Code 100.30 lists gifts and one-time payments as not income?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 says "Income does not include the following", and the
+      list names "Gifts" and "One-time payments (e.g., death-related benefits, Circuit Breaker Benefits)".
+    other: Plan 1.9 ticks "Cash gifts" and "One-time lump-sum payments, such as rebates/credits, winnings from
+      lotteries, refund deposits, etc." in FY2026 and FY2027.
+  example: A household with $12,000 of wages and $3,000 of cash help from a relative has $12,000 of household income
+    under 47 Ill. Adm. Code 100.30 and $15,000 under the plan's checklist.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+  state: unreviewed
+  note: The unearned source list leaves out financial_assistance (cash help from friends or relatives outside the
+    household). One-time lump-sum payments have no input. The plan's tick boxes are not in the PDF text layer; they
+    were read from page images.
 - id: us-il:msp-exemption-applicant-without-income
   program: medicare-savings-programs
   years:

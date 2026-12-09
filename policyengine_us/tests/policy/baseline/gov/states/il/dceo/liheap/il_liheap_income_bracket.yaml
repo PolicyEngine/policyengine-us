@@ -8,7 +8,7 @@
   input:
     state_code: [IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL]
     spm_unit_size: [1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 8, 8, 13, 13, 13, 13, 13, 13]
-    irs_gross_income: [0, 7_980, 7_992, 15_960, 15_972, 23_940, 23_952, 27_864, 27_876, 55_716,
+    il_liheap_countable_income: [0, 7_980, 7_992, 15_960, 15_972, 23_940, 23_952, 27_864, 27_876, 55_716,
       55_728, 83_580, 83_592, 42_060, 42_072, 84_120, 84_132, 126_180, 126_192]
   output:
     il_liheap_income_bracket: [1, 1, 2, 2, 3, 3, 4, 1, 2, 2, 3, 3, 4, 1, 2, 2, 3, 3, 4]
@@ -21,7 +21,7 @@
   input:
     state_code: [IL, IL]
     spm_unit_size: [2, 2]
-    irs_gross_income: [21_156, 21_168]
+    il_liheap_countable_income: [21_156, 21_168]
   output:
     il_liheap_income_bracket: [2, 3]
 
@@ -34,6 +34,36 @@
   input:
     state_code: IL
     spm_unit_size: 2
-    irs_gross_income: 21_168
+    il_liheap_countable_income: 21_168
+  output:
+    il_liheap_income_bracket: 2
+
+# Model year 2026 uses the 2025 one-person guideline, 15,650. The 30-day band
+# tops are 652, 1,304 and 1,956.
+# 24,000 - 2,434.80 = 21,565.20, or 1,797.10 a month: above 1,304 and at most
+# 1,956, so band 3.
+- name: Case 4, Social Security net of the Part B premium sets the band.
+  period: 2026
+  input:
+    state_code: IL
+    age: 67
+    ssi: 0
+    il_aabd: 0
+    social_security_retirement: 24_000
+    # 2026 standard premium: 12 * 202.90.
+    medicare_part_b_premium: 2_434.80
+  output:
+    il_liheap_countable_income: 21_565.20
+    il_liheap_income_bracket: 3
+
+# SSI at the 2026 federal benefit rate, 12 * 994 = 11,928, is 994 a month:
+# above 652 and at most 1,304, so band 2.
+- name: Case 5, an SSI recipient's benefit sets the band.
+  period: 2026
+  input:
+    state_code: IL
+    age: 67
+    ssi: 11_928
+    il_aabd: 0
   output:
     il_liheap_income_bracket: 2
