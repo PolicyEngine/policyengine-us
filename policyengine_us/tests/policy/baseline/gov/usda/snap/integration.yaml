@@ -25,22 +25,30 @@
     snap_excess_shelter_expense_deduction: 0 # No shelter costs reported.
     snap_max_allotment: 835 # (parameter for family of 4 in contiguous US).
 
-- name: Single person in CA at 200% of FPL meets BBCE gross income test but fails BBCE net income test.
-  period: 2022
+- name: Single person in CA at 200% of FPL passes BBCE and receives the minimum allotment plus the emergency allotment.
+  period: 2022-01
   input:
-    # Use 2021 FPL since 2022 technically takes effect on 2022-01-12.
+    # FY 2022 uses the 2021 FPL of $12,880 for one person.
     employment_income: 12_880 * 2
     state_code_str: CA
   output:
-    snap: 0
+    # Gross income of $2,146.67 a month is within California's 200% BBCE
+    # limit, so the person is eligible. The normal allotment is the $20
+    # minimum, and California's emergency allotment raises it to the $250
+    # maximum. The time limit was suspended in January 2022 (Public Law
+    # 116-127, section 2301).
+    is_snap_eligible: true
+    snap: 250
 
-- name: Single person in CA at 200% of FPL + $1 is ineligible.
-  period: 2022
+- name: Single person in CA at 200% of FPL + $1 a month is ineligible.
+  period: 2022-01
   input:
-    employment_income: 12_880 * 2
-    gi_cash_assistance: 1
+    employment_income: 12_880 * 2 + 12
     state_code_str: CA
   output:
+    # Gross income of $2,147.67 a month is above California's 200% BBCE
+    # limit and the 130% federal limit.
+    is_snap_eligible: false
     snap: 0
 
 # Source: https://www.cbpp.org/research/food-assistance/a-quick-guide-to-snap-eligibility-and-benefits
@@ -322,3 +330,28 @@
     # Volume V, pages 5000 and 6101).
     is_snap_eligible: false
     snap: 0
+
+- name: Single adult without dependents in Texas with no income or hours is ineligible in March 2020 under the time limit.
+  period: 2020-03
+  input:
+    age: 30
+    is_disabled: false
+    state_code: TX
+  output:
+    # 7 U.S.C. 2015(o)(2): no exemption, no work and no waiver.
+    is_snap_eligible: false
+    snap: 0
+
+- name: The same adult receives the maximum allotment in April 2020, when section 2301 of Public Law 116-127 suspended the time limit.
+  period: 2020-04
+  input:
+    age: 30
+    is_disabled: false
+    state_code: TX
+  output:
+    # With no income, the allotment is the FY 2020 maximum for one person
+    # in the 48 states and DC, $194 (USDA FNS, SNAP Fiscal Year 2020
+    # Cost-of-Living Adjustments). In April 2020 emergency allotments only
+    # raised households to the maximum, so this one got none.
+    is_snap_eligible: true
+    snap: 194

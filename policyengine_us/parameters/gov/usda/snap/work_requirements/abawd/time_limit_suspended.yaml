@@ -1,0 +1,20 @@
+description: The US suspends the Supplemental Nutrition Assistance Program time limit for able-bodied adults without dependents when this is true, except for a person who does not comply with a work program or workfare program the State agency offers.
+values:
+  0000-01-01: false
+  # Section 2301(a): from the first month that begins after enactment on
+  # March 18, 2020, through the end of the month after the month the
+  # COVID-19 public health emergency is lifted. The emergency ended on
+  # May 11, 2023, so the suspension covers April 2020 through June 2023.
+  2020-04-01: true
+  2023-07-01: false
+metadata:
+  unit: bool
+  period: month
+  label: SNAP ABAWD time limit suspended
+  reference:
+    - title: Public Law 116-127, section 2301(a) (Families First Coronavirus Response Act)
+      href: https://www.govinfo.gov/content/pkg/PLAW-116publ127/pdf/PLAW-116publ127.pdf#page=11
+    - title: 88 FR 79091 (November 16, 2023), the COVID-19 public health emergency expired at the end of the day on May 11, 2023
+      href: https://www.govinfo.gov/content/pkg/FR-2023-11-16/html/2023-24184.htm
+    - title: 89 FR 102372 (December 17, 2024), FNS on the suspension of the time limit through June 2023
+      href: https://www.govinfo.gov/content/pkg/FR-2024-12-17/pdf/2024-29072.pdf#page=31
