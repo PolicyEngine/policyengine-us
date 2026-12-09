@@ -621,3 +621,38 @@
     is_older_child_for_medicaid: [false, true, true]
     is_medicaid_eligible: [false, false, true]
     is_chip_eligible_child: [false, false, false]
+
+- name: Case 43, Texas child qualifies when his household size counts his pregnant mother's expected child.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 42_000
+      person2:
+        age: 29
+        is_pregnant: true
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Texas counts the expected child for every member, so each has a household
+    # of 4. $42,000 / $33,000 (2026 guideline for 4) = 1.273, below the 138%
+    # limit for a child aged 6 to 18 and the 203% limit for a pregnant woman.
+    # Without the expected child the child would have $42,000 / $27,320 = 1.537
+    # and fail. The father has no Medicaid category at this income.
+    medicaid_household_size: [4, 4, 4]
+    is_medicaid_eligible: [false, true, true]

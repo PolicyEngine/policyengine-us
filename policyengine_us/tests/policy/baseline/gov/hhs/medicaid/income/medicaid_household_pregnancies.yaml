@@ -431,8 +431,8 @@
     medicaid_household_pregnancies: [1, 1, 1]
 
 # 42 CFR 435.603(b)'s middle option counts a pregnant woman as 2 people in the
-# other members' households, however many children she expects. No state's value
-# is 1, so the case sets New Jersey's value to 1.
+# other members' households, however many children she expects. The case sets
+# New Jersey's value to 1; Case 15 uses Georgia's own value of 1.
 - name: Case 11, a state counting a pregnant member as herself plus one adds one child for twins.
   period: 2026
   input:
@@ -791,6 +791,126 @@
       household:
         members: [person1, person2]
         state_code: HI
+  output:
+    # The husband counts himself and his wife; she counts both of them and her
+    # twins.
+    medicaid_household_pregnancies: [0, 2]
+    medicaid_household_size: [2, 4]
+
+# Georgia's page S10 (GA-13-0022-MM3) selects "herself, plus one", so a child
+# counts one of the twins the mother expects. The mother counts both.
+- name: Case 15, Georgia counts a pregnant mother as herself plus one in her child's household.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 31
+        employment_income: 32_000
+        current_pregnancies: 2
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    medicaid_household_pregnancies: [2, 1]
+    medicaid_household_size: [4, 3]
+
+# Texas's page S10 (TX-14-0003-MM3) has selected "herself, plus the number of
+# children she is expected to deliver" since 2014-01-01. Until 2016-11-20,
+# 1 Tex. Admin. Code 366.1107(h) counted an unborn child only for the pregnant
+# woman and for a child in her household. The annual formula reads the rule in
+# force on January 1, so 2016 follows the earlier rule and 2017 the amended one.
+- name: Case 16, Texas counts a wife's twins for her child but not her husband in 2016.
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+      person2:
+        age: 29
+        current_pregnancies: 2
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        tax_unit_is_filer: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # The husband counts the three of them. His wife and their child also count
+    # both expected children.
+    medicaid_household_pregnancies: [0, 2, 2]
+    medicaid_household_size: [3, 5, 5]
+
+- name: Case 17, Texas counts a wife's twins for every member of her household from 2017.
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+      person2:
+        age: 29
+        current_pregnancies: 2
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        tax_unit_is_filer: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Each member counts the three of them and both expected children.
+    medicaid_household_pregnancies: [2, 2, 2]
+    medicaid_household_size: [5, 5, 5]
+
+# North Carolina's page S10 (NC-13-0015-MM3) selects "just as herself".
+- name: Case 18, North Carolina counts a pregnant wife as one person in her husband's household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+      person2:
+        age: 29
+        current_pregnancies: 2
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_filer: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
   output:
     # The husband counts himself and his wife; she counts both of them and her
     # twins.
