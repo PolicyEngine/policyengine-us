@@ -13,11 +13,16 @@ the longest path of every PR.
 each file's time from the JUnit reports of a recent CI run. A group longer
 than the target splits into chunks of about the target, longest files first,
 each chunk keeping the group's file order. Chunks and whole groups then go to
-the least-loaded shard, longest first, over as few shards as keep the longest
-near the target or the longest single chunk. A process still runs files of
-one group only, so none holds more than its group did. A file without a
-recorded time counts as its group's median. Without any reports every file
-counts the same, and the plan still runs each file once, only less evenly.
+the least-loaded shard, longest first, over as few shards as keep each shard
+near the target, or near its own longest process when that is longer. A file
+longer than the target so runs alone, or with little else, and the other
+shards stay near the target. (When the longest process set the bound of every
+shard, one 63-minute file stretched five shards to 63 minutes each, and one
+of them hit its 90-minute timeout: CI run 48240695270, December 2026.) A
+process still runs files of one group only, so none holds more than its group
+did. A file without a recorded time counts as its group's median. Without any
+reports every file counts the same, and the plan still runs each file once,
+only less evenly.
 
 `run` runs one shard's processes in turn, each with its own JUnit and GNU
 time report when given a report directory, and fails if any of them fails.
@@ -48,8 +53,9 @@ TARGET_MINUTES = 25
 # cannot pile every group onto one runner.
 MIN_SHARDS = 4
 MAX_SHARDS = 12
-# A plan whose longest shard is within this of the bound is good enough;
-# another runner would only shave a minute or two.
+# A shard within this of its bound (the target, or its own longest process
+# when that is longer) is good enough; another runner would only shave a
+# minute or two.
 MAKESPAN_TOLERANCE = 1.05
 # Interpreter start, model import and collection, per process, when no
 # report measures it (CI run 40014592006: 50-105 s per group).
@@ -255,6 +261,16 @@ def chunk_group(group, files, cost, target_seconds):
     return [(f"{group}-{i}", chunk) for i, chunk in enumerate(chunks, start=1)]
 
 
+def shard_bound(shard, target_seconds, weight):
+    """The most a shard's processes may run: MAKESPAN_TOLERANCE of the target,
+    or of the shard's own longest process when that is longer.
+
+    The bound is each shard's own, so a process longer than the target does
+    not let every other shard grow to its length.
+    """
+    return MAKESPAN_TOLERANCE * max([target_seconds, *map(weight, shard)])
+
+
 def make_plan(
     groups,
     seconds=None,
@@ -267,9 +283,8 @@ def make_plan(
     """Shards of processes that run every group's files once.
 
     Each process runs files of one group, in that group's order. The shard
-    count is the smallest in [min_shards, max_shards] whose longest shard is
-    within MAKESPAN_TOLERANCE of the target, or of the longest process when
-    that is longer. The variables YAML runs on the least-loaded shard.
+    count is the smallest in [min_shards, max_shards] at which every shard is
+    within its shard_bound. The variables YAML runs on the least-loaded shard.
     """
     seconds = seconds or {}
     overhead = DEFAULT_PROCESS_SECONDS if overhead is None else overhead
@@ -286,12 +301,14 @@ def make_plan(
     if not processes:
         raise ValueError("no test files to plan")
     weight = lambda process: process["seconds"]  # noqa: E731
-    bound = MAKESPAN_TOLERANCE * max(target, max(map(weight, processes)))
     upper = max(1, min(max_shards, len(processes)))
     count = min(min_shards, upper)
     while True:
         contents, loads = longest_first(processes, count, weight)
-        if max(loads) <= bound or count == upper:
+        if count == upper or all(
+            load <= shard_bound(shard, target, weight)
+            for shard, load in zip(contents, loads)
+        ):
             break
         count = count + 1
     lightest = min(range(count), key=lambda i: (loads[i], i))
