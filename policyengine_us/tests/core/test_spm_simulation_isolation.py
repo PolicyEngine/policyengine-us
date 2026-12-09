@@ -306,8 +306,7 @@ def test_traced_simulations_record_their_own_parameter_accesses(period):
     this one. Package code does write a tracer in place: the
     ``medicaid_slcsp_relative_cost_index`` formula gives the baseline
     simulation a new tracer for one calculation and then restores the old
-    one, and ``_rebuild_baseline_branch`` gives a rebuilt baseline branch
-    its parent's tracer.
+    one, without setting the root up again for either.
     """
     # Untraced requests normally fill the shared root's at-instant cache before
     # a traced one arrives, so a private root must not reuse those entries.

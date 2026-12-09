@@ -159,7 +159,8 @@ def test_computed_annual_cache_does_not_replace_monthly_budgets(small_system):
         simulation.calculate(f"{name}_monthly", "2026-07"), [800, 0]
     )
 
-    # Setting an input on a branch drops the calculations it inherited.
+    # Setting the input on the branch drops the ``_monthly`` values it
+    # inherited, which the parent calculated after it stored this variable.
     branch = simulation.get_branch("first_annual_override")
     branch.set_input(name, YEAR, [24_000, 0])
     np.testing.assert_array_equal(
