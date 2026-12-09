@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.slspc.is_aca_family_tier_dependent_child import (
+    family_tier_child_condition_for_enrollee,
+)
 from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_category import (
+    coverage_family_tier_enrollees,
     family_tier_category,
 )
 from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_multiplier import (
@@ -14,7 +18,8 @@ def benchmark_premium(tax_unit, period, parameters, group, enrolled):
     `group` marks the family's members and `enrolled` the Marketplace
     enrollees (person-level boolean arrays). Children are ranked within the
     family, so only its three oldest children add an age-rated premium (45 CFR
-    147.102(c)(1)); in family-tier states the tier is the family's own.
+    147.102(c)(1)); in family-tier states the tier is the family's own, over
+    the enrollees coverage_family_tier_enrollees selects.
     """
     person = tax_unit.members
     p = parameters(period).gov.aca
@@ -24,10 +29,11 @@ def benchmark_premium(tax_unit, period, parameters, group, enrolled):
     charged = group & enrolled & (~is_child | (child_rank < p.max_child_count))
     amount = person("slcsp_age_curve_amount_person_uncapped", period)
     age_curve = tax_unit.sum(charged * amount)
-    tier_enrolled = group & enrolled
-    category = family_tier_category(tax_unit, period, parameters, tier_enrolled)
+    tier_enrolled = coverage_family_tier_enrollees(person, period, group, enrolled)
+    child = family_tier_child_condition_for_enrollee(person, period, parameters)
+    category = family_tier_category(tax_unit, period, parameters, tier_enrolled, child)
     tier_multiplier = family_tier_multiplier(
-        tax_unit, period, parameters, category, tier_enrolled
+        tax_unit, period, parameters, category, tier_enrolled, child
     )
     family_tier = where(
         tax_unit("slcsp_family_tier_applies", period),

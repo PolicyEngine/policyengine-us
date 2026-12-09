@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_category import (
     FamilyTierCategory,
 )
+from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_multiplier import (
+    ny_age_29_tier_factor,
+)
 
 
 class medicaid_slcsp_family_tier_multiplier(Variable):
@@ -10,6 +13,10 @@ class medicaid_slcsp_family_tier_multiplier(Variable):
     label = "Medicaid SLCSP family tier multiplier"
     unit = "/1"
     definition_period = YEAR
+    documentation = (
+        "For 2014, New York extended dependents use the ordinary child tier "
+        "without the Age 29 factor, which the model backdates only to 2015."
+    )
 
     def formula(tax_unit, period, parameters):
         family_category = tax_unit("medicaid_slcsp_family_tier_category", period)
@@ -76,9 +83,7 @@ class medicaid_slcsp_family_tier_multiplier(Variable):
             & (member_age >= p.family_tier_dependent_child_age_threshold)
             & (member_age < p.ny_age_29_dependent_child_age_threshold)
         )
-        age_29_multiplier = where(
-            tax_unit.any(ny_age_29_child),
-            p.ny_age_29_dependent_child_tier_multiplier,
-            1,
+        age_29_multiplier = ny_age_29_tier_factor(
+            tax_unit, period, parameters, ny_age_29_child
         )
         return base_multiplier * age_29_multiplier + extra_adults * one_adult
