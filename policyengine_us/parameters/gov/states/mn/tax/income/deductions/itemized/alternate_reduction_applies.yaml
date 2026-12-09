@@ -1,4 +1,4 @@
-description: Minnesota applies the higher reduction rate instead of the lower rate to adjusted gross income above the higher threshold, and reduces itemized deductions by the full alternate amount when adjusted gross income exceeds the alternate income threshold, if this is true. Either way, Minnesota caps the reduction at the alternate amount, which it computes from itemized deductions other than medical expenses, investment interest, casualty and theft losses and wagering losses.
+description: Minnesota applies the higher reduction rate instead of the lower rate to adjusted gross income above the higher threshold, and reduces itemized deductions by the full alternate amount when adjusted gross income exceeds the alternate income threshold, if this is true. Either way, Minnesota caps the reduction at the alternate amount, which it computes from itemized deductions other than medical expenses, investment interest, casualty and theft losses and wagering losses. Schedule M1SA's line 26 worksheets apply the same thresholds and rates but keep wagering losses in that base. PolicyEngine follows the statute, as the ruled source conflict candidate us-mn:wagering-losses-itemized-limitation-exclusion records.
 values:
   2021-01-01: false
   2023-01-01: true
@@ -7,7 +7,13 @@ metadata:
   period: year
   label: Minnesota itemized deduction alternate reduction applies
   reference:
-    - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)-(b)
+    - title: Minnesota Statutes 2021, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a), (c)(3), tax year 2021
+      href: https://www.revisor.mn.gov/statutes/2021/cite/290.0122#stat.290.0122.2
+    - title: Minnesota Statutes 2022, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a), (c)(3), tax year 2022
+      href: https://www.revisor.mn.gov/statutes/2022/cite/290.0122#stat.290.0122.2
+    - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)-(b), (d)(3), tax years 2023 and later
       href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.2
-    - title: 2025 Minnesota Schedule M1SA, Itemized Deductions, Worksheet for Line 26
+    - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 8 (1)-(2), casualty, theft and wagering losses
+      href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.8
+    - title: 2025 Minnesota Schedule M1SA, Worksheets A and B for Line 26, thresholds and rates
       href: https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf#page=8

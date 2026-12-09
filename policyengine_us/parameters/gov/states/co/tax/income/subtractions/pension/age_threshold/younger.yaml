@@ -1,4 +1,4 @@
-description: Colorado applies the younger pension and annuity subtraction cap to filers this age or older who have not reached the older age threshold, and limits filers below this age to survivor benefits up to that cap.
+description: Colorado applies the younger pension and annuity subtraction cap to filers this age or older who have not reached the older age threshold, and limits filers below this age to survivor benefits. PolicyEngine also caps the subtraction for filers below this age at the younger cap, although the cited statute caps only filers this age or older.
 values:
   2019-01-01: 55
 

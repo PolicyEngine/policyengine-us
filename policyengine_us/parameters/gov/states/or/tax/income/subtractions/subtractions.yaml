@@ -1,4 +1,4 @@
-description: Oregon subtracts these sources from federal adjusted gross income when computing Oregon adjusted gross income.
+description: PolicyEngine adds these variables and, if the total is positive, subtracts it from federal adjusted gross income plus Oregon additions to compute or_agi.
 metadata:
   label: Oregon subtractions
   period: year
