@@ -22,13 +22,17 @@ class wa_liheap(Variable):
         "for a household larger than the published adjuster table means an "
         "unsupported amount, not necessarily legal ineligibility. The SPM unit "
         "and its reported cost approximate the shared-heat household and cost. "
-        "Years outside FY2026 are unverified estimates."
+        "The accepted FY2027 plan keeps the $250 minimum and $1,250 maximum; "
+        "no FY2027 worksheet is posted, so FY2026 constants carry forward. "
+        "Other years are unverified estimates."
     )
     reference = (
         # PDF pages 1-2 (printed worksheet pages 10-11).
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/WA_BenefitMatrix_2026.pdf#page=1",
         # Sections 2.6 and 9.1, PDF pages 10,24.
         "https://liheapch.acf.gov/docs/2026/state-plans/WA_Plan_2026.pdf#page=10",
+        # Sections 2.6 and 9.1, PDF pages 10,24.
+        "https://liheapch.acf.gov/docs/2027/state-plans/WA_Plan_2027.pdf#page=10",
     )
     defined_for = "wa_liheap_eligible"
 
