@@ -118,3 +118,41 @@
   output:
     ga_power_iqd_countable_income: 3_000
     ga_power_iqd_income_eligible: false
+
+# The floor applies to each person's amount, not to the household's total for a
+# source, so one member's loss does not offset another member's income from the
+# same source. A married couple has Social Security of $1,800 and $600 a month.
+# One spouse's rental property earns $1,500 a month and the other's loses $500 a
+# month. The loss counts as $0:
+#   $21,600 + $7,200 + $18,000 + $0 = $46,800 a year, $3,900.00 a month,
+# over the two-person limit of $43,280 ($3,606.67). Netting the two rental
+# amounts first would give $40,800, within the limit.
+- name: Case 5, one member's rental loss does not offset the other member's rental income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 21_600
+        rental_income: 18_000
+      person2:
+        age: 68
+        social_security_retirement: 7_200
+        rental_income: -6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_power_iqd_countable_income: 3_900
+    ga_power_iqd_income_eligible: false
