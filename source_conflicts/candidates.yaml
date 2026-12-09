@@ -8517,6 +8517,101 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
+- id: us-mt:529-joint-cap-single-contributor
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a Montana joint return subtract up to the $9,000 joint cap when only one spouse contributes from
+    separate funds, as MCA 15-30-2120(5)(a) and the Form 2 instructions say, or only when both spouses contribute or
+    the contributions come from joint funds, as the Department's family education savings account page says?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(5)(a)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: statute
+    citation: HB 845, 2025 Mont. Laws ch. 734, sections 1 and 5 (enrolled bill, PDF pages 5 and 7)
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=5
+  - kind: instructions
+    citation: 2025 Montana Form 2 instructions, line 16, PDF page 26
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
+  - kind: guidance
+    citation: Montana Department of Revenue, Family Education Savings Account page, Montana Income Tax Deduction
+    url: https://revenue.mt.gov/taxes/individual-income-tax/family-education-savings-account
+  readings:
+    statute: '(5)(a) as HB 845 amended it: "Married taxpayers who file a joint return are entitled to a reduction, not
+      in excess of $9,000, for their contributions to the accounts." HB 845 struck the earlier rule that each spouse
+      is entitled to a reduction of up to $3,000 and the spouses'' election to treat half of the total as made by each
+      spouse, and it applies to tax years beginning after December 31, 2024 (section 5). The 2025 Form 2
+      instructions, line 16, print "up to $4,500 ($9,000 if married filing jointly)" with no condition.'
+    other: 'The Department''s page says HB 845 "increased the maximum deduction to $4,500 ($9,000 for joint filers if
+      both contribute or the contributions come from joint funds)", and gives "$4,600 ($9,200 for joint filers if both
+      contribute or the contributions come from joint funds)" for 2026.'
+  example: A 2025 joint couple with $100,000 of wages, where one spouse contributes $9,000 from separate funds,
+    subtracts $9,000 under the statute and $4,500 under the Department page's condition. Montana tax is $3,004.10
+    against $3,269.60, a difference of $265.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/tuition/mt_tuition_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/tuition/joint_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11802
+  state: ruled
+  note: The statute sets the joint cap with no condition on who contributes or from which funds, and the Form 2
+    instructions agree, so the statute-first rule applies. PolicyEngine caps the spouses' combined contributions on a
+    joint return at the joint cap. The model also has no input for whether contributions come from joint funds, so it
+    could not apply the Department page's condition in full. The YAML case "Joint return where one spouse
+    contributes the full joint cap in 2025" in mt_tuition_subtraction.yaml pins the statutory reading.
+- id: us-mt:529-pre-2025-spousal-split-election
+  program: income-tax
+  years:
+    from: 2017
+    to: 2024
+    type: tax
+  question: Before HB 845, does a Montana joint return subtract up to $6,000 when only one spouse contributes, because
+    the spouses may elect to treat half of their total contributions as made by each spouse, or only $3,000, as the
+    2024 Form 2 instructions limit the $6,000 to returns where both spouses separately make deposits?
+  sources:
+  - kind: statute
+    citation: Former MCA 15-30-2110(11)(a), 2017
+    url: https://leg.mt.gov/bills/2017/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html
+  - kind: statute
+    citation: HB 845, 2025 Mont. Laws ch. 734, section 1, struck text of 15-30-2120(5)(a) (enrolled bill, PDF page 5)
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=5
+  - kind: instructions
+    citation: 2024 Montana Form 2 instructions, line 18, PDF page 27
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27
+  - kind: instructions
+    citation: 2023 Montana Form 2 instructions, line 17, PDF page 31
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=31
+  readings:
+    statute: 'Former 15-30-2110(11)(a) (2017) and 15-30-2120(5)(a) before HB 845: "In the case of married taxpayers,
+      each spouse is entitled to a reduction, not in excess of $3,000, for the spouses'' contributions to the accounts.
+      Spouses may jointly elect to treat half of the total contributions made by the spouses as being made by each
+      spouse." With the election, each spouse is treated as contributing half of the total, so a joint return
+      subtracts the smaller of the total and $6,000. HB 845 strikes the election sentence for tax years beginning
+      after December 31, 2024.'
+    other: 'The 2024 Form 2 instructions, line 18: "Eligible taxpayers can deduct up to $3,000 ($6,000 if married
+      filing jointly and both spouses separately make deposits)". The 2017, 2022 and 2023 instructions say "both you
+      and your spouse can exclude up to $3,000 for contributions that you made" and do not mention the election.'
+  example: A 2024 joint couple with $100,000 of wages, where one spouse contributes $6,000, subtracts $6,000 under
+    the statute and $3,000 under the 2024 instructions. Montana tax is $3,331.20 against $3,508.20, a difference of
+    $177.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/tuition/mt_tuition_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/tuition/joint_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11802
+  state: ruled
+  note: The statute gives the spouses the election, and the instructions add a condition the statute does not have,
+    so the statute-first rule applies. PolicyEngine gives a joint return the smaller of the spouses' combined
+    contributions and the $6,000 joint cap from 2017 through 2024, the result of the election. The 2019 code
+    has the same sentence in 15-30-2110(11)(a). The YAML case "Before HB 845 the spousal election lets one spouse's
+    contributions reach twice the individual cap in 2024" in mt_tuition_subtraction.yaml pins the statutory
+    reading. Separate returns still cap each spouse on that spouse's own contributions.
 - id: us-mt:abd-spouse-deeming-threshold
   program: medicaid
   years:
@@ -23792,6 +23887,48 @@ candidates:
     in the gross amount and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C.
     1382b(a) can stay countable, and the inputs do not identify those resources. Only the 2026 texts were read, and
     the formula applies the same reading to every year it runs.
+- id: us-md:tca-child-support-sanction-full-unit
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: From July 2021, does a Maryland Temporary Cash Assistance recipient who does not cooperate with child
+    support requirements without good cause lose 25% of the entire grant, or does the entire assistance unit become
+    ineligible?
+  sources:
+  - kind: statute
+    citation: Md. Code, Human Services § 5-312(e)(2) (Chapter 457 of 2020, effective July 1, 2021)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-312&enactments=false
+  - kind: regulation
+    citation: COMAR 07.03.03.10 D and 07.03.03.19 B(1)
+    url: https://dsd.maryland.gov/regulations/Pages/07.03.03.10.aspx
+  - kind: manual
+    citation: Maryland TCA Manual, Section 1004 (rev. November 2022)
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/1000-Non-Compliance/1004%20Child%20Support%20Sanctions%20rev%2011.22.doc
+  - kind: guidance
+    citation: FIA Action Transmittal 21-19 (amended December 14, 2021), page 4
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2021/21-19%20AT%20-%20Amended%20TCA%20Sanction%20(HB1313).pdf#page=4
+  readings:
+    statute: '"The local department shall impose a 25% reduction of the entire grant amount if an adult member or
+      minor parent is found to be in noncompliance without adequate reason or good cause with child support
+      requirements."'
+    other: COMAR 07.03.03.10 D still says noncooperation without good cause or adequate reason "shall result in
+      ineligibility of the entire assistance unit", and 07.03.03.19 B(1) makes the entire unit ineligible for an
+      adult's noncompliance. The TCA Manual and FIA Action Transmittal 21-19 apply the 25% reduction.
+  example: In January 2024 a noncooperating recipient with a $575 grant receives $431.25 under the statute and $0
+    under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/in_effect.yaml
+    - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/rate.yaml
+    - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_eligible.py
+    - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_sanction_rate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11750
+  state: unreviewed
+  note: The regulation predates Chapter 457 of 2020 and has not been amended. The administering agency applies the
+    statute. Before July 2021 the model makes the entire unit ineligible, as the regulation provides.
 - id: us-ia:health-insurance-deduction-retirement-add-backs
   program: income-tax
   years:
@@ -23844,3 +23981,49 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11765
   state: unreviewed
   note: The 2024 instructions (pages 68-69) and 2025 instructions (pages 72-73) use the ratio method and give $1,560 for the same household.
+- id: us:medicaid-waiver-payments-section-131-exclusion
+  program: income-tax
+  years:
+    from: 2014
+    type: tax
+  question: Are qualified Medicaid waiver payments, including California In-Home Supportive Services pay, for caring for a person who lives in the provider's home excludable from gross income as difficulty of care payments under IRC section 131?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 131(b) and (c), as the Tax Court read them in Feigh v. Commissioner, 152 T.C. No. 15 (2019)
+    url: https://www.law.cornell.edu/uscode/text/26/131
+  - kind: guidance
+    citation: IRS Notice 2014-7, 2014-4 I.R.B. 445
+    url: https://www.irs.gov/pub/irs-drop/n-14-07.pdf
+  - kind: guidance
+    citation: IRS Action on Decision 2020-02 (Feigh v. Commissioner), pages 1 and 2
+    url: https://www.irs.gov/pub/irs-aod/aod-2020-02.pdf#page=1
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(2)(A)(i), earned income
+    url: https://www.law.cornell.edu/uscode/text/26/32#c_2_A_i
+  - kind: statute
+    citation: 26 U.S.C. 24(d)(1)(B)(i), earned income for the refundable child tax credit
+    url: https://www.law.cornell.edu/uscode/text/26/24#d_1_B_i
+  - kind: guidance
+    citation: 'IRS, Certain Medicaid Waiver Payments May Be Excludable From Income, Q&A 4, 9 and 18'
+    url: https://www.irs.gov/individuals/certain-medicaid-waiver-payments-may-be-excludable-from-income
+  - kind: guidance
+    citation: 'California Franchise Tax Board, In-Home Supportive Services'
+    url: https://www.ftb.ca.gov/file/personal/income-types/in-home-support-services.html
+  readings:
+    statute: Section 131 excludes payments to a foster care provider for caring for a qualified foster individual placed in the provider's home. In Feigh the Tax Court held that Medicaid waiver payments for the care of the taxpayers' own disabled adult children in their home "are not excludable from income under I.R.C. section 131" (AOD 2020-02, page 1), so the pay is taxable wages. If the pay were excluded, the statute would not count it as earned income, since IRC 32(c)(2)(A)(i) counts employee compensation "only if such amounts are includible in gross income for the taxable year", and IRC 24(d)(1)(B)(i) uses earned income "which is taken into account in computing taxable income".
+    other: Notice 2014-7 treats qualified Medicaid waiver payments to a provider who lives with the care recipient as difficulty of care payments excludable under section 131, whether or not the recipient is related to the provider. The IRS acquiesced in Feigh "in result only" and keeps allowing the exclusion under the Notice (AOD 2020-02, page 2). California follows the federal treatment through federal AGI, and the FTB lets filers elect separately whether the pay counts as CalEITC earned income (FTB 3514 lines 13-14). The IRS lets filers elect to count the excluded pay as earned income for the EITC and the additional child tax credit (Q&A 9), which IRC 32(c)(2)(A)(i) and 24(d)(1)(B)(i) would not allow for pay left out of gross income.
+  example: In tax year 2024, a single filer in Texas with $20,000 of live-in Medicaid waiver pay and one child has $0 of AGI under the Notice and $20,000 under the section 131 reading in Feigh. Under the Notice without the earned income election, the filer gets no EITC or refundable child tax credit; with it, $4,213 and $1,700.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/household/income/person/misc/qualified_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/irs_gross_income.py
+    - policyengine_us/variables/gov/irs/credits/earned_income/eitc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/credits/ctc/refundable/actc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/adjusted_earnings.py
+    - policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc_excluded_medicaid_waiver_payments.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11788
+  state: open
+  note: PolicyEngine follows Notice 2014-7 and excludes the pay from federal gross income, which carries it out of California AGI. The cases at the end of policyengine_us/tests/policy/baseline/gov/irs/credits/earned_income/eitc_earned_income.yaml and policyengine_us/tests/policy/baseline/gov/states/ca/tax/income/credits/earned_income/ca_eitc_earned_income.yaml pin that reading. Left open for the project lead to rule on.
