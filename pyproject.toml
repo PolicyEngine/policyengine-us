@@ -59,6 +59,7 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["policyengine_us"]
+exclude = ["policyengine_us/tests"]
 
 
 [tool.towncrier]
