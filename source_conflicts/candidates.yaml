@@ -3792,6 +3792,16 @@ candidates:
   - kind: manual
     citation: "Georgia DFCS SNAP Manual, section 3210 (September 2019, MT-55), archived March 2022 #page 2-3"
     url: https://web.archive.org/web/20220307203325/http://odis.dhs.state.ga.us/ViewDocument.aspx?docId=4000837&amp%3Bamp%3Bamp%3BverId=1#page=2
+  - kind: manual
+    citation: Georgia DFCS SNAP Policy Manual, section 3400, Financial Eligibility Criteria Overview (effective October
+      2024, MT-79)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/3400/
+  - kind: guidance
+    citation: Georgia DFCS SNAP Manual Transmittal MT-79, cover letter (October 1, 2024)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-79.pdf#page=2
+  - kind: manual
+    citation: Georgia DFCS SNAP Manual, section 3810, Issuance (October 2021, MT-66), archived March 2022
+    url: https://web.archive.org/web/20220307203354/http://odis.dhs.ga.gov/ViewDocument.aspx?docId=3006605&amp%3Bamp%3Bamp%3BverId=1#page=5
   - kind: regulation
     citation: 7 CFR 273.9(a)
     url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.9
@@ -3802,29 +3812,29 @@ candidates:
       monthly income exceeds the net income limit will have their cases denied or closed in the Gateway system." The
       September 2019 text has the first sentence, closing with "These cases will be closed in the system."'
     no-net-test: '3210, under the TCOS heading: "TCOS categorically eligible AUs must meet the non-financial eligibility
-      criteria but are not subject to gross or net income limits." 7 CFR 273.9(a): "Households which are categorically
+      criteria but are not subject to gross or net income limits." 3400 (MT-79): "An AU in which all members receive
+      TANF, SSI or TCOS services is categorically eligible for SNAP benefits and has met the gross and net income
+      limits for the program." 7 CFR 273.9(a): "Households which are categorically
       eligible as defined in § 273.2(j)(2) or 273.2(j)(4) do not have to meet either the gross or net income eligibility
       standards."'
   example: In January 2026 a three-person TCOS assistance unit without an elderly or disabled member, under the 130%
     gross limit, with net income of $2,500 against the $2,221 net standard, gets nothing under the net-test reading and
     $785 - 30% of $2,500 = $35 under the other.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
-    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
   state: open
-  note: The PR changes Georgia from no net test to the net-test reading for TCOS assistance units of three or more.
-    The 3210 and 3610 passages on benefits name TCOS,
-    key on the net income limit rather than a zero benefit (3810 states the zero-benefit rule separately), and say the
-    Gateway system closes these cases; MT-79 (October 1, 2024) reworded 3210 to say so. They are the specific text on
-    whether a benefit issues, while the TCOS passage on income limits concerns categorical status, which 3210 sets by
-    gross income. 7 CFR 273.9(a) frees categorically eligible households from the net standard; the model follows the
-    state's benefit passages because they describe what Georgia's system pays. One- and two-member units get the
-    minimum allotment under both readings. The question stays open until the department or FNS confirms the reading.
+  note: PolicyEngine applies no net income test to Georgia TCOS assistance units, the 3210 TCOS passage, 3400 and 7 CFR
+    273.9(a) reading. The 3210 and 3610 passages on benefits deny or close TCOS units of three or more over the net
+    income limit; they key on the net limit rather than a zero benefit, which 3810 handles separately (archived MT-66
+    text, file page 5), and MT-79 (October 1, 2024) reworded the 3210 sentence to say the Gateway system closes these
+    cases. One- and two-member units get at least the minimum allotment under both readings. The question stays open
+    until the department or FNS confirms the reading and the cross-state question of net tests applied to households
+    already categorically eligible is ruled.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -6048,15 +6058,14 @@ candidates:
     at or below the net income standard, or is it denied only when its allotment would be zero?
   sources:
   - kind: regulation
-    citation: LAC 67:III.1987.E.5-6, as amended effective July 1, 2022 (Louisiana Register, Vol. 48, No. 6, page 1459;
-      PDF page 18)
+    citation: LAC 67:III.1987.E.5-6, as amended effective July 1, 2022 (Louisiana Register, Vol. 48, No. 6, page 1459)
     url: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
   - kind: rulemaking
     citation: Louisiana DCFS letter to the Senate and House Committees on Health and Welfare on the SNAP Gross Income
-      Limits rule, May 10, 2022 (archived copy, PDF page 1)
+      Limits rule, May 10, 2022 (archived copy)
     url: https://web.archive.org/web/20250306084857/https://www.dcfs.la.gov/assets/docs/searchable/Rulemaking/2022/SNAP_Gross_Income_Limits/Summary-Report.pdf#page=1
   - kind: manual
-    citation: Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (effective October 1, 2026) (PDF page 3)
+    citation: Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (effective October 1, 2026)
     url: https://public.powerdms.com/LADCFS/documents/399187#page=3
   - kind: manual
     citation: "Louisiana DCFS Policy Manual, E-280-SNAP, Categorically Eligible Households, E-285-SNAP-PO and
@@ -10898,32 +10907,45 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
-- id: us-nm:snap-bbce-net-income-test-small-households
+- id: us-nm:snap-bbce-net-income-test
   program: snap
   years:
     from: 2016
     type: federal-fiscal
-  question: Does a New Mexico one- or two-person SNAP household that is broad-based categorically eligible get the
-    minimum allotment when its net income exceeds the net income standard?
+  question: Must a New Mexico SNAP household that is broad-based categorically eligible have net income at or below the
+    net income standard, and does a one- or two-person household over it get the minimum allotment?
   sources:
   - kind: regulation
-    citation: 8.139.520.8(C) NMAC (replacement effective November 21, 2023), archived August 2024 (PDF page 1)
+    citation: 8.139.520.8(C) NMAC (replacement effective November 21, 2023), archived August 2024
     url: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
   - kind: regulation
-    citation: 8.139.420.8 NMAC, archived March 2025 (PDF page 1)
+    citation: 8.139.420.8 NMAC, Categorical Eligibility, archived March 2025
     url: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
   - kind: agency-practice
-    citation: New Mexico HCA, ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), case 747 (PDF page 23)
+    citation: New Mexico HCA, ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), case 747
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-26-FFY-2022-SNAP-Performance-Report.pdf#page=23
   - kind: agency-practice
-    citation: New Mexico HCA, ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final, cases 899 and 900 (PDF page 19)
+    citation: New Mexico HCA, ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final, cases 899 and 900
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-04-FFY-2022-SNAP-Performance-Report-Final.pdf#page=19
   - kind: agency-practice
-    citation: New Mexico HSD, ISD-GI 21-10, FFY 2021 SNAP Performance Report (March 25, 2021), case 10061 (PDF page 9)
+    citation: New Mexico HSD, ISD-GI 21-10, FFY 2021 SNAP Performance Report (March 25, 2021), case 10061
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-21-10-FFY-2021-SNAP-Performance-Report-Final.pdf#page=9
   - kind: regulation
-    citation: New Mexico Register, Vol. XXI, No. 6 (March 31, 2010), amendment to 8.139.520 NMAC section 8 (PDF page 86)
+    citation: New Mexico Register, Vol. XXI, No. 6 (March 31, 2010), amendment to 8.139.520 NMAC section 8
     url: https://www.srca.nm.gov/nmac/nmregister/pdf/xxi06.pdf#page=86
+  - kind: agency-practice
+    citation: "New Mexico HCA, ISD-GI 22-14, FFY 2022 SNAP Performance Report, Fifth (July 11, 2022), cases 344 and 357
+      #page 20-21"
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-14-FFY-2022-SNAP-Performance-Report-Fifth.pdf#page=20
+  - kind: agency-practice
+    citation: New Mexico HCA, ISD-GI 22-19, FFY 2022 SNAP Performance Report, Seventh, case 10678
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-19-FFY-2022-SNAP-Performance-Report-Seventh.pdf#page=10
+  - kind: agency-practice
+    citation: New Mexico HCA, ISD-GI 23-13, FFY 2023 SNAP Performance Report, Third, case 10261
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-13-FFY-2023-SNAP-Performance-Report-Third.pdf#page=10
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
   readings:
     net-test: '520.8(C): "Households that are entitled to broad/based categorically eligibility must meet gross and net
       income eligibility." ISD-GI 21-10, case 10061 (gross $1,460, net $1,067): "HH exceeded net income standard of
@@ -10933,26 +10955,33 @@ candidates:
       case 747: "even though HH income exceeded the BBCE net limits, HH is entitled to minimum allotment as a 2 person
       HH". ISD-GI 23-04, case 899, an application that the notice "denied HH on net income": "QC determined HH qualified
       under BBCE at time of certification and is therefore subject to minimum allotment of $20 as a 2 person HH."'
-  example: In January 2026 a one-person BBCE household with net income of $1,500 against the $1,305 net standard is
-    denied under the net-test reading and gets the $24 minimum allotment under the other.
+    no-net-test: '8.139.420.8(A)(2): "A food stamp household is considered to be a broad-based CE household for the month
+      of application and the entire certification period when the household’s gross income is less than two hundred
+      percent FPG and the household has received a non-cash TANF/MOE funded benefit or service." 7 CFR 273.9(a):
+      "Households which are categorically eligible as defined in § 273.2(j)(2) or 273.2(j)(4) do not have to meet
+      either the gross or net income eligibility standards."'
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member with net income of $2,500
+    against the $2,221 net standard is denied under the net-test reading and gets $785 - 30% of $2,500 = $35 under the
+    no-net-test reading; a one-person household with net income of $1,500 against the $1,305 net standard is denied
+    under the net-test reading and gets the $24 minimum allotment under the minimum reading.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
-    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
   state: open
-  note: From October 1, 2021, PolicyEngine exempts New Mexico's one- and two-person BBCE households from the net test,
-    the reading the state's SNAP quality control applies in the FFY 2022 and 2023 reviews. Before then the model
-    applies the net test at every size, as quality control did in the FFY 2021 reviews (ISD-GI 21-10, case 10061, a
-    one-person household with gross income under the 165% BBCE limit held ineligible for exceeding the $1,041 net
-    standard). An FFY 2022 review also upheld a net-income denial of a two-person household with an elderly or disabled
-    member (ISD-GI 22-14, case 357). The April 1, 2010 amendment wrote both sentences into
-    the same subsection, the minimum-allotment one for "All categorically eligible one- and two-person households".
-    Households of three or more keep the net test. No source before FFY 2022 shows how the department read the two
-    sentences together.
+  note: PolicyEngine applies no net income test to New Mexico BBCE households, the 8.139.420.8(A)(2) and 7 CFR 273.9(a)
+    reading. 8.139.520.8(C), since the April 1, 2010 amendment, makes broad-based households meet the net standard and
+    gives categorically eligible one- and two-person households the minimum allotment. The state's SNAP quality control
+    applied the net test to a one-person household under the BBCE gross limit in a July 2020 review (ISD-GI 21-10, case
+    10061) and to households of three or more under that limit in FFY 2022 and 2023 reviews (ISD-GI 22-19, case 10678;
+    ISD-GI 23-13, case 10261), and in FFY 2022 and 2023 reviews held one- and two-person BBCE households over the net
+    limit entitled to the minimum allotment (ISD-GI 22-14, case 344; ISD-GI 22-26; ISD-GI 23-04). ISD-GI 22-14 also
+    upheld a net-income denial of a two-person household with an elderly or disabled member (case 357) without stating
+    whether it was BBCE. No dated directive shows when the minimum-allotment practice began. A state regulation's net
+    test for households already categorically eligible awaits the cross-state ruling under 7 CFR 273.9(a).
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:
@@ -13375,10 +13404,10 @@ candidates:
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=63
   - kind: regulation
     citation: Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), section
-      1038.25 (PDF page 285)
+      1038.25
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=285
   - kind: agency-practice
-    citation: Rhode Island EOHHS hearing decision, docket 24-0806 (hearing of July 31, 2024) (PDF page 3)
+    citation: Rhode Island EOHHS hearing decision, docket 24-0806 (hearing of July 31, 2024)
     url: https://eohhsdocs.ri.gov/eohhs/docs/2024/24-806_Redacted.pdf#page=3
   readings:
     net-test: '1.15(E)(1)(b)(2): "The agency calculates the household''s total net monthly income and then compares the
