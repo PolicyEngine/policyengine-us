@@ -10,6 +10,11 @@ from policyengine_us.system import system
 JULY = "2026-07"
 JUNE = "2026-06"
 COUNTABLE = "medicaid_ltss_countable_income"
+SOURCES = [
+    COUNTABLE,
+    "medicaid_ltss_gross_earned_income",
+    "medicaid_ltss_gross_unearned_income",
+]
 
 
 def _situation(*rows):
@@ -169,3 +174,49 @@ def test_item_3_delete_situation_companion_clears_explicit_row():
     simulation.set_input(COUNTABLE, JULY, [500, 2_000])
     simulation.set_input(COUNTABLE, JULY, [700, 2_000])
     assert simulation.calculate(companion, JULY).tolist() == [700, 2_000]
+
+
+@pytest.mark.parametrize("source", SOURCES)
+def test_item_3_deleting_child_source_restores_inherited_rows(source):
+    companion = source + "_override"
+    parent = Simulation(
+        situation=_situation({companion: {JULY: 6_000}}, {source: {JULY: 2_000}})
+    )
+    child = parent.get_branch("ltss_child")
+    child.set_input(source, JULY, [500, 1_000])
+    assert child.calculate(companion, JULY).tolist() == [6_000, 1_000]
+    child.get_holder(source).delete_arrays(JULY, branch_name=child.branch_name)
+    assert child.calculate(companion, JULY).tolist() == [6_000, 2_000]
+    assert parent.calculate(companion, JULY).tolist() == [6_000, 2_000]
+
+
+@pytest.mark.parametrize("source", SOURCES)
+@pytest.mark.parametrize(
+    "amount, stored, residual",
+    [(2_000, 2_000, 0), (131_072.02, 131_072.015625, 0.004375)],
+)
+def test_item_3_equal_source_write_refills_deleted_companion(
+    source, amount, stored, residual
+):
+    companion = source + "_override"
+    simulation = Simulation(situation=_situation({}))
+    simulation.set_input(source, JULY, [amount])
+    simulation.set_input(companion, JULY, [6_000])
+    simulation.get_holder(companion).delete_arrays(JULY)
+    simulation.set_input(source, JULY, [amount])
+    values = simulation.calculate(companion, JULY).tolist()
+    residuals = simulation.calculate(companion + "_precision_residual", JULY).tolist()
+    assert (values, residuals) == ([stored], pytest.approx([residual]))
+
+
+def test_item_3_clone_copies_companion_mask_arrays():
+    companion = COUNTABLE + "_override"
+    original = Simulation(situation=_situation({COUNTABLE: {JULY: 2_000}}))
+    original.set_input(companion, JULY, [6_000])
+    clone = original.clone()
+    masks = original._ltss_explicit_companion_override_masks
+    clone_masks = clone._ltss_explicit_companion_override_masks
+    assert clone_masks.keys() == masks.keys()
+    for key, mask in masks.items():
+        assert clone_masks[key].tolist() == mask.tolist()
+        assert not np.shares_memory(clone_masks[key], mask)

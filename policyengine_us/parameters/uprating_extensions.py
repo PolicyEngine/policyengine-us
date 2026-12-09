@@ -1203,9 +1203,12 @@ def get_cms_spousal_impoverishment_multiplier(
 
     The statutory CSRA and MMMNA bases are adjusted by CPI-U growth from
     September 1988 to September before the eligibility year. CMS's annual
-    bulletins round this cumulative percentage to one decimal place before
-    applying it: the 2026 increase is 171.1%, giving a multiplier of 2.711.
-    This cumulative calculation avoids compounding rounded annual increases.
+    bulletins state this cumulative percentage to one decimal place: the 2026
+    increase is 171.1%, giving a multiplier of 2.711. This function serves only
+    the years after the last published standard, and rounds the percentage
+    only when federal.indexing.percentage_rounding_interval is positive (it is
+    0). This cumulative calculation avoids compounding rounded annual
+    increases.
 
     Published not-seasonally-adjusted Septembers take precedence. Beyond the
     last publication, the model's projected CPI-U growth is applied to that

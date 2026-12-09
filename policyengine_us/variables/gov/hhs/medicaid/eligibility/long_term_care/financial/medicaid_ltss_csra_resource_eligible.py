@@ -573,9 +573,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_abolished = bool(
             parameters(period).gov.abolitions.medicaid_ltss_csra
         ) or bool(getattr(var_obj, "is_neutralized", False))
+        # A direct medicaid_ltss_csra or medicaid_ltss_csra_override dollar
+        # input outranks medicaid_ltss_csra_cents, except on a Rhode Island row
+        # with a nonnegative medicaid_ltss_csra_override. There the order is
+        # exact cents, then the override, then the canonical dollar input, and
+        # csra64 carries the selected amount to both the initial limit and the
+        # transfer cap.
         has_csra_cents = (
             (csra_cents >= 0)
-            & ~direct_csra_override_mask
+            & (~direct_csra_override_mask | ri_csra_alias)
             & (not csra_abolished)
             & (not csra_reformed)
             & csra_df_mask

@@ -2620,6 +2620,35 @@ def install_ltss_mn_input_hooks():
         masks = sim.__dict__.setdefault("_ltss_explicit_companion_override_masks", {})
         masks[(variable_name, period, branch)] = mask
 
+    def _synthesized_companion(sim, var_name, period):
+        """The companion that a write to source ``var_name`` fills, or None."""
+        companion = _INCOME_COMPANION_BY_SOURCE.get(var_name)
+        if (
+            companion in sim.tax_benefit_system.variables
+            and (var_name != COUNTABLE_INCOME_VAR or _is_2026_or_later(period))
+            and not _is_var_reformed(
+                sim.tax_benefit_system, var_name, period_obj=period
+            )
+        ):
+            return companion
+        return None
+
+    def _companion_matches_source(sim, companion, period, branch, values):
+        """Whether every companion row that is not explicit holds ``values``."""
+        override = sim.get_holder(companion)
+        if override.variable.is_neutralized:
+            return True
+        explicit = _explicit_companion_mask(sim, override, period, branch)
+        if np.all(explicit):
+            return True
+        if period not in override.get_input_periods(branch_name=branch):
+            return False
+        current = override.get_array(period, branch_name=branch)
+        if current is None:
+            return False
+        synthesized = np.asarray(values).astype(np.float32)
+        return bool(np.all(explicit | (np.asarray(current) == synthesized)))
+
     _WATCHED_SET_INPUT_VARS = frozenset(
         set(PRECISION_RESIDUAL_MAP)
         | set(CARRY_FORWARD_VAR_BITS)
@@ -2800,6 +2829,16 @@ def install_ltss_mn_input_hooks():
             is_noop_write = bool(np.all(explicit))
             record_inherited_write = is_noop_write and not holder._stores(
                 p_norm_np, branch_name
+            )
+        # An equal source write is a no-op only while each companion row that
+        # is not explicit holds the source value; after the companion is
+        # deleted, the write fills it again.
+        noop_companion = (
+            _synthesized_companion(sim, var_name, p_norm_np) if is_noop_write else None
+        )
+        if noop_companion is not None and arr64 is not None:
+            is_noop_write = _companion_matches_source(
+                sim, noop_companion, p_norm_np, branch_name, arr64
             )
         result = set_input(holder, period, call_array, branch_name)
         if record_inherited_write:
@@ -3180,15 +3219,8 @@ def install_ltss_mn_input_hooks():
                     set_input(
                         abmk_holder, yr_abd, np.ones(n_p, dtype=bool), branch_name
                     )
-            companion = _INCOME_COMPANION_BY_SOURCE.get(var_name)
-            if (
-                companion in sim.tax_benefit_system.variables
-                and arr64 is not None
-                and (var_name != COUNTABLE_INCOME_VAR or _is_2026_or_later(period_obj))
-                and not _is_var_reformed(
-                    sim.tax_benefit_system, var_name, period_obj=period_obj
-                )
-            ):
+            companion = _synthesized_companion(sim, var_name, period_obj)
+            if companion is not None and arr64 is not None:
                 override = sim.get_holder(companion)
                 explicit = _explicit_companion_mask(
                     sim, override, period_obj, branch_name
@@ -3286,6 +3318,13 @@ def install_ltss_mn_input_hooks():
                 ):
                     del masks[key]
 
+        def _inherited_array(holder, month, branch):
+            """The array ``holder`` reads for ``month`` without ``branch``'s own."""
+            for name in holder._readable_branches(branch)[1:]:
+                if holder._stores(month, name):
+                    return holder._get_array_from_storage(month, name)
+            return None
+
         def _delete_synthesized_companion(sim, variable_name, period, branch):
             override = sim.get_holder(variable_name)
             precision_name = PRECISION_RESIDUAL_MAP[variable_name]
@@ -3294,6 +3333,7 @@ def install_ltss_mn_input_hooks():
                 if precision_name in sim.tax_benefit_system.variables
                 else None
             )
+            holders = [stored for stored in (override, precision) if stored is not None]
             for month in override.get_input_periods(branch_name=branch):
                 if not _period_matches_delete(month, period) or not override._stores(
                     month, branch
@@ -3302,17 +3342,32 @@ def install_ltss_mn_input_hooks():
                 explicit = _explicit_companion_mask(sim, override, month, branch)
                 if np.all(explicit):
                     continue
-                preserve_explicit = bool(np.any(explicit))
-                for stored in (override, precision):
-                    if stored is None:
-                        continue
+                # Rows synthesized on this branch revert to what the branch
+                # inherits, else to the unset default.
+                stored_rows = {}
+                for stored in holders:
+                    inherited = _inherited_array(stored, month, branch)
+                    stored_rows[stored.variable.name] = (
+                        stored._get_array_from_storage(month, branch),
+                        stored.variable.default_value
+                        if inherited is None
+                        else inherited,
+                    )
+                # A branch whose explicit rows repeat the rows it inherits
+                # deletes its own arrays and reads the inherited ones.
+                preserve_explicit = bool(np.any(explicit)) and not (
+                    _inherited_array(override, month, branch) is not None
+                    and all(
+                        values is None or bool(np.all(~explicit | (values == fallback)))
+                        for values, fallback in stored_rows.values()
+                    )
+                )
+                for stored in holders:
+                    values, fallback = stored_rows[stored.variable.name]
                     if preserve_explicit:
-                        values = stored._get_array_from_storage(month, branch)
                         if values is None:
                             continue
-                        updated = np.where(
-                            explicit, values, stored.variable.default_value
-                        )
+                        updated = np.where(explicit, values, fallback)
                         set_input(stored, month, updated, branch)
                     else:
                         orig_delete_arrays(stored, month, branch_name=branch)
@@ -4238,9 +4293,10 @@ def install_ltss_mn_input_hooks():
         if not force and getattr(dst_sim, "_ltss_meta_initialized", False):
             return
         if hasattr(src_sim, "_ltss_explicit_companion_override_masks"):
-            dst_sim._ltss_explicit_companion_override_masks = dict(
-                src_sim._ltss_explicit_companion_override_masks
-            )
+            dst_sim._ltss_explicit_companion_override_masks = {
+                key: np.array(mask, dtype=bool, copy=True)
+                for key, mask in src_sim._ltss_explicit_companion_override_masks.items()
+            }
         if (
             not getattr(src_sim, "_ltss_ever_computed", False)
             and not getattr(src_sim, "_ltss_has_any_input", False)

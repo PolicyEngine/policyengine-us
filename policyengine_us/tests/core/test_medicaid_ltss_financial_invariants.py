@@ -6941,7 +6941,7 @@ def test_batch4_round23_regressions():
         }
 
     # 1a (Round-23 P1). Two-person Dec axis sweep where only p2 has a Dec input:
-    # p1 swept [0, 1] -> [$168,780, $168,780, $162,660, $168,780].
+    # p1 swept [0, 1] -> [$168,720, $168,720, $162,660, $168,720].
     sit_axis_p2 = _two_nm_people(p2_has_dec=True)
     sit_axis_p2["axes"] = [
         [
@@ -6974,7 +6974,7 @@ def test_batch4_round23_regressions():
     )
 
     # 1c (Round-23 P1). Warm branch writing [True, False] (same inherited values as parent)
-    # must immediately invalidate cached $168,780 -> [$162,660, $168,780] and stay consistent
+    # must immediately invalidate cached $168,720 -> [$162,660, $168,720] and stay consistent
     # after drop_computed_arrays().
     sim_warm = _batch4_sim(situation=_two_nm_people(p2_has_dec=True))
     np.testing.assert_allclose(
@@ -7258,7 +7258,7 @@ def test_batch4_round24_regressions():
         )
         csra_2027 = sim_tup.calculate("medicaid_ltss_csra", "2027-01")
         # Axis point 1 has a=True in Dec 2026 -> $162,660 persists in Jan 2027;
-        # b never had Dec True -> $168,780 in Jan 2027.
+        # b never had Dec True -> $168,720 in Jan 2027.
         assert float(csra_2027[2]) == pytest.approx(162_660, abs=0.01)
         assert float(csra_2027[3]) == pytest.approx(168_720, abs=0.01)
 
@@ -26672,7 +26672,7 @@ def test_batch6_round47_regressions():
         [95_000.0, 50_000.0], abs=0.01
     )
     assert bool(sim_6.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
-    # R49 P2 #2a: Clearing cents award to -1 restores statutory $32,532 (not $0) alongside unrelated dollar override.
+    # R49 P2 #2a: Clearing cents award to -1 restores the published federal $32,532 minimum (not $0) alongside unrelated dollar override.
     sim_6.set_input("medicaid_ltss_csra_cents", PERIOD, [-1, -1])
     assert list(sim_6.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
         [32_532, 50_000.0], abs=0.01

@@ -20907,20 +20907,32 @@ candidates:
   years:
     from: 1990
     type: calendar
-  question: For federal spousal impoverishment standards indexed under 42 U.S.C. section 1396r-5(g) for service years after 1989 (including 2020, 2026, and 2027), do the direct statutory BLS September-to-September CPI-U formula values without extra-statutory 0.1% intermediate percentage rounding ($25,718.76/$128,593.82/$3,214.85 in 2020; $32,534.22/$162,671.12/$4,066.78 in 2026; $33,750.25/$168,751.25/$4,218.78 in 2027) or CMS Informational Bulletin figures applying 0.1% intermediate rounding ($25,728/$128,640/$3,216.00 in 2020; $32,532/$162,660/$4,066.50 in 2026; $33,744/$168,720/$4,218.00 in 2027) govern?
+  question: For the federal spousal impoverishment standards indexed under 42 U.S.C. section 1396r-5(g) for calendar years after 1989 (including 2020, 2026, and 2027), do the amounts from the direct ratio of the BLS September CPI-U to the September 1988 index, with no intermediate rounding of the percentage ($25,718.76/$128,593.82/$3,214.85 in 2020; $32,534.22/$162,671.12/$4,066.78 in 2026; $33,750.25/$168,751.25/$4,218.78 in 2027), or the CMS Informational Bulletin amounts, which apply a cumulative percentage stated to one-tenth of a percentage point ($25,728/$128,640/$3,216.00 in 2020; $32,532/$162,660/$4,066.50 in 2026; $33,744/$168,720/$4,218.00 in 2027), govern?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(g) (indexing CSRA minimum/maximum and MMMNA maximum by direct BLS CPI-U percentage increase from Sept. 1988 to Sept. of preceding year without intermediate rounding)
+    citation: 42 U.S.C. section 1396r-5(g) (the $1,500 MMMNA cap in (d)(3)(C) and the $12,000 and $60,000 CSRA amounts in (f)(2)(A) are "increased by the same percentage as the percentage increase" in the CPI-U for all urban consumers between September 1988 and the September before the calendar year)
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
   - kind: guidance
-    citation: CMS Informational Bulletins, SSI and Spousal Impoverishment Standards (June 24, 2020, p. 2; April 27, 2026, p. 2; November 24, 2026, p. 3)
+    citation: CMS CMCS Informational Bulletin, Updated 2020 SSI and Spousal Impoverishment Standards (June 24, 2020), p. 2 (CPI increase since September 1988 of 114.4%)
+    url: https://www.medicaid.gov/sites/default/files/Federal-Policy-Guidance/Downloads/cib062420-new.pdf#page=2
+  - kind: guidance
+    citation: CMS CMCS Informational Bulletin, Updated 2026 SSI and Spousal Impoverishment Standards (April 27, 2026), p. 2 (CPI increase since September 1988 of 171.1%)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: guidance
+    citation: CMS CMCS Informational Bulletin, 2027 SSI, Spousal Impoverishment, and Medicare Savings Program Resource Standards (November 24, 2026), p. 3 (CPI increase since September 1988 of 181.2%)
     url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook section 18.4.3, Calculate the Community Spouse Asset Share (maximum community spouse asset share of $162,660)
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/18/18.4.htm
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook section 39.4.4 (community spouse income allocation maximum of $4,066.50, effective January 1, 2026)
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm#39.4.4
   readings:
-    statute: 42 U.S.C. section 1396r-5(g) increases the $12,000 minimum CSRA, $60,000 maximum CSRA, and $1,500 maximum MMMNA by the exact BLS CPI-U (CUUR0000SA0) ratio between September 1988 (119.8) and September of the preceding year without extra-statutory intermediate percentage rounding; rounding final dollar amounts to cents yields $25,718.76/$128,593.82/$3,214.85 in 2020 (256.759 / 119.8), $32,534.22/$162,671.12/$4,066.78 in 2026 (324.800 / 119.8), and $33,750.25/$168,751.25/$4,218.78 in 2027 (336.940 / 119.8), and the same direct unrounded ratio applies to projected years 2028+.
-    other: CMS Informational Bulletins round the cumulative CPI-U percentage increase to one-tenth of a percentage point (0.1%) before multiplying statutory bases (and published 181.2% for 2027 despite 181.252...%), yielding $25,728/$128,640/$3,216.00 (2020), $32,532/$162,660/$4,066.50 (2026), and $33,744.00/$168,720.00/$4,218.00 (2027).
-  example: For a 2026 initial couple in Arizona, Tennessee, or New Mexico with a $400,000 onset snapshot and $164,665 combined countable resources ($2,000 own + $162,665 community spouse), direct 42 U.S.C. section 1396r-5(g) yields a $162,671.12 CSRA cap (limit $164,671.12 -> eligible, while $164,675 fails), whereas CMS's 0.1%-rounded bulletin yields $162,660 (limit $164,660 -> ineligible); similarly, in 2027 direct statute yields $33,750.25/$168,751.25/$4,218.78 vs CMS $33,744/$168,720/$4,218.00, and in 2020 direct statute yields $25,718.76/$128,593.82 vs CMS $25,728/$128,640.
+    statute: 42 U.S.C. section 1396r-5(g) increases the $12,000 minimum CSRA, $60,000 maximum CSRA, and $1,500 maximum MMMNA by the same percentage as the increase in the BLS CPI-U (CUUR0000SA0) from September 1988 (119.8) to September of the preceding year. Read as the exact index ratio, with no intermediate rounding of the percentage and the final amounts rounded to cents, it yields $25,718.76/$128,593.82/$3,214.85 in 2020 (256.759 / 119.8), $32,534.22/$162,671.12/$4,066.78 in 2026 (324.800 / 119.8), and $33,750.25/$168,751.25/$4,218.78 in 2027 (336.940 / 119.8); the same ratio gives the amounts for years CMS has not published.
+    other: CMS Informational Bulletins state the cumulative CPI increase since September 1988 to one-tenth of a percentage point (114.4% for 2020, 171.1% for 2026, and 181.2% for 2027, where the September index ratios give 114.32%, 171.12%, and 181.25%) and publish amounts equal to the statutory bases increased by that stated percentage, $25,728/$128,640/$3,216.00 (2020), $32,532/$162,660/$4,066.50 (2026), and $33,744/$168,720/$4,218.00 (2027). The stated percentage is not always the ratio rounded to the nearest tenth, since 114.4% for 2020 is above 114.3% and 181.2% for 2027 is below 181.3%.
+  example: For a 2026 initial couple in Arizona, Tennessee, or New Mexico with a $400,000 onset snapshot and $164,665 combined countable resources ($2,000 own + $162,665 community spouse), the direct ratio yields a $162,671.12 CSRA cap (limit $164,671.12 -> eligible, while $164,675 fails), whereas the CMS bulletin yields $162,660 (limit $164,660 -> ineligible); similarly, in 2027 the direct ratio yields $33,750.25/$168,751.25/$4,218.78 vs CMS $33,744/$168,720/$4,218.00, and in 2020 the direct ratio yields $25,718.76/$128,593.82 vs CMS $25,728/$128,640.
   pe_us:
-    follows: conflicting-source
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/minimum.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/maximum.yaml
@@ -20929,8 +20941,9 @@ candidates:
     - policyengine_us/parameters/uprating_extensions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
+    - https://github.com/PolicyEngine/policyengine-us/pull/12027
   state: ruled
-  note: Use published federal spousal standards when available. Project later years from the statutory CPI-U ratio until CMS publishes their standards.
+  note: PolicyEngine uses the published federal standards for 1990 through 2027 and projects later years from the statutory CPI-U ratio until CMS publishes their standards. Section 1396r-5(g) increases the amounts "by the same percentage as the percentage increase" in the CPI-U and does not say to what precision that percentage is computed. The text and the canons do not settle that, so under the repository's source-conflict rule the model follows the administering agency's reading, the standards CMS publishes, which state manuals apply (Wisconsin MEH sections 18.4.3 and 39.4.4 use the $162,660 and $4,066.50 maximums for 2026). PR 11754 used the direct ratio for every year; PR 12027 uses the published amounts for each year they exist.
 - id: us-az:medicaid-ltss-imd-age-21-continuation-exception
   program: medicaid-ltss
   years:
