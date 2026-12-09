@@ -125,6 +125,12 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "nm_medicaid_ltss_prior_csra_award_precision_residual",
 }
 
+# These amounts classify dispositions reported for a specific tax year.
+ANNUAL_GAIN_CLASSIFICATION_INPUTS = {
+    "long_term_noninvestment_capital_gains",
+    "short_term_noninvestment_capital_gains",
+}
+
 
 def _is_float_dollar_input(variable) -> bool:
     return (
@@ -138,6 +144,7 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in ANNUAL_GAIN_CLASSIFICATION_INPUTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
         )
