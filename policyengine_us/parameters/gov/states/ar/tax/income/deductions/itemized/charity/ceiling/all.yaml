@@ -1,0 +1,12 @@
+description: Arkansas limits cash gifts to public charities to this fraction of Arkansas adjusted gross income.
+metadata:
+  unit: /1
+  period: year
+  label: Arkansas cash contribution limit
+  reference:
+    - title: Arkansas Act 870 of 2019, § 5 (Ark. Code § 26-51-419(a)(1))
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf
+    - title: 26 U.S.C. § 170(b)(1)(A) and (G)(i), 2018 edition
+      href: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+values:
+  2026-01-01: 0.5
