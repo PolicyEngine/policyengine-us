@@ -1041,3 +1041,52 @@
     # Oregon's aged term reads false and the all-ages flag reads true at
     # 2024-01-01.
     is_medicaid_immigration_status_eligible: true
+
+# Vermont's Immigrant Health Insurance Plan covers only residents "who are
+# otherwise uninsured" (33 V.S.A. 2092(b)), so other health coverage closes the
+# state-funded route. Cases 36 through 43 have no other coverage.
+- name: Case 65, undocumented 8-year-old in Vermont with employer-sponsored insurance fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    has_esi: true
+    state_code: VT
+  output:
+    # 8 < 19, but the child is insured.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 66, pregnant undocumented 30-year-old in Vermont with employer-sponsored insurance fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: true
+    has_esi: true
+    state_code: VT
+  output:
+    # Vermont's pregnancy term reads true at 2023-01-01, but the person is
+    # insured.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 67, citizen 8-year-old in Vermont with employer-sponsored insurance passes the Medicaid immigration test.
+  period: 2023
+  input:
+    immigration_status: CITIZEN
+    age: 8
+    has_esi: true
+    state_code: VT
+  output:
+    # The federal test has no insurance condition.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 68, undocumented 8-year-old in Rhode Island with employer-sponsored insurance passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    has_esi: true
+    state_code: RI
+  output:
+    # The insurance condition is Vermont's alone: 8 < 19.
+    is_medicaid_immigration_status_eligible: true

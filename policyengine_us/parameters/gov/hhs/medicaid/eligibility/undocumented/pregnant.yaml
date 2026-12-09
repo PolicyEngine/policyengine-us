@@ -449,9 +449,9 @@ VT:
   # state funds. 2021 Act 48, section 4(b), starts it on July 1, 2022. Vermont
   # has no CHIP unborn-child option in gov.hhs.chip.fcep.income_limit. The
   # formula applies the state's postpartum period, 12 months from April 1,
-  # 2023.
-  # Not modeled: the condition that the person is otherwise uninsured, and the
-  # rule's exclusion of long-term services and supports.
+  # 2023. The Medicaid immigration test applies the condition that the person
+  # is otherwise uninsured through vt_ihip_has_disqualifying_health_coverage.
+  # Not modeled: the rule's exclusion of long-term services and supports.
   2021-01-01: false
   2022-07-01: true
 VA:
