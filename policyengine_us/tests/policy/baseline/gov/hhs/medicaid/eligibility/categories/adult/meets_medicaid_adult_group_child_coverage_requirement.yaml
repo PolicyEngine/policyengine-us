@@ -677,7 +677,9 @@
 
 # New York's statute (N.Y. Social Services Law 366(1)(b)(1)(v)) and Alaska's
 # Adult Group page (AK-15-0006) set the age at under 21. Each household is
-# Case 5's with the student aged 20.
+# Case 5's with the student aged 20. In Alaska the parent's $1,000 Permanent
+# Fund Dividend also counts as income, and $25,000 is 92% of Alaska's 2026
+# poverty guideline for two people ($19,950 + $7,100 = $27,050).
 - name: Case 10, parents of an uninsured 20-year-old in New York and Alaska fail the requirement.
   period: 2026
   input:
@@ -761,7 +763,10 @@
 # Hawaii's Adult Group page (HI-13-0007-MM1) selects under 21. Hawaii
 # Administrative Rules 17-1718-10(b), effective November 10, 2016, sets the
 # age at under 19. The model reads the age at the start of the year, so 2016
-# is the last year at under 21 and 2017 the first at under 19.
+# is the last year at under 21 and 2017 the first at under 19. $24,000 is
+# 130% of Hawaii's poverty guideline for two people in 2016 ($18,430) and
+# 129% in 2017 ($13,860 + $4,810 = $18,670), under the adult group's 138%
+# limit.
 - name: Case 12, a Hawaii parent of an uninsured 20-year-old fails the requirement in 2016.
   period: 2016
   input:
