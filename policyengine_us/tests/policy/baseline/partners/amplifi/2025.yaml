@@ -1,3 +1,4 @@
+# Test only: checks the partner API Slack notice. Do not merge.
 - name: amplifi_2025 (2025)
   period: 2025
   absolute_error_margin: 0.1
