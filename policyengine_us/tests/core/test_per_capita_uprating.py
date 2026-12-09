@@ -1056,6 +1056,114 @@ def test_the_us_uprating_factor_rejects_a_scoring_only_series(by_per_capita_name
     assert f"Variable stub uprates by {path}" in str(error.value)
 
 
+def test_a_non_string_uprating_is_left_to_core():
+    """Core sets ``uprating`` as a string. Anything else fails inside the
+    helper's ``try``, as it did before the check, giving no uprating."""
+    factor = _core_uprating_factor(
+        system.parameters,
+        3,
+        instant(f"{BASE_YEAR}-01-01"),
+        instant(f"{BASE_YEAR + 1}-01-01"),
+    )
+    assert factor == 1.0
+
+
+def _build_with_core_builder(policy, situation):
+    from policyengine_core.simulations import SimulationBuilder
+
+    return SimulationBuilder().build_from_dict(policy, situation)
+
+
+def _build_with_core_simulation(policy, situation):
+    return CoreSimulation(tax_benefit_system=policy, situation=situation)
+
+
+@pytest.mark.parametrize(
+    "build", [_build_with_core_builder, _build_with_core_simulation]
+)
+def test_cores_own_simulation_classes_check_uprating_too(monkeypatch, build):
+    """Core's ``SimulationBuilder``, which the YAML test runner uses, and
+    core's ``Simulation`` build core's own class, without
+    ``ScoringOnlyUpratingCheck``. Given a core ``Reform`` of the US system,
+    calculating a variable that uprates by a marked series must still raise,
+    while one that uprates by CPI-U still uprates."""
+    module = types.ModuleType("scoring_only_core_builder_reform")
+    module.Reform = _UprateByCpiAndByScoringOnlyCount
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    policy = system.apply_reform(f"{module.__name__}.Reform")
+    simulation = build(
+        policy,
+        _one_adult(
+            cpi_uprated_income={BASE_YEAR: 1_000},
+            scoring_only_uprated_income={BASE_YEAR: 1_000},
+        ),
+    )
+    assert not isinstance(simulation, ScoringOnlyUpratingCheck)
+    assert simulation.calculate("cpi_uprated_income", BASE_YEAR + 1)[0] == (
+        pytest.approx(1_000 * _growth(CPI_U, BASE_YEAR + 1))
+    )
+    with pytest.raises(ValueError) as error:
+        simulation.calculate("scoring_only_uprated_income", BASE_YEAR + 1)
+    assert (
+        f"Variable scoring_only_uprated_income uprates by {OASDI_SCORING_ONLY[0]}"
+        in str(error.value)
+    )
+
+
+LTCI_INCOME = "medicaid_ltss_long_term_care_insurance_income"
+
+
+def test_long_term_care_insurance_sync_raises_before_it_swallows_errors():
+    """Storing long-term care insurance income resynchronizes later months
+    by the variable's ``uprating`` inside a handler that swallows every
+    error, so the check runs before it."""
+
+    class medicaid_ltss_long_term_care_insurance_income(Variable):
+        # Core's update_variable keeps every other attribute of the original.
+        uprating = CPI_U
+
+    class _LtciByCpi(Reform):
+        def apply(self):
+            self.update_variable(medicaid_ltss_long_term_care_insurance_income)
+
+    simulation = Simulation(situation=_one_adult())
+    # Registered through the country loader, which accepts CPI-U.
+    simulation.apply_reform(_LtciByCpi)
+    variable = simulation.tax_benefit_system.variables[LTCI_INCOME]
+    assert variable is not system.variables[LTCI_INCOME]
+    variable.uprating = OASDI_SCORING_ONLY[0]
+    with pytest.raises(ValueError) as error:
+        simulation.set_input(LTCI_INCOME, f"{BASE_YEAR}-01", [100])
+    assert f"Variable {LTCI_INCOME} uprates by {OASDI_SCORING_ONLY[0]}" in str(
+        error.value
+    )
+
+
+def test_dataset_extension_checks_the_per_capita_series_it_uses():
+    """A column uprated by an unmarked national total grows by the total's
+    per-capita sibling, so a marked sibling must raise too."""
+    from policyengine_core.parameters import (
+        ParameterNode,
+        propagate_parameter_metadata,
+    )
+
+    values = {"values": {f"{BASE_YEAR}-01-01": 100.0, f"{BASE_YEAR + 1}-01-01": 110.0}}
+    marked = {**values, "metadata": {"national_total": False}}
+    soi = {"employment_income": values, "employment_income_per_capita": marked}
+    tree = propagate_parameter_metadata(
+        ParameterNode("", data={"calibration": {"gov": {"irs": {"soi": soi}}}})
+    )
+    assert is_national_total_path(SOI_EMPLOYMENT, tree)
+    with pytest.raises(ValueError) as error:
+        _resolve_uprating_parameter(
+            tree, SOI_EMPLOYMENT, user="Column employment_income"
+        )
+    assert (
+        f"Column employment_income uprates by {per_capita_path(SOI_EMPLOYMENT)}"
+        in str(error.value)
+    )
+
+
 @pytest.mark.parametrize("path", [CMS_MOOP, CMS_ESI, CMS_DIRECT_PURCHASE, CMS_PART_B])
 def test_per_person_rates_are_classified(path):
     """CMS per-capita and per-enrollee series are per-person rates: neither

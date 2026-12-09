@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache, wraps
 from pathlib import Path
+from policyengine_core.reforms import Reform as CoreReform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
@@ -192,8 +193,10 @@ def _core_uprating_factor(
 ):
     if not uprating_path or parameters is None:
         return 1.0
-    # Outside the try below, which turns any failure into no uprating.
-    check_no_scoring_only_uprating(parameters, {user: uprating_path})
+    # Outside the try below, which turns any failure into no uprating. Core
+    # sets ``uprating`` as a string; anything else fails in the try, as before.
+    if isinstance(uprating_path, str):
+        check_no_scoring_only_uprating(parameters, {user: uprating_path})
     try:
         from policyengine_core.simulations import simulation as _pe_sim_mod
 
@@ -4065,26 +4068,36 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
-class ScoringOnlyUpratingCheck:
-    """Check a variable's ``uprating`` each time it is calculated.
+def _check_calculated_uprating(policy, variable_name):
+    """Raise if ``variable_name`` uprates by a scoring-only series.
 
-    Core reads ``uprating`` only while it calculates, so this check holds
+    Reads the tree without the copy-on-write barrier, so it clones nothing.
+    Core sets ``uprating`` as a string; anything else is left to core.
+    """
+    uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+    if isinstance(uprating, str) and uprating:
+        check_no_scoring_only_uprating(
+            parameters_without_detaching(policy),
+            {f"Variable {variable_name}": uprating},
+        )
+
+
+class ScoringOnlyUpratingCheck:
+    """Check a variable's ``uprating`` each time core calculates it afresh.
+
+    Core reads ``uprating`` only in ``_calculate``, so this check holds
     whatever registered the variable or set its ``uprating``. Registration
     through ``CountryTaxBenefitSystem.load_variable`` is checked already, but
     a core ``Reform`` instance, such as the one ``apply_reform`` returns for a
     reform's import path, registers variables through core's own loader, and
-    a simulation accepts that system. The check reads the tree without the
-    copy-on-write barrier, so it clones nothing.
+    a simulation accepts that system. A result core already holds is returned
+    without calculating, as for any change to a variable after calculation.
+    Core's own simulation classes get the same check from
+    ``_install_scoring_only_uprating_check``.
     """
 
     def _calculate(self, variable_name, *args, **kwargs):
-        policy = self.tax_benefit_system
-        uprating = getattr(policy.variables.get(variable_name), "uprating", None)
-        if uprating:
-            check_no_scoring_only_uprating(
-                parameters_without_detaching(policy),
-                {f"Variable {variable_name}": uprating},
-            )
+        _check_calculated_uprating(self.tax_benefit_system, variable_name)
         return super()._calculate(variable_name, *args, **kwargs)
 
 
@@ -4739,6 +4752,9 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     # set_input, matching Core's natural carry-forward and uprating on isolated rows.
     ltci_key = "medicaid_ltss_long_term_care_insurance_income"
     if variable_name == ltci_key:
+        # The sync below uprates by the variable's ``uprating`` and swallows
+        # every error, so check that path first.
+        _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
         try:
             import numpy as np
 
@@ -6365,6 +6381,42 @@ def _install_ltss_core_delete_hook():
 
 
 _install_ltss_core_delete_hook()
+
+
+def _is_us_system(system):
+    """Whether ``system`` is this package's system or a core ``Reform`` of one."""
+    while isinstance(system, CoreReform):
+        system = system.baseline
+    return isinstance(system, CountryTaxBenefitSystem)
+
+
+def _install_scoring_only_uprating_check():
+    """Check ``uprating`` on core's own simulation classes too.
+
+    Core's ``SimulationBuilder`` (which the YAML test runner uses), its
+    ``Simulation`` and ``Microsimulation`` and ``IndividualSim`` calculate a
+    US system, or a core ``Reform`` of one, without
+    ``ScoringOnlyUpratingCheck``. This runs the same check for them, and
+    skips this package's classes, which run it already. Installed after the
+    package's other ``_calculate`` patches, so it runs before them.
+    """
+    original = CoreSimulation._calculate
+    if getattr(original, "_checks_scoring_only_uprating", False):
+        return
+
+    @wraps(original)
+    def _calculate(self, variable_name, *args, **kwargs):
+        if not isinstance(self, ScoringOnlyUpratingCheck) and _is_us_system(
+            self.tax_benefit_system
+        ):
+            _check_calculated_uprating(self.tax_benefit_system, variable_name)
+        return original(self, variable_name, *args, **kwargs)
+
+    _calculate._checks_scoring_only_uprating = True
+    CoreSimulation._calculate = _calculate
+
+
+_install_scoring_only_uprating_check()
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

@@ -251,13 +251,15 @@ def _resolve_uprating_parameter(parameters, path, user="A dataset column"):
     that holds the total but not its sibling raises: falling back to the
     total would quietly count population growth twice. A series marked
     ``national_total: false``, a count or an average kept for scoring, raises
-    too: the column would otherwise grow with a head count or an average.
-    ``user`` names the column in that error.
+    too: the column would otherwise grow with a head count or an average. So
+    does a national total whose per-capita sibling, the series the column
+    grows by, is so marked. ``user`` names the column in that error.
     """
     check_no_scoring_only_uprating(parameters, {user: path})
     if is_national_total_path(path, parameters):
         if _resolve_parameter(parameters, path) is None:
             return None
+        check_no_scoring_only_uprating(parameters, {user: per_capita_path(path)})
         per_capita = _resolve_parameter(parameters, per_capita_path(path))
         if per_capita is None:
             raise ValueError(

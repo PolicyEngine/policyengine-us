@@ -32,9 +32,13 @@ metadata. It is never divided by population, and nothing may uprate by it:
   (``CountryTaxBenefitSystem.load_variable``);
 - calculating a variable that uprates by it raises, however it was registered
   or its ``uprating`` set, including on a core ``Reform`` instance, which
-  registers variables through core's own loader
-  (``ScoringOnlyUpratingCheck`` in ``system.py``);
-- dataset extension rejects a column that uprates by it.
+  registers variables through core's own loader, and on core's own
+  simulation classes, such as the ones core's ``SimulationBuilder`` and the
+  YAML test runner build (``ScoringOnlyUpratingCheck`` and
+  ``_install_scoring_only_uprating_check`` in ``system.py``). A result core
+  already holds is returned without calculating;
+- dataset extension rejects a column that uprates by it, or by a national
+  total whose per-capita sibling is marked.
 """
 
 import math
