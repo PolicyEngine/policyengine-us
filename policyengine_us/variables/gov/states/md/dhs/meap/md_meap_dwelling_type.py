@@ -13,6 +13,7 @@ class md_meap_dwelling_type(Variable):
     default_value = MDMEAPDwellingType.STANDARD
     entity = SPMUnit
     definition_period = YEAR
+    defined_for = StateCode.MD
     label = "Maryland MEAP dwelling arrangement"
     reference = (
         "https://dhs.maryland.gov/documents/OHEP/Advisory%20Board/FY26-MEAP-Benefit-Matrix-2-1-1.pdf",

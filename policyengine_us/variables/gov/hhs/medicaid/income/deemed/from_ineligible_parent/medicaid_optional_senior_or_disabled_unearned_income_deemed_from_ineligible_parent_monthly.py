@@ -69,7 +69,11 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person, period, ineligible_parent
         )
         earned = person("ssi_earned_income", period)
-        unearned = person("ssi_unearned_income", period)
+        # A state that counts the interest and dividends SSI excludes counts
+        # a parent's too. Connecticut deems "the deemor's gross unearned
+        # income" (UPM 5020.70), which UPM 5020.75 C applies to medical
+        # assistance.
+        unearned = person("medicaid_senior_or_disabled_unearned_income", period)
 
         prereduction_parental_earned_income = eligible_child * tax_unit.sum(
             earned * ineligible_parent
