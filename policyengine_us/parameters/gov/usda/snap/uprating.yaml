@@ -1,6 +1,21 @@
-description: The US sets SNAP benefits at the Thrifty Food Plan each year, updating in October. This approximates that uprating via CPI-U.
+description: The US sets SNAP benefits at the Thrifty Food Plan each year, updating in October; this June CPI-U index approximates that uprating. It is also the index that adjusts the SNAP resource limits each October.
 values:
-  # Actuals from June of each year.
+  # Actuals from June of each year (BLS CUUR0000SA0, as in gov.bls.cpi.cpi_u).
+  # The 2007-2019 values give the resource limits' June 2007 base
+  # (7 U.S.C. 2014(g)(1)(B)).
+  2007-10-01: 208.352 # 2007-06.
+  2008-10-01: 218.815 # 2008-06.
+  2009-10-01: 215.693 # 2009-06.
+  2010-10-01: 217.965 # 2010-06.
+  2011-10-01: 225.722 # 2011-06.
+  2012-10-01: 229.478 # 2012-06.
+  2013-10-01: 233.504 # 2013-06.
+  2014-10-01: 238.343 # 2014-06.
+  2015-10-01: 238.638 # 2015-06.
+  2016-10-01: 241.018 # 2016-06.
+  2017-10-01: 244.955 # 2017-06.
+  2018-10-01: 251.989 # 2018-06.
+  2019-10-01: 256.143 # 2019-06.
   2020-10-01: 257.797 # 2020-06.
   2021-10-01: 271.696 # 2021-06.
   2022-10-01: 296.311 # 2022-06.
@@ -30,6 +45,8 @@ metadata:
       href: https://www.law.cornell.edu/uscode/text/7/2012#u_3_C
     - title: 7 U.S. Code § 2012(u)(4) (2023 edition, before Pub. L. 119-21)
       href: https://www.govinfo.gov/content/pkg/USCODE-2023-title7/html/USCODE-2023-title7-chap51-sec2012.htm
+    - title: 7 U.S. Code § 2014(g)(1)(B)
+      href: https://www.law.cornell.edu/uscode/text/7/2014#g_1_B
     - title: 7 CFR 273.10(e)(4)(ii)
       href: https://www.ecfr.gov/current/title-7/part-273/section-273.10#p-273.10(e)(4)(ii)
     - title: BLS Consumer Price Index for All Urban Consumers (CPI-U), all items, U.S. city average, not seasonally adjusted (CUUR0000SA0)
