@@ -23,6 +23,7 @@ class ks_exemptions(Variable):
             ["ks_disabled_veteran_exemptions_eligible_person"],
         )
         veterans_exemption_amount = veteran_exemptions_count * p.disabled_veteran.base
+        unborn_child_amount = tax_unit("ks_unborn_child_exemptions", period)
 
         if p.by_filing_status.in_effect:
             filing_status = tax_unit("filing_status", period)
@@ -54,6 +55,11 @@ class ks_exemptions(Variable):
                 + dependent_amount
                 + veterans_exemption_amount
                 + head_of_household_additional_amount
+                + unborn_child_amount
             )
         exemptions_count = tax_unit("ks_count_exemptions", period)
-        return exemptions_count * p.consolidated.amount + veterans_exemption_amount
+        return (
+            exemptions_count * p.consolidated.amount
+            + veterans_exemption_amount
+            + unborn_child_amount
+        )

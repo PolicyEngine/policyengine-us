@@ -1,0 +1,20 @@
+description: Kansas provides a personal exemption for each dependent born during the tax year and for each stillbirth if this is true.
+values:
+  0000-01-01: false
+  2025-01-01: true
+
+metadata:
+  period: year
+  unit: bool
+  label: Kansas unborn child exemption in effect
+  reference:
+    - title: K.S.A. 79-32,121(a)(4)
+      href: https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html
+    - title: Kansas Notice 25-07 Changes to individual income tax personal exemptions
+      href: https://www.ksrevenue.gov/taxnotices/notice25-07.pdf#page=1
+    - title: 2025 Form K-40 instructions, Additional Exemptions
+      href: https://www.ksrevenue.gov/pdf/ip25.pdf#page=6
+    - title: 2026 Form K-40 instructions, Additional Exemptions
+      href: https://www.ksrevenue.gov/pdf/ip26.pdf#page=6
+    - title: 2026 Form K-40
+      href: https://www.ksrevenue.gov/pdf/ip26.pdf#page=19

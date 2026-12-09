@@ -1,0 +1,98 @@
+- name: 2026 joint return with a child born during the year
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 30
+      parent2:
+        age: 30
+      newborn:
+        age: 0
+      older_child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, newborn, older_child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent1, parent2, newborn, older_child]
+        state_name: KS
+  output:
+    # K.S.A. 79-32,121(a)(4)(A): one extra $2,320 for the dependent born in
+    # the year.
+    ks_unborn_child_exemptions: 2_320
+    # $18,320 + 2 x $2,320 dependents + $2,320 newborn.
+    ks_exemptions: 25_280
+
+- name: 2024 has no exemption for a child born during the year
+  period: 2024
+  input:
+    people:
+      parent1:
+        age: 30
+      parent2:
+        age: 30
+      newborn:
+        age: 0
+      older_child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, newborn, older_child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent1, parent2, newborn, older_child]
+        state_name: KS
+  output:
+    # HB 2062 added the exemption from tax year 2025 (Notice 25-07).
+    ks_unborn_child_exemptions: 0
+    ks_exemptions: 22_960
+
+- name: 2025 single filer with a stillbirth
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 28
+    tax_units:
+      tax_unit:
+        members: [parent]
+        filing_status: SINGLE
+        tax_unit_stillborn_children: 1
+    households:
+      household:
+        members: [parent]
+        state_name: KS
+  output:
+    # K.S.A. 79-32,121(a)(4)(B): $2,320 for the stillbirth.
+    ks_unborn_child_exemptions: 2_320
+    # $9,160 + $2,320.
+    ks_exemptions: 11_480
+
+- name: 2026 return that can be claimed elsewhere gets no newborn exemption
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 20
+        claimed_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      newborn:
+        age: 0
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, newborn]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [parent, newborn]
+        state_name: KS
+  output:
+    # The return has no (a)(3) dependents, so (a)(4)(A) adds nothing.
+    ks_unborn_child_exemptions: 0
+    ks_exemptions: 9_160
