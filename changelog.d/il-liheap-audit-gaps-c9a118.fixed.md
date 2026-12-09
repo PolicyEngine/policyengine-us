@@ -1,1 +1,1 @@
-Stop capping the Illinois LIHEAP two-vendor natural gas and propane totals at the heating fuel bill.
+Stop capping Illinois LIHEAP matrix totals at the heating bill for households that report their heating type.

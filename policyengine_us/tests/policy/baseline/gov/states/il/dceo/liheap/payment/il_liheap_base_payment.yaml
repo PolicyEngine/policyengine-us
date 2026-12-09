@@ -16,8 +16,8 @@
         members: [person1]
         state_code: IL
   output:
-    # Bracket 1 (0-50% FPL), size 1, nat gas -> $1,260
-    # min(1,260, 2,000) = 1,260
+    # Bracket 1 (0-50% FPL), size 1, nat gas TOTAL -> $1,260
+    # The two-vendor TOTAL is not capped at the expense.
     il_liheap_base_payment: 1_260
 
 - name: Case 2, all electric fuel type.
@@ -39,7 +39,7 @@
         state_code: IL
   output:
     # Bracket 2, size 1, all electric -> $530
-    # min(530, 1,000) = 530
+    # heating_type is unspecified, so the legacy cap applies: min(530, 1,000) = 530
     il_liheap_base_payment: 530
 
 - name: Case 3, propane fuel oil two-vendor total is not capped at the propane bill.
@@ -93,7 +93,7 @@
     il_liheap_heating_type: CASH
     il_liheap_base_payment: 170
 
-- name: Case 5, low heating expenses cap benefit.
+- name: Case 5, low heating expenses cap the all-electric benefit when heating_type is unspecified.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -113,6 +113,7 @@
   output:
     # Bracket 1, size 1, all electric -> $840
     # heating_expense_person: 150
+    # heating_type is unspecified, so the legacy cap applies:
     # min(840, 150) = 150 (capped)
     il_liheap_base_payment: 150
 
@@ -144,12 +145,13 @@
         members: [person1, person2, person3, person4, person5, person6]
         state_code: IL
   output:
-    # Bracket 1, size 6, nat gas -> $1,760
-    # min(1,760, 2,000) = 1,760
+    # Bracket 1, size 6, nat gas TOTAL -> $1,760
+    # The two-vendor TOTAL is not capped at the expense.
     il_liheap_base_payment: 1_760
 
-# Legacy fallback tests — verify heating_cooling_expense still caps the benefit.
-- name: Case 7, legacy fallback to heating_cooling_expense, not capped.
+# Legacy fallback tests. heating_cooling_expense caps only the all-electric
+# row of a household whose heating_type is unspecified.
+- name: Case 7, legacy fallback to heating_cooling_expense does not cap the natural gas TOTAL.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -167,9 +169,8 @@
         members: [person1]
         state_code: IL
   output:
-    # heating_expense_person unset → falls back to heating_cooling_expense (2_000)
-    # Bracket 1, size 1, nat gas -> $1,260
-    # min(1_260, 2_000) = 1_260
+    # Bracket 1, size 1, nat gas TOTAL -> $1,260
+    # The two-vendor TOTAL is not capped at heating_cooling_expense (2_000).
     il_liheap_base_payment: 1_260
 
 - name: Case 8, legacy fallback to heating_cooling_expense, capped at expense.
@@ -239,16 +240,18 @@
     spm_units:
       spm_unit:
         members: [person1]
-        heating_type: ELECTRICITY
+        heating_type: NATURAL_GAS
     households:
       household:
         members: [person1]
         state_code: IL
   output:
-    # heating_expense reads the electricity bill only (unset → 0);
-    # bracket 1, size 1, all electric: min(840, 0) = 0
-    il_liheap_heating_type: ALL_ELECTRIC
-    il_liheap_base_payment: 0
+    # heating_expense reads gas_expense only (unset → 0).
+    # Bracket 1, size 1, nat gas TOTAL -> $1,260; the TOTAL is not capped.
+    # Case 43 checks the all-electric row.
+    heating_expense: 0
+    il_liheap_heating_type: NAT_GAS_OTHER
+    il_liheap_base_payment: 1_260
 
 - name: Case 11, canonical natural gas derives the natural gas row.
   period: 2024
@@ -268,7 +271,7 @@
         members: [person1]
         state_code: IL
   output:
-    # Bracket 1, size 1, nat gas -> $1,260; min(1_260, 2_000) = 1_260
+    # Bracket 1, size 1, nat gas TOTAL -> $1,260, not capped at the gas bill
     il_liheap_heating_type: NAT_GAS_OTHER
     il_liheap_base_payment: 1_260
 
@@ -290,7 +293,7 @@
         members: [person1]
         state_code: IL
   output:
-    # Bracket 2, size 1, all electric -> $530; min(530, 1_000) = 530
+    # Bracket 2, size 1, all electric TOTAL -> $530, not capped at the bill
     il_liheap_heating_type: ALL_ELECTRIC
     il_liheap_base_payment: 530
 
@@ -404,16 +407,17 @@
     spm_units:
       spm_unit:
         members: [person1]
-        il_liheap_heating_type: ALL_ELECTRIC
+        il_liheap_heating_type: NAT_GAS_OTHER
         heating_cooling_expense: 2_000
     households:
       household:
         members: [person1]
         state_code: IL
   output:
-    # heating_expense_person > 0 wins; bracket 1, size 1, all electric:
-    # min(840, 300) = 300
-    il_liheap_base_payment: 300
+    # Bracket 1, size 1, nat gas TOTAL -> $1,260. The two-vendor TOTAL is not
+    # capped, so neither expense input changes it. Case 44 checks the
+    # precedence on the all-electric row.
+    il_liheap_base_payment: 1_260
 
 - name: Case 18, legacy adapter, an explicit zero person-level input falls through to heating_cooling_expense.
   period: 2024
@@ -445,10 +449,10 @@
       person1:
         age: 30
         irs_gross_income: 5_000
-        heating_expense_person: 500
+        heating_expense_person: 800
       person2:
         age: 28
-        heating_expense_person: 400
+        heating_expense_person: 700
       person3:
         age: 10
       person4:
@@ -460,14 +464,16 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6]
-        il_liheap_heating_type: ALL_ELECTRIC
+        il_liheap_heating_type: NAT_GAS_OTHER
     households:
       household:
         members: [person1, person2, person3, person4, person5, person6]
         state_code: IL
   output:
-    # 500 + 400 = 900 < bracket 1, size 6, all electric $1,090 → 900
-    il_liheap_base_payment: 900
+    # Bracket 1, size 6, nat gas TOTAL -> $1,760. The 800 + 700 = 1_500
+    # expense does not cap the two-vendor TOTAL. Case 45 checks the sum on
+    # the all-electric row.
+    il_liheap_base_payment: 1_760
 
 - name: Case 20, mixed vocabularies, the deprecated state override moves only the matrix row.
   period: 2024
@@ -488,8 +494,8 @@
         members: [person1]
         state_code: IL
   output:
-    # Direct enum input wins for the row (all electric, 840); the cap follows
-    # the canonical heating_type (gas bill 2_000): min(840, 2_000) = 840
+    # Direct enum input wins for the row (all electric, 840). The canonical
+    # heating_type is known, so the legacy cap does not apply: 840.
     il_liheap_heating_type: ALL_ELECTRIC
     il_liheap_base_payment: 840
 
@@ -641,19 +647,22 @@
   output:
     il_liheap_base_payment: [1_461, 631, 445, 335]
 
-# The existing expense cap remains operative after provider selection.
-- name: Case 32, ComEd heating payment remains capped at reported heating costs.
+# Provider selection keeps the legacy cap for an unspecified heating type.
+- name: Case 32, ComEd all-electric payment is capped only when heating_type is unspecified.
   period: 2027
   absolute_error_margin: 0.01
   input:
-    state_code: IL
-    heating_type: ELECTRICITY
-    il_liheap_electricity_provider: COMED
-    il_liheap_income_bracket: 1
-    spm_unit_size: 1
-    heating_expense: 100
+    state_code: [IL, IL]
+    heating_type: [ELECTRICITY, UNSPECIFIED]
+    il_liheap_electricity_provider: [COMED, COMED]
+    il_liheap_income_bracket: [1, 1]
+    spm_unit_size: [1, 1]
+    heating_expense: [100, 100]
+    heating_cooling_expense: [100, 100]
   output:
-    il_liheap_base_payment: 100
+    # "LID first for Electric (ComEd)" page, 0% to 50%, size 1, All ELEC.
+    # TOTAL 489. ELECTRICITY gets 489; UNSPECIFIED gets min(489, 100) = 100.
+    il_liheap_base_payment: [489, 100]
 
 - name: Case 33, provider selection does not affect the published cash grant for heat in rent.
   period: 2027
@@ -696,8 +705,7 @@
 
 # Model year 2026 is the first year of the provider schedules (2025-10-01
 # values). The ComEd household of Case 35 moves from the general all-electric
-# 910 to the "LID for Electric" page: All ELEC., band 1, one person = 489;
-# min(489, 1_800) = 489.
+# 910 to the "LID for Electric" page: All ELEC., band 1, one person = 489.
 - name: Case 36, model year 2026 applies the FY2026 electric LID schedule to a ComEd household.
   period: 2026
   absolute_error_margin: 0.01
@@ -766,32 +774,53 @@
   period: 2027
   absolute_error_margin: 0.01
   input:
-    state_code: IL
-    heating_type: PROPANE
-    il_liheap_electricity_provider: AMEREN_ILLINOIS
-    il_liheap_income_bracket: 1
-    spm_unit_size: 6
-    heating_expense: 1_000
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 38
+      person3:
+        age: 12
+      person4:
+        age: 10
+      person5:
+        age: 8
+      person6:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6]
+        heating_type: PROPANE
+        il_liheap_electricity_provider: AMEREN_ILLINOIS
+        il_liheap_income_bracket: 1
+        heating_expense: 1_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: IL
   output:
     # "LIHEAP first for Electric (Ameren)" page, 0% to 50%, size 6 or more,
     # PROPANE/FUEL OIL: PRIMARY 1_375 + SECONDARY 1_189 = TOTAL 2_564, the
     # maximum benefit in FY2027 state plan item 2.6 (page 10).
     il_liheap_base_payment: 2_564
 
-- name: Case 41, all-electric TOTAL stays capped at the electric heating bill around the TOTAL cell.
+# The all-electric TOTAL is not capped at the bill either: the state plan
+# does not use the individual bill (item 2.5, page 10), and neither
+# 305 ILCS 20/6(d) nor 47 Ill. Adm. Code 100.220(a)(2)(B) has the cap.
+- name: Case 41, all-electric TOTAL is paid in full at and around the TOTAL cell when the household reports ELECTRICITY.
   period: 2027
   absolute_error_margin: 0.01
   input:
-    state_code: [IL, IL, IL]
-    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY]
-    il_liheap_electricity_provider: [AMEREN_ILLINOIS, AMEREN_ILLINOIS, AMEREN_ILLINOIS]
-    il_liheap_income_bracket: [1, 1, 1]
-    spm_unit_size: [1, 1, 1]
-    heating_expense: [909, 910, 911]
+    state_code: [IL, IL, IL, IL]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    il_liheap_electricity_provider: [AMEREN_ILLINOIS, AMEREN_ILLINOIS, AMEREN_ILLINOIS, AMEREN_ILLINOIS]
+    il_liheap_income_bracket: [1, 1, 1, 1]
+    spm_unit_size: [1, 1, 1, 1]
+    heating_expense: [0, 909, 910, 911]
   output:
     # "LIHEAP first for Electric (Ameren)" page, 0% to 50%, size 1,
-    # All ELEC. TOTAL 910: min(910, bill).
-    il_liheap_base_payment: [909, 910, 910]
+    # All ELEC. TOTAL 910 for every bill.
+    il_liheap_base_payment: [910, 910, 910, 910]
 
 - name: Case 42, a household with no heating source receives no regular heating payment.
   period: 2027
@@ -804,3 +833,100 @@
     spm_unit_size: 1
   output:
     il_liheap_base_payment: 0
+
+- name: Case 43, canonical electricity with only the deprecated person-level input gets the full all-electric TOTAL.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        irs_gross_income: 0
+        heating_expense_person: 2_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+  output:
+    # heating_expense reads the electricity bill only (unset → 0).
+    # Bracket 1, size 1, all electric TOTAL -> $840, not capped at the bill.
+    heating_expense: 0
+    il_liheap_heating_type: ALL_ELECTRIC
+    il_liheap_base_payment: 840
+
+- name: Case 44, legacy adapter, person-level total takes precedence over heating_cooling_expense on the all-electric row.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        irs_gross_income: 0
+        heating_expense_person: 300
+    spm_units:
+      spm_unit:
+        members: [person1]
+        il_liheap_heating_type: ALL_ELECTRIC
+        heating_cooling_expense: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+  output:
+    # heating_type is unspecified, so the legacy cap applies.
+    # heating_expense_person > 0 wins; bracket 1, size 1, all electric:
+    # min(840, 300) = 300
+    il_liheap_base_payment: 300
+
+- name: Case 45, legacy adapter, person-level inputs sum across members on the all-electric row.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        irs_gross_income: 5_000
+        heating_expense_person: 500
+      person2:
+        age: 28
+        heating_expense_person: 400
+      person3:
+        age: 10
+      person4:
+        age: 8
+      person5:
+        age: 5
+      person6:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6]
+        il_liheap_heating_type: ALL_ELECTRIC
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: IL
+  output:
+    # heating_type is unspecified, so the legacy cap applies.
+    # 500 + 400 = 900 < bracket 1, size 6, all electric $1,090 → 900
+    il_liheap_base_payment: 900
+
+- name: Case 46, an unspecified heating type keeps the legacy all-electric cap around the TOTAL cell.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IL, IL, IL]
+    il_liheap_electricity_provider: [AMEREN_ILLINOIS, AMEREN_ILLINOIS, AMEREN_ILLINOIS]
+    il_liheap_income_bracket: [1, 1, 1]
+    spm_unit_size: [1, 1, 1]
+    heating_cooling_expense: [909, 910, 911]
+  output:
+    # heating_type defaults to UNSPECIFIED, which uses the all-electric row.
+    # "LIHEAP first for Electric (Ameren)" page, 0% to 50%, size 1,
+    # All ELEC. TOTAL 910: min(910, heating_cooling_expense).
+    il_liheap_heating_type: [ALL_ELECTRIC, ALL_ELECTRIC, ALL_ELECTRIC]
+    il_liheap_base_payment: [909, 910, 910]

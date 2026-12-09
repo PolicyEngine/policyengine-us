@@ -18,6 +18,8 @@ class il_liheap_base_payment(Variable):
         # FY2027 state plan, item 2.5 (benefit variables) and item 2.6
         # (maximum benefit), PDF page 10
         "https://dceo.illinois.gov/content/dam/soi/en/web/dceo/communityservices/utilitybillassistance/documents/fy27-liheap-state-plan.pdf#page=10",
+        # Definitions of the primary and secondary energy sources
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-47-SS-100.30",
     )
 
     def formula(spm_unit, period, parameters):
@@ -74,30 +76,35 @@ class il_liheap_base_payment(Variable):
                 ],
                 default=matrix_amount,
             )
-        # Only the all-electric TOTAL is capped at the heating expense.
+        # The matrix TOTAL is the benefit. The FY2027 state plan does not use
+        # the individual bill to set the benefit (item 2.5, page 10), and
+        # neither 305 ILCS 20/6(d) nor 47 Ill. Adm. Code 100.220(a)(2)(B)
+        # caps it at the bill.
         # The natural gas/other and propane/fuel oil TOTAL rows are the sum of
         # a PRIMARY payment to the heating fuel vendor and a SECONDARY payment
-        # to the electric vendor. The state plan does not use the individual
-        # bill to set the benefit, so the two-vendor TOTAL is not capped at
-        # the heating fuel bill. Cash (heat in rent) is a direct payment.
+        # to the electric vendor. 47 Ill. Adm. Code 100.30 pays a secondary
+        # direct vendor payment only when the secondary energy source is an
+        # integral part of the heating system or heat-related, such as the
+        # electricity that runs a furnace's controls and fan. The model does
+        # not observe this, so it assumes that every household that heats
+        # with these fuels meets the condition and pays the full TOTAL.
+        # Cash (heat in rent) is a direct payment.
         # Deprecated adapter: households without a canonical heating_type
-        # keep IL's pre-canonical arbitration exactly (person-level total,
-        # else heating_cooling_expense).
+        # keep IL's pre-canonical arbitration exactly. They default to the
+        # all-electric row and are paid up to their reported expense
+        # (person-level total, else heating_cooling_expense).
         canonical_type = spm_unit("heating_type", period)
         unspecified = canonical_type == canonical_type.possible_values.UNSPECIFIED
         heating_person = add(spm_unit, period, ["heating_expense_person"])
         heating_cooling = spm_unit("heating_cooling_expense", period)
         legacy_expense = where(heating_person > 0, heating_person, heating_cooling)
-        heating_expenses = where(
-            unspecified, legacy_expense, spm_unit("heating_expense", period)
-        )
         # A household that reports no heating source has no heating fuel to
         # pay for. It shares the natural gas / other row only as a placeholder,
         # so it receives no regular heating payment unless heat is in rent.
         no_heating = canonical_type == canonical_type.possible_values.NONE
-        uncapped_amount = where(no_heating & ~is_cash, 0, matrix_amount)
+        amount = where(no_heating & ~is_cash, 0, matrix_amount)
         return where(
-            is_electric,
-            min_(matrix_amount, heating_expenses),
-            uncapped_amount,
+            unspecified & is_electric,
+            min_(amount, legacy_expense),
+            amount,
         )
