@@ -10944,7 +10944,9 @@ candidates:
       of application and the entire certification period when the household’s gross income is less than two hundred
       percent FPG and the household has received a non-cash TANF/MOE funded benefit or service." 7 CFR 273.9(a):
       "Households which are categorically eligible as defined in § 273.2(j)(2) or 273.2(j)(4) do not have to meet
-      either the gross or net income eligibility standards."'
+      either the gross or net income eligibility standards." 8.139.420.8(C)(3)(b): "Any household no longer entitled to
+      broad-based CE status may still participate in the food stamp program and are subject to all eligibility
+      requirements including resource and reduced income limits."'
   example: In January 2026 a three-person BBCE household without an elderly or disabled member with net income of $2,500
     against the $2,221 net standard is denied under the net-test reading and gets $785 - 30% of $2,500 = $35 under the
     no-net-test reading; a one-person household with net income of $1,500 against the $1,305 net standard is denied
@@ -10960,13 +10962,14 @@ candidates:
   note: PolicyEngine applies no net income test to New Mexico BBCE households, the 8.139.420.8(A)(2) and 7 CFR 273.9(a)
     reading. 8.139.520.8(C), since the April 1, 2010 amendment, makes broad-based households meet the net standard and
     gives categorically eligible one- and two-person households the minimum allotment. The state's SNAP quality control
-    applied the net test to a one-person household under the BBCE gross limit in a July 2020 review (ISD-GI 21-10, case
-    10061) and to households of three or more under that limit in FFY 2022 and 2023 reviews (ISD-GI 22-19, case 10678;
-    ISD-GI 23-13, case 10261), and in FFY 2022 and 2023 reviews held one- and two-person BBCE households over the net
-    limit entitled to the minimum allotment (ISD-GI 22-14, case 344; ISD-GI 22-26; ISD-GI 23-04). ISD-GI 22-14 also
-    upheld a net-income denial of a two-person household with an elderly or disabled member (case 357) without stating
-    whether it was BBCE. No dated directive shows when the minimum-allotment practice began. A state regulation's net
-    test for households already categorically eligible awaits the cross-state ruling under 7 CFR 273.9(a).
+    applied the net test to July 2020 income of a one-person household under the BBCE gross limit (ISD-GI 21-10, case
+    10061) and, without naming BBCE, to households of three or more under that limit in FFY 2022 and 2023 reviews
+    (ISD-GI 22-19, case 10678; ISD-GI 23-13, case 10261), and in FFY 2022 and 2023 reviews held one- and two-person BBCE
+    households over the net limit entitled to the minimum allotment (ISD-GI 22-14, case 344; ISD-GI 22-26; ISD-GI
+    23-04). ISD-GI 22-14 also upheld a net-income denial of a two-person household with an elderly or disabled member
+    (case 357) without stating whether it was BBCE. No dated directive shows when the minimum-allotment practice began.
+    A state regulation's net test for households already categorically eligible awaits the cross-state ruling under 7
+    CFR 273.9(a).
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:
