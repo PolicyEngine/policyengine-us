@@ -30,10 +30,9 @@ from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.system import COUNTRY_DIR, CountryTaxBenefitSystem, system
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 PARAMETERS = COUNTRY_DIR / "parameters"
-# The year ``CountryTaxBenefitSystem`` backdates every parameter to.
-FIRST_MODELED_YEAR = 2015
 
 SCALE = "calibration.gov.irs.soi.agi.number_of_returns"
 SCALE_FILE = "calibration/gov/irs/soi/agi/number_of_returns.yaml"
