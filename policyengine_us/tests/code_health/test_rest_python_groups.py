@@ -4,7 +4,8 @@ The Rest CI job used to run every Python test outside contrib, microsimulation
 and the SPM files in one pytest process. That process peaked at 15.7 GB RSS on
 the 16 GB runner (CI run 37198184683), and later runs lost the runner partway
 through the step. `make test-other-python-rest` now runs the same files as one
-pytest process per group in REST_PYTHON_GROUPS. In CI, rest_python_shards.py
+pytest process per group in REST_PYTHON_GROUPS, two for social-security-inputs
+(its compatibility and PIA-ratio files). In CI, rest_python_shards.py
 plans those groups' files over parallel shards from a recent run's times,
 splitting a long group into chunks. A process runs files of one group only,
 and Rest, which runs no tests, fails unless every shard succeeded.
@@ -504,6 +505,45 @@ def test_a_plan_with_fewer_processes_than_min_shards_gives_each_its_own_shard():
     assert [names_of(shard) for shard in plan] == [["g0"], ["g1"], ["g2"]]
 
 
+def two_file_group_at_400_seconds():
+    """g0 holds two 400-second files; g1 to g4 hold one each."""
+    groups = {"g0": ["g0/test_0.py", "g0/test_1.py"]} | {
+        f"g{i}": [f"g{i}/test_0.py"] for i in range(1, 5)
+    }
+    seconds = {file: 400 for files in groups.values() for file in files}
+    return groups, seconds
+
+
+def test_the_target_sets_both_the_chunks_and_the_shard_count():
+    # At ten minutes g0's 800 seconds split into two chunks, so six
+    # 400-second processes need six shards within 630 seconds each. At the
+    # default target g0 stays whole, and its 800-second process and four
+    # 400-second ones fit four shards within 1,575 seconds.
+    groups, seconds = two_file_group_at_400_seconds()
+    for target_minutes, processes, count in ((10, 6, 6), (25, 5, 4)):
+        plan = shards.make_plan(
+            groups, seconds, overhead=0, variables=0, target_minutes=target_minutes
+        )
+        assert sum(len(shard["processes"]) for shard in plan) == processes
+        assert len(plan) == count
+
+
+def test_zero_second_files_can_leave_a_chunk_bin_empty():
+    # Three bins for 4,500 seconds against 1,500, but both zero-second files
+    # tie onto the second bin, so the group runs as two chunks.
+    files = ["g/a.py", "g/b.py", "g/c.py"]
+    cost = {"g/a.py": 4500, "g/b.py": 0, "g/c.py": 0}
+    chunks = shards.chunk_group("g", files, cost, 1500)
+    assert chunks == [("g-1", ["g/a.py"]), ("g-2", ["g/b.py", "g/c.py"])]
+
+
+def test_max_shards_of_zero_still_plans_one_shard():
+    groups, seconds = one_file_groups([1500, 1500])
+    plan = shards.make_plan(groups, seconds, overhead=0, variables=0, max_shards=0)
+    assert len(plan) == 1
+    assert names_of(plan[0]) == ["g0", "g1"]
+
+
 def test_the_variables_yaml_can_take_its_shard_past_the_bound():
     # Four shards meet every bound: the 60-second process joins the first
     # 1,500-second one at 1,560 seconds, within 1,575. The variables YAML's 90
@@ -541,6 +581,7 @@ def same_rule_cases():
     # Five 400-second processes: four shards meet the default target's bound,
     # 1,575 seconds, but break the ten-minute target's, 630.
     five, five_seconds = one_file_groups([400] * 5)
+    two_file = two_file_group_at_400_seconds()
     october_options = {"overhead": 60, "variables": 70}
     return {
         "october, long file at 20 minutes": (october, october_seconds, october_options),
@@ -558,6 +599,12 @@ def same_rule_cases():
             five_seconds,
             {"overhead": 0, "variables": 0, "target_minutes": 10},
         ),
+        # The two-file group splits only at the ten-minute target, so a plan
+        # that dropped the target from chunking would differ here.
+        "ten-minute target, two-file group": (
+            *two_file,
+            {"overhead": 0, "variables": 0, "target_minutes": 10},
+        ),
     }
 
 
@@ -571,6 +618,7 @@ def same_rule_cases():
         "spread times",
         "two-shard minimum",
         "ten-minute target",
+        "ten-minute target, two-file group",
     ],
 )
 def test_without_a_process_past_the_target_the_plan_is_unchanged(case):

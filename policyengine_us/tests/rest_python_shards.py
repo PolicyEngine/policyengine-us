@@ -1,26 +1,32 @@
 #!/usr/bin/env python
 """Plan the Rest Python tests over parallel CI shards, and run one shard.
 
-`make test-other-python-rest` runs one pytest process per group in
-REST_PYTHON_GROUPS (Makefile): modules that retain full systems sit in their
-own groups, so no process outgrows the 16 GB runner. CI used to run those
+`make test-other-python-rest` runs the groups in REST_PYTHON_GROUPS
+(Makefile), one pytest process each, except social-security-inputs, which runs
+two: its compatibility and PIA-ratio files, each with its own report. Modules
+that retain full systems sit in their own groups, so no process outgrows the
+16 GB runner. CI used to run those
 groups on two runners, the second waiting for the first. By October 2026 one
 file, test_behavioral_response_measurement_copies.py (27 minutes), had taken
 the core group to 50 minutes and the two runners to 130 (CI run 40014592006),
 the longest path of every PR.
 
-`plan` reads the groups from the Makefile and pytest's own collection, and
+`plan` reads the groups from make's dry run, one per pytest command and named
+by its JUnit report, and their files from pytest's own collection, and
 each file's time from the JUnit reports of a recent CI run. A file without a
 recorded time counts as its group's median, as the median of all the groups'
 recorded files when its group has none, or as DEFAULT_FILE_SECONDS when no
 file has a time. Without any reports every file thus counts the same, and the
 plan still runs each file once, only less evenly.
 
-A group longer than the target splits into as many chunks as it takes targets
-to cover its time, but never more chunks than it has files. A file never
-splits, so a chunk can run past the target, and a one-file group stays whole
-however long it runs. The group's files go to its chunks longest first, each
-to the least-loaded chunk, and each chunk keeps the group's file order. Each
+A group longer than the target splits into at most as many chunks as it
+takes targets to cover its time, and never more chunks than it has files. A
+file never splits, so a chunk can run past the target, and a one-file group
+stays whole however long it runs. The group's files go to its chunks longest
+first, each to the least-loaded chunk (the lowest-numbered on a tie), and each
+chunk keeps the group's file order. Files whose reports record zero seconds
+can all land in one chunk and leave another empty; an empty chunk is dropped,
+so the group then runs as fewer chunks. Each
 chunk or whole group runs as one pytest process, so a process runs files of
 one group only, and none holds more than its group did.
 
@@ -31,10 +37,10 @@ bound, not every shard's, and a short process can still share its shard while
 the total stays within that bound. The planner tries shard counts from
 make_plan's min_shards up and keeps the first at which every shard runs within
 its bound. The counts stop at a cap, max_shards or the number of processes,
-whichever is fewer, and start at the cap when min_shards is larger. The plan
-command uses the defaults, MIN_SHARDS and MAX_SHARDS. Only a plan stopped at
-max_shards, with fewer shards than processes, can leave a shard's processes
-past its bound. The variables YAML joins the least-loaded shard afterwards,
+whichever is fewer but never under one, and start at the cap when min_shards
+is larger. The plan command uses the defaults, MIN_SHARDS and MAX_SHARDS. Only
+a plan stopped at its cap with fewer shards than processes can leave a shard's
+processes past its bound; with max_shards of zero the cap is one shard. The variables YAML joins the least-loaded shard afterwards,
 outside the bound check, so it can push that shard past its bound.
 
 `run` runs one shard's processes in turn, each with its own JUnit and GNU
@@ -64,7 +70,10 @@ REPO = Path(__file__).resolve().parents[2]
 TARGET_MINUTES = 25
 # Bounds on the shard count whatever the reports say: missing or tiny times
 # cannot pile every group onto one runner. A plan with fewer processes than
-# MIN_SHARDS gives each process its own shard. These are the defaults of
+# MIN_SHARDS starts at one shard per process, and then gives each process its
+# own shard unless processes with zero estimates tie onto one shard; a shard
+# left empty fails check_plan. With a positive per-process overhead, as by
+# default, no estimate is zero. These are the defaults of
 # make_plan's min_shards and max_shards, which the plan command uses.
 MIN_SHARDS = 4
 MAX_SHARDS = 12
@@ -76,8 +85,10 @@ MAKESPAN_TOLERANCE = 1.05
 # Interpreter start, model import and collection, per process, when no
 # report measures it (CI run 40014592006: 50-105 s per group).
 DEFAULT_PROCESS_SECONDS = 60
-# Per file when no report covers any file of the group: the Rest groups
-# averaged 27 s per file in CI run 40014592006.
+# Per file when no planned file in any group has a recorded time: the Rest
+# groups averaged 27 s per file in CI run 40014592006. Otherwise a file without
+# a time takes its group's median, or the median of all recorded files when its
+# group has none (estimates).
 DEFAULT_FILE_SECONDS = 30
 DEFAULT_VARIABLES_SECONDS = 90
 
@@ -261,12 +272,15 @@ def longest_first(items, bins, weight):
 
 
 def chunk_group(group, files, cost, target_seconds):
-    """Split a group longer than the target into as many chunks as it takes
-    targets to cover its time, but no more chunks than it has files.
+    """Split a group longer than the target into at most as many chunks as it
+    takes targets to cover its time, and no more chunks than it has files.
 
-    The files go to the chunks longest first, each to the least-loaded. A file
-    never splits, so a chunk can run past the target, and a one-file group
-    stays whole however long it runs. Each chunk keeps the group's file order,
+    The files go to the chunks longest first, each to the least-loaded, the
+    lowest-numbered on a tie. A file never splits, so a chunk can run past the
+    target, and a one-file group stays whole however long it runs. Files with
+    zero recorded seconds can leave a chunk empty, and an empty chunk is
+    dropped: times of 4,500, 0 and 0 seconds against a 1,500-second target make
+    three bins but two chunks. Each chunk keeps the group's file order,
     so a chunk's process meets its files in the order the whole group's process
     did.
     """
@@ -296,7 +310,7 @@ def shard_bound(shard, target, weight):
     processes of 1,560, 1,500, 1,500, 1,500 and four of 61 seconds fit on four
     shards, the 1,560-second process beside a 61-second one at 1,621 seconds,
     within its bound of 1,638. make_plan keeps each shard's processes within
-    this bound unless the count stops at max_shards with fewer shards than
+    this bound unless the count stops at its cap with fewer shards than
     processes, and the variables YAML, added afterwards, can still take a shard
     past it.
     """
@@ -316,12 +330,12 @@ def make_plan(
     """Shards of processes that run every group's files once.
 
     Each process runs files of one group, in that group's order. Counts run up
-    to a cap, max_shards or the number of processes, whichever is fewer, from
-    min_shards, or from the cap when min_shards is larger. Each count deals the
-    processes longest first, and the first at which every shard is within its
-    shard_bound is kept. At the cap the plan is returned even when a shard is
-    past its bound, which can happen only when max_shards is fewer than the
-    processes. The bound check leaves out the variables YAML, which then joins
+    to a cap, max_shards or the number of processes, whichever is fewer but at
+    least one, from min_shards, or from the cap when min_shards is larger. Each
+    count deals the processes longest first, and the first at which every shard
+    is within its shard_bound is kept. At the cap the plan is returned even when
+    a shard is past its bound, which can happen only when the cap is fewer than
+    the processes: max_shards of zero still gives one shard. The bound check leaves out the variables YAML, which then joins
     the least-loaded shard.
     """
     seconds = seconds or {}
