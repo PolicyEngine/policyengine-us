@@ -1,3 +1,12 @@
+## [2.187.3] - 2026-12-09
+
+### Fixed
+
+- Apply Wisconsin's section 68 limit to the itemized deduction credit from 2026.
+- Apply the 50% cash gift ceiling and omit the federal cash add-back in Massachusetts and Arkansas starting in 2026.
+- Use Wisconsin's own charitable ceilings and dependent care exclusion when computing its itemized deduction credit.
+
+
 ## [2.187.2] - 2026-12-09
 
 ### Fixed
