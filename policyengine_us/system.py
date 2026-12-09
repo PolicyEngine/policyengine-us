@@ -108,6 +108,7 @@ from policyengine_us.spm import (
     create_spm_provider,
     mark_tree_shared,
     ForeignParameterTreeError,
+    holds_own_tree,
     own_installed_tree,
     refuse_unowned_tree,
     plain_policy_copy,
@@ -3405,8 +3406,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     def modify_parameters(self, modifier_function):
         tree = _tree_without_detaching(self)
         # Core installs whatever tree the modifier returns. Unless that is
-        # the tree core handed it, copy it before anything writes to it: it
-        # can be a tree other systems read (``own_installed_tree``).
+        # the tree core handed it, refuse it before any series is rebuilt on
+        # it: it can be a tree other systems read (``own_installed_tree``).
         watched, handed = watch_modifier(modifier_function)
         if not getattr(self, "_per_capita_uprating_built", False):
             # During construction ``apply_reform_set`` checks the reform this
@@ -3440,8 +3441,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # Reforms applied after init (core's Simulation applies the
             # reform once more) must reach the derived per-capita series too.
             _own_retargeted_variables(self)
-            # A modifier can return another tree: it gets back the series
-            # this one held (``refresh_per_capita_series_after_reform``).
+            # A tree other than the one in place before gets back the series
+            # that one held (``refresh_per_capita_series_after_reform``);
+            # ``own_installed_tree`` admits one only if core handed it to the
+            # modifier.
             replaced = tree if _tree_without_detaching(self) is not tree else None
             add_per_capita_uprating(self, add_missing=False, replaced=replaced)
         return result
@@ -3637,7 +3640,8 @@ def apply_refusing_series_writes(policy, reform, apply):
     (``refresh_per_capita_series_after_reform``), so ``policy`` reads its
     parameters as after a reform that applies. The one exception is a tree in
     place that ``policy`` did not put there (``refuse_unowned_tree``): nothing
-    is rebuilt on it, and the reform's own error is raised.
+    is rebuilt on it, and ``ForeignParameterTreeError`` is raised, with the
+    reform's own error as its cause unless that error is the refusal itself.
     """
     tree = _tree_without_detaching(policy)
     refuse_series_keys(tree, reform)
@@ -3664,16 +3668,19 @@ def apply_refusing_series_writes(policy, reform, apply):
             written = _written_series(policy, tree, before)
             if written:
                 raise DerivedSeriesWriteError(written)
-    except Exception:
+    except Exception as error:
         if open_checks == 0:
             _drop_parameter_views(policy, tree)
             try:
                 refresh_per_capita_series_after_reform(policy, tree)
-            except ForeignParameterTreeError:
+            except ForeignParameterTreeError as foreign:
                 # The reform left in place a tree this system did not put
                 # there. The refusal comes before any rebuild, so nothing is
-                # rebuilt on that tree; report the reform's own failure.
-                pass
+                # rebuilt on that tree. A reform that failed for its own
+                # reason is refused for the tree too, with its own error as
+                # the cause, so the caller learns to discard this system.
+                if not isinstance(error, ForeignParameterTreeError):
+                    raise foreign from error
         raise
     finally:
         policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks)
@@ -4578,6 +4585,23 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
+def _primes_tracing(policy, tree_before) -> bool:
+    """Whether a traced simulation should prime the tree a failed reform
+    left on ``policy`` in place of ``tree_before``.
+
+    Only a new tree needs a traced root of its own, and priming writes the
+    tracer onto the root of a tree ``policy`` holds alone
+    (``isolate_parameter_tracing``). So a new tree is primed only if
+    ``policy`` put it in place itself (``holds_own_tree``) or it is marked
+    shared, which priming copies first; a tree the reform put there may be
+    another system's, and is left alone.
+    """
+    tree = _tree_without_detaching(policy)
+    return tree is not tree_before and (
+        holds_own_tree(policy, tree) or tree_is_shared(tree)
+    )
+
+
 class PerCapitaReformMixin:
     """Check and rebuild the derived per-capita series around each reform a
     simulation applies.
@@ -4621,10 +4645,7 @@ class PerCapitaReformMixin:
                 # A failed member primes tracing only for a tree it put in
                 # place itself; an earlier member can have put one there.
                 isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
-                if (
-                    isolate_tracing is not None
-                    and _tree_without_detaching(policy) is not tree
-                ):
+                if isolate_tracing is not None and _primes_tracing(policy, tree):
                     isolate_tracing()
                 raise
         # Called from inside another reform's ``apply``: leave the series to
@@ -4649,10 +4670,7 @@ class PerCapitaReformMixin:
                 self._bind_to_tax_benefit_system()
                 self._invalidate_all_caches()
                 isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
-                if (
-                    isolate_tracing is not None
-                    and _tree_without_detaching(policy) is not tree
-                ):
+                if isolate_tracing is not None and _primes_tracing(policy, tree):
                     # Only a new tree needs a traced root of its own; reading
                     # the parameters here would take a copy of a shared tree.
                     isolate_tracing()

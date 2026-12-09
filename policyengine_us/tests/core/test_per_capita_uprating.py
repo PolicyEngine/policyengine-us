@@ -2902,11 +2902,13 @@ def test_a_traced_reform_that_fails_before_reading_parameters_copies_nothing():
     assert simulation.calculate("age", 2026)[0] == 40
 
 
-def test_a_branch_keeps_a_series_no_input_reads_through_a_modifier_tree():
-    """As through core's tree replacement, a branch whose standalone
-    ``modify_parameters`` returns another tree gets back each series the
-    tree it replaced held, though no input reads it, so when its parent
-    points the shared input back at the series, the branch can uprate it."""
+def test_a_branch_modifier_that_returns_a_clone_is_refused():
+    """A standalone ``modify_parameters`` on a branch whose modifier returns a
+    fresh clone, here of the module system's tree, rather than the tree it
+    is handed is refused, with a message naming that route, before any
+    series is rebuilt or added on the clone: the clone still lacks the series
+    the branch's tree held, and keeps its own. The parent, which lends the
+    branch its tree, and the module system keep their trees and series."""
 
     class income_tax_reform_input(Variable):
         uprating = CPI_U
@@ -2917,24 +2919,26 @@ def test_a_branch_keeps_a_series_no_input_reads_through_a_modifier_tree():
 
     expected = per_capita_path(INCOME_TAX_TOTAL)
     parent = Simulation(situation={"people": {"you": {}}}, reform=DeclaresBothInputs)
-    assert _find(parent.tax_benefit_system.parameters, expected) is not None
     parent.apply_reform(MovesInputToCpi)
     branch = parent.get_branch("scenario")
-    branch.tax_benefit_system.modify_parameters(lambda _: system.parameters.clone())
-    branch_tree = branch.tax_benefit_system.parameters
-    assert branch_tree is not parent.tax_benefit_system.parameters
-    assert _find(branch_tree, expected) is not None
-    parent.apply_reform(DeclaresBothInputs)
-    for simulation in (parent, branch):
-        policy = simulation.tax_benefit_system
-        label = "parent" if simulation is parent else "branch"
-        assert policy.variables["income_tax_reform_input"].uprating == expected, label
-        series = get_parameter(policy.parameters, expected)
-        simulation.set_input("income_tax_reform_input", 2024, [100.0])
-        assert simulation.calculate("income_tax_reform_input", 2026)[0] == (
-            pytest.approx(100.0 * _growth_between(series, 2024, 2026), rel=1e-6)
-        ), label
-    assert _find(system.parameters, expected) is None
+    parent_tree = parent.tax_benefit_system.parameters
+    assert _find(parent_tree, expected) is not None
+    parent_before = _tree_snapshot(parent_tree)
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
+    clone = system.parameters.clone()
+    clone_before = _tree_snapshot(clone)
+    with pytest.raises(
+        ForeignParameterTreeError,
+        match="returned a tree other than the one it was handed",
+    ):
+        branch.tax_benefit_system.modify_parameters(lambda _: clone)
+    assert _find(clone, expected) is None
+    assert _tree_snapshot(clone) == clone_before
+    assert parent.tax_benefit_system.parameters is parent_tree
+    assert _tree_snapshot(parent_tree) == parent_before
+    assert system.parameters is module_tree
+    assert _tree_snapshot(module_tree) == module_before
     gc.collect()
 
 
@@ -3092,12 +3096,12 @@ class _ReturnsTheModuleTree(Reform):
 
 
 @pytest.mark.parametrize("route", ["standalone", "reform"])
-def test_a_modifier_that_returns_a_shared_tree_gets_a_copy_of_it(route):
+def test_a_modifier_that_returns_the_module_tree_is_refused(route):
     """Core installs whatever tree a modifier returns, and a modifier can
     return one other systems read, here the module system's own. That tree
-    is copied as it is put in place, so the series rebuild that follows
-    writes to the copy: it holds the series the replaced tree held, and the
-    module system's tree gains none."""
+    is refused as it is put in place, standalone or inside a reform, before
+    any series is rebuilt or added on it: the module system's tree gains
+    none of the series the simulation's tree held, and keeps its own."""
 
     class income_tax_reform_input(Variable):
         uprating = CPI_U
@@ -3108,21 +3112,26 @@ def test_a_modifier_that_returns_a_shared_tree_gets_a_copy_of_it(route):
 
     expected = per_capita_path(INCOME_TAX_TOTAL)
     before = per_capita_series_state(system.parameters)
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
     try:
         parent = Simulation(
             situation={"people": {"you": {}}}, reform=DeclaresBothInputs
         )
         parent.apply_reform(MovesInputToCpi)
         policy = parent.tax_benefit_system
-        if route == "standalone":
-            policy.modify_parameters(lambda _: system.parameters)
-        else:
-            parent.apply_reform(_ReturnsTheModuleTree)
-        tree = policy.parameters
-        assert tree is not system.parameters
-        assert _find(tree, expected) is not None
+        assert _find(policy.parameters, expected) is not None
+        with pytest.raises(
+            ForeignParameterTreeError,
+            match="returned a tree other than the one it was handed",
+        ):
+            if route == "standalone":
+                policy.modify_parameters(lambda _: system.parameters)
+            else:
+                parent.apply_reform(_ReturnsTheModuleTree)
         assert _find(system.parameters, expected) is None
-        assert per_capita_series_state(system.parameters).keys() == before.keys()
+        assert system.parameters is module_tree
+        assert _tree_snapshot(module_tree) == module_before
     finally:
         _remove_from_the_module_tree(expected)
         _restore_module_series(before)
@@ -3134,23 +3143,31 @@ def test_a_reform_that_puts_a_shared_tree_back_then_writes_a_series_is_refused(
     supplied,
 ):
     """A branch reform's modifier can return the tree the branch shares with
-    its parent. That tree is copied as it is put in place, so the series the
-    reform then writes reaches only the copy, and the reform is refused; the
-    parent and the module system keep their values. On a simulation built on
-    a supplied core ``Reform`` instance, core's ``Reform.modify_parameters``
-    runs the modifier, and the tree it returns is copied the same way."""
+    its parent. That tree is refused as it is put in place, before the series
+    the reform then writes or any rebuild reaches it, so the parent, the
+    supplied system and the module system keep their trees, values and
+    series. On a simulation built on a supplied core ``Reform`` instance,
+    core's ``Reform.modify_parameters`` runs the modifier, and the tree it
+    returns is refused the same way."""
     series = per_capita_path(SOI_SOCIAL_SECURITY)
     before = per_capita_series_state(system.parameters)
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
     kwargs = (
         {"tax_benefit_system": Reform.from_dict({}, country_id="us")(system)}
         if supplied
         else {}
     )
+    kept = [
+        (lender, lender.parameters, _tree_snapshot(lender.parameters))
+        for lender in kwargs.values()
+    ]
     simulation = Simulation(
         situation={"people": {"you": {"age": {2026: 40}}}}, **kwargs
     )
     root = simulation.tax_benefit_system.parameters
     expected = _values_at(root, series)
+    root_before = _tree_snapshot(root)
     branch = simulation.get_branch("review")
 
     class PutsTheSharedTreeBackThenWrites(Reform):
@@ -3159,11 +3176,17 @@ def test_a_reform_that_puts_a_shared_tree_back_then_writes_a_series_is_refused(
             self.parameters.get_child(series).update(start=instant(AGI_AT), value=1.0)
 
     try:
-        with pytest.raises(DerivedSeriesWriteError, match="Reform the national total"):
+        with pytest.raises(ForeignParameterTreeError):
             branch.apply_reform(PutsTheSharedTreeBackThenWrites)
         assert simulation.tax_benefit_system.parameters is root
         assert _values_at(root, series) == expected
+        assert _tree_snapshot(root) == root_before
         assert _values_at(system.parameters, series) == _dated(before[series])
+        assert system.parameters is module_tree
+        assert _tree_snapshot(module_tree) == module_before
+        for lender, tree, snapshot in kept:
+            assert lender.parameters is tree
+            assert _tree_snapshot(tree) == snapshot
     finally:
         _restore_module_series(before)
     gc.collect()
@@ -3192,18 +3215,22 @@ def test_a_traced_tuple_whose_later_member_fails_keeps_its_tracing_root():
     assert root.trace
 
 
-def test_a_modifier_that_returns_another_simulations_tree_gets_a_copy():
-    """A tree a modifier returns is copied unless it is the one core handed
+def test_a_modifier_that_returns_another_simulations_tree_is_refused():
+    """A tree a modifier returns is refused unless it is the one core handed
     it, whether or not it is marked shared: here a branch made with its own
     system returns its parent's tree, which the parent holds alone (its
-    reform gave it a private copy). The deduction the branch's reform then
-    sets reaches only the copy, and the parent keeps its value."""
+    reform gave it a private copy). The refusal comes before the deduction
+    the branch's reform would then set or any series rebuild, so the parent
+    keeps its tree, values and series, and the module system its own."""
     situation = {"people": {"you": {"age": {2026: 40}}}}
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
     parent = Simulation(situation=situation)
     parent.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
     root = parent.tax_benefit_system.parameters
     assert not tree_is_shared(root)
     deduction = get_parameter(root, STANDARD_DEDUCTION)("2026-01-01")
+    root_before = _tree_snapshot(root)
     branch = parent.get_branch("scenario", clone_system=True)
 
     class ReturnsTheParentTreeThenSetsTheDeduction(Reform):
@@ -3213,22 +3240,26 @@ def test_a_modifier_that_returns_another_simulations_tree_gets_a_copy():
                 start=instant("2026-01-01"), value=1.0
             )
 
-    branch.apply_reform(ReturnsTheParentTreeThenSetsTheDeduction)
-    tree = branch.tax_benefit_system.parameters
-    assert tree is not root
-    assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 1.0
+    with pytest.raises(ForeignParameterTreeError):
+        branch.apply_reform(ReturnsTheParentTreeThenSetsTheDeduction)
     assert parent.tax_benefit_system.parameters is root
     assert get_parameter(root, STANDARD_DEDUCTION)("2026-01-01") == deduction
+    assert _tree_snapshot(root) == root_before
+    assert system.parameters is module_tree
+    assert _tree_snapshot(module_tree) == module_before
     gc.collect()
 
 
-def test_a_construction_reform_that_returns_an_unmarked_tree_gets_a_copy():
+def test_a_construction_reform_that_returns_an_unmarked_tree_is_refused():
     """While a system is built with a reform, its tree is its own, and a
     tree the reform's modifier returns may be read elsewhere though nothing
-    marked it. It is copied, so the reform's later write reaches only the
-    copy."""
+    marked it. It is refused before the reform's later write, any
+    backdating or any series rebuild reaches it, so no simulation is built,
+    and that tree and the module system's keep their values and series."""
     foreign = unmark_tree_shared(system.parameters.clone())
-    expected = _values_at(foreign, STANDARD_DEDUCTION)
+    foreign_before = _tree_snapshot(foreign)
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
 
     class ReturnsAnotherTreeThenSetsTheDeduction(Reform):
         def apply(self):
@@ -3237,13 +3268,14 @@ def test_a_construction_reform_that_returns_an_unmarked_tree_gets_a_copy():
                 start=instant("2026-01-01"), value=1.0
             )
 
-    simulation = Simulation(
-        situation={"people": {"you": {"age": {2026: 40}}}},
-        reform=ReturnsAnotherTreeThenSetsTheDeduction,
-    )
-    assert _values_at(foreign, STANDARD_DEDUCTION) == expected
-    tree = simulation.tax_benefit_system.parameters
-    assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 1.0
+    with pytest.raises(ForeignParameterTreeError):
+        Simulation(
+            situation={"people": {"you": {"age": {2026: 40}}}},
+            reform=ReturnsAnotherTreeThenSetsTheDeduction,
+        )
+    assert _tree_snapshot(foreign) == foreign_before
+    assert system.parameters is module_tree
+    assert _tree_snapshot(module_tree) == module_before
     gc.collect()
 
 
@@ -3258,28 +3290,32 @@ class _HalvesTheDeduction(Reform):
         self.modify_parameters(modify)
 
 
-def test_core_reform_copy_of_a_baseline_tree_is_not_copied_again(monkeypatch):
+def test_core_reform_copy_of_a_baseline_tree_is_kept():
     """A reform applied to a simulation built on a supplied core ``Reform``
     instance reaches core's ``Reform.modify_parameters``, which hands the
     modifier a deep copy of the instance's baseline tree. That copy carries
-    the baseline's shared mark but has one reader, so it is kept, unmarked,
-    rather than copied once more."""
-    spm = importlib.import_module("policyengine_us.spm")
-    copies = []
-    private_copy = spm._private_copy
+    the baseline's shared mark but has one reader, so a modifier that
+    returns it is not refused: the copy is kept as it was handed, unmarked."""
+    handed = []
 
-    def counted(tree):
-        copies.append(tree)
-        return private_copy(tree)
+    class HalvesTheDeductionOnTheHandedTree(Reform):
+        def apply(self):
+            def modify(parameters):
+                handed.append(parameters)
+                parameters.get_child(STANDARD_DEDUCTION).update(
+                    start=instant("2026-01-01"), value=2_000.0
+                )
+                return parameters
+
+            self.modify_parameters(modify)
 
     simulation = Simulation(
         situation={"people": {"you": {"age": {2026: 40}}}},
         tax_benefit_system=Reform.from_dict({}, country_id="us")(system),
     )
-    monkeypatch.setattr(spm, "_private_copy", counted)
-    simulation.apply_reform(_HalvesTheDeduction)
+    simulation.apply_reform(HalvesTheDeductionOnTheHandedTree)
     tree = simulation.tax_benefit_system.__dict__["shared_parameters"]
-    assert copies == []
+    assert handed and tree is handed[-1]
     assert not tree_is_shared(tree)
     assert tree is not system.parameters
     assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 2_000.0
@@ -3507,30 +3543,17 @@ def test_an_ordinary_reform_passes_every_application(route, kind):
     gc.collect()
 
 
-def test_a_parameter_reform_on_a_shared_tree_takes_one_copy():
+def test_a_parameter_reform_on_a_shared_tree_keeps_its_copy():
     """The copy-on-write clone a reform takes of a shared tree is the
-    system's own, so the series rebuild after the reform runs on it in place
-    and takes no second copy."""
-    spm = importlib.import_module("policyengine_us.spm")
-    copies = []
-    private_copy = spm._private_copy
-
-    def counted(tree):
-        copies.append(tree)
-        return private_copy(tree)
-
+    system's own, so a modifier that returns it is not refused, and the
+    series rebuild after the reform runs on it."""
     simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
     root = simulation.tax_benefit_system.parameters
-    spm_private_copy = spm._private_copy
-    spm._private_copy = counted
-    try:
-        simulation.apply_reform(_HalvesTheDeduction)
-        simulation.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
-    finally:
-        spm._private_copy = spm_private_copy
+    simulation.apply_reform(_HalvesTheDeduction)
+    simulation.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
     tree = simulation.tax_benefit_system.parameters
-    assert copies == []
     assert tree is not root
+    assert stale_per_capita_series(tree) == []
     assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 2_000.0
     gc.collect()
 
@@ -3539,7 +3562,7 @@ def test_a_collected_record_vouches_for_no_new_tree():
     """The record of a system's own tree holds that tree weakly. Once the
     tree is collected, the record matches no tree, so a new object Python
     puts at the collected tree's address is not the system's own, and a tree
-    put in place there is copied."""
+    put in place there is refused."""
     from policyengine_core.parameters import ParameterNode
 
     spm = importlib.import_module("policyengine_us.spm")
@@ -3573,6 +3596,162 @@ def test_a_collected_record_vouches_for_no_new_tree():
     assert not holds_own_tree(policy, reused)
     with pytest.raises(ForeignParameterTreeError):
         refuse_unowned_tree(policy, before)
-    assert own_installed_tree(policy, before) is True
-    assert policy.parameters is not reused
-    assert holds_own_tree(policy, policy.parameters)
+    with pytest.raises(ForeignParameterTreeError):
+        own_installed_tree(policy, before)
+    assert policy.parameters is reused
+    assert not holds_own_tree(policy, reused)
+
+
+ADDED = "gov.irs.probe_added"
+
+
+def _adds_a_parameter_from_2025(tree):
+    from policyengine_core.parameters import Parameter
+
+    node = tree.get_child("gov.irs")
+    if "probe_added" not in node.children:
+        node.add_child(
+            "probe_added", Parameter(ADDED, data={"values": {"2025-01-01": 7.0}})
+        )
+    return tree
+
+
+@pytest.mark.parametrize("returned", ["captured", "captured_stale_agi", "handed"])
+def test_a_modifier_that_returns_a_captured_tree_is_refused_before_backdating(
+    returned,
+):
+    """Building a system applies ``reform=`` twice and backdates, in between,
+    the parameters the first application added. A modifier that ignores the
+    tree it is handed and returns the same captured tree each time, after
+    adding a parameter dated 2025 to it, is refused on the first
+    application, before the system backdates that tree or rebuilds a series
+    on it: the captured tree keeps its series (a stale AGI series stays
+    stale, refused for the tree rather than as a series write), and the
+    parameter it added has no value before 2025. A modifier that adds the
+    parameter to the tree it is handed passes, and the system backdates
+    the parameter."""
+    situation = {"people": {"you": {"age": {2026: 40}}}}
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
+    if returned == "handed":
+
+        class AddsToTheHandedTree(Reform):
+            def apply(self):
+                self.modify_parameters(_adds_a_parameter_from_2025)
+
+        simulation = Simulation(situation=situation, reform=AddsToTheHandedTree)
+        tree = simulation.tax_benefit_system.parameters
+        assert get_parameter(tree, ADDED)("2016-01-01") == 7.0
+        assert "probe_added" not in system.parameters.gov.irs.children
+    else:
+        captured = unmark_tree_shared(system.parameters.clone())
+        if returned == "captured_stale_agi":
+            _find(captured, CBO_AGI).update(
+                start=instant(AGI_AT), value=2 * _value(CBO_AGI, 2027)
+            )
+            assert per_capita_path(CBO_AGI) in stale_per_capita_series(captured)
+        series_before = _series_snapshot(captured)
+
+        class ReturnsTheCapturedTree(Reform):
+            def apply(self):
+                self.modify_parameters(lambda _: _adds_a_parameter_from_2025(captured))
+
+        with pytest.raises(ForeignParameterTreeError):
+            Simulation(situation=situation, reform=ReturnsTheCapturedTree)
+        assert _series_snapshot(captured) == series_before
+        assert get_parameter(captured, ADDED)("2025-01-01") == 7.0
+        assert get_parameter(captured, ADDED)("2016-01-01") is None
+    assert system.parameters is module_tree
+    assert _tree_snapshot(module_tree) == module_before
+    gc.collect()
+
+
+@pytest.mark.parametrize(
+    "route", ["apply_reform", "own_apply_reform_set", "apply_reform_set"]
+)
+def test_a_reform_that_assigns_a_tree_and_then_fails_is_refused_for_it(route):
+    """A reform that assigns another system's tree and then fails for its
+    own reason is refused for that tree too: it raises
+    ``ForeignParameterTreeError`` with its own error as the cause, so the
+    caller learns to discard the system rather than apply another reform,
+    which would rebuild series on that tree. No series is rebuilt or added
+    on the tree (its stale AGI series stays stale), and the lending system
+    and the module system keep their trees. The routes:
+    ``Simulation.apply_reform``; ``apply_reform_set`` on a policyengine-us
+    simulation's system; and ``apply_reform_set`` on the system of a
+    simulation built on a supplied core ``Reform`` instance, whose
+    ``apply_reform_set`` is core's."""
+    foreign = unmark_tree_shared(system.parameters.clone())
+    _find(foreign, CBO_AGI).update(
+        start=instant(AGI_AT), value=2 * _value(CBO_AGI, 2027)
+    )
+    foreign_before = _tree_snapshot(foreign)
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
+
+    class AssignsAnotherTreeThenFails(Reform):
+        def apply(self):
+            self.parameters = foreign
+            raise RuntimeError("the reform's own failure")
+
+    situation = {"people": {"you": {"age": {2026: 40}}}}
+    kept = []
+    if route == "apply_reform_set":
+        lender = Reform.from_dict({}, country_id="us")(system)
+        kept.append((lender, lender.parameters, _tree_snapshot(lender.parameters)))
+        simulation = Simulation(situation=situation, tax_benefit_system=lender)
+        assert not getattr(
+            type(simulation.tax_benefit_system), "owns_installed_tree", False
+        )
+        apply = simulation.tax_benefit_system.apply_reform_set
+    elif route == "own_apply_reform_set":
+        simulation = Simulation(situation=situation)
+        assert getattr(type(simulation.tax_benefit_system), "owns_installed_tree")
+        apply = simulation.tax_benefit_system.apply_reform_set
+    else:
+        simulation = Simulation(situation=situation)
+        apply = simulation.apply_reform
+    with pytest.raises(ForeignParameterTreeError) as refused:
+        apply(AssignsAnotherTreeThenFails)
+    assert isinstance(refused.value.__cause__, RuntimeError)
+    assert str(refused.value.__cause__) == "the reform's own failure"
+    assert _tree_snapshot(foreign) == foreign_before
+    assert system.parameters is module_tree
+    assert _tree_snapshot(module_tree) == module_before
+    for holder, tree, snapshot in kept:
+        held = holder.__dict__.get(
+            "shared_parameters", holder.__dict__.get("parameters")
+        )
+        assert held is tree
+        assert _tree_snapshot(tree) == snapshot
+    gc.collect()
+
+
+@pytest.mark.parametrize("how", ["assigns", "assigns_then_fails", "returns"])
+def test_a_traced_simulation_does_not_prime_a_tree_a_refused_reform_left(how):
+    """After a failed reform, a traced simulation primes a new tree with its
+    tracer, which priming writes onto the tree's root. A tree the reform put
+    in place that may be another system's (one it assigned, whether or not
+    it then failed, or one its modifier returned) is refused and not
+    primed: its root gets no trace flag or tracer."""
+    foreign = unmark_tree_shared(system.parameters.clone())
+    assert not getattr(foreign, "trace", False)
+    assert getattr(foreign, "tracer", None) is None
+
+    class PutsAnotherTreeInPlace(Reform):
+        def apply(self):
+            if how == "returns":
+                self.modify_parameters(lambda _: foreign)
+                return
+            self.parameters = foreign
+            if how == "assigns_then_fails":
+                raise RuntimeError("the reform's own failure")
+
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}}, trace=True
+    )
+    with pytest.raises(ForeignParameterTreeError):
+        simulation.apply_reform(PutsAnotherTreeInPlace)
+    assert not getattr(foreign, "trace", False)
+    assert getattr(foreign, "tracer", None) is None
+    gc.collect()
