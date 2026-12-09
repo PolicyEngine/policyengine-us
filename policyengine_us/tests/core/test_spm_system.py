@@ -39,6 +39,9 @@ from policyengine_us.system import (
     _verify_default_dataset,
     system,
 )
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    _baseline_measurement_branch,
+)
 
 
 def single_person_situation():
@@ -820,7 +823,10 @@ def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
     ``ETERNITY`` variable. Core's binding drops such a holder and the
     variable's input records, as it does for the baseline core builds and the
     one ``subsample`` builds, so the baseline reads the variable's default
-    rather than a value supplied for the reform's definition.
+    rather than a value supplied for the reform's definition. The branch the
+    behavioural-response measurements run under baseline policy is also a
+    branch of the reform simulation given a baseline system, and is bound the
+    same way.
     """
     situation = single_person_situation()
     situation["people"]["person"]["employment_income"] = {2024: 50_000}
@@ -845,6 +851,16 @@ def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
     assert_bound_to_own_policy(baseline)
     assert not baseline.calculate("is_household_head", 2024)[0]
     np.testing.assert_array_equal(baseline.calculate("income_tax", 2024), 4_016)
+
+    measurement = _baseline_measurement_branch(changed)
+    assert "is_household_head" not in measurement.person._holders
+    assert "is_household_head" not in measurement.input_variables
+    assert not any(
+        name == "is_household_head" for name, _, _ in measurement._user_input_keys
+    )
+    assert measurement.input_variables is not changed.input_variables
+    assert_bound_to_own_policy(measurement)
+    assert not measurement.calculate("is_household_head", 2024)[0]
 
 
 SUBSAMPLED_REFORMS = {
