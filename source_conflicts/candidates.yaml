@@ -23448,12 +23448,18 @@ candidates:
 - id: us-hi:medicaid-abd-interest-and-dividends
   program: medicaid
   years:
-    from: 2026
+    from: 2019
     to: 2026
     type: calendar
   question: Does Hawaiʻi count ordinary interest and dividends from countable assets in aged, blind, or disabled
-    Medicaid, including when deeming a live-in parent's income to a blind or disabled child in medically needy Medicaid?
+    Medicaid, including in income deemed from an ineligible spouse or parent?
   sources:
+  - kind: statute
+    citation: 42 USC 1396a(m)(1)(B), SSI income methodology for the optional aged and disabled group
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+  - kind: statute
+    citation: 42 USC 1382a(b)(23), SSI exclusion for interest and dividends from countable resources
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
   - kind: plan
     citation: "CMS-approved Hawaiʻi Medicaid State Plan Amendment HI-19-0001, Non-MAGI Methodologies A and C and More Restrictive Requirements C and D #page 11-12,17-18"
     url: https://www.medicaid.gov/sites/default/files/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=11
@@ -23464,27 +23470,28 @@ candidates:
     citation: 20 CFR 416.1124(c)(22), SSI exclusion for the applicant's own income
     url: https://www.ssa.gov/OP_Home/cfr20/416/416-1124.htm
   - kind: regulation
-    citation: 20 CFR 416.1161(a)(26), SSI exclusion for the ineligible parent's income
+    citation: 20 CFR 416.1161(a)(26), SSI exclusion for an ineligible spouse or parent's income
     url: https://www.ssa.gov/OP_Home/cfr20/416/416-1161.htm
   - kind: regulation
-    citation: "Hawaiʻi Administrative Rules §§ 17-1724.1-16(5)(A) and 17-1724.1-38(14) #page 5,18"
+    citation: "Hawaiʻi Administrative Rules §§ 17-1724.1-16 and 17-1724.1-38(14) #page 5,18"
     url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=5
   readings:
-    statute: The CMS-approved plan uses SSI financial methods for aged, blind, or disabled eligibility subject to
-      its stated exceptions. Its more restrictive income elections do not list ordinary investment income, and
-      its election for more restrictive financial responsibility of relatives is unchecked. SSI excludes returns
-      from countable assets from both an applicant's own income and an ineligible parent's income for deeming.
+    statute: Federal law uses SSI income rules for the optional aged and disabled group. The CMS-approved plan
+      uses SSI financial methods subject to its stated exceptions, which do not list ordinary interest and
+      dividends, and its election for more restrictive financial responsibility of relatives is unchecked. SSI
+      excludes these returns from an applicant's own income and from an ineligible spouse or parent's income
+      for deeming.
     other: HAR § 17-1724.1-38(14) includes received, set-aside, or credited interest and dividends in unearned
-      income, subject to exemptions. HAR § 17-1724.1-16(5)(A) makes a co-resident parent's income available to a
-      blind or disabled child under 18. Read together, the state provisions support including a parent's
-      available, nonexempt investment income in the budget before deductions.
+      income. HAR § 17-1724.1-16 makes certain income from a co-resident spouse or parent available to the
+      applicant, including a parent's income for a blind or disabled child under 18. Read together, the state
+      provisions support including available, nonexempt investment income.
   example: >-
-    A parent living with a blind 12-year-old applicant receives $50 of savings interest and $33 of stock dividends
-    in a month. The state-rule reading includes $83 in the parent's unearned income before applicable deductions.
-    The SSI reading excludes all $83 before deeming. In either reading the child's final countable income depends
-    on the rest of the budget.
+    A single applicant aged 70 receives $1,550 a month in Social Security, $40 a year in savings interest and
+    $25 a year in stock dividends. After the $20 monthly general exclusion, the SSI reading counts $1,530
+    a month, which meets Hawaiʻi's 2026 optional pathway limit. Including the $65 a year puts the applicant
+    above that limit.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/counts_interest_and_dividends.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/limit/income/counts_parent_interest_and_dividends/blind_child.yaml
@@ -23492,11 +23499,11 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11663
     - https://github.com/PolicyEngine/policyengine-us/pull/12021
+    - https://github.com/PolicyEngine/policyengine-us/pull/12025
   state: open
-  note: PR 12021 retains the approved plan's SSI exclusion for medically needy parental deeming. The broader
-    aged, blind, or disabled income flag still counts these sources under the HAR reading and requires a
-    separate decision on its other uses. A later approved exception or a Med-QUEST explanation of how the
-    sources are reconciled remains unverified.
+  note: The broader income flag applies the SSI exclusion from January 1, 2019, the effective date of
+    SPA HI-19-0001. The medically needy parental deeming flags from PR 12021 apply the same exclusion. A
+    later approved exception or a Med-QUEST explanation reconciling the sources remains unverified.
 - id: us-il:medicaid-aabd-savings-interest
   program: medicaid
   years:

@@ -23,7 +23,7 @@
   output:
     medicaid_medically_needy_ssi_countable_income_monthly: 16_690
 
-- name: Case 3, a Hawaii couple's combined income holds one spouse's interest.
+- name: Case 3, Hawaii excludes interest from an eligible couple's combined income.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -45,8 +45,7 @@
   output:
     # (10,800 + 9,600 - 240) / 2 = 10,080 each.
     ssi_countable_income: [10_080, 10_080]
-    # (10,800 + 9,600 + 60 - 240) / 2 = 10,110 each (HAR 17-1724.1-38(14)).
-    medicaid_medically_needy_ssi_countable_income_monthly: [10_110, 10_110]
+    medicaid_medically_needy_ssi_countable_income_monthly: [10_080, 10_080]
 
 - name: Case 4, a supplied SSI countable income is used as given.
   period: 2026
