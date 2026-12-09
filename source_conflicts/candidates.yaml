@@ -2438,6 +2438,47 @@ candidates:
     (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended version linked from the Division
     of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
     for "including payments to carriers pursuant to" 10-16-1205(1)(b)(II).'
+- id: us-co:ptc-rebate-income-limit-boundary
+  program: property-tax-relief
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Property Tax/Rent/Heat Rebate claimant whose income from all sources equals the maximum eligible
+    income amount qualify for the grant?
+  sources:
+  - kind: statute
+    citation: C.R.S. 39-31-101(3)(b)
+    url: https://colorado.public.law/statutes/crs_39-31-101
+  - kind: statute
+    citation: C.R.S. 39-31-101(5)(c), as amended by HB24-1268 (SL 2024, ch. 475), PDF page 4
+    url: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=4
+  - kind: instructions
+    citation: 2024 Colorado Property Tax/Rent/Heat Rebate booklet, Step 2, PDF page 3
+    url: https://tax.colorado.gov/sites/tax/files/documents/Book_104PTC_2024.pdf#page=3
+  - kind: instructions
+    citation: 2025 Colorado Property Tax/Rent/Heat Rebate booklet, Step 2, PDF page 3
+    url: https://tax.colorado.gov/sites/default/files/documents/Book104PTC_2025.pdf#page=3
+  readings:
+    statute: Subsection (3)(b) allows the grant to claimants with income from all sources "of less than the maximum
+      eligible income amount", and the booklets' Step 2 asks whether income is "less than the amounts below", so
+      income equal to the amount does not qualify.
+    other: Subsection (5)(c) defines the maximum eligible income amount as "income that is less than or equal to" the
+      indexed dollar amount, so income equal to the amount qualifies.
+  example: A single 70-year-old with 2025 income of exactly $19,094, $2,000 of property tax and $600 of heat expenses
+    gets nothing under (3)(b) and the booklet, and $396 (the $299 property tax and $97 heat flat amounts) if income
+    equal to the amount qualifies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/tax/property/ptc_rebate/co_ptc_rebate_eligible.py
+    - policyengine_us/parameters/gov/states/co/tax/property/ptc_rebate/income_limit/individual.yaml
+    - policyengine_us/parameters/gov/states/co/tax/property/ptc_rebate/income_limit/spouses.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11753
+  state: unreviewed
+  note: Both readings rest on statutory text. PE-US applies the "less than" test in (3)(b), which the Department of
+    Revenue's booklets repeat, so income equal to the limit is ineligible (co_ptc_rebate_eligible.yaml Cases 2 and 7,
+    co_ptc_rebate.yaml Case 4). The definition in (5)(c) points the other way. PolicyEngine has not ruled.
 - id: us-dc:eitc-joint-dependent-worksheet-omission
   program: income-tax
   years:
@@ -23497,6 +23538,64 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11796
   state: ruled
   note: Controlling federal spenddown regulation (42 C.F.R. § 435.831(g)(1)) and CMS-approved State Plan SPA RI-19-0002 p. 5 govern projected spenddown expense deductions (deducting medicaid_ltss_cost_of_care at the Medicaid rate), while 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A)'s projected private-pay rate (ri_medicaid_ltss_private_pay_rate, defaulting to $10,190/mo for nursing facilities) continues to operate as the separate § 2.5(A) medically needy private-pay income ceiling.
+- id: us-ma:charitable-deduction-federal-schedule-a
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does Massachusetts apply the January 1, 2024 version of section 170 or
+    use the charitable contribution deduction from the current federal Schedule A?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 62, section 1(c)
+    url: https://www.mass.gov/info-details/mass-general-laws-c62-ss-1
+  - kind: statute
+    citation: Massachusetts General Laws chapter 62, section 3(B)(a)(13)
+    url: https://www.mass.gov/info-details/mass-general-laws-c62-ss-3
+  - kind: regulation
+    citation: 830 CMR 62.3.2(4)(a)
+    url: https://www.mass.gov/regulations/830-CMR-6232-charitable-contribution-deduction
+  - kind: statute
+    citation: 26 U.S.C. section 170(b)(1)(A), (B) and (G), 2023 edition
+    url: https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+  - kind: statute
+    citation: Public Law 119-21, section 70425
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - kind: instructions
+    citation: Draft 2026 Massachusetts Form 1 instructions, December 3, 2026, page 22, Schedule Y line 9c
+    url: https://www.mass.gov/doc/draft-2026-form-1-instructions/download#page=22
+  - kind: form
+    citation: Draft 2026 federal Schedule A, lines 13 to 15
+    url: https://www.irs.gov/pub/irs-dft/f1040sa--dft.pdf
+  - kind: guidance
+    citation: Massachusetts TIR 26-4, personal income tax conformity table, section 70425
+    url: https://www.mass.gov/technical-information-release/tir-26-4-massachusetts-conformity-to-certain-provisions-in-public-law-no-119-21
+  readings:
+    statute: >-
+      Apply the 50% cash ceiling from the January 1, 2024 Code. The 60%
+      cash ceiling in that Code expires after 2025. The federal cash
+      add-back and 0.5% floor come from later amendments.
+    other: >-
+      Copy the current federal Schedule A charitable deduction, which
+      reflects the 60% ceiling, cash add-back and 0.5% floor, with the
+      adjustments stated in the draft Massachusetts instructions.
+  example: >-
+    For a $120,000 cash gift to a public charity and $200,000 of adjusted
+    gross income, the statute allows $100,000. Copying Schedule A would
+    allow $119,000 after the federal $1,000 floor.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/tax/income/deductions/ma_charitable_deduction.py
+    - policyengine_us/parameters/gov/states/ma/tax/income/deductions/charity/ceiling/all.yaml
+    - policyengine_us/parameters/gov/states/ma/tax/income/deductions/charity/ceiling/non_50_pct_cash_add_back.yaml
+    prs: []
+  state: ruled
+  note: >-
+    TIR 26-4 lists section 70425 as nonconforming for the personal income
+    tax. The draft Form 1 instructions refer to federal Schedule A line 15
+    for itemizers and nonitemizers. Check the final 2026 instructions.
 - id: us-hi:medicaid-abd-interest-and-dividends
   program: medicaid
   years:
