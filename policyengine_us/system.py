@@ -4082,6 +4082,16 @@ def _check_calculated_uprating(policy, variable_name):
         )
 
 
+def _check_ltci_uprating_before_writing(simulation, variable_name):
+    """Raise before ``set_input`` writes long-term care insurance income if
+    the variable uprates by a scoring-only series. The sync after the write
+    uprates later months by that path outside ``_calculate``, in a handler
+    that swallows every error, so the check runs first, leaving the input as
+    it was."""
+    if variable_name == "medicaid_ltss_long_term_care_insurance_income":
+        _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
+
+
 class ScoringOnlyUpratingCheck:
     """Check a variable's ``uprating`` each time core calculates it afresh.
 
@@ -4159,6 +4169,7 @@ class Simulation(
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -4753,8 +4764,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     ltci_key = "medicaid_ltss_long_term_care_insurance_income"
     if variable_name == ltci_key:
         # The sync below uprates by the variable's ``uprating`` and swallows
-        # every error, so check that path first.
-        _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
+        # every error; ``set_input`` checked that path before writing
+        # (``_check_ltci_uprating_before_writing``).
         try:
             import numpy as np
 
@@ -6155,6 +6166,7 @@ class Microsimulation(
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -6406,10 +6418,13 @@ def _install_scoring_only_uprating_check():
 
     @wraps(original)
     def _calculate(self, variable_name, *args, **kwargs):
-        if not isinstance(self, ScoringOnlyUpratingCheck) and _is_us_system(
-            self.tax_benefit_system
-        ):
-            _check_calculated_uprating(self.tax_benefit_system, variable_name)
+        if not isinstance(self, ScoringOnlyUpratingCheck):
+            policy = self.tax_benefit_system
+            uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+            # Most variables have no uprating: test the system only for one
+            # that does, since this runs on every fresh calculation.
+            if isinstance(uprating, str) and uprating and _is_us_system(policy):
+                _check_calculated_uprating(policy, variable_name)
         return original(self, variable_name, *args, **kwargs)
 
     _calculate._checks_scoring_only_uprating = True

@@ -37,6 +37,9 @@ metadata. It is never divided by population, and nothing may uprate by it:
   YAML test runner build (``ScoringOnlyUpratingCheck`` and
   ``_install_scoring_only_uprating_check`` in ``system.py``). A result core
   already holds is returned without calculating;
+- storing long-term care insurance income raises before anything is written
+  when the variable uprates by it, since storing it uprates later months
+  outside a calculation (``_check_ltci_uprating_before_writing``);
 - dataset extension rejects a column that uprates by it, or by a national
   total whose per-capita sibling is marked.
 """

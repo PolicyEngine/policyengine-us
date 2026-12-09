@@ -1113,10 +1113,11 @@ def test_cores_own_simulation_classes_check_uprating_too(monkeypatch, build):
 LTCI_INCOME = "medicaid_ltss_long_term_care_insurance_income"
 
 
-def test_long_term_care_insurance_sync_raises_before_it_swallows_errors():
+def test_long_term_care_insurance_input_raises_before_it_is_written():
     """Storing long-term care insurance income resynchronizes later months
     by the variable's ``uprating`` inside a handler that swallows every
-    error, so the check runs before it."""
+    error, so ``set_input`` checks that path first and raises before it
+    writes anything."""
 
     class medicaid_ltss_long_term_care_insurance_income(Variable):
         # Core's update_variable keeps every other attribute of the original.
@@ -1132,11 +1133,14 @@ def test_long_term_care_insurance_sync_raises_before_it_swallows_errors():
     variable = simulation.tax_benefit_system.variables[LTCI_INCOME]
     assert variable is not system.variables[LTCI_INCOME]
     variable.uprating = OASDI_SCORING_ONLY[0]
+    holder = simulation.get_holder(LTCI_INCOME)
+    before = list(holder.get_input_periods())
     with pytest.raises(ValueError) as error:
         simulation.set_input(LTCI_INCOME, f"{BASE_YEAR}-01", [100])
     assert f"Variable {LTCI_INCOME} uprates by {OASDI_SCORING_ONLY[0]}" in str(
         error.value
     )
+    assert list(holder.get_input_periods()) == before
 
 
 def test_dataset_extension_checks_the_per_capita_series_it_uses():
