@@ -1,0 +1,96 @@
+description: Secondary-payer Medicaid wraparound cost multiplier for non-LTSS, non-Medicare enrollees who concurrently hold employer-sponsored insurance (ESI), implementing statutory third-party liability (payer-of-last-resort) rules.
+metadata:
+  unit: /1
+  label: Medicaid secondary-payer cost multiplier for enrollees with employer-sponsored insurance
+  reference:
+  # Statutory and regulatory authority:
+  # - 42 U.S.C. 1396a(a)(25) (Social Security Act Section 1902(a)(25)) mandates
+  #   that state Medicaid agencies ascertain the legal liability of third
+  #   parties—expressly including ERISA group health plans (29 U.S.C.
+  #   1167(1))—making Medicaid the payer of last resort.
+  # - 42 CFR 433.139(b)(1) mandates third-party liability (TPL) cost avoidance
+  #   when probable third-party liability is established and limits Medicaid's
+  #   secondary payment to the amount by which payment allowed under the
+  #   agency's payment schedule exceeds the third party's payment ("lesser-of"
+  #   cap). Statutory pay-and-chase exceptions in 42 CFR 433.139(b)(3) apply
+  #   to: (i) preventive pediatric services including EPSDT (42 U.S.C.
+  #   1396a(a)(25)(E)(i), 42 CFR 433.139(b)(3)(i)), where states pay first and
+  #   seek reimbursement where expected recovery exceeds its cost (42 U.S.C.
+  #   1396a(a)(25)(B)), except that a state may condition payment on the
+  #   liable third party failing to pay within 90 days after the provider
+  #   initially submits the claim to that third party if doing so is
+  #   cost-effective and will not adversely affect access to care; and (ii)
+  #   services where third-party liability derives from an absent parent whose
+  #   support obligation is enforced by the State Title IV-D agency (42 U.S.C.
+  #   1396a(a)(25)(F)(i), 42 CFR 433.139(b)(3)(ii)), where payment is
+  #   conditioned on the liable third party failing to pay within 100 days
+  #   after the provider initially submits the claim to that third party (with
+  #   payment permitted within 30 days after that submission if cost-effective
+  #   and necessary to ensure access to care), with the state required to seek
+  #   reimbursement where expected recovery exceeds its cost (42 U.S.C.
+  #   1396a(a)(25)(B)).
+  # - 42 U.S.C. 1396e (Section 1906, Health Insurance Premium Payment / HIPP)
+  #   authorizes states to enroll Medicaid beneficiaries in cost-effective
+  #   group health plans, pay enrollee premiums and excess cost sharing, and
+  #   treat the group health plan as a third-party liability under Section
+  #   1396a(a)(25) (summarized in MACPAC's September 2018 Premium Assistance
+  #   fact sheet and MACPAC's Third Party Liability topic brief).
+  #
+  # Calibration note (0.22 modeling assumption):
+  # - Public administrative tables (CMS NHE, MACStats) do not publish a direct
+  #   national Medicaid-as-secondary-payer expenditure share for concurrent-ESI
+  #   enrollees. The 0.22 default is a calibrated modeling assumption informed
+  #   by three mechanisms:
+  #   (1) Large employer-sponsored plans cover roughly 85%-86% of enrollees'
+  #       in-network commercial medical expenses (Peterson-KFF Health System
+  #       Tracker, 2003-2017; commercial-expense denominator), leaving ~14%-15%
+  #       in enrollee cost sharing (deductibles, copayments, coinsurance).
+  #   (2) Under 42 CFR 433.139(b)(1)'s lesser-of cap, Medicaid's residual
+  #       liability on commercial-covered claims is capped at the Medicaid
+  #       payment schedule minus the primary commercial payment (often $0 on
+  #       routine claims where commercial payment exceeds Medicaid rates, and
+  #       positive mainly during deductible phases or high cost-sharing claims).
+  #   (3) Medicaid also covers wraparound services excluded or limited by
+  #       typical commercial ESI (e.g., dental, vision, non-emergency medical
+  #       transportation, EPSDT for children, specialty behavioral health) and
+  #       occasional HIPP premium payments (42 U.S.C. 1396e).
+  # - Exposed as a simulation parameter so analysts can override it for
+  #   sensitivity bands (e.g., 0.50 reduced-form blended crowd-out/wraparound
+  #   or 1.0 legacy primary-payer parity) without modifying code.
+  #
+  # Scope, anchor, and microdata notes:
+  # - Applied in medicaid_cost_if_enrolled only when has_esi is True AND the
+  #   enrollee is neither an institutional/HCBS LTSS user (LTSS / HCBS_LTSS,
+  #   since commercial ESI generally excludes custodial LTSS and Medicaid
+  #   remains primary) nor enrolled in Medicare (medicare_enrolled, already
+  #   valued at secondary-payer acute wraparound in medicare_dual_non_ltss).
+  # - Community AGED and DISABLED non-Medicare anchors retain embedded
+  #   community HCBS outlays when explicit receives_medicaid_long_term_care_services
+  #   and medicaid_ltss_setting == HCBS inputs are absent (as in default CPS
+  #   microdata); for those unflagged community enrollees with has_esi=True,
+  #   this multiplier scales the full mixed community anchor, whereas
+  #   identified HCBS_LTSS and LTSS recipients remain at 1.0x.
+  # - MACPAC Exhibit 22 anchors are unconditional averages across full-benefit
+  #   FYE enrollees (which already include enrollees with concurrent private
+  #   coverage). Within each affected non-LTSS, non-Medicare cell, applying
+  #   this multiplier reduces prior modeled baseline spending assigned to
+  #   has_esi=True enrollees by (1 - esi_cost_multiplier) (78% at default
+  #   0.22), so the dataset-level baseline reduction depends on the weights
+  #   and relative SLCSP indices of has_esi=True enrollees rather than an
+  #   unweighted overlap headcount. In default survey microdata, has_esi is an
+  #   annual boolean derived from interview-time/survey-reported ESI coverage
+  #   and is applied to the full year's Medicaid valuation when True.
+  - title: "42 U.S.C. § 1396a(a)(25) — State plans for medical assistance (third-party liability)"
+    href: https://www.law.cornell.edu/uscode/text/42/1396a#a_25
+  - title: "42 CFR § 433.139 — Payment of claims (third-party liability cost avoidance and exceptions)"
+    href: https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)
+  - title: "42 U.S.C. § 1396e — Enrollment of individuals under group health plans (HIPP)"
+    href: https://www.law.cornell.edu/uscode/text/42/1396e
+  - title: "Third party liability | MACPAC"
+    href: https://www.macpac.gov/subtopic/third-party-liability/
+  - title: "Federal Requirements and State Options: Premium Assistance (September 2018) | MACPAC #page 1-4"
+    href: https://www.macpac.gov/wp-content/uploads/2017/11/Federal-Requirements-and-State-Options-Premium-Assistance.pdf#page=1
+  - title: "Tracking the rise in premium contributions and cost-sharing for families with large employer coverage | Peterson-KFF Health System Tracker"
+    href: https://www.healthsystemtracker.org/brief/tracking-the-rise-in-premium-contributions-and-cost-sharing-for-families-with-large-employer-coverage/
+values:
+  2013-01-01: 0.22

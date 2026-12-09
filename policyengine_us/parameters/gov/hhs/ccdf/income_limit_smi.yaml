@@ -1,13 +1,19 @@
-description: CCDF income limit as share of State Median Income (SMI)
+description: The federal government limits Child Care and Development Fund eligibility to families with income at or below this share of the state median income.
 
 values:
-  1991-01-01: 0.75
-  2015-01-01: 0.85
+  1990-11-05: 0.75
+  1996-10-01: 0.85
 
 metadata:
   unit: /1
+  period: year
+  label: CCDF income limit as a share of state median income
   reference:
-    - title: Omnibus Budget Reconciliation Act of 1990
-      href: https://www.congress.gov/bill/101st-congress/senate-bill/3209/text
-    - title: Child Care Development Block Grant Act of 2014
-      href: https://www.congress.gov/113/statute/STATUTE-128/STATUTE-128-Pg1971.pdf#page=9
+    - title: 42 U.S.C. 9858n(4)(B)
+      href: https://www.law.cornell.edu/uscode/text/42/9858n#4_B
+    - title: 45 CFR 98.20(a)(2)(i)
+      href: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(2)(i)
+    - title: Child Care and Development Block Grant Act of 1990, Pub. L. 101-508, sec. 5082 (sec. 658P(4)(B)), 104 Stat. 1388-248
+      href: https://www.govinfo.gov/content/pkg/STATUTE-104/pdf/STATUTE-104-Pg1388.pdf#page=249
+    - title: Personal Responsibility and Work Opportunity Reconciliation Act of 1996, Pub. L. 104-193, secs. 614(3) and 615(a), 110 Stat. 2287
+      href: https://www.govinfo.gov/content/pkg/PLAW-104publ193/pdf/PLAW-104publ193.pdf#page=183

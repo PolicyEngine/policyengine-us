@@ -71,6 +71,8 @@
   period: 2021
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -86,6 +88,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: false
     state_code: MD
     school_meal_fpg_ratio: 1.8
     meets_school_meal_categorical_eligibility: false
@@ -103,6 +107,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -267,3 +273,43 @@
   output:
     # Both meals use the same tier, so its share of the net subsidy is one.
     free_school_meals: [100, 0]
+
+# A parent and a school-age child with no income in Guam and the Virgin
+# Islands. The 48-state guideline for two people is $21,640 (91 FR 17934),
+# so the ratio is 0 and the tier is FREE. Calendar 2026 reads the SY 2025-26
+# Guam, Hawaii, Puerto Rico and Virgin Islands rates (90 FR 34827, 34829):
+# lunch FREE 5.98, PAID 0.57; breakfast FREE 3.18, PAID 0.51. Value above the
+# paid rate: (5.98 - 0.57 + 3.18 - 0.51) * 180 school days = 8.08 * 180 =
+# 1,454.40.
+- name: Parent and child with no income in Guam and the Virgin Islands receive free meals at the territory rates in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 0
+      person2:
+        age: 10
+      person3:
+        age: 35
+        employment_income: 0
+      person4:
+        age: 10
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        meets_school_meal_categorical_eligibility: false
+      spm_unit2:
+        members: [person3, person4]
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: GU
+      household2:
+        members: [person3, person4]
+        state_code: VI
+  output:
+    school_meal_tier: [FREE, FREE]
+    free_school_meals: [1_454.40, 1_454.40]

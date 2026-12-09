@@ -616,3 +616,59 @@
     ma_liheap_standard_payment: 1_450
     ma_liheap_hecs_payment: 0
     ma_liheap: 1_450
+
+- name: Case 32, FY2026 electricity payments at the 125% cutoffs for household sizes one to five.
+  period: 2026
+  input:
+    state_code: [MA, MA, MA, MA, MA]
+    spm_unit_size: [1, 2, 3, 4, 5]
+    ma_liheap_income: [19_563, 26_438, 33_313, 40_188, 47_063]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    pre_subsidy_electricity_expense: [2_000, 2_000, 2_000, 2_000, 2_000]
+    receives_housing_assistance: [false, false, false, false, false]
+    heat_expense_included_in_rent: [false, false, false, false, false]
+    heating_expense_last_year: [0, 0, 0, 0, 0]
+  output:
+    # The chart's 125% tops are 1.25 x (15_650 + 5_500 x (size - 1)),
+    # rounded up for each half dollar. Each top uses the level 2 utility
+    # row. Both payment variables return min(814 + 0, 2_000).
+    ma_liheap_standard_payment: [814, 814, 814, 814, 814]
+    ma_liheap: [814, 814, 814, 814, 814]
+    liheap: [814, 814, 814, 814, 814]
+
+- name: Case 33, FY2026 electricity payments one dollar above the 125% cutoffs for household sizes one to five.
+  period: 2026
+  input:
+    state_code: [MA, MA, MA, MA, MA]
+    spm_unit_size: [1, 2, 3, 4, 5]
+    ma_liheap_income: [19_564, 26_439, 33_314, 40_189, 47_064]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    pre_subsidy_electricity_expense: [2_000, 2_000, 2_000, 2_000, 2_000]
+    receives_housing_assistance: [false, false, false, false, false]
+    heat_expense_included_in_rent: [false, false, false, false, false]
+    heating_expense_last_year: [0, 0, 0, 0, 0]
+  output:
+    # The five whole-dollar 125% tops are 19_563, 26_438, 33_313, 40_188
+    # and 47_063. Adding 1 selects the level 3 utility row for each size.
+    # Both payment variables return min(716 + 0, 2_000).
+    ma_liheap_standard_payment: [716, 716, 716, 716, 716]
+    ma_liheap: [716, 716, 716, 716, 716]
+    liheap: [716, 716, 716, 716, 716]
+
+- name: Case 34, FY2026 oil payments at and one dollar above the one-person 125% cutoff.
+  period: 2026
+  input:
+    state_code: [MA, MA]
+    spm_unit_size: [1, 1]
+    ma_liheap_income: [19_563, 19_564]
+    heating_type: [FUEL_OIL, FUEL_OIL]
+    fuel_oil_expense: [2_000, 2_000]
+    receives_housing_assistance: [false, false]
+    heat_expense_included_in_rent: [false, false]
+    heating_expense_last_year: [0, 0]
+  output:
+    # 15_650 x 1.25 = 19_562.50, rounded up to 19_563. Oil uses the
+    # deliverable-fuel rows. At the cutoff, min(1_232 + 0, 2_000) = 1_232.
+    # At 19_563 + 1, min(1_084 + 0, 2_000) = 1_084.
+    ma_liheap: [1_232, 1_084]
+    liheap: [1_232, 1_084]
