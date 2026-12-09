@@ -2327,7 +2327,21 @@ def _invalidate_ltss_dependents(
 
 
 def install_ltss_mn_input_hooks():
-    """Capture exact float64 residuals (inputs & N-point axes) and invalidate caches."""
+    """Capture exact float64 residuals (inputs & N-point axes) and invalidate caches.
+
+    The income companion helpers follow one read rule: every value they
+    read for a branch is what Core's ``Simulation.calculate`` would return
+    for that variable, period and branch on the branch's own simulation.
+    That is the value stored for the period on the branch or the nearest of
+    its own ancestors (``_lookup_order``; never a descendant through whose
+    holder the branch was named), and, where none is stored and the
+    variable has no formula for the period, Core's fallback: the latest
+    earlier input uprated, or the latest input carried over, else the
+    default, masked by ``defined_for`` (``_core_value``). A cold write
+    and a warm write therefore store the same values, a replay compares
+    against what Core would read, and a named branch never resolves its
+    fallback through its descendant.
+    """
     build_from_entities = SimulationBuilder.build_from_entities
     if not getattr(build_from_entities, "_tracks_ltss_mn_builder_load", False):
 
@@ -2604,15 +2618,8 @@ def install_ltss_mn_input_hooks():
                     base_mask[index] = True
         return np.tile(base_mask, count // len(base_mask))
 
-    # One rule for every value the companion helpers read for a branch: they
-    # read what Core's ``Simulation.calculate`` would return for that
-    # variable, period and branch, on the branch's own simulation. That is
-    # the value stored for the period on the branch or the nearest of its
-    # own ancestors (``_lookup_order``; never a descendant through whose
-    # holder the branch was named), and, where none is stored and the
-    # variable has no formula for the period, Core's fallback: the latest
-    # earlier input uprated, or the latest input carried over, else the
-    # default, masked by ``defined_for`` (``_core_value``).
+    # The companion helpers read what Core's calculate would return for a
+    # branch; ``install_ltss_mn_input_hooks``'s docstring states the rule.
 
     def _lookup_order(holder, branch):
         """The branches whose stored values Core reads for ``branch``, in
