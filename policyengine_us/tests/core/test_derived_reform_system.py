@@ -26,6 +26,7 @@ from policyengine_us.spm import SHARED_TREE_MARK
 from policyengine_us.system import CountryTaxBenefitSystem, system
 from policyengine_us.tools.per_capita_uprating import (
     DERIVED_FROM,
+    NATIONAL_TOTAL_MARKER,
     detached_copy,
     remove_per_capita_series,
     restore_child_order,
@@ -506,6 +507,25 @@ def test_changed_nodes_holding_per_capita_series_are_rebuilt(monkeypatch):
         assert not system.can_derive_reform_systems()
         monkeypatch.undo()
         assert system.can_derive_reform_systems()
+
+
+@pytest.mark.parametrize("series", [AGI_PER_CAPITA, RENTAL_INCOME_PER_CAPITA])
+def test_a_marker_written_onto_a_built_per_capita_series_stops_derivation(
+    series, monkeypatch
+):
+    """Derivation restores the earlier version of a series the build
+    refreshed (``AGI_PER_CAPITA``) and removes one it added
+    (``RENTAL_INCOME_PER_CAPITA``) before the per-capita step checks it, so a
+    ``national_total: false`` marker written onto either would not reach the
+    derived system. A metadata edit marks nothing modified, so the system
+    still counts as unchanged; derivation raises instead, before it copies
+    anything."""
+    sibling = system.parameters.get_child(series)
+    monkeypatch.setitem(sibling.metadata, NATIONAL_TOTAL_MARKER, False)
+    assert system.can_derive_reform_systems()
+    with pytest.raises(ValueError, match=re.escape(series)):
+        system.derive_reform_system({})
+    assert system.parameters.get_child(series) is sibling
 
 
 def test_a_derived_tree_puts_back_the_recorded_order_of_refreshed_siblings(

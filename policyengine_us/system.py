@@ -64,12 +64,14 @@ from .tools.ltss_inputs import (
 )
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.per_capita_uprating import (
+    NATIONAL_TOTAL_MARKER,
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
     check_no_scoring_only_uprating,
     derived_per_capita_series,
     detached_copy,
     is_national_total_path,
+    is_scoring_only_path,
     per_capita_nodes_unchanged,
     remove_per_capita_series,
     restore_child_order,
@@ -3310,13 +3312,36 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         Edits written directly into this system's objects, bypassing the
         methods that mark parameters modified, carry over into the derived
-        system (see ``can_derive_reform_systems``).
+        system (see ``can_derive_reform_systems``). The exception is a
+        per-capita series the build added or refreshed: derivation removes or
+        restores it, so a ``national_total: false`` marker written onto it
+        would not reach the derived system. Such a system raises instead of
+        deriving, as it does when the series' total, or a node above either,
+        carries the marker.
         """
         if not self.can_derive_reform_systems():
             raise ValueError(
                 "Only a system built without a reform, and unchanged since, "
                 "can derive reform systems; build CountryTaxBenefitSystem("
                 "reform=...) instead."
+            )
+        build = self._unreformed_build
+        # Derivation removes or restores these series below, before
+        # ``add_per_capita_uprating`` checks them, so check them here.
+        current = parameters_without_detaching(self)
+        marked = sorted(
+            path
+            for path in build.per_capita_series_added
+            | build.per_capita_series_replaced.keys()
+            if is_scoring_only_path(current, path)
+        )
+        if marked:
+            raise ValueError(
+                f"{', '.join(marked)}: a per-capita series this system built "
+                f"now carries '{NATIONAL_TOTAL_MARKER}: false', on itself, on "
+                "its total or on a node above them. Nothing may uprate by a "
+                "series so marked, and deriving a reform system would remove "
+                "or replace the series before the per-capita step checks it."
             )
         derived = plain_policy_copy(self)
         derived._unreformed_build = None
@@ -3327,7 +3352,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # that another system reads this tree and any tracer a traced request
         # wrote there. A tree loaded from files has no mark (which reads as
         # unshared) and no tracer.
-        build = self._unreformed_build
         parameters = self.parameters.clone()
         parameters.__dict__.pop(SHARED_TREE_MARK, None)
         parameters.trace = False

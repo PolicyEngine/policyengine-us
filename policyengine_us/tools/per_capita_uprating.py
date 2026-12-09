@@ -44,9 +44,15 @@ metadata. It is never divided by population, and nothing may uprate by it:
   outside a calculation (``_check_ltci_uprating_before_writing``);
 - building the system, or rebuilding it after a reform, rejects a variable
   or dataset column that uprates by a national total whose per-capita sibling
-  carries the marker, before the refresh replaces that sibling;
-- dataset extension rejects a column that uprates by it, or by a national
-  total whose per-capita sibling is marked.
+  carries the marker, or by a series derived from a total that, or whose
+  per-capita sibling, carries the marker, before the refresh replaces that
+  sibling or divides a marked total by population;
+- deriving a reform system from a default system whose built per-capita
+  sibling, or its total, has since been marked raises
+  (``derive_reform_system``), since derivation removes or restores that
+  sibling before the check;
+- and dataset extension rejects a column that uprates by it, or by a
+  national total whose per-capita sibling is marked.
 """
 
 import math
@@ -378,16 +384,20 @@ def add_per_capita_uprating(system) -> None:
             for column, path in MICRODATA_UPRATING_OVERRIDES.items()
         },
     }
-    # A national total resolves to its ``_per_capita`` sibling. A sibling
-    # built earlier may carry the marker, which the refresh below would drop,
-    # so check the series each user ends up uprating by too.
-    uses.update(
-        {
-            f"{user} (through {path})": per_capita_path(path)
-            for user, path in list(uses.items())
-            if is_national_total_path(path, system.parameters)
-        }
-    )
+    # A national total resolves to its ``_per_capita`` sibling, and a series
+    # derived earlier is refreshed from the total its ``derived_from`` names,
+    # which replaces that total's sibling wherever the series itself sits. A
+    # sibling built earlier may carry the marker, which the refresh below
+    # would drop, so check every sibling the refresh replaces too.
+    for user, path in list(uses.items()):
+        if is_national_total_path(path, system.parameters):
+            uses[f"{user} (through {path})"] = per_capita_path(path)
+        node = _find(system.parameters, path) if path else None
+        derived_from = getattr(node, "metadata", {}).get(DERIVED_FROM)
+        if derived_from and per_capita_path(derived_from) != path:
+            uses[f"{user} (derived from {derived_from})"] = per_capita_path(
+                derived_from
+            )
     check_no_scoring_only_uprating(system.parameters, uses)
     unclassified = sorted({p for p in in_use if _is_unclassified_calibration_path(p)})
     if unclassified:

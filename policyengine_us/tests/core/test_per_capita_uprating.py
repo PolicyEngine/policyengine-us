@@ -674,6 +674,56 @@ def test_a_marked_per_capita_sibling_is_checked_before_it_is_refreshed(
     assert _find(tree, sibling_path) is sibling
 
 
+@pytest.mark.parametrize("marked", ["sibling", "total"])
+@pytest.mark.parametrize("user", ["Variable stub", "Dataset column stub"])
+def test_a_copy_of_a_derived_series_cannot_refresh_a_marked_sibling(
+    user, marked, monkeypatch
+):
+    """A derived series names its total in ``derived_from``, and the build
+    refreshes that total's own ``_per_capita`` sibling from it. An unmarked
+    copy placed elsewhere carries the same ``derived_from``, so a user of the
+    copy would have the build replace a marked sibling without its marker, or
+    divide a marked series by population. The build checks that sibling
+    first."""
+    from policyengine_us.data import economic_assumptions
+    from policyengine_us.tools.per_capita_uprating import (
+        NATIONAL_TOTAL_MARKER,
+        _find,
+        add_per_capita_parameters_for_parameter_uprating,
+        detached_copy,
+    )
+
+    sibling_path = per_capita_path(OASDI_OUTLAYS)
+    tree = _oasdi_tree(sibling_path)
+    add_per_capita_parameters_for_parameter_uprating(tree)
+    sibling = _find(tree, sibling_path)
+    copy_of_sibling = detached_copy(sibling)
+    if marked == "sibling":
+        total = OASDI_OUTLAYS
+        sibling.metadata[NATIONAL_TOTAL_MARKER] = False
+    else:
+        total = OASDI_SCORING_ONLY[0]
+        copy_of_sibling.metadata[DERIVED_FROM] = total
+    tree.add_child("grafted", copy_of_sibling)
+    by_column = user == "Dataset column stub"
+    monkeypatch.setattr(
+        economic_assumptions,
+        "MICRODATA_UPRATING_OVERRIDES",
+        {"stub": "grafted"} if by_column else {},
+    )
+    stub = _StubSystem(None if by_column else "grafted", parameters=tree)
+    with pytest.raises(ValueError) as error:
+        add_per_capita_uprating(stub)
+    assert f"{user} (derived from {total}) uprates by {per_capita_path(total)}" in str(
+        error.value
+    )
+    assert _find(tree, sibling_path) is sibling
+    assert sibling.metadata.get(NATIONAL_TOTAL_MARKER) is (
+        False if marked == "sibling" else None
+    )
+    assert _find(tree, per_capita_path(OASDI_SCORING_ONLY[0])) is None
+
+
 @pytest.mark.parametrize("by_per_capita_name", [False, True])
 @pytest.mark.parametrize("series", OASDI_SCORING_ONLY)
 def test_dataset_extension_rejects_a_scoring_only_series(series, by_per_capita_name):
