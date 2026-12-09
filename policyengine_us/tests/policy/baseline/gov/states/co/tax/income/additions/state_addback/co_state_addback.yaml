@@ -48,3 +48,89 @@
     standard_deduction: 10_000
   output:
     co_state_addback: 0
+
+- name: Colorado skips the income tax addback when federal Schedule A elects sales tax
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 80_000
+    tax_unit_itemizes: true
+    state_and_local_tax_election: SALES_TAX
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    charitable_deduction: 25_000
+  output:
+    # The 3,000 on federal Schedule A is all sales tax, so the income tax addback is zero.
+    co_state_addback: 0
+
+- name: Colorado skips the addback when unreported sales tax exceeds income tax
+  period: 2024
+  input:
+    state_code: CO
+    employment_income: 90_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 5_000
+    local_sales_tax: 0
+    charitable_cash_donations: 20_000
+  output:
+    tax_unit_itemizes: true
+    state_and_local_sales_or_income_tax: 5_000
+    salt_deduction: 5_000
+    co_state_addback: 0
+
+- name: Colorado keeps the addback when supplied line 5a holds the smaller income tax
+  period: 2024
+  input:
+    state_code: CO
+    employment_income: 90_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 5_000
+    local_sales_tax: 0
+    state_and_local_sales_or_income_tax: 4_000
+    charitable_cash_donations: 20_000
+  output:
+    tax_unit_itemizes: true
+    salt_deduction: 4_000
+    co_state_addback: 4_000
+
+- name: Colorado skips the addback when supplied line 5a holds the smaller sales tax
+  period: 2024
+  input:
+    state_code: CO
+    employment_income: 90_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 4_000
+    local_sales_tax: 0
+    state_and_local_sales_or_income_tax: 4_000
+    charitable_cash_donations: 20_000
+  output:
+    # Line 5a matches the sales tax and not the income tax, so the federal
+    # return deducted no state income tax.
+    tax_unit_itemizes: true
+    salt_deduction: 4_000
+    co_state_addback: 0
+
+- name: Colorado adds back the reported line 5a income tax, not the withholding estimate
+  period: 2024
+  input:
+    state_code: CO
+    employment_income: 90_000
+    state_and_local_tax_election: INCOME_TAX
+    state_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 5_000
+    local_sales_tax: 0
+    state_and_local_sales_or_income_tax: 4_000
+    charitable_cash_donations: 20_000
+  output:
+    # C.R.S. 39-22-104(3)(d)(I) adds back the 4,000 claimed on line 5a,
+    # limited to itemized deductions above the standard deduction:
+    # min(4,000, 20,000 + 4,000 - 14,600 = 9,400) = 4,000.
+    tax_unit_itemizes: true
+    salt_deduction: 4_000
+    co_state_addback: 4_000

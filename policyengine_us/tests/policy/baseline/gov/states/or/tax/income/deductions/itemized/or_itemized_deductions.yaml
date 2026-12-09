@@ -212,6 +212,22 @@
     # 100,000 + 10,000.
     or_itemized_deductions: 110_000
 
+- name: Oregon follows an explicit sales tax election when taxes tie
+  period: 2025
+  input:
+    state_code: OR
+    state_and_local_tax_election: SALES_TAX
+    state_withheld_income_tax: 3_000
+    local_income_tax: 1_000
+    state_sales_tax: 4_000
+    local_sales_tax: 0
+    real_estate_taxes: 5_000
+    charitable_deduction: 20_000
+  output:
+    state_and_local_sales_or_income_tax: 4_000
+    # Schedule OR-A includes 20,000 in gifts and 5,000 in property tax.
+    or_itemized_deductions: 25_000
+
 - name: Oregon phases the 2025 SALT cap down
   period: 2025
   absolute_error_margin: 0.03

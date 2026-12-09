@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import line_5a_state_income_tax
 
 
 class co_state_addback(Variable):
@@ -10,12 +11,18 @@ class co_state_addback(Variable):
     reference = (
         "https://tax.colorado.gov/sites/tax/files/documents/DR_104_Book_2021.pdf#page=5",
         "https://tax.colorado.gov/sites/tax/files/documents/DR_104_Book_2022.pdf#page=5",
+        # C.R.S. 39-22-104(3)(d)(I): add back "the deduction claimed" for state
+        # income taxes. Colorado Revised Statutes 2024, title 39, PDF page 387.
+        "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=387",
     )
     defined_for = StateCode.CO
 
     def formula(tax_unit, period, parameters):
         federal_itemizer = tax_unit("tax_unit_itemizes", period)
-        state_inctax = max_(0, tax_unit("state_withheld_income_tax", period))
+        # State income tax claimed on federal Schedule A line 5a: zero when
+        # line 5a holds sales tax (reported, or matching the sales tax and not
+        # the income tax), and the supplied line 5a amount when there is one.
+        state_inctax = line_5a_state_income_tax(tax_unit, period)
         property_taxes = add(tax_unit, period, ["real_estate_taxes"])
         # follow worksheet on page 5 of 2021 Book cited above:
         irs_schA_line_5d = state_inctax + property_taxes

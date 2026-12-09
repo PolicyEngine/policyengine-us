@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import line_5a_state_income_tax
 
 
 class mt_state_income_tax_itemized_add_back(Variable):
@@ -22,10 +23,10 @@ class mt_state_income_tax_itemized_add_back(Variable):
         itemized = tax_unit("itemized_taxable_income_deductions", period)
         standard = tax_unit("standard_deduction", period)
         salt = tax_unit("salt_deduction", period)
-        state_income_tax = add(tax_unit, period, ["state_withheld_income_tax"])
+        # State income tax on federal Schedule A line 5a, zero when line 5a
+        # holds sales tax. A supplied line 5a sets the amount.
+        state_income_tax = line_5a_state_income_tax(tax_unit, period)
         local_income_tax = add(tax_unit, period, ["local_income_tax"])
-        sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
-        income_tax_deducted = state_income_tax + local_income_tax >= sales_tax
         other_taxes = local_income_tax + add(
             tax_unit,
             period,
@@ -33,6 +34,6 @@ class mt_state_income_tax_itemized_add_back(Variable):
         )
         # Worksheet B isolates state income tax after the federal SALT cap.
         # Business-level state tax additions are separate from this ceiling.
-        deducted_state_income_tax = min_(state_income_tax, max_(0, salt - other_taxes))
+        deducted_state_income_tax = max_(0, min_(state_income_tax, salt - other_taxes))
         ceiling = max_(0, itemized - standard)
-        return itemizes * income_tax_deducted * min_(deducted_state_income_tax, ceiling)
+        return itemizes * min_(deducted_state_income_tax, ceiling)

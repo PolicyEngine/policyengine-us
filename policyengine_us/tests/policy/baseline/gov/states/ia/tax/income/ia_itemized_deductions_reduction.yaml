@@ -279,3 +279,70 @@
     ia_itemized_deductions_reduction: 0
     ia_itemized_deductions_unit: 10_000
 
+
+- name: 2018 Iowa joint filer keeps an explicitly elected smaller federal sales tax
+  period: 2018
+  input:
+    state_code: IA
+    filing_status: JOINT
+    adjusted_gross_income: 400_000
+    real_estate_taxes: 8_000
+    deductible_mortgage_interest: 14_000
+    charitable_deduction: 6_000
+    medical_expense_deduction: 0
+    ia_withheld_income_tax: 20_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+    state_and_local_tax_election: SALES_TAX
+  output:
+    state_and_local_sales_or_income_tax: 3_000
+    # Schedule A line 4b: 3,000 of sales tax from federal line 5a. Lines 5,
+    # 9a and 14: 8,000 + 14,000 + 6,000. Line 26: 31,000 before the limit.
+    ia_itemized_deductions_pre_limitation: 31_000
+    # IA 104 line 2 = 0 because federal line 5a holds sales tax. Line 5 =
+    # 31,000; line 11 = min(80% x 31,000, 3% x (400,000 - 320,000)) = 2,400.
+    ia_itemized_deductions_reduction: 2_400
+    ia_itemized_deductions_unit: 28_600
+
+- name: 2018 Iowa uses the reported line 5a income tax, not the withholding estimate
+  period: 2018
+  input:
+    state_code: IA
+    filing_status: JOINT
+    adjusted_gross_income: 400_000
+    ia_itemized_deductions_pre_limitation: 28_000
+    ia_withheld_income_tax: 4_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 5_000
+    local_sales_tax: 0
+    medical_expense_deduction: 0
+    state_and_local_tax_election: INCOME_TAX
+    state_and_local_sales_or_income_tax: 2_000
+  output:
+    # IA 104 line 2: 2,000; line 3: 30,000; line 11: min(24,000, 2,400) =
+    # 2,400; line 12: 27,600. Line 18: 27,600 / 30,000 = 92.0%. Line 20:
+    # 2,000 x 92.0% = 1,840. Line 21: 27,600 - 1,840 = 25,760.
+    ia_itemized_deductions_reduction: 2_240
+    ia_itemized_deductions_unit: 25_760
+
+- name: 2018 Iowa adds back no negative elected income tax on line 2
+  period: 2018
+  input:
+    state_code: IA
+    filing_status: JOINT
+    adjusted_gross_income: 400_000
+    ia_itemized_deductions_pre_limitation: 28_000
+    ia_withheld_income_tax: -100
+    state_withheld_income_tax: -100
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    medical_expense_deduction: 0
+    state_and_local_tax_election: INCOME_TAX
+  output:
+    # Federal line 5a floors the elected income tax at 0, so IA 104 line 2 is
+    # 0 and line 11 = min(80% x 28,000, 2,400) = 2,400.
+    state_and_local_sales_or_income_tax: 0
+    ia_itemized_deductions_reduction: 2_400
