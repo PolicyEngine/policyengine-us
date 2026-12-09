@@ -316,7 +316,10 @@ def test_post_2017_credit_matches_existing_rules(drawn):
             np.testing.assert_allclose(
                 rate, expected_rate, atol=TOLERANCE, err_msg=str(year)
             )
-            expected_credit = np.maximum(0, premiums - incomes * expected_rate)
+            # Form 8962 line 3 enters a negative household income as zero.
+            expected_credit = np.maximum(
+                0, premiums - np.maximum(incomes, 0) * expected_rate
+            )
             for variable in ("aca_ptc_before_filing_gate", "aca_ptc"):
                 credit = simulation.calculate(variable, year)
                 np.testing.assert_allclose(

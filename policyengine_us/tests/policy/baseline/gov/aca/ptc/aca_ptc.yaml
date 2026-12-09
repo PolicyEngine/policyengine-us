@@ -813,6 +813,36 @@
     # Form 8962 line 3 uses zero when the combined MAGI is negative.
     aca_ptc_before_filing_gate: 12_000
     aca_ptc: 12_000
+
+- name: The 2018 credit cannot exceed the benchmark when supplied MAGI is negative
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    is_aca_ptc_eligible: true
+    slcsp: 12_000
+    aca_magi: -1_000
+    aca_magi_fraction: 0
+    tax_unit_is_filer: true
+  output:
+    # Form 8962 line 3 uses zero when the combined MAGI is negative, in the
+    # 2018 instructions as in 2014-2017.
+    aca_ptc_before_filing_gate: 12_000
+    aca_ptc: 12_000
+
+- name: The 2026 credit cannot exceed the benchmark when supplied MAGI is negative
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    is_aca_ptc_eligible: true
+    slcsp: 12_000
+    aca_magi: -1_000
+    aca_magi_fraction: 0
+    tax_unit_is_filer: true
+  output:
+    # Form 8962 line 3 uses zero when the combined MAGI is negative, in the
+    # 2026 instructions as in 2014-2017.
+    aca_ptc_before_filing_gate: 12_000
+    aca_ptc: 12_000
 - name: "2025 joint return with one claimable spouse: credit for the other spouse's benchmark (the claimable spouse is the head)"
   period: 2025
   absolute_error_margin: 0.01
