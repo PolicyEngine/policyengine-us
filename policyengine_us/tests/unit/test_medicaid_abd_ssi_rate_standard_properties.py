@@ -51,6 +51,7 @@ medicaid_optional_senior_or_disabled_income_limit.yaml.
 
 import numpy as np
 import pytest
+from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
 from policyengine_us.variables.household.demographic.geographic.state_code import (
@@ -168,7 +169,7 @@ def rounds_guideline_up(state, year):
     return ROUNDS_GUIDELINE_UP_FROM.get(state, year + 1) <= year
 
 
-def unit_simulation(year, states, couple, per_person_inputs=None):
+def unit_simulation(year, states, couple, per_person_inputs=None, reform=None):
     """One marital unit per entry of `states`; two spouses when `couple`."""
     per_person_inputs = per_person_inputs or {}
     situation = {
@@ -191,7 +192,7 @@ def unit_simulation(year, states, couple, per_person_inputs=None):
             "members": members,
             "state_code": {year: state},
         }
-    return Simulation(situation=situation)
+    return Simulation(situation=situation, reform=reform)
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -375,8 +376,33 @@ def test_unflagged_states_keep_their_share_of_the_poverty_guideline(year, couple
             # Half a dollar rounds up.
             np.floor(monthly + 0.5) * 12,
         ],
-        default=share * guideline,
+        # A state that rounds only the guideline keeps the cents of its share
+        # of the rounded monthly guideline.
+        default=np.where(
+            guideline_first, share * monthly_guideline * 12, share * guideline
+        ),
     )
+    np.testing.assert_allclose(limit, expected, rtol=1e-6)
+
+
+@pytest.mark.parametrize("couple", [False, True])
+def test_guideline_rounding_applies_without_limit_rounding(couple):
+    # No state does this today: California and Florida also round the limit
+    # up. With Florida's limit rounding switched off for 2025, its 88% applies
+    # to the monthly guideline rounded up (15,650 / 12 = 1,304.17 to 1,305;
+    # 21,150 / 12 = 1,762.50 to 1,763) and the limit keeps its cents.
+    limit_rounding_off = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit"
+            ".rounds_monthly_limit_up.FL": {"2025-01-01.2025-12-31": False}
+        },
+        country_id="us",
+    )
+    simulation = unit_simulation(2025, ["FL"], couple, reform=limit_rounding_off)
+    limit = simulation.calculate(
+        "medicaid_optional_senior_or_disabled_income_limit", 2025
+    )
+    expected = 0.88 * (1_763 if couple else 1_305) * 12
     np.testing.assert_allclose(limit, expected, rtol=1e-6)
 
 

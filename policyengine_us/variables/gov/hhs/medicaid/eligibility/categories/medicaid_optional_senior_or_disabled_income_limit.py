@@ -73,6 +73,15 @@ class medicaid_optional_senior_or_disabled_income_limit(Variable):
             rounds_guideline, np.ceil(np.round(monthly_fpg, 2)), monthly_fpg
         )
         monthly_fpg_limit = np.round(limit_pct * monthly_fpg, 2)
+        # With no whole-dollar rounding the limit keeps its cents: the share
+        # of the rounded-up monthly guideline where the state rounds that, and
+        # otherwise the share of the annual guideline, which dividing by 12
+        # and multiplying back could move in the last digit.
+        unrounded_limit = where(
+            rounds_guideline,
+            limit_pct * monthly_fpg * MONTHS_IN_YEAR,
+            limit_pct * unit_fpg,
+        )
         fpg_limit = select(
             [
                 limit.rounds_monthly_limit_down[state].astype(bool),
@@ -85,7 +94,7 @@ class medicaid_optional_senior_or_disabled_income_limit(Variable):
                 # Half a dollar rounds up; np.round would go to the even dollar.
                 np.floor(monthly_fpg_limit + 0.5) * MONTHS_IN_YEAR,
             ],
-            default=limit_pct * unit_fpg,
+            default=unrounded_limit,
         )
         # Some states test aged, blind, and disabled people who do not
         # receive SSI against the SSI federal benefit rate itself, a monthly
