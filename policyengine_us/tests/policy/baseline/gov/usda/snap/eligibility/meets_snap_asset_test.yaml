@@ -78,3 +78,28 @@
     # $4,000 is between the $3,000 standard and $4,500 elderly/disabled
     # limits, and the eligible elderly member confers the higher limit.
     meets_snap_asset_test: true
+
+- name: Excluding an SSI recipient's resources lets the household pass.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        bank_account_assets: 2_500
+        ssi: 0
+      person2:
+        age: 30
+        bank_account_assets: 4_000
+        ssi: 943
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        has_snap_elderly_disabled_member: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $6,500 in total exceeds the $3,000 limit, but the SSI recipient's
+    # $4,000 is excluded (7 CFR 273.8(e)(17)), leaving $2,500.
+    meets_snap_asset_test: true
