@@ -29,6 +29,10 @@
     ny_medical_expense_deduction: 0
     investment_interest_expense: 0
     ny_casualty_loss_deduction: 0
+    # No income or sales taxes on IT-196 line 5, so Worksheet 2 has nothing
+    # to spread the limitation over.
+    state_sales_tax: 0
+    local_sales_tax: 0
     adjusted_gross_income: 350_000
     filing_status: SINGLE
     state_code: NY
@@ -64,6 +68,10 @@
     ny_medical_expense_deduction: 0
     investment_interest_expense: 0
     ny_casualty_loss_deduction: 0
+    # No income or sales taxes on IT-196 line 5, so Worksheet 2 has nothing
+    # to spread the limitation over.
+    state_sales_tax: 0
+    local_sales_tax: 0
     adjusted_gross_income: 500_000
     filing_status: JOINT
     state_code: NY
@@ -126,6 +134,10 @@
     ny_medical_expense_deduction: 0
     investment_interest_expense: 0
     ny_casualty_loss_deduction: 0
+    # No income or sales taxes on IT-196 line 5, so Worksheet 2 has nothing
+    # to spread the limitation over.
+    state_sales_tax: 0
+    local_sales_tax: 0
     adjusted_gross_income: 500_000
     filing_status: JOINT
     state_code: NY

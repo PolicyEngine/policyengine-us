@@ -1,0 +1,198 @@
+# IT-196 line 40 worksheet and line 41 Worksheet 2 (2025 instructions),
+# 20 NYCRR 115.2(b)(2). The pre-TCJA overall limitation P applies to total
+# itemized deductions, including the state and local income or sales taxes on
+# form line 5 (A). Line 41 subtracts A x (1 - r), where r = P / (worksheet
+# line 3), rounded to four places. ny_itemized_deductions_phase_out is the part
+# of P that stays on the deductions New York allows: P - A x r. Line 42 =
+# ny_itemized_deductions_max - ny_itemized_deductions_phase_out.
+# 2025 applicable amount (Table 1): SINGLE 340,700.
+
+- name: Issue 12036 case, gift of 100,000 - Worksheet 2 spreads the limitation over income taxes.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    ny_itemized_deductions_max: 100_000
+    ny_college_tuition_deduction: 0
+    ny_medical_expense_deduction: 0
+    investment_interest_expense: 0
+    ny_casualty_loss_deduction: 0
+    ny_wagering_losses_deduction: 0
+    state_withheld_income_tax: 65_552.85
+    state_sales_tax: 0
+    local_sales_tax: 0
+    adjusted_gross_income: 1_000_000
+    filing_status: SINGLE
+    state_code: NY
+  output:
+    ny_itemized_deductions_phase_out_applies: true
+    # Worksheet: L1 = 100,000 + 65,552.85 = 165,552.85; L2 = 0; L3 = 165,552.85.
+    # L4 = 0.80 * 165,552.85 = 132,442.28; L8 = 0.03 * (1,000,000 - 340,700)
+    # = 19,779; P = 19,779. Line 40 = 165,552.85 - 19,779 = 145,773.85.
+    # Worksheet 2: r = 19,779 / 165,552.85 = 0.119472 -> 0.1195.
+    # Line 41 = 65,552.85 * (1 - 0.1195) = 57,719.28.
+    # Line 42 = 145,773.85 - 57,719.28 = 88,054.57.
+    # Phase-out = 19,779 - 65,552.85 * 0.1195 = 11,945.43 (= 100,000 - line 42).
+    ny_itemized_deductions_phase_out: 11_945.43
+
+- name: Issue 12036 case, gift of 110,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    ny_itemized_deductions_max: 110_000
+    ny_college_tuition_deduction: 0
+    ny_medical_expense_deduction: 0
+    investment_interest_expense: 0
+    ny_casualty_loss_deduction: 0
+    ny_wagering_losses_deduction: 0
+    state_withheld_income_tax: 65_552.85
+    state_sales_tax: 0
+    local_sales_tax: 0
+    adjusted_gross_income: 1_000_000
+    filing_status: SINGLE
+    state_code: NY
+  output:
+    # L3 = 110,000 + 65,552.85 = 175,552.85; P = 19,779 (3% limb).
+    # r = 19,779 / 175,552.85 = 0.112667 -> 0.1127.
+    # Line 40 = 155,773.85; line 41 = 65,552.85 * 0.8873 = 58,165.04.
+    # Line 42 = 97,608.81. Phase-out = 19,779 - 65,552.85 * 0.1127 = 12,391.19.
+    ny_itemized_deductions_phase_out: 12_391.19
+
+- name: No income or sales taxes - the whole limitation stays on the other deductions.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    ny_itemized_deductions_max: 100_000
+    ny_college_tuition_deduction: 0
+    ny_medical_expense_deduction: 0
+    investment_interest_expense: 0
+    ny_casualty_loss_deduction: 0
+    ny_wagering_losses_deduction: 0
+    state_withheld_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    adjusted_gross_income: 1_000_000
+    filing_status: SINGLE
+    state_code: NY
+  output:
+    # A = 0: L3 = 100,000; P = min(80,000, 19,779) = 19,779; A x r = 0.
+    ny_itemized_deductions_phase_out: 19_779
+
+- name: General sales taxes above income taxes - A is the sales taxes.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    ny_itemized_deductions_max: 100_000
+    ny_college_tuition_deduction: 0
+    ny_medical_expense_deduction: 0
+    investment_interest_expense: 0
+    ny_casualty_loss_deduction: 0
+    ny_wagering_losses_deduction: 0
+    state_withheld_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 1_500
+    adjusted_gross_income: 500_000
+    filing_status: SINGLE
+    state_code: NY
+  output:
+    # A = max(0, 3,000 + 1,500) = 4,500. L3 = 104,500.
+    # P = min(83,600, 0.03 * (500,000 - 340,700) = 4,779) = 4,779.
+    # r = 4,779 / 104,500 = 0.045732 -> 0.0457.
+    # Phase-out = 4,779 - 4,500 * 0.0457 = 4,573.35.
+    ny_itemized_deductions_phase_out: 4_573.35
+
+- name: Deductions outside the limitation stay out of the Worksheet 2 denominator.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # ny_itemized_deductions_max = 75,000 of limited deductions + 25,000 medical.
+    ny_itemized_deductions_max: 100_000
+    ny_college_tuition_deduction: 0
+    ny_medical_expense_deduction: 25_000
+    investment_interest_expense: 0
+    ny_casualty_loss_deduction: 0
+    ny_wagering_losses_deduction: 0
+    state_withheld_income_tax: 30_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    adjusted_gross_income: 1_000_000
+    filing_status: SINGLE
+    state_code: NY
+  output:
+    # L1 = 100,000 + 30,000 = 130,000; L2 = 25,000; L3 = 105,000.
+    # P = min(84,000, 19,779) = 19,779. r = 19,779 / 105,000 = 0.188371 -> 0.1884.
+    # Phase-out = 19,779 - 30,000 * 0.1884 = 14,127.
+    ny_itemized_deductions_phase_out: 14_127
+
+- name: 80% limb binds - line 42 keeps 20% of the limited deductions other than taxes.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # 20,000 of gifts plus 10,000 of medical expenses.
+    ny_itemized_deductions_max: 30_000
+    ny_college_tuition_deduction: 0
+    ny_medical_expense_deduction: 10_000
+    investment_interest_expense: 0
+    ny_casualty_loss_deduction: 0
+    ny_wagering_losses_deduction: 0
+    state_withheld_income_tax: 50_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    adjusted_gross_income: 5_000_000
+    filing_status: SINGLE
+    state_code: NY
+  output:
+    # L1 = 30,000 + 50,000 = 80,000; L2 = 10,000; L3 = 70,000.
+    # L4 = 56,000; L8 = 0.03 * 4,659,300 = 139,779; P = 56,000. r = 0.8.
+    # Line 40 = 24,000; line 41 = 50,000 * 0.2 = 10,000; line 42 = 14,000
+    # = 10,000 medical + 20% of 20,000 gifts.
+    # Phase-out = 56,000 - 50,000 * 0.8 = 16,000 = 80% of the gifts.
+    ny_itemized_deductions_phase_out: 16_000
+
+- name: Federal AGI below the applicable amount - no limitation, line 41 subtracts all of A.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    ny_itemized_deductions_max: 100_000
+    ny_college_tuition_deduction: 0
+    ny_medical_expense_deduction: 0
+    investment_interest_expense: 0
+    ny_casualty_loss_deduction: 0
+    ny_wagering_losses_deduction: 0
+    state_withheld_income_tax: 20_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    adjusted_gross_income: 340_000
+    filing_status: SINGLE
+    state_code: NY
+  output:
+    ny_itemized_deductions_phase_out_applies: false
+    ny_itemized_deductions_phase_out: 0
+
+- name: Issue 12036 household from raw inputs - single filer, 1,000,000 of wages, 100,000 gift.
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NY
+  output:
+    # The model's New York withholding estimate is A = 65,552.85, above the
+    # sales tax table amount. Federal AGI = NY AGI = 1,000,000.
+    state_withheld_income_tax: 65_552.85
+    ny_itemized_deductions_max: 100_000
+    # As in the first case: P = 19,779, r = 0.1195, line 42 = 88,054.57.
+    ny_itemized_deductions_phase_out: 11_945.43
+    # NY AGI is not over 1,000,000, so Tax Law 615(f) applies: the lower and
+    # higher incremental reductions are 25% each, 50% of line 42 in all.
+    # 0.50 * 88,054.57 = 44,027.28 (IT-196 line 46 adjustment, issue table).
+    ny_itemized_deductions_reduction: 44_027.28
+    ny_itemized_deductions: 44_027.28
