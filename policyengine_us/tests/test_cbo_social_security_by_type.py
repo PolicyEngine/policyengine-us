@@ -118,21 +118,30 @@ def test_every_series_covers_2025_through_2036(name):
         assert all(type(v) is int and v >= 0 for v in series(node).values())
 
 
-# One unit of the tables' last printed digit, in the stored units: outlays
-# are printed in billions of dollars to one decimal place, and counts and
-# disabled-worker flows in thousands of people. Averages are printed in whole
-# dollars, which the integer check above covers.
-PRINTED_STEP = {"currency-USD": 100_000_000, "person": 1_000}
+# Each table's stored unit and period, and one unit of its last printed
+# digit in that unit: outlays are printed in billions of dollars to one
+# decimal place, counts and disabled-worker flows in thousands of people, and
+# average monthly benefits in whole dollars.
+TABLE_UNITS = {
+    "oasi/outlays.yaml": ("currency-USD", "year", 100_000_000),
+    "oasi/beneficiaries.yaml": ("person", "year", 1_000),
+    "oasi/average_monthly_benefit.yaml": ("currency-USD", "month", 1),
+    "di/outlays.yaml": ("currency-USD", "year", 100_000_000),
+    "di/beneficiaries.yaml": ("person", "year", 1_000),
+    "di/disabled_worker_flows.yaml": ("person", "year", 1_000),
+    "di/average_monthly_benefit.yaml": ("currency-USD", "month", 1),
+}
 
 
-@pytest.mark.parametrize(
-    "name", [name for name in FILES if "average_monthly_benefit" not in name]
-)
+@pytest.mark.parametrize("name", FILES)
 def test_every_value_is_a_whole_number_of_printed_units(name):
     """A cell one dollar or one person off the printed figure would pass the
-    rounding identities; this catches it."""
+    rounding identities; this catches it. Each table's unit and period are
+    pinned here, so a table labelled with another unit cannot borrow that
+    unit's step."""
     data = load(name)
-    step = PRINTED_STEP[data["metadata"]["unit"]]
+    unit, period, step = TABLE_UNITS[name]
+    assert (data["metadata"]["unit"], data["metadata"]["period"]) == (unit, period)
     for path, node in leaves(data):
         for year, value in series(node).items():
             assert type(value) is int and value % step == 0, (name, path, year)

@@ -1032,6 +1032,96 @@ def test_reform_on_a_running_simulation_cannot_uprate_by_a_scoring_only_series(
     assert policy.parameters is system.parameters
 
 
+RENTAL_INCOME_PER_CAPITA = "calibration.gov.irs.soi.rental_income_per_capita"
+SINGLE_STANDARD_DEDUCTION = "gov.irs.deductions.standard.amount.SINGLE"
+
+
+def _raise_the_deduction_and_mark_rental_income(parameters):
+    """A modifier the per-capita step rejects after it has run: it raises a
+    threshold and marks the series ``rental_income`` uprates by."""
+    from policyengine_us.tools.per_capita_uprating import NATIONAL_TOTAL_MARKER
+
+    parameters.get_child(SINGLE_STANDARD_DEDUCTION).update(
+        start=instant(f"{BASE_YEAR + 2}-01-01"), value=50_000
+    )
+    series = parameters.get_child(RENTAL_INCOME_PER_CAPITA)
+    series.metadata = {**series.metadata, NATIONAL_TOTAL_MARKER: False}
+    return parameters
+
+
+class _RaiseTheDeductionAndMarkRentalIncome(Reform):
+    def apply(self):
+        self.modify_parameters(_raise_the_deduction_and_mark_rental_income)
+
+
+def _earner():
+    return _one_adult(employment_income={BASE_YEAR + 2: 60_000})
+
+
+def test_a_rejected_reform_gives_a_simulation_back_its_borrowed_policy():
+    """A simulation without a reform borrows the shared tree, so a reform
+    writes to a private copy. When the per-capita step rejects the reform,
+    the simulation gets the borrowed tree back, with its at-instant cache:
+    the threshold the reform raised, the cached result and the policy a
+    branch follows are those before the reform, and it still calculates."""
+    from policyengine_us.spm import parameters_without_detaching
+    from policyengine_us.tools.per_capita_uprating import (
+        NATIONAL_TOTAL_MARKER,
+        ScoringOnlyUpratingError,
+    )
+
+    simulation = Simulation(situation=_earner())
+    policy = simulation.tax_benefit_system
+    tree = parameters_without_detaching(policy)
+    assert tree is system.parameters
+    cache = policy._parameters_at_instant_cache
+    branch = simulation.get_branch("follows_the_policy", clone_system=False)
+    year = BASE_YEAR + 2
+    deduction = tree.get_child(SINGLE_STANDARD_DEDUCTION)(f"{year}-01-01")
+    income_tax = simulation.calculate("income_tax", year)[0]
+    with pytest.raises(ScoringOnlyUpratingError, match=RENTAL_INCOME_PER_CAPITA):
+        simulation.apply_reform(_RaiseTheDeductionAndMarkRentalIncome)
+    assert parameters_without_detaching(policy) is tree
+    assert policy._parameters_at_instant_cache is cache
+    assert parameters_without_detaching(branch.tax_benefit_system) is tree
+    assert tree.get_child(SINGLE_STANDARD_DEDUCTION)(f"{year}-01-01") == deduction
+    assert (
+        NATIONAL_TOTAL_MARKER not in tree.get_child(RENTAL_INCOME_PER_CAPITA).metadata
+    )
+    assert simulation.calculate("income_tax", year)[0] == income_tax
+    # A period not yet calculated runs the calculation check.
+    assert simulation.calculate("employment_income", year + 1)[0] > 0
+
+
+@pytest.mark.parametrize("route", ["private tree", "variables changed first"])
+def test_a_rejected_reform_that_cannot_be_undone_stops_the_simulation(route):
+    """A simulation built with a reform holds a private tree, which the
+    rejected reform has already changed. A reform whose earlier part changed
+    the registered variables may have rebound or dropped holders. Neither
+    can be put back, so every later calculation raises."""
+    from policyengine_us.spm import parameters_without_detaching, tree_is_shared
+    from policyengine_us.tools.per_capita_uprating import ScoringOnlyUpratingError
+
+    if route == "private tree":
+        simulation = Simulation(
+            situation=_earner(),
+            reform={SINGLE_STANDARD_DEDUCTION: {"2026-01-01.2026-12-31": 20_000}},
+        )
+        reform = _RaiseTheDeductionAndMarkRentalIncome
+    else:
+        simulation = Simulation(situation=_earner())
+        reform = (_NeutralizeIncomeTax, _RaiseTheDeductionAndMarkRentalIncome)
+    assert tree_is_shared(
+        parameters_without_detaching(simulation.tax_benefit_system)
+    ) == (route != "private tree")
+    with pytest.raises(ScoringOnlyUpratingError, match=RENTAL_INCOME_PER_CAPITA):
+        simulation.apply_reform(reform)
+    with pytest.raises(
+        ValueError, match="rejected a reform after the reform had changed it"
+    ):
+        simulation.calculate("taxable_income", BASE_YEAR + 2)
+
+
 def test_reform_set_on_a_built_system_cannot_uprate_by_a_scoring_only_series():
     policy = copy(system)
     policy.variables = dict(system.variables)

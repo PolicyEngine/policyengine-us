@@ -69,13 +69,14 @@ from .tools.ltss_mn_inputs import (
 )
 from .tools.per_capita_uprating import (
     NATIONAL_TOTAL_MARKER,
+    ScoringOnlyUpratingError,
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
+    carries_marker_itself,
     check_no_scoring_only_uprating,
     derived_per_capita_series,
     detached_copy,
     is_national_total_path,
-    is_scoring_only_path,
     per_capita_nodes_unchanged,
     remove_per_capita_series,
     restore_child_order,
@@ -93,11 +94,13 @@ from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
     SPMSimulationMixin,
+    SharedParameterPolicy,
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
     parameters_without_detaching,
     plain_policy_copy,
+    tree_is_shared,
 )
 
 install_social_security_input_compatibility()
@@ -3326,8 +3329,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         per-capita series the build added or refreshed: derivation removes or
         restores it, so a ``national_total: false`` marker written onto it
         would not reach the derived system. Such a system raises instead of
-        deriving, as it does when the series' total, or a node above either,
-        carries the marker.
+        deriving, whatever the reform, since what the reform uprates by is
+        not known before it is applied. A marker on the series' total, or on
+        a node above, stays in the copied tree, where the per-capita step
+        judges it against what the reformed system uprates by.
         """
         if not self.can_derive_reform_systems():
             raise ValueError(
@@ -3337,21 +3342,23 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
         build = self._unreformed_build
         # Derivation removes or restores these series below, before
-        # ``add_per_capita_uprating`` checks them, so check them here.
+        # ``add_per_capita_uprating`` checks them, so check a marker on the
+        # series themselves here. One on a total or a node above stays in the
+        # copy, for the per-capita step to check.
         current = parameters_without_detaching(self)
         marked = sorted(
             path
             for path in build.per_capita_series_added
             | build.per_capita_series_replaced.keys()
-            if is_scoring_only_path(current, path)
+            if carries_marker_itself(current, path)
         )
         if marked:
-            raise ValueError(
+            raise ScoringOnlyUpratingError(
                 f"{', '.join(marked)}: a per-capita series this system built "
-                f"now carries '{NATIONAL_TOTAL_MARKER}: false', on itself, on "
-                "its total or on a node above them. Nothing may uprate by a "
-                "series so marked, and deriving a reform system would remove "
-                "or replace the series before the per-capita step checks it."
+                f"now carries '{NATIONAL_TOTAL_MARKER}: false'. Nothing may "
+                "uprate by a series so marked, and deriving a reform system "
+                "would remove or replace the series before the per-capita step "
+                "checks it. Mark its total instead."
             )
         derived = plain_policy_copy(self)
         derived._unreformed_build = None
@@ -3432,11 +3439,26 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return variable
 
     def modify_parameters(self, modifier_function):
+        """Apply ``modifier_function`` as core does, then rebuild the
+        per-capita series a built system uprates by.
+
+        Core hands the modifier the live tree, so a modifier the per-capita
+        step rejects (``ScoringOnlyUpratingError``) has already changed it,
+        and nothing records how to change it back. The system is then marked
+        rejected (``REJECTED_REFORM``), and every calculation on it raises
+        (``_check_calculated_uprating``). A simulation whose tree was
+        borrowed gets its policy back instead
+        (``ScoringOnlyUpratingCheck.apply_reform``).
+        """
         result = super().modify_parameters(modifier_function)
         # Reforms applied after init (core's Simulation applies the reform
         # once more) must reach the derived per-capita series too.
         if getattr(self, "_per_capita_uprating_built", False):
-            add_per_capita_uprating(self)
+            try:
+                add_per_capita_uprating(self)
+            except ScoringOnlyUpratingError as error:
+                self.__dict__[REJECTED_REFORM] = str(error)
+                raise
         return result
 
     def clone(self):
@@ -4107,11 +4129,20 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
 
 
 def _check_calculated_uprating(policy, variable_name):
-    """Raise if ``variable_name`` uprates by a scoring-only series.
+    """Raise if ``variable_name`` uprates by a scoring-only series, or if
+    ``policy`` rejected a reform after the reform changed it
+    (``REJECTED_REFORM``).
 
     Reads the tree without the copy-on-write barrier, so it clones nothing.
     Core sets ``uprating`` as a string; anything else is left to core.
     """
+    rejected = policy.__dict__.get(REJECTED_REFORM)
+    if rejected is not None:
+        raise ValueError(
+            "This policy rejected a reform after the reform had changed it, "
+            "so it is neither the policy before the reform nor the reform. "
+            f"Build a new simulation. The reform was rejected because: {rejected}"
+        )
     uprating = getattr(policy.variables.get(variable_name), "uprating", None)
     if isinstance(uprating, str) and uprating:
         check_no_scoring_only_uprating(
@@ -4128,6 +4159,17 @@ def _check_ltci_uprating_before_writing(simulation, variable_name):
     it was."""
     if variable_name == "medicaid_ltss_long_term_care_insurance_income":
         _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
+
+
+# Set on a system whose policy a reform changed before a scoring-only check
+# rejected it; every calculation on the system then raises.
+REJECTED_REFORM = "_scoring_only_rejected_reform"
+
+
+def _same_variables(variables, before):
+    return variables.keys() == before.keys() and all(
+        variables[name] is variable for name, variable in before.items()
+    )
 
 
 class ScoringOnlyUpratingCheck:
@@ -4151,6 +4193,41 @@ class ScoringOnlyUpratingCheck:
     def _calculate(self, variable_name, *args, **kwargs):
         _check_calculated_uprating(self.tax_benefit_system, variable_name)
         return super()._calculate(variable_name, *args, **kwargs)
+
+    def apply_reform(self, reform):
+        """Apply ``reform``; if a scoring-only check rejects it, put back the
+        policy before it where that is possible.
+
+        It is possible when the tree was borrowed, so that the reform wrote
+        to a private copy and left the borrowed tree untouched, and the
+        reform changed no registered variable before the rejection, so that
+        no holder was rebound or dropped. The borrowed tree and its
+        at-instant cache are then put back, which leaves the branches,
+        which follow the tree, as they were. Results cached before the
+        reform stand, and any an earlier part of the reform cleared are
+        recalculated under the same policy. Otherwise the policy stays
+        marked rejected (``REJECTED_REFORM``) and every calculation raises:
+        putting back a private tree would need a copy of it, taken before
+        every reform at a cost of seconds, although every simulation built
+        with a parametric reform applies the reform a second time to a
+        private tree.
+        """
+        policy = self.tax_benefit_system
+        tree = parameters_without_detaching(policy)
+        # Only the copy-on-write barrier writes a reform to a private copy.
+        borrowed = isinstance(policy, SharedParameterPolicy) and tree_is_shared(tree)
+        cache = policy.__dict__.get("_parameters_at_instant_cache")
+        variables = dict(policy.variables)
+        try:
+            return super().apply_reform(reform)
+        except ScoringOnlyUpratingError as error:
+            if borrowed and _same_variables(policy.variables, variables):
+                policy.parameters = tree
+                policy._parameters_at_instant_cache = cache
+                policy.__dict__.pop(REJECTED_REFORM, None)
+            else:
+                policy.__dict__[REJECTED_REFORM] = str(error)
+            raise
 
 
 class Simulation(

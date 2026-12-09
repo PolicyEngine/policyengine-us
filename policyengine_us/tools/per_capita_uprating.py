@@ -48,9 +48,15 @@ metadata. It is never divided by population, and nothing may uprate by it:
   per-capita sibling, carries the marker, before the refresh replaces that
   sibling or divides a marked total by population;
 - deriving a reform system from a default system whose built per-capita
-  sibling, or its total, has since been marked raises
-  (``derive_reform_system``), since derivation removes or restores that
-  sibling before the check;
+  sibling has since been marked itself raises (``derive_reform_system``),
+  since derivation removes or restores that sibling before the check; a
+  marker on its total, or on a node above, stays in the copy, and the
+  rebuild checks it against what the reformed system uprates by;
+- a reform applied after the build that the check rejects
+  (``ScoringOnlyUpratingError``) gives a simulation that borrowed its tree
+  the policy before the reform back, and otherwise leaves the policy marked
+  rejected, so that every later calculation raises
+  (``ScoringOnlyUpratingCheck.apply_reform``);
 - and dataset extension rejects a column that uprates by it, or by a
   national total whose per-capita sibling is marked.
 """
@@ -154,6 +160,17 @@ def is_scoring_only_path(parameters, path: str | None) -> bool:
     )
 
 
+class ScoringOnlyUpratingError(ValueError):
+    """Something uprates, or would uprate, by a series marked
+    ``national_total: false``."""
+
+
+def carries_marker_itself(parameters, path: str) -> bool:
+    """Whether the node at ``path`` itself carries ``national_total: false``,
+    whatever the nodes above it carry."""
+    return _carries_marker(_find(parameters, path))
+
+
 def check_no_scoring_only_uprating(parameters, uses: dict) -> None:
     """Raise if anything in ``uses`` uprates by a scoring-only series.
 
@@ -170,7 +187,7 @@ def check_no_scoring_only_uprating(parameters, uses: dict) -> None:
         for user in sorted(uses)
         if uses[user] in marked
     )
-    raise ValueError(
+    raise ScoringOnlyUpratingError(
         f"{offenders}. A series marked '{NATIONAL_TOTAL_MARKER}: false' is a "
         "count, an average or a flow kept for scoring, not a national total: "
         "nothing may uprate by it, and it is never divided by population."
@@ -547,8 +564,10 @@ __all__ = [
     "NATIONAL_TOTAL_PREFIXES",
     "POPULATION_PATH",
     "PER_CAPITA_SUFFIX",
+    "ScoringOnlyUpratingError",
     "add_per_capita_parameters_for_parameter_uprating",
     "add_per_capita_uprating",
+    "carries_marker_itself",
     "check_no_scoring_only_uprating",
     "check_per_capita_series_is_current",
     "derived_per_capita_series",
