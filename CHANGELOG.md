@@ -1,3 +1,19 @@
+## [2.193.0] - 2026-12-09
+
+### Changed
+
+- Use policyengine-core's holder binding in place of spm.py's copy, and drop spm.py's repairs of subsample and of method aliases on clones, which core already makes. When a reform moves a variable to another entity or into or out of `ETERNITY` storage, a reform simulation's baseline now drops the reform's holder for that variable and its supplied input, and reads the baseline's default, as core's baselines already do.
+
+### Fixed
+
+- Compute California's LIHEAP wood, propane and oil liquid-fuel benefit in all 58 counties, not only Madera County, and include kerosene households.
+- Encode Colorado LEAP's 2025-26 and 2026-27 flat-rate charts (used when no approved vendor provides prior-season heating costs, and always for gathered wood) and the bottled-propane heat-in-rent amounts.
+
+### Removed
+
+- Removed `policyengine_us.tools.period_branch.delete_input_values`: the pre-response input moves call policyengine-core's `Holder.delete_arrays`, which in policyengine-core 3.40.0 and later (the versions policyengine-us requires) also drops deleted values from the simulation's input record. Removed the `select = np.select` and `where = np.where` assignments from `policyengine_us.tools.general`, which now uses the same functions that `policyengine_core.model_api` exports. The Colorado CCAP, New Hampshire FAP heating cost, Utah CCAP income group and Los Angeles County rating area formulas list a parameter node's children by iterating the node instead of reading core's private `_children` mapping. No calculated value changes.
+
+
 ## [2.192.3] - 2026-12-09
 
 ### Fixed
