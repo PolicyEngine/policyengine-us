@@ -151,9 +151,11 @@ CO:
   2014-01-01: true
 # Sourced: Connecticut's S25 checks the other relatives option and
 # leaves the any-adult option unchecked (CT-24-0025, effective
-# 10/01/2024; unchanged from CT-14-0001-MM1). Its other relatives
-# description adds "Legal guardian" and "Individual who has applied
-# for legal guardianship", a narrower group than the any-adult option.
+# 10/01/2024; unchanged from CT-14-0001-MM1, CT-15-0050, CT-18-0003
+# and CT-18-0024; CT-19-0028, the page it supersedes, was not found on
+# medicaid.gov). Its other relatives description adds "Legal guardian"
+# and "Individual who has applied for legal guardianship", a narrower
+# group than the any-adult option.
 CT:
   2014-01-01: false
 # Sourced: District of Columbia's S25 checks the other relatives
@@ -250,7 +252,7 @@ MS:
   2014-01-01: false
 # Sourced: Montana's S25 checks the other relatives option and leaves
 # the any-adult option unchecked (MT-17-0010, effective 07/01/2017;
-# unchanged from MT-13-0042-MM).
+# unchanged from MT-13-0042-MM and MT-15-0025).
 MT:
   2014-01-01: false
 # Sourced: North Carolina's S25 selects no caretaker relative option
@@ -263,11 +265,13 @@ ND:
   2014-01-01: false
 # Sourced: Nebraska's S25 checks the other relatives option and leaves
 # the any-adult option unchecked (NE 15-0008, effective 11/01/2015;
-# unchanged from NE-13-0027-MM1). Since NE 15-0009 its other relatives
-# description adds caretakers who "need not be related by blood,
-# marriage, or adoption, but must have a court ordered guardianship or
-# conservatorship in place and be living with the child", a narrower
-# group than the any-adult option.
+# unchanged from NE-13-0027-MM1 and NE 15-0009). Its other relatives
+# description has added caretakers with a court ordered guardianship
+# or conservatorship since NE-13-0027-MM1. NE 15-0008 words it as
+# caretakers who "need not be related by blood, marriage, or adoption,
+# but must have a court ordered guardianship or conservatorship in
+# place and be living with the child", a narrower group than the
+# any-adult option.
 NE:
   2014-01-01: false
 # Sourced: New Hampshire's S25 checks the other relatives option and
@@ -292,8 +296,8 @@ NM:
   2014-01-01: false
 # Sourced: Nevada's S25 checks the domestic partner and other
 # relatives options and leaves the any-adult option unchecked
-# (NV-15-0002-MM1, effective 01/01/2015; unchanged from
-# NV-13-0024-MM).
+# (NV-15-0002-MM1, effective 01/01/2015; unchanged from NV-13-0024-MM;
+# the page in force prints that number as 13-0024-MM1).
 NV:
   2014-01-01: false
 # Sourced: New York's S25 selects no caretaker relative option
@@ -301,7 +305,8 @@ NV:
 NY:
   2014-01-01: false
 # Sourced: Ohio's S25 selects no caretaker relative option
-# (OH-16-0030, effective 01/01/2017; unchanged from OH-13-0025).
+# (OH-16-0030, effective 01/01/2017; unchanged from OH-13-0025,
+# OH-14-0007 and OH-14-0026).
 OH:
   2014-01-01: false
 # Sourced: Oklahoma's S25 selects no caretaker relative option (OK
@@ -339,7 +344,8 @@ TN:
 TX:
   2014-01-01: false
 # Sourced: Utah's S25 selects no caretaker relative option
-# (UT-19-0001, effective 04/01/2019; unchanged from UT-14-0001-MM1).
+# (UT-19-0001, effective 04/01/2019; unchanged from UT-14-0001-MM1 and
+# UT-16-0025).
 UT:
   2014-01-01: false
 # Sourced: Virginia's S25 checks the other relatives option and leaves
@@ -359,7 +365,7 @@ WA:
   2014-01-01: false
 # Sourced: Wisconsin's S25 checks the other relatives option and
 # leaves the any-adult option unchecked (WI 14-011-MM1, effective
-# 04/01/2014; unchanged from WI-13-021-MM1).
+# 04/01/2014; unchanged from WI-13-021-MM1 and WI 14-005).
 WI:
   2014-01-01: false
 # Sourced: West Virginia's S25 checks the other relatives option and

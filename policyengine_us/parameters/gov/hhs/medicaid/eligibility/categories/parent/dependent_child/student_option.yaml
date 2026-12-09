@@ -181,7 +181,9 @@ CA:
 CO:
   2014-01-01: true
 # Sourced: Connecticut's S25 checks the student option (CT-24-0025,
-# effective 10/01/2024; unchanged from CT-14-0001-MM1).
+# effective 10/01/2024; unchanged from CT-14-0001-MM1, CT-15-0050,
+# CT-18-0003 and CT-18-0024; CT-19-0028, the page it supersedes, was
+# not found on medicaid.gov).
 CT:
   2014-01-01: true
 # Sourced: District of Columbia's S25 checks the student option
@@ -212,7 +214,7 @@ GA:
 HI:
   2014-01-01: true
 # Sourced: Iowa's S25 checks the student option (IA-15-0005, effective
-# 04/01/2015; unchanged from IA-13-0026-MM1).
+# 04/01/2015; unchanged from IA-13-0026-MM1 and IA-14-0020-MM1).
 IA:
   2014-01-01: true
 # Sourced: Idaho's S25 checks the student option (ID-13-0020-MM).
@@ -277,7 +279,8 @@ MA:
 MD:
   2014-01-01: true
 # Sourced: Maine's S25 checks the student option (ME-14-0016-MM1,
-# effective 07/01/2014; unchanged from ME-13-0018-MM1).
+# effective 07/01/2014; unchanged from ME-13-0018-MM1; the page in
+# force prints that number as 13-0008MM1).
 ME:
   2014-01-01: true
 # Sourced: Michigan's S25 checks the student option (MI-13-0100-MM1).
@@ -303,12 +306,12 @@ MO:
 MS:
   2014-01-01: false
 # Sourced: Montana's S25 checks the student option (MT-17-0010,
-# effective 07/01/2017; unchanged from MT-13-0042-MM). Family Medicaid
-# Manual FMA 201-1, effective 07/01/2016, covers "a child under age
-# 19" with no student condition. An 18-year-old full-time student
-# counts under either text, so the value follows the page. Whether an
-# 18-year-old who is not a student counts is the age_limit.yaml
-# question; that file holds 18 for Montana.
+# effective 07/01/2017; unchanged from MT-13-0042-MM and MT-15-0025).
+# Family Medicaid Manual FMA 201-1, effective 07/01/2016, covers "a
+# child under age 19" with no student condition. An 18-year-old
+# full-time student counts under either text, so the value follows the
+# page. Whether an 18-year-old who is not a student counts is the
+# age_limit.yaml question; that file holds 18 for Montana.
 # Candidate: us-mt:medicaid-parent-dependent-child-age until registered.
 MT:
   2014-01-01: true
@@ -321,7 +324,7 @@ NC:
 ND:
   2014-01-01: false
 # Sourced: Nebraska's S25 checks the student option (NE 15-0008,
-# effective 11/01/2015; unchanged from NE-13-0027-MM1).
+# effective 11/01/2015; unchanged from NE-13-0027-MM1 and NE 15-0009).
 NE:
   2014-01-01: true
 # Sourced: New Hampshire's S25 checks the student option
@@ -339,12 +342,13 @@ NJ:
 NM:
   2014-01-01: true
 # Sourced: Nevada's S25 checks the student option (NV-15-0002-MM1,
-# effective 01/01/2015; unchanged from NV-13-0024-MM). Medical
-# Assistance Manual A-200, November 2024, defines a dependent child as
-# "up to the age of 19" with no student condition. An 18-year-old
-# full-time student counts under either text, so the value follows the
-# page. Whether an 18-year-old who is not a student counts is the
-# age_limit.yaml question; that file holds 18 for Nevada.
+# effective 01/01/2015; unchanged from NV-13-0024-MM; the page in
+# force prints that number as 13-0024-MM1). Medical Assistance Manual
+# A-200, November 2024, defines a dependent child as "up to the age of
+# 19" with no student condition. An 18-year-old full-time student
+# counts under either text, so the value follows the page. Whether an
+# 18-year-old who is not a student counts is the age_limit.yaml
+# question; that file holds 18 for Nevada.
 # Candidate: us-nv:medicaid-parent-dependent-child-age until registered.
 NV:
   2014-01-01: true
@@ -352,7 +356,8 @@ NV:
 NY:
   2014-01-01: true
 # Sourced: Ohio's S25 leaves the student option unchecked (OH-16-0030,
-# effective 01/01/2017; unchanged from OH-13-0025).
+# effective 01/01/2017; unchanged from OH-13-0025, OH-14-0007 and
+# OH-14-0026).
 OH:
   2014-01-01: false
 # Sourced: Oklahoma's S25 leaves the student option unchecked (OK
@@ -392,7 +397,7 @@ TN:
 TX:
   2014-01-01: true
 # Sourced: Utah's S25 checks the student option (UT-19-0001, effective
-# 04/01/2019; unchanged from UT-14-0001-MM1).
+# 04/01/2019; unchanged from UT-14-0001-MM1 and UT-16-0025).
 UT:
   2014-01-01: true
 # Sourced: Virginia's S25 checks the student option (VA-13-0009-MM1).
@@ -410,12 +415,12 @@ VT:
 WA:
   2014-01-01: false
 # Sourced: Wisconsin's approved S25 checks the student option (WI
-# 14-011-MM1, effective 04/01/2014; unchanged from WI-13-021-MM1) and
-# Wis. Stat. § 49.471(4)(a)4.a. requires "a full-time student in
-# secondary school or equivalent vocational or technical training"
-# expected to complete before 19. (The BadgerCare Plus Handbook §
-# 2.2.1.3 paraphrase omits the full-time qualifier; the statute and
-# state plan control.)
+# 14-011-MM1, effective 04/01/2014; unchanged from WI-13-021-MM1 and
+# WI 14-005) and Wis. Stat. § 49.471(4)(a)4.a. requires "a full-time
+# student in secondary school or equivalent vocational or technical
+# training" expected to complete before 19. (The BadgerCare Plus
+# Handbook § 2.2.1.3 paraphrase omits the full-time qualifier; the
+# statute and state plan control.)
 # Candidate: us-wi:medicaid-parent-student-option-full-time until registered.
 WI:
   2014-01-01: true
