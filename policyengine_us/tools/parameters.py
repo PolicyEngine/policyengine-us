@@ -1,6 +1,10 @@
 from policyengine_core.model_api import *
 from policyengine_core import periods
 
+# The first year the model covers. Every parameter is backdated to the
+# start of this year.
+FIRST_MODELED_YEAR = 2015
+
 
 def str_to_instant(s):
     return periods.Instant(tuple(map(lambda s: int(s), s.split("-"))))

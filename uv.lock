@@ -1703,7 +1703,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.30.2"
+version = "3.43.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dpath" },
@@ -1723,9 +1723,9 @@ dependencies = [
     { name = "standard-imghdr" },
     { name = "wheel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/19/6b/f3e845e64401f329d2dd43ed4ea4f6663810b0e22879e13e3cec997caeab/policyengine_core-3.30.2.tar.gz", hash = "sha256:1272a08c432e3c26eb0cc6eabdabed1cf1bf16a837c006d006816ad8e665a33d", size = 501156, upload-time = "2026-07-20T12:20:58.184Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/aa/4f936a22897728dcf97a9d1215d1170c0ecae5ab2d1ea43100e7616b9549/policyengine_core-3.43.0.tar.gz", hash = "sha256:b753d91ab22086640f960324980f68ec05bb77cdcf067c702444bbcc6ad262d7", size = 940398, upload-time = "2026-12-04T14:14:49.326Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/85/6e/f8b6af58c701a05d4afd2956747364618bc4ffdf40f37b28d450b2223a27/policyengine_core-3.30.2-py3-none-any.whl", hash = "sha256:ba187b4cf459c337c4bfe02b1f6b2491d45240ea1bd41a1148a1ec9ca8c51fe9", size = 245046, upload-time = "2026-07-20T12:20:56.553Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/bb/196bcb3a3cb714aa05b35a36ba999cb29051fc98cba0e2edb52a36fd2e28/policyengine_core-3.43.0-py3-none-any.whl", hash = "sha256:e9f80ec8937fd8e35ff7426a5620910365266b40d3d48f4e7aaefedc41b2b128", size = 362113, upload-time = "2026-12-04T14:14:47.596Z" },
 ]
 
 [[package]]
@@ -1760,7 +1760,7 @@ requires-dist = [
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=1.0.4.post1" },
     { name = "microdf-python", specifier = ">=1.0.0" },
     { name = "pandas", specifier = ">=3.0" },
-    { name = "policyengine-core", specifier = ">=3.30.1" },
+    { name = "policyengine-core", specifier = ">=3.43.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.9.0" },
     { name = "setuptools", marker = "extra == 'dev'", specifier = ">=80.9.0" },
     { name = "spm-calculator", specifier = ">=1.1.0,<1.2" },
