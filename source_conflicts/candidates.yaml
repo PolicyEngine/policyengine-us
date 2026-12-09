@@ -23999,6 +23999,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11891
+    - https://github.com/PolicyEngine/policyengine-us/pull/12044
   state: ruled
   note: 'Ruled by the project lead, 2026-12-09: https://github.com/PolicyEngine/policyengine-us/pull/11891. PE-US applies the state''s age to children who live with the
     adult and are in the adult''s care, and does not import the parent group''s school attendance or deprivation
@@ -24006,5 +24007,7 @@ candidates:
     taken on 2026-11-15 with us:medicaid-adult-group-child-coverage-requirement, which records the statute''s narrower
     wording on a Medicaid-eligible child as its own entry. PE-US identifies the child in care as a tax-unit dependent
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
-    adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
-    reach a child who lives with the adult and files their own return.'
+    adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US also reaches
+    a child who lives with the adult and names the adult through parent_1_id or parent_2_id, whoever claims the child
+    (https://github.com/PolicyEngine/policyengine-us/pull/12044). A child who files their own return and names no
+    parent is not reached.'
