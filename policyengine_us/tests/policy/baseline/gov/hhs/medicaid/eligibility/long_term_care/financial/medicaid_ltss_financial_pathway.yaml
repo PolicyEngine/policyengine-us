@@ -4719,3 +4719,899 @@
       - SPECIAL_INCOME
     is_medicaid_ltss_financial_threshold_eligible:
       [false, false, false, false, false, true]
+
+- name: Case 33, Wyoming, Virginia, and Pennsylvania institutional pathways (WY NF & hospital SPECIAL_INCOME, short-stay death UNKNOWN fail-closed, VA & PA 300% SPECIAL_INCOME vs INSTITUTIONAL_MEDICALLY_NEEDY spenddown, PA acute hospital & same-facility couples UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      wy_nf:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_hosp:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_short_stay_death_unknown:
+        # Conflict us-wy:medicaid-ltss-short-stay-death-deemed-30-days: short stay ending in death (< 30 days) fails closed under federal 42 CFR 435.236 when setting=UNKNOWN.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: UNKNOWN
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wy_same_fac_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      wy_same_fac_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      va_under_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      va_over_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      va_hosp:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      pa_under_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      pa_over_cap:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      pa_hosp_unmodeled:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      pa_same_fac_1:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      pa_same_fac_2:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [wy_nf]}
+      m2: {members: [wy_hosp]}
+      m3: {members: [wy_short_stay_death_unknown]}
+      m4:
+        members: [wy_same_fac_1, wy_same_fac_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m5: {members: [va_under_cap]}
+      m6: {members: [va_over_cap]}
+      m7: {members: [va_hosp]}
+      m8: {members: [pa_under_cap]}
+      m9: {members: [pa_over_cap]}
+      m10: {members: [pa_hosp_unmodeled]}
+      m11:
+        members: [pa_same_fac_1, pa_same_fac_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      h_wy:
+        members:
+          [
+            wy_nf,
+            wy_hosp,
+            wy_short_stay_death_unknown,
+            wy_same_fac_1,
+            wy_same_fac_2,
+          ]
+        state_code: {2026: WY}
+      h_va:
+        members: [va_under_cap, va_over_cap, va_hosp]
+        state_code: {2026: VA}
+      h_pa:
+        members:
+          [
+            pa_under_cap,
+            pa_over_cap,
+            pa_hosp_unmodeled,
+            pa_same_fac_1,
+            pa_same_fac_2,
+          ]
+        state_code: {2026: PA}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+      ]
+
+
+- name: Case 34, Round-2/3 WY admission-month minor (including turning-18 month), WY non-ABD hospice fails closed as UNMODELED (us-wy:medicaid-ltss-hospice-abd-requirement), VA ICF/IID medically needy exclusion (12VAC30-10-150), and VA direct countable_income override isolated from WY.
+  period: 2026-07
+  input:
+    people:
+      wy_minor_admission_unmodeled:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      wy_turns18_sep_month_unmodeled:
+        age: {2026: 18}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: true
+      wy_minor_continuing_special:
+        age: {2026: 16}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+      wy_hospice_non_abd_unmodeled:
+        # 42 U.S.C. § 1396a(a)(10)(A)(ii)(VII) & WY State Plan Section 2:
+        # hospice election is not a standalone non-ABD group if institutionalized.
+        age: {2026: 50}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        wy_medicaid_ltss_is_hospice: true
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      va_direct_ci_mn:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 3_000
+        medicaid_ltss_cost_of_care: 2_600
+      va_icf_iid_over_cap_unmodeled:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 3_000
+        medicaid_ltss_cost_of_care: 2_600
+      va_icf_iid_under_cap_special:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        va_medicaid_ltss_is_icf_iid: true
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+      wy_other_special:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 4_000
+    marital_units:
+      m1: {members: [wy_minor_admission_unmodeled]}
+      m2: {members: [wy_turns18_sep_month_unmodeled]}
+      m3: {members: [wy_minor_continuing_special]}
+      m4: {members: [wy_hospice_non_abd_unmodeled]}
+      m5: {members: [va_direct_ci_mn]}
+      m6: {members: [va_icf_iid_over_cap_unmodeled]}
+      m7: {members: [va_icf_iid_under_cap_special]}
+      m8: {members: [wy_other_special]}
+    households:
+      h_wy:
+        members:
+          [
+            wy_minor_admission_unmodeled,
+            wy_turns18_sep_month_unmodeled,
+            wy_minor_continuing_special,
+            wy_hospice_non_abd_unmodeled,
+            wy_other_special,
+          ]
+        state_code: {2026: WY}
+      h_va:
+        members:
+          [
+            va_direct_ci_mn,
+            va_icf_iid_over_cap_unmodeled,
+            va_icf_iid_under_cap_special,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        UNMODELED,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+      ]
+    is_medicaid_ltss_income_eligible:
+      [false, false, true, false, true, false, true, false]
+
+- name: "Case 35, Round-5/6 Virginia Families & Children under-21 non-ABD institutional rules (DMAS M0330.501 & M0310.105: under-18 in NF/ICF, ages 18-20 require ICF/IID or qualifying foster care — ordinary NF fails closed as UNMODELED — and birthday-month rule keeps Aug 15 21st birthday eligible in August and UNMODELED in September)."
+  input:
+    people:
+      va_u18_nf_si:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_u21_icf_si:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_19_ordinary_nf_unmodeled:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_19_foster_care_si:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_qualifying_foster_care_18_to_20: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_turns21_aug15_icf:
+        age: {2026: 21}
+        social_security_birth_month: {2026: 8}
+        social_security_birth_day: {2026: 15}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+      va_u21_icf_overcap:
+        age: {2026: 19}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 3_500, 2026-09: 3_500}
+      va_adult_nonabd_icf:
+        age: {2026: 25}
+        is_ssi_aged_blind_disabled: {2026: false}
+        medicaid_ltss_setting: {2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-08: NONE, 2026-09: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-08: 1, 2026-09: 1}
+        va_medicaid_ltss_is_icf_iid: {2026-08: true, 2026-09: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-08: 2_500, 2026-09: 2_500}
+    marital_units:
+      m0: {members: [va_u18_nf_si]}
+      m1: {members: [va_u21_icf_si]}
+      m1b: {members: [va_19_ordinary_nf_unmodeled]}
+      m1c: {members: [va_19_foster_care_si]}
+      m1d: {members: [va_turns21_aug15_icf]}
+      m2: {members: [va_u21_icf_overcap]}
+      m3: {members: [va_adult_nonabd_icf]}
+    households:
+      h1:
+        members:
+          [
+            va_u18_nf_si,
+            va_u21_icf_si,
+            va_19_ordinary_nf_unmodeled,
+            va_19_foster_care_si,
+            va_turns21_aug15_icf,
+            va_u21_icf_overcap,
+            va_adult_nonabd_icf,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-08:
+        [
+          SPECIAL_INCOME,
+          SPECIAL_INCOME,
+          UNMODELED,
+          SPECIAL_INCOME,
+          SPECIAL_INCOME,
+          UNMODELED,
+          UNMODELED,
+        ]
+      2026-09:
+        [
+          SPECIAL_INCOME,
+          SPECIAL_INCOME,
+          UNMODELED,
+          SPECIAL_INCOME,
+          UNMODELED,
+          UNMODELED,
+          UNMODELED,
+        ]
+
+- name: Virginia prior-year birth_year with explicit current-year age 18 in ordinary NF remains UNMODELED
+  period: 2026-01
+  input:
+    people:
+      va_by25_age18_nf:
+        age: {2026: 18}
+        birth_year: {2025: 2007}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_000
+    marital_units:
+      m1: {members: [va_by25_age18_nf]}
+    households:
+      h1: {members: [va_by25_age18_nf], state_code: {2025: VA, 2026: VA}}
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED]
+
+- name: Batch 8 Round-45 — Wyoming Jan 1 birthday December age-65 attainment and State Hospital IMD age-21 continuation until age 22
+  input:
+    people:
+      wy_jan1_1962_by:
+        # 20 C.F.R. § 416.120(c)(4) & WY full-month election: born 1962-01-01 attains 65 on Dec 31, 2026.
+        birth_year: {2026: 1962}
+        social_security_birth_month: {2026: 1}
+        social_security_birth_day: {2026: 1}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_jan1_1962_age64:
+        age: {2026: 64}
+        social_security_birth_month: {2026: 1}
+        social_security_birth_day: {2026: 1}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_imd_age21_cont_pass:
+        # 42 U.S.C. § 1396d(h)(1)(C) & WY State Plan Item 16: age 21 continuing before-21 IMD treatment qualifies.
+        age: {2026: 21}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-11: true, 2026-12: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-11: true, 2026-12: true}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_imd_age21_no_cont_unmodeled:
+        age: {2026: 21}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-11: true, 2026-12: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-11: false, 2026-12: false}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+      wy_imd_age22_cont_unmodeled:
+        # Continuation ends at age 22 per 42 U.S.C. § 1396d(h)(1)(C).
+        age: {2026: 22}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-11: true, 2026-12: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-11: true, 2026-12: true}
+        medicaid_ltss_setting: {2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-11: NONE, 2026-12: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-11: 1, 2026-12: 1}
+        medicaid_ltss_reported_gross_unearned_income: {2026-11: 2_000, 2026-12: 2_000}
+    marital_units:
+      m1: {members: [wy_jan1_1962_by]}
+      m2: {members: [wy_jan1_1962_age64]}
+      m3: {members: [wy_imd_age21_cont_pass]}
+      m4: {members: [wy_imd_age21_no_cont_unmodeled]}
+      m5: {members: [wy_imd_age22_cont_unmodeled]}
+    households:
+      h_wy:
+        members:
+          - wy_jan1_1962_by
+          - wy_jan1_1962_age64
+          - wy_imd_age21_cont_pass
+          - wy_imd_age21_no_cont_unmodeled
+          - wy_imd_age22_cont_unmodeled
+        state_code: {2026: WY}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-11: [UNMODELED, UNMODELED, SPECIAL_INCOME, UNMODELED, UNMODELED]
+      2026-12: [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED]
+
+- name: Batch 8 Round-48/49 WY State Hospital mid-month age-22 continuation and under-21 partial-month qualifying days
+  input:
+    people:
+      wy_jul15_2004_age22_cont:
+        # Born July 15, 2004 (turns 22 mid-month July 2026): qualifying days July 1-13 -> SPECIAL_INCOME July, UNMODELED Aug.
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-07: true, 2026-08: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: true, 2026-08: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+      wy_jul1_2004_age22_cont:
+        # Born July 1, 2004 (attains 22 June 30 under SSA day-before rule): SPECIAL_INCOME June, UNMODELED July.
+        birth_year: {2026: 2004}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 1}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-06: true, 2026-07: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-06: true, 2026-07: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      wy_jul15_2005_under21_partial_month_no_cont:
+        # Round-49 P2 #5: Born July 15, 2005, treated June 1 - July 12 (continuation=False):
+        # July still has qualifying under-21 service days -> SPECIAL_INCOME July, UNMODELED Aug.
+        birth_year: {2026: 2005}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-06: true, 2026-07: true, 2026-08: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-06: false, 2026-07: false, 2026-08: false}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1, 2026-08: 1}
+      wy_r50_jul15_2005_first_admitted_jul20_unmodeled:
+        # Round-50 P2 #4: Born July 15, 2005, first admitted July 20, 2026 (after turning 21):
+        # no prior-month stay and no pre-age-21 service days -> UNMODELED in July.
+        birth_year: {2026: 2005}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-07: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1}
+      wy_r50_jul15_2005_admitted_jul1_pre21_flag_pass:
+        # Round-50 P2 #4: Born July 15, 2005, admitted July 1 - July 12 (explicit pre-21 service days):
+        # SPECIAL_INCOME in July, UNMODELED in August.
+        birth_year: {2026: 2005}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-07: true, 2026-08: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-07: false, 2026-08: false}
+        wy_medicaid_ltss_imd_has_pre_age_21_service_days: {2026-07: true, 2026-08: false}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+      wy_r51_jul15_2005_sep_june_stay_jul20_readmission_unmodeled:
+        # Round-51 P2 #6: Born July 15, 2005, separate June stay plus July 20 readmission
+        # with explicit July initial determination, continuation=False, pre-21 days=False:
+        # June qualifies as under-21, July readmission fails closed as UNMODELED.
+        birth_year: {2026: 2005}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-06: true, 2026-07: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-06: false, 2026-07: false}
+        wy_medicaid_ltss_imd_has_pre_age_21_service_days: {2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+      wy_r52_jul15_2005_delayed_initial_det_pass:
+        # Round-52 P2 #7 (42 U.S.C. § 1396d(h)(1)(C)): Continuing June 1-July 12 stay
+        # with July 15 birthday retains qualifying July pre-21 service days even when
+        # July is marked as a delayed initial financial determination.
+        birth_year: {2026: 2005}
+        social_security_birth_month: {2026: 7}
+        social_security_birth_day: {2026: 15}
+        is_ssi_disabled: {2026: true}
+        wy_medicaid_ltss_is_state_hospital_inpatient: {2026-06: true, 2026-07: true}
+        wy_medicaid_ltss_imd_continuing_from_before_age_21: {2026-06: false, 2026-07: false}
+        medicaid_ltss_is_initial_eligibility_determination: {2026-07: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+    marital_units:
+      m1: {members: [wy_jul15_2004_age22_cont]}
+      m2: {members: [wy_jul1_2004_age22_cont]}
+      m3: {members: [wy_jul15_2005_under21_partial_month_no_cont]}
+      m4: {members: [wy_r50_jul15_2005_first_admitted_jul20_unmodeled]}
+      m5: {members: [wy_r50_jul15_2005_admitted_jul1_pre21_flag_pass]}
+      m6: {members: [wy_r51_jul15_2005_sep_june_stay_jul20_readmission_unmodeled]}
+      m7: {members: [wy_r52_jul15_2005_delayed_initial_det_pass]}
+    households:
+      h_wy:
+        members:
+          - wy_jul15_2004_age22_cont
+          - wy_jul1_2004_age22_cont
+          - wy_jul15_2005_under21_partial_month_no_cont
+          - wy_r50_jul15_2005_first_admitted_jul20_unmodeled
+          - wy_r50_jul15_2005_admitted_jul1_pre21_flag_pass
+          - wy_r51_jul15_2005_sep_june_stay_jul20_readmission_unmodeled
+          - wy_r52_jul15_2005_delayed_initial_det_pass
+        state_code: {2026: WY}
+  output:
+    medicaid_ltss_financial_pathway:
+      2026-06: [UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME, UNMODELED, UNMODELED, SPECIAL_INCOME, SPECIAL_INCOME]
+      2026-07: [SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME, UNMODELED, SPECIAL_INCOME]
+      2026-08: [UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED, UNMODELED]
+
+- name: Case 35, Batch 9 Michigan, Wisconsin, and Rhode Island institutional pathways (300% SPECIAL_INCOME vs over-cap INSTITUTIONAL_MEDICALLY_NEEDY, 30-day hospital stays modeled, MI same-facility spouses individual per BEM 211 p. 6, RI minor < 19 & dual-LTSS spouses in different facilities UNMODELED).
+  period: 2026-07
+  input:
+    people:
+      mi_under_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      mi_over_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      mi_hosp:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      wi_under_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      wi_over_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982.01
+      ri_under_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_982
+      ri_over_cap:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_002.01
+      mi_same_fac_1:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      mi_same_fac_2:
+        age: {2026: 74}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ri_minor_17_unmodeled:
+        age: {2026: 17}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ri_diff_fac_1:
+        age: {2026: 76}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ri_diff_fac_2:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      m1: {members: [mi_under_cap]}
+      m2: {members: [mi_over_cap]}
+      m3: {members: [mi_hosp]}
+      m4: {members: [wi_under_cap]}
+      m5: {members: [wi_over_cap]}
+      m6: {members: [ri_under_cap]}
+      m7: {members: [ri_over_cap]}
+      m8:
+        members: [mi_same_fac_1, mi_same_fac_2]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      m9: {members: [ri_minor_17_unmodeled]}
+      m10: {members: [ri_diff_fac_1, ri_diff_fac_2]}
+    households:
+      h_mi:
+        members: [mi_under_cap, mi_over_cap, mi_hosp, mi_same_fac_1, mi_same_fac_2]
+        state_code: {2026: MI}
+      h_wi:
+        members: [wi_under_cap, wi_over_cap]
+        state_code: {2026: WI}
+      h_ri:
+        members: [ri_under_cap, ri_over_cap, ri_minor_17_unmodeled, ri_diff_fac_1, ri_diff_fac_2]
+        state_code: {2026: RI}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        SPECIAL_INCOME,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+      ]
+
+- name: Case 36, Batch 9 Round-3 Rhode Island § 2.5(B)(1) medically needy floor ($2,990 gross unearned -> $2,970 SSI-method <= $2,982 fails closed as UNMODELED; $3,003 gross -> $2,983 SSI-method routes to INSTITUTIONAL_MEDICALLY_NEEDY).
+  period: 2026-07
+  input:
+    people:
+      ri_below_mn_floor_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_990
+      ri_above_mn_floor_mn:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_003
+      ri_va_aa_floor_unmodeled:
+        # $3,400 gross incl. $400 VA A&A -> $3,000 - $20 = $2,980 <= $2,982 -> UNMODELED.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_400
+        medicaid_ltss_va_aid_and_attendance_income: 400
+      ri_exact_cent_floor_unmodeled:
+        # $1,000.07 pension + $4,068.86 wages -> $980.07 + $2,001.93 = exact $2,982.00 <= $2,982 -> UNMODELED.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000.07
+        medicaid_ltss_reported_gross_earned_income: 4_068.86
+      ri_student_floor_unmodeled:
+        # RI § 3.4.3(A)(6): blind 20yo student with $2,000 wages (excluded) + $2,500 pension -> $2,480 <= $2,982 -> UNMODELED.
+        age: {2026: 20}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: true}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_000
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_age55_no_medicare_unmodeled:
+        # 210-RICR-50-00-6 § 6.4(C)(2)(b): age 55 disabled without SSI or Medicare eligibility/enrollment -> UNMODELED.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_age55_with_medicare_special:
+        # 210-RICR-50-00-6 § 6.4(C)(2)(b): age 55 disabled with Medicare eligibility/enrollment -> SPECIAL_INCOME.
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        ri_medicaid_ltss_has_medicare_eligibility_or_enrollment: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_override_above_gross_mn:
+        # Batch 9 Round-4 P1 #3: $2,990 gross + $3,010 explicit countable_income override -> $2,990 after $20 disregard -> INSTITUTIONAL_MEDICALLY_NEEDY.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_990
+        medicaid_ltss_countable_income: 3_010
+        ri_medicaid_ltss_private_pay_rate: 10_190
+      ri_override_below_gross_unmodeled:
+        # Batch 9 Round-4 P1 #3: $3,010 gross + $2,990 explicit countable_income override -> $2,970 after $20 disregard -> UNMODELED.
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_010
+        medicaid_ltss_countable_income: 2_990
+        ri_medicaid_ltss_private_pay_rate: 10_190
+    marital_units:
+      m1: {members: [ri_below_mn_floor_unmodeled]}
+      m2: {members: [ri_above_mn_floor_mn]}
+      m3: {members: [ri_va_aa_floor_unmodeled]}
+      m4: {members: [ri_exact_cent_floor_unmodeled]}
+      m5: {members: [ri_student_floor_unmodeled]}
+      m6: {members: [ri_age55_no_medicare_unmodeled]}
+      m7: {members: [ri_age55_with_medicare_special]}
+      m8: {members: [ri_override_above_gross_mn]}
+      m9: {members: [ri_override_below_gross_unmodeled]}
+    households:
+      h_ri:
+        members:
+          [
+            ri_below_mn_floor_unmodeled,
+            ri_above_mn_floor_mn,
+            ri_va_aa_floor_unmodeled,
+            ri_exact_cent_floor_unmodeled,
+            ri_student_floor_unmodeled,
+            ri_age55_no_medicare_unmodeled,
+            ri_age55_with_medicare_special,
+            ri_override_above_gross_mn,
+            ri_override_below_gross_unmodeled,
+          ]
+        state_code: {2026: RI}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        UNMODELED,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+        SPECIAL_INCOME,
+        INSTITUTIONAL_MEDICALLY_NEEDY,
+        UNMODELED,
+      ]
+
+- name: Case 40, Batch 9 Round-5 RI monthly_age minor/Medicare alignment, birth-year-only minor gate, § 1619(b) zero-cash protected SSI status (210-RICR-40-15-1 § 1.5(B)), SSI countable-account interest & infrequent-gift disregards (20 CFR § 416.1124(c)(6),(22)), and flat-rate LTCI federal 300% cap countability (us-ri:medicaid-ltss-flat-rate-ltci-300-cap).
+  period: 2026-07
+  input:
+    people:
+      ri_age18_ma19_no_medicare_unmodeled:
+        age: {2026: 18}
+        monthly_age: 19
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_age64_ma65_elder_special:
+        age: {2026: 64}
+        monthly_age: 65
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_by2008_minor_unmodeled:
+        birth_year: {2026: 2008}
+        is_ssi_aged_blind_disabled: {2026: true}
+        ri_medicaid_ltss_has_medicare_eligibility_or_enrollment: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 2_500
+      ri_sec1619b_special:
+        age: {2026: 55}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_has_section_1619b_ssi_status: true
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_earned_income: 2_500
+      ri_interest_disregard_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_010
+        medicaid_ltss_reported_interest_income: 20
+        ri_medicaid_ltss_private_pay_rate: 10_190
+      ri_infreq_gift_disregard_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_010
+        medicaid_ltss_infrequent_or_irregular_unearned_income: 20
+        ri_medicaid_ltss_private_pay_rate: 10_190
+      ri_flat_ltci_300_cap_unmodeled:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+        ri_medicaid_ltss_qualifying_ltci_distributions: 600
+    marital_units:
+      m1: {members: [ri_age18_ma19_no_medicare_unmodeled]}
+      m2: {members: [ri_age64_ma65_elder_special]}
+      m3: {members: [ri_by2008_minor_unmodeled]}
+      m4: {members: [ri_sec1619b_special]}
+      m5: {members: [ri_interest_disregard_unmodeled]}
+      m6: {members: [ri_infreq_gift_disregard_unmodeled]}
+      m7: {members: [ri_flat_ltci_300_cap_unmodeled]}
+    households:
+      h_ri:
+        members:
+          - ri_age18_ma19_no_medicare_unmodeled
+          - ri_age64_ma65_elder_special
+          - ri_by2008_minor_unmodeled
+          - ri_sec1619b_special
+          - ri_interest_disregard_unmodeled
+          - ri_infreq_gift_disregard_unmodeled
+          - ri_flat_ltci_300_cap_unmodeled
+        state_code: {2026: RI}
+  output:
+    medicaid_ltss_financial_pathway:
+      [
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        SPECIAL_INCOME,
+        UNMODELED,
+        UNMODELED,
+        UNMODELED,
+      ]

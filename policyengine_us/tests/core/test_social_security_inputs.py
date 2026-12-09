@@ -1433,6 +1433,26 @@ def test_multi_year_zero_rows_do_not_require_annual_allocation():
     np.testing.assert_array_equal(all_zero.calculate(public, multi_year), [0, 0])
 
 
+@pytest.mark.parametrize(
+    "public", ("social_security_dependents", "social_security_survivors")
+)
+def test_multi_year_reported_offset_benefit_requires_annual_amounts(public):
+    """A 2021-2023 pension offset is charged by year, so a total must be split."""
+    assert public in SOCIAL_SECURITY_COMPONENTS
+    reported = f"{public}_reported"
+    multi_year = "year:2022:2"
+    with_pension = make_simulation(
+        inputs={
+            reported: {multi_year: 24_000},
+            "noncovered_government_pension": {2022: 12_000, 2023: 12_000},
+        }
+    )
+    with pytest.raises(ValueError, match="Government Pension Offset"):
+        with_pension.calculate(public, multi_year)
+    without_pension = make_simulation(inputs={reported: {multi_year: 24_000}})
+    assert amount(without_pension, public, multi_year) == 24_000
+
+
 def test_dimensionless_benefit_factors_keep_annual_levels_on_monthly_requests():
     factor_names = (
         "social_security_across_the_board_factor",

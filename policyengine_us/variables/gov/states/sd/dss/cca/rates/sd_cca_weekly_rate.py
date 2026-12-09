@@ -11,7 +11,11 @@ class sd_cca_weekly_rate(Variable):
     label = "South Dakota CCA weekly maximum reimbursement rate per child"
     definition_period = MONTH
     defined_for = "sd_cca_eligible_child"
-    reference = "https://dss.sd.gov/docs/childcare/assistance/CCA_Weekly_Reimbursement_Rates.pdf"
+    reference = (
+        "https://dss.sd.gov/docs/childcare/assistance/CCA_Weekly_Reimbursement_Rates.pdf#page=1",
+        # PDF pages 33 and 50.
+        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=33",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sd.dss.cca.rates
@@ -37,10 +41,8 @@ class sd_cca_weekly_rate(Variable):
             [family_day_care_rate, licensed_center_rate, informal_rate],
             default=licensed_center_rate,
         )
-        # A provider caring for a child with special needs may receive the base
-        # rate plus an additional 75% of that rate. is_disabled proxies the
-        # special-needs determination. The multiplier raises the rate ceiling,
-        # so it folds inside the expense cap applied in sd_cca.
-        is_disabled = person("is_disabled", period.this_year)
-        special_needs_multiplier = where(is_disabled, p.special_needs_multiplier, 1)
-        return base_rate * special_needs_multiplier
+        # DSS approves the special-needs supplement for the provider.
+        approved = person("sd_cca_special_needs_rate_approved", period)
+        special_needs_multiplier = where(approved, p.special_needs_multiplier, 1)
+        in_care = person("childcare_hours_per_week", period.this_year) > 0
+        return where(in_care, base_rate * special_needs_multiplier, 0)

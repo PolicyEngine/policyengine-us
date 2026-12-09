@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_benefit_levers import (
-    SocialSecurityBenefitSource,
+    benefit_with_levers,
 )
 
 
@@ -13,11 +13,6 @@ class social_security_retirement(Variable):
     documentation = "Selected source with applicable benefit levers; an explicit public input is a final override."
 
     def formula(person, period, parameters):
-        base = person("social_security_retirement_base", period)
-        reported = (
-            person("social_security_retirement_source", period)
-            == SocialSecurityBenefitSource.reported
-        )
         pia_ratio = person("social_security_retirement_pia_ratio_factor", period)
         if parameters(
             period
@@ -28,17 +23,4 @@ class social_security_retirement(Variable):
                 1,
                 pia_ratio,
             )
-        reported_benefit = (
-            base
-            * where(
-                reported,
-                person("social_security_retirement_joint_cola_factor", period)
-                * pia_ratio,
-                1,
-            )
-            * person("social_security_across_the_board_factor", period)
-            * person("social_security_retirement_payable_factor", period)
-        )
-        # The calculator applies the complete payment policy before its
-        # earnings test. Its public route must not repeat any of those factors.
-        return where(reported, reported_benefit, base)
+        return benefit_with_levers(person, period, "retirement", pia_ratio)
