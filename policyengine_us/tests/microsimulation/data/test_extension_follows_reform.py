@@ -272,9 +272,8 @@ def test_an_open_ended_reform_to_a_national_total_holds_from_its_date(
 
 def test_an_open_ended_zero_total_keeps_its_columns_at_zero(baseline):
     """A reform that sets a national total to zero from a date ends growth
-    there. The years after it carry the previous year's zero, as core's
-    uprating does, rather than the base year's values each year's frame
-    starts from."""
+    there. The years after it stay at zero, rather than fall back to the
+    base year's values each year's frame starts from."""
     sim = Microsimulation(dataset=_dataset(), reform={SOI_SS: {"2026-01-01": 0}})
     column = "social_security_retirement"
     np.testing.assert_array_equal(

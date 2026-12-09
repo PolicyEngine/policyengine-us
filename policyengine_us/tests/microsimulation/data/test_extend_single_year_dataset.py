@@ -5,9 +5,12 @@ Uses mock system objects to avoid loading the full policyengine-us
 tax-benefit system, keeping tests fast and deterministic.
 """
 
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.parameters import ParameterNode
 
 from policyengine_us.data.dataset_schema import (
     USSingleYearDataset,
@@ -16,6 +19,7 @@ from policyengine_us.data.dataset_schema import (
 from policyengine_us.data.economic_assumptions import (
     _apply_single_year_uprating,
     _apply_uprating,
+    _get_default_end_year,
     _resolve_parameter,
     get_parameter_last_year,
 )
@@ -1316,4 +1320,136 @@ class TestShallowExtension:
         expected = EMPLOYMENT_INCOME_BASE * EMPLOYMENT_INCOME_GROWTH_FACTOR_2024_TO_2025
         np.testing.assert_allclose(
             multi[BASE_YEAR + 1].person["employment_income"].values, expected
+        )
+
+
+# ---------------------------------------------------------------------------
+# Zero uprating index
+# ---------------------------------------------------------------------------
+
+POPULATION_UPRATING = "calibration.gov.census.populations.total"
+SOI_SOCIAL_SECURITY = "calibration.gov.irs.soi.social_security"
+BOUNDED_ZERO = {
+    "2024-01-01": 100.0,
+    "2025-01-01": 0.0,
+    "2026-01-01": 110.0,
+    "2027-01-01": 120.0,
+}
+
+
+def _extend_on_index(
+    index, column="some_income", uprating="test.param", base=(100.0, -40.0)
+):
+    """Extend ``base`` in ``column`` through the last year of ``index``."""
+    system = MockSystem(
+        variables={column: MockVariable(column, uprating=uprating)},
+        parameters=build_mock_parameters({uprating: index}),
+    )
+    dataset = USSingleYearDataset(
+        person=pd.DataFrame({"person_id": [1, 2], column: list(base)}),
+        household=pd.DataFrame({"household_id": [1]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+        time_period=BASE_YEAR,
+    )
+    end_year = max(int(period[:4]) for period in index)
+    result = call_extend_with_mock_system(system, dataset, end_year=end_year)
+    return {
+        year: result.datasets[year].person[column].tolist() for year in result.years
+    }
+
+
+class TestZeroUpratingIndex:
+    """No growth is defined from a zero index. While it lasts the columns
+    stay at zero; when it ends they grow from the last year the index was
+    nonzero, as core uprates a stored input from that input's own year."""
+
+    @pytest.mark.parametrize(
+        "column, uprating, base",
+        [
+            ("some_income", "test.param", (100.0, -40.0)),
+            # Through the national total's per-capita sibling.
+            ("social_security", SOI_SOCIAL_SECURITY, (100.0, -40.0)),
+            # A weight, through MICRODATA_UPRATING_OVERRIDES.
+            ("person_weight", POPULATION_UPRATING, (10.0, 20.0)),
+        ],
+    )
+    def test_a_bounded_zero_recovers_from_the_last_nonzero_year(
+        self, column, uprating, base
+    ):
+        values = _extend_on_index(BOUNDED_ZERO, column, uprating, base)
+        assert values[2025] == [0.0, 0.0]
+        assert values[2026] == pytest.approx([b * 1.1 for b in base], rel=1e-12)
+        assert values[2027] == pytest.approx([b * 1.2 for b in base], rel=1e-12)
+
+    def test_a_zero_after_growth_recovers_from_that_growth(self):
+        values = _extend_on_index(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 0.0,
+                "2028-01-01": 126.0,
+            }
+        )
+        assert values[2025] == pytest.approx([105.0, -42.0], rel=1e-12)
+        assert values[2026] == values[2027] == [0.0, 0.0]
+        assert values[2028] == pytest.approx([126.0, -50.4], rel=1e-12)
+
+    def test_an_open_ended_zero_stays_at_zero(self):
+        values = _extend_on_index(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 0.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 0.0,
+            }
+        )
+        assert values[2025] == values[2026] == values[2027] == [0.0, 0.0]
+
+    def test_a_zero_from_the_base_year_carries_the_stored_values(self):
+        values = _extend_on_index(
+            {
+                "2024-01-01": 0.0,
+                "2025-01-01": 0.0,
+                "2026-01-01": 50.0,
+                "2027-01-01": 60.0,
+            }
+        )
+        assert values[2025] == values[2026] == [100.0, -40.0]
+        assert values[2027] == pytest.approx([120.0, -48.0], rel=1e-12)
+
+
+# ---------------------------------------------------------------------------
+# Default horizon
+# ---------------------------------------------------------------------------
+
+
+class TestDefaultHorizon:
+    def test_an_in_memory_cpi_u_keeps_the_shipped_horizon(self):
+        """A reform can replace gov.bls.cpi.cpi_u with a Parameter that has
+        no YAML file. The default horizon stays the shipped file's, and the
+        replacement's values still age rent."""
+        from policyengine_us.system import system as default_system
+
+        shipped = _get_default_end_year(default_system)
+        cpi = {
+            f"{year}-01-01": 100.0 * 1.05 ** (year - BASE_YEAR)
+            for year in range(BASE_YEAR, 2041)
+        }
+        tree = ParameterNode(
+            "", data={"gov": {"bls": {"cpi": {"cpi_u": {"values": cpi}}}}}
+        )
+        assert tree.gov.bls.cpi.cpi_u.file_path is None
+        policy = SimpleNamespace(
+            variables={"rent": MockVariable("rent", uprating=CPI_U_UPRATING)},
+            parameters=tree,
+        )
+
+        result = call_extend_with_mock_system(policy, build_single_year_dataset())
+
+        assert result.years == list(range(BASE_YEAR, shipped + 1))
+        np.testing.assert_allclose(
+            result.datasets[shipped].household["rent"].values,
+            RENT_BASE * 1.05 ** (shipped - BASE_YEAR),
+            rtol=1e-9,
         )

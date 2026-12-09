@@ -1,6 +1,7 @@
 """Dollar inputs uprate by per-capita growth, so weighted totals track the
 national totals they follow instead of counting population growth twice."""
 
+import copy
 import importlib
 from functools import lru_cache
 
@@ -26,7 +27,11 @@ from policyengine_us.parameters.uprating_extensions import (
 from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
 from policyengine_us.model_api import YEAR, Person, Variable
 from policyengine_us.spm import share_spm_policy
-from policyengine_us.system import refresh_stale_per_capita_series, system
+from policyengine_us.system import (
+    dataset_extension_system,
+    refresh_stale_per_capita_series,
+    system,
+)
 from policyengine_us.tests.microsimulation.data.fixtures.test_extend_single_year_dataset import (  # noqa: E501
     MockSystem,
     MockVariable,
@@ -1173,3 +1178,32 @@ def test_the_check_compares_a_series_after_its_total_ends_at_the_last_value():
     tree.get_child(path).update(start=instant("2026-01-01"), value=600.0)
     with pytest.raises(ValueError, match="out of date at 2030-01-01"):
         check_per_capita_series_is_current(tree, path, "2030-01-01")
+
+
+def test_the_extension_preview_is_bound_to_no_simulation(monkeypatch):
+    """The copy that ages a supplied system's data under a reform is bound to
+    no simulation, as a system built with ``reform=`` is while it applies the
+    reform. A binding the caller's system carries would hand the reform
+    another simulation."""
+    system_module = importlib.import_module("policyengine_us.system")
+    # A shallow copy stands in for the full clone, and no structural reform
+    # runs, so the test copies no parameter tree.
+    monkeypatch.setattr(
+        system_module,
+        "clone_spm_system",
+        lambda policy, copy_receipts=True: copy.copy(policy),
+    )
+    monkeypatch.setattr(
+        system_module, "create_structural_reforms_from_parameters", lambda *_: None
+    )
+    seen = []
+
+    class RecordsItsSimulation(Reform):
+        def apply(self):
+            seen.append(getattr(self, "simulation", None))
+
+    lender = share_spm_policy(system)
+    lender.simulation = bound = object()
+    dataset_extension_system(lender, RecordsItsSimulation, True, "2024-01-01")
+    assert seen == [None]
+    assert lender.simulation is bound

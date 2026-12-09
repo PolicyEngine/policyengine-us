@@ -96,8 +96,19 @@ def get_parameter_last_year(parameter) -> int:
 
 
 def _get_default_end_year(system) -> int:
-    """Derive the default end year from the CPI-U parameter's YAML."""
+    """Derive the default end year from the CPI-U parameter's YAML.
+
+    A reform can replace the CPI-U node with an in-memory ``Parameter``,
+    which has no YAML behind it (its ``file_path`` is None), or remove it.
+    The horizon then comes from the shipped CPI-U file, as it did before the
+    extension aged on the simulation's own system; the system's own CPI-U
+    values still drive growth.
+    """
     cpi_u = _resolve_parameter(system.parameters, CPI_U_PARAM_PATH)
+    if getattr(cpi_u, "file_path", None) is None:
+        from policyengine_us.system import system as default_system
+
+        cpi_u = _resolve_parameter(default_system.parameters, CPI_U_PARAM_PATH)
     return get_parameter_last_year(cpi_u)
 
 
@@ -176,17 +187,22 @@ def _apply_uprating(
         dataset = dataset.copy()
 
     years = sorted(dataset.datasets.keys())
-    for year in years:
-        if year == years[0]:
+    for index, year in enumerate(years):
+        if index == 0:
             continue
         current = dataset.datasets[year]
         previous = dataset.datasets[year - 1]
-        _apply_single_year_uprating(current, previous, system)
+        _apply_single_year_uprating(
+            current,
+            previous,
+            system,
+            history=[dataset.datasets[earlier] for earlier in years[:index]],
+        )
 
     return dataset
 
 
-def _apply_single_year_uprating(current, previous, system):
+def _apply_single_year_uprating(current, previous, system, history=None):
     """Apply multiplicative uprating from previous year to current year.
 
     For each variable column in each entity DataFrame, looks up its
@@ -194,10 +210,19 @@ def _apply_single_year_uprating(current, previous, system):
     variables cannot use Core variable-level uprating, so their dataset-only
     upraters live in ``MICRODATA_UPRATING_OVERRIDES`` instead.
 
-    Variables without an uprating parameter (or whose uprating parameter
-    evaluates to 0 for the previous year) are left unchanged and carry the
-    base-year values forward.
+    Variables without an uprating parameter are left unchanged and carry the
+    base-year values forward. No growth is defined from a zero index: while
+    the index stays at zero the previous year's values carry, so a series a
+    reform zeroes keeps its columns at zero. When the index turns positive
+    again, the column grows from the latest earlier year at which the index
+    was nonzero, as core uprates a stored input from that input's own year.
+    If the index has been zero since the earliest year in ``history``, the
+    previous year's values carry, as on main. ``history`` lists the aged
+    frames up to and including ``previous``, oldest first; ``_apply_uprating``
+    passes every earlier year. It defaults to ``previous`` alone, so a caller
+    that chains years itself must pass it for a zero to recover.
     """
+    history = (previous,) if history is None else history
     current_year = int(current.time_period)
     previous_year = int(previous.time_period)
     current_period = f"{current_year}-01-01"
@@ -238,10 +263,20 @@ def _apply_single_year_uprating(current, previous, system):
                     f"{previous_period if prev_val is None else current_period}."
                 )
             if prev_val == 0:
-                # No growth is defined from zero. Carry the previous year's
-                # values, as core's uprating does; the frame still holds the
-                # base year's, which a reform that zeroed the series ended.
-                current_df[col] = prev_df[col]
+                # No growth is defined from zero. The frame still holds the
+                # base year's values, which a reform that zeroed the series
+                # ended, so carry the previous year's while the zero lasts,
+                # and grow from the last nonzero year once it ends.
+                anchor = None if curr_val == 0 else _recovery_anchor(param, history)
+                if anchor is None:
+                    current_df[col] = prev_df[col]
+                    continue
+                anchor_frame, anchor_val = anchor
+                anchor_df = anchor_frame.tables[
+                    anchor_frame.table_names.index(table_name)
+                ]
+                # Whole-column assignment, as below.
+                current_df[col] = anchor_df[col] * (curr_val / anchor_val)
                 continue
 
             factor = curr_val / prev_val
@@ -250,6 +285,16 @@ def _apply_single_year_uprating(current, previous, system):
             # copy-on-write), and assignment replaces just this column in
             # just this year's frame, leaving the shared buffers intact.
             current_df[col] = prev_df[col] * factor
+
+
+def _recovery_anchor(param, history):
+    """The latest frame in ``history`` at whose year ``param`` is nonzero,
+    with that value, or None if it is zero at every one of them."""
+    for frame in reversed(history):
+        value = param(f"{int(frame.time_period)}-01-01")
+        if value:
+            return frame, value
+    return None
 
 
 def _resolve_uprating_parameter(parameters, path):

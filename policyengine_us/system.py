@@ -3569,6 +3569,11 @@ def dataset_extension_system(policy, reform, system_supplied, start_instant):
     if reform is None or not system_supplied:
         return policy
     extension = clone_spm_system(policy, copy_receipts=False)
+    # Core binds the simulation's own system only after it loads the data.
+    # Drop any binding the caller's system carries, as
+    # ``derive_reform_system`` does, so the reform reads no simulation here,
+    # as while ``CountryTaxBenefitSystem(reform=...)`` builds.
+    extension.__dict__.pop("simulation", None)
     extension.apply_reform_set(reform)
     structural = create_structural_reforms_from_parameters(
         extension.parameters, start_instant
