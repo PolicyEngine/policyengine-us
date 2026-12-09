@@ -7,13 +7,17 @@ description: States cover undocumented immigrants during pregnancy and the postp
 # pregnancy through the CHIP unborn-child option
 # (gov.hhs.chip.fcep.income_limit) also reads false: a true value would make
 # the person Medicaid-eligible and take the pregnancy out of that federally
-# matched route. Postpartum coverage that follows the unborn-child option,
-# whether a state pays for it alone or through a CHIP health services
-# initiative, has no route here. Every state was researched in December 2026:
-# each entry's comment gives the source for its value, and "no state-funded
-# coverage found" means the state's own text limits these residents to
-# emergency services. The formula reads this parameter on January 1, so a value
-# that starts mid-year first applies the next year.
+# matched route. Massachusetts and New York read true although each also has an
+# unborn-child limit there: their own texts give the pregnant person Medicaid
+# itself, with a postpartum period (see each entry), and their values predate
+# this research. Their pregnancies are modeled as state-funded Medicaid,
+# without the match of the unborn-child route. Postpartum coverage that follows
+# the unborn-child option, whether a state pays for it alone or through a CHIP
+# health services initiative, has no route here. Every state was researched in
+# December 2026: each entry's comment gives the source for its value, and "no
+# state-funded coverage found" means the state's own text limits these
+# residents to emergency services. The formula reads this parameter on January
+# 1, so a value that starts mid-year first applies the next year.
 metadata:
   unit: bool
   period: year
@@ -293,11 +297,11 @@ MA:
 MI:
   # No state-funded full coverage found. Michigan's Bridges Eligibility Manual,
   # item 225, limits undocumented noncitizens to emergency services. Its page
-  # 12 puts an exception for a person who is "pregnant, postpartum, or under
-  # age 21" right after that entry and points to page 26, which gives full
-  # coverage to such a person who is "legally residing in the United States in
-  # any immigration status". The two pages do not read the same for
-  # undocumented residents, so the value stays as it was. Pregnancy is covered
+  # 12 follows that entry with an exception for a person who is "pregnant,
+  # postpartum, or under age 21" and points to page 26, which gives full
+  # coverage from August 1, 2024 to such a person who is "legally residing in
+  # the United States in any immigration status" and lists lawful statuses.
+  # The exception does not reach undocumented residents. Pregnancy is covered
   # through the CHIP unborn-child option (Maternity Outpatient Medical
   # Services, BEM 657; gov.hhs.chip.fcep.income_limit), which adds 60 days of
   # outpatient postpartum care, a limited benefit.

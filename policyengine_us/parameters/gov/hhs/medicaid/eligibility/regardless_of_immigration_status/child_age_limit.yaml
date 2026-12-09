@@ -107,6 +107,8 @@ metadata:
       href: https://www.mainelegislature.org/legis/bills/getPDF.asp?paper=HP0156&item=7&snum=130#page=229
     - title: "MaineCare Eligibility Manual, 10-144 C.M.R. chapter 332 (effective October 1, 2026)"
       href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+    - title: "Maine Office of MaineCare Services, New MaineCare Coverage for Federally Non-Qualified Children Under 21 and Pregnant People (July 1, 2022)"
+      href: https://www.maine.gov/dhhs/oms/providers/provider-bulletins/new-mainecare-coverage-federally-non-qualified-children-under-21-and-pregnant-people-2022
     - title: "Michigan Bridges Eligibility Manual, BEM 225 (December 1, 2026) #page 12,26,42-43"
       href: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/225.pdf#page=12
     - title: "Minnesota Statutes section 256L.04, subdivision 10"
@@ -329,20 +331,23 @@ ME:
   # assistance under the federal Medicaid program" but for immigration status.
   # The MaineCare Eligibility Manual (part 3, section 2.1(V)) applies it with
   # state funds.
-  # In 2023 this value also opens Maine's separate CHIP income band, which
-  # ended that year. The section's funding sentence names both MaineCare and
-  # the children's health insurance program; its eligibility sentence and the
-  # manual name Medicaid only.
+  # In model year 2023 this value also opens Maine's separate CHIP income
+  # band, which ended that year. The section's funding sentence provides the
+  # coverage "through the MaineCare program and the children's health
+  # insurance program"; its eligibility sentence, the department's bulletin of
+  # July 1, 2022 and the manual name Medicaid only. The age limit cannot open
+  # one test without the other.
+  # Candidate: us-me:medicaid-noncitizen-children-chip-band until registered.
   2021-01-01: 0
   2022-07-01: 21
 MI:
   # No state-funded full coverage found. Michigan's Bridges Eligibility Manual,
   # item 225, limits undocumented noncitizens to emergency services. Its page
-  # 12 puts an exception for a person who is "pregnant, postpartum, or under
-  # age 21" right after that entry and points to page 26, which gives full
-  # coverage to such a person who is "legally residing in the United States in
-  # any immigration status". The two pages do not read the same for
-  # undocumented residents, so the value stays as it was.
+  # 12 follows that entry with an exception for a person who is "pregnant,
+  # postpartum, or under age 21" and points to page 26, which gives full
+  # coverage from August 1, 2024 to such a person who is "legally residing in
+  # the United States in any immigration status" and lists lawful statuses.
+  # The exception does not reach undocumented residents.
   2021-01-01: 0
 MN:
   # Undocumented children under 18 are eligible for MinnesotaCare, the state's

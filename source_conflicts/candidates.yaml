@@ -10359,6 +10359,54 @@ candidates:
     coverage is state-funded. N.J.A.C. 10:79 governs the NJ FamilyCare-Children's Program under N.J.S.A. 30:4D and
     P.L.1997, c.272, so its citizenship rule reaches children at Medicaid and CHIP income levels. Both chapters were
     read as published through 57 N.J.R. (June 16, 2025).
+- id: us-me:medicaid-noncitizen-children-chip-band
+  program: medicaid
+  years:
+    from: 2022
+    to: 2023
+    type: calendar
+  question: Does Maine's state-funded coverage of noncitizen children under 21 reach a child whose family income is in the
+    separate children's health insurance program band, or only a child who would be eligible for Medicaid?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. 3174-FFF, subsection 1, enacted by P.L. 2021, c. 398, part DDD, section 1
+    url: https://legislature.maine.gov/statutes/22/title22sec3174-FFF-1.html
+  - kind: manual
+    citation: MaineCare Eligibility Manual, 10-144 C.M.R. chapter 332, part 3, section 2.1(V)(A), as amended effective October
+      1, 2026
+    url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+  - kind: guidance
+    citation: Maine Office of MaineCare Services, provider bulletin of July 1, 2022, New MaineCare Coverage for Federally
+      Non-Qualified Children Under 21 and Pregnant People
+    url: https://www.maine.gov/dhhs/oms/providers/provider-bulletins/new-mainecare-coverage-federally-non-qualified-children-under-21-and-pregnant-people-2022
+  readings:
+    statute: Subsection 1 makes eligible "a child under 21 years of age who would be eligible for assistance under the federal
+      Medicaid program under Title XIX of the federal Social Security Act but for the person's immigration status". Its next
+      sentence directs the State to fund "state-funded medical assistance through the MaineCare program and the children's
+      health insurance program" "for noncitizen individuals who reside in the State and are ineligible for coverage due to
+      federal restrictions relating to immigration status in the federal Medicaid program and the children's health insurance
+      program".
+    other: The manual covers "individuals under the age of 21 who would be eligible for assistance under federal Medicaid
+      programs listed in Section 2.1(I)-(IV) of this part, but for their noncitizen status". The bulletin says the Department
+      established MaineCare eligibility groups for "children under 21 years of age who would be otherwise eligible for federal
+      Medicaid benefits but are not eligible due to their immigration status". Neither names the children's health insurance
+      program for children.
+  example: In 2023 an undocumented 8-year-old in a Maine family with income at 190% of the poverty guideline is above the
+    Medicaid limit for the child's age (162%) and inside the separate children's health insurance program band (213%). PE-US
+    passes the child on the CHIP immigration test, which matches the statute's funding sentence. Under its eligibility sentence,
+    the manual and the bulletin the child would not be covered.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/regardless_of_immigration_status/child_age_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11893
+  state: open
+  note: 'Not ruled. PE-US sets Maine''s child_age_limit to 21 from 2022-07-01. Both is_medicaid_immigration_status_eligible.py
+    and is_chip_immigration_status_eligible.py read it, so the value cannot open the Medicaid test without the CHIP test.
+    The question affects model year 2023 only: Maine''s separate band in gov.hhs.chip.child.income_limit ends on 2023-03-28.
+    is_chip_immigration_status_eligible.yaml Cases 26 to 28 hold the CHIP side of this reading. A 2022 edition of the manual
+    was not found.'
 - id: us-nj:school-meals-income-limit-carryforward
   program: school-meals
   years:

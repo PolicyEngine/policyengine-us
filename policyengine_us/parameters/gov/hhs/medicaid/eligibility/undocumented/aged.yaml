@@ -104,6 +104,8 @@ metadata:
       href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/non-medical-eligibility-requirements/citizenship-alien-status-and-identity-verification-requirements.html
     - title: "Oregon House Bill 3352 (2021), sections 1, 7, 9 and 10 #page 1,7"
       href: https://olis.oregonlegislature.gov/liz/2021R1/Downloads/MeasureDocument/HB3352/Enrolled#page=1
+    - title: "Oregon Administrative Rules 410-200-0240(1)(c)"
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=410-200-0240
     - title: 55 Pa. Code section 150.11
       href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter150/s150.11.html&d=reduce
     - title: "210-RICR-30-00-1, Medicaid Affordable Care Coverage Groups, section 1.7"
@@ -262,11 +264,11 @@ MA:
 MI:
   # No state-funded full coverage found. Michigan's Bridges Eligibility Manual,
   # item 225, limits undocumented noncitizens to emergency services. Its page
-  # 12 puts an exception for a person who is "pregnant, postpartum, or under
-  # age 21" right after that entry and points to page 26, which gives full
-  # coverage to such a person who is "legally residing in the United States in
-  # any immigration status". The two pages do not read the same for
-  # undocumented residents, so the value stays as it was.
+  # 12 follows that entry with an exception for a person who is "pregnant,
+  # postpartum, or under age 21" and points to page 26, which gives full
+  # coverage from August 1, 2024 to such a person who is "legally residing in
+  # the United States in any immigration status" and lists lawful statuses.
+  # The exception does not reach undocumented residents.
   2021-01-01: false
 MN:
   # No Medical Assistance coverage found for people aged 65 or older.
