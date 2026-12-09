@@ -4,7 +4,7 @@ When a simulation over a dataset turns on ``macro_cache_read``, Core's
 ``Simulation.check_macro_cache`` lets a variable read and write the macro
 cache whenever no parameter tree in this list is modified. The list must
 therefore name every parameter the variable reads through its whole
-dependency chain. A reform to any parameter outside it gets the cached
+dependency chain. A reform to any parameter outside it can reuse a cached
 baseline value.
 
 Every list this model declared missed some. ``snap`` named ``gov.usda.snap``
@@ -20,10 +20,12 @@ Two checks enforce this:
   packages.
 - The source scan covers reforms, whose variables are not in the baseline
   system. It flags assignments to the name (plain, annotated, augmented,
-  unpacked, or through an object or class), literal ``setattr`` calls, and
-  the name as a literal key or keyword in a ``type()`` namespace. It flags
-  such an assignment even to an unrelated local, so don't reuse the name in
-  these folders. It can't see a name built at run time.
+  unpacked, walrus, or through an object, a class or a literal subscript),
+  literal ``setattr`` and ``builtins.setattr`` calls, and the name as a key
+  in any dict literal or a keyword to ``dict()``, the forms a ``type()``
+  namespace takes. It flags these even for an unrelated local or dict, so
+  don't reuse the name in these folders. It can't see a name built at run
+  time or a write through ``__setattr__`` or ``vars()``.
 """
 
 import ast
@@ -47,6 +49,8 @@ def bound_names(target: ast.AST):
         yield target.id
     elif isinstance(target, ast.Attribute):
         yield target.attr
+    elif isinstance(target, ast.Subscript) and isinstance(target.slice, ast.Constant):
+        yield target.slice.value
     elif isinstance(target, ast.Starred):
         yield from bound_names(target.value)
     elif isinstance(target, (ast.Tuple, ast.List)):
@@ -66,12 +70,19 @@ def declares_attribute(node: ast.AST) -> bool:
             for key in node.keys
         )
     elif isinstance(node, ast.Call):
+        function = node.func
+        name = (
+            function.id
+            if isinstance(function, ast.Name)
+            else function.attr
+            if isinstance(function, ast.Attribute)
+            else None
+        )
         # dict(...=...) passed to type(), or setattr(obj, "...", value).
-        if any(keyword.arg == ATTRIBUTE for keyword in node.keywords):
-            return True
+        if name == "dict":
+            return any(keyword.arg == ATTRIBUTE for keyword in node.keywords)
         return (
-            isinstance(node.func, ast.Name)
-            and node.func.id == "setattr"
+            name == "setattr"
             and len(node.args) >= 2
             and isinstance(node.args[1], ast.Constant)
             and node.args[1].value == ATTRIBUTE
@@ -95,10 +106,13 @@ def declarations(source: str, filename: str = "<string>") -> list:
         "self.exhaustive_parameter_dependencies = []",
         "a, exhaustive_parameter_dependencies = 1, []",
         "a, *exhaustive_parameter_dependencies = 1, 2",
+        "class snap(Variable):\n    (exhaustive_parameter_dependencies := [])",
+        "namespace['exhaustive_parameter_dependencies'] = []",
         "snap.exhaustive_parameter_dependencies += ['gov.ssa']",
         "type('snap', (Variable,), {'exhaustive_parameter_dependencies': []})",
         "type('snap', (Variable,), dict(exhaustive_parameter_dependencies=[]))",
         "setattr(snap, 'exhaustive_parameter_dependencies', [])",
+        "builtins.setattr(snap, 'exhaustive_parameter_dependencies', [])",
     ],
 )
 def test_scan_flags_declaration(source):
@@ -112,6 +126,8 @@ def test_scan_flags_declaration(source):
         "label = 'exhaustive_parameter_dependencies'",
         "deps = variable.exhaustive_parameter_dependencies",
         "getattr(snap, 'exhaustive_parameter_dependencies')",
+        "log(exhaustive_parameter_dependencies=deps)",
+        "deps = namespace['exhaustive_parameter_dependencies']",
         "exhaustive_parameter_dependency = []",
         "type('snap', (Variable,), {'formula': formula, **namespace})",
     ],
