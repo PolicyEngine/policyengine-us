@@ -16,6 +16,10 @@ metadata:
       href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/UPMs/UPM5---Treatment-of-Income-Income-Eligibility/5050_21.doc
     - title: HAR 17-1724.1-38(14) - Countable unearned income (Hawaii)
       href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=18
+    - title: 42 USC 1396a(m)(1)(B) - SSI income methodology for the optional aged and disabled group
+      href: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+    - title: "CMS-approved Hawaii Medicaid State Plan Amendment HI-19-0001, Non-MAGI Methodologies and More Restrictive Requirements #page 11-12,17-18"
+      href: https://www.medicaid.gov/sites/default/files/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-19-0001.pdf#page=11
     - title: 89 Ill. Adm. Code 120.330 - Unearned income (Illinois)
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.330
     - title: 89 Ill. Adm. Code 120.335 - Exempt unearned income (Illinois)
@@ -59,6 +63,9 @@ HI:
   # HAR 17-1724.1-38(14) counts dividends and interest received, set aside
   # or credited to an account.
   2015-01-01: true
+  # Apply the SSI exclusion from the effective date of SPA HI-19-0001.
+  # Candidate: us-hi:medicaid-abd-interest-and-dividends until registered.
+  2019-01-01: false
 IA:
   2015-01-01: false
 ID:

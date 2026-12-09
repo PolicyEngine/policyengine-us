@@ -13801,3 +13801,271 @@
       2026-07: [true, true, true, true, true]
     is_medicaid_ltss_financial_threshold_eligible:
       2026-07: [true, true, true, false, false]
+
+- name: Case 96, Delaware counts annual interest beside a pension summed by source.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: DE
+    age:
+      2026: 75
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    taxable_private_pension_income:
+      2026: 36_000
+    taxable_interest_income:
+      2026: 1_200
+  output:
+    # ($36,000 + $1,200) / 12.
+    medicaid_ltss_gross_unearned_income: 3_100
+    # $3,100 less the $20 general exclusion.
+    medicaid_ltss_individual_countable_income: 3_080
+    # Over the $2,485 special income limit (250% of $994).
+    is_medicaid_ltss_income_eligible: false
+
+- name: Case 97, Delaware adds annual interest to an entered ssi_unearned_income as it counts it by source.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: DE
+    age:
+      2026: 75
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    # SSI's unearned income leaves out interest (20 CFR 416.1124(c)(22)).
+    ssi_unearned_income:
+      2026: 36_000
+    taxable_interest_income:
+      2026: 1_200
+  output:
+    # ($36,000 + $1,200) / 12, the same as Case 96.
+    medicaid_ltss_gross_unearned_income: 3_100
+    medicaid_ltss_individual_countable_income: 3_080
+    is_medicaid_ltss_income_eligible: false
+
+- name: Case 98, Texas excludes annual interest beside a pension summed by source.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 75
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    taxable_private_pension_income:
+      2026: 36_000
+    taxable_interest_income:
+      2026: 1_200
+  output:
+    # ($36,000 + $1,200) / 12.
+    medicaid_ltss_gross_unearned_income: 3_100
+    # $3,100 less the $100 of interest Texas excludes.
+    medicaid_ltss_individual_countable_income: 3_000
+    # Over the $2,982 special income limit (300% of $994).
+    is_medicaid_ltss_income_eligible: false
+
+- name: Case 99, Texas adds annual interest to an entered ssi_unearned_income and excludes it as it does by source.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 75
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    # SSI's unearned income leaves out interest (20 CFR 416.1124(c)(22)).
+    ssi_unearned_income:
+      2026: 36_000
+    taxable_interest_income:
+      2026: 1_200
+  output:
+    # ($36,000 + $1,200) / 12, the same as Case 98.
+    medicaid_ltss_gross_unearned_income: 3_100
+    medicaid_ltss_individual_countable_income: 3_000
+    is_medicaid_ltss_income_eligible: false
+
+- name: Case 100, Pennsylvania's medically needy budget excludes annual interest beside a pension summed by source.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: PA
+    age:
+      2026: 75
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    taxable_private_pension_income:
+      2026: 36_000
+    taxable_interest_income:
+      2026: 1_200
+    medicaid_ltss_cost_of_care: 2_600
+  output:
+    # ($36,000 + $1,200) / 12.
+    medicaid_ltss_gross_unearned_income: 3_100
+    medicaid_ltss_individual_countable_income: 3_100
+    # $3,100 less $100 of interest, the $20 general exclusion and the $425
+    # income level leaves $2,555, which the $2,600 cost of care exceeds. With
+    # the interest counted, $2,655 would be left and the cost would not exceed it.
+    is_medicaid_ltss_income_eligible: true
+
+- name: Case 101, Pennsylvania's medically needy budget excludes annual interest added to an entered ssi_unearned_income.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: PA
+    age:
+      2026: 75
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    # SSI's unearned income leaves out interest (20 CFR 416.1124(c)(22)).
+    ssi_unearned_income:
+      2026: 36_000
+    taxable_interest_income:
+      2026: 1_200
+    medicaid_ltss_cost_of_care: 2_600
+  output:
+    # ($36,000 + $1,200) / 12, the same as Case 100.
+    medicaid_ltss_gross_unearned_income: 3_100
+    medicaid_ltss_individual_countable_income: 3_100
+    is_medicaid_ltss_income_eligible: true
+
+- name: Texas honors a report of zero monthly investment income beside an entered SSI subtotal.
+  period: 2026-07
+  input:
+    state_code: {2026: TX}
+    age: {2026: 75}
+    immigration_status: {2026: CITIZEN}
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    ssi_unearned_income: {2026: 35_760}
+    bank_account_assets: {2026: 1_200}
+    taxable_interest_income: {2026: 60}
+    qualified_dividend_income: {2026: 36}
+    medicaid_ltss_reported_interest_income: 0
+    medicaid_ltss_reported_dividend_income: 0
+  output:
+    # Only the $2,980 monthly pension is received in July.
+    medicaid_ltss_gross_unearned_income: 2_980
+    medicaid_ltss_individual_countable_income: 2_980
+    is_medicaid_ltss_income_eligible: true
+    is_medicaid_ltss_financial_threshold_eligible: true
+
+- name: Oklahoma checks each trust against its applicant's own income in a mixed batch.
+  period: 2026-07
+  input:
+    people:
+      applicant:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        employment_income: {2026: 35_760}
+        taxable_private_pension_income: {2026: 72_000}
+        taxable_interest_income: {2026: 60}
+        bank_account_assets: {2026: 1_200}
+        medicaid_ltss_earned_income_deposited_to_qit: 2_980
+        medicaid_ltss_unearned_income_deposited_to_qit: 4_000
+      neighbor:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 12_000}
+    marital_units:
+      applicant_unit: {members: [applicant]}
+      neighbor_unit: {members: [neighbor]}
+    households:
+      applicant_home: {members: [applicant], state_code: {2026: OK}}
+      neighbor_home: {members: [neighbor], state_code: {2026: GA}}
+  output:
+    # The Oklahoma applicant has $8,985 of monthly income against a $7,637
+    # trust ceiling. The $6,980 deposit also falls short of full funding.
+    ok_medicaid_ltss_income_trust_invalid: [true, false]
+    medicaid_ltss_individual_countable_income: [8_985, 1_000]
+    is_medicaid_ltss_income_eligible: [false, true]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true]
+
+- name: Texas applies direct monthly investment inputs to each person's entered SSI subtotal.
+  period: 2026-07
+  input:
+    people:
+      direct:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 35_760}
+        bank_account_assets: {2026: 1_200}
+        taxable_interest_income: {2026: 60}
+        qualified_dividend_income: {2026: 36}
+        medicaid_ltss_interest_income: 0
+        medicaid_ltss_dividend_income: 0
+      annual:
+        age: {2026: 75}
+        immigration_status: {2026: CITIZEN}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ssi_unearned_income: {2026: 35_760}
+        bank_account_assets: {2026: 1_200}
+        taxable_interest_income: {2026: 60}
+        qualified_dividend_income: {2026: 36}
+    marital_units:
+      m1: {members: [direct]}
+      m2: {members: [annual]}
+    households:
+      h1: {members: [direct], state_code: {2026: TX}}
+      h2: {members: [annual], state_code: {2026: TX}}
+  output:
+    medicaid_ltss_interest_income: [0, 5]
+    medicaid_ltss_dividend_income: [0, 3]
+    medicaid_ltss_gross_unearned_income: [2_980, 2_988]
+    medicaid_ltss_individual_countable_income: [2_980, 2_980]
+    is_medicaid_ltss_income_eligible: [true, true]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true]
+
+- name: Oklahoma limits investment reports beside an entered SSI subtotal to their own month.
+  period: 2026
+  input:
+    state_code: OK
+    age: 75
+    immigration_status: CITIZEN
+    medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+    medicaid_ltss_waiver: {2026-07: NONE, 2026-08: NONE}
+    medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+    ssi_unearned_income: 35_760
+    bank_account_assets: 1_200
+    taxable_interest_income: 12
+    medicaid_ltss_reported_interest_income: {2026-07: 10}
+  output:
+    # Actual July receipt, then the $12 / 12 fallback in August.
+    medicaid_ltss_interest_income: {2026-07: 10, 2026-08: 1}
+    medicaid_ltss_gross_unearned_income: {2026-07: 2_990, 2026-08: 2_981}
+    medicaid_ltss_individual_countable_income: {2026-07: 2_990, 2026-08: 2_981}
+    is_medicaid_ltss_income_eligible: {2026-07: false, 2026-08: true}
+    is_medicaid_ltss_financial_threshold_eligible: {2026-07: false, 2026-08: true}

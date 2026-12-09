@@ -1624,10 +1624,9 @@
     medicaid_medically_needy_ssi_countable_income_monthly: 20_208
     is_medically_needy_for_medicaid: false
 
-# Case 53's couple, with $80 of interest on the spouse's savings. Hawaii counts
-# interest credited to an account (HAR 17-1724.1-38(14)), so the spouse's income
-# budgeted with the applicant's is 3,000 + 80.
-- name: Case 56, Hawaii's medically needy test counts an ineligible spouse's interest.
+# Case 53's couple, with $80 of interest on the spouse's savings. The SSI
+# exclusion leaves the spouse's $3,000 pension in the budget.
+- name: Case 56, Hawaii's medically needy test excludes an ineligible spouse's interest.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1652,7 +1651,7 @@
         members: [person1, person2]
         state_code: HI
   output:
-    medicaid_medically_needy_income_from_spouse: [3_080, 0]
+    medicaid_medically_needy_income_from_spouse: [3_000, 0]
 
 # The supplied budget of 1,000 a month replaces the 29,760 that the formula
 # computes from the Social Security. It is above the 994 federal benefit rate,
