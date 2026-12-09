@@ -23448,7 +23448,7 @@ candidates:
 - id: us-hi:medicaid-abd-interest-and-dividends
   program: medicaid
   years:
-    from: 2026
+    from: 2019
     to: 2026
     type: calendar
   question: Does Hawaiʻi count ordinary interest and dividends from countable assets in aged, blind, or disabled
@@ -23490,9 +23490,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11663
     - https://github.com/PolicyEngine/policyengine-us/pull/12021
   state: open
-  note: The broader income flag applies the SSI exclusion from 2026, the year reviewed. PR 12021 records
-    the same conflict for medically needy parental deeming. A later approved exception or a Med-QUEST
-    explanation reconciling the sources remains unverified.
+  note: The broader income flag applies the SSI exclusion from January 1, 2019, the effective date of
+    SPA HI-19-0001. PR 12021 records the same conflict for medically needy parental deeming. A later
+    approved exception or a Med-QUEST explanation reconciling the sources remains unverified.
 - id: us-il:medicaid-aabd-savings-interest
   program: medicaid
   years:

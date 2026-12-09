@@ -63,9 +63,9 @@ HI:
   # HAR 17-1724.1-38(14) counts dividends and interest received, set aside
   # or credited to an account.
   2015-01-01: true
-  # Apply the SSI exclusion under federal law and the approved state plan.
+  # Apply the SSI exclusion from the effective date of SPA HI-19-0001.
   # Candidate: us-hi:medicaid-abd-interest-and-dividends until registered.
-  2026-01-01: false
+  2019-01-01: false
 IA:
   2015-01-01: false
 ID:

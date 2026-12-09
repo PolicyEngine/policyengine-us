@@ -81,7 +81,7 @@
     # 14,400 + 40 + 25 (89 Ill. Adm. Code 120.330(a)).
     medicaid_senior_or_disabled_unearned_income: 14_465
 
-- name: Case 7, Hawaii retains the existing treatment before 2026.
+- name: Case 7, Hawaii excludes interest and dividends in 2025.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -91,9 +91,9 @@
     qualified_dividend_income: 25
     state_code: HI
   output:
-    medicaid_senior_or_disabled_unearned_income: 18_665
+    medicaid_senior_or_disabled_unearned_income: 18_600
 
-- name: Case 8, Hawaii excludes interest and dividends from 2026.
+- name: Case 8, Hawaii excludes interest and dividends in 2026.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -108,3 +108,15 @@
     medicaid_optional_senior_or_disabled_countable_income: 18_360
     medicaid_optional_senior_or_disabled_income_limit: 18_360
     is_optional_senior_or_disabled_income_eligible: true
+
+- name: Case 9, Hawaii excludes interest and dividends from the 2019 state plan effective date.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 14_400
+    taxable_interest_income: 40
+    qualified_dividend_income: 25
+    state_code: HI
+  output:
+    medicaid_senior_or_disabled_unearned_income: 14_400
