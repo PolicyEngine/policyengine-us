@@ -1,9 +1,10 @@
 """
 Tests for extend_single_year_dataset and its internal helpers.
 
-Most tests use mock system objects to avoid loading the full
-policyengine-us tax-benefit system, keeping them fast and deterministic;
-``TestDefaultHorizon`` and the default end-year fallback load it.
+Importing policyengine_us builds the default system once per process.
+Most tests then age mock systems, so they neither build nor age on the full
+model again; ``TestDefaultHorizon`` and the default end-year fallback read
+the default system.
 """
 
 from types import SimpleNamespace

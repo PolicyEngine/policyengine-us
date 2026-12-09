@@ -395,6 +395,17 @@ def marked_per_capita_series(parameters) -> dict[str, str]:
     }
 
 
+def newly_marked_per_capita_series(parameters, earlier) -> dict[str, str]:
+    """The derived series ``Parameter.update`` marked modified that were not
+    marked in ``earlier`` (a mapping from path to series), each with its
+    total."""
+    return {
+        path: total
+        for path, total in marked_per_capita_series(parameters).items()
+        if not getattr(earlier.get(path), "modified", False)
+    }
+
+
 def refuse_direct_writes(parameters) -> None:
     """Raise if ``Parameter.update`` marked a derived series modified.
 
@@ -681,6 +692,7 @@ __all__ = [
     "per_capita_nodes_unchanged",
     "refuse_direct_writes",
     "per_capita_path",
+    "newly_marked_per_capita_series",
     "per_capita_series_state",
     "put_back_per_capita_series",
     "refresh_existing_per_capita_series",

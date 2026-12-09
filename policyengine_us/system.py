@@ -71,6 +71,7 @@ from .tools.per_capita_uprating import (
     derived_series_path,
     detached_copy,
     is_national_total_path,
+    newly_marked_per_capita_series,
     per_capita_nodes_unchanged,
     per_capita_series_state,
     put_back_per_capita_series,
@@ -3389,11 +3390,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # modifier belongs to, and the series are built afterwards.
             return super().modify_parameters(modifier_function)
         modify = super().modify_parameters
-        # Part of a reform being applied: the check around that reform
-        # rebuilds the series once all of it has applied. Rebuilding here
-        # would make a total or population the reform sets afterwards look
-        # like a write to the series, and would replace a write the reform
-        # made before this call before that check could see it.
+        # Part of a reform being applied: whatever applies that reform
+        # (``apply_reform_set``, ``PerCapitaReformMixin``) rebuilds the series
+        # once all of it has applied, and ``apply_refusing_series_writes``
+        # rebuilds them if it fails. Rebuilding here would make a total or
+        # population the reform sets afterwards look like a write to the
+        # series, and would replace a write the reform made before this call
+        # before the check around the reform could see it.
         within_reform = _open_series_checks(self) > 0
         # Core's ``modify_parameters`` also takes a reform dictionary, which
         # can be refused by key before it writes anything.
@@ -3512,7 +3515,11 @@ def _written_series(policy, tree, before) -> dict[str, str]:
     nothing (an assignment to ``values_list``, a modifier that returns
     another tree) as well as ``Parameter.update``. Nothing rebuilds a series
     while the reform applies (``_open_series_checks``), so a write is still
-    in place when this compares.
+    in place when this compares. On a built system a series the reform marked
+    with ``Parameter.update`` is a write too, even at the value it had, as
+    for a supplied system (``refuse_direct_writes``); during construction,
+    processing and backdating mark parameters too, so only values count
+    there.
     """
     after = _tree_without_detaching(policy)
     if before is None and after is tree:
@@ -3526,7 +3533,10 @@ def _written_series(policy, tree, before) -> dict[str, str]:
         baseline = _tree_without_detaching(policy.__dict__.get("baseline"))
         if baseline is not None:
             copied_from.append(derived_per_capita_series(baseline))
-    return written_per_capita_series(after, earlier, *copied_from)
+    written = written_per_capita_series(after, earlier, *copied_from)
+    if getattr(policy, "_per_capita_uprating_built", False):
+        written.update(newly_marked_per_capita_series(after, earlier))
+    return written
 
 
 def apply_refusing_series_writes(policy, reform, apply):
@@ -3554,7 +3564,10 @@ def apply_refusing_series_writes(policy, reform, apply):
     While a check is open, a ``modify_parameters`` inside the reform leaves
     the series to the rebuild that follows the whole reform
     (``_open_series_checks``), so every series this check compares is one the
-    reform found or wrote.
+    reform found or wrote. The caller rebuilds after a reform that applies.
+    When the reform fails, refused or not, the outermost check rebuilds the
+    series from what the tree keeps (``refresh_per_capita_series_after_reform``),
+    so a failed reform leaves them as current as one that applies.
     """
     tree = _tree_without_detaching(policy)
     refuse_series_keys(tree, reform)
@@ -3586,6 +3599,14 @@ def apply_refusing_series_writes(policy, reform, apply):
         elif before is not None and after is not None:
             put_back_per_capita_series(after, before)
             policy._parameters_at_instant_cache.clear()
+        if open_checks == 0:
+            refresh_per_capita_series_after_reform(policy, tree)
+        raise
+    except Exception:
+        # A reform that fails for another reason keeps what it applied, as
+        # core leaves it.
+        if open_checks == 0:
+            refresh_per_capita_series_after_reform(policy, tree)
         raise
     finally:
         policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks)

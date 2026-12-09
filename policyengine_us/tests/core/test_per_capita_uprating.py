@@ -61,6 +61,7 @@ from policyengine_us.tools.per_capita_uprating import (
     is_national_total_path,
     per_capita_path,
     per_capita_series_state,
+    put_back_per_capita_series,
     refuse_series_keys,
     stale_per_capita_series,
     written_per_capita_series,
@@ -1441,6 +1442,34 @@ def test_modify_parameters_refuses_a_write_to_a_series_and_puts_it_back(modifier
     assert history(system.parameters) == expected
 
 
+def test_modify_parameters_inside_a_reform_leaves_an_earlier_write_for_the_check():
+    """A ``modify_parameters`` inside a reform leaves the series to the
+    rebuild after the whole reform, so an assignment the reform made before
+    it is still there when the check around the reform compares, and the
+    reform is refused rather than having its write rebuilt away."""
+    series_path = per_capita_path(SOI_EMPLOYMENT)
+
+    def history(parameters):
+        node = get_parameter(parameters, series_path)
+        return [(entry.instant_str, entry.value) for entry in node.values_list]
+
+    expected = history(system.parameters)
+    policy = share_spm_policy(system)
+    shared = policy.__dict__["shared_parameters"]
+
+    def reform():
+        get_parameter(policy.parameters, series_path).values_list[0].value = 1.0
+        policy.modify_parameters({"gov.ssa.uprating": {"2027-01-01": 600.0}})
+
+    with policy.detaching_parameters():
+        with pytest.raises(ValueError, match="Reform the national total"):
+            apply_refusing_series_writes(policy, None, reform)
+    assert policy.__dict__["shared_parameters"] is shared
+    assert history(policy.parameters) == expected
+    assert history(system.parameters) == expected
+    assert _open_series_checks(policy) == 0
+
+
 def _set_agi(parameters):
     parameters.get_child(CBO_AGI).update(start=instant("2027-01-01"), value=3e13)
     return parameters
@@ -1464,9 +1493,14 @@ class _AgiThenPopulationByModifier(Reform):
 
 
 @pytest.mark.parametrize(
-    "reform", [_AgiByModifierThenPopulation, _AgiThenPopulationByModifier]
+    "path, reform",
+    [
+        ("applied_after", _AgiByModifierThenPopulation),
+        ("applied_after", _AgiThenPopulationByModifier),
+        ("supplied_system", _AgiByModifierThenPopulation),
+        ("constructor", _AgiByModifierThenPopulation),
+    ],
 )
-@pytest.mark.parametrize("path", ["applied_after", "constructor", "supplied_system"])
 def test_a_reform_setting_a_total_and_the_population_is_not_refused(path, reform):
     """A ``modify_parameters`` inside a reform leaves the series to the
     rebuild after the whole reform, so a total or population the reform sets
@@ -1535,6 +1569,18 @@ class _DeductionAndSeries(Reform):
         self.modify_parameters(_deduction_and_series)
 
 
+def _double_social_security(parameters):
+    total = parameters.get_child(SOI_SOCIAL_SECURITY)
+    total.update(start=instant("2026-01-01"), value=2 * total("2026-01-01"))
+    return parameters
+
+
+class _DoublesTotalThenFails(Reform):
+    def apply(self):
+        self.modify_parameters(_double_social_security)
+        raise RuntimeError("fails after a valid change")
+
+
 def test_a_refused_reform_on_a_tree_the_simulation_owns_leaves_no_series_written():
     """A simulation that owns its tree keeps a refused reform's other
     parameter changes. Every series the reform wrote is put back, including
@@ -1572,6 +1618,11 @@ def test_a_refused_reform_on_a_tree_the_simulation_owns_leaves_no_series_written
     assert _value("gov.ssa.uprating", 2027, parameters()) == 600.0
     assert _value(SOI_EMPLOYMENT, 2027, parameters()) == 2 * employment
     assert simulation.calculate("basic_standard_deduction", 2026)[0] == 1.0
+    # A reform that fails for another reason after changing a total keeps the
+    # change, as core leaves it, and the total's series follows it.
+    with pytest.raises(RuntimeError, match="after a valid change"):
+        simulation.apply_reform(_DoublesTotalThenFails)
+    check_per_capita_series_is_current(parameters(), SOI_SOCIAL_SECURITY, "2027-01-01")
     simulation.apply_reform({"gov.ssa.uprating": {"2028-01-01": 700.0}})
     assert _value("gov.ssa.uprating", 2028, parameters()) == 700.0
 
@@ -1758,14 +1809,12 @@ def test_a_refused_write_to_a_shared_tree_returns_the_policy_to_it():
 
 
 def test_a_write_before_an_inner_check_is_found_by_the_outer_one():
-    """A ``modify_parameters`` inside a reform's ``apply`` checks the series
-    from the state it finds, after a write the reform made before it, so it
-    passes; the check around the whole reform finds the write and puts the
-    series back."""
+    """A check inside a reform compares the series with the state it finds,
+    after a write the reform made before it, so it passes; the check around
+    the whole reform still finds the write and puts the series back."""
     tree = _toy_tree()
     expected = _toy_history(tree)
     policy = _ToyPolicy(tree)
-    policy._per_capita_uprating_built = True
 
     def reform():
         _find(policy.parameters, TOY_SERIES).values_list[0].value = 1.0
@@ -1785,7 +1834,6 @@ def test_an_inner_refusal_puts_back_every_series_the_reform_wrote():
         path: _toy_history(tree, path) for path in (TOY_SERIES, TOY_OTHER_SERIES)
     }
     policy = _ToyPolicy(tree)
-    policy._per_capita_uprating_built = True
 
     def reform():
         _find(policy.parameters, TOY_SERIES).update(
@@ -1801,6 +1849,28 @@ def test_an_inner_refusal_puts_back_every_series_the_reform_wrote():
     for path, history in expected.items():
         assert _toy_history(tree, path) == history
         assert not _find(tree, path).modified
+
+
+def test_a_series_marked_at_the_value_it_had_is_a_write_on_a_built_system():
+    """On a built system a series the reform marks with ``Parameter.update``
+    is a write even at the value it had, as a supplied system's check
+    (``refuse_direct_writes``) would find it, and the rollback puts back the
+    unmarked series. A mark from before the reform is not the reform's."""
+    tree = _toy_tree()
+    expected = _toy_history(tree)
+    policy = _ToyPolicy(tree)
+    policy._per_capita_uprating_built = True
+    before = per_capita_series_state(tree)
+    series = _find(tree, TOY_SERIES)
+    latest = series.values_list[0]
+    series.update(start=instant(latest.instant_str), value=latest.value)
+    assert written_per_capita_series(tree, before) == {}
+    assert _written_series(policy, tree, before) == {TOY_SERIES: TOY_TOTAL}
+    put_back_per_capita_series(tree, before)
+    assert _toy_history(tree) == expected
+    assert not _find(tree, TOY_SERIES).modified
+    _find(tree, TOY_OTHER_SERIES).modified = True
+    assert _written_series(policy, tree, per_capita_series_state(tree)) == {}
 
 
 def test_a_copy_taken_while_a_check_is_open_inherits_no_open_check():
