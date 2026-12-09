@@ -106,9 +106,9 @@ from policyengine_us.spm import (
     clone_spm_system,
     create_spm_provider,
     mark_tree_shared,
-    ForeignParameterTreeError,
     holds_own_tree,
     own_installed_tree,
+    refuse_tree_after_failure,
     refuse_unowned_tree,
     plain_policy_copy,
     tree_is_shared,
@@ -1331,8 +1331,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     _social_security_input_compatibility = True
     _ltss_home_share_sync = True
     _ltss_input_sync = True
-    # ``modify_parameters`` below copies a tree its modifier returns that
-    # other systems may read; ``SharedParameterPolicy`` leaves it to it.
+    # ``modify_parameters`` below refuses a tree its modifier returns other
+    # than the one it was handed or one this system put in place itself
+    # (``own_installed_tree``); ``SharedParameterPolicy`` leaves that to it.
     owns_installed_tree = True
     auto_carry_over_input_variables = True
     basic_inputs = [
@@ -3634,13 +3635,18 @@ def apply_refusing_series_writes(policy, reform, apply):
     reform found or wrote. When a check inside the reform refuses one series,
     this check names every series the reform wrote. The caller rebuilds after
     a reform that applies. When the reform fails, refused or not, the
-    outermost check drops ``policy``'s cached parameter views and rebuilds the
-    series from the totals and population the tree keeps
+    outermost check drops ``policy``'s cached parameter views
+    (``_drop_parameter_views``) and, on a built system, rebuilds the series
+    from the totals and population the tree keeps
     (``refresh_per_capita_series_after_reform``), so ``policy`` reads its
     parameters as after a reform that applies. The one exception is a tree in
     place that ``policy`` did not put there (``refuse_unowned_tree``): nothing
     is rebuilt on it, and ``ForeignParameterTreeError`` is raised, with the
-    reform's own error as its cause unless that error is the refusal itself.
+    reform's own error as its cause unless that error is the refusal itself
+    (``refuse_tree_after_failure``). While a system is being built,
+    ``refresh_per_capita_series_after_reform`` does nothing (construction
+    builds the series last), so nothing is rebuilt or refused here and the
+    reform's own error is raised; construction then returns no system.
     """
     tree = _tree_without_detaching(policy)
     refuse_series_keys(tree, reform)
@@ -3670,16 +3676,14 @@ def apply_refusing_series_writes(policy, reform, apply):
     except Exception as error:
         if open_checks == 0:
             _drop_parameter_views(policy, tree)
-            try:
-                refresh_per_capita_series_after_reform(policy, tree)
-            except ForeignParameterTreeError as foreign:
-                # The reform left in place a tree this system did not put
-                # there. The refusal comes before any rebuild, so nothing is
-                # rebuilt on that tree. A reform that failed for its own
-                # reason is refused for the tree too, with its own error as
-                # the cause, so the caller learns to discard this system.
-                if not isinstance(error, ForeignParameterTreeError):
-                    raise foreign from error
+            # A tree in place that this system did not put there is refused
+            # before any rebuild, so nothing is rebuilt on it. A reform that
+            # failed for its own reason is refused for the tree too, with its
+            # own error as the cause, so the caller learns to discard this
+            # system.
+            refuse_tree_after_failure(
+                error, refresh_per_capita_series_after_reform, policy, tree
+            )
         raise
     finally:
         policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks)
@@ -3692,14 +3696,16 @@ def _drop_parameter_views(policy, tree) -> None:
 
     A view keeps a child's value once it has read it, so a view read before
     the reform wrote in place would still give the old value. A policy that
-    still borrows the shared tree it held before the reform (``tree``) wrote
-    nothing to it, and its views are the lender's, so they are kept.
+    borrowed a shared tree (``tree``) reached it only through a private copy,
+    so its views of ``tree`` still hold, and they can be its lender's own
+    (``share_spm_policy`` and a branch share the cache with the tree). If it
+    still holds ``tree``, they are kept. If the reform put another tree in
+    place, the policy gets an empty cache of its own, and the lender's is
+    left as it is.
     """
-    if (
-        isinstance(policy, SharedParameterPolicy)
-        and policy.shares_parameters
-        and _tree_without_detaching(policy) is tree
-    ):
+    if isinstance(policy, SharedParameterPolicy) and tree_is_shared(tree):
+        if _tree_without_detaching(policy) is not tree:
+            policy._parameters_at_instant_cache = {}
         return
     cache = getattr(policy, "_parameters_at_instant_cache", None)
     if cache:

@@ -401,9 +401,13 @@ class ForeignParameterTreeError(ValueError):
     returned a tree other than the one it was handed.
 
     Such a tree may be another system's, so nothing rebuilds its derived
-    series; the reform's own writes have already reached it. A reform that
-    left such a tree in place and then failed for its own reason raises this
-    error with its own as the cause.
+    series; the reform's own writes have already reached it. On a built
+    system, a reform or ``modify_parameters`` modifier that left such a tree
+    in place and then failed for its own reason raises this error, with its
+    own error as the cause (``refuse_tree_after_failure``). While a system is
+    being built with a reform (``CountryTaxBenefitSystem(reform=...)``,
+    ``derive_reform_system``), the reform's own error is raised instead, and
+    no system is returned.
     """
 
     def __init__(self):
@@ -417,6 +421,11 @@ class ForeignParameterTreeError(ValueError):
             "handed and return that same tree. The reform's own writes reached "
             "the tree it put in place; discard this system or simulation."
         )
+
+    def __reduce__(self):
+        # ``__init__`` takes no argument, so pickle and ``copy`` must rebuild
+        # the error through it rather than from the message in ``args``.
+        return type(self), (), self.__dict__
 
 
 def refuse_unowned_tree(system, tree_before) -> None:
@@ -437,13 +446,23 @@ def refuse_unowned_tree(system, tree_before) -> None:
     ``apply_reform_set``), a reform that assigns a tree marked shared and then
     reads ``self.parameters`` gets a copy-on-write clone of it, as for any
     shared tree, so it holds its own copy and the assigned tree gets nothing
-    written after that read.
+    written after that read. The barrier takes one copy per application:
+    ``detach_parameters`` disarms it whenever it copies a shared tree, as on
+    a reform's first read of one or in a ``modify_parameters`` call. So once
+    a reform has taken that copy, a marked tree it then assigns is read
+    through ``self.parameters`` as it is, takes the reform's later writes,
+    and is refused here.
 
     The refused system keeps the assigned tree (nothing is rolled back), and
-    a simulation or branch that borrows its tree keeps sharing its lender's
-    parameter views. Used further, it would calculate on that tree and
-    rebuild series in it after a later reform, so it must be discarded: a
-    refused branch stays in its parent's ``branches`` under its name.
+    a simulation or branch that borrowed its tree can keep parameter views
+    of the borrowed one: the failure steps of ``apply_refusing_series_writes``
+    give it an empty cache of its own (``_drop_parameter_views``), and a
+    direct call on a core ``Reform`` instance's system runs none. Used
+    further, it would calculate on that tree and rebuild series in it after
+    a later reform, so it must be discarded: a refused branch stays in its
+    parent's ``branches`` under its name, and a traced parent's later
+    tracing walk (``SPMSimulationMixin._isolate_parameter_tracing``) still
+    primes it, writing its tracer onto the root of the tree it holds.
     """
     if isinstance(system, SharedParameterPolicy):
         tree = system.__dict__.get("shared_parameters")
@@ -452,6 +471,28 @@ def refuse_unowned_tree(system, tree_before) -> None:
     if tree is None or tree is tree_before or holds_own_tree(system, tree):
         return
     raise ForeignParameterTreeError()
+
+
+def refuse_tree_after_failure(error, check, *args) -> None:
+    """Run ``check(*args)`` after a reform or ``modify_parameters`` modifier
+    failed with ``error``, and raise the refusal it raises, if any, with
+    ``error`` as its cause.
+
+    A reform that put a tree in place itself (assigning ``parameters``, also
+    from a modifier's closure) and then failed never reached the check that
+    follows a reform that returns. Its system keeps that tree, and the next
+    reform would take it as the system's own and rebuild series in it. So
+    ``check`` (``refuse_unowned_tree``, or the rebuild after a failed reform,
+    which calls it first) refuses that tree, and the caller learns to discard
+    the system. When ``error`` is itself a ``ForeignParameterTreeError``, or
+    ``check`` passes, this returns, and the caller re-raises ``error``
+    unchanged.
+    """
+    try:
+        check(*args)
+    except ForeignParameterTreeError as foreign:
+        if not isinstance(error, ForeignParameterTreeError):
+            raise foreign from error
 
 
 def own_installed_tree(system, tree_before, handed=None) -> None:
@@ -609,11 +650,7 @@ class SharedParameterPolicy:
             # A reform that put a tree in place and then failed for its own
             # reason is refused for that tree too, with its own error as the
             # cause, so the caller learns to discard this system.
-            if not isinstance(error, ForeignParameterTreeError):
-                try:
-                    refuse_unowned_tree(self, tree)
-                except ForeignParameterTreeError as foreign:
-                    raise foreign from error
+            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
             raise
         refuse_unowned_tree(self, tree)
         return result
@@ -630,7 +667,14 @@ class SharedParameterPolicy:
             return super().modify_parameters(modifier_function)
         tree = self.__dict__["shared_parameters"]
         watched, handed = watch_modifier(modifier_function)
-        result = super().modify_parameters(watched)
+        try:
+            result = super().modify_parameters(watched)
+        except Exception as error:
+            # Core installs no tree when the modifier raises, but the
+            # modifier can have assigned this system's ``parameters`` through
+            # a closure first: refuse that tree as ``apply_reform_set`` does.
+            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
+            raise
         own_installed_tree(self, tree, handed)
         return result
 

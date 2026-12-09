@@ -409,6 +409,11 @@ class DerivedSeriesWriteError(ValueError):
             "every reform. Reform the national total instead."
         )
 
+    def __reduce__(self):
+        # ``args`` holds the message, not the series, so pickle and ``copy``
+        # must rebuild the error from ``written``.
+        return type(self), (self.written,), self.__dict__
+
 
 def marked_per_capita_series(parameters) -> dict[str, str]:
     """The derived series ``Parameter.update`` marked modified, each with its

@@ -4,6 +4,7 @@ national totals they follow instead of counting population growth twice."""
 import copy
 import gc
 import importlib
+import pickle
 from functools import lru_cache
 
 import numpy as np
@@ -3460,11 +3461,15 @@ def test_a_reform_that_assigns_a_marked_tree_and_reads_it_gets_a_copy_or_is_refu
 ):
     """A tree marked shared that a reform assigns and then reads through
     ``self.parameters`` is copied by that read where the copy-on-write
-    barrier is armed (``Simulation.apply_reform``), as any shared tree is:
-    the simulation holds its own copy with the reform's write and calculates
-    with it, and the assigned tree keeps its values. Construction arms no
-    barrier, so there the write reaches the assigned tree, as on main, and
-    the tree is refused before any series is rebuilt on it."""
+    barrier is armed (``Simulation.apply_reform``) and has taken no copy yet
+    in that application, as any shared tree is: the simulation holds its own
+    copy with the reform's write and calculates with it, and the assigned
+    tree keeps its values. The reform here assigns before its first read.
+    The barrier takes one copy per application, so a reform that first read
+    the shared tree the simulation borrows would then read and write the
+    assigned tree itself, and be refused. Construction arms no barrier, so
+    there the write reaches the assigned tree, as on main, and the tree is
+    refused before any series is rebuilt on it."""
     marked = mark_tree_shared(system.parameters.clone())
     before = _tree_snapshot(marked)
 
@@ -3546,15 +3551,40 @@ def test_an_ordinary_reform_passes_every_application(route, kind):
 def test_a_parameter_reform_on_a_shared_tree_keeps_its_copy():
     """The copy-on-write clone a reform takes of a shared tree is the
     system's own, so a modifier that returns it is not refused, and the
-    series rebuild after the reform runs on it."""
+    series rebuild after the reform runs on it: the modifier doubles the AGI
+    total, and the clone's AGI per-capita series follows it, while the
+    shared tree keeps its total. A later reform applies to the clone too."""
     simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
     root = simulation.tax_benefit_system.parameters
-    simulation.apply_reform(_HalvesTheDeduction)
+    total = _value(CBO_AGI, 2027)
+
+    class HalvesTheDeductionAndDoublesTheAgiTotal(Reform):
+        def apply(self):
+            def modify(parameters):
+                parameters.get_child(STANDARD_DEDUCTION).update(
+                    start=instant("2026-01-01"), value=2_000.0
+                )
+                parameters.get_child(CBO_AGI).update(
+                    start=instant(AGI_AT), value=2 * total
+                )
+                return parameters
+
+            self.modify_parameters(modify)
+
+    simulation.apply_reform(HalvesTheDeductionAndDoublesTheAgiTotal)
+    copied = simulation.tax_benefit_system.parameters
+    assert copied is not root
+    assert _value(per_capita_path(CBO_AGI), 2027, copied) == pytest.approx(
+        2 * total / _value(POPULATION_PATH, 2027, copied), rel=1e-12
+    )
+    assert stale_per_capita_series(copied) == []
+    assert _value(CBO_AGI, 2027, root) == total
     simulation.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
     tree = simulation.tax_benefit_system.parameters
     assert tree is not root
     assert stale_per_capita_series(tree) == []
     assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 2_000.0
+    assert _value(CBO_AGI, 2027, tree) == 2 * total
     gc.collect()
 
 
@@ -3727,13 +3757,97 @@ def test_a_reform_that_assigns_a_tree_and_then_fails_is_refused_for_it(route):
     gc.collect()
 
 
+def test_a_modifier_that_assigns_a_tree_and_then_fails_is_refused_for_it():
+    """A direct ``modify_parameters`` on the system of a simulation built on
+    a supplied core ``Reform`` instance runs core's ``modify_parameters``,
+    which installs no tree when the modifier raises. The modifier can still
+    assign the system's tree through a closure and then fail for its own
+    reason. That tree is refused too, with the modifier's error as the
+    cause, before any series is rebuilt on it. So a caller that catches only
+    the modifier's own error does not go on to apply another reform, which
+    would take the assigned tree as the system's own and rebuild its series:
+    the assigned tree's stale AGI series stays stale, and the lending
+    instance and the module system keep their trees."""
+    foreign = unmark_tree_shared(system.parameters.clone())
+    _find(foreign, CBO_AGI).update(
+        start=instant(AGI_AT), value=2 * _value(CBO_AGI, 2027)
+    )
+    foreign_before = _tree_snapshot(foreign)
+    module_tree = system.parameters
+    module_before = _tree_snapshot(module_tree)
+    lender = Reform.from_dict({}, country_id="us")(system)
+    lender_tree = lender.parameters
+    lender_before = _tree_snapshot(lender_tree)
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}},
+        tax_benefit_system=lender,
+    )
+    policy = simulation.tax_benefit_system
+    assert not getattr(type(policy), "owns_installed_tree", False)
+
+    def assigns_then_fails(_):
+        policy.parameters = foreign
+        raise RuntimeError("the modifier's own failure")
+
+    def modify_then_apply_another_reform():
+        try:
+            policy.modify_parameters(assigns_then_fails)
+        except RuntimeError:
+            pass
+        simulation.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
+
+    with pytest.raises(ForeignParameterTreeError) as refused:
+        modify_then_apply_another_reform()
+    assert isinstance(refused.value.__cause__, RuntimeError)
+    assert str(refused.value.__cause__) == "the modifier's own failure"
+    assert policy.__dict__["shared_parameters"] is foreign
+    assert per_capita_path(CBO_AGI) in stale_per_capita_series(foreign)
+    assert _tree_snapshot(foreign) == foreign_before
+    assert lender.parameters is lender_tree
+    assert _tree_snapshot(lender_tree) == lender_before
+    assert system.parameters is module_tree
+    assert _tree_snapshot(module_tree) == module_before
+    gc.collect()
+
+
+def test_a_refused_borrower_leaves_its_lenders_parameter_views():
+    """An ordinary simulation borrows the module system's tree and its cache
+    of parameter views. A reform that assigns another tree without reading
+    the borrowed one is refused, and the steps after the failure give the
+    simulation an empty cache of its own rather than empty the module
+    system's, whose views are of a tree the reform never reached."""
+    foreign = _toy_tree()
+    simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
+    policy = simulation.tax_benefit_system
+    views = system._parameters_at_instant_cache
+    assert policy._parameters_at_instant_cache is views
+    system.get_parameters_at_instant(instant("2026-01-01"))
+    before = dict(views)
+    assert before
+
+    class AssignsAnotherTree(Reform):
+        def apply(self):
+            self.parameters = foreign
+
+    with pytest.raises(ForeignParameterTreeError):
+        simulation.apply_reform(AssignsAnotherTree)
+    assert policy.__dict__["shared_parameters"] is foreign
+    assert policy._parameters_at_instant_cache is not views
+    assert system._parameters_at_instant_cache is views
+    assert views == before
+    gc.collect()
+
+
+@pytest.mark.parametrize("members", ["one", "tuple"])
 @pytest.mark.parametrize("how", ["assigns", "assigns_then_fails", "returns"])
-def test_a_traced_simulation_does_not_prime_a_tree_a_refused_reform_left(how):
+def test_a_traced_simulation_does_not_prime_a_tree_a_refused_reform_left(how, members):
     """After a failed reform, a traced simulation primes a new tree with its
     tracer, which priming writes onto the tree's root. A tree the reform put
     in place that may be another system's (one it assigned, whether or not
     it then failed, or one its modifier returned) is refused and not
-    primed: its root gets no trace flag or tracer."""
+    primed: its root gets no trace flag or tracer. A tuple whose later
+    member leaves that tree is refused as that member is, and the tuple's
+    own failure steps do not prime the tree either."""
     foreign = unmark_tree_shared(system.parameters.clone())
     assert not getattr(foreign, "trace", False)
     assert getattr(foreign, "tracer", None) is None
@@ -3747,11 +3861,37 @@ def test_a_traced_simulation_does_not_prime_a_tree_a_refused_reform_left(how):
             if how == "assigns_then_fails":
                 raise RuntimeError("the reform's own failure")
 
+    reform = PutsAnotherTreeInPlace
+    if members == "tuple":
+        reform = (DeclaresNothing, PutsAnotherTreeInPlace)
     simulation = Simulation(
         situation={"people": {"you": {"age": {2026: 40}}}}, trace=True
     )
     with pytest.raises(ForeignParameterTreeError):
-        simulation.apply_reform(PutsAnotherTreeInPlace)
+        simulation.apply_reform(reform)
     assert not getattr(foreign, "trace", False)
     assert getattr(foreign, "tracer", None) is None
     gc.collect()
+
+
+def test_the_refusals_survive_pickle_and_copy():
+    """Both refusals rebuild from what they hold, not from their message,
+    so pickle (a process pool hands errors back this way) and ``copy`` give
+    the same error, with its message, its series and any note."""
+    foreign = ForeignParameterTreeError()
+    written = DerivedSeriesWriteError({per_capita_path(CBO_AGI): CBO_AGI})
+    written.add_note("a note the caller added")
+    for error in (foreign, written):
+        for copied in (
+            pickle.loads(pickle.dumps(error)),
+            copy.copy(error),
+            copy.deepcopy(error),
+        ):
+            assert type(copied) is type(error)
+            assert copied.args == error.args
+            assert str(copied) == str(error)
+            assert getattr(copied, "__notes__", None) == getattr(
+                error, "__notes__", None
+            )
+    assert pickle.loads(pickle.dumps(written)).written == written.written
+    assert copy.deepcopy(written).written == written.written
