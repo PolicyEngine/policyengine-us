@@ -2633,9 +2633,93 @@ def install_ltss_mn_input_hooks():
             return companion
         return None
 
+    def _synthesized_precision(sim, companion, period):
+        """The holder of the precision residual a source write stores with
+        ``companion``, or None when the variable is absent or
+        ``_is_ignored_ltss_set_input`` holds for it at ``period``
+        (neutralized, deleted, or ended before ``period``)."""
+        from policyengine_us.system import _is_ignored_ltss_set_input
+
+        precision_name = PRECISION_RESIDUAL_MAP[companion]
+        if precision_name not in sim.tax_benefit_system.variables or (
+            _is_ignored_ltss_set_input(sim, precision_name, period)
+        ):
+            return None
+        return sim.get_holder(precision_name)
+
+    def _stored_input(holder, period, branch):
+        """The value ``get_array(period, branch)`` reads when the branch
+        storing it holds it as an input, else None (nothing stored, or a
+        calculated value such as a cached formula result)."""
+        stored_on = holder._branch_storing(period, branch)
+        if stored_on is None or not holder._is_input(period, stored_on):
+            return None
+        return holder._get_array_from_storage(period, stored_on)
+
+    def _read_without_formula(sim, holder, period, branch):
+        """The value ``calculate`` reads for ``period`` on ``branch`` from
+        ``holder``: the value stored for ``period`` on the branch or its
+        nearest ancestor that stores one, else, when the variable has no
+        formula at ``period``, the latest earlier input that Core carries
+        over. None when it reads the default or a formula result."""
+        from policyengine_us.system import _core_latest_input_key
+
+        variable = holder.variable
+        stored = holder.get_array(period, branch_name=branch)
+        if (
+            stored is not None
+            or variable.get_formula(period) is not None
+            or variable.calculate_output is not None
+            or not getattr(
+                sim.tax_benefit_system, "auto_carry_over_input_variables", False
+            )
+        ):
+            return stored
+        earlier = [
+            known
+            for known in holder.get_input_periods(branch_name=branch)
+            if known.start <= period.start
+        ]
+        if not earlier:
+            return None
+        latest = max(
+            earlier,
+            key=lambda known: _core_latest_input_key(known, variable.definition_period),
+        )
+        return holder.get_array(latest, branch_name=branch)
+
+    def _clear_ignored_precision(sim, companion, period, branch, explicit):
+        """When ``_is_ignored_ltss_set_input`` holds at ``period`` for the
+        precision residual of ``companion`` and the residual is not
+        neutralized, store on ``branch`` the residual's default in the rows
+        not in ``explicit`` and the value the explicit rows read in those
+        rows, unless the branch already stores these values as its input.
+        Without it, the rows not in ``explicit`` could read cents from the
+        branch's own input, an ancestor's, or an earlier month's input that
+        Core carries over, including one written after this write."""
+        from policyengine_us.system import _is_ignored_ltss_set_input
+
+        precision_name = PRECISION_RESIDUAL_MAP[companion]
+        if precision_name not in sim.tax_benefit_system.variables or not (
+            _is_ignored_ltss_set_input(sim, precision_name, period)
+        ):
+            return
+        precision = sim.get_holder(precision_name)
+        if precision.variable.is_neutralized:
+            return
+        default = precision.variable.default_value
+        current = _read_without_formula(sim, precision, period, branch)
+        kept = np.where(explicit, default if current is None else current, default)
+        if precision._is_input(period, branch) and np.array_equal(
+            precision._get_array_from_storage(period, branch), kept
+        ):
+            return
+        set_input(precision, period, kept, branch)
+
     def _companion_matches_source(sim, companion, period, branch, values, residual):
         """Whether every companion row that is not explicit holds ``values``
-        and, where a source write stores one, the precision ``residual``."""
+        and, where a source write stores one, the precision ``residual``.
+        A precision residual with no stored input compares as its default."""
         override = sim.get_holder(companion)
         if override.variable.is_neutralized:
             return True
@@ -2650,13 +2734,12 @@ def install_ltss_mn_input_hooks():
         synthesized = np.asarray(values).astype(np.float32)
         if not np.all(explicit | (np.asarray(current) == synthesized)):
             return False
-        precision_name = PRECISION_RESIDUAL_MAP[companion]
-        if residual is None or precision_name not in sim.tax_benefit_system.variables:
+        if residual is None:
             return True
-        precision = sim.get_holder(precision_name)
-        if precision.variable.is_neutralized:
+        precision = _synthesized_precision(sim, companion, period)
+        if precision is None:
             return True
-        stored = precision.get_array(period, branch_name=branch)
+        stored = _stored_input(precision, period, branch)
         if stored is None:
             stored = precision.variable.default_value
         return bool(np.all(explicit | (np.asarray(stored) == residual)))
@@ -3250,28 +3333,31 @@ def install_ltss_mn_input_hooks():
                     _record_companion_mask(
                         sim, companion, period_obj, branch_name, explicit
                     )
-                    precision = PRECISION_RESIDUAL_MAP[companion]
-                    if (
-                        residual is not None
-                        and precision in sim.tax_benefit_system.variables
-                    ):
-                        precision_holder = sim.get_holder(precision)
-                        if not precision_holder.variable.is_neutralized:
-                            precision_values = residual
-                            if np.any(explicit):
-                                current_precision = precision_holder.get_array(
-                                    period_obj, branch_name=branch_name
-                                )
-                                precision_values = np.where(
-                                    explicit,
-                                    current_precision
-                                    if current_precision is not None
-                                    else 0,
-                                    residual,
-                                )
-                            set_input(
-                                precision_holder, period, precision_values, branch_name
+                    precision_holder = (
+                        _synthesized_precision(sim, companion, period_obj)
+                        if residual is not None
+                        else None
+                    )
+                    if precision_holder is not None:
+                        precision_values = residual
+                        if np.any(explicit):
+                            current_precision = precision_holder.get_array(
+                                period_obj, branch_name=branch_name
                             )
+                            precision_values = np.where(
+                                explicit,
+                                current_precision
+                                if current_precision is not None
+                                else 0,
+                                residual,
+                            )
+                        set_input(
+                            precision_holder, period, precision_values, branch_name
+                        )
+                    elif residual is not None:
+                        _clear_ignored_precision(
+                            sim, companion, period_obj, branch_name, explicit
+                        )
             if (
                 var_name in _ALL_MARKER_MAP
                 and var_name not in (AGE_VAR, STUDENT_REG_VAR)
@@ -3341,8 +3427,9 @@ def install_ltss_mn_input_hooks():
             sim, variable_name, period, branch, source=None
         ):
             """Revert the companion rows ``branch`` synthesized for the months
-            in ``period``, skipping months where ``source`` stores a value on
-            ``branch``. Returns whether any month was reverted."""
+            in ``period``, skipping months where ``source`` stores an input on
+            ``branch`` itself (a calculated value there does not count).
+            Returns whether any month was reverted."""
             override = sim.get_holder(variable_name)
             precision_name = PRECISION_RESIDUAL_MAP[variable_name]
             precision = (
@@ -3356,7 +3443,7 @@ def install_ltss_mn_input_hooks():
                 if (
                     not _period_matches_delete(month, period)
                     or not override._stores(month, branch)
-                    or (source is not None and source._stores(month, branch))
+                    or (source is not None and source._is_input(month, branch))
                 ):
                     continue
                 explicit = _explicit_companion_mask(sim, override, month, branch)
@@ -3463,7 +3550,8 @@ def install_ltss_mn_input_hooks():
                         # own branch before its ancestors. Each branch that
                         # reads through eff_bn reverts its synthesized rows
                         # again, nearest first, against the rows it now
-                        # inherits, for months where it stores no source.
+                        # inherits, for months where it stores no source
+                        # input.
                         readable = holder._readable_branches(sim_bn)
                         if eff_bn in readable:
                             for below in reversed(readable[: readable.index(eff_bn)]):
