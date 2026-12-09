@@ -670,3 +670,92 @@
     ma_tafdc_clothing_allowance: [0, 400, 400, 400]
     ma_tafdc_infant_benefit: [0, 0, 300, 0]
     ma_tafdc: 5_124
+
+- name: Case 15, the dependent care deduction follows the month's unit.
+  # The mother earns 23,400 a year (1,950 a month), 30 hours a week at the
+  # 15.00 Massachusetts minimum wage, and pays 2,400 a year (200 a month) for
+  # her 10-year-old's care. She lives with her 17-year-old and the baby.
+  # Dependent care cap for a child aged two or older at 21 to 30 hours a week:
+  # 132 a month (106 CMR 704.275(A)).
+  # Parents' unit (four people), eligibility test: 1,950 - 200 work expense
+  # for each of the four members, as the work expense formula applies it,
+  # - 132 = 1,018. The standard is 952 from January to March 2025, so it is
+  # not eligible and the teen parent keeps her own unit; it is 1,043 from
+  # April, so it is eligible and takes her in (106 CMR 704.320(B)).
+  # January to March, the teen parent's own unit (teen and baby): the
+  # 10-year-old is not in it, so there is no deduction, and the teen pays.
+  # Nothing is deemed: 1,950 is below 200% of the 2025 guideline for the
+  # mother and the 10-year-old, 2 * 21,150 / 12 = 3,525 a month. Main
+  # benefit 688.
+  # From April, the parents' unit: the mother pays and the deduction is 132.
+  # Her partially disregarded earnings are (1,950 - 200) * 50% - 132 = 743.
+  # She qualifies for the full disregard, so half the year's months count:
+  # 743 * 6 / 12 = 371.50. Main benefit 1,043 - 371.50 = 671.50.
+  # Clothing allowance 500 for each child and infant benefit 300, one twelfth
+  # a month in the months the child is in the unit, as in Case 13.
+  # March: 688 + (500 + 500 + 300) / 12 = 796.33.
+  # April: 671.50 + (3 * 500 + 300) / 12 = 821.50.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 45
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 30
+      person2:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+      person3:
+        person_id: 3
+        age: 0
+        parent_1_id: 2
+      person4:
+        person_id: 4
+        age: 10
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 2_400
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MA
+  output:
+    ma_tafdc_teen_parent_own_unit:
+      2025-03: true
+      2025-04: false
+    ma_tafdc_dependent_care_payer:
+      2025-03: [false, true, false, false]
+      2025-04: [true, false, false, false]
+    ma_tafdc_dependent_care_deduction:
+      2025-03: 0
+      2025-04: 132
+    ma_tafdc_earned_income_after_deductions:
+      2025-03: 0
+      2025-04: 1_018
+    ma_tafdc_teen_parent_deemed_income:
+      2025-03: 0
+    ma_tafdc_payment_standard:
+      2025-03: 688
+      2025-04: 1_043
+    ma_tafdc_eligible:
+      2025-03: true
+      2025-04: true
+    ma_tafdc_countable_earned_income:
+      2025-03: [0, 0, 0, 0]
+      2025-04: [371.5, 0, 0, 0]
+    ma_tafdc_potential_main_benefit:
+      2025-01: 688
+      2025-03: 688
+      2025-04: 671.5
+      2025-12: 671.5
+    ma_tafdc:
+      2025-03: 796.33
+      2025-04: 821.5

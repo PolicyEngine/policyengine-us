@@ -24,9 +24,11 @@
 
 # 106 CMR 704.260: countable income that "does not exceed" (equals) the
 # applicable Need Standard is financially eligible (inclusive boundary).
-# Countable income here is 500 - 200 - 170 = 130, plus 0 unearned.
+# Countable income here is 500 - 200 - 170 = 130 a month, plus 0 unearned.
+# These cases use one month's amounts: yearly amounts would be split into
+# twelfths, and the twelfths do not add up exactly in floating point.
 - name: Countable income exactly equal to the Need Standard is eligible
-  period: 2023
+  period: 2023-01
   input:
     ma_tcap_gross_earned_income: 500
     ma_tafdc_work_related_expense_deduction: 200
@@ -38,7 +40,7 @@
     ma_tafdc_financial_eligible: true
 
 - name: Countable income one dollar above the Need Standard is ineligible
-  period: 2023
+  period: 2023-01
   input:
     ma_tcap_gross_earned_income: 500
     ma_tafdc_work_related_expense_deduction: 200
