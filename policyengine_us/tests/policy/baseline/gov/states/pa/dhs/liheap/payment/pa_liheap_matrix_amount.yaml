@@ -93,7 +93,7 @@
   output:
     pa_liheap_matrix_amount: [552, 557, 562, 567, 572, 577, 582, 587, 592, 597, 602]
 
-# Dated FY2026 matrix page 2, Adams, income 5,000, size 11. The eight enum values here map to seven printed fuel rows; Blended Fuel has no existing enum and is not represented.
+# Dated FY2026 matrix page 2, Adams, income 5,000, size 11. The eight enum values here map to seven printed fuel rows; the Blended Fuel row is priced through the pa_liheap_blended_fuel flag (Cases 20-24).
 - name: Case 5, each priced fuel mapping uses the last published household size.
   period: 2026
   absolute_error_margin: 0.01
@@ -393,21 +393,24 @@
 
 # Fuel code 708 is a blend of fuel oil and kerosene only. With any other
 # heating type the flag has no effect: current Adams 5,000-5,999 size 1 pays
-# 659 for natural gas and 580 for electricity, as without the flag.
+# 659 for natural gas, 580 for electricity, 444 for coal (1.0 * 443.64) and 0
+# for an unspecified heating type, as without the flag. Natural gas and
+# electricity come before the blended row in the fuel select, so only COAL and
+# UNSPECIFIED fail if the fuel oil and kerosene restriction is removed.
 - name: Case 22, the blended fuel flag does not change other fuel rows.
   period: 2027
   absolute_error_margin: 0.01
   input:
-    state_code: [PA, PA]
-    county: [ADAMS_COUNTY_PA, ADAMS_COUNTY_PA]
-    heating_type: [NATURAL_GAS, ELECTRICITY]
-    pa_liheap_blended_fuel: [true, true]
-    pa_liheap_household_size: [1, 1]
-    pa_liheap_benefit_income: [5_000, 5_000]
+    state_code: [PA, PA, PA, PA]
+    county: [ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA]
+    heating_type: [NATURAL_GAS, ELECTRICITY, COAL, UNSPECIFIED]
+    pa_liheap_blended_fuel: [true, true, true, true]
+    pa_liheap_household_size: [1, 1, 1, 1]
+    pa_liheap_benefit_income: [5_000, 5_000, 5_000, 5_000]
   output:
-    pa_liheap_matrix_amount: [659, 580]
+    pa_liheap_matrix_amount: [659, 580, 444, 0]
 
-# FY2026 chart (Energy Year 2025-2026), county 01 Adams, page 2: 8 - Blended
+# FY2026 chart (Energy Year 2025-2026), county 01 Adams, PDF page 2: 8 - Blended
 # Fuel at 4,000-4,999 prints 941 for size 1 (1.25 * 753.10 = 941.38) and
 # 1,000 for size 11 (1.25 * 803.10 = 1,003.88, capped); page 2 also prints
 # 2 - Fuel Oil 952 for size 1 at 4,000-4,999.
@@ -423,3 +426,19 @@
     pa_liheap_benefit_income: [4_000, 4_000, 4_000]
   output:
     pa_liheap_matrix_amount: [941, 1_000, 952]
+
+# FY2025 chart (Energy Year 2024-2025), Adams Blended Fuel base 773.20 (the
+# 2024-11-04 column). At 5,000-5,999 the multiplier is 1.0: size 1 pays 773 and
+# size 11 pays 773.20 + 5 * 10 = 823.20 -> 823. Fuel Oil pays 756 (Case 18).
+- name: Case 24, period 2025 reads the FY2025 Adams Blended Fuel row.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA, PA]
+    county: [ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA]
+    heating_type: [FUEL_OIL, KEROSENE, FUEL_OIL]
+    pa_liheap_blended_fuel: [true, true, false]
+    pa_liheap_household_size: [1, 11, 1]
+    pa_liheap_benefit_income: [5_000, 5_000, 5_000]
+  output:
+    pa_liheap_matrix_amount: [773, 823, 756]
