@@ -193,7 +193,7 @@
     ne_liheap_income_eligible: true
     ne_liheap_cooling_eligible: false
 
-# 476 NAC 2-003(C); FY2027 plan section 3.3 (pages 11-12); FY2027 Guidance Document page 5
+# 476 NAC 2-003(C); FY2027 plan section 3.3; FY2027 Guidance Document
 # (Form IM-55). Two adults age 40 living alone, each with $14,400 a year of Social Security
 # disability and a cooling cost. FY2027 reads the 2026 guideline: the one-person limit is
 # 150% x $15,960 = $23,940. Only the member with a provider-verified condition aggravated by
@@ -233,3 +233,37 @@
   output:
     ne_liheap_income_eligible: [true, false]
     ne_liheap_cooling_eligible: [true, false]
+
+# 476 NAC 2-002.02 excludes the undocumented member from the household, so the member's
+# provider-verified condition cannot qualify it. A citizen age 45 earns $15,600; the member is 40.
+- name: Case 9, an excluded noncitizen member with a verified condition cannot qualify the household.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income_before_lsr: 15_600
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+      person2:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        has_medical_need_for_cooling: true
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+        heating_type: NATURAL_GAS
+        has_cooling_expense: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    ne_liheap_household_size: 1
+    ne_liheap_income_eligible: true
+    ne_liheap_cooling_eligible: false

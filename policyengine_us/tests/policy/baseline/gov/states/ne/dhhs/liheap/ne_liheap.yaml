@@ -388,6 +388,25 @@
     ne_liheap_eligible: true
     ne_liheap: 0
 
+# The corn flag selects the natural gas, electricity and coal column only for fuel OTHER. An
+# unspecified fuel with the flag set is still paid $0.
+- name: Case 38, the corn flag does not pay a household whose fuel is unspecified.
+  period: 2026
+  input:
+    state_code: NE
+    age: 29
+    employment_income: 18_000
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heat_expense_included_in_rent: true
+    heating_type: UNSPECIFIED
+    ne_liheap_heats_with_corn: true
+  output:
+    ne_liheap_eligible: true
+    ne_liheap: 0
+
 - name: Case 34, seven-person payment bands use the six-person guideline at each closed boundary.
   # Guidance p. 2 footnote for household sizes of 6 or more: $30,205 or less is
   # Tier 1; $30,205.01 through $43,150 Tier 2; $43,150.01 through $56,095 Tier 3;
@@ -405,7 +424,7 @@
   output:
     ne_liheap: [850, 580, 580, 330, 330, 165]
 
-# FY2027 Guidance Document, 2027 LIHEAP Heating Season Payment Table (page 3): Corn sits in the
+# FY2027 Guidance Document, 2027 LIHEAP Heating Season Payment Table: Corn sits in the
 # single-family natural gas/electricity/coal column ($700 / $550 / $400 / $280). FY2027 reads the
 # 2026 guideline of $15,960 for one person. With right-closed tiers, exactly 100% ($15,960) is
 # tier 2 and $15,961 is tier 3; exactly 130% ($20,748) is tier 3 and 150% ($23,940) is tier 4.
