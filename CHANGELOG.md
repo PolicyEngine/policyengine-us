@@ -1,3 +1,10 @@
+## [2.190.3] - 2026-12-09
+
+### Fixed
+
+- Fix release CI timeouts in the Rest Python shards: a test process longer than the 25-minute target now runs on a shard of its own instead of letting every shard run as long, and the Medicaid LTSS financial invariant tests are split across six files.
+
+
 ## [2.190.2] - 2026-12-09
 
 ### Fixed
