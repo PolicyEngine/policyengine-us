@@ -225,7 +225,6 @@ class county_fips(Variable):
         # reverse-map it to county_fips so #10931 stays closed without cycles
         # and without treating calculated caches as inputs.
         from policyengine_us.tools.geography.block_resolver import (
-            OUTLYING_TERRITORY_STATE_FIPS,
             _county_lookup_tables,
         )
         from policyengine_us.tools.period_branch import _input_keys
