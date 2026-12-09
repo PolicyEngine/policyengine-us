@@ -20,8 +20,9 @@ level. These tests check, on the shipped parameter tree:
 (d) 26 U.S.C. 63(c)(2): the joint and surviving spouse standard deductions
     equal twice the single amount, and the separate amount the single
     amount, in every year;
-(e) a back-test of the amounts the IRS printed against each statute's
-    formula on the model's price series, with each departure pinned.
+(e) a back-test of the amounts the IRS and FNS printed against each
+    statute's formula on the model's price series, with each departure
+    pinned.
 
 The tests for each program's own index (test_uprating_extensions.py,
 test_hsa_contribution_limits.py,
@@ -197,8 +198,9 @@ def test_projections_keep_the_base_mode_invariants(parameter):
         if previous_index is not None and current_index >= previous_index:
             assert value >= previous_value, year
         previous_value, previous_index = value, current_index
-    # Projections hold their last value.
-    assert parameter(f"{LAST_YEAR + 50}-01-01") == parameter(f"{LAST_YEAR}-01-01")
+    # Projections hold their value after the index's last date, which is
+    # January 1, 2100 for most indices and October 1, 2100 for SNAP's.
+    assert parameter(f"{LAST_YEAR + 50}-01-01") == parameter(f"{LAST_YEAR}-12-31")
 
 
 @pytest.mark.parametrize("parameter", BASE_MODE_PARAMETERS, ids=BASE_MODE_IDS)
