@@ -307,9 +307,9 @@
         state_code: MN
   output:
     # Housing assistance switches the base standard from $755.33 to $1,055.
-    # Base $81 plus housing allowance $497 = $578.
+    # Base $81 plus half of the July 2025 SSI rate ($967 / 2) = $564.50.
     mn_msa_payment_category: INDIVIDUAL_LIVING_ALONE
-    mn_msa_person: 578
+    mn_msa_person: 564.50
 
 - name: Case 10, asymmetric SSI couple — only one spouse has extra unearned income.
   period: 2026-01
@@ -601,3 +601,43 @@
     # Individual: 1,055 - (994 - 20) = 81.
     mn_msa_net_income_eligible: [true, true, true]
     mn_msa_person: [55.5, 55.5, 81]
+
+- name: Case 17, interest on savings is excluded from net income.
+  # Minn. Stat. 256D.435 subd. 4a uses the income exclusions of Supplemental
+  # Security Income, and 42 U.S.C. 1382a(b)(23) excludes interest from
+  # countable resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_blind: false
+        is_disabled: false
+        immigration_status: CITIZEN
+        ssi: 0
+        social_security_retirement: 12_000  # $1,000/mo
+        # $5,000 of savings at 4% pays $200 a year.
+        bank_account_assets: 5_000
+        taxable_interest_income: 200
+    marital_units:
+      marital_unit:
+        members: [person1]
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Gross income keeps the $16.67 a month of interest (Minn. Stat. 256P.06
+    # subd. 3): $1,000 + $16.67 = $1,016.67.
+    mn_msa_gross_income: 1_016.67
+    mn_msa_net_income_eligible: true
+    # Standard $1,055 - countable ($1,000 - $20 general) = $75, as in Case 2.
+    # Counting the interest would give $58.33.
+    mn_msa_person: 75

@@ -1,0 +1,82 @@
+# A 70-year-old with $1,200 a month of Social Security, $1,000 of savings and $600 of
+# stock, each returning about 4% a year, within Connecticut's $1,600 asset limit.
+- name: Case 1, Connecticut counts the interest and dividends that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 14_400
+    taxable_interest_income: 40
+    qualified_dividend_income: 25
+    state_code: CT
+  output:
+    ssi_unearned_income: 14_400
+    # 14,400 + 40 + 25 (UPM 5050.21 A.1).
+    medicaid_senior_or_disabled_unearned_income: 14_465
+
+- name: Case 2, Pennsylvania follows SSI and leaves interest and dividends out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 14_400
+    taxable_interest_income: 40
+    qualified_dividend_income: 25
+    state_code: PA
+  output:
+    medicaid_senior_or_disabled_unearned_income: 14_400
+
+# Minnesota, North Dakota and Virginia use more restrictive criteria than SSI under
+# 42 CFR 435.121, and their own rules still leave this income out.
+- name: Case 3, Minnesota follows SSI and leaves interest and dividends out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 14_400
+    taxable_interest_income: 40
+    qualified_dividend_income: 25
+    state_code: MN
+  output:
+    # EPM 2.3.3.3.2.1: interest and dividends on countable assets are not income.
+    medicaid_senior_or_disabled_unearned_income: 14_400
+
+- name: Case 4, North Dakota follows SSI and leaves interest and dividends out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 14_400
+    taxable_interest_income: 40
+    qualified_dividend_income: 25
+    state_code: ND
+  output:
+    # N.D. Admin. Code 75-02-02.1-38.2(40).
+    medicaid_senior_or_disabled_unearned_income: 14_400
+
+- name: Case 5, Virginia follows SSI and leaves interest and dividends out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 14_400
+    taxable_interest_income: 40
+    qualified_dividend_income: 25
+    state_code: VA
+  output:
+    # 12VAC30-40-100 E applies the methods of the SSI program.
+    medicaid_senior_or_disabled_unearned_income: 14_400
+
+- name: Case 6, Illinois counts the interest and dividends that SSI excludes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 14_400
+    taxable_interest_income: 40
+    qualified_dividend_income: 25
+    state_code: IL
+  output:
+    ssi_unearned_income: 14_400
+    # 14,400 + 40 + 25 (89 Ill. Adm. Code 120.330(a)).
+    medicaid_senior_or_disabled_unearned_income: 14_465

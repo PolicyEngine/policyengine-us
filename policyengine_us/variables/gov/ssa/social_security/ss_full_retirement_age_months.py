@@ -15,8 +15,7 @@ class ss_full_retirement_age_months(Variable):
     )
 
     def formula(person, period, parameters):
-        age = person("age", period)
-        birth_year = period.start.year - age
+        birth_year = person("birth_year", period)
 
         # Full retirement age schedule per 42 USC 416(l)
         # https://www.ssa.gov/OACT/ProgData/nra.html

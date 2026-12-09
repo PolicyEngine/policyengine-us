@@ -810,6 +810,7 @@ def test_irs_uprating_grows_at_cbo_tax_year_chained_cpi_u_rates():
         ("gov.bls.cpi.cpi_u", 2036, "-02-01"),
         ("gov.bls.cpi.c_cpi_u", 2036, "-02-01"),
         ("gov.bls.cpi.cpi_w", 2036, "-02-01"),
+        ("gov.bls.cpi.cpi_u_less_food_and_energy", 2036, "-02-01"),
     ],
 )
 def test_upraters_extrapolate_only_after_cbo_projections(
@@ -837,6 +838,7 @@ EXTENDED_SERIES = [
     "gov.bls.cpi.cpi_u",
     "gov.bls.cpi.c_cpi_u",
     "gov.bls.cpi.cpi_w",
+    "gov.bls.cpi.cpi_u_less_food_and_energy",
 ]
 
 

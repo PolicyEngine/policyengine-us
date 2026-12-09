@@ -8,20 +8,23 @@ class ca_tanf(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "ca_tanf_eligible"
+    reference = "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20"
 
     def formula(spm_unit, period, parameters):
         maximum_payment = spm_unit("ca_tanf_maximum_payment", period)
         countable_income = spm_unit("ca_tanf_countable_income_recipient", period)
+        # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)), so
+        # they are left out of both sides of the immigration proration.
         person = spm_unit.members
-        eligible_people_based_on_immigration_status = spm_unit.sum(
-            person("ca_tanf_immigration_status_eligible_person", period)
+        is_member = person("ca_tanf_is_assistance_unit_member", period)
+        immigration_eligible = person(
+            "ca_tanf_immigration_status_eligible_person", period
         )
-        spm_unit_size = spm_unit("spm_unit_size", period)
-        prorated_fraction = np.zeros_like(spm_unit_size, dtype=float)
-        mask = spm_unit_size != 0
-        prorated_fraction[mask] = (
-            eligible_people_based_on_immigration_status[mask] / spm_unit_size[mask]
-        )
+        eligible_members = spm_unit.sum(immigration_eligible & is_member)
+        au_size = spm_unit("ca_tanf_assistance_unit_size", period)
+        prorated_fraction = np.zeros_like(au_size, dtype=float)
+        mask = au_size != 0
+        prorated_fraction[mask] = eligible_members[mask] / au_size[mask]
         benefit = max_(maximum_payment - countable_income, 0)
         # Cap benefit at maximum payment to prevent negative income
         # from inflating benefits above the maximum.

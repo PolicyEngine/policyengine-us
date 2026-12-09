@@ -7,7 +7,8 @@ class az_increased_standard_deduction_for_charitable_contributions(Variable):
     label = "Arizona increased standard deduction for charitable contributions"
     unit = USD
     reference = (
-        "https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/43/01041.htm",
+        "https://www.azleg.gov/ars/43/01041.htm",
+        "https://www.azleg.gov/ars/43/01088.htm",
         # 2020 Form 140 booklet, Standard Deduction Increase for Charitable
         # Contributions worksheet, Note 1 and line 5C.
         "https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2020_140BOOKLET.pdf#page=25",
@@ -32,13 +33,26 @@ class az_increased_standard_deduction_for_charitable_contributions(Variable):
             - charitable_contributions_credit,
             0,
         )
-        # Through TY2025, the add-on is a share of charitable contributions
-        # (the rate). From TY2026 (HB 4168), the rate is zero and the add-on
-        # becomes the full IRC 170(c) charitable contribution amount, capped
-        # by filing status. The two regimes do not overlap.
-        rate_based_amount = p.rate * charitable_deduction_after_credit
-        filing_status = tax_unit("az_filing_status", period)
-        capped_full_amount = min_(
-            charitable_deduction_after_credit, p.cap[filing_status]
+        return p.rate * charitable_deduction_after_credit
+
+    def formula_2026(tax_unit, period, parameters):
+        p = parameters(period).gov.states.az.tax.income.deductions.standard.increased
+        person = tax_unit.members
+        donations = person("total_charitable_donations", period)
+        filer = person("is_tax_unit_head_or_spouse", period)
+        contributions = tax_unit.sum(where(filer, donations, 0))
+
+        credit = tax_unit("az_charitable_contributions_credit_potential", period)
+        # Match the credit exclusion to the year the contribution was paid.
+        late_payment = "az_charitable_credit_contributions_paid_after_year_end"
+        paid_next_year = max_(tax_unit(late_payment, period), 0)
+        credited_last_year = max_(tax_unit(late_payment, period.last_year), 0)
+        credit_for_this_years_payments = (
+            max_(credit - paid_next_year, 0) + credited_last_year
         )
-        return rate_based_amount + capped_full_amount
+        contributions_after_credit = max_(
+            contributions - credit_for_this_years_payments, 0
+        )
+
+        filing_status = tax_unit("az_filing_status", period)
+        return min_(contributions_after_credit, p.cap[filing_status])

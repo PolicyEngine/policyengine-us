@@ -111,6 +111,18 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # EAEDC uses verified equity balances and approved facility rates.
+    "ma_eaedc_reported_non_home_equity",
+    "ma_eaedc_rest_home_daily_rate",
+    # 42 U.S.C. § 1396r-5(c)(1)(A): the institutionalization resource snapshot
+    # is legally fixed at the start of continuous institutionalization and must
+    # not be uprated by AGI across calendar years.
+    "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+    # 8.281.500.15(B) NMAC: an established New Mexico CSRA persists across
+    # calendar-year boundaries without AGI uprating absent a qualifying revision.
+    "nm_medicaid_ltss_prior_csra_award",
+    "nm_medicaid_ltss_prior_csra_award_precision_residual",
 }
 
 # An uprater scales an earlier dated input into later periods. Without an

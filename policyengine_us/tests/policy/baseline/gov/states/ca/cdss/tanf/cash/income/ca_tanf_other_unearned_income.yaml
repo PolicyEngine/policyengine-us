@@ -122,3 +122,40 @@
     railroad_benefits_retroactive_lump_sum: {2026: 6_000}
   output:
     ca_tanf_other_unearned_income: {2026: 12_000, 2027: 12_374.06}
+
+- name: Regular unemployment reduces the grant for an otherwise eligible applicant.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        unemployment_compensation: 2_400
+      older_child:
+        age: 10
+        immigration_status: CITIZEN
+      younger_child:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+        is_tanf_enrolled: false
+    households:
+      home:
+        members: [parent, older_child, younger_child]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      family:
+        members: [parent, older_child, younger_child]
+  output:
+    # MPP 44-103.121 and 44-113.217 count ordinary UI as unearned income.
+    ca_tanf_db_unearned_income: 0
+    ca_tanf_other_unearned_income: 2_400
+    ca_tanf_countable_income_applicant: 2_400
+    ca_tanf_countable_income_recipient: 2_400
+    # ACL 24-55: Region 1 nonexempt MAP is $1,175/month for three people.
+    # Under the annual model, $1,175 × 12 − $2,400 = $11,700.
+    ca_tanf: 11_700

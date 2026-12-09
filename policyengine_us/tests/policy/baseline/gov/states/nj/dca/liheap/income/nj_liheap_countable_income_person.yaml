@@ -7,6 +7,241 @@
 #   earnings box is on page 7):
 #   https://liheapch.acf.gov/docs/2026/state-plans/NJ_Plan_2026.pdf#page=6
 
+# POMS SI 01415.057 J.2.a gives monthly SSI of 967 and NJ SSP of 31.25,
+# or 11,604 and 375 annually. NJ DHS lists a 225 annual Lifeline amount.
+# N.J.A.C. 10:167D-1.4(c) puts 225 / 12 = 18.75 in each monthly award.
+# Count 967 + 31.25 - 18.75 = 979.50 a month, or 11,754 a year. FY2025
+# handbook 2.3.F rounds it to 980 a month, or 11,760 annualized.
+- name: NJ LIHEAP counts the computed 2025 SSI and net SSP awards.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 65
+    tanf: 0
+  output:
+    ssi: 11_604
+    nj_ssp: 375
+    nj_liheap_countable_income_person: 11_754
+    nj_liheap_countable_income: 11_760
+
+# POMS SI 01415.058 J.1 and J.2.a exempt the Medicaid facility supplement
+# from Lifeline. Count 11 * (994 + 31.25 - 18.75) + (30 + 20) = 11,121.50.
+- name: NJ LIHEAP counts the full NJ SSP in the Medicaid facility month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 65
+    ssi_lives_in_medical_treatment_facility:
+      2026-02: true
+      2026-03: false
+    ssi_medicaid_pays_majority_of_care:
+      2026-02: true
+      2026-03: false
+  output:
+    ssi: 10_964
+    nj_ssp: 363.75
+    nj_liheap_countable_income_person: 11_121.50
+
+# POMS SI 01415.058 J.2.b splits the joint payment, including one Lifeline
+# amount, between the spouses. Each gets 1,491 / 2 = 745.50 SSI and
+# 25.35 / 2 = 12.675 in NJ SSP, rounded up to 12.68. Each counts
+# (745.50 + 12.68 - 18.75 / 2) * 12 = 8,985.66 before household rounding.
+- name: NJ LIHEAP deducts one Lifeline amount from a joint SSI payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 65
+      spouse:
+        age: 65
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: NJ
+  output:
+    ssi: [8_946, 8_946]
+    nj_ssp: [152.16, 152.16]
+    nj_liheap_countable_income_person: [8_985.66, 8_985.66]
+
+# January's reported joint award counts 30 - 18.75 / 2 = 20.625 each.
+# In February, the joint flag stays true while the spouse reports the
+# 20 facility rate. POMS SI 01415.058 J.1 and J.2.a exclude Lifeline from
+# facility payments, so the claimant counts 30 - 18.75 = 11.25 and the
+# spouse counts 20. The annual totals are 31.875 and 40.625. The household
+# average of 72.50 / 12 rounds to 6, or 72 annualized.
+- name: A positive facility supplement does not trigger a shared Lifeline deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        ssi: 0
+        nj_ssp: {2026-01: 30, 2026-02: 30}
+        ssi_couple_computation_applies: {2026-01: true, 2026-02: true}
+      spouse:
+        age: 40
+        ssi: 0
+        nj_ssp: {2026-01: 30, 2026-02: 20}
+        ssi_couple_computation_applies: {2026-01: true, 2026-02: true}
+        nj_ssp_living_arrangement: {2026-02: MEDICAID_INSTITUTION}
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      claimant:
+        members: [claimant]
+      spouse:
+        members: [spouse]
+    spm_units:
+      home:
+        members: [claimant, spouse]
+        tanf: 0
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: NJ
+  output:
+    nj_liheap_countable_income_person: [31.875, 40.625]
+    nj_liheap_countable_income: 72
+
+# FY2024 Handbook 2.3.F.7, PDF page 13. A reported state supplement of
+# 30 a month contributes 12 * (30 - 18.75) = 135.
+- name: Calendar 2024 counts the NJ supplement after deducting Lifeline.
+  period: 2024
+  input:
+    state_code: NJ
+    age: 40
+    ssi: 0
+    nj_ssp: 360
+  output:
+    nj_liheap_countable_income_person: 135
+
+# Monthly reported payments of 0, -1, 1, 18.75 and 19.75 count as
+# 0, 0, 0, 0 and 1 after excluding up to 18.75. Multiply each by 12.
+- name: The Lifeline deduction is capped at each positive monthly NJ supplement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NJ, NJ, NJ, NJ, NJ]
+    age: [40, 40, 40, 40, 40]
+    ssi: [0, 0, 0, 0, 0]
+    nj_ssp: [0, -12, 12, 225, 237]
+  output:
+    nj_liheap_countable_income_person: [0, 0, 0, 0, 12]
+
+# January contributes 30 - 18.75 = 11.25. February contributes zero.
+# 12,000 + 11.25 = 12,011.25, or 1,000.9375/month, rounded to 1,001.
+- name: A negative monthly NJ supplement cannot offset wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 40
+    ssi: 0
+    tanf: 0
+    employment_income: 12_000
+    nj_ssp:
+      2026-01: 30
+      2026-02: -30
+  output:
+    nj_liheap_countable_income_person: 12_011.25
+    nj_liheap_countable_income: 12_012
+
+# POMS SI 01415.058 J.1 and J.2.a. The category C award counts
+# 12 * (994 + 152.99 - 18.75) = 13,538.88. The spouse receives zero.
+- name: An SSI recipient married to an ineligible spouse excludes the full Lifeline amount.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant:
+        age: 65
+      spouse:
+        age: 40
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: NJ
+  output:
+    nj_ssp: [1_835.88, 0]
+    nj_liheap_countable_income_person: [13_538.88, 0]
+
+# POMS SI 01415.058 J.1 treats a nonapplicant spouse as ineligible.
+# The reported category C award counts 12 * (994 + 152.99 - 18.75)
+# = 13,538.88. The nonapplicant spouse receives zero.
+- name: An SSI recipient married to a nonapplicant spouse excludes the full Lifeline amount.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant:
+        age: 65
+        ssi: 11_928
+        nj_ssp: 1_835.88
+      spouse:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        ssi: 0
+        nj_ssp: 0
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: NJ
+  output:
+    nj_liheap_countable_income_person: [13_538.88, 0]
+
+# Two individuals each count 12 * (994 + 31.25 - 18.75) = 12,078.
+# 2 * 12,078 / 12 = 2,013 a month, or 24,156 after annualizing.
+- name: Two individual SSI awards in one household each exclude Lifeline.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a:
+        age: 65
+        ssi: 11_928
+        nj_ssp: 375
+      b:
+        age: 65
+        ssi: 11_928
+        nj_ssp: 375
+    marital_units:
+      a:
+        members: [a]
+      b:
+        members: [b]
+    tax_units:
+      a:
+        members: [a]
+      b:
+        members: [b]
+    spm_units:
+      home:
+        members: [a, b]
+        tanf: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: NJ
+  output:
+    nj_liheap_countable_income_person: [12_078, 12_078]
+    nj_liheap_countable_income: 24_156
+
 # Household 1 is a parent (person4) living with a 17-year-old (person1) and a
 # 20-year-old full-time student (person2). Household 2 is a 20-year-old
 # full-time student living alone (person3). Each person has 12_000 in wages,
@@ -224,8 +459,10 @@
     age: [70, 70]
     military_retirement_pay: [24_000, 0]
     military_retirement_pay_survivors: [0, 9_600]
+    # These households receive only the stated military benefits.
     social_security: [0, 0]
     ssi: [0, 0]
+    nj_ssp: [0, 0]
     tanf: [0, 0]
   output:
     nj_liheap_countable_income_person: [24_000, 9_600]

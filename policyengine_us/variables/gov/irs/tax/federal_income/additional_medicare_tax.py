@@ -22,8 +22,10 @@ class additional_medicare_tax(Variable):
     def formula(tax_unit, period, parameters):
         amc = parameters(period).gov.irs.payroll.medicare.additional
         # Wage and self-employment income are taxed the same.
-        ELEMENTS = ["payroll_tax_gross_wages", "taxable_self_employment_income"]
-        wages_plus_se = tax_unit_non_dep_add(tax_unit, period, ELEMENTS)
+        wages = tax_unit("additional_medicare_tax_wages", period)
+        net_self_employment = tax_unit_non_dep_sum(
+            "taxable_self_employment_income", tax_unit, period
+        )
         exclusion = amc.exclusion[tax_unit("filing_status", period)]
-        base = max_(0, wages_plus_se - exclusion)
+        base = max_(0, wages + net_self_employment - exclusion)
         return amc.rate * base
