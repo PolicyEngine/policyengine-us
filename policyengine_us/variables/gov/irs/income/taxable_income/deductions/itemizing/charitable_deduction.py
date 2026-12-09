@@ -127,17 +127,17 @@ def charitable_deduction_before_floor_given_contribution_base(
     non_50_pct_cash_add_back=None,
     eligible_members=None,
     *,
-    cash_exclusion=0,
+    cash_exclusion=None,
     cash_exclusion_non_50_pct=0,
     charity_rules=None,
 ):
     """Apply charitable deduction ceilings to the contribution base.
 
     ceiling_all and non_50_pct_cash_add_back replace the federal values that
-    P.L. 119-21 § 70425 changed, for states that follow an earlier section 170.
-    A state can supply charity_rules to set all its own ceilings and the
-    qualified cash election. Callers may specify total excluded cash and the
-    amount for non-50% organizations.
+    P.L. 119-21 § 70425 changed. A state can supply charity_rules to set
+    all its own ceilings and the qualified cash election. A state can supply
+    cash_exclusion to remove cash gifts before the ceilings, and
+    cash_exclusion_non_50_pct for the part given to non-50% organizations.
     """
 
     # 26 U.S. Code § 170(b)(1) defines charitable deduction limits and their
@@ -156,18 +156,19 @@ def charitable_deduction_before_floor_given_contribution_base(
 
     cash_50 = contributions("resolved_charitable_cash_donations_50_pct")
     cash_non_50 = contributions("resolved_charitable_cash_donations_non_50_pct")
-    # Use the reported category first. Allocate unclassified exclusions to
-    # 50% organizations, then to other cash gifts if there is a remainder.
-    cash_exclusion = max_(cash_exclusion, 0)
-    excluded_non_50 = min_(
-        max_(cash_exclusion_non_50_pct, 0),
-        min_(cash_exclusion, max_(cash_non_50, 0)),
-    )
-    unclassified = cash_exclusion - excluded_non_50
-    excluded_50 = min_(max_(cash_50, 0), unclassified)
-    spill = min_(max_(cash_non_50 - excluded_non_50, 0), unclassified - excluded_50)
-    cash_50 = cash_50 - excluded_50
-    cash_non_50 = cash_non_50 - excluded_non_50 - spill
+    if cash_exclusion is not None:
+        # Use the reported category first. Allocate unclassified exclusions to
+        # 50% organizations, then to other cash gifts if there is a remainder.
+        cash_exclusion = max_(cash_exclusion, 0)
+        excluded_non_50 = min_(
+            max_(cash_exclusion_non_50_pct, 0),
+            min_(cash_exclusion, max_(cash_non_50, 0)),
+        )
+        unclassified = cash_exclusion - excluded_non_50
+        excluded_50 = min_(max_(cash_50, 0), unclassified)
+        spill = min_(max_(cash_non_50 - excluded_non_50, 0), unclassified - excluded_50)
+        cash_50 = cash_50 - excluded_50
+        cash_non_50 = cash_non_50 - excluded_non_50 - spill
     ordinary_50 = contributions("resolved_charitable_non_cash_donations_50_pct")
     ordinary_non_50 = contributions("resolved_charitable_non_cash_donations_non_50_pct")
     cg_50 = contributions("resolved_charitable_capital_gain_donations_50_pct")
@@ -206,7 +207,7 @@ def charitable_deduction_given_contribution_base(
     positive_agi,
     eligible_members=None,
     *,
-    cash_exclusion=0,
+    cash_exclusion=None,
     cash_exclusion_non_50_pct=0,
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
@@ -238,20 +239,10 @@ class charitable_deduction(Variable):
     unit = USD
     documentation = "Deduction from taxable income for charitable donations."
     definition_period = YEAR
-    reference = "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec170.htm"
+    reference = "https://www.law.cornell.edu/uscode/text/26/170"
 
     def formula(tax_unit, period, parameters):
         positive_agi = tax_unit("positive_agi", period)
         return charitable_deduction_given_contribution_base(
-            tax_unit,
-            period,
-            parameters,
-            positive_agi,
-            cash_exclusion=tax_unit(
-                "charitable_deduction_state_credit_reduction", period
-            ),
-            cash_exclusion_non_50_pct=tax_unit(
-                "charitable_deduction_state_credit_reduction_non_50_pct",
-                period,
-            ),
+            tax_unit, period, parameters, positive_agi
         )

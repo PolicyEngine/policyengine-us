@@ -1,1 +1,1 @@
-Match Arizona qualifying charity and foster care credit exclusions to the gift payment year for 2025 and later. Apply the federal credit adjustment before the charitable ceilings and the 2026 itemized floor.
+Match Arizona's charity and foster care credit exclusions to the year each gift was paid, from 2025. Exclude credited gifts before the federal charitable ceilings in Arizona's 2025 standard deduction worksheet and 2026 itemized deduction.

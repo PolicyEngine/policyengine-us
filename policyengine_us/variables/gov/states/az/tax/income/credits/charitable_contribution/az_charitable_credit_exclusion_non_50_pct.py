@@ -11,8 +11,12 @@ class az_charitable_credit_exclusion_non_50_pct(Variable):
     reference = "https://www.azleg.gov/ars/43/01042.htm"
     documentation = (
         "Enter the portion of the Arizona charitable credit exclusion attributable "
-        "to gifts paid this year to organizations outside the 50%-limit category."
+        "to gifts paid this year to organizations outside the 50%-limit category. "
+        "It defaults to zero, which applies the exclusion to 50%-limit cash "
+        "gifts first."
     )
 
     def formula(tax_unit, period):
+        # A formula, unlike a plain input, keeps one year's entry from
+        # carrying into later years.
         return 0
