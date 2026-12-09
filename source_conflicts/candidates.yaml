@@ -23981,3 +23981,49 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11765
   state: unreviewed
   note: The 2024 instructions (pages 68-69) and 2025 instructions (pages 72-73) use the ratio method and give $1,560 for the same household.
+- id: us:medicaid-waiver-payments-section-131-exclusion
+  program: income-tax
+  years:
+    from: 2014
+    type: tax
+  question: Are qualified Medicaid waiver payments, including California In-Home Supportive Services pay, for caring for a person who lives in the provider's home excludable from gross income as difficulty of care payments under IRC section 131?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 131(b) and (c), as the Tax Court read them in Feigh v. Commissioner, 152 T.C. No. 15 (2019)
+    url: https://www.law.cornell.edu/uscode/text/26/131
+  - kind: guidance
+    citation: IRS Notice 2014-7, 2014-4 I.R.B. 445
+    url: https://www.irs.gov/pub/irs-drop/n-14-07.pdf
+  - kind: guidance
+    citation: IRS Action on Decision 2020-02 (Feigh v. Commissioner), pages 1 and 2
+    url: https://www.irs.gov/pub/irs-aod/aod-2020-02.pdf#page=1
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(2)(A)(i), earned income
+    url: https://www.law.cornell.edu/uscode/text/26/32#c_2_A_i
+  - kind: statute
+    citation: 26 U.S.C. 24(d)(1)(B)(i), earned income for the refundable child tax credit
+    url: https://www.law.cornell.edu/uscode/text/26/24#d_1_B_i
+  - kind: guidance
+    citation: 'IRS, Certain Medicaid Waiver Payments May Be Excludable From Income, Q&A 4, 9 and 18'
+    url: https://www.irs.gov/individuals/certain-medicaid-waiver-payments-may-be-excludable-from-income
+  - kind: guidance
+    citation: 'California Franchise Tax Board, In-Home Supportive Services'
+    url: https://www.ftb.ca.gov/file/personal/income-types/in-home-support-services.html
+  readings:
+    statute: Section 131 excludes payments to a foster care provider for caring for a qualified foster individual placed in the provider's home. In Feigh the Tax Court held that Medicaid waiver payments for the care of the taxpayers' own disabled adult children in their home "are not excludable from income under I.R.C. section 131" (AOD 2020-02, page 1), so the pay is taxable wages. If the pay were excluded, the statute would not count it as earned income, since IRC 32(c)(2)(A)(i) counts employee compensation "only if such amounts are includible in gross income for the taxable year", and IRC 24(d)(1)(B)(i) uses earned income "which is taken into account in computing taxable income".
+    other: Notice 2014-7 treats qualified Medicaid waiver payments to a provider who lives with the care recipient as difficulty of care payments excludable under section 131, whether or not the recipient is related to the provider. The IRS acquiesced in Feigh "in result only" and keeps allowing the exclusion under the Notice (AOD 2020-02, page 2). California follows the federal treatment through federal AGI, and the FTB lets filers elect separately whether the pay counts as CalEITC earned income (FTB 3514 lines 13-14). The IRS lets filers elect to count the excluded pay as earned income for the EITC and the additional child tax credit (Q&A 9), which IRC 32(c)(2)(A)(i) and 24(d)(1)(B)(i) would not allow for pay left out of gross income.
+  example: In tax year 2024, a single filer in Texas with $20,000 of live-in Medicaid waiver pay and one child has $0 of AGI under the Notice and $20,000 under the section 131 reading in Feigh. Under the Notice without the earned income election, the filer gets no EITC or refundable child tax credit; with it, $4,213 and $1,700.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/household/income/person/misc/qualified_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/irs_gross_income.py
+    - policyengine_us/variables/gov/irs/credits/earned_income/eitc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/credits/ctc/refundable/actc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/adjusted_earnings.py
+    - policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc_excluded_medicaid_waiver_payments.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11788
+  state: open
+  note: PolicyEngine follows Notice 2014-7 and excludes the pay from federal gross income, which carries it out of California AGI. The cases at the end of policyengine_us/tests/policy/baseline/gov/irs/credits/earned_income/eitc_earned_income.yaml and policyengine_us/tests/policy/baseline/gov/states/ca/tax/income/credits/earned_income/ca_eitc_earned_income.yaml pin that reading. Left open for the project lead to rule on.
