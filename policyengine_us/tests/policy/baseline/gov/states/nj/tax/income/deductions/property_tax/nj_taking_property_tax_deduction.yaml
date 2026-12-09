@@ -322,3 +322,34 @@
     cdcc: 0
   output:
     nj_taking_property_tax_deduction: true
+
+- name: Filer whom another taxpayer can claim gains no child credit from the deduction
+  # IRC 152(b)(1) leaves the filer no dependents, so no child counts for
+  # the NJ child tax credit. The deduction saves 463.75 - 416.50 = 47.25
+  # in tax and no child credit, below the $50 property tax credit.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 22
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SINGLE
+        nj_property_tax_deduction_eligible: true
+        nj_taxable_income_before_property_tax_deduction: 30_500
+        nj_potential_property_tax_deduction: 2_700
+        cdcc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc_qualifying_children: 0
+    nj_taking_property_tax_deduction: false
