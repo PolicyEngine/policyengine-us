@@ -1,3 +1,10 @@
+## [2.187.0] - 2026-12-09
+
+### Added
+
+- Compute Georgia's Path2College 529 plan contribution subtraction from 529 contributions, capped at $4,000 per beneficiary ($8,000 for joint filers).
+
+
 ## [2.186.4] - 2026-12-09
 
 ### Changed
