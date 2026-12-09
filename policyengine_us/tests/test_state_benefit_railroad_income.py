@@ -705,6 +705,9 @@ FEDERAL_GAPS = {
     "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
+    # The take-up price response reads ACA MAGI and the credit, so it carries
+    # the MAGI gap above.
+    "effective_takes_up_aca": "ACA take-up response: CT, NM and RI premium help",
     # Under 7 U.S.C. 2012(j)(7), SNAP agencies treat a railroad disability
     # annuitant as disabled. The Medicare and SSI criteria for railroad
     # annuitants are in 7 CFR 271.2, under Elderly or disabled member.
