@@ -1859,6 +1859,41 @@ class TestEveryIndexInTheAddedYears:
         )
         assert list(values["some_income"]) == [2024, 2025, 2026]
 
+    def test_a_zero_ending_past_the_bound_in_an_added_year_adds_no_years(self):
+        """A second index that is zero from an added year and recovers
+        within ten years of that year, but more than ten years after the
+        last year asked for, is past the search's bound, so nothing is
+        added."""
+        values = _extend_on_two_indices(
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 105.0,
+                "2026-01-01": 0.0,
+                "2027-01-01": 126.0,
+            },
+            {
+                "2024-01-01": 100.0,
+                "2025-01-01": 110.0,
+                "2026-01-01": 121.0,
+                "2027-01-01": 0.0,
+                "2037-01-01": 150.0,
+            },
+            end_year=2026,
+        )
+        assert list(values["some_income"]) == [2024, 2025, 2026]
+
+    def test_an_index_undefined_in_the_last_year_asked_for_adds_no_years(self):
+        """With one year asked for, nothing is aged. An index undefined in
+        that year would make aging into an added year raise, so the search
+        adds none, though the other index is zero there."""
+        values = _extend_on_two_indices(
+            {"2024-01-01": 0.0, "2025-01-01": 105.0},
+            {"2024-01-01": None, "2025-01-01": 110.0},
+            end_year=2024,
+        )
+        assert list(values["some_income"]) == [2024]
+        assert values["some_income"][2024] == [100.0, -40.0]
+
     def test_a_column_whose_index_cannot_be_resolved_is_left_to_aging(self):
         """The search skips a column whose national total lacks its
         per-capita series; aging that column raises with the reason."""

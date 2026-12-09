@@ -351,6 +351,33 @@ def tree_is_shared(tree):
     return tree is not None and getattr(tree, SHARED_TREE_MARK, False)
 
 
+def own_installed_tree(system, tree_before) -> bool:
+    """Give ``system`` a private copy of the tree a call just put in place of
+    ``tree_before``, if something else may read that tree.
+
+    Core installs whatever tree a ``modify_parameters`` modifier returns, and
+    a modifier can return one other systems read: the module ``system``'s
+    tree, or one a simulation lends its branches. The reform that made the
+    call, and every rebuild of the derived series, would then write to that
+    tree in place, so a tree marked shared (``mark_tree_shared``) is copied
+    first. Core's ``Reform.modify_parameters`` installs a deep copy of its
+    baseline's tree, which carries the baseline's mark though nothing else
+    reads it; the mark can't tell the two apart, so that copy is copied once
+    more. Returns whether a copy was made.
+    """
+    if isinstance(system, SharedParameterPolicy):
+        tree = system.__dict__.get("shared_parameters")
+        if tree is None or tree is tree_before or not tree_is_shared(tree):
+            return False
+        return system.detach_parameters()
+    tree = getattr(system, "parameters", None)
+    if tree is None or tree is tree_before or not tree_is_shared(tree):
+        return False
+    system.parameters = unmark_tree_shared(tree.clone())
+    system._parameters_at_instant_cache = {}
+    return True
+
+
 SHARED_POLICY_BASES = {}
 
 
@@ -460,7 +487,10 @@ class SharedParameterPolicy:
         # The documented way for a reform to edit parameters, and core hands
         # the live tree to the modifier rather than a copy.
         self.detach_parameters()
-        return super().modify_parameters(modifier_function)
+        tree = self.__dict__["shared_parameters"]
+        result = super().modify_parameters(modifier_function)
+        own_installed_tree(self, tree)
+        return result
 
     def load_extension(self, extension):
         # Core merges the extension's parameters into this tree in place.

@@ -102,6 +102,7 @@ from policyengine_us.spm import (
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    own_installed_tree,
     plain_policy_copy,
     tree_is_shared,
 )
@@ -3385,11 +3386,22 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return derived
 
     def modify_parameters(self, modifier_function):
+        tree = _tree_without_detaching(self)
         if not getattr(self, "_per_capita_uprating_built", False):
             # During construction ``apply_reform_set`` checks the reform this
             # modifier belongs to, and the series are built afterwards.
-            return super().modify_parameters(modifier_function)
+            result = super().modify_parameters(modifier_function)
+            own_installed_tree(self, tree)
+            return result
         modify = super().modify_parameters
+
+        def modify_on_own_tree():
+            # Core installs the tree the modifier returns; copy it before
+            # anything writes to it if other systems read it.
+            result = modify(modifier_function)
+            own_installed_tree(self, tree)
+            return result
+
         # Part of a reform being applied (a series check is open): whatever
         # applies that reform (``apply_reform_set``, ``PerCapitaReformMixin``)
         # rebuilds the series once all of it has applied. Rebuilding here
@@ -3398,13 +3410,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # made before this call before the check around the reform could see
         # it. ``apply_reform_set`` defers in the same way.
         within_reform = _open_series_checks(self) > 0
-        tree = _tree_without_detaching(self)
         # Core's ``modify_parameters`` also takes a reform dictionary, which
         # can be refused by key before it writes anything.
         result = apply_refusing_series_writes(
             self,
             modifier_function if isinstance(modifier_function, dict) else None,
-            lambda: modify(modifier_function),
+            modify_on_own_tree,
         )
         if not within_reform:
             # Reforms applied after init (core's Simulation applies the
@@ -3684,10 +3695,10 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
     (``tree_before``) read none, so changed none, and is left alone: reading
     the tree to check would take the copy, which every structural reform a
     simulation re-applies would then pay for. A tree the reform put in place
-    of ``tree_before`` is refreshed even if it reads as shared: core's
-    ``Reform.modify_parameters`` installs a deep copy of its baseline's tree,
-    which carries the baseline's mark. A simulation calls this before its
-    branches adopt the tree, so that tree has one reader.
+    of ``tree_before`` that reads as shared is copied before it is refreshed
+    (``own_installed_tree``): a reform can assign another system's tree. A
+    simulation calls this before its branches adopt the tree, so the copy
+    has one reader.
 
     A tree put in place of ``tree_before`` also gets back every series
     ``tree_before`` held that it lacks, whether or not an input reads it now.
@@ -3710,6 +3721,9 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
         # A policyengine-us system's inputs were pointed at the per-capita
         # series as they loaded (``load_variable``).
         return False
+    if tree_before is not None and tree is not tree_before:
+        if own_installed_tree(policy, tree_before):
+            tree = _tree_without_detaching(policy)
     _own_retargeted_variables(policy)
     # After construction, refresh only the series the tree holds, any an
     # input already reads and, on a tree a reform put in place, any the
@@ -3733,14 +3747,17 @@ def refuse_supplied_instance_writes(policy) -> None:
     (``written_per_capita_series``).
 
     Core builds such an instance before policyengine-us sees it, but each
-    instance keeps the system it was built from (its ``baseline``), whose
-    series are those the instance's tree started with. So each link of the
-    chain is compared with its own baseline: a series that went stale
-    because the instance reformed a total or the population still equals
-    its baseline's, and one rebuilt on an earlier link is that link's
-    starting point for the next. A simulation calls this on its copy of the
-    supplied system before anything rebuilds a series or applies its own
-    reform; ``refuse_direct_writes`` finds what ``Parameter.update`` marked.
+    instance keeps the system it was built from (its ``baseline``). So each
+    link of the chain is compared with its baseline's series as they are
+    now: a series that went stale because the instance reformed a total or
+    the population still equals its baseline's, and one rebuilt on an
+    earlier link is that link's starting point for the next. A series that
+    changed on a baseline after the instance was built (a reform applied to
+    it, or a rebuild) equals neither, so that instance is refused even if it
+    set no series; build it again on the baseline as it is now. A
+    simulation calls this on its copy of the supplied system before
+    anything rebuilds a series or applies its own reform;
+    ``refuse_direct_writes`` finds what ``Parameter.update`` marked.
     """
     node = policy
     while True:
@@ -4545,7 +4562,18 @@ class PerCapitaReformMixin:
             # method, which checks it and rebuilds the series after it, so a
             # later member reads the series an earlier one moved.
             refuse_series_keys(tree, reform)
-            return super().apply_reform(reform)
+            try:
+                return super().apply_reform(reform)
+            except Exception:
+                # A failed member primes tracing only for a tree it put in
+                # place itself; an earlier member can have put one there.
+                isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
+                if (
+                    isolate_tracing is not None
+                    and _tree_without_detaching(policy) is not tree
+                ):
+                    isolate_tracing()
+                raise
         # Called from inside another reform's ``apply``: leave the series to
         # whatever applies that reform, as ``apply_reform_set`` does.
         within_reform = _open_series_checks(policy) > 0

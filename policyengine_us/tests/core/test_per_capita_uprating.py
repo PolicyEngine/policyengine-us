@@ -28,6 +28,7 @@ from policyengine_us.parameters.uprating_extensions import (
 from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
 from policyengine_us.model_api import YEAR, Person, Variable
 from policyengine_us.spm import (
+    BEHAVIORAL_RESPONSE_CACHE_ATTR,
     mark_tree_shared,
     tree_is_shared,
     share_spm_policy,
@@ -64,6 +65,8 @@ from policyengine_us.tools.per_capita_uprating import (
     per_capita_path,
     per_capita_series_state,
     refuse_series_keys,
+    remove_per_capita_series,
+    restore_per_capita_series,
     stale_per_capita_series,
     written_per_capita_series,
 )
@@ -2839,8 +2842,9 @@ def test_an_instance_on_one_whose_series_were_rebuilt_is_accepted():
 def test_a_read_only_simulation_refuses_a_reform_before_it_changes_anything():
     """Core refuses a reform to a read-only simulation. The refusal comes
     before the steps that follow a failed reform, so the simulation keeps
-    its tree, its tracing root and its cached results: its next calculation
-    gives the same result rather than raising for changed parameters."""
+    its tree, its tracing root and its cached results, its behavioural-
+    response measurements included: its next calculation gives the same
+    result rather than raising for changed parameters."""
     from policyengine_core.errors.read_only_simulation_error import (
         ReadOnlySimulationError,
     )
@@ -2851,10 +2855,13 @@ def test_a_read_only_simulation_refuses_a_reform_before_it_changes_anything():
     deduction = simulation.calculate("basic_standard_deduction", 2026)[0]
     policy = simulation.tax_benefit_system
     tree = policy.__dict__["shared_parameters"]
+    measurements = {"measured": 1.0}
+    simulation.__dict__[BEHAVIORAL_RESPONSE_CACHE_ATTR] = measurements
     simulation.make_read_only()
     with pytest.raises(ReadOnlySimulationError):
         simulation.apply_reform(_SetsDeductionThenAssignsSeries)
     assert policy.__dict__["shared_parameters"] is tree
+    assert simulation.__dict__[BEHAVIORAL_RESPONSE_CACHE_ATTR] is measurements
     assert simulation.calculate("basic_standard_deduction", 2026)[0] == deduction
 
 
@@ -2913,3 +2920,236 @@ def test_a_branch_keeps_a_series_no_input_reads_through_a_modifier_tree():
         ), label
     assert _find(system.parameters, expected) is None
     gc.collect()
+
+
+def _one_person_dataset():
+    return USSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_household_id": [1],
+                "person_tax_unit_id": [1],
+                "person_spm_unit_id": [1],
+                "person_family_id": [1],
+                "person_marital_unit_id": [1],
+                "person_weight": [1.0],
+                "age": [40],
+            }
+        ),
+        household=pd.DataFrame({"household_id": [1], "household_weight": [1.0]}),
+        tax_unit=pd.DataFrame({"tax_unit_id": [1], "tax_unit_weight": [1.0]}),
+        spm_unit=pd.DataFrame({"spm_unit_id": [1], "spm_unit_weight": [1.0]}),
+        family=pd.DataFrame({"family_id": [1]}),
+        marital_unit=pd.DataFrame({"marital_unit_id": [1]}),
+        time_period=BASE_YEAR,
+    )
+
+
+@pytest.mark.parametrize("with_reform", [False, True], ids=["alone", "with_reform"])
+@pytest.mark.parametrize(
+    "build",
+    [
+        pytest.param(AssignsSocialSecuritySeries, id="assigned"),
+        pytest.param(_built_on_one_that_assigns, id="chained_inner"),
+    ],
+)
+def test_a_microsimulation_refuses_a_supplied_instance_that_wrote_a_series(
+    build, with_reform
+):
+    """``Microsimulation`` checks a supplied core ``Reform`` instance as
+    ``Simulation`` does, before it resolves, extends or loads its dataset, so
+    the write never reaches the extended years."""
+    from policyengine_us import Microsimulation
+
+    written = per_capita_path(SOI_SOCIAL_SECURITY)
+    expected = _values_at(system.parameters, written)
+    kwargs = (
+        {"reform": {STANDARD_DEDUCTION: {"2026-01-01": 1.0}}} if with_reform else {}
+    )
+    with pytest.raises(
+        DerivedSeriesWriteError, match="Reform the national total"
+    ) as refused:
+        Microsimulation(
+            dataset=_one_person_dataset(),
+            dataset_end_year=BASE_YEAR,
+            tax_benefit_system=build(system),
+            **kwargs,
+        )
+    assert written in refused.value.written
+    assert _values_at(system.parameters, written) == expected
+
+
+def test_an_instance_whose_baseline_changed_after_it_was_built_is_refused():
+    """An instance is compared with its baseline's series as they are when
+    the simulation is built. Rebuilding the baseline's series after the
+    instance was built leaves the instance's series equal to neither its
+    baseline's nor its own total over population, so the instance is
+    refused though it set only the population. Building it again on the
+    baseline as it is now is accepted."""
+    total = 2 * _value(CBO_AGI, 2027)
+    population = 1.1 * _value(POPULATION_PATH, 2027)
+    inner = Reform.from_dict({CBO_AGI: {AGI_AT: total}}, country_id="us")(system)
+
+    def on_inner():
+        return Reform.from_dict(
+            {POPULATION_PATH: {AGI_AT: population}}, country_id="us"
+        )(inner)
+
+    outer = on_inner()
+    assert refresh_stale_per_capita_series(inner)
+    with pytest.raises(DerivedSeriesWriteError, match="Reform the national total"):
+        Simulation(situation={"people": {"you": {}}}, tax_benefit_system=outer)
+    simulation = Simulation(
+        situation={"people": {"you": {}}}, tax_benefit_system=on_inner()
+    )
+    parameters = simulation.tax_benefit_system.parameters
+    check_per_capita_series_is_current(parameters, CBO_AGI, AGI_AT)
+
+
+def test_a_system_a_direct_core_call_changed_is_refused_when_supplied_again():
+    """A simulation's system whose total was changed by core's own
+    ``apply_reform_set``, which rebuilds no series, holds a series that
+    equals neither the series of the system it was built from nor its own
+    total over population, so supplying it to another simulation is
+    refused. Applying the same change with ``Simulation.apply_reform``
+    rebuilds the series, and that system is accepted."""
+    total = 2 * _value(CBO_AGI, 2027)
+    situation = {"people": {"you": {}}}
+
+    def doubled():
+        return Simulation(
+            situation=situation,
+            tax_benefit_system=Reform.from_dict(
+                {CBO_AGI: {AGI_AT: total}}, country_id="us"
+            )(system),
+        )
+
+    direct = doubled().tax_benefit_system
+    direct.apply_reform_set({CBO_AGI: {AGI_AT: 1.5 * total}})
+    with pytest.raises(DerivedSeriesWriteError, match="Reform the national total"):
+        Simulation(situation=situation, tax_benefit_system=direct)
+    applied = doubled()
+    applied.apply_reform({CBO_AGI: {AGI_AT: 1.5 * total}})
+    simulation = Simulation(
+        situation=situation, tax_benefit_system=applied.tax_benefit_system
+    )
+    parameters = simulation.tax_benefit_system.parameters
+    check_per_capita_series_is_current(parameters, CBO_AGI, AGI_AT)
+    assert _value(AGI_SERIES, 2027, parameters) == pytest.approx(
+        1.5 * total / _value(POPULATION_PATH, 2027), rel=1e-12
+    )
+
+
+def _remove_from_the_module_tree(path):
+    """Take out of the module system's tree a series a failing test put
+    there, so the failure does not carry into other tests."""
+    if _find(system.parameters, path) is not None:
+        remove_per_capita_series(system.parameters, path)
+        system._parameters_at_instant_cache.clear()
+
+
+def _dated(series):
+    return [(entry.instant_str, entry.value) for entry in series.values_list]
+
+
+def _restore_module_series(before):
+    """Put back any module series a failing test wrote to."""
+    for path, earlier in before.items():
+        if _values_at(system.parameters, path) != _dated(earlier):
+            restore_per_capita_series(system.parameters, path, earlier)
+            system._parameters_at_instant_cache.clear()
+
+
+class _ReturnsTheModuleTree(Reform):
+    def apply(self):
+        self.modify_parameters(lambda _: system.parameters)
+
+
+@pytest.mark.parametrize("route", ["standalone", "reform"])
+def test_a_modifier_that_returns_a_shared_tree_gets_a_copy_of_it(route):
+    """Core installs whatever tree a modifier returns, and a modifier can
+    return one other systems read, here the module system's own. That tree
+    is copied as it is put in place, so the series rebuild that follows
+    writes to the copy: it holds the series the replaced tree held, and the
+    module system's tree gains none."""
+
+    class income_tax_reform_input(Variable):
+        uprating = CPI_U
+
+    class MovesInputToCpi(Reform):
+        def apply(self):
+            self.update_variable(income_tax_reform_input)
+
+    expected = per_capita_path(INCOME_TAX_TOTAL)
+    before = per_capita_series_state(system.parameters)
+    try:
+        parent = Simulation(
+            situation={"people": {"you": {}}}, reform=DeclaresBothInputs
+        )
+        parent.apply_reform(MovesInputToCpi)
+        policy = parent.tax_benefit_system
+        if route == "standalone":
+            policy.modify_parameters(lambda _: system.parameters)
+        else:
+            parent.apply_reform(_ReturnsTheModuleTree)
+        tree = policy.parameters
+        assert tree is not system.parameters
+        assert _find(tree, expected) is not None
+        assert _find(system.parameters, expected) is None
+        assert per_capita_series_state(system.parameters).keys() == before.keys()
+    finally:
+        _remove_from_the_module_tree(expected)
+        _restore_module_series(before)
+    gc.collect()
+
+
+def test_a_reform_that_puts_a_shared_tree_back_then_writes_a_series_is_refused():
+    """A branch reform's modifier can return the tree the branch shares with
+    its parent, here also the module system's. That tree is copied as it is
+    put in place, so the series the reform then writes reaches only the
+    copy, and the reform is refused; the parent and the module system keep
+    their values."""
+    series = per_capita_path(SOI_SOCIAL_SECURITY)
+    before = per_capita_series_state(system.parameters)
+    simulation = Simulation(situation={"people": {"you": {"age": {2026: 40}}}})
+    root = simulation.tax_benefit_system.parameters
+    expected = _values_at(root, series)
+    branch = simulation.get_branch("review")
+
+    class PutsTheSharedTreeBackThenWrites(Reform):
+        def apply(self):
+            self.modify_parameters(lambda _: root)
+            self.parameters.get_child(series).update(start=instant(AGI_AT), value=1.0)
+
+    try:
+        with pytest.raises(DerivedSeriesWriteError, match="Reform the national total"):
+            branch.apply_reform(PutsTheSharedTreeBackThenWrites)
+        assert simulation.tax_benefit_system.parameters is root
+        assert _values_at(root, series) == expected
+        assert _values_at(system.parameters, series) == _dated(before[series])
+    finally:
+        _restore_module_series(before)
+    gc.collect()
+
+
+class _ModifiesParameters(Reform):
+    def apply(self):
+        self.modify_parameters(lambda parameters: parameters)
+
+
+def test_a_traced_tuple_whose_later_member_fails_keeps_its_tracing_root():
+    """In a tuple, an earlier member can put a new tree in place (core's
+    ``Reform.modify_parameters`` installs a copy of its baseline's tree,
+    which is not traced) and a later one fail before reading parameters.
+    The failed member put no tree in place itself, so the tuple primes the
+    tree it ended on: the simulation's later calculations are traced."""
+    simulation = Simulation(
+        situation={"people": {"you": {"age": {2026: 40}}}},
+        tax_benefit_system=Reform.from_dict({}, country_id="us")(system),
+        trace=True,
+    )
+    with pytest.raises(RuntimeError, match="before reading"):
+        simulation.apply_reform((_ModifiesParameters, _FailsBeforeReadingParameters))
+    root = simulation.tax_benefit_system.__dict__["shared_parameters"]
+    assert getattr(root, "tracer", None) is simulation.tracer
+    assert root.trace

@@ -308,9 +308,11 @@ def _storage_end_year(dataset, end_year, system):
     """The last year to store: ``end_year``, or a later year that ends a
     zero in an uprating index.
 
-    Core uprates a year after the stored ones from the latest stored year,
-    by the index's growth since then, and keeps the stored value where the
-    index is zero in that stored year. A column whose index is zero in
+    Core uprates an input variable in a year after the stored ones from the
+    latest stored year, by its index's growth since then, and keeps the
+    stored value where the index is zero in that stored year (a formula
+    variable, as the ``MICRODATA_UPRATING_OVERRIDES`` columns are, is
+    computed by its formula there instead). A column whose index is zero in
     ``end_year`` would then keep its ``end_year`` value in every later year,
     however the index recovers. So storage continues through the first
     later year at which every such index is nonzero: the extension ages
@@ -325,7 +327,9 @@ def _storage_end_year(dataset, end_year, system):
     ``end_year`` that reaches an undefined value first, or still lasts
     ``_MAX_YEARS_PAST_END`` years after ``end_year``, is treated the same
     way. The extension stores through ``end_year`` only, as when no index is
-    zero, when a year it would add holds an undefined index, ends more than
+    zero, when ``end_year`` or a year it would add holds an undefined index
+    (aging into ``end_year`` would raise for it already, unless nothing is
+    aged), ends more than
     ``_MAX_YEARS_PAST_END`` years after ``end_year``, or starts a zero that
     is not for good and does not end within that bound: storing that year
     would hold a column at zero after its index recovers.
@@ -371,7 +375,7 @@ def _storage_end_year(dataset, end_year, system):
         if later > limit or any(
             param(f"{year}-01-01") is None
             for param in params
-            for year in range(last + 1, later + 1)
+            for year in range(last, later + 1)
         ):
             return end_year
         last = later
