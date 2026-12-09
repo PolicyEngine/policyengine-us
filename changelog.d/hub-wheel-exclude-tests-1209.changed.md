@@ -1,1 +1,1 @@
-Leave the test suite out of the wheel, which cuts it from about 27.7 MB to 17.3 MB.
+Leave the test suite out of the wheel, which cuts it from about 27.7 MB to 17.3 MB. To trace tests with `policyengine-core dependency-map` on an installed wheel, pass `--tests-root` with a checkout's `policyengine_us/tests` folder.
