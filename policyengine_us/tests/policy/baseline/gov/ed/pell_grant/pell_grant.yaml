@@ -156,23 +156,23 @@
   absolute_error_margin: 0.1
   input:
     people:
-      parent:
+      person1:
         age: 45
         employment_income: 60_000
-      student:
+      person2:
         age: 19
         employment_income: 20_000
         is_full_time_college_student: true
         cost_of_attending_college: 12_000
     tax_units:
       tax_unit:
-        members: [parent, student]
+        members: [person1, person2]
     spm_units:
       spm_unit:
-        members: [parent, student]
+        members: [person1, person2]
     households:
       household:
-        members: [parent, student]
+        members: [person1, person2]
         state_code: TX
   output:
     # Parent, head of household: taxable income 60,000 - 23,625 = 36,375;
@@ -197,10 +197,12 @@
     # Student: 20,000 x (1.45% + 6.2%) = 1,530 payroll tax allowance.
     pell_grant_dependent_other_allowances: [0, 1_530]
     # Student: 11,510 income protection allowance + 1,530 = 13,040.
-    # Parent row: 11,510 + 6,715 from negative available income = 18,225.
+    # Parent row: 11,510 + 6,715 from negative adjusted available income
+    # (-6,715 + 0 contribution from assets) = 18,225.
     pell_grant_dependent_allowances: [18_225, 13_040]
-    # (20,000 - 13,040) x 50% = 3,480; parent row (0 - 18,225) x 50%.
-    pell_grant_dependent_contribution: [-9_112.5, 3_480]
+    # (20,000 - 13,040) x 50% = 3,480; parent row (0 - 18,225) x 50% =
+    # -9,112.50, floored at 0 from 2025-26.
+    pell_grant_dependent_contribution: [0, 3_480]
     # Student: 4,062.30 + 3,480 = 7,542.30. Parent (Formula C): -1,477.30.
     pell_grant_sai: [-1_477.3, 7_542.3]
     # 60,000 / 19,720 (2023 guideline, family of 2) = 304% of poverty:
@@ -208,3 +210,94 @@
     pell_grant_eligibility_type: [MINIMUM, MINIMUM]
     # SAI 7,542.30 >= 7,395, so (B) pays nothing; (C) pays 740.
     pell_grant: [0, 740]
+
+- name: Pell Grant calculated award at the minimum-award boundary, SAI rounds up to the minimum
+  period: 2024
+  input:
+    pell_grant_eligibility_type: INELIGIBLE
+    pell_grant_sai: 6_657
+    cost_of_attending_college: 30_000
+  output:
+    # 7,395 - 6,657 = 738, rounded to the nearest 5 = 740 >= 740.
+    pell_grant: 740
+
+- name: Pell Grant calculated award at the minimum-award boundary, SAI rounds below the minimum
+  period: 2024
+  input:
+    pell_grant_eligibility_type: INELIGIBLE
+    pell_grant_sai: 6_658
+    cost_of_attending_college: 30_000
+  output:
+    # 7,395 - 6,658 = 737, rounded to the nearest 5 = 735 < 740, so no award.
+    pell_grant: 0
+
+- name: Pell Grant through the Student Aid Index, dependent student with no wages
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+      person2:
+        age: 19
+        is_full_time_college_student: true
+        cost_of_attending_college: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # Student row: parents' allowances 3,525 + 4,590 + 28,530 + 4,890 =
+    # 41,535; available income 60,000 - 41,535 = 18,465; Table A5,
+    # 22% x 18,465 = 4,062.30.
+    pell_grant_head_contribution: [-1_477.3, 4_062.3]
+    # Student: 11,510 income protection allowance, no other allowances.
+    pell_grant_dependent_allowances: [18_225, 11_510]
+    # (0 - 11,510) x 50% = -5,755, floored at 0 from 2025-26.
+    pell_grant_dependent_contribution: [0, 0]
+    # Student: 4,062.30 + 0 = 4,062.30.
+    pell_grant_sai: [-1_477.3, 4_062.3]
+    # 7,395 - 4,062.30 = 3,332.70, rounded to the nearest 5 = 3,335.
+    pell_grant: [0, 3_335]
+
+- name: Pell Grant through the Student Aid Index, dependent student with wages below the allowances
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+      person2:
+        age: 19
+        employment_income: 8_000
+        is_full_time_college_student: true
+        cost_of_attending_college: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    pell_grant_head_contribution: [-1_477.3, 4_062.3]
+    # Student: 8,000 x (1.45% + 6.2%) = 612 payroll tax allowance.
+    pell_grant_dependent_other_allowances: [0, 612]
+    # Student: 11,510 + 612 = 12,122.
+    pell_grant_dependent_allowances: [18_225, 12_122]
+    # (8,000 - 12,122) x 50% = -2,061, floored at 0 from 2025-26.
+    pell_grant_dependent_contribution: [0, 0]
+    pell_grant_sai: [-1_477.3, 4_062.3]
+    # Same SAI as with no wages, so the same 3,335 award.
+    pell_grant: [0, 3_335]

@@ -1,0 +1,22 @@
+description: The Department of Education limits a dependent student's contribution from income to no less than this amount under the Federal Pell Grant program.
+values:
+  2023-01-01: 0
+  2024-01-01: -1_500
+  2025-01-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pell Grant dependent student minimum contribution from income
+  reference:
+    - title: 20 U.S.C. 1087oo(g)(1) - Student's available income
+      href: https://www.law.cornell.edu/uscode/text/20/1087oo#g_1
+    - title: THE EFC FORMULA, 2022–2023, line 44
+      href: https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=10
+    - title: 2024-25 FAFSA Pell Eligibility and SAI Guide, Formula A line 30
+      href: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=15
+    - title: 2025-26 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula A line 30
+      href: https://fsapartners.ed.gov/sites/default/files/2024-08/20252026StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=14
+    - title: 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula A line 30
+      href: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=14
+    - title: 2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula A line 30
+      href: https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=14

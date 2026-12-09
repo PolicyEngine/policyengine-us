@@ -24,3 +24,13 @@
     additional_medicare_tax: 0
   output:
     pell_grant_head_income_tax_paid: 3_000
+
+- name: Case 4, income tax paid floors a negative sum at zero.
+  period: 2025
+  input:
+    income_tax_before_refundable_credits: -3_000
+    self_employment_tax: 1_000
+    additional_medicare_tax: 0
+  output:
+    # -3,000 + 1,000 + 0 = -2,000; Form 1040 line 24 cannot be negative.
+    pell_grant_head_income_tax_paid: 0

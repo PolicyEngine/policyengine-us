@@ -47,3 +47,59 @@
     pell_grant_simplified_formula_applies: false
   output:
     pell_grant_dependent_contribution: 3_000
+
+- name: Case 6, 2024-25 contribution from income floors at -1,500.
+  period: 2024
+  input:
+    pell_grant_dependent_available_income: 0
+    pell_grant_dependent_allowances: 11_130
+    pell_grant_countable_assets: 0
+    pell_grant_simplified_formula_applies: false
+  output:
+    # (0 - 11,130) x 50% = -5,565, floored at -1,500 under 20 U.S.C.
+    # 1087oo(g)(1) for award year 2024-25.
+    pell_grant_dependent_contribution: -1_500
+
+- name: Case 7, 2024-25 contribution from income above the floor stays negative.
+  period: 2024
+  input:
+    pell_grant_dependent_available_income: 9_130
+    pell_grant_dependent_allowances: 11_130
+    pell_grant_countable_assets: 0
+    pell_grant_simplified_formula_applies: false
+  output:
+    # (9,130 - 11,130) x 50% = -1,000, above the -1,500 floor.
+    pell_grant_dependent_contribution: -1_000
+
+- name: Case 8, contribution from income floors at zero from 2025-26.
+  period: 2025
+  input:
+    pell_grant_dependent_available_income: 8_000
+    pell_grant_dependent_allowances: 12_122
+    pell_grant_countable_assets: 0
+    pell_grant_simplified_formula_applies: false
+  output:
+    # (8,000 - 12,122) x 50% = -2,061, floored at 0 from award year 2025-26.
+    pell_grant_dependent_contribution: 0
+
+- name: Case 9, the floor applies to the contribution from income only.
+  period: 2025
+  input:
+    pell_grant_dependent_available_income: 0
+    pell_grant_dependent_allowances: 11_510
+    pell_grant_countable_assets: 1_000
+    pell_grant_simplified_formula_applies: false
+  output:
+    # max((0 - 11,510) x 50%, 0) + 1,000 x 20% = 0 + 200 = 200.
+    pell_grant_dependent_contribution: 200
+
+- name: Case 10, the expected family contribution formula also floors the contribution from income at zero.
+  period: 2023
+  input:
+    pell_grant_dependent_available_income: 1_000
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 0
+    pell_grant_simplified_formula_applies: false
+  output:
+    # (1,000 - 7,040) x 50% = -3,020; 2022-23 EFC Formula line 44 enters zero.
+    pell_grant_dependent_contribution: 0
