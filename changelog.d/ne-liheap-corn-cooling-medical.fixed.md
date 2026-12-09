@@ -1,1 +1,0 @@
-Pay Nebraska LIHEAP heating to corn-heating households from the natural gas, electricity and coal column, and qualify households with a provider-verified heat-aggravated condition for cooling assistance.
