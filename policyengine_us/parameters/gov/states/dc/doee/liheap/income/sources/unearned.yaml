@@ -9,12 +9,13 @@ values:
     # "Supplemental Security Income (SSI)".
     - ssi
     # "Retirement / pension benefits": pensions and annuities, retirement
-    # account distributions, military retirement pay and Railroad Retirement
-    # annuities.
+    # account distributions, military retirement pay, Railroad Retirement
+    # annuities and survivor pensions and annuities.
     - pension_income
     - retirement_distributions
     - military_retirement_income
     - railroad_benefits
+    - survivor_benefits
     # "General Assistance benefits": reported amounts. The formula adds the
     # modeled District cash programs.
     - general_assistance
@@ -32,11 +33,12 @@ values:
 
 # Social Security is added in the formula, net of the Medicare Part B premium.
 # The plan leaves these rows empty, so they are not counted: both insurance
-# payment rows (disability_benefits), cash gifts, one-time lump-sum payments,
-# legal settlements, commissions, jury duty compensation, loans, savings
-# account balances and income tax refunds. Commissions reported inside wages
-# cannot be separated. The plan has no row for workers' compensation,
-# survivor benefits other than Social Security, or capital gains.
+# payment rows (disability_benefits and workers_compensation), cash gifts,
+# one-time lump-sum payments (gambling_winnings), legal settlements,
+# commissions, jury duty compensation, loans, savings account balances and
+# income tax refunds. Commissions reported inside wages cannot be separated.
+# The plan has no row for capital gains, estate and trust income or other
+# reported income (miscellaneous_income).
 # The plan also ticks mortgage or sales contract payments, senior companion
 # stipends, foster care payments and AmeriCorps payments, which have no input.
 metadata:

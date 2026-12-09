@@ -9,16 +9,15 @@ class dc_liheap_countable_income(Variable):
     label = "DC LIHEAP countable income"
     documentation = (
         "Annual gross household income counted for the District of Columbia "
-        "LIHEAP. The state plan's countable income checklist is the only "
-        "published list of income types, so each counted source maps to a "
-        "ticked row. Wages count before deductions, and each net business, "
-        "rental and other source is floored at zero. Earnings of members "
-        "under 18 are excluded. Social Security counts net of the Medicare "
-        "Part B premium. District cash assistance (TANF, POWER, General "
-        "Assistance for Children and the Optional State Supplementary "
-        "Payment) counts as income. Insurance payments, gifts, lump sums and "
-        "capital gains are not counted. Supply this amount directly when the "
-        "detailed program amount is known."
+        "LIHEAP. Each counted source maps to a row ticked in the state plan's "
+        "countable income checklist. Wages count before deductions, and each "
+        "net business, rental and other source is floored at zero. Earnings "
+        "of members under 18 are excluded. Social Security counts net of the "
+        "Medicare Part B premium. District cash assistance (TANF, POWER, "
+        "General Assistance for Children and the Optional State "
+        "Supplementary Payment) counts as income. Insurance payments, gifts, "
+        "lump sums and capital gains are not counted. Supply this amount "
+        "directly when the detailed program amount is known."
     )
     reference = (
         # Sections 1.8-1.9, PDF pages 5-7.

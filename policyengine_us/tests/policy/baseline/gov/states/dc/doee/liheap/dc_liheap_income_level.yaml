@@ -24,6 +24,7 @@
 
 - name: Case 4, Social Security net of the Part B premium sets the income level.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     state_code: DC
     age: 67
