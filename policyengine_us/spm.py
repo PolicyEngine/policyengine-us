@@ -560,11 +560,17 @@ def isolate_parameter_tracing(system, tracer, branch_name):
     costs microseconds rather than the seconds a full tree clone takes. The
     children stay shared, so a later reform still detaches the whole tree.
 
-    Prime the copy as traced rather than waiting for core to mark it. Core sets
-    those fields in ``_run_formula``, but ``_calculate`` reads
+    Prime the copy as traced rather than waiting for core to mark it. Core
+    before 3.43.0 set those fields in ``_run_formula``, but ``_calculate`` read
     ``parameters(period).gov.abolitions`` first, so the at-instant node for
-    each period is built and cached before the tree is ever marked as traced
-    and no parameter access is recorded at all.
+    each period was built and cached before the tree was ever marked as traced
+    and no parameter access was recorded at all.
+
+    Since policyengine-core 3.43.0, core no longer marks the tree: it traces a
+    formula's reads through a view that belongs to that call
+    (``TracingParameterNode``), which reads through a root marked here, and it
+    reads abolition switches without tracing them. The private root still
+    keeps each traced request's at-instant cache apart from other requests'.
     """
     root = system.parameters
     if root is None:
@@ -682,7 +688,9 @@ class SPMSimulationMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Bind this simulation's populations, holders and system to its own
-        # policy, and those of any branch core built while constructing it.
+        # policy. Core 3.43.0 builds no branch while constructing a simulation:
+        # a reform simulation's baseline arm is built on first use
+        # (``_build_current_law_simulation``).
         self._rebind_holders()
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
@@ -841,7 +849,8 @@ class SPMSimulationMixin:
             chosen.spm_forecast_provider = create_spm_provider(config)
         arguments.arguments["tax_benefit_system"] = chosen
 
-        # Core constructs a baseline branch for policy reforms. It must use the
+        # Core builds a baseline branch for a policy reform, the first time
+        # current-law values are needed, under this system. It must use the
         # same SPM selection while retaining baseline tax/benefit policy.
         if reform is not None:
             # The baseline branch holds unreformed policy, which is the shared
@@ -922,10 +931,13 @@ class SPMSimulationMixin:
         variable that reads the column, so the type has to be captured here,
         where the stored input is still whatever the caller supplied. Record it
         on this simulation's own provider and on its branches', because a
-        reform simulation's baseline arm is handed a separate provider that
-        never sees an input of its own. Core builds that arm only when
-        current-law values are first needed, so the arm also records the
-        inputs it holds when it is built (``_build_current_law_simulation``).
+        reform simulation's baseline arm is handed a separate provider. Core
+        builds that arm only when current-law values are first needed, from the
+        inputs this simulation holds then, so the arm records those inputs when
+        it is built (``_build_current_law_simulation``). An input set on this
+        simulation after that does not reach the arm, but the arm's record is
+        replaced for that year, as it was when core built the arm during
+        construction.
         """
         holder = self.get_holder("county_fips")
         periods = (

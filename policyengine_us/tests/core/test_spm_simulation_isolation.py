@@ -238,9 +238,9 @@ def test_traced_simulations_record_their_own_parameter_accesses(period):
     second.trace = True
     second.calculate("spm_unit_fpg", period)
 
+    # Core 3.43.0 reads each variable's abolition switch without tracing it,
+    # so only the formula's own reads are recorded.
     expected = {
-        "gov.abolitions.spm_unit_fpg",
-        "gov.abolitions.spm_unit_size",
         "gov.hhs.fpg.additional_person",
         "gov.hhs.fpg.first_person",
     }
