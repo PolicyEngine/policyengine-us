@@ -101,5 +101,5 @@
     pell_grant_countable_assets: 0
     pell_grant_simplified_formula_applies: false
   output:
-    # (1,000 - 7,040) x 50% = -3,020; 2022-23 EFC Formula line 44 enters zero.
+    # (1,000 - 7,040) x 50% = -3,020; 2023-24 EFC Formula line 44 enters zero.
     pell_grant_dependent_contribution: 0
