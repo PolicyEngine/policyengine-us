@@ -1,3 +1,10 @@
+## [2.191.2] - 2026-12-09
+
+### Fixed
+
+- Score Maine HEAP wood pellet households on the Wood Pellet fuel row instead of the OTHER (biobrick) row.
+
+
 ## [2.191.1] - 2026-12-09
 
 ### Fixed
