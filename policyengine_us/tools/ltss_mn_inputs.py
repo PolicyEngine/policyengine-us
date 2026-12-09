@@ -2329,18 +2329,43 @@ def _invalidate_ltss_dependents(
 def install_ltss_mn_input_hooks():
     """Capture exact float64 residuals (inputs & N-point axes) and invalidate caches.
 
-    The income companion helpers follow one read rule: every value they
-    read for a branch is what Core's ``Simulation.calculate`` would return
-    for that variable, period and branch on the branch's own simulation.
-    That is the value stored for the period on the branch or the nearest of
-    its own ancestors (``_lookup_order``; never a descendant through whose
-    holder the branch was named), and, where none is stored and the
-    variable has no formula for the period, Core's fallback: the latest
-    earlier input uprated, or the latest input carried over, else the
-    default, masked by ``defined_for`` (``_core_value``). A cold write
-    and a warm write therefore store the same values, a replay compares
-    against what Core would read, and a named branch never resolves its
-    fallback through its descendant.
+    A source write through a holder of one simulation, the writer, stores
+    its income companion and precision residual in the writer's holders,
+    under the branch the write names. The companion helpers read three
+    things for it, each from one place:
+
+    - What the write replaces or keeps: the stored companion and residual
+      rows, their input periods, and which rows are explicit. These come
+      from the writer's holders and records, under the named branch's key
+      and then its own ancestors' keys (``_lookup_order``), never the key
+      of a descendant through whose holder the branch was named.
+    - What Core calculates for the branch, which the explicit rows of an
+      ignored (ended) residual keep (``_core_value``). This comes wholly
+      from the simulation Core calculates for that branch
+      (``_branch_simulation``): the writer when the branch is its own or
+      the writer is the root, else the writer's nearest ancestor of that
+      name. That simulation's own holder, system and ``calculate`` give
+      the value stored for the period or, where none is stored and the
+      variable has no formula for the period, Core's fallback: the latest
+      earlier input uprated, or the latest input carried over, else the
+      default, masked by ``defined_for``. A residual the writer itself
+      stored under an ancestor's key is not read here, as Core's
+      ``calculate`` on the ancestor does not read it. The writer stands in
+      when no ancestor has the branch's name, and where the ancestor
+      cannot give the writer's rows.
+    - What the write stores: which companion a source fills, and whether
+      its residual is live or ignored. The writer's system decides these.
+
+    A cold write and a warm write therefore store the same values, a replay
+    compares against what Core would read, and a named branch never
+    resolves its fallback through a descendant.
+
+    Limit: when a write through a descendant names an ancestor, the kept
+    companion rows come from the descendant's copy of the ancestor's keys
+    and the residual from the ancestor's own storage. If the ancestor
+    stored either after the descendant branched, the stored pair can
+    differ from what either simulation calculates. Only a reform that ends
+    the residual reaches this path.
     """
     build_from_entities = SimulationBuilder.build_from_entities
     if not getattr(build_from_entities, "_tracks_ltss_mn_builder_load", False):
@@ -2618,8 +2643,8 @@ def install_ltss_mn_input_hooks():
                     base_mask[index] = True
         return np.tile(base_mask, count // len(base_mask))
 
-    # The companion helpers read what Core's calculate would return for a
-    # branch; ``install_ltss_mn_input_hooks``'s docstring states the rule.
+    # The companion helpers read each value from one place;
+    # ``install_ltss_mn_input_hooks``'s docstring states where.
 
     def _lookup_order(holder, branch):
         """The branches whose stored values Core reads for ``branch``, in
@@ -2679,13 +2704,21 @@ def install_ltss_mn_input_hooks():
             if not storage.is_derived(known, stored_branch)
         ]
 
-    def _branch_simulation(sim, branch):
-        """The simulation whose own ``calculate`` gives ``branch``'s values
-        for a holder of ``sim``: ``sim`` when ``branch`` is its own name,
+    def _branch_simulation(sim, holder, branch):
+        """The simulation whose own ``calculate`` gives ``branch``'s value
+        of ``holder``'s variable, for ``holder``, a holder of ``sim``:
+        ``sim`` when ``branch`` is its own name or ``sim`` is the root,
         else the nearest of its ``parent_branch`` ancestors named
-        ``branch``, the branch whose storage ``_lookup_order`` reads first.
-        A name outside ``sim``'s lineage keeps ``sim``, as
-        ``_lookup_order`` keeps Core's order for it."""
+        ``branch``, the branch whose keys ``_lookup_order`` reads first.
+
+        ``sim`` stands in when no ancestor has that name, as
+        ``_lookup_order`` keeps Core's order for it, and when the ancestor
+        cannot give ``holder``'s rows: its system lacks the variable, or
+        its population of the variable's entity has a different size from
+        ``holder``'s, as for a branch subsampled to a different size after
+        branching, which keeps its full-size ``parent_branch``. A subsample
+        of the same size passes this check, though its rows can be other
+        people."""
         own = getattr(sim, "branch_name", "default")
         if branch == own or own == "default":
             return sim
@@ -2693,7 +2726,14 @@ def install_ltss_mn_input_hooks():
         current = getattr(sim, "parent_branch", None)
         while current is not None and id(current) not in seen:
             if getattr(current, "branch_name", "default") == branch:
-                return current
+                name = holder.variable.name
+                if (
+                    name in current.tax_benefit_system.variables
+                    and current.get_variable_population(name).count
+                    == holder.population.count
+                ):
+                    return current
+                return sim
             seen.add(id(current))
             current = getattr(current, "parent_branch", None)
         return sim
@@ -2701,26 +2741,46 @@ def install_ltss_mn_input_hooks():
     def _core_value(sim, holder, period, branch):
         """What ``Simulation.calculate`` returns for ``holder``'s variable
         at ``period`` on ``branch``, read without calculating or storing
-        it; None where Core would run a formula. As in Core 3.40's
-        ``_calculate``: a neutralized or abolished variable reads its
-        default; a value stored along ``_lookup_order`` is returned as
-        stored; otherwise Core uprates the latest earlier input at the
-        variable's definition period (``uprating``), or else carries over
-        the latest input that starts no later than ``period``
-        (auto-carry-over), or else uses the default, and then applies the
-        ``defined_for`` mask. The parameters and the mask come from
-        ``branch``'s own simulation (``_branch_simulation``): through a
-        holder of a descendant that names ``branch``, the descendant's
-        inputs (its own ``is_blind``, say) would decide applicability
-        that Core decides on ``branch``."""
+        the variable; None where Core would run a formula.
+
+        Every read is made on the simulation Core calculates for
+        ``branch``, ``_branch_simulation(sim, holder, branch)``. Where that
+        is an ancestor of ``sim`` (a write through a descendant's holder
+        that names the ancestor), the reads use the ancestor's own holder
+        of the variable, not ``holder``: the descendant's copy of the
+        ancestor's keys lacks what the ancestor stored after the
+        descendant branched, and the descendant's own inputs (its
+        ``is_blind``, say) would decide applicability that Core decides on
+        the ancestor. From that simulation come:
+
+        - the variable definition, from its holder;
+        - the abolition, uprating and carry-over settings, from its system;
+        - the stored values and input periods, from its holder along
+          ``_lookup_order``, which for its own name is Core's order;
+        - the ``defined_for`` mask, from its own ``calculate``, which
+          caches the mask's values there as Core's would. A read-only
+          ancestor still calculates (``Simulation.make_read_only``); it
+          raises only where any calculation there would, after a change to
+          its parameters.
+
+        As in Core 3.40's ``_calculate``: a neutralized or abolished
+        variable reads its default; a stored value is returned as stored;
+        otherwise Core uprates the latest earlier input at the variable's
+        definition period (``uprating``), or else carries over the latest
+        input that starts no later than ``period`` (auto-carry-over), or
+        else uses the default, and then applies the ``defined_for`` mask.
+        """
         from policyengine_us.system import (
             _core_latest_input_key,
             _core_uprating_factor,
         )
 
+        branch_sim = _branch_simulation(sim, holder, branch)
+        if branch_sim is not sim:
+            sim = branch_sim
+            holder = branch_sim.get_holder(holder.variable.name)
         variable = holder.variable
-        branch_sim = _branch_simulation(sim, branch)
-        system = branch_sim.tax_benefit_system
+        system = sim.tax_benefit_system
         try:
             abolished = bool(system.parameters(period).gov.abolitions[variable.name])
         except Exception:
@@ -2770,9 +2830,7 @@ def install_ltss_mn_input_hooks():
             value = holder.default_array()
         if variable.defined_for is not None:
             mask = (
-                branch_sim.calculate(
-                    variable.defined_for, period, map_to=variable.entity.key
-                )
+                sim.calculate(variable.defined_for, period, map_to=variable.entity.key)
                 > 0
             )
             value = np.where(mask, value, variable.default_value)
@@ -2842,15 +2900,26 @@ def install_ltss_mn_input_hooks():
 
         The values are the residual's default in the rows not in
         ``explicit`` and, in the explicit rows, what Core's ``calculate``
-        returns there now (``_core_value``: the branch's stored value, else
-        Core's uprated or carried input masked by ``defined_for``, else the
-        default). Nothing is stored when the branch already stores these
-        values as its own input. Core returns a stored input as stored,
+        returns for ``branch`` now (``_core_value``, on the simulation Core
+        calculates for ``branch``: its stored value, else Core's uprated or
+        carried input masked by ``defined_for``, else the default). Nothing
+        is stored when ``sim``'s holder already stores these values under
+        ``branch`` as an input. Core returns a stored input as stored,
         ahead of its mask and carry, so the explicit rows keep what Core
         calculates there, and a write made before or after the residual is
         calculated stores the same values. Without it, rows not in
         ``explicit`` could read cents from the branch's own input, an
-        ancestor's, or an earlier month's input that Core carries over."""
+        ancestor's, or an earlier month's input that Core carries over.
+
+        The writer, ``sim``, decides the rest: the gate (whether its system
+        ignores the residual), the ``explicit`` rows, and the holder the
+        values go into. The gate stays with the writer because the writer's
+        wrapper uses the same gate to choose between this path and storing
+        a live residual (``_synthesized_precision``); read from another
+        system, it could skip both and leave a stale residual. Where the
+        branch stores nothing for ``period`` and its system still has a
+        formula for the residual then, ``_core_value`` gives None and the
+        explicit rows store the default."""
         from policyengine_us.system import _is_ignored_ltss_set_input
 
         precision_name = PRECISION_RESIDUAL_MAP[companion]

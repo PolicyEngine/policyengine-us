@@ -703,11 +703,14 @@ def test_item_3_named_ancestor_source_write_reads_that_branch_carry():
     assert stored.tolist() == [0, 0]
 
 
-def _named_middle_write_rows(is_blind, leaf_is_blind):
+def _named_middle_write_rows(is_blind, leaf_is_blind=None, middle_inputs=()):
     """Through the source holder of the leaf of default -> middle -> fork ->
     leaf, write July income naming the middle branch, after the leaf alone
-    sets 2026 blindness to ``leaf_is_blind``. Returns the residual stored
-    under the middle branch's July key and the leaf's July pathways."""
+    sets 2026 blindness to ``leaf_is_blind`` (if given) and the middle
+    branch alone sets each ``(variable, period, values)`` in
+    ``middle_inputs``, both after the leaf branched. Returns the residual
+    stored under the middle branch's July key and the leaf's July
+    pathways."""
     precision = COUNTABLE + "_override_precision_residual"
     situation, reform = _wa_blind_cents_case(is_blind)
     root = Simulation(situation=situation, reform=reform)
@@ -715,7 +718,10 @@ def _named_middle_write_rows(is_blind, leaf_is_blind):
     root.get_holder(precision).delete_arrays(JULY)
     middle = root.get_branch("ltss_mask_middle")
     leaf = middle.get_branch("ltss_mask_fork").get_branch("ltss_mask_leaf")
-    leaf.set_input("is_blind", 2026, leaf_is_blind)
+    if leaf_is_blind is not None:
+        leaf.set_input("is_blind", 2026, leaf_is_blind)
+    for variable, period, values in middle_inputs:
+        middle.set_input(variable, period, values)
     leaf.get_holder(COUNTABLE).set_input(JULY, [500, 2_000], middle.branch_name)
     stored = leaf.get_holder(precision)._get_array_from_storage(
         JULY, middle.branch_name
@@ -743,3 +749,56 @@ def test_item_3_named_ancestor_source_write_keeps_that_branch_cents():
         pytest.approx([0.01, 0]),
         ["INSTITUTIONAL_MEDICALLY_NEEDY", "SPECIAL_INCOME"],
     )
+
+
+def test_item_3_named_ancestor_source_write_reads_that_branch_after_fork():
+    precision = COUNTABLE + "_override_precision_residual"
+    # After the leaf branched, the middle branch alone makes A blind and
+    # zeroes A's June residual. Core's calculate on the middle branch
+    # carries that zero into July, so A's income stays at $2,982, though
+    # the leaf's copy of the middle branch's keys still holds the root's
+    # June $0.01 and its own blindness is the root's.
+    assert _named_middle_write_rows(
+        [False, False],
+        middle_inputs=[
+            ("is_blind", 2026, [True, False]),
+            (precision, JUNE, [0, 0]),
+        ],
+    ) == ([0, 0], ["SPECIAL_INCOME", "SPECIAL_INCOME"])
+
+
+@pytest.mark.parametrize(
+    "is_blind, child_is_blind, expected",
+    [
+        (
+            [False, False],
+            [True, False],
+            ([0, 0], ["SPECIAL_INCOME", "SPECIAL_INCOME"]),
+        ),
+        (
+            [True, False],
+            [False, False],
+            (
+                pytest.approx([0.01, 0]),
+                ["INSTITUTIONAL_MEDICALLY_NEEDY", "SPECIAL_INCOME"],
+            ),
+        ),
+    ],
+)
+def test_item_3_child_holder_source_write_without_branch_name_uses_root_mask(
+    is_blind, child_is_blind, expected
+):
+    precision = COUNTABLE + "_override_precision_residual"
+    situation, reform = _wa_blind_cents_case(is_blind)
+    root = Simulation(situation=situation, reform=reform)
+    # No July residual is stored, so the root carries June's.
+    root.get_holder(precision).delete_arrays(JULY)
+    child = root.get_branch("ltss_mask_child")
+    child.set_input("is_blind", 2026, child_is_blind)
+    # A holder's set_input with no branch name stores under the root's
+    # name, so Core's calculate on the root, with the root's blindness,
+    # decides A's July residual; the child reads it as stored.
+    child.get_holder(COUNTABLE).set_input(JULY, [500, 2_000])
+    stored = child.get_holder(precision)._get_array_from_storage(JULY, "default")
+    pathways = child.calculate("medicaid_ltss_financial_pathway", JULY)
+    assert (stored.tolist(), pathways.decode_to_str().tolist()) == expected
