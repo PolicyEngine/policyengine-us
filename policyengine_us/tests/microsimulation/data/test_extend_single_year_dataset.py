@@ -33,7 +33,7 @@ from policyengine_us.tests.microsimulation.data.fixtures.test_extend_single_year
     RENT_BASE,
     EMPLOYMENT_INCOME_UPRATING,
     EMPLOYMENT_INCOME_PARAM_VALUES,
-    CPI_U_UPRATING,
+    RENT_UPRATING,
     CPI_U_PARAM_VALUES,
     INVALID_UPRATING_PATH,
     build_mock_parameters,
@@ -194,7 +194,7 @@ class TestApplySingleYearUprating:
         # When
         _apply_single_year_uprating(current, previous, mock_system)
 
-        # Then — rent is uprated by CPI-U
+        # Then — rent is uprated by CPI-U less food and energy
         expected = RENT_BASE * CPI_U_GROWTH_FACTOR_2024_TO_2025
         np.testing.assert_allclose(current.household["rent"].values, expected)
 
@@ -357,7 +357,7 @@ class TestExtendSingleYearDataset:
             parameters=build_mock_parameters(
                 {
                     EMPLOYMENT_INCOME_UPRATING: extended_values,
-                    CPI_U_UPRATING: cpi_values,
+                    RENT_UPRATING: cpi_values,
                 }
             )
         )
