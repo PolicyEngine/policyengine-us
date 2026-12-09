@@ -60,7 +60,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_964
+        taxable_pension_income: 5_964
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -84,7 +84,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_965
+        taxable_pension_income: 5_965
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -211,7 +211,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_400
+        taxable_pension_income: 5_400
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -344,7 +344,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 60
-        taxable_interest_income: 5_400
+        taxable_pension_income: 5_400
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -390,7 +390,7 @@
     is_optional_senior_or_disabled_income_eligible: [true, true]
     medicaid_category: [SENIOR_OR_DISABLED, ADULT]
 
-# HAR 17-1724.1-16(1) has no deeming threshold, so interest below SSI's 12 x 497 =
+# HAR 17-1724.1-16(1) has no deeming threshold, so a pension below SSI's 12 x 497 =
 # 5,964 still counts: 12,000 + 5,000 - 240 = 16,760. SSI tests the applicant alone:
 # 12,000 - 240 = 11,760 is below 12 x 994 = 11,928, so the applicant receives SSI.
 - name: Case 15, Hawaii counts spouse income below SSI's deeming threshold.
@@ -405,7 +405,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_000
+        taxable_pension_income: 5_000
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -743,7 +743,7 @@
     medicaid_optional_senior_or_disabled_income_limit: [11_928, 17_892, 11_928]
 
 # The example in us:medicaid-abd-budgeting-together-stricter-than-ssi. The spouse's
-# interest of 5,964 equals SSI's threshold, 12 x 497 = 5,964, so SSI deems nothing
+# pension of 5,964 equals SSI's threshold, 12 x 497 = 5,964, so SSI deems nothing
 # (20 CFR 416.1163(d)(1)). Arizona budgets the couple together (AHCCCS MA611 A):
 # 16,200 + 5,964 - 240 = 21,924 is above the two-person 21,648. Pennsylvania follows
 # SSI's rule and tests the applicant alone: 16,200 - 240 = 15,960 is within the
@@ -761,7 +761,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_964
+        taxable_pension_income: 5_964
       person3:
         is_tax_unit_head: true
         age: 70
@@ -769,7 +769,7 @@
       person4:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_964
+        taxable_pension_income: 5_964
     tax_units:
       tax_unit1:
         members: [person1, person2]

@@ -1,0 +1,58 @@
+Source: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/211.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/402.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/503.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/541.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/545.pdf ; https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/546.pdf ; https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf
+Extracted: Verbatim Michigan MDHHS Bridges Eligibility Manual & RFT excerpts on 2026-12-04
+
+=== MI BEM 211 (BPB 2026-013, 5-1-2026, pp. 6-7) — Same-Facility Spouses ===
+Therefore, the above persons (including spouses residing in the same facility) are never considered to be living with others.
+
+=== MI BEM 402 (BPB 2026-016, 7-1-2026, pp. 2, 5, 12) — Special Exception, Presumed Asset Eligible Period, & Refusal to Verify ===
+SPECIAL EXCEPTION POLICY
+Do not do an initial asset assessment, even if the client or community spouse requests it, and do not do initial eligibility (in this item) when at the time a client becomes an L/H, PACE, or waiver client:
+• The individual is already eligible for and receiving, SSI-related MA and one or both of the following is true:
+The client’s asset group for SSI-related MA included the spouse who is now the community spouse.
+The community spouse is eligible for, and receiving, SSI-related MA from Michigan, including as an SSI recipient.
+The client is considered asset eligible; therefore:
+• Begin the client’s presumed asset eligible period.
+
+The 12-month period begins with the month following the processing month and is called the presumed asset eligible period.
+Exception: The 12-month period ends sooner if any of the following becomes true:
+• The continuous period of care ends.
+• The client’s spouse no longer meets the definition of a community spouse when the spouse enters L/H, a waiver, or PACE.
+• The client’s spouse dies or the couple divorces.
+
+Presumed Asset Eligible Period Ends
+When the presumed asset eligible period ends, use BEM 400 to determine the client’s asset eligibility. Count only the client’s assets, not the spouse's assets, to determine continued eligibility.
+
+INFORMATION UNAVAILABLE (p. 12)
+Refusal of the community spouse to provide necessary information or verification about his assets results in ineligibility for the client.
+
+=== MI BEM 541 (BPB 2026-002, 1-1-2026, pp. 1-3) — Blind and Impairment-Related Work Expenses Order ===
+Apply the deductions in the order listed to countable income as determined by using BEM 500 and 530.
+BLIND AND IMPAIRMENT-RELATED WORK EXPENSES
+Blind work expenses are costs which are reasonably attributable to a blind person earning income.
+Impairment-related work expenses are the cost of certain impairment-related services and items that a disabled person needs in order to work.
+Subtract allowable work expenses paid by a blind or disabled person from his own countable earned income.
+$20 DISREGARD
+Subtract $20 from the fiscal group's remaining unearned income. Subtract $20 from the fiscal group's remaining earnings if there is no remaining unearned income.
+$65 + 1/2 DISREGARD
+Disregard $65 plus 1/2 of the fiscal group's remaining earnings.
+
+=== MI BEM 164 (BPB 2020-021, 7-1-2020, p. 2) — 300% Gross Income & BEM 503 Incorporation ===
+Income eligibility exists when gross countable income does not exceed 300 percent of the SSI benefit rate.
+Apply the MA policies in BEM 500, 501, 502, 503, 504 and 530 to determine gross income. Do not apply the deductions in BEM 540 and 541.
+
+=== MI BEM 546 (BPB 2026-026, 10-1-2026, p. 5; superseding Jan-Jun 2026 BPB 2025-017 shelter standard $793.13) ===
+Note: BPB 2025-017 (effective 7-1-2025 through 6-30-2026, published with $2,643.75 basic allowance and rounded $793.13 excess shelter standard) was superseded online by BPB 2026-026 (10-1-2026) excerpted verbatim below:
+2. Excess shelter allowance. Subtract the appropriate shelter standard from the shelter expenses determined in step one. The shelter standard for a month is $811.50. The result is the excess shelter allowance.
+3. Total allowance. Add the excess shelter allowance to the appropriate basic allowance. The basic allowance for a month is $2705.00. The result, up to the appropriate maximum, is the total allowance. The maximum allowance for a month is $4066.50.
+
+=== MCL 400.106(1)(b)(iii), 2025 PA 22 § 1605, 2026 PA 21 § 1605, & MDHHS RFT 210 vs. RFT 240 — Statutory $363 Floor on 1-Person Medically Needy PIL ===
+MCL 400.106(1)(b)(iii) (verbatim, https://legislature.mi.gov/Laws/MCL?objectName=mcl-400-106):
+The individual has an annual income that is below, or subject to limitations imposed by the director and because of medical expenses falls below, the protected basic maintenance level. The protected basic maintenance level for 1-person and 2-person families must be not less than 100% of the payment standards generally used to determine eligibility in the family independence program. For families of 3 or more persons, the protected basic maintenance level must be not less than 100% of the payment standard generally used to determine eligibility in the family independence program. These levels must recognize regional variations and must not exceed 133-1/3% of the payment standard generally used to determine eligibility in the family independence program.
+2025 PA 22 § 1605 (FY26 appropriation, verbatim, https://www.legislature.mi.gov/documents/2025-2026/publicact/archive/2025-PA-0022.htm):
+Sec. 1605. The protected income level for Medicaid coverage determined under section 106(1)(b)(iii) of the social welfare act, 1939 PA 280, MCL 400.106, is 100% of the related public assistance standard.
+2026 PA 21 § 1605 (FY27 appropriation, enacted effective July 21, 2026 for FY27 beginning Oct. 1, 2026, verbatim, https://www.legislature.mi.gov/documents/2025-2026/publicact/htm/2026-PA-0021.htm):
+Sec. 1605. The protected income level for Medicaid coverage determined under section 106(1)(b)(iii) of the social welfare act, 1939 PA 280, MCL 400.106, is 100% of the related public assistance standard.
+MDHHS RFT 210 (RFB 2025-001, eff. 12/1/2024, p. 1, verbatim, https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/210.pdf#page=1):
+FIP MONTHLY ASSISTANCE PAYMENT STANDARD (Effective 12/1/2024): Group Size ONE — Eligible Grantee $363; Ineligible Grantee $187.
+MDHHS RFT 240 (RFB 2013-009, 12-1-2013, p. 1, verbatim, https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf):
+MA MONTHLY PROTECTED INCOME LEVELS By County Shelter Area — Group Size 1: Area I 341; Area II 341; Area III 350; Area IV 375; Area V 391; Area VI 408.
