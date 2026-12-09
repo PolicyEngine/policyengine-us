@@ -1,3 +1,17 @@
+## [2.190.1] - 2026-12-09
+
+### Fixed
+
+- Make Arizona LIHEAP renters in subsidized housing ineligible when their HUD utility reimbursement exceeds their energy bill, and add the HUD utility reimbursement variable.
+- Allow Idaho LIHEAP renters who pay heat as a designated portion of rent, under IDAPA 16.03.08.200.07.
+- Use Treasury's Table A income ceilings, by exemptions, for Michigan home heating standard credit eligibility instead of 110% of the poverty guideline by tax unit size.
+- Use a reported room count in New Hampshire's Fuel Assistance Program heating cost estimate, with bedrooms as the fallback.
+- Pay Georgia LIHEAP heating to kerosene households at the benefit matrix oil amount, and add period-2027 Georgia LIHEAP tests.
+- Pay South Carolina's FY2027 LIHEAP cooling award in full to households served in the cooling season, and count energy included in the rent toward the energy burden.
+- Cite Washington's FY2027 LIHEAP plan for the heating benefit bounds and add FY2027 end-to-end Washington LIHEAP tests.
+- Use the reported room count in the Wisconsin WHEAP heat proxy, with bedrooms as the fallback, and add period-2027 WHEAP tests.
+
+
 ## [2.190.0] - 2026-12-09
 
 ### Added
