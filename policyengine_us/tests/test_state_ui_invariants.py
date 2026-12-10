@@ -519,12 +519,6 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "subsequent account qualifies on subsequent covered wages), and the "
         "WBA is the larger of the base-period and high-quarter amounts.",
     ),
-    "ok_ui": (
-        BOTH,
-        "Eligibility reads taxable base-period wages and a total-wage ratio "
-        "that zero high-quarter wages pass, and the weekly benefit rate rises "
-        "to the minimum.",
-    ),
     "or_ui": (
         BOTH,
         "With base-period hours at zero, the wage route qualifies: it reads "
