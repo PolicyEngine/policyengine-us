@@ -60,18 +60,21 @@ class wi_itemized_deduction_credit_social_security_adjustment(Variable):
                 default=tier_2,
             )
 
-        magi = tax_unit("taxable_ss_magi", period)
-        # The modified AGI below zero that the floor in taxable_ss_magi hides.
-        shortfall = where(
-            magi > 0,
-            0,
-            min_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters)),
-        )
+        # Section 86 adds half the benefits to signed modified AGI.
+        # taxable_ss_magi floors a computed MAGI at zero, so use the value
+        # before that floor; a supplied MAGI stays as supplied.
+        simulation = tax_unit.simulation
+        magi_holder = simulation.get_holder("taxable_ss_magi")
+        if period in magi_holder.get_input_periods(simulation.branch_name):
+            magi = tax_unit("taxable_ss_magi", period)
+        else:
+            magi = taxable_ss_magi_before_floor(tax_unit, period, parameters)
         adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
-        wi_magi = max_(0, magi + shortfall + adjustment)
-        # With no direct difference there is no change, even in rounding.
+        # Both evaluations use the same signed MAGI, so the change stays
+        # continuous as MAGI crosses zero. A zero direct difference returns
+        # exactly zero even if rounding differs.
         return where(
             adjustment == 0,
             0,
-            taxable_social_security(wi_magi) - taxable_social_security(magi),
+            taxable_social_security(magi + adjustment) - taxable_social_security(magi),
         )

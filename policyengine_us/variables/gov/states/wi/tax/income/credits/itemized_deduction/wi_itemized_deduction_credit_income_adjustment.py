@@ -28,10 +28,9 @@ class wi_itemized_deduction_credit_income_adjustment(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        # The 2022 parameters hold the exclusion cap in Wisconsin's Code.
         cap = parameters(
-            "2022-12-31"
-        ).gov.irs.gross_income.dependent_care_assistance_programs.reduction_amount
+            period
+        ).gov.states.wi.tax.income.credits.itemized_deduction.dependent_care_exclusion
         wi_cap = where(
             tax_unit("cdcc_treated_as_unmarried", period),
             cap["SINGLE"],

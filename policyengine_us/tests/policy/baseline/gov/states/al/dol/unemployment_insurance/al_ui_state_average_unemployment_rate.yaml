@@ -1,0 +1,66 @@
+# Ala. Code § 25-4-74(d): the average of the July-September seasonally adjusted
+# statewide unemployment rate in the year before the benefit year.
+
+- name: 2020 uses July-September 2019.
+  period: 2020
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person:
+        age: 30
+    households:
+      household:
+        members: [person]
+        state_code: AL
+  output:
+    # (3.0% + 3.0% + 3.0%) / 3 = 3.0%, not January 2020's 3.2%.
+    al_ui_state_average_unemployment_rate: 0.03
+
+- name: 2021 uses July-September 2020.
+  period: 2021
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person:
+        age: 30
+    households:
+      household:
+        members: [person]
+        state_code: AL
+  output:
+    # (7.5% + 6.3% + 5.9%) / 3 = 6.5667%, not January 2021's 4.2%.
+    al_ui_state_average_unemployment_rate: 0.065667
+    # 6.5667% has not completed a 0.5 point step above 6.5%, so 14 weeks.
+    al_ui_max_weeks: 14
+
+- name: 2026 uses July-September 2025.
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person:
+        age: 30
+    households:
+      household:
+        members: [person]
+        state_code: AL
+  output:
+    # (2.8% + 2.8% + 2.8%) / 3 = 2.8%, not January 2026's 2.7%.
+    al_ui_state_average_unemployment_rate: 0.028
+    al_ui_max_weeks: 14
+
+- name: 2027 uses July-September 2026.
+  period: 2027
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      person:
+        age: 30
+    households:
+      household:
+        members: [person]
+        state_code: AL
+  output:
+    # (3.4% + 3.4% + 3.5%) / 3 = 3.4333%.
+    al_ui_state_average_unemployment_rate: 0.034333
+    al_ui_max_weeks: 14

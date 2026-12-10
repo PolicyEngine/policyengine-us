@@ -154,3 +154,70 @@
     # Net countable income $200.75 is rounded down to $200.
     # Benefit = $727 - $200 = $527
     md_tca: 527
+
+- name: Case 9, cooperating recipient receives the full grant.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: false
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 727
+        md_tca_countable_income: 200
+    households:
+      household:
+        state_code: MD
+  output:
+    # Benefit = $727 - $200 = $527
+    md_tca: 527
+
+- name: Case 10, noncooperating recipient has the entire grant reduced by 25%.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 727
+        md_tca_countable_income: 200
+    households:
+      household:
+        state_code: MD
+  output:
+    # Grant = $727 - $200 = $527
+    # Benefit = $527 * (1 - 0.25) = $395.25
+    md_tca: 395.25
+
+- name: Case 11, the $10 minimum applies to the grant before the child support cut.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 575
+        md_tca_countable_income: 563
+    households:
+      household:
+        state_code: MD
+  output:
+    # No source sets the order of the minimum and the cut. The model tests
+    # the minimum (COMAR 07.03.03.13 E(2)) on the grant before the cut.
+    # Grant = $575 - $563 = $12, at least the $10 minimum
+    # Benefit = $12 * (1 - 0.25) = $9
+    md_tca: 9
