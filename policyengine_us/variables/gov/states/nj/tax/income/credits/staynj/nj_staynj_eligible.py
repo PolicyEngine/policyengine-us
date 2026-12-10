@@ -7,12 +7,15 @@ class nj_staynj_eligible(Variable):
     label = "New Jersey Stay NJ Property Tax Credit program eligibility"
     definition_period = YEAR
     reference = (
-        "https://pub.njleg.state.nj.us/Bills/2022/PL23/75_.HTM",
+        # N.J.S.A. 54:4-8.75b, "Eligible claimant" (P.L. 2024, c. 88, s. 1)
+        "https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=1",
+        # FY2027 Appropriations Act: $200,000 limit for tax year 2025
+        "https://pub.njleg.state.nj.us/Bills/2026/AL26/27_.PDF#page=261",
         "https://www.nj.gov/treasury/taxation/staynj/index.shtml",
     )
     defined_for = StateCode.NJ
 
-    def formula_2026(tax_unit, period, parameters):
+    def formula_2024(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.credits.staynj
 
         # Age 65+ for head or spouse
