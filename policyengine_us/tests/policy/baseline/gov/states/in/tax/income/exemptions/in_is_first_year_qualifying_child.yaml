@@ -1,0 +1,77 @@
+- name: Case 1, qualifying child born during 2023 is a first-year child.
+  period: 2023
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: true
+    age: 0
+  output:
+    in_is_first_year_qualifying_child: true
+
+- name: Case 2, qualifying child born during 2025 is a first-year child.
+  period: 2025
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: true
+    age: 0
+  output:
+    in_is_first_year_qualifying_child: true
+
+- name: Case 3, one-year-old was first eligible the year before.
+  # Information Bulletin 117, Examples 1 and 2: a child born in 2022 is not a
+  # first-year child in 2023.
+  period: 2023
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: true
+    age: 1
+  output:
+    in_is_first_year_qualifying_child: false
+
+- name: Case 4, child born during 2022, before the first-year rule took effect.
+  period: 2022
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: true
+    age: 0
+  output:
+    in_is_first_year_qualifying_child: false
+
+- name: Case 5, adopted three-year-old who was never eligible before.
+  # Information Bulletin 117, Example 3.
+  period: 2023
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: true
+    age: 3
+    in_is_first_year_child_other_reason: true
+  output:
+    in_is_first_year_qualifying_child: true
+
+- name: Case 6, newborn who is not a qualifying dependent child.
+  period: 2023
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: false
+    age: 0
+  output:
+    in_is_first_year_qualifying_child: false
+
+- name: Case 7, other first-year reason without being a qualifying dependent child.
+  period: 2023
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: false
+    age: 20
+    in_is_first_year_child_other_reason: true
+  output:
+    in_is_first_year_qualifying_child: false
+
+- name: Case 8, other first-year reason before the first-year rule took effect.
+  period: 2022
+  input:
+    state_code: IN
+    in_is_qualifying_dependent_child: true
+    age: 3
+    in_is_first_year_child_other_reason: true
+  output:
+    in_is_first_year_qualifying_child: false

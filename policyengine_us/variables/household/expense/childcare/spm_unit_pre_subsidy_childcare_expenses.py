@@ -13,5 +13,5 @@ class spm_unit_pre_subsidy_childcare_expenses(Variable):
         "any subsidy."
     )
     definition_period = YEAR
-    uprating = "gov.bls.cpi.cpi_u"
+    uprating = "gov.bls.cpi.cpi_u_less_food_and_energy"
     unit = USD

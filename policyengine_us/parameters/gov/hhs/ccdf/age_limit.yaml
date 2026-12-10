@@ -1,10 +1,16 @@
-description: Age at which children are no longer eligible for CCDF
+description: The federal government limits Child Care and Development Fund eligibility to children younger than this age.
 
 values:
-  2021-10-01: 13
+  1990-11-05: 13
 
 metadata:
   unit: year
+  period: year
+  label: CCDF child age limit
   reference:
-    - title: CCDF plan for NY - FFY 2022-2024
-      href: https://www.ocfs.ny.gov/programs/childcare/stateplan/assets/2022-plan/FFY2022-2024-CCDF-Plan.pdf#page=60
+    - title: 42 U.S.C. 9858n(4)(A)
+      href: https://www.law.cornell.edu/uscode/text/42/9858n#4_A
+    - title: 45 CFR 98.20(a)(1)(i)
+      href: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(1)(i)
+    - title: Child Care and Development Block Grant Act of 1990, Pub. L. 101-508, sec. 5082 (sec. 658P(4)(A)), 104 Stat. 1388-248
+      href: https://www.govinfo.gov/content/pkg/STATUTE-104/pdf/STATUTE-104-Pg1388.pdf#page=249

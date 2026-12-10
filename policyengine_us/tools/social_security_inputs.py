@@ -1069,9 +1069,8 @@ def install_social_security_input_compatibility():
                 reported_holder = _holder(simulation, f"{name}_reported")
                 if reported_holder is not None:
                     # Defensive for calculation backends that memoize exact
-                    # source reads. Native Core 3.33.2/3.33.12 returns these
-                    # before memo insertion. Evict only this changed view,
-                    # as Core does for the written holder's own memo.
+                    # source reads. Evict only this changed view, as Core
+                    # does for the written holder's own memo.
                     reported_holder._evict_fast_cache(
                         holder._storage_period(period), effective_branch
                     )

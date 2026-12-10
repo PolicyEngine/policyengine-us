@@ -1,7 +1,7 @@
 description: Maximum child and dependent care expenses per dependent.
 metadata:
   unit: currency-USD
-  label: Maximum care expenses per dependent for CDCC.
+  label: Maximum care expenses per dependent for CDCC
   period: year
   reference:
     - title: 26 U.S. Code § 21(c)

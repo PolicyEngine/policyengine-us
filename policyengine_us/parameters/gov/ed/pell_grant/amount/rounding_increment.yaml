@@ -1,0 +1,10 @@
+description: The Department of Education rounds the Pell Grant calculated as the total maximum award minus the Student Aid Index to the nearest multiple of this amount.
+values:
+  2024-01-01: 5
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pell Grant calculated award rounding increment
+  reference:
+    - title: 20 U.S.C. 1070a(b)(1)(B)
+      href: https://www.law.cornell.edu/uscode/text/20/1070a#b_1_B
