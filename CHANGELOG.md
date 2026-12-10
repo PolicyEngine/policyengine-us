@@ -1,3 +1,60 @@
+## [2.211.2] - 2026-12-10
+
+### Fixed
+
+- Update Alaska Child Care Assistance Program reimbursement rates for licensed and military centers effective December 1, 2026.
+- Update New York’s 2025 and 2026 couple resource limits for the optional senior or disabled Medicaid pathway and allow countable resources equal to the limit.
+- Correct New York’s 2025 and 2026 individual Medicaid resource limits for seniors and people with disabilities, including eligibility at the limit.
+- Apply the full federal qualified business income deduction in Iowa starting in 2023.
+
+
+## [2.211.1] - 2026-12-10
+
+### Fixed
+
+- Recognize lawful COFA residents, qualifying battered noncitizens and family members, and qualifying T nonimmigrants and applicants in federal immigration eligibility checks.
+- Use the Department of Education’s 2024 income thresholds for Income-Contingent Repayment calculations from July 2024 through June 2025.
+- Start federal Tiered Standard Repayment calculations on July 1, 2026.
+- Correct the infant Medicaid income limits in Iowa and Tennessee.
+- Apply the individual Medicare Part B premium schedule to married separate filers who lived apart from their spouse throughout the tax year used for IRMAA.
+- Correct Minnesota’s marriage credit calculation and its published 2025 and 2026 maximums.
+- Remove federal deduction addbacks from South Carolina income additions beginning in 2026, when the state starts from federal adjusted gross income.
+- Apply Wisconsin's $1,500 capital loss cap to legally married head-of-household filers starting in 2023.
+
+
+## [2.211.0] - 2026-12-10
+
+### Added
+
+- Add Alaska unemployment insurance benefits.
+
+
+## [2.210.2] - 2026-12-10
+
+### Fixed
+
+- Apply the 19-state DACA Marketplace injunction to 2025 ACA premium tax credit immigration eligibility.
+- Pay the Massachusetts TAFDC clothing allowance in September.
+- Allow eligible Maryland senior filers to claim the state income tax credit when their federal adjusted gross income equals the filing-status limit.
+- Correct Michigan homestead property tax credit thresholds using prior-calendar-year CPI-U and statutory rounding.
+- Correct Montana’s standalone long-term capital gains thresholds for all filing statuses in 2026 and 2027.
+- Allow each eligible New Mexico joint filer to claim the $3,000 senior medical expense exemption when they independently meet the expense threshold.
+- Limit New Mexico's three 2021 income tax rebates to tax year 2021.
+- Fix New York's child and dependent care credit for eligible filers with negative New York adjusted gross income before 2026.
+- Apply Oklahoma’s $10,000 529 contribution deduction cap to qualifying surviving spouses.
+- Allow Vermont filers to claim the military retirement and survivor benefit exclusion alongside one eligible nonmilitary retirement exclusion beginning in 2025.
+- Correct Virginia's low-income tax credit eligibility for filers who subtract National Guard pay, basic military pay, or military retirement benefits.
+
+
+## [2.210.1] - 2026-12-10
+
+### Fixed
+
+- Apply Massachusetts’s 12% tax rate to long-term collectible gains after capital loss offsets and the 50% deduction.
+- Apply Michigan’s $5,000 deduction cap for 529 plan contributions to qualifying surviving spouses.
+- Apply Minnesota's $1,500 cap on the 529 contribution subtraction for qualifying surviving spouses.
+
+
 ## [2.210.0] - 2026-12-10
 
 ### Added
