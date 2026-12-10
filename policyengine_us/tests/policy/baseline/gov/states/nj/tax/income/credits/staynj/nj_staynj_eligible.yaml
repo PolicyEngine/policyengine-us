@@ -1,7 +1,9 @@
 # Unit tests for nj_staynj_eligible variable.
 # Eligibility: age 65+ (head or spouse), homeowner, and income below the limit.
-# 2026: $500,000 limit (original P.L.2023 c.75). 2027+: $200,000 limit
-# (FY2027 Appropriations Act, A-5327). Strict less-than. Stay NJ begins in 2026.
+# The period is the tax year of the income and property taxes.
+# Tax years 2024 and 2026+: $500,000 limit, strict less-than (P.L.2024, c.88).
+# Tax year 2025: "not in excess of $200,000" (FY2027 Appropriations Act,
+# P.L.2026, c.27). Stay NJ begins with tax year 2024 (paid in 2026).
 
 # --- 2026: $500,000 income limit ---
 
@@ -51,10 +53,10 @@
   output:
     nj_staynj_eligible: false
 
-# --- 2027: $200,000 income limit ---
+# --- Tax year 2025: $200,000 income limit ---
 
-- name: 2027 income one dollar below the $200,000 limit is eligible.
-  period: 2027
+- name: Tax year 2025 income one dollar below the $200,000 limit is eligible.
+  period: 2025
   input:
     people:
       person1:
@@ -76,8 +78,8 @@
   output:
     nj_staynj_eligible: true
 
-- name: 2027 income exactly $200,000 is eligible (not in excess of $200,000).
-  period: 2027
+- name: Tax year 2025 income exactly $200,000 is eligible (not in excess of $200,000).
+  period: 2025
   input:
     people:
       person1:
@@ -99,8 +101,8 @@
   output:
     nj_staynj_eligible: true
 
-- name: 2027 income just over $200,000 is ineligible.
-  period: 2027
+- name: Tax year 2025 income just over $200,000 is ineligible.
+  period: 2025
   input:
     people:
       person1:
@@ -122,8 +124,8 @@
   output:
     nj_staynj_eligible: false
 
-- name: 2027 income between the old and new limits ($300K) is now ineligible.
-  period: 2027
+- name: Tax year 2025 income between the old and new limits ($300K) is now ineligible.
+  period: 2025
   input:
     people:
       person1:
@@ -145,8 +147,8 @@
   output:
     nj_staynj_eligible: false
 
-- name: 2027 PAS-1 income includes Social Security, pushing above the limit.
-  period: 2027
+- name: Tax year 2025 PAS-1 income includes Social Security, pushing above the limit.
+  period: 2025
   input:
     people:
       person1:
@@ -245,8 +247,8 @@
     # greater_age_head_spouse = max(50, 66) = 66 >= 65
     nj_staynj_eligible: true
 
-- name: Stay NJ eligibility is inactive before 2026.
-  period: 2024
+- name: Stay NJ eligibility is inactive before tax year 2024.
+  period: 2023
   input:
     people:
       person1:
@@ -267,3 +269,75 @@
         state_fips: 34
   output:
     nj_staynj_eligible: false
+
+- name: Tax year 2024 senior homeowner below the $500,000 limit is eligible.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 300_000
+        real_estate_taxes: 10_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # P.L.2024, c.88: income less than $500,000.
+    nj_staynj_eligible: true
+
+- name: Tax year 2024 income at the $500,000 limit is ineligible.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 500_000
+        real_estate_taxes: 10_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    nj_staynj_eligible: false
+
+- name: Tax year 2027 income of $250,000 is eligible under the $500,000 limit.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 250_000
+        real_estate_taxes: 10_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # The $200,000 limit applies to tax year 2025 only; P.L.2024, c.88 sets
+    # the limit from tax year 2026.
+    nj_staynj_eligible: true

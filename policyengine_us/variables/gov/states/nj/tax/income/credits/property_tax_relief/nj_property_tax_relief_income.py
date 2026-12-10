@@ -21,7 +21,7 @@ class nj_property_tax_relief_income(Variable):
     )
     defined_for = StateCode.NJ
 
-    def formula_2026(tax_unit, period, parameters):
+    def formula_2024(tax_unit, period, parameters):
         p = parameters(
             period
         ).gov.states.nj.tax.income.credits.property_tax_relief.income
