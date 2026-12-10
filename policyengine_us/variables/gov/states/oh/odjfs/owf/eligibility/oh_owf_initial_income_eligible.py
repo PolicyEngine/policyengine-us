@@ -29,6 +29,5 @@ class oh_owf_initial_income_eligible(Variable):
         p = parameters(period).gov.states.oh.odjfs.owf.initial_eligibility
         income_limit = fpg * p.income_limit_rate
 
-        # ORC 5107.10(D)(1)(a)-(b) permits initial gross income at the limit.
-        # The separate countable-income/payment-standard test remains strict.
+        # ORC 5107.10(D)(1)(a)-(b) permits gross income at the limit.
         return gross_income <= income_limit
