@@ -4,7 +4,9 @@ Independent reviews of the state unemployment insurance (UI) models found the
 same defects in more than one state. Each test below checks one invariant over
 every state program it finds, so a state added later is covered without edits.
 Every scenario starts from the program's own YAML fixture (see Fixtures) and
-changes only input variables.
+changes only input variables, apart from two overrides of computed variables,
+each in its own Simulation: the gate test forces monetary eligibility off and
+the cap test lifts the maximum benefit amount.
 
 1. Eligibility gate. Each benefit variable is defined_for its state's monetary
    eligibility variable, unless ALTERNATIVE_GATES names it with the reason its
@@ -14,16 +16,17 @@ changes only input variables.
 3. Contradictory wage inputs. This is a contract on how the model handles
    inputs no claimant can have, not a statutory rule: with zero wages in every
    quarter but positive base-period wages, the model pays nothing. The test
-   zeroes every quarter-wage input and every base-period hours input, so an
-   hours route cannot qualify, and keeps base-period wages and quarter counts
-   as the fixture sets them. A second case raises base-period wages; inputs of
-   taxable wages keep the fixture's values, since taxable wages cannot exceed
-   the taxable wage base, while total wages rise. The test checks for zero
-   payment, not ineligibility: the Missouri and Utah models can stay eligible
-   but pay nothing. KNOWN_HIGH_QUARTER_DEFECTS lists the cases that still pay,
-   with the reason. Those cases raise KnownPositivePayment and are strict
-   expected failures, so fixing one fails the test until its entry is removed,
-   and any other failure in them is reported as a failure.
+   zeroes every quarter-wage input, and base-period hours where HOURS_ROUTES
+   names an hours route that needs no high-quarter wages; it keeps base-period
+   wages, quarter counts and other hours as the fixture sets them. A second
+   case raises base-period wages; inputs of taxable wages keep the fixture's
+   values, since taxable wages cannot exceed the taxable wage base, while total
+   wages rise. The test checks for zero payment, not ineligibility: the
+   Missouri and Utah models can stay eligible but pay nothing.
+   KNOWN_HIGH_QUARTER_DEFECTS lists the cases that still pay, with the reason.
+   Those cases raise KnownPositivePayment and are strict expected failures, so
+   fixing one fails the test until its entry is removed, and any other failure
+   in them is reported as a failure.
 4. Partial earnings. With no dependents, so no dependency allowance, neither
    the annual benefit nor the weekly payable amount is ever negative or
    non-finite, or rises as weekly earnings rise. Earnings run in steps of 1%
@@ -43,14 +46,16 @@ changes only input variables.
    positive at zero hours and zero at 168 hours. A program that
    HOURS_BASED_REDUCTIONS names must pay a reduced amount at some hours.
 6. Dollar cap. With zero weekly earnings, no dependents and 52 weeks claimed,
-   the claimant is eligible, the maximum benefit amount is positive, the
-   annual benefit with that amount lifted exceeds it, and the annual benefit
-   equals it, less at most a dollar of rounding (the Colorado model rounds
-   the payment down to whole dollars). CAP_CLAIMS replaces a fixture's wages
+   the claimant is eligible, the maximum benefit amount is positive, the annual
+   benefit with that amount lifted exceeds it, and the annual benefit equals it
+   within a cent, or within the shortfall CAP_ROUNDING allows for a program
+   that rounds the annual benefit down. CAP_CLAIMS replaces a fixture's wages
    where its claim would reach the duration limit before the dollar cap.
-   DURATION_DEFINED_CAPS names programs whose maximum is the duration times
-   the weekly benefit amount, so only the upper bound is checked. New York
-   and New Jersey have no maximum benefit amount variable.
+   DURATION_DEFINED_CAPS names programs whose maximum is the duration times the
+   weekly benefit amount, so only the upper bound is checked. A 52-week claim
+   with the fixture's own wages and earnings, and no dependents, must also stay
+   within the maximum. New York and New Jersey have no maximum benefit amount
+   variable.
 7. Claim length. With zero weekly earnings, zero weeks claimed pays nothing
    and 52 weeks pays something.
 
@@ -61,10 +66,12 @@ unemployment_compensation under gov/states/<st>/<agency>/. Each variable
 the variables <prefix><suffix> for the suffixes below, so older programs
 (pa_uc, nj_unemployment_insurance) are covered too; weeks claimed fall back to
 the shared weeks_unemployed. A test runs only for the programs that have its
-input. Every id in KNOWN_PROGRAMS must be found, PROGRAMS_WITHOUT lists the
-programs that lack each input, so an input under a new name fails a test
-instead of dropping a program silently, and every input a test changes must
-be a Person, YEAR input variable.
+input. Every id in KNOWN_PROGRAMS must be found. PROGRAMS_WITHOUT lists the
+programs that lack each common input, and PROGRAMS_WITH the programs that
+have each rare input or a dependency allowance, so a variable under a new
+name fails a test instead of dropping a program silently. Every wage,
+earnings, hours, weeks, claim or dependents input a test changes must be a
+Person, YEAR variable without a formula.
 
 Fixtures. Each program's eligible claimant comes from its own YAML tests. A
 case qualifies if it expects a positive benefit, sets no variable its program
@@ -77,9 +84,10 @@ os, re and yaml only, so a script can run it without the model to print each
 state's fixture.
 
 Cost. Each scenario runs as one Simulation of isolated one-person
-households, one per earnings, hours or weeks point: about 430 simulations.
-On 2026-12-10 the file took about 90 seconds with two pytest-xdist workers
-on a loaded laptop, and the largest process peaked at about 1 GB resident.
+households, one per earnings, hours, weeks or claim row: about 430
+simulations. On 2026-12-10, with two pytest-xdist workers on a loaded laptop,
+the file used about a minute of CPU time, pytest reported 90 to 185 seconds,
+and the largest process peaked at 1.0 to 1.2 GB resident.
 """
 
 import math
@@ -429,6 +437,19 @@ PROGRAMS_WITHOUT = {
     "weekly_payable": {"nj_unemployment_insurance"},
     "maximum": {"nj_unemployment_insurance", "ny_ui"},
 }
+# Programs that have each input few programs have, or a dependency allowance,
+# which a test reads only where it is found.
+PROGRAMS_WITH = {
+    "weekly_hours": {"ny_ui", "ut_ui"},
+    "base_period_hours": {"or_ui", "wa_ui"},
+    "dependents": {"nj_unemployment_insurance"},
+    "allowances": set(
+        """
+        ak_ui ia_ui il_ui ma_ui md_ui me_ui mi_ui nj_unemployment_insurance
+        nm_ui oh_ui pa_uc ri_ui
+        """.split()
+    ),
+}
 # Benefit variables that gate monetary eligibility other than through
 # defined_for, with the reason. Read the formula before adding one; the
 # behavioural gate test still requires a zero benefit for them.
@@ -512,6 +533,15 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "high-quarter wages pass, and the WBA rises to the minimum.",
     ),
 }
+# Programs with an hours route that needs no high-quarter wages, with the
+# reason. The contradictory-input test zeroes their base-period hours, so the
+# wage route is the one tested; other programs keep the fixture's hours.
+HOURS_ROUTES = {
+    "or_ui": (
+        "or_ui_monetarily_eligible accepts the wage route or the hours route, "
+        "and the hours route reads only base-period hours."
+    ),
+}
 # Inputs that put a program's weekly earnings on its partial-benefit path.
 # Without them the program pays nothing on any earnings, so the earnings grid
 # checks nothing.
@@ -565,8 +595,12 @@ FULL_YEAR_WEEKS = 52
 UNCAPPED = 1e9
 # Benefits are float32, so allow a cent of noise.
 TOLERANCE = 0.01
-# A payment that reaches the cap may be rounded down to whole dollars.
-CAP_ROUNDING = 1
+# Programs whose annual benefit is rounded down below the cap, with the most
+# it can fall short; the others must reach the cap within TOLERANCE.
+CAP_ROUNDING = {
+    # co_ui rounds the annual benefit down to whole dollars.
+    "co_ui": 1,
+}
 
 
 class KnownPositivePayment(Exception):
@@ -626,6 +660,7 @@ def situation(tax_benefit_system, program, rows):
         inputs = {
             **fixture["inputs"],
             **changes,
+            # Every current fixture sets this same value.
             "state_code": program["state"].upper(),
         }
         values = {entity.key: {} for entity in tax_benefit_system.entities}
@@ -708,6 +743,13 @@ def test_every_program_input_is_recognized():
         "Programs lacking each input changed; check for an input under a new "
         f"name. Found {without}, expected {PROGRAMS_WITHOUT}."
     )
+    having = {
+        role: {i for i, p in programs.items() if p[role]} for role in PROGRAMS_WITH
+    }
+    assert having == PROGRAMS_WITH, (
+        "Programs having each rare variable changed; check for one under a new "
+        f"name. Found {having}, expected {PROGRAMS_WITH}."
+    )
     unrecognized = {
         i: p["unrecognized_quarter_inputs"]
         for i, p in programs.items()
@@ -720,9 +762,11 @@ def test_every_program_input_is_recognized():
     )
     for table, role in (
         (KNOWN_HIGH_QUARTER_DEFECTS, "high_quarter"),
+        (HOURS_ROUTES, "base_period_hours"),
         (HOURS_BASED_REDUCTIONS, "weekly_hours"),
         (CAP_CLAIMS, "maximum"),
         (DURATION_DEFINED_CAPS, "maximum"),
+        (CAP_ROUNDING, "maximum"),
         (FIXTURE_OVERRIDES, "benefit"),
         (PARTIAL_BENEFIT_INPUTS, "weekly_earnings"),
         (PROGRAMS_WITHOUT_FIXTURE, "benefit"),
@@ -734,8 +778,9 @@ def test_every_program_input_is_recognized():
 
 
 def test_changed_inputs_are_person_year_inputs(tax_benefit_system):
-    """Every input a test changes is an input variable (no formula) of the
-    person for the year, and the discovered ones are numeric."""
+    """Every wage, earnings, hours, weeks, claim or dependents input a test
+    changes is a Person, YEAR variable without a formula, and the discovered
+    ones are numeric."""
     problems = {}
     for program in PROGRAMS:
         if not program["benefit"]:
@@ -829,9 +874,10 @@ def test_no_wages_pay_nothing(program, tax_benefit_system):
 
 @pytest.mark.parametrize("program, scenario", contradictory_input_cases())
 def test_contradictory_wage_inputs_pay_nothing(program, scenario, tax_benefit_system):
-    """Every quarter-wage and base-period hours input drops to zero, with the
-    fixture's base-period wages or high ones. Weekly earnings drop to zero, so
-    a fixture's partial earnings cannot hide a full weekly benefit."""
+    """Every quarter-wage input drops to zero, and so do base-period hours
+    where HOURS_ROUTES names them, with the fixture's base-period wages or
+    high ones. Weekly earnings drop to zero, so a fixture's partial earnings
+    cannot hide a full weekly benefit."""
     fixture = require_fixture(program)
     inputs = fixture["inputs"]
     for role in ("base_period", "high_quarter"):
@@ -839,11 +885,9 @@ def test_contradictory_wage_inputs_pay_nothing(program, scenario, tax_benefit_sy
             f"{fixture['file']}: {fixture['case']} sets no positive "
             f"{program[role]}, so it cannot test contradictory wage inputs."
         )
-    zeroed = (
-        program["high_quarter"]
-        + program["other_quarters"]
-        + program["base_period_hours"]
-    )
+    zeroed = program["high_quarter"] + program["other_quarters"]
+    if program["id"] in HOURS_ROUTES:
+        zeroed += program["base_period_hours"]
     changes = {name: 0 for name in zeroed}
     changes[program["weekly_earnings"]] = 0
     if scenario == HIGH_WAGES:
@@ -980,15 +1024,23 @@ def test_weekly_hours_never_raise_the_payment(program, tax_benefit_system):
 
 @pytest.mark.parametrize("program", programs_with("maximum"))
 def test_annual_benefit_reaches_the_maximum_benefit_amount(program, tax_benefit_system):
-    require_fixture(program)
+    fixture = require_fixture(program)
     claim = {
         **CAP_CLAIMS.get(program["id"], {}),
         **program["dependents"],
         program["weekly_earnings"]: 0,
         program["weeks"]: FULL_YEAR_WEEKS,
     }
+    # The fixture's own wages and earnings over the same weeks, checked
+    # against the upper bound only.
+    variables = tax_benefit_system.variables
+    own = {
+        name: fixture["inputs"].get(name, variables[name].default_value)
+        for name in claim
+    }
+    own.update({**program["dependents"], program["weeks"]: FULL_YEAR_WEEKS})
     names = [program["benefit"], program["maximum"], program["eligibility"]]
-    values = calculate(tax_benefit_system, program, names, [claim])
+    values = calculate(tax_benefit_system, program, names, [claim, own])
     # Its own Simulation, since the lifted maximum overrides a formula.
     lifted = calculate(
         tax_benefit_system,
@@ -997,6 +1049,11 @@ def test_annual_benefit_reaches_the_maximum_benefit_amount(program, tax_benefit_
         [{**claim, program["maximum"]: UNCAPPED}],
     )[program["benefit"]]
     assert not nonfinite({**values, "uncapped": lifted}), (values, lifted)
+    own_benefit, own_maximum = (values[name][1] for name in names[:2])
+    assert own_benefit <= own_maximum + TOLERANCE, (
+        f"{program['benefit']} pays {own_benefit} over {FULL_YEAR_WEEKS} weeks "
+        f"with {own}, above its {program['maximum']} of {own_maximum}."
+    )
     benefit, maximum, eligible = (values[name][0] for name in names)
     uncapped = lifted[0]
     assert eligible, f"{program['eligibility']} is false for {claim}."
@@ -1011,7 +1068,7 @@ def test_annual_benefit_reaches_the_maximum_benefit_amount(program, tax_benefit_
         f"Without its {program['maximum']} of {maximum}, {program['benefit']} "
         f"pays {uncapped}, so the cap does not bind; see CAP_CLAIMS."
     )
-    assert benefit >= maximum - CAP_ROUNDING, (
+    assert benefit >= maximum - CAP_ROUNDING.get(program["id"], TOLERANCE), (
         f"{program['benefit']} pays {benefit}, below its {program['maximum']} "
         f"of {maximum}, though {uncapped} without it."
     )
