@@ -1,0 +1,57 @@
+# Wisconsin Statutes §§ 108.05(9) and 108.06(1).
+
+# DWD Employer Handbook (UCB-201-P), file page 7:
+# https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=7
+# 4% × $4,000 = $160. The smaller of 26 × $160 = $4,160 and
+# 40% × $10,000 = $4,000 is $4,000.
+- name: The DWD employer handbook example is limited by base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 4_000
+        wi_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_maximum_benefit_amount: 4_000
+
+# 4% × $4,000 = $160. The smaller of 26 × $160 = $4,160 and
+# 40% × $10,002.49 = $4,000.996 rounds down to $4,000.
+- name: The base-period wage cap rounds down to a whole dollar
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 4_000
+        wi_ui_base_period_wages: 10_002.49
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_maximum_benefit_amount: 4_000
+
+# 4% × $9,250 = $370. The smaller of 26 × $370 = $9,620 and
+# 40% × $30,000 = $12,000 is $9,620.
+- name: The maximum weekly benefit times 26 limits the claim balance
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 9_250
+        wi_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_maximum_benefit_amount: 9_620
