@@ -36,3 +36,24 @@
     il_liheap: [910, 0, 0]
     il_ihwap_categorically_eligible: [true, false, false]
     il_ihwap_eligible: [true, false, false]
+
+- name: PY2027 eligible Illinois households receive the full matrix TOTAL as their LIHEAP benefit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IL, IL]
+    age: [40, 40]
+    irs_gross_income: [0, 0]
+    heating_type: [NATURAL_GAS, ELECTRICITY]
+    il_liheap_electricity_provider: [AMEREN_ILLINOIS, AMEREN_ILLINOIS]
+    il_liheap_natural_gas_provider: [AMEREN_ILLINOIS, UNSPECIFIED]
+    heating_expense: [800, 500]
+  output:
+    # Zero income is bracket 1 (0% to 50%) and passes the income test.
+    # "LIHEAP first for Electric (Ameren)" page, size 1:
+    # LID NAT.GAS/OTHER PRIMARY 122 + SECONDARY 1_062 = TOTAL 1_184, not
+    # capped at the 800 gas bill; All ELEC. TOTAL 910, not capped at the
+    # 500 electric bill. No crisis payment, so the benefit is the TOTAL.
+    il_liheap_income_bracket: [1, 1]
+    il_liheap_eligible: [true, true]
+    il_liheap: [1_184, 910]
