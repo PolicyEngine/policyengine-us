@@ -1,0 +1,49 @@
+# 89 Ill. Adm. Code 120.70(b)(1)(C) requires SSI income.
+# https://www.dhs.state.il.us/page.aspx?item=18693
+- name: High-income SSI nonrecipient is not eligible via SSI
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: 67
+        # SSI countable earnings: ($5,000 - $85) / 2 = $2,457.50/month,
+        # above the $994 monthly federal benefit rate in 2026.
+        # https://www.ssa.gov/oact/ssir/SSI26/III_ProgramDescription.html
+        employment_income: 60000
+        is_ssi_aged_blind_disabled: true
+        meets_ssi_resource_test: true
+        immigration_status: CITIZEN
+        medicare_quarters_of_coverage: 40
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    is_ssi_eligible: [true]
+    ssi: [0]
+    il_smib_categorical_eligible: [false]
+    msp_eligible: [false]
+    il_smib_eligible: [false]
+    il_smib_person: [0]
+    il_smib: [0]
+
+- name: Person who does not take up SSI is not eligible via SSI
+  period: 2026-01
+  input:
+    age: 67
+    is_ssi_aged_blind_disabled: true
+    meets_ssi_resource_test: true
+    immigration_status: CITIZEN
+    takes_up_ssi_if_eligible: false
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    state_code: IL
+  output:
+    is_ssi_eligible: true
+    # The full 2026 SSI payment would be $994 if taken up.
+    ssi_if_takes_up: 994
+    ssi: 0
+    il_smib_categorical_eligible: false

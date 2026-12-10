@@ -15,6 +15,7 @@ class il_smib_eligible(Variable):
     reference = (
         "https://www.ilga.gov/commission/jcar/admincode/089/089001200D00700R.html",
         "https://www.dhs.state.il.us/page.aspx?item=18685",
+        "https://www.dhs.state.il.us/page.aspx?item=18693",
     )
     defined_for = StateCode.IL
 
@@ -23,6 +24,6 @@ class il_smib_eligible(Variable):
         is_medicare = person("is_medicare_eligible", period.this_year)
         # Check categorical eligibility (AABD, TANF, SSI)
         categorical_eligible = person("il_smib_categorical_eligible", period)
-        # Note: QMB/SLMB/QI eligibility will come from MSP when that PR merges
-        # For now, categorical eligibility is the primary path
-        return is_medicare & categorical_eligible
+        # 89 Ill. Adm. Code 120.70(b)(1)(D)-(F): QMB, SLIB (SLMB), QI-1.
+        msp_eligible = person("msp_eligible", period)
+        return is_medicare & (categorical_eligible | msp_eligible)
