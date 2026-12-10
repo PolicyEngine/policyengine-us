@@ -206,3 +206,86 @@
     # Gross: max(1087-700, 0) = $387
     # Cash benefit: max(387-445, 0) = $0 (food subtraction floor hit)
     mn_mfip: 0
+
+- name: SSDI above the individual SSI maximum reduces the cash grant.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 30
+        is_disabled:
+          2026: true
+        social_security_disability:
+          2026: 12_600
+      child:
+        age:
+          2026: 8
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      household:
+        members: [adult, child]
+        state_code:
+          2026: MN
+  output:
+    # Countable SSDI: $12,600 / 12 - $994 = $56.
+    # Cash grant: $1,114 - $56 - $453 = $605.
+    mn_mfip_countable_unearned_income: 56
+    mn_mfip_countable_income_for_eligibility: 56
+    mn_mfip: 605
+
+- name: Court-ordered child support paid reduces workers compensation income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 30
+        workers_compensation: 3_000
+        child_support_expense: 1_200
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      household:
+        members: [adult, child]
+        state_code: MN
+  output:
+    # Countable income: $3,000 / 12 - $1,200 / 12 = $150.
+    # Cash grant: $1,114 - $150 - $453 = $511.
+    mn_mfip_countable_income_for_eligibility: 150
+    mn_mfip: 511
+
+- name: Child support paid uses the payer's earned income first and cannot offset another member's income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer:
+        age: 30
+        employment_income_before_lsr: 12_000
+        workers_compensation: 600
+        child_support_expense: 7_200
+      other_adult:
+        age: 30
+        workers_compensation: 3_600
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [payer, other_adult, child]
+    households:
+      household:
+        members: [payer, other_adult, child]
+        state_code: MN
+  output:
+    # The payer has ($1,000 - $65) / 2 = $467.50 countable earned
+    # and $50 unearned. The $600 paid offsets both, leaving the other
+    # adult's $300 unearned. Cash grant: $1,430 - $300 - $652 = $478.
+    mn_mfip_countable_income_for_eligibility: 300
+    mn_mfip: 478
