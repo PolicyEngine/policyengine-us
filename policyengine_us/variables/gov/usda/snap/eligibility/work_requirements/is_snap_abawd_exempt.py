@@ -18,7 +18,7 @@ class is_snap_abawd_exempt(Variable):
         "work-activity compliance test on top of this exemption set; the "
         "Medicaid community engagement pass-through uses the negation of this "
         "variable to capture people subject only to the ABAWD requirement "
-        "(e.g. post-HR1 adults aged 60-64, who are exempt from the general "
+        "(e.g. post-HR1 adults aged 60-65, who are exempt from the general "
         "SNAP work requirement but subject to the ABAWD time limit)."
     )
     reference = (
@@ -105,7 +105,10 @@ class is_snap_abawd_exempt(Variable):
         in_good_faith_window = person(
             "is_snap_abawd_in_good_faith_exemption_window", period
         )
-        retained_age_exempt = age >= p.good_faith_exemption.retained_age_minimum
+        retained = p.good_faith_exemption
+        retained_age_exempt = (age >= retained.retained_age_minimum) & (
+            age < retained.retained_age_upper_bound
+        )
         window_exempt = (
             post_hr1_exempt
             | retained_age_exempt

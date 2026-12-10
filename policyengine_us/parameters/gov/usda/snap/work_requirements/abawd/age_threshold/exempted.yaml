@@ -10,8 +10,8 @@ metadata:
       href: https://www.law.cornell.edu/cfr/text/7/273.24#c_1
     - title: SNAP Work Requirements
       href: https://www.fns.usda.gov/snap/work-requirements
-    - title: Fiscal Responsibility Act of 2023, Section 311 - ABAWD Age Phase-In
-      href: https://www.fns.usda.gov/snap/provisions-fiscal-responsibility-act-2023
+    - title: "Public Law 118-5, Section 311(a)(1) and (b) - ABAWD Age Phase-In #page 28-29"
+      href: https://www.congress.gov/118/plaws/publ5/PLAW-118publ5.pdf#page=28
     - title: Public Law 119-21, Section 10102(a) - Modifications to SNAP ABAWD Requirements
       href: https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11
     - title: 7 U.S.C. 2015(o)(3) - ABAWD Time Limit Exceptions
@@ -27,9 +27,15 @@ brackets:
       1997-03-01: false
   - threshold:
       1997-03-01: 50
-      2023-09-01: 51
-      2023-10-01: 53
-      2024-10-01: 55
-      2025-07-04: 65
+      # Candidate: us:snap-abawd-upper-age-wording
+      # P.L. 118-5 section 311 exempts people over 51, 53, and 55 in
+      # successive phases. This scale takes completed years and includes
+      # the threshold, so the exemption starts at the next birthday.
+      2023-09-01: 52
+      2023-10-01: 54
+      2024-10-01: 56
+      # Candidate: us:snap-abawd-hr1-upper-age-wording
+      # P.L. 119-21 section 10102(a) uses the same wording for age 65.
+      2025-07-04: 66
     amount:
       1997-03-01: true

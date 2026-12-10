@@ -1,0 +1,7 @@
+Source: https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22944.htm
+Location: 91 FR 72453, November 10, 2026, proposed 7 CFR 273.24(c)(1)
+Extraction: Excerpt from the official HTML text with leading indentation removed.
+
+(c) Exceptions. The time limit does not apply to an individual if
+he or she is:
+(1) Under 18 or 65 years of age or older;
