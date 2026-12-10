@@ -6641,6 +6641,9 @@ candidates:
   - kind: regulation
     citation: HAR 17-1717-10(a), amended 11/10/2016, PDF page 3
     url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1717-PARENTCARETAKER-RELATIVE-Final-10-31-16-1.pdf#page=3
+  - kind: regulation
+    citation: HAR 17-1717-1 and 17-1717-10(a)(1) as adopted, effective 09/30/2013, PDF pages 2-3
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1717-PARENTCARETAKER-RELATIVE-06.06.13-Final.pdf#page=2
   - kind: plan
     citation: Hawaii approved state plan S25 (HI-13-0007-MM1), approved 09/13/2013, effective 01/01/2014
     url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=14
@@ -6657,19 +6660,23 @@ candidates:
   example: A Hawaii parent whose only child is an 18-year-old who has left school is in the parent group under HAR
     17-1717-10 and is not under S25.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
+    - https://github.com/PolicyEngine/policyengine-us/pull/12047
   state: ruled
-  note: 'From pull request 11889 PolicyEngine sets Hawaii''s student option to true, as S25 elects it, and keeps
-    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
-    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
-    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
-    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
-    year from 2014.'
+  note: 'PolicyEngine follows HAR 17-1717-10(a): Hawaii''s age limit is 19 from 2014, so any child under 19 is a dependent
+    child, whether or not an 18-year-old attends school. The student option stays true, as S25 elects it, and adds no
+    one while the age limit is 19. Ruled 2026-12-09 by the project lead: the student option follows S25 (pull request
+    11889) and the plain age follows the state text, 19 (pull request 12047). The rule as
+    adopted effective 09/30/2013 set no age in 17-1717-10(a)(1), which required that the child be "enrolled in
+    Medicaid", but 17-1717-1 described the group as caretakers "living with a child under age nineteen"; the 11/10/2016
+    amendment put "under age nineteen years" in 17-1717-10(a). The model applies 19 to every year from 2014 and does not
+    model the 2013 enrollment condition. Case 12 of is_parent_for_medicaid_nfc.yaml pins this reading.'
 - id: us-il:medicaid-parent-student-option
   program: medicaid
   years:
@@ -6853,6 +6860,9 @@ candidates:
   - kind: statute
     citation: Minn. Stat. 256B.055, subdivision 3a
     url: https://www.revisor.mn.gov/statutes/cite/256B.055
+  - kind: statute
+    citation: Laws of Minnesota 2013, chapter 108, article 1, section 9
+    url: https://www.revisor.mn.gov/laws/2013/0/Session+Law/Chapter/108/
   - kind: manual
     citation: Minnesota Health Care Programs Eligibility Policy Manual 2.2.2.1, published 06/03/2026
     url: https://hcopub.dhs.state.mn.us/epm/2_2_2_1.htm
@@ -6872,19 +6882,23 @@ candidates:
   example: A Minnesota parent whose only child is an 18-year-old who has left school is in the parent group under
     subdivision 3a and is not under S25.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
+    - https://github.com/PolicyEngine/policyengine-us/pull/12047
   state: ruled
-  note: 'From pull request 11889 PolicyEngine sets Minnesota''s student option to true, as S25 elects it, and keeps
-    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
-    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
-    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
-    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
-    year from 2014.'
+  note: 'PolicyEngine follows Minn. Stat. 256B.055, subdivision 3a: Minnesota''s age limit is 19 from 2014, so any child
+    under 19 is a dependent child, whether or not an 18-year-old attends school. The student option stays true, as S25
+    elects it, and adds no one while the age limit is 19. Ruled 2026-12-09 by the project lead: the student option
+    follows S25 (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Laws 2013,
+    chapter 108, article 1, section 9 put "under the age of 19" into subdivision 3a in place of "under the age of 18,
+    or age 18 if a full-time student in a secondary school", and is "effective January 1, 2014, or upon federal
+    approval, whichever is later", so the model applies this reading from 2014. Whether that federal approval
+    condition was met was not checked. Cases 13 and 15 of is_parent_for_medicaid_nfc.yaml pin this reading.'
 - id: us-mt:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -6916,19 +6930,22 @@ candidates:
   example: A Montana parent whose only child is an 18-year-old who has left school is in the parent group under
     ARM 37.82.701 and is not under S25.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
+    - https://github.com/PolicyEngine/policyengine-us/pull/12047
   state: ruled
-  note: 'From pull request 11889 PolicyEngine sets Montana''s student option to true, as S25 elects it, and keeps
-    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
-    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
-    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
-    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
-    year from 2014.'
+  note: 'PolicyEngine follows ARM 37.82.701(1)(k) and FMA 201-1: Montana''s age limit is 19 from 2014, so any child under 19
+    is a dependent child, whether or not an 18-year-old attends school. The student option stays true, as S25 elects it,
+    and adds no one while the age limit is 19. Ruled 2026-12-09 by the project lead: the student option follows S25
+    (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Only
+    the current texts were read (the rule as last amended effective 09/21/2024, and FMA 201-1 effective 07/01/2016), and
+    the model applies the same reading to every year from 2014. ARM 37.82.701(1)(k) also requires that the child be
+    eligible for Medicaid, which the model does not apply. Case 14 of is_parent_for_medicaid_nfc.yaml pins this reading.'
 - id: us-nv:medicaid-parent-dependent-child-age
   program: medicaid
   years:

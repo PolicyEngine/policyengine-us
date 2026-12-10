@@ -760,3 +760,111 @@
     is_parent_for_medicaid_nfc: [true, false]
     medicaid_category: [PARENT, OLDER_CHILD]
     is_medicaid_eligible: [true, true]
+
+# Hawaii covers a caretaker of any child under 19 with no student
+# condition (HAR 17-1717-10(a)), so an 18-year-old who has left school
+# is a dependent child. Part-time work: 20 hours a week at Hawaii's 2026
+# minimum wage of $16.00 (20 x 52 x 16 = $16,640). $16,640 / $24,890
+# (2026 Hawaii poverty guideline for two) = 66.9%, at or below Hawaii's
+# 1.10 parent limit and 3.13 older-child limit.
+- name: Case 12, a Hawaii parent whose only child is an 18-year-old who is not a student qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 16_640
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student]
+    households:
+      household:
+        members: [parent, non_student]
+        state_code: HI
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+# Minnesota covers a caretaker relative of any child under 19 with no
+# student condition (Minn. Stat. 256B.055, subd. 3a). Full-time work at
+# Minnesota's 2026 minimum wage of $11.41 (2,080 x 11.41 = $23,732.80).
+# $23,732.80 / $21,640 (2026 poverty guideline for two) = 109.7%, at or
+# below Minnesota's 1.38 parent limit and 2.80 older-child limit.
+- name: Case 13, a Minnesota parent whose only child is an 18-year-old who is not a student qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 23_732.8
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student]
+    households:
+      household:
+        members: [parent, non_student]
+        state_code: MN
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+# Montana covers a caretaker relative of any child under 19 with no
+# student condition (ARM 37.82.701(1)(k); FMA 201-1). Part-time work: 10
+# hours a week at Montana's 2026 minimum wage of $10.85 (10 x 52 x 10.85
+# = $5,642). $5,642 / $21,640 (2026 poverty guideline for two) = 26.1%,
+# at or below Montana's 0.29 parent limit and 1.48 older-child limit.
+- name: Case 14, a Montana parent whose only child is an 18-year-old who is not a student qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 5_642
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student]
+    households:
+      household:
+        members: [parent, non_student]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+# Minnesota's limit is "under the age of 19" (Minn. Stat. 256B.055,
+# subd. 3a), so a 19-year-old is not a dependent child. The student
+# option covers 18-year-olds only, so full-time study does not change
+# that. Same parent and wages as Case 13.
+- name: Case 15, a Minnesota parent whose only child is a 19-year-old full-time student does not meet the parent criteria.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 23_732.8
+      student:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: MN
+  output:
+    is_parent_for_medicaid_nfc: [false, false]
