@@ -4837,6 +4837,62 @@ candidates:
     the same checklist. The ruling covers VA benefits, general assistance, minors'' earnings and id_aabd; Part B netting
     under plan 1.9 and miscellaneous_income, pfml_benefits, life_insurance_benefits, gi_cash_assistance and capital_gains,
     which stay uncounted, are unchanged and outside it.'
+- id: us-id:ui-base-period-wage-ratio
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Idaho require a claimant's total base-period wages, or the wages in the base-period quarters other than the high quarter, to reach 1.25 times high-quarter wages?
+  sources:
+  - kind: statute
+    citation: Idaho Code § 72-1367(1)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1367/
+  - kind: guidance
+    citation: Idaho Department of Labor, Unemployment insurance (UI) facts, March 2026, page 1
+    url: https://www.labor.idaho.gov/wp-content/uploads/2026/07/UI-facts.pdf#page=1
+  - kind: guidance
+    citation: Idaho Department of Labor, Monetary eligibility requirements FAQ
+    url: https://www.labor.idaho.gov/Unemployment-Benefits/Monetary-Eligibility/
+  readings:
+    statute: An eligible individual "shall have total base period wages of at least one and one-quarter (1 1/4) times his high quarter wages."
+    other: The March 2026 facts sheet says "Your total earnings for all other quarters must equal at least 1.25 times your highest quarterly earnings." The department's FAQ follows the statute.
+  example: High-quarter wages of $1,872 and base-period wages of $2,340 pass the statute's test ($1,872 × 1.25 = $2,340). Under the facts sheet the other quarters hold $468, short of $2,340, and the claimant would need $4,212 in base-period wages.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/id/dol/unemployment_insurance/eligibility/base_period_high_quarter_multiplier.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12137
+  state: ruled
+- id: us-id:ui-maximum-weekly-benefit-percent
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Idaho cap the weekly benefit at 55% or at 60% of the state average weekly wage?
+  sources:
+  - kind: statute
+    citation: Idaho Code § 72-1367(2)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1367/
+  - kind: guidance
+    citation: Idaho Department of Labor, Unemployment insurance (UI) facts, March 2026, page 1
+    url: https://www.labor.idaho.gov/wp-content/uploads/2026/07/UI-facts.pdf#page=1
+  - kind: policy
+    citation: Idaho Department of Labor, Administrative Order No. 683 (Nov. 6, 2025)
+    url: https://www.labor.idaho.gov/wp-content/uploads/2024/12/AO.683.pdf#page=1
+  readings:
+    statute: The maximum weekly benefit amount "shall be fifty-five percent (55%) of the state average weekly wage paid by covered employers for the preceding calendar year." Administrative Order No. 683 applies that rate to set $624.00 for new claims filed from the first full week of January 2026.
+    other: The March 2026 facts sheet says "You may be eligible for up to 60% of the state’s average wage."
+  example: High-quarter wages of $20,000 give $769.23, rounded down to $769. The statute's 55% cap, $624 for 2026, limits the weekly benefit to $624. At 60% of the order's $1,135.33 average weekly wage, the cap would be about $681.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui_weekly_benefit_amount.py
+    - policyengine_us/parameters/gov/states/id/dol/unemployment_insurance/wba/maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12137
+  state: ruled
 - id: us-il:2022-rebate-claimed-vs-claimable
   program: income-tax
   years:
