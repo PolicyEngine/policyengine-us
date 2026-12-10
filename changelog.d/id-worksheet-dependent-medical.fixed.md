@@ -1,0 +1,1 @@
+Use the Schedule A medical deduction and premium amounts on Idaho's Form 39R health insurance worksheet. Distinguish bills dependents paid from bills filers paid for them, count dependent payments once for North Dakota's renter refund, and use filer-paid amounts for New Jersey's separate deduction and Missouri's premium subtraction.

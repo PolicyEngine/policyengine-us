@@ -35,13 +35,15 @@ class nd_renters_refund_income(Variable):
         "the federal subtotal: by the federal formula, or as supplied with a "
         "caller's subtotal in itemized_medical_expenses_applied_exclusion. For "
         "a supplied subtotal, include an explicit applied exclusion if any "
-        "premiums were already deducted. Set itemized_medical_expenses_filer_only "
-        "if the subtotal excludes dependent-paid health premiums. Premium inputs use payer "
-        "attribution: each person reports premiums that person paid, including "
-        "family coverage regardless of whom it covers. The federal subtotal "
-        "counts the head's and spouse's health insurance premiums. North "
-        "Dakota also counts medical expenses paid by dependents, restoring "
-        "their health insurance premiums when the subtotal excludes them."
+        "premiums were already deducted. Premium inputs record the payer, "
+        "including family coverage regardless of whom it covers. Under "
+        "NDCC 57-02-08.1(5)(c), the formula restores the applicant's "
+        "dependents' payments to a derived subtotal or a supplied subtotal "
+        "identified by itemized_medical_expenses_is_schedule_a. A positive "
+        "applied exclusion alone does not establish that dependent payments "
+        "are omitted. A supplied subtotal defaults to including those payments. "
+        "The itemized_medical_expenses_filer_only input restores dependent-paid "
+        "health premiums when a supplied subtotal excludes those premiums."
     )
 
     def formula(tax_unit, period, parameters):
@@ -115,17 +117,14 @@ class nd_renters_refund_income(Variable):
         net_losses = max_(-filers_net_gain, 0) + dependents_net_losses
         # Restore premiums excluded from the federal subtotal (computed, or
         # supplied with a caller's subtotal).
-        medical_expenses = add(
-            tax_unit,
-            period,
-            [
-                "itemized_medical_expenses",
-                "itemized_medical_expenses_applied_exclusion",
-            ],
+        applied_exclusion = tax_unit(
+            "itemized_medical_expenses_applied_exclusion", period
         )
-        # NDCC 57-02-08.1(5)(c) includes costs paid by the applicant or
-        # their dependents. A legacy supplied subtotal already reflects
-        # those payments, even when the individual premiums are supplied.
+        medical_expenses = (
+            tax_unit("itemized_medical_expenses", period) + applied_exclusion
+        )
+        # NDCC 57-02-08.1(5)(c) includes costs paid by the applicant or their
+        # dependents. Restore only payments omitted from the subtotal.
         dependent_premiums = tax_unit.sum(
             where(
                 is_dependent,
@@ -133,15 +132,22 @@ class nd_renters_refund_income(Variable):
                 0,
             )
         )
+        dependent_other_expenses = tax_unit(
+            "tax_unit_dependent_paid_other_medical_expenses", period
+        )
         if has_input_for_period(
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
-            dependent_premiums = where(
-                tax_unit("itemized_medical_expenses_filer_only", period),
-                dependent_premiums,
-                0,
-            )
-        medical_expenses = medical_expenses + dependent_premiums
+            # A reported exclusion does not establish whether dependent
+            # payments were omitted. Only the actual Schedule A marker
+            # identifies a supplied subtotal that omits all such payments.
+            schedule_a = tax_unit("itemized_medical_expenses_is_schedule_a", period)
+            filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
+            dependent_premiums = where(schedule_a | filer_only, dependent_premiums, 0)
+            dependent_other_expenses = where(schedule_a, dependent_other_expenses, 0)
+        medical_expenses = (
+            medical_expenses + dependent_premiums + dependent_other_expenses
+        )
         return max_(
             add(tax_unit, period, p.income_sources)
             + net_losses

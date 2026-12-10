@@ -395,15 +395,16 @@ def _nj_simulation(members, reference_system):
     ]
 )
 @given(members=nj_units)
-def test_nj_excludes_dependents_own_premiums_and_deductions(reference_system, members):
+def test_nj_counts_the_filers_paid_costs(reference_system, members):
     simulation = _nj_simulation(members, reference_system)
     parent_paid = np.array([parent_premiums for parent_premiums, _ in members])
     other = np.array([sum(person["other"] for person in unit) for _, unit in members])
     nj_deduction = simulation.calculate("nj_medical_expense_deduction", PERIOD)
 
-    # Worksheet F lines 1 and 5 exclude the dependents' own premiums and
-    # their separate deductions.
-    # https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=25
+    # Worksheet F line 1 counts the parent's premiums and the other bills
+    # assumed paid by the parent. Line 5 uses the parent's own deduction,
+    # which is zero here.
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
     np.testing.assert_array_equal(nj_deduction, parent_paid + other)
 
 
@@ -418,7 +419,9 @@ state_expenses = st.fixed_dictionaries(
         "age": st.sampled_from([64, 65, 80]),
         "filing_status": st.sampled_from(["SINGLE", "JOINT", "SEPARATE"]),
         "dependent_elsewhere": st.booleans(),
-        "subtotal_mode": st.sampled_from(["derived", "supplied", "subtotal_only"]),
+        "subtotal_mode": st.sampled_from(
+            ["derived", "supplied", "subtotal_only", "schedule_a"]
+        ),
         "subtotal": st.one_of(
             st.integers(0, 100_000), st.sampled_from([27_999, 28_000, 28_001])
         ),
@@ -475,7 +478,8 @@ def _state_simulation(cases, reference_system, with_se_deduction):
     for case_index, case in enumerate(cases):
         joint = case["filing_status"] == "JOINT"
         person_indices = [0, 1, 2] if joint else [0, 2]
-        subtotal_only = case["subtotal_mode"] == "subtotal_only"
+        subtotal_mode = case["subtotal_mode"]
+        subtotal_only = subtotal_mode == "subtotal_only"
         premiums = [0 if subtotal_only else case["premiums"][i] for i in person_indices]
         other = [0 if subtotal_only else case["other"][i] for i in person_indices]
         deduction = case["deduction"] if with_se_deduction else 0
@@ -485,12 +489,14 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         excluded = min(filer_premiums, max(0, deduction))
         # What the filers paid: their premiums and every member's other costs.
         filer_gross = filer_premiums + sum(other)
-        supplied = case["subtotal_mode"] != "derived"
-        # Caller subtotals are independent of their component inputs and SE
-        # deduction. North Dakota restores dependent premiums only on
-        # the computed path; the supplied path uses the legacy paid subtotal.
+        supplied = subtotal_mode != "derived"
+        nd_schedule_a = subtotal_mode == "schedule_a"
+        # A supplied legacy paid subtotal includes dependent premiums. Only
+        # derived and marked Schedule A totals need those premiums restored.
         filer_base = case["subtotal"] if supplied else filer_gross
-        nd_base = case["subtotal"] if supplied else filer_gross + dependent_premiums
+        nd_base = filer_base
+        if not supplied or nd_schedule_a:
+            nd_base += dependent_premiums
         senior_eligible = case["age"] >= 65 and filer_base >= 28_000
         senior_exemption_eligible = case["age"] >= 65 and filer_base > 28_000
         denominator = 2 if case["filing_status"] == "SEPARATE" else 1
@@ -544,6 +550,8 @@ def _state_simulation(cases, reference_system, with_se_deduction):
             }
             if supplied:
                 tax_unit["itemized_medical_expenses"] = {PERIOD: case["subtotal"]}
+                if state == "ND" and nd_schedule_a:
+                    tax_unit["itemized_medical_expenses_is_schedule_a"] = {PERIOD: True}
             tax_units[unit_name] = tax_unit
             spm_units[unit_name] = {"members": names, "tanf": {PERIOD: 0}}
             households[unit_name] = {"members": names, "state_code": {PERIOD: state}}

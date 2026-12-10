@@ -9,10 +9,11 @@ class id_itemized_deductions(Variable):
     definition_period = YEAR
     reference = (
         "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-01-2023.pdf#page=8",
-        "https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_09-23-2021.pdf",
+        "https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_09-23-2021.pdf#page=1",
         "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/",  # Idaho Code 63-3022 (subtractions/itemized framework)
         "https://tax.idaho.gov/wp-content/uploads/forms/EFO00088/EFO00088_03-02-2026.pdf#page=13",  # Idaho Form 39R - Additions and Subtractions instructions (foreign-tax addback rule)
-        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",  # P.L. 119-21, sec. 70111 (IRC 68, from 2026)
+        # PDF pages 94-95 (P.L. 119-21, sec. 70111, IRC 68 from 2026).
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=94",
     )
     defined_for = StateCode.ID
 
@@ -43,8 +44,8 @@ class id_itemized_deductions(Variable):
         )
         medical_adjustment = federal_medical - claimant_medical
 
-        # Correct the medical component of derived itemized totals as well as
-        # premium overlap, so dependent-paid costs do not remain deducted here.
+        # In a derived total, an explicit Idaho medical deduction can replace
+        # the Schedule A amount used by default.
         limitation_adjustment = 0
         p = parameters(period).gov.irs.deductions.itemized.limitation
         if p.applies and p.obbb.applies:
