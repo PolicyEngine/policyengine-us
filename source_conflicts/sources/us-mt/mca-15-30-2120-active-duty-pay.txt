@@ -1,0 +1,14 @@
+Source: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+Retrieved: 2026-11-29 (America/New_York)
+Source HTML SHA-256: f29230ae57d1a4aa86f23b11e7724fd557b4d30bc0f68aa25a860fa89eabcbca
+Montana Code Annotated § 15-30-2120(3) and (3)(c)(i)–(ii). Excerpts extracted with pandoc 3.1.11.1, from HTML to plain text.
+
+(3) To the extent they are included as income or gain or not already excluded as a deduction or expense in determining federal taxable income, the following are subtracted from federal taxable income:
+
+(c) (i) salary received from the armed forces by residents of Montana who are serving on active duty in the regular armed forces and who entered into active duty from Montana;
+
+(ii) the salary received by residents of Montana for active duty in the national guard. For the purposes of this subsection (3)(c)(ii), "active duty" means duty performed under an order issued to a national guard member pursuant to:
+
+(A) Title 10, U.S.C.; or
+
+(B) Title 32, U.S.C., for a homeland defense activity, as defined in 32 U.S.C. 901, or a contingency operation, as defined in 10 U.S.C. 101, and the person was a member of a unit engaged in a homeland defense activity or contingency operation.
