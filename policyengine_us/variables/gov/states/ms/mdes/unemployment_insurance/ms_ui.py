@@ -35,7 +35,11 @@ class ms_ui(Variable):
     "may be considered 'unemployed'" but "would be required to report the
     gross amount of the voluntary payments to be treated as wages"; count such
     a week only if it qualifies with those payments included in
-    ms_ui_gross_weekly_earnings. The earnings input describes one
+    ms_ui_gross_weekly_earnings. S.B. 2124 (2021 Regular Session) § 1 added
+    these voluntary-payment sentences, and R(1)'s sentence counting payments
+    "in lieu of the employee's regular wages" as wages, effective July 1,
+    2021; how earlier law treated such payments is not modeled. The earnings
+    input describes one
     representative week of that unemployment, applied to every claimed week,
     so the waiting week and each paid week carry the same earnings; claims
     whose weeks have different earnings are not modeled. MDES Regulation
@@ -54,7 +58,7 @@ class ms_ui(Variable):
     as designated by the employer," who "does not receive full compensation in
     line with his or her standard hours or salary" "may be eligible for
     unemployment insurance benefits as partially unemployed for the wages they
-    are missing". Q(4) does not repeat Q(3)'s specified-period and
+    are missing". Q(4) does not carry Q(3)'s specified-period and
     no-separation conditions. Count a week that qualifies under Q(4) in
     weeks_unemployed and enter the leave pay in ms_ui_gross_weekly_earnings.
     Q(5): "Any individual on official administrative leave is required to
