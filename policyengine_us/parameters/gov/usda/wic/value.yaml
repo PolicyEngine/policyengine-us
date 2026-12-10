@@ -62,9 +62,13 @@ INFANT_0_3_FULLY_FORMULA_FED:
 INFANT_4_5_FULLY_FORMULA_FED:
   2018-01-01: 188.54
 INFANT_0_3_PARTIALLY_BREASTFED:
-  2018-01-01: 81.88
+  # USDA Table B.3 assigns months 0 and 1–3 to I-BF/FF-A and I-BF/FF-B.
+  # Weight their Table 4.2 costs by the adjusted infant shares in Table A.3:
+  # (81.88 * 0.5 + 119.73 * 4.3) / (0.5 + 4.3).
+  2018-01-01: 115.79
 INFANT_4_5_PARTIALLY_BREASTFED:
-  2018-01-01: 119.73
+  # USDA Table B.3 assigns months 4–5 to I-BF/FF-C. Cost from Table 4.2.
+  2018-01-01: 142.96
 INFANT_6_11_PARTIALLY_BREASTFED:
   2018-01-01: 135.79
 INFANT_0_5_FULLY_BREASTFED:
@@ -87,6 +91,5 @@ metadata:
   unit: currency-USD
   period: month
   reference:
-    - title: WIC Participant and Program Characteristics 2018 Food Packages and Costs Final Report
-      # More detailed values are on page 52.
+    - title: "WIC Participant and Program Characteristics 2018 Food Packages and Costs Final Report #page 51-52,66,72"
       href: https://fns-prod.azureedge.us/sites/default/files/resource-files/WICPC2018FoodPackage-1.pdf#page=51
