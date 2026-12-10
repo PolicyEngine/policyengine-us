@@ -37,7 +37,8 @@ def coverage_family_tier_enrollees(person, period):
     aca_ptc_slcsp prices the coverage family over these, and reuses slcsp
     only when neither these nor the Marketplace enrollees include anyone
     outside the tax family. aca_ptc_coverage_family_premium splits a shared
-    premium over Marketplace enrollment instead.
+    premium over Marketplace enrollment instead, unless aca_ptc_slcsp is
+    supplied.
     """
     state_code = person.household("state_code", period)
     return where(

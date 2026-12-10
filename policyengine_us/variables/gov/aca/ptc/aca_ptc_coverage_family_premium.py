@@ -108,12 +108,16 @@ def coverage_family_selected_plan_premium(
             out=np.full_like(annual_proxy, 1 / len(months)),
             where=annual_proxy > 0,
         )
-        # Both benchmarks price Marketplace enrollees, so they split the
-        # same policy. In Vermont aca_ptc_slcsp can count supplied premium
-        # payers instead, as slcsp does; the split keeps to enrollment.
-        coverage_family_benchmark = benchmark_premium(
-            tax_unit, month, parameters, member, enrolled
-        )
+        # A supplied aca_ptc_slcsp is the tax family's applicable benchmark.
+        # Otherwise both benchmarks price Marketplace enrollees, so they
+        # split the same policy; in Vermont aca_ptc_slcsp can count supplied
+        # premium payers instead, as slcsp does.
+        if has_input_for_period(sim, "aca_ptc_slcsp", month):
+            coverage_family_benchmark = tax_unit("aca_ptc_slcsp", month)
+        else:
+            coverage_family_benchmark = benchmark_premium(
+                tax_unit, month, parameters, member, enrolled
+            )
         other_benchmark = benchmark_premium(
             tax_unit, month, parameters, ~member, enrolled
         )
@@ -146,10 +150,11 @@ class aca_ptc_coverage_family_premium(Variable):
         "1.36B-3(h)(1) allocates the premium 'in proportion to the premiums "
         "for each taxpayer's applicable benchmark plan': the benchmark of the "
         "Marketplace enrollees in the tax family over that plus the benchmark "
-        "of the other enrollees, each priced as one family of its own. The "
-        "first equals aca_ptc_slcsp except in Vermont with supplied premium "
-        "payers, where aca_ptc_slcsp counts the payers as slcsp does; the "
-        "split keeps to enrollment on both sides. The whole premium is "
+        "of the other enrollees, each priced as one family of its own. A "
+        "supplied aca_ptc_slcsp stands for the first. Otherwise the first "
+        "equals aca_ptc_slcsp except in Vermont with supplied premium payers, "
+        "where aca_ptc_slcsp counts the payers as slcsp does; the split keeps "
+        "to enrollment on both sides. The whole premium is "
         "the coverage family's when every enrollee is in it, and none is when "
         "no enrollee is. Each month's share is applied to that month's "
         "premium before summing, including for bronze plans. A supplied annual "
