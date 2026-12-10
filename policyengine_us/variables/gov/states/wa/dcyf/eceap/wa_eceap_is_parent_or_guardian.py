@@ -40,17 +40,13 @@ class wa_eceap_is_parent_or_guardian(Variable):
         for parent in co_resident_parent_indices(person, period):
             in_family = applicant_age & (parent >= 0) & (unit[parent] == unit)
             linked_parent[parent[in_family]] = True
-            linked_children += np.bincount(
-                parent[parent >= 0], minlength=person.count
-            )
+            linked_children += np.bincount(parent[parent >= 0], minlength=person.count)
 
         without_ids = ~has_parent_ids(person, period)
         applicant_without_ids = applicant_age & without_ids
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         claimant = (
-            ~applicant_age
-            & head_or_spouse
-            & person.tax_unit.any(applicant_without_ids)
+            ~applicant_age & head_or_spouse & person.tax_unit.any(applicant_without_ids)
         )
 
         # PAO-44/45 apply to the applicant's parents, not just tax filers
@@ -71,9 +67,7 @@ class wa_eceap_is_parent_or_guardian(Variable):
                 & ~same_tax_unit
                 & applicant_without_ids[member]
             )
-            other_dependents += (
-                co_resident & same_tax_unit & unlinked_dependent[member]
-            )
+            other_dependents += co_resident & same_tax_unit & unlinked_dependent[member]
 
         # Do not infer the relationship if the parent has no unlinked children,
         # or if other unlinked dependents they claim explain their child count.
