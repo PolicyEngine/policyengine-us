@@ -1,3 +1,50 @@
+## [2.201.4] - 2026-12-10
+
+### Changed
+
+- For a borrower claimed as a tax dependent, compute the payment under the Repayment Assistance Plan (RAP) from the borrower's own adjusted gross income, not their family size, and under Income-Based Repayment (IBR), Pay As You Earn (PAYE), Income-Contingent Repayment (ICR) and the SAVE counterfactual from their own adjusted gross income and family size, instead of treating them as ineligible. Apply the small payment adjustments to the unrounded payment, and stop treating borrowers with a Direct Loan made on or after July 1, 2026 as eligible for IBR, PAYE and ICR.
+
+### Fixed
+
+- Sourced the Medicaid adult group child coverage age limit for every state, raising it from 19 to 21 in Alaska, Connecticut, the District of Columbia, Iowa, Maine, Maryland, Minnesota, New York, North Carolina, North Dakota, Ohio, Pennsylvania, Vermont and Virginia, and in Hawaii through 2016.
+
+
+## [2.201.3] - 2026-12-10
+
+### Fixed
+
+- Count SSI, TANF, Aid to the Aged, Blind or Disabled and veterans benefits, and Social Security and Railroad Retirement net of the Medicare premium, as Illinois LIHEAP income under 47 Ill. Adm. Code 100.30 and DCEO's plan and procedures manual, in place of IRS gross income.
+
+
+## [2.201.2] - 2026-12-10
+
+### Fixed
+
+- Count SSI, TANF, child support, veterans benefits and Social Security net of the Medicare premium as District of Columbia LIHEAP income, in place of IRS gross income, and make households with a SNAP, TANF or SSI recipient categorically eligible.
+- Count Washington LIHEAP veterans benefits as income from fiscal year 2027.
+
+
+## [2.201.1] - 2026-12-10
+
+### Fixed
+
+- Describe the Rest Python shard planner's per-shard bound as it works, and test that it stops at the first count within bounds, honors max_shards and keeps the old plan when no process passes the target.
+
+
+## [2.201.0] - 2026-12-10
+
+### Added
+
+- Record every state's Medicaid and CHIP coverage of undocumented residents, adding state-funded children's coverage in Colorado, Connecticut, Maine, Rhode Island, Vermont and Oregon (2018 to 2023), Vermont's pregnancy coverage, and Oregon's coverage at age 65 or older before July 2023. Vermont's coverage applies only to residents with no other health coverage. A child whom CHIP covers through a state-funded route gets no federal match.
+
+### Fixed
+
+- Medicaid's income limit for aged, blind, and disabled people who do not receive SSI now uses the whole-dollar monthly standard in Massachusetts (rounded up by regulation), Virginia, Florida and California from 2021 (rounded up as published), and Illinois from 2025 (cents dropped). Other states at 100% of the poverty guideline keep the exact amount.
+- Correct a test comment and two IT-653-I references in the New York pass-through entity tax credits.
+- Update Delaware LIHEAP heating maximums and minimums and the subsidized-housing flat benefit and rent ceiling to program year 2027 values.
+- Sourced every state's Medicaid parent group elections for the 18-year-old full-time student option and the any-adult caretaker relative option from its approved state plan page S25, turning the student option on in 28 states and the any-adult option on in 7.
+
+
 ## [2.200.1] - 2026-12-09
 
 ### Fixed

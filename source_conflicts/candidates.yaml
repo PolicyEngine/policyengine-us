@@ -4964,6 +4964,178 @@ candidates:
   state: ruled
   note: Ruled statute-first in October 2026; verify the incorporated dependency bar and annual questionnaire routing,
     including the 2026 draft.
+- id: us-il:liheap-cash-gifts
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Do cash gifts count as Illinois LIHEAP household income, as the state plan and the DCEO procedures manual
+    say, although 47 Ill. Adm. Code 100.30 lists gifts as not income?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Other Income" and "Non Countable Income" (PDF pages 61, 65)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=61
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 says "Income does not include the following", and the
+      list names "Gifts".
+    other: Plan 1.9 ticks "Cash gifts" in FY2026 and FY2027. The manual lists "Cash gifts" as income (PDF page 61) and
+      lists as not income only "Gifts in the form of non-cash assistance" (PDF page 65).
+  example: A household with $12,000 of wages and $3,000 of cash help from a relative has $12,000 of household income
+    under 47 Ill. Adm. Code 100.30 and $15,000 under the plan and the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: ruled
+  note: Ruled 2026-12-09 by the project lead for the state LIHEAP work, who is the author of PR 12053 - where the rule's exclusion list names an income type, the rule governs. The unearned source list
+    leaves out financial_assistance (cash help from friends or relatives outside the household), because the rule
+    names "Gifts". The plan's tick boxes are not in the PDF text layer; they were read from page images.
+- id: us-il:liheap-child-support-received
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does child support a household member receives count as Illinois LIHEAP household income under the gross
+    income definition of 47 Ill. Adm. Code 100.30, although the state plan and the DCEO procedures manual leave it out?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 7)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=7
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 7)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=7
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Non Countable Income" (PDF page 65)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=65
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 defines household income as "Gross income received by all
+      members of the household who are residing in the household at the time of application" and lists what "Income
+      does not include". Child support is not on that list.
+    other: Plan 1.9 leaves "Child support" empty in FY2026 and FY2027 while it ticks "Alimony". The manual lists as not
+      income "Child Support payments, whether received by the Payee or paid by the Payer, are not considered sources
+      of Income to be added to the payee income or deducted from the payer income".
+  example: A parent with $12,000 of wages and $6,000 of child support has $18,000 of household income under the rule's
+    gross income definition and $12,000 under the plan and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: ruled
+  note: Ruled 2026-12-09 by the project lead for the state LIHEAP work, who is the author of PR 12053 - where the rule's exclusion list names no income type, the plan and the manual decide. The unearned
+    source list leaves out child_support_received. The manual is the 2025 edition, hosted by the Illinois Association
+    of Community Action Agencies; no later edition was found. The plan's tick boxes are not in the PDF text layer; they were read from page images.
+- id: us-il:liheap-one-time-lottery-winnings
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does a one-time lottery prize count as Illinois LIHEAP household income, as the state plan and the DCEO
+    procedures manual say, although 47 Ill. Adm. Code 100.30 lists one-time payments as not income?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Other Income" and "Non Countable Income" (PDF pages 62, 65)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=62
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 says "Income does not include the following", and the
+      list names "One-time payments (e.g., death-related benefits, Circuit Breaker Benefits)".
+    other: Plan 1.9 ticks "One-time lump-sum payments, such as rebates/credits, winnings from lotteries, refund
+      deposits, etc." in FY2026 and FY2027. The manual lists as income "Gambling proceeds" and "Lottery - A one-time
+      lump sum payment of lottery winnings must be divided by 12 months to equal the 30-day income requirement" (PDF
+      page 62), and lists as not income "One-time payments, excluding cash gifts, i.e., Death Benefits, Circuit
+      Breaker Benefits, Jury Duty, retroactive SSI, SSA, UCB" (PDF page 65).
+  example: A household with $12,000 of wages and a one-time $6,000 lottery prize has $12,000 of household income under
+    47 Ill. Adm. Code 100.30 and $18,000 under the plan and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: open
+  note: Not ruled. The ruling of 2026-12-09 on Illinois LIHEAP income was that the rule governs where its exclusion
+    list names an income type and that the plan and the manual decide where it names none; it placed gambling
+    proceeds with the plan and the manual. A one-time lottery prize is both a gambling proceed and a one-time
+    payment, and the ruling did not address it. The unearned source list counts gambling_winnings, and the input
+    does not separate a one-time prize from other winnings, so a one-time prize counts as the plan and the manual
+    have it. Other one-time lump-sum payments have no input. The plan's tick boxes are not in the PDF text layer;
+    they were read from page images.
+- id: us-il:liheap-social-security-medicare-premium
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does Illinois LIHEAP count Social Security and Railroad Retirement before the Medicare premium is taken
+    out under the gross income definition of 47 Ill. Adm. Code 100.30, although the state plan and the DCEO
+    procedures manual subtract the premium?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Income Documentation" and the Household Income application instructions (PDF pages 56, 74-75, 85)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=56
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 defines household income as "Gross income received by all
+      members of the household who are residing in the household at the time of application", and its "Income does
+      not include" list names no Medicare premium.
+    other: 'Plan 1.9 ticks "Social Security Administration (SSA) benefits" with "Excluding MediCare deduction" in FY2026
+      and FY2027. The manual instructs "When using the award letter as documentation, subtract the monthly Medicare
+      amount from the gross monthly amount (the Hospital, Medical and/or Prescription Drug insurance, Parts A, B, and
+      D should be deducted)" (PDF page 85) and "All Medicare deductions should not be counted as income for Social
+      Security-Exempt Pension Programs (for example: Railroad Retirement, Teachers Retirement, etc.)" (PDF page 75).
+      Part D paid separately is not deducted.'
+  example: A person with $24,000 of Social Security or Railroad Retirement who pays the 2026 standard Part B premium
+    of $202.90 a month has $24,000 of household income under the rule's gross income definition and $21,565.20 under
+    the plan and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/net_of_medicare_premium.yaml
+    - policyengine_us/variables/gov/states/il/dceo/liheap/il_liheap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: ruled
+  note: Ruled 2026-12-09 by the project lead for the state LIHEAP work, who is the author of PR 12053 - where the rule's exclusion list names no income type, the plan and the manual decide. The ruling
+    was given for Social Security; Railroad Retirement follows the same manual instruction. The formula counts
+    social_security and railroad_benefits together, net of medicare_part_b_premium. A teacher or other public
+    pension from work not covered by Social Security cannot be told apart inside pension_income and counts in full.
+    Part A and Part D premiums withheld from the benefit have no input and are not subtracted. The manual is the
+    2025 edition; no later edition was found. The plan's tick boxes are not in the PDF text layer; they were read from page images.
 - id: us-il:msp-exemption-applicant-without-income
   program: medicare-savings-programs
   years:
@@ -24670,6 +24842,222 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11788
   state: open
   note: PolicyEngine follows Notice 2014-7 and excludes the pay from federal gross income, which carries it out of California AGI. The cases at the end of policyengine_us/tests/policy/baseline/gov/irs/credits/earned_income/eitc_earned_income.yaml and policyengine_us/tests/policy/baseline/gov/states/ca/tax/income/credits/earned_income/ca_eitc_earned_income.yaml pin that reading. Left open for the project lead to rule on.
+- id: us-ny:medicaid-adult-group-child-coverage-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does New York's Medicaid adult group child coverage requirement reach a parent or caretaker relative living
+    with an uninsured child aged 19 or 20, as Social Services Law 366 reads, or only a child under 19, as New York's
+    state plan S32 page selects?
+  sources:
+  - kind: statute
+    citation: N.Y. Social Services Law 366(1)(b)(1)(v)
+    url: https://www.nysenate.gov/legislation/laws/SOS/366
+  - kind: statute
+    citation: L. 2013, ch. 56, Part D (S. 2606-D / A. 3006-D, signed March 28, 2013), which added the clause, PDF page 79
+    url: https://legislation.nysenate.gov/pdf/bills/2013/S2606D#page=79
+  - kind: plan
+    citation: New York approved state plan S32 (NY-13-0040-MM1), approved 12/13/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0040-MM1.pdf#page=4
+  - kind: plan
+    citation: New York approved state plan S52 (NY-13-0053-MM1), approved 06/26/2014, effective 01/01/2014, PDF pages
+      39 to 40
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0053-MM1.pdf#page=39
+  - kind: regulation
+    citation: 42 CFR 435.119(c)(2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.119#c
+  - kind: manual
+    citation: New York Medicaid Reference Guide, Categorical Factors, "Under Age 21", updated June 2010, PDF page 53
+    url: https://www.health.ny.gov/health_care/medicaid/reference/mrg/category.pdf#page=53
+  readings:
+    statute: 'An adult group individual must be "not a parent or other caretaker relative of a dependent child under
+      twenty-one years of age and living with such child, unless such child is receiving benefits under this title or
+      under title 1-A of article twenty-five of the public health law, or otherwise is enrolled in minimum essential
+      coverage."'
+    plan: 'New York''s S32 page: "Parents or other caretaker relatives living with a child under the age specified
+      below are not covered unless the child is receiving benefits under Medicaid, CHIP or through the Exchange, or
+      otherwise enrolled in minimum essential coverage", with "Under age 19" selected. 42 CFR 435.119(c)(2) sets the
+      age at "under age 19, unless the State had elected as of March 23, 2010 to provide Medicaid to individuals
+      under age 20 or 21 under § 435.222 of this part, in which case the age specified is such higher age."'
+  example: A New York parent lives with an uninsured 20-year-old full-time student claimed as a tax dependent. Under
+    Social Services Law 366 the parent fails the child coverage requirement; under the S32 page, which stops at a child
+    under 19, the requirement does not reach the parent.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11891
+  state: open
+  note: 'PE-US sets New York at 21, the age in Social Services Law 366, provisionally: the project lead picked it on
+    2026-12-09 and left the entry open, because the approved 42 CFR 435.222 election in force on March 23, 2010 was
+    not located. What was found: the Medicaid Reference Guide page "Under Age 21", updated June 2010, reads "All
+    children under age 21 regardless of school attendance, marital status or relationship to other members of the
+    family are potentially eligible for Medicaid", and the page dated August 1999, in the copy the Internet Archive
+    saved on August 19, 2008, reads "All children under 21" with the same sentence. New York''s S52 page answers "Yes"
+    to "The state also covered at least one reasonable classification under this group in the Medicaid state plan as
+    of March 23, 2010", lists the classification "Children receiving foster care" with the age limit "Under age 21",
+    and answers "No" to "The state covers all children under a specified age limit". The March 23, 2010 plan pages
+    that the amendment says it attaches are not in the posted file.'
+- id: us-hi:medicaid-adult-group-child-coverage-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does Hawaii's Medicaid adult group child coverage requirement reach a parent or caretaker relative living
+    with an uninsured child aged 19 or 20, as Hawaii's state plan S32 page selects, or only a child under 19, as
+    Hawaii Administrative Rules 17-1718-10(b) has read since November 10, 2016?
+  sources:
+  - kind: plan
+    citation: Hawaii approved state plan S32 (HI-13-0007-MM1), approved 09/13/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=24
+  - kind: regulation
+    citation: 42 CFR 435.119(c)(2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.119#c
+  - kind: regulation
+    citation: Hawaii Administrative Rules 17-1718-10 as adopted, effective 09/30/13, PDF page 3
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1718-ADULT-GROUP-06.06.13-Final.pdf#page=3
+  - kind: regulation
+    citation: Hawaii Administrative Rules 17-1718-10(b), amended and compiled effective November 10, 2016, PDF page 4
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1718-ADULT-GROUP-Final-10-31-16-1.pdf#page=4
+  readings:
+    plan: 'Hawaii''s S32 page: "Parents or other caretaker relatives living with a child under the age specified
+      below are not covered unless the child is receiving benefits under Medicaid, CHIP or through the Exchange, or
+      otherwise enrolled in minimum essential coverage", with "A higher age of children" and "Under age 21" selected.
+      42 CFR 435.119(c)(2) sets the age at "under age 19, unless the State had elected as of March 23, 2010 to provide
+      Medicaid to individuals under age 20 or 21 under § 435.222 of this part, in which case the age specified is such
+      higher age."'
+    regulation: 'HAR 17-1718-10(b), from November 10, 2016: "An individual whose household''s modified adjusted gross
+      income (MAGI) based income exceeds the income standard for participation under the Parents and Other Caretaker
+      Relatives Group may participate in the Adults Group if the individual: (1) Resides with a child under nineteen
+      years of age; (2) Assumes primary responsibility for the care of the child described in paragraph (1); and (3)
+      The child described in paragraph (1) is enrolled in Medicaid." Section 17-1718-10 as adopted in 2013 has no
+      child condition.'
+  example: A Hawaii parent lives with an uninsured 20-year-old full-time student claimed as a tax dependent. Under the
+    S32 page the parent fails the child coverage requirement; under HAR 17-1718-10(b), which stops at a child under
+    19, the requirement does not reach the parent.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11891
+  state: ruled
+  note: 'Ruled by the project lead, 2026-12-09: https://github.com/PolicyEngine/policyengine-us/pull/11891. PE-US sets Hawaii at 21 from 2014, the age on its S32 page, and
+    at 19 from November 10, 2016, when the amended rule took effect, following the rule as Hawaii administers it. The
+    approved S32 page still selects under 21. PE-US reads the age at January 1 of each year, so 2017 is the first
+    year at 19. The rule covers only a parent or caretaker relative whose income is above the parent group standard,
+    and it requires the child to be "enrolled in Medicaid", which is narrower than the minimum essential coverage
+    that the S32 page and 42 CFR 435.119(c)(1) accept. PE-US takes only the age from the rule.'
+- id: us-ak:medicaid-adult-group-child-coverage-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Alaska's Medicaid adult group child coverage requirement reach a parent or caretaker relative living
+    with any uninsured child under 21, as Alaska's state plan S32 page selects, or only a dependent child, under 18 or
+    18 and a full-time high school student, as Alaska's MAGI Medicaid Manual reads?
+  sources:
+  - kind: plan
+    citation: Alaska approved state plan S32 (AK-15-0006), approved 9/24/2015, effective 9/1/2015
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-15-0006.pdf#page=4
+  - kind: manual
+    citation: Alaska MAGI Medicaid Manual 816-1 D, manual change 33 (12/26),
+      http://dpaweb.hss.state.ak.us/manuals/MAGI2/816_magi_medicaid_categories/816-1_magi_category_eligibility_factors.htm
+    url: null
+  - kind: regulation
+    citation: 42 CFR 435.119(c)(2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.119#c
+  readings:
+    plan: 'Alaska''s S32 page: "Parents or other caretaker relatives living with a child under the age specified
+      below are not covered unless the child is receiving benefits under Medicaid, CHIP or through the Exchange, or
+      otherwise enrolled in minimum essential coverage", with "Under age 21" selected.'
+    manual: 'Alaska''s manual requires that "Their dependent children (as defined in MAGI MS 816-1 D) are receiving
+      Medicaid benefits or enrolled in minimum essential coverage", where "Dependent child means a child who is under
+      the age of 18, or is age 18 and a full-time student in high school".'
+  example: An Alaska parent lives with an uninsured 20-year-old full-time student claimed as a tax dependent. Under
+    the S32 page the parent fails the child coverage requirement; under the manual, which reaches only a dependent
+    child, the requirement does not reach the parent.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11891
+  state: ruled
+  note: 'Ruled by the project lead, 2026-12-09: https://github.com/PolicyEngine/policyengine-us/pull/11891. PE-US sets Alaska at 21, the age its approved S32 page selects.
+    The manual''s narrower definition is recorded here and not modeled.'
+- id: us:medicaid-adult-group-child-coverage-dependent-child
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does the Medicaid adult group child coverage requirement reach every child under the state's age (19, 20
+    or 21), as the statute and the state plan S32 page read, or only a "dependent child" as 42 CFR 435.4 defines the
+    term (under 18, or 18 and a full-time student), as 42 CFR 435.119(c)(1) and several states' rules read?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(k)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#k_3
+  - kind: regulation
+    citation: 42 CFR 435.119(c)(1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.119#c
+  - kind: regulation
+    citation: 42 CFR 435.4, definition of dependent child
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: guidance
+    citation: CMS, MACPro Implementation Guide, Adult Group, "Other Requirements", PDF pages 2 to 3
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-adult-group.pdf#page=2
+  - kind: regulation
+    citation: 10 CCR 2505-10 8.100.4.G.4.a and 8.100.1 (Colorado)
+    url: https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100
+  - kind: regulation
+    citation: 16 Del. Admin. Code 15400.3 and 15100.1 (Delaware)
+    url: https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-15000-15400
+  - kind: regulation
+    citation: 477 NAC 29-002.03 and 1-002.24 (Nebraska)
+    url: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-29-SS-002
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual MS B-270 (01/01/22)
+    url: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-4.26.pdf#page=54
+  readings:
+    statute: 'The requirement applies when the individual "is the parent of a child who is under 19 years of age (or
+      such higher age as the State may have elected)". The S32 page reads "Parents or other caretaker relatives living
+      with a child under the age specified below are not covered unless the child is receiving benefits under
+      Medicaid, CHIP or through the Exchange, or otherwise enrolled in minimum essential coverage". CMS''s guide to
+      that page: "For purposes of this requirement, a child includes a dependent child under age 19 (i.e., up to and
+      including age 18) who is living with the parent or other caretaker relative. In states that, as of March 23,
+      2010, had elected to provide Medicaid to all children up to age 20 or 21 under 42 CFR 435.222 (the reasonable
+      classification of children group), a child for purposes of this requirement includes a dependent child up to
+      such age as the state has elected (age 20 or 21) who is living with the parent or other caretaker relative."'
+    other: '42 CFR 435.119(c)(1) bars "a parent or other caretaker relative living with a dependent child if the child
+      is under the age specified in paragraph (c)(2)", and 42 CFR 435.4 defines a dependent child as one who "Is under
+      the age of 18, or, at State option, is age 18 and a full-time student in secondary school". Colorado: "A
+      dependent child living in the household of a parent or caretaker relative shall have minimum essential
+      coverage". Delaware and Nebraska regulations use the same term, and Arkansas''s manual reads "under eighteen
+      (18) years of age". Alaska''s manual does the same and has its own entry,
+      us-ak:medicaid-adult-group-child-coverage-age.'
+  example: A Colorado parent lives with an uninsured 18-year-old who has left school and is claimed as a tax
+    dependent. Under the statute and Colorado's S32 page (under 19) the parent fails the child coverage requirement;
+    under 10 CCR 2505-10 8.100.4.G.4.a, which reaches only a dependent child, the requirement does not reach the
+    parent.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/adult/meets_medicaid_adult_group_child_coverage_requirement.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11891
+  state: ruled
+  note: 'Ruled by the project lead, 2026-12-09: https://github.com/PolicyEngine/policyengine-us/pull/11891. PE-US applies the state''s age to children who live with the
+    adult and are in the adult''s care, and does not import the parent group''s school attendance or deprivation
+    tests, which would leave the higher-age election in 42 CFR 435.119(c)(2) without effect. This keeps the reading
+    taken on 2026-11-15 with us:medicaid-adult-group-child-coverage-requirement, which records the statute''s narrower
+    wording on a Medicaid-eligible child as its own entry. PE-US identifies the child in care as a tax-unit dependent
+    of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
+    adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
+    reach a child who lives with the adult and files their own return.'
 - id: us-nd:medicaid-medically-needy-parents
   program: medicaid
   years:
