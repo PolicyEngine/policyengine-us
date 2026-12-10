@@ -1,10 +1,9 @@
 # Unit tests for nv_tanf_payment_standard
-# Tests the payment allowance lookup by household size
+# Tests the payment allowance lookup by assistance unit size
 
 - name: Size 1
   period: 2025-01
   input:
-    spm_unit_size: 1
     state_code: NV
   output:
     nv_tanf_payment_standard: 254
@@ -12,24 +11,86 @@
 - name: Size 3
   period: 2025-01
   input:
-    spm_unit_size: 3
-    state_code: NV
+    people:
+      p1: {}
+      p2: {}
+      p3: {}
+    spm_units:
+      unit:
+        members: [p1, p2, p3]
+    households:
+      household:
+        members: [p1, p2, p3]
+        state_code: NV
   output:
     nv_tanf_payment_standard: 386
 
 - name: Size 8 (max explicit)
   period: 2025-01
   input:
-    spm_unit_size: 8
-    state_code: NV
+    people:
+      p1: {}
+      p2: {}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+      p7: {}
+      p8: {}
+    spm_units:
+      unit:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8]
+    households:
+      household:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8]
+        state_code: NV
   output:
     nv_tanf_payment_standard: 716
 
 - name: Size 10 (uses increment formula)
   period: 2025-01
   input:
-    spm_unit_size: 10
-    state_code: NV
+    people:
+      p1: {}
+      p2: {}
+      p3: {}
+      p4: {}
+      p5: {}
+      p6: {}
+      p7: {}
+      p8: {}
+      p9: {}
+      p10: {}
+    spm_units:
+      unit:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10]
+    households:
+      household:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10]
+        state_code: NV
   output:
     # $716 + 2 x $66 = $848
     nv_tanf_payment_standard: 848
+
+- name: Citizen child's standard excludes the ineligible parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+        is_citizen_or_legal_immigrant: false
+      child:
+        age: 5
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+  output:
+    # C-140.1 gives $254 for one eligible member (2 - 1 = 1).
+    nv_tanf_payment_standard: 254
+    # With no countable income, $254 - $0 = $254.
+    nv_tanf: 254
