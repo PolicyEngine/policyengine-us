@@ -27,8 +27,8 @@ YAML cases cannot reach:
   amounts moved to their source is no final override.
 - A dataset whose stored ages advance from the data year projects each
   record from its data-year age, keeping its cohort.
-- A dataset that would project a household's records into a year that
-  household does not mark reweighted, or into a period that is not a
+- A dataset that would project a household's records, or grow one Stage 1
+  does not cover, into a year that household does not mark reweighted, or into a period that is not a
   calendar year, that stores a Stage 1 output, that
   stores a final override of the public amount beside data-year inputs or
   with the switch on in any year it touches (the public amount beside its
@@ -372,6 +372,27 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
         reported_2026, abs=0.01
     )
+    del sim
+    gc.collect()
+
+
+def test_a_grown_record_needs_the_reweighting_marker(switched_system):
+    """A record Stage 1 does not cover grows from an earlier data year by the
+    average retired-worker benefit. On a dataset that does not mark the
+    scoring year reweighted it raises, as a projected record does."""
+    from policyengine_us import Microsimulation
+
+    columns = {
+        "social_security_retirement_data_year": [2024],
+        "social_security_retirement_data_year_reported": [20_000.0],
+    }
+    sim = Microsimulation(
+        dataset=single_year(2026, columns, reweighted=False, ages=[61]),
+        tax_benefit_system=switched_system,
+        dataset_end_year=2026,
+    )
+    with pytest.raises(ValueError, match="would be projected or grown from an"):
+        sim.calculate("social_security_retirement", 2026)
     del sim
     gc.collect()
 
