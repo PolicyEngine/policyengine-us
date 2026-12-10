@@ -834,7 +834,7 @@
         age: 40
         nj_unemployment_insurance_base_period_weeks: 52
         nj_unemployment_insurance_base_period_wages: 52_000
-        nj_unemployment_insurance_weeks_claimed: 60
+        nj_unemployment_insurance_weeks_claimed: 53
         nj_unemployment_insurance_weekly_gross_wages: 600
         nj_unemployment_insurance_working_less_than_full_time: true
     tax_units:
@@ -852,6 +852,8 @@
       person:
         # WBR = $600, disregard = $120
         # Partial weekly benefit = $600 + $120 - $600 = $120
-        # Weeks paid = min(60, 52) = 52; 52 * $120 = $6,240 < $15,600
-        # (without the benefit-year limit: 60 * $120 = $7,200)
+        # 53 claimed weeks: a calendar year can hold 53 weeks ending on a
+        # Saturday (N.J.S.A. 43:21-19(q)).
+        # Weeks paid = min(53, 52) = 52; 52 * $120 = $6,240 < $15,600
+        # (without the benefit-year limit: 53 * $120 = $6,360)
         nj_unemployment_insurance: 6240
