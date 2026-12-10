@@ -13,8 +13,7 @@ class is_snap_abawd_in_good_faith_exemption_window(Variable):
         "ABAWD exceptions on top of the post-HR1 exception set (handled in "
         "meets_snap_abawd_work_requirements and meets_snap_work_requirements_"
         "person). Alaska is currently the only State with an approved window "
-        "(2025-11-01 through 2026-10-31); add other States here as they are "
-        "approved."
+        "(2025-11-01 through 2027-10-31)."
     )
     reference = (
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title7-section2015&num=0&edition=prelim",
