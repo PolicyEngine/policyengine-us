@@ -1,11 +1,15 @@
-description: Maine limits the age of a student counted for the dependent allowance to below this age under the Unemployment Insurance program.
+description: Maine limits the age of a full-time student counted for the dependent allowance to below this age under the Unemployment Insurance program.
 values:
-  2024-03-05: 23
+  2018-01-01: 23
 metadata:
   unit: year
   label: Maine UI dependent student age limit
   reference:
     - title: 26 MRSA §1191(6)
       href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+    - title: 39-A MRSA §102(8)(C)
+      href: https://www.legislature.maine.gov/statutes/39-A/title39-Asec102.html
+    - title: Maine DOL Unemployment Insurance Guide 2018, Dependency Allowance
+      href: https://www.maine.gov/unemployment/docs/2018/UIGuide2018.pdf
     - title: Rules 12-172 Chapter 8 §1(A)
       href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/172c008-2024-045%20%28AMD%29.doc

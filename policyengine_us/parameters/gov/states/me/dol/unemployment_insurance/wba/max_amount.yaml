@@ -1,5 +1,6 @@
 description: Maine limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  2024-06-01: 595
   2025-06-01: 623
   2026-06-01: 649
 metadata:

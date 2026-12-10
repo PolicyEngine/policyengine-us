@@ -14,10 +14,10 @@ class me_ui_monetarily_eligible(Variable):
         high = person("me_ui_high_quarter_wages", period)
         second = person("me_ui_second_high_quarter_wages", period)
         total = person("me_ui_base_period_wages", period)
-        quarters = person("me_ui_quarters_with_wages", period)
+        # High and second-high quarters at or above the threshold are wages in
+        # 2 different base-period quarters.
         return (
-            (quarters >= 2)
-            & (high >= p.two_quarter_wage_minimum)
+            (high >= p.two_quarter_wage_minimum)
             & (second >= p.two_quarter_wage_minimum)
             & (total >= p.base_period_wage_minimum)
         )

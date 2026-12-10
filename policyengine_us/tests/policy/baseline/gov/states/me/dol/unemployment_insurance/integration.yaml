@@ -5,7 +5,6 @@
     me_ui_high_quarter_wages: 8_800
     me_ui_second_high_quarter_wages: 8_800
     me_ui_base_period_wages: 20_000
-    me_ui_quarters_with_wages: 2
     weeks_unemployed: 10
   output:
     # 9 payable weeks after waiting week * $400 = $3,600.
@@ -17,7 +16,6 @@
     me_ui_high_quarter_wages: 2_397.68
     me_ui_second_high_quarter_wages: 2_397.67
     me_ui_base_period_wages: 10_000
-    me_ui_quarters_with_wages: 2
     weeks_unemployed: 10
   output:
     me_ui: 0
@@ -28,7 +26,6 @@
     me_ui_high_quarter_wages: 8_800
     me_ui_second_high_quarter_wages: 8_800
     me_ui_base_period_wages: 12_000
-    me_ui_quarters_with_wages: 2
     weeks_unemployed: 20
   output:
     # 19 * $400 = $7,600, capped at round($12,000 / 3) = $4,000.
