@@ -1,10 +1,7 @@
 description: Means-tested transfers included in CBO household income after transfers and taxes.
-# CBO also counts the Affordable Care Act's cost-sharing subsidies, which the
-# model does not value, and low-income subsidies for Medicare Part D. The model
-# has no Part D low-income subsidy variable: social insurance benefits value
-# Medicare at average spending per enrollee, which includes the subsidy, so
-# the subsidy sits there spread over every enrollee rather than here for the
-# people who receive it.
+# CBO also counts the Affordable Care Act's cost-sharing subsidies. This
+# list includes Medicare Part D Extra Help; ACA cost-sharing subsidies
+# lack a modeled value.
 values:
   0000-01-01:
     - medicaid

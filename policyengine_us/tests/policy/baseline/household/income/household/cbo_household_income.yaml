@@ -137,11 +137,18 @@
   period: 2026
   input:
     age: 70
-    medicare_enrolled: true
+    medicare_enrolled:
+      2025: false
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    msp_eligible: false
     social_security: 20_000
     interest_income: 5_000
     bank_account_assets: 15_000
     state_code: TX
+    cbo_household_income_before_transfers_and_taxes: 20_000
+    cbo_household_federal_taxes: 1_000
     medicaid: 0
     chip: 0
     snap: 0
@@ -152,6 +159,9 @@
     reduced_price_school_meals: 0
     spm_unit_energy_subsidy: 0
     general_assistance: 0
+    wic: 0
+    msp_cost: 0
+    tx_ssi_state_supplement: 0
   output:
     # Eligible through the subsidy's own tests (countable income 19,760 <
     # 23,940, resources 15,000 <= 18,090), valued at the 2026 Trustees
@@ -159,6 +169,8 @@
     # transfer here.
     part_d_lis: 1_254
     cbo_household_means_tested_transfers: 1_254
+    # $20,000 + $1,254 - $1,000 = $20,254.
+    cbo_household_income_after_transfers_and_taxes: 20_254
 
 - name: CBO federal taxes subtract the premium tax credit only up to the selected plan's premiums
   period: 2025

@@ -131,3 +131,12 @@
   output:
     # $11,683 - $60.98 - $1,213.05 - $210.66 - $449.04.
     cbo_medicare_benefit: 9_749.27
+
+- name: The Medicare benefit floors at zero under higher premium income.
+  period: 2025
+  input:
+    medicare_enrolled: true
+    calibration.gov.hhs.medicare.premium_income_per_enrollee.part_a: 50_000
+  output:
+    # max($17,751 - $50,000 - $2,169.44 - $215.04 - $251.12, 0) = $0.
+    cbo_medicare_benefit: 0

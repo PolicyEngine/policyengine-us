@@ -38,8 +38,8 @@ Invariants:
    Medicare enrollee: two derivations from different cells agree.
 4. Part B premium income includes income-related premiums: in 2019 the
    standard premium times Part B enrollment plus Table V.E3's aggregate
-   income-related premiums reproduces it within 0.5 percent, while the
-   standard premium alone falls more than 5 percent short.
+   income-related premiums reproduces the model amount within 0.5 percent,
+   while the standard premium alone falls more than 5 percent short.
 5. Bounds: every series is positive, and net Medicare spending per enrollee
    stays between 0 and gross spending, in every year from 2013 to 2200.
 6. Extension: from 2036 to 2100 each series grows with Medicare spending
@@ -216,10 +216,14 @@ def test_part_d_series_matches_share_times_premium_plus_irmaa(year):
 
 
 def test_part_b_premium_income_includes_income_related_premiums():
+    year = 2019
     standard = STANDARD_PART_B_PREMIUM_2019 * 12 * PART_B_ENROLLMENT_2019 * 1e3 / 1e9
-    published = _part_b_billions(2019)
-    assert standard + PART_B_IRMAA_2019 == pytest.approx(published, rel=0.005)
-    assert standard < published * 0.95
+    actual = _value("part_b", year)
+    # $99.413 billion / 61.535 million = $1,615.55 to the cent.
+    assert actual == round(_per_enrollee(_part_b_billions(year), year), 2)
+    with_irmaa = _per_enrollee(standard + PART_B_IRMAA_2019, year)
+    assert actual == pytest.approx(with_irmaa, rel=0.005)
+    assert _per_enrollee(standard, year) < actual * 0.95
 
 
 @given(st.integers(BACKFILL_YEARS[0], END_YEAR + 100))
