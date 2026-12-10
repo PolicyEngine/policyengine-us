@@ -2677,7 +2677,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ct/dol/unemployment_insurance/wba/min_amount.yaml
     - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_weekly_benefit_amount.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12139
   state: unreviewed
   note: PE-US applies $40 to every 2024 period, as CT DOL lists it (min_amount.yaml, dated January 1, 2024; tests
     ct_ui_weekly_benefit_amount.yaml Case 12 and ct_ui_monetarily_eligible.yaml Cases 9 and 10). The model has no
@@ -2717,7 +2718,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_dependent_allowance.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12139
   state: unreviewed
   note: PE-US applies the regulation's definition, which section 31-234 incorporates, and does not add the guide's
     unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The regulation took effect on October 31, 1967;
