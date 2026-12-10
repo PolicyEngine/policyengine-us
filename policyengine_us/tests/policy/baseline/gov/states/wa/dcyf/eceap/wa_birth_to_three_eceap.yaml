@@ -22,6 +22,38 @@
   output:
     wa_birth_to_three_eceap: [0, 23_645]
 
+- name: Qualifying support reduces family income to zero for a Birth to Three slot.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 50_000
+        wa_eceap_child_support_paid: 50_000
+      child:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+        is_snap_eligible: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $50,000 in wages minus $50,000 in qualifying support paid is $0.
+    # $0 <= ($15,960 + $5,680) × 1.30 = $28,132 at the 2026 annual FPL limit.
+    # The 2-year-old qualifies for the $23,645 working-day slot.
+    wa_eceap_family_income: 0
+    wa_birth_to_three_eceap_income_eligible: [true, true]
+    wa_birth_to_three_eceap_eligible: [false, true]
+    wa_birth_to_three_eceap: [0, 23_645]
+
 - name: Ineligible 4-year-old (above BT3 age limit) receives zero.
   period: 2025
   input:
