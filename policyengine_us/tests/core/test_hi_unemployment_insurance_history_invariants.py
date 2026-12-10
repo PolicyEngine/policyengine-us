@@ -19,8 +19,8 @@ The tables below copy DLIR's publications, not the parameters:
   reserve fund for 1988, 2008 and 2009;
 - SCHEDULE: the rate schedule in effect, from the evaluation through 2020 and
   from the schedule page from 2021;
-- AVERAGE_ANNUAL_WAGE: the average annual wage in DLIR's TDI notices for 2004
-  to 2026.
+- AVERAGE_ANNUAL_WAGE: transcribed DLIR TDI wage fixtures for 2004 to 2026.
+  The 2010 input still needs verification against the official notice.
 
 The tests read only parameters, so they build no simulation:
 
@@ -57,6 +57,7 @@ from hypothesis import strategies as st
 from policyengine_us.system import system
 
 HI = system.parameters.gov.states.hi.tax.payroll.unemployment
+
 # DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December
 # 2019, Appendix B, Total and Taxable Wages (1970 to 2020), and DLIR, Tax Rate
 # Schedule and Weekly Benefit Amount (2020 to 2026).
