@@ -1,0 +1,18 @@
+description: Illinois uses this number of full benefit weeks to calculate the maximum total benefit in a benefit year under the Unemployment Insurance program.
+
+values:
+  1979-09-30: 26
+  2012-01-01: 25
+  2013-01-01: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Illinois UI maximum full benefit weeks
+  reference:
+    - title: 820 ILCS 405/403(I)(B)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K403.html
+    - title: IDES Guide to the Illinois Unemployment Insurance Act
+      href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/ui-law-handbook/GuidetoUIAct.pdf#page=48
+    - title: P.A. 104-839
+      href: https://ftp.ilga.gov/Public%20Acts/104/104-0839.htm

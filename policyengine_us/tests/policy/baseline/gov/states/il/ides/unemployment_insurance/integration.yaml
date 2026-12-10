@@ -1,0 +1,128 @@
+# §§ 401, 500(D), and 500(E): $1,600 total and $440 outside the high quarter
+# both pass. AWW = round($1,600 / 26) = $62. WBA = max(ceil(47% × $62), $51)
+# = $51. The one week claimed serves the waiting week, so annual benefits are $0.
+- name: Single claimant qualifies at both wage thresholds and serves the waiting week
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 38
+        il_ui_high_quarter_wages: 1_160
+        il_ui_second_high_quarter_wages: 440
+        il_ui_base_period_wages: 1_600
+        weeks_unemployed: 1
+    tax_units:
+      family:
+        members: [claimant]
+    households:
+      family:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_benefit_amount: 51
+        il_ui: 0
+
+# §§ 401, 403 and 500(D): AWW = $39,000 / 26 = $1,500. WBA is limited to
+# $628 and the spouse allowance to $748 - $628 = $120. With no current earnings,
+# $748 × min(30 - 1, 26) = $19,448, below the $39,000 base-period wage limit.
+- name: Married claimant reaches the dollar and duration limits for a spouse allowance
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+        il_ui_high_quarter_wages: 20_000
+        il_ui_second_high_quarter_wages: 19_000
+        il_ui_base_period_wages: 39_000
+        il_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 30
+      spouse:
+        age: 43
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      family:
+        members: [claimant, spouse]
+    households:
+      family:
+        members: [claimant, spouse]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_benefit_amount: 628
+        il_ui_dependent_allowance: 120
+        il_ui_weekly_payable: 748
+        il_ui_maximum_benefit_amount: 19_448
+        il_ui: 19_448
+      spouse:
+        il_ui: 0
+
+# §§ 401–403, 500(D): AWW = round($1,600 / 26) = $62. Minimum WBA is $51.
+# Child allowance = max(ceil($62 × 17.3%), ceil(50% × $51)) = $26. Earnings
+# reduce the base WBA by $30.50 - $25.50 = $5. Weekly payable = $46 + $26 = $72.
+# MBA = min(26 × ($51 + $26), $1,600) = $1,600, so 26 × $72 caps at $1,600.
+- name: Single parent with part-time earnings reaches the base-period wage cap
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 34
+        il_ui_high_quarter_wages: 1_160
+        il_ui_second_high_quarter_wages: 440
+        il_ui_base_period_wages: 1_600
+        il_ui_gross_weekly_earnings: 30.50
+        weeks_unemployed: 27
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [claimant, child]
+    households:
+      family:
+        members: [claimant, child]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_benefit_amount: 51
+        il_ui_dependent_allowance: 26
+        il_ui_weekly_payable: 72
+        il_ui_maximum_benefit_amount: 1_600
+        il_ui: 1_600
+
+# IDES Benefit Determination handbook partial-benefit example:
+# https://ides.illinois.gov/unemployment/resources/unemployment-insurance-benefit-handbook/ui-benefit-handbook----benefit-determination.html
+# AWW = $6,058 / 26 = $233 and WBA = ceil(47% × $233) = $110. The handbook's
+# $76.50 earnings exceed the $55 disregard by $21.50. Ceil($110 - $21.50) = $89.
+# Three payable weeks at $89 total $267, below min($110 × 26, $8,000) = $2,860.
+- name: The IDES handbook partial-benefit example applied for three payable weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 37
+        il_ui_high_quarter_wages: 3_500
+        il_ui_second_high_quarter_wages: 2_558
+        il_ui_base_period_wages: 8_000
+        il_ui_gross_weekly_earnings: 76.50
+        weeks_unemployed: 4
+    tax_units:
+      family:
+        members: [claimant]
+    households:
+      family:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_benefit_amount: 110
+        il_ui_weekly_payable: 89
+        il_ui_maximum_benefit_amount: 2_860
+        il_ui: 267

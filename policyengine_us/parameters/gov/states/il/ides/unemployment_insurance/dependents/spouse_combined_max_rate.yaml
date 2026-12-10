@@ -1,0 +1,14 @@
+description: Illinois limits the sum of the weekly benefit amount and nonworking spouse allowance to this share of the statewide average weekly wage under the Unemployment Insurance program.
+
+values:
+  2008-01-06: 0.56
+
+metadata:
+  unit: /1
+  period: week
+  label: Illinois UI maximum combined weekly benefit rate with a dependent spouse
+  reference:
+    - title: 820 ILCS 405/401(I)(C)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html
+    - title: IDES 2026 Table of Weekly Benefit Amounts
+      href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=19

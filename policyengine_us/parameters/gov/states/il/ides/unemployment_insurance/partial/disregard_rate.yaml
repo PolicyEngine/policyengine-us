@@ -1,0 +1,14 @@
+description: Illinois disregards weekly earnings up to this share of the weekly benefit amount when calculating partial benefits under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 0.5
+
+metadata:
+  unit: /1
+  period: week
+  label: Illinois UI partial earnings disregard rate
+  reference:
+    - title: 820 ILCS 405/402
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K402.html
+    - title: IDES Partial Benefits (Working Part Time)
+      href: https://ides.illinois.gov/unemployment/resources/partial-benefits.html

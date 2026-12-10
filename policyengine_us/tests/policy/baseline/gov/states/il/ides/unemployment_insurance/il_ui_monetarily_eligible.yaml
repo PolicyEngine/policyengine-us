@@ -1,0 +1,72 @@
+# Statutory wage tests (820 ILCS 405/500(E)).
+
+# $1,160 + $220 + $220 = $1,600 total, with $440 outside the high quarter.
+- name: Meets both wage thresholds with outside wages in two quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 1_160
+        il_ui_second_high_quarter_wages: 220
+        il_ui_base_period_wages: 1_600
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+
+# $1,159.99 + $440 = $1,599.99, one cent below the total-wage threshold.
+- name: Base-period wages one cent below the threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 1_159.99
+        il_ui_base_period_wages: 1_599.99
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: false
+
+# $1,600 - $1,160.01 = $439.99, one cent below the outside-high-quarter threshold.
+- name: Outside-high-quarter wages one cent below the threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 1_160.01
+        il_ui_base_period_wages: 1_600
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: false
+
+# IDES Eligibility & Next Steps example
+# https://ides.illinois.gov/unemployment/file-a-claim/next-steps.html
+# $1,100 in January + $500 in July = $1,600, with $500 outside the high quarter.
+- name: IDES example qualifying with wages in January and July
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 1_100
+        il_ui_base_period_wages: 1_600
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true

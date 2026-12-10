@@ -1,0 +1,14 @@
+description: Illinois generally limits the child allowance to dependents under this age under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Illinois UI dependent child age limit
+  reference:
+    - title: 820 ILCS 405/401(I)(C)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html
+    - title: IDES Claiming Dependents
+      href: https://ides.illinois.gov/faqs/job-seekers/claiming-dependents-cli101l.html
