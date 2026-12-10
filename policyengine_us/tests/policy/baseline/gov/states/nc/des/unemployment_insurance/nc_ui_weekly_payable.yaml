@@ -1,0 +1,71 @@
+# $50 × 20% = $10 disregarded. Earnings of $10 leave all $50 payable.
+- name: Earnings exactly at the disregard
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 50
+    nc_ui_gross_weekly_earnings: 10
+  output:
+    nc_ui_weekly_payable: 50
+
+# $50 - ($10.01 - $10) = $49.99, rounded down to $49.
+- name: Earnings a cent above the disregard
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 50
+    nc_ui_gross_weekly_earnings: 10.01
+  output:
+    nc_ui_weekly_payable: 49
+
+# $51 × 20% = $10.20. The $1.20 reduction leaves $49.80, rounded down to $49.
+- name: Fractional earnings disregard is retained until the benefit is rounded
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 51
+    nc_ui_gross_weekly_earnings: 11.40
+  output:
+    nc_ui_weekly_payable: 49
+
+# $50 - ($59 - $10) = $1, payable even though it is less than $15.
+- name: Partial benefit can fall below the monetary eligibility minimum
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 50
+    nc_ui_gross_weekly_earnings: 59
+  output:
+    nc_ui_weekly_payable: 1
+
+# $50 - ($60 - $10) = $0.
+- name: Earnings equal the weekly benefit plus the disregard
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 50
+    nc_ui_gross_weekly_earnings: 60
+  output:
+    nc_ui_weekly_payable: 0
+
+# $50 - ($61 - $10) = -$1, floored at $0.
+- name: Earnings exceed the weekly benefit plus the disregard
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 50
+    nc_ui_gross_weekly_earnings: 61
+  output:
+    nc_ui_weekly_payable: 0
+
+# DES worked example: https://www.des.nc.gov/need-help/faqs/ui
+# A $70 allowance implies WBA = $70 / 20% = $350.
+# $80 earnings - $70 allowance = $10 reduction, so $350 - $10 = $340.
+- name: DES earning allowance example
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 350
+    nc_ui_gross_weekly_earnings: 80
+  output:
+    nc_ui_weekly_payable: 340

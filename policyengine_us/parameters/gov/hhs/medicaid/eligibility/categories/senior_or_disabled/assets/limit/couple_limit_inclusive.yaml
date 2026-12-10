@@ -6,6 +6,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: N.Y. Social Services Law § 366(1)(c)(2) and (2)(a)(4)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
     - title: Missouri Revised Statutes 208.010.2(7)
       href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
     - title: Missouri Revised Statutes 208.010.2(4) (version effective October 11, 2013 to August 28, 2016)
@@ -100,6 +102,9 @@ NV:
   2015-01-01: false
 NY:
   2015-01-01: false
+  # N.Y. Social Services Law § 366(1)(c)(2) includes resources that do not
+  # exceed the applicable standard.
+  2025-01-01: true
 OH:
   2015-01-01: false
 OK:
