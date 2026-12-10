@@ -249,3 +249,43 @@
     ok_tanf_eligible: false
     # No grant (otherwise $205 - $0 = $205).
     ok_tanf: 0
+
+- name: Explicit negative demographic eligibility remains effective
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_demographic_tanf_eligible: false
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: OK}
+  output:
+    # Schedule IX-A: $0 < $499 * 1.85 = $923.15 gross and $0 < $225 net.
+    # https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    # The explicit demographic denial yields $0 instead of $225 - $0.
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Explicit positive demographic eligibility remains effective
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, is_pregnant: false}
+    spm_units:
+      family:
+        members: [adult]
+        is_demographic_tanf_eligible: true
+        is_tanf_enrolled: false
+    households:
+      home: {members: [adult], state_code: OK}
+  output:
+    # The unit input supplies demographic eligibility in this contract case.
+    # Schedule IX-A: $0 < $398 * 1.85 = $736.30 gross and $0 < $180 net.
+    # https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    ok_tanf_eligible: true
+    # Grant = $180 - $0 = $180.
+    ok_tanf: 180

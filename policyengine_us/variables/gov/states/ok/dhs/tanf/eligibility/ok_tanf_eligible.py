@@ -31,8 +31,20 @@ class ok_tanf_eligible(Variable):
             & ~person("is_full_time_student", year)
             & ~person("is_pregnant", year)
         )
-        demographic_eligible = spm_unit.any(
-            person("is_person_demographic_tanf_eligible", period) & ~part_time_extension
+        person_demographic_eligible = person(
+            "is_person_demographic_tanf_eligible", period
+        )
+        has_part_time_qualification = spm_unit.any(
+            person_demographic_eligible & part_time_extension
+        )
+        has_other_qualification = spm_unit.any(
+            person_demographic_eligible & ~part_time_extension
+        )
+        # Apply the attendance restriction only when it removes every
+        # person-level qualification, preserving the SPM-unit input elsewhere.
+        attendance_disqualifies = has_part_time_qualification & ~has_other_qualification
+        demographic_eligible = (
+            spm_unit("is_demographic_tanf_eligible", period) & ~attendance_disqualifies
         )
         # Only included members can supply citizenship or qualified
         # noncitizen status (OAC 340:10-15-1(a)).
