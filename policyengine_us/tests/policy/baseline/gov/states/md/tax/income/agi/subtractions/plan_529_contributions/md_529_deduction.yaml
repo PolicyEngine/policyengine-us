@@ -121,3 +121,49 @@
         state_code: MD
   output:
     md_529_deduction: 5_000
+
+- name: Maryland incomplete large contributor breakdown uses aggregate estimate
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 99_999_992
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 100_000_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 5_000
+
+- name: Maryland complete contributor breakdown uses per-contributor caps
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 3_500

@@ -38,8 +38,8 @@ class md_529_deduction(Variable):
         has_breakdown = np.isclose(
             tax_unit.sum(member_contributions),
             contributions,
-            rtol=np.finfo(contributions.dtype).eps,
-            atol=0,
+            rtol=0,
+            atol=0.01,
         )
         is_joint = filing_status == filing_status.possible_values.JOINT
         return where(
