@@ -26,8 +26,10 @@ class wv_ui_accepted_part_time_wages(Variable):
     assumed the same in every claimed week. PolicyEngine cannot tell the
     source of earnings during a claim from annual data, so this is a direct
     input; populate it through test fixtures or the household calculator. It
-    defaults to zero, which applies the §21A-6-11 reduction to all weekly
-    earnings, as the agency's published guidance describes.
+    and wv_ui_accepted_part_time_bonus_paid default to zero. When both are
+    zero, the usual §21A-6-11 reduction applies to the deductible earnings
+    entered in the other-source inputs, as the agency's published guidance
+    describes.
     """
 
     # Candidate: us-wv:ui-part-time-employment-earnings-reduction

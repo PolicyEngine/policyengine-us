@@ -455,7 +455,7 @@
 # job's wages are 250 + 100 = $350, not less than $317, and both are
 # deducted: reduction 350 - 60 = 290 -> 317 - 290 = $27. Assigning the bonus
 # to the weeks it is payable for would leave this week's $250 below the rate.
-- name: Case 24, accepted part-time job paying a bonus for earlier weeks that takes its pay to the rate - $27.
+- name: Case 24, accepted part-time job paying a bonus for earlier weeks that takes its pay above the rate - $27.
   period: 2026
   input:
     people:

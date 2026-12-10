@@ -35,7 +35,6 @@ class wv_ui_accepted_part_time_bonus_paid(Variable):
     reference = (
         # PDF pages 9 (§21A-6-1d(g)) and 27 (§21A-6-10 post-table (b))
         "https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9",
-        "https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=27",
         "https://code.wvlegislature.gov/21A-6-11/",
         "https://code.wvlegislature.gov/21A-1A-28/",
     )

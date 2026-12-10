@@ -4,9 +4,12 @@ from policyengine_us.model_api import *
 class wv_ui_gross_weekly_earnings(Variable):
     """Gross wages other than bonuses payable for a claimed week from any
     source except accepted part-time employment (W. Va. Code §21A-6-11,
-    §21A-1A-27), such as pay for the week's hours. Enter bonuses in
-    wv_ui_weekly_bonus_payable and wv_ui_weekly_bonus_paid, and the accepted
-    part-time job's wages in wv_ui_accepted_part_time_wages. Example: an
+    §21A-1A-27), such as pay for the week's hours. Enter bonuses payable for
+    the week, from any source, in wv_ui_weekly_bonus_payable. Enter bonuses
+    paid in the week in wv_ui_accepted_part_time_bonus_paid if the accepted
+    part-time job pays them and in wv_ui_weekly_bonus_paid otherwise. Enter
+    the accepted part-time job's other wages in
+    wv_ui_accepted_part_time_wages. Example: an
     employer paying $100 a week for hours worked plus a $100 weekly incentive
     one week in arrears means $100 here, $100 in wv_ui_weekly_bonus_payable
     and $100 in wv_ui_weekly_bonus_paid. Used for the partial benefit
