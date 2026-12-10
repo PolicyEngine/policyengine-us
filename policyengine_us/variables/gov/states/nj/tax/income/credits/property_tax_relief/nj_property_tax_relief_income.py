@@ -17,7 +17,7 @@ class nj_property_tax_relief_income(Variable):
         "https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=2",
         # 2025 NJ-1040 instructions, line 20a: disability pensions are not
         # taxed until the year the recipient turns 65
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=15",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=15",
     )
     defined_for = StateCode.NJ
 
