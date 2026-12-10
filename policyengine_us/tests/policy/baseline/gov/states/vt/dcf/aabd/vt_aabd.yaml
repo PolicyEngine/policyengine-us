@@ -238,3 +238,94 @@
           2026: VT
   output:
     vt_aabd: [52.9, 52.9, 55.68]
+
+- name: January 2022 Level IV rate for two eligible spouses
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2022: 70
+        vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV
+      person2:
+        age:
+          2022: 70
+        vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2022: VT
+  output:
+    vt_aabd_living_arrangement: [RESIDENTIAL_CARE_LEVEL_IV, RESIDENTIAL_CARE_LEVEL_IV]
+    # DCF Bulletin 21-16, PDF p. 2: $562.06 / 2 = $281.03 each.
+    vt_aabd_federal: [281.03, 281.03]
+    vt_aabd: [281.03, 281.03]
+
+- name: January 2023 Level IV rate for an eligible individual
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV
+  output:
+    # DCF Bulletin 23-38, PDF p. 10: $223.94 - $0 excess income = $223.94.
+    vt_aabd_federal: 223.94
+    vt_aabd: 223.94
+
+- name: December 2021 Level IV individual receives the 2021 rate
+  period: 2021-12
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2021: VT}
+    age: {2021: 70}
+    vt_aabd_care_setting: {2021-12: RESIDENTIAL_CARE_LEVEL_IV}
+  output:
+    # Bulletin 21-16, PDF p. 2: $1,017.94 - $794 federal SSI = $223.94.
+    vt_aabd_federal: 223.94
+    vt_aabd: 223.94
+
+- name: January 2017 Level IV couple receives the 2017 rate
+  period: 2017-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 70, vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV}
+      second: {age: 70, vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV}
+    marital_units: {couple: {members: [first, second]}}
+    households: {home: {members: [first, second], state_code: VT}}
+  output:
+    # Bulletin 17-26, PDF p. 11: ($1,665.06 - $1,103 federal SSI) / 2.
+    vt_aabd_federal: [281.03, 281.03]
+    vt_aabd: [281.03, 281.03]
+
+- name: January 2024 Level IV couple receives the new rate
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 70, vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV}
+      second: {age: 70, vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV}
+    marital_units: {couple: {members: [first, second]}}
+    households: {home: {members: [first, second], state_code: VT}}
+  output:
+    # Bulletin 23-38, PDF p. 10: ($2,016.40 - $1,415 federal SSI) / 2.
+    vt_aabd_federal: [300.70, 300.70]
+    vt_aabd: [300.70, 300.70]
+
+- name: January 2015 Level IV individual receives the 2015 rate
+  period: 2015-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: VT
+    age: 70
+    vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_IV
+  output:
+    # Bulletin 16-36, PDF p. 13: $956.94 - $733 federal SSI = $223.94.
+    vt_aabd_federal: 223.94
+    vt_aabd: 223.94

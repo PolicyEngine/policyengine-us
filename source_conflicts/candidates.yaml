@@ -18682,6 +18682,34 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:aabd-ep-2025-full-care-couple-maximum
+  program: aabd-ep
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: What is Vermont's 2025 full Essential Person payment maximum for an independently living couple?
+  sources:
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-04, P-2740B, PDF page 3
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=3
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-26, P-2740B, PDF page 12
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-26.pdf#page=12
+  readings:
+    statute: 33 V.S.A. § 1307 leaves the amount to agency determination. AABD Rule 2784(C) provides for a couple increment.
+    other: Bulletin 25-04 lists $1,731.25 in its schedule effective January 2025. Bulletin 25-26 lists $1,739.64 in its retrospective 2025 column.
+  example: At $1,600 in monthly countable income, the 2025 schedule pays $65.50 per spouse. The retrospective column would pay $69.50 per spouse.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/aabd/ep/couple_increment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11515
+  state: unreviewed
+  note: The model uses the schedule effective January 2025. Its $175.45 increment also yields both published 2025 partial maxima.
+    The full-care rows are captured in source_conflicts/sources/us-vt/aabd-ep-bulletin-25-04-p3.txt and
+    source_conflicts/sources/us-vt/aabd-ep-bulletin-25-26-p12.txt.
 - id: us-va:ui-new-employer-rate-2018-pool-charge
   program: unemployment-insurance
   years:
