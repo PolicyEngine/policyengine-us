@@ -115,9 +115,9 @@
     id_health_insurance_premiums_subtraction: [0, 0]
     id_taxable_income: [8_250, 8_250]
 
-- name: Corrected Idaho medical costs also reduce the 2026 itemized limitation
-  # P.L. 119-21 sec. 70111: $70,000 * (1 - 2/37) = $66,216.21622.
-  # Subtracting $500 from the already-limited federal total would be too low.
+- name: The federal medical deduction carries into the 2026 Idaho itemized limitation
+  # $100,000 of filer premiums - 7.5% of $800,000 AGI = $40,000 medical.
+  # P.L. 119-21 sec. 70111: ($30,000 + $40,000) * 35/37 = $66,216.21622.
   absolute_error_margin: 0.01
   period: 2026
   input:
@@ -151,6 +151,33 @@
     id_itemized_deductions: 66_216.21622
     id_itemizes: true
     id_health_insurance_premiums_subtraction: 60_000
+
+- name: Idaho recomputes the 2026 limitation for an explicit medical adjustment
+  # https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=94
+  # https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=11
+  # Federal medical: $100,000 - 7.5% of $800,000 = $40,000. The $800,000
+  # pre-itemized income exceeds the $640,600 threshold by $159,400, enough
+  # to apply 2/37 to the full amount in each calculation.
+  # Federal itemized: ($30,000 + $40,000) * 35/37 = $66,216.21622.
+  # Idaho itemized: ($30,000 + $39,500) * 35/37 = $65,743.24324.
+  # Subtracting $500 after limiting the federal total would yield $65,716.21622.
+  # Premium subtraction: $100,000 - min($100,000, $39,500) = $60,500.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: ID
+    filing_status: SINGLE
+    adjusted_gross_income: 800_000
+    taxable_income_before_itemized_deductions: 800_000
+    health_insurance_premiums: 100_000
+    interest_deduction: 30_000
+    salt_deduction: 0
+    id_salt_deduction: 0
+    id_health_insurance_premiums_medical_deduction: 39_500
+  output:
+    itemized_taxable_income_deductions: 66_216.22
+    id_itemized_deductions: 65_743.24
+    id_health_insurance_premiums_subtraction: 60_500
 
 - name: A dependent's bills stay in the 2026 limited Idaho itemized total
   # Medical deduction: 40,000 + the child's 30,000 - 7.5% of 800,000 = 10,000.
