@@ -15,7 +15,8 @@ class snap_dependent_care_deduction(Variable):
         "attend training or education preparatory to employment; we "
         "do not track that condition. When only an annual child care bill "
         "is supplied, the model assumes level bills and assigns effective "
-        "Tennessee subsidies to bills in the modeled payment months. "
+        "Tennessee subsidies (up to the effective aggregate subsidy) to bills "
+        "in the modeled payment months, or evenly if there is no schedule. "
         "See 7 CFR 273.10(d)(1)–(3) for reimbursement, billing and averaging. "
         "The model divides a supplied annual child care deduction over the year."
     )
@@ -51,7 +52,14 @@ class snap_dependent_care_deduction(Variable):
                 # Spread the annual bill evenly and deduct the subsidy in the
                 # month it pays. Other subsidy amounts keep their usual periods.
                 gross = add(spm_unit, period, ["pre_subsidy_childcare_expenses"])
-                tn_annual = spm_unit("tn_child_care_subsidies", year)
+                # A reform can change the aggregate without changing the state
+                # program. Allocate only the aid that the aggregate pays:
+                # the Tennessee portion follows its monthly schedule and any
+                # remaining subsidy is spread evenly.
+                annual = max_(spm_unit("child_care_subsidies", year), 0)
+                tn_annual = min_(
+                    max_(spm_unit("tn_child_care_subsidies", year), 0), annual
+                )
                 tn_monthly = spm_unit("tn_ccap", period)
                 tn_total = add(spm_unit, year, ["tn_ccap"])
                 # If a reform pays without a monthly schedule, spread it evenly.
@@ -61,10 +69,7 @@ class snap_dependent_care_deduction(Variable):
                     out=np.full_like(tn_monthly, 1 / MONTHS_IN_YEAR),
                     where=tn_total != 0,
                 )
-                other_subsidies = (
-                    spm_unit("child_care_subsidies", period)
-                    - tn_annual / MONTHS_IN_YEAR
-                )
+                other_subsidies = (annual - tn_annual) / MONTHS_IN_YEAR
                 paid = max_(gross - other_subsidies - tn_annual * tn_month_share, 0)
                 childcare = where(in_tennessee, paid, childcare)
         expenses = childcare + spm_unit("care_expenses", period)

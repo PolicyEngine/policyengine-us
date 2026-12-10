@@ -1265,10 +1265,63 @@ def test_paired_dc_dataset_adjusts_snap_and_hud_by_the_subsidy_change():
         )
 
 
-def test_tennessee_snap_respects_neutralized_annual_subsidy():
-    class NeutralizeTennesseeSubsidy(Reform):
+@pytest.mark.parametrize(
+    "mode, annual, tn_annual, tn_october, january, october",
+    [
+        # With no effective aid, each bill is 20,000 / 12 = 1,666.67.
+        ("neutralize_state", 0, 0, 2_704 / 3, 20_000 / 12, 20_000 / 12),
+        ("neutralize_aggregate", 0, 2_704, 2_704 / 3, 20_000 / 12, 20_000 / 12),
+        # 1,200 of annual aid paid in three months gives October a 400
+        # reimbursement. Its deduction is 20,000 / 12 - 400 = 1,266.67.
+        (
+            "scale_aggregate",
+            1_200,
+            2_704,
+            2_704 / 3,
+            20_000 / 12,
+            20_000 / 12 - 400,
+        ),
+        ("scale_state", 1_200, 1_200, 2_704 / 3, 20_000 / 12, 20_000 / 12 - 400),
+        # With no payment schedule, use 1,200 / 12 = 100 of aid per
+        # month and deduct 20,000 / 12 - 100 = 1,566.67.
+        ("no_schedule", 1_200, 1_200, 0, 20_000 / 12 - 100, 20_000 / 12 - 100),
+    ],
+)
+def test_tennessee_snap_respects_effective_annual_subsidies(
+    mode, annual, tn_annual, tn_october, january, october
+):
+    from policyengine_core.periods import YEAR as ANNUAL
+
+    class tn_child_care_subsidies(Variable):
+        value_type = float
+        entity = SPMUnit
+        definition_period = ANNUAL
+        label = "Tennessee child care subsidies"
+
+        def formula(spm_unit, period, parameters):
+            return np.full(spm_unit.count, 1_200, dtype=float)
+
+    class child_care_subsidies(Variable):
+        value_type = float
+        entity = SPMUnit
+        definition_period = ANNUAL
+        label = "Child care subsidies"
+
+        def formula(spm_unit, period, parameters):
+            return np.full(spm_unit.count, 1_200, dtype=float)
+
+    class SubsidyReform(Reform):
         def apply(self):
-            self.neutralize_variable("tn_child_care_subsidies")
+            if mode == "neutralize_state":
+                self.neutralize_variable("tn_child_care_subsidies")
+            elif mode == "neutralize_aggregate":
+                self.neutralize_variable("child_care_subsidies")
+            elif mode == "scale_aggregate":
+                self.update_variable(child_care_subsidies)
+            else:
+                self.update_variable(tn_child_care_subsidies)
+                if mode == "no_schedule":
+                    self.neutralize_variable("tn_ccap")
 
     year = 2024
     household = situation()
@@ -1289,16 +1342,24 @@ def test_tennessee_snap_respects_neutralized_annual_subsidy():
     spm_unit = household["spm_units"]["spm_unit"]
     spm_unit["spm_unit_pre_subsidy_childcare_expenses"] = {year: 20_000}
     spm_unit["snap_expense_counted_share"] = {year: 1}
-    simulation = Simulation(situation=household, reform=NeutralizeTennesseeSubsidy)
+    simulation = Simulation(situation=household, reform=SubsidyReform)
 
-    # The estimated October state payment is still 2,704 / 3, but the annual
-    # reform pays 0. Both bills are unreimbursed: 20,000 / 12 = 1,666.67.
+    # The modeled $208 weekly rate gives 208 * 52 / 12 = 901.33 in
+    # October and 2,704 over its three payment months. A reform may change
+    # the state or national annual total independently of that schedule.
     assert value(simulation, "tn_ccap", "2024-10") == pytest.approx(
-        [2_704 / 3], abs=TOLERANCE
+        [tn_october], abs=TOLERANCE
     )
-    assert value(simulation, SUBSIDY, year) == pytest.approx([0])
-    assert value(simulation, "childcare_expenses", year) == pytest.approx([20_000])
-    for month in ("2024-01", "2024-10"):
+    assert value(simulation, "tn_child_care_subsidies", year) == pytest.approx(
+        [tn_annual], abs=TOLERANCE
+    )
+    assert value(simulation, SUBSIDY, year) == pytest.approx([annual])
+    # Net the 20,000 gross annual bill by the effective aggregate subsidy:
+    # 20,000 with no aid, or 20,000 - 1,200 = 18,800 with reduced aid.
+    assert value(simulation, "childcare_expenses", year) == pytest.approx(
+        [20_000 - annual]
+    )
+    for month, paid in (("2024-01", january), ("2024-10", october)):
         assert value(
             simulation, "snap_dependent_care_deduction", month
-        ) == pytest.approx([20_000 / 12], abs=TOLERANCE)
+        ) == pytest.approx([paid], abs=TOLERANCE)
