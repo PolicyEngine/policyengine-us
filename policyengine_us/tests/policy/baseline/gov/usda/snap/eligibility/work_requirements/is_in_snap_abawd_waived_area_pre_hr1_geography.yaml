@@ -414,8 +414,8 @@
       2026-07: false
 
 # The switch changes geography only. A 58-year-old who works 1 hour a week
-# is exempt by age under the pre-HR1 bracket (55 and older) but not under
-# the HR1 bracket (65 and older). Texas applies the HR1 age rules from
+# is exempt by age under the final FRA bracket (56 and older) but not under
+# the HR1 bracket (66 and older). Texas applies the HR1 age rules from
 # 2025-07-04 through gov.usda.snap.work_requirements.abawd.in_effect, which
 # this switch leaves on, and Texas is outside the 2025-07-03 geography, so
 # the person is subject to the time limit. The same person in Kings County,

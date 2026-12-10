@@ -36,21 +36,16 @@
   output:
     is_snap_abawd_exempt: true
 
-- name: Case 3, age 65 is above the post-HR1 ABAWD age range and exempt.
+- name: Case 3, the post-HR1 age exemption starts at 66.
   period: 2026-01
   input:
-    people:
-      person1:
-        age: 65
-    spm_units:
-      spm_unit:
-        members: [person1]
-    households:
-      household:
-        members: [person1]
-        state_code: TX
+    age: [65, 65.5, 66]
+    state_code: [TX, TX, TX]
+    county_fips: ["48201", "48201", "48201"]
+    is_usda_disabled: [false, false, false]
   output:
-    is_snap_abawd_exempt: true
+    # P.L. 119-21 section 10102(a) exempts people over 65.
+    is_snap_abawd_exempt: [false, false, true]
 
 # (B) Medically certified as unfit for employment.
 - name: Case 4, disabled adult is exempt.
@@ -883,6 +878,8 @@
   output:
     is_snap_abawd_exempt: [false, true, true, true, true, true]
 
+# P.L. 118-5 section 311(a)(1) exempts people over 51, 53, and 55
+# in its successive phases.
 - name: Case 45, Texas uses the first FRA threshold.
   period: 2023-09
   input:
@@ -906,7 +903,7 @@
     is_snap_abawd_indian_exempt: [false, false, false, false, false, false]
     is_snap_abawd_in_good_faith_exemption_window: [false, false, false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, true, true, true, true, true]
+    is_snap_abawd_exempt: [false, false, true, true, true, true]
 
 - name: Case 46, Texas uses the second FRA threshold.
   period: 2023-10
@@ -931,7 +928,7 @@
     is_snap_abawd_indian_exempt: [false, false, false, false, false, false]
     is_snap_abawd_in_good_faith_exemption_window: [false, false, false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, false, false, true, true, true]
+    is_snap_abawd_exempt: [false, false, false, false, true, true]
 
 - name: Case 47, Texas keeps the second FRA threshold.
   period: 2024-09
@@ -956,7 +953,7 @@
     is_snap_abawd_indian_exempt: [false, false, false, false, false, false]
     is_snap_abawd_in_good_faith_exemption_window: [false, false, false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, false, false, true, true, true]
+    is_snap_abawd_exempt: [false, false, false, false, true, true]
 
 - name: Case 48, Texas uses the final FRA threshold.
   period: 2024-10
@@ -981,7 +978,7 @@
     is_snap_abawd_indian_exempt: [false, false, false, false, false, false]
     is_snap_abawd_in_good_faith_exemption_window: [false, false, false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, false, false, false, false, true]
+    is_snap_abawd_exempt: [false, false, false, false, false, false]
 
 - name: Case 49, California keeps the final FRA threshold through May.
   period: 2026-05
@@ -1006,7 +1003,7 @@
     is_snap_abawd_indian_exempt: [false, false, false, false]
     is_snap_abawd_in_good_faith_exemption_window: [false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, true, true, true]
+    is_snap_abawd_exempt: [false, false, true, true]
 
 - name: Case 50, California applies the HR1 threshold in June.
   period: 2026-06
@@ -1031,7 +1028,7 @@
     is_snap_abawd_indian_exempt: [false, false, false, false]
     is_snap_abawd_in_good_faith_exemption_window: [false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, false, false, true]
+    is_snap_abawd_exempt: [false, false, false, false]
 
 - name: Case 51, January 2015 applies the pre-FRA completed-year age thresholds.
   period: 2015-01
@@ -1253,7 +1250,7 @@
     is_snap_abawd_exempt: true
 
 # Cases 62-63: under actual law P.L. 119-21 section 10102(a) replaced
-# 7 U.S.C. 2015(o)(3) with no sunset, so the HR1 rules (exempt at 65 or
+# 7 U.S.C. 2015(o)(3) with no sunset, so the HR1 rules (exempt at 66 or
 # older, no veteran exception) still apply after October 1, 2030.
 - name: Case 62, actual law keeps an adult aged 52 subject under HR1 in 2031-01.
   period: 2031-01
@@ -1281,3 +1278,33 @@
       2031: "48201"
   output:
     is_snap_abawd_exempt: false
+
+- name: Case 64, the final FRA age exemption starts at 56.
+  period: 2025-06
+  input:
+    age:
+      2025: [55, 56]
+    weekly_hours_worked_before_lsr:
+      2025: [0, 0]
+    state_code:
+      2025: [TX, TX]
+    county_fips:
+      2025: ["48201", "48201"]
+  output:
+    # P.L. 118-5 section 311(a)(1) exempts people over 55 in FY 2025.
+    is_snap_abawd_exempt: [false, true]
+    meets_snap_abawd_work_requirements: [false, true]
+
+- name: Case 65, the Alaska good-faith age band ends at 64.
+  period: 2026-01
+  input:
+    age: [64, 64.5, 65, 66]
+    state_code: [AK, AK, AK, AK]
+    county_fips: ["02020", "02020", "02020", "02020"]
+    is_usda_disabled: [false, false, false, false]
+  output:
+    # Alaska DPA lists ages 56–64. Anchorage has no area waiver.
+    # Age 66 qualifies under the federal exception in P.L. 119-21.
+    is_snap_abawd_in_good_faith_exemption_window: [true, true, true, true]
+    is_in_snap_abawd_waived_area: [false, false, false, false]
+    is_snap_abawd_exempt: [true, true, false, true]

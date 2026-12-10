@@ -172,7 +172,7 @@
         members: [person1]
         state_code: TX
   output:
-    # Pre-HR1 the ABAWD age range tops out at 54, so age 60 is exempt from
+    # Pre-HR1 the ABAWD age range tops out at 55, so age 60 is exempt from
     # both the general (16-59) and ABAWD work requirements -> does not pass through.
     medicaid_community_engagement_pass_through_eligible: false
 
@@ -282,7 +282,7 @@
   output:
     medicaid_community_engagement_pass_through_eligible: true
 
-# Post-HR1 (P.L. 119-21) the ABAWD age range extends to 64. Adults aged 60-64
+# Post-HR1 (P.L. 119-21) the ABAWD age range extends to 65. Adults aged 60–65
 # are exempt from the general SNAP work requirement (16-59) but subject to the
 # ABAWD time limit, so they pass through the Medicaid community engagement
 # requirement (42 CFR 435.554(c)(7)). See issue #8969.
@@ -304,12 +304,13 @@
   output:
     medicaid_community_engagement_pass_through_eligible: true
 
-- name: Case 15, post-HR1 age 64 is at the upper ABAWD age boundary and passes through.
+- name: Case 15, post-HR1 age 65 is at the upper ABAWD age boundary and passes the SNAP status test.
   period: 2026-01
   input:
     people:
       person1:
-        age: 64
+        age: 65
+        is_usda_disabled: false
         weekly_hours_worked_before_lsr: 15
     spm_units:
       spm_unit:
@@ -322,12 +323,13 @@
   output:
     medicaid_community_engagement_pass_through_eligible: true
 
-- name: Case 16, post-HR1 age 65 is above the ABAWD age range and does not pass through.
+- name: Case 16, post-HR1 age 66 is above the ABAWD age range and fails the SNAP status test.
   period: 2026-01
   input:
     people:
       person1:
-        age: 65
+        age: 66
+        is_usda_disabled: false
         weekly_hours_worked_before_lsr: 15
     spm_units:
       spm_unit:

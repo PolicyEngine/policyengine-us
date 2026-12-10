@@ -20108,7 +20108,7 @@ candidates:
     from: 2023
     to: 2026
     type: program
-    note: FRA phases from September 2023 through each modeled HR1 transition.
+    note: The FRA phases apply from September 2023 through each modeled HR1 transition. In a counterfactual without HR1, the final FRA threshold applies through September 2030.
   question: For FRA-era ABAWD exceptions, does the upper-age boundary begin at the numbered birthday under USDA regulations or after the stated age under the statute?
   sources:
   - kind: statute
@@ -20118,18 +20118,46 @@ candidates:
     citation: 89 FR 102342, age-based exception discussion and amendment to 7 CFR 273.24(c)(1), effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
   readings:
-    statute: FRA uses over 51, over 53 and over 55 by fiscal year. A completed-years reading gives exemption at 52, 54 and 56 respectively.
+    statute: FRA exempts people over 51, over 53 and over 55 by fiscal year. Reading age in completed years, the upper age exemption starts at ages 52, 54 and 56, respectively.
     other: USDA describes the FRA phases as 51, 53 and 55 or older, treating the numbered birthday as sufficient.
-  example: In June 2025 an otherwise nonexempt person with completed age 55 is exempt under the inherited agency boundary, while a completed-years statutory reading would keep that person subject through age 55.
+  example: In June 2025, an otherwise nonexempt person aged 55 is subject to the time limit under the statutory reading and exempt under USDA's reading. Both readings exempt the person at age 56.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/age_threshold/exempted.yaml
     - policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/is_snap_abawd_exempt.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
-  state: open
-  note: PolicyEngine uses the dated FNS age thresholds for the FRA phases and keeps the final threshold until each state adopts HR1. California uses the pre-HR1 branch through May 2026. The statute-versus-agency question for the FRA-era threshold remains open.
+  state: ruled
+  note: PolicyEngine applies the completed-age thresholds from September 2023 (52), October 2023 (54) and October 2024 (56). The final threshold continues to apply where the pre-HR1 branch applies, including California through May 2026.
+- id: us:snap-abawd-hr1-upper-age-wording
+  program: snap
+  years:
+    from: 2025
+    type: program
+    note: Public Law 119-21 was enacted on July 4, 2025. This entry covers the upper age exemption where the HR1 rules apply.
+  question: Does the HR1 upper age exemption from the SNAP ABAWD time limit begin at age 65 or 66?
+  sources:
+  - kind: statute
+    citation: Public Law 119-21 section 10102(a), 139 Stat. 81, codified at 7 U.S.C. 2015(o)(3)(A)
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - kind: guidance
+    citation: USDA Food and Nutrition Service ABAWD Exceptions Implementation Memorandum, October 3, 2025, page 1
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/OBBB-ABAWD-ImplementationMemo-Exception-Changes.pdf#page=1
+  - kind: rulemaking
+    citation: Proposed amendment to 7 CFR 273.24(c)(1), 91 FR 72439, 72453, November 10, 2026
+    url: https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22944.htm
+  readings:
+    statute: Section 10102(a) exempts people over 65 years of age. In completed years, the exemption begins at age 66.
+    other: USDA's implementation memorandum applies the time limit through age 64. Its proposed rule exempts people ages 65 and older.
+  example: An otherwise nonexempt Texas adult aged 65 is subject to the SNAP ABAWD time limit in January 2026 under the statute and exempt under the agency reading. Both readings exempt the adult at age 66.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/age_threshold/exempted.yaml
+    prs: []
+  state: ruled
+  note: PolicyEngine uses completed years, the same interpretation it applies to the earlier SNAP ABAWD age exemptions.
 - id: us-sd:cca-hourly-private-pay-cap
   program: ccdf
   years:

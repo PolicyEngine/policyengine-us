@@ -1,0 +1,7 @@
+Source: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+Location: Public Law 119-21 section 10102(a), 139 Stat. 81
+Extraction: Excerpt from the official HTML text with leading indentation removed.
+
+``(3) Exceptions.--Paragraph (2) shall not apply to an
+individual if the individual is--
+``(A) under 18, or over 65, years of age;
