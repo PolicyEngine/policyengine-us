@@ -1,0 +1,9 @@
+description: Alaska requires wages in at least this many base-period quarters for Unemployment Insurance eligibility.
+values:
+  2026-01-01: 2
+metadata:
+  unit: /1
+  label: Alaska UI minimum quarters with wages
+  reference:
+    - title: Alaska Statutes § 23.20.350
+      href: https://web.archive.org/web/20260115235544id_/https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-350/

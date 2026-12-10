@@ -1,0 +1,20 @@
+- name: Below $2,500 base-period threshold
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 2_499, ak_ui_high_quarter_wages: 1_200, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_monetarily_eligible: false}
+- name: At $2,500 and two-quarter threshold
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 2_500, ak_ui_high_quarter_wages: 1_250, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_monetarily_eligible: true}
+- name: One quarter fails
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_000, ak_ui_quarters_with_wages: 1}
+  output: {ak_ui_monetarily_eligible: false}
+- name: Concentrated wages need $250 outside high quarter
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_751, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_monetarily_eligible: false}
+- name: Concentrated wages at $250 outside high quarter
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_750, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_monetarily_eligible: true}

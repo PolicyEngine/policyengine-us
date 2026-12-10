@@ -1,0 +1,15 @@
+# AS 23.20.350(d): $2,500 adjusted wages -> $56.
+- name: Minimum WBA
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 2_500, ak_ui_high_quarter_wages: 1_250, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_weekly_benefit_amount: 56}
+# $10,000 is 30 $250 steps above $2,500: $56 + 30 * $2 = $116.
+- name: Schedule midpoint
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_weekly_benefit_amount: 116}
+# AS 23.20.350(d): $41,750 and above -> $370.
+- name: Maximum WBA
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 50_000, ak_ui_high_quarter_wages: 20_000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_weekly_benefit_amount: 370}

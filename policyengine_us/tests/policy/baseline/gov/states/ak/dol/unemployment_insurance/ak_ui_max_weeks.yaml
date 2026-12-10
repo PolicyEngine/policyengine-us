@@ -1,0 +1,29 @@
+- name: Earnings ratio 1.4995 yields 16 weeks
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 2999, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_max_weeks: 16}
+
+- name: Earnings ratio 1.5 yields 18 weeks
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 3000, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_max_weeks: 18}
+
+- name: Earnings ratio 2 yields 20 weeks
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 4000, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_max_weeks: 20}
+
+- name: Earnings ratio 2.5 yields 22 weeks
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 5000, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_max_weeks: 22}
+
+- name: Earnings ratio 3 yields 24 weeks
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 6000, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_max_weeks: 24}
+
+- name: Earnings ratio 3.5 yields 26 weeks
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 7000, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 2}
+  output: {ak_ui_max_weeks: 26}

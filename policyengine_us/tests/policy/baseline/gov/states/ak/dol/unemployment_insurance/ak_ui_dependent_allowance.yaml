@@ -1,0 +1,15 @@
+# $24 per qualifying child, capped at three children ($72).
+- name: Three-dependent cap from household structure
+  period: 2026
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 2}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 15, is_tax_unit_dependent: true}
+      child4: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, child1, child2, child3, child4]}
+    households:
+      household: {members: [claimant, child1, child2, child3, child4], state_code: AK}
+  output: {ak_ui_dependent_allowance: [72, 0, 0, 0, 0]}
