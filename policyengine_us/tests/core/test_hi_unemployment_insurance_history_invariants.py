@@ -19,9 +19,10 @@ The tables below copy DLIR's publications, not the parameters:
   reserve fund for 1988, 2008 and 2009;
 - SCHEDULE: the rate schedule in effect, from the evaluation through 2020 and
   from the schedule page from 2021;
-- AVERAGE_ANNUAL_WAGE: DLIR TDI wage fixtures for 2004 to 2026, except
-  2010, for which DLIR's contemporaneous legislative testimony establishes
-  the already-rounded average annual wage.
+- AVERAGE_ANNUAL_WAGE: DLIR TDI notices for the years with wage fixtures,
+  plus DLIR's contemporaneous legislative testimony for the already-rounded
+  2010 wage. The 2018, 2019, 2024 and 2025 notices are no longer online.
+  WAGE_BASE uses DLIR's published UI caps for those four years.
 
 The tests read only parameters, so they build no simulation:
 
@@ -60,8 +61,11 @@ from policyengine_us.system import system
 HI = system.parameters.gov.states.hi.tax.payroll.unemployment
 
 # DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December
-# 2019, Appendix B, Total and Taxable Wages (1970 to 2020), and DLIR, Tax Rate
-# Schedule and Weekly Benefit Amount (2020 to 2026).
+# 2019, Appendix B, Total and Taxable Wages (1970 to 2020, including 2018–2019).
+# https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29
+# DLIR, Tax Rate Schedule and Weekly Benefit Amount, Taxable Wage Base row
+# (2020 to 2026, including 2024–2025).
+# https://labor.hawaii.gov/ui/tax-rate-schedule-and-weekly-benefit-amount/
 WAGE_BASE = {
     1970: 5_500,
     1971: 6_000,
@@ -223,14 +227,6 @@ AVERAGE_ANNUAL_WAGE = {
         "43976.82",
         "https://web.archive.org/web/20171101222709/https://labor.hawaii.gov/dcd/files/2013/01/17Wbase.pdf",
     ),
-    2018: (
-        "45924.45",
-        "https://labor.hawaii.gov/dcd/files/2017/11/2018.pdf",
-    ),
-    2019: (
-        "46760.69",
-        "https://labor.hawaii.gov/dcd/files/2018/11/2019wagebase.pdf",
-    ),
     2020: (
         "48108.20",
         "https://web.archive.org/web/20201017202041/https://labor.hawaii.gov/dcd/files/2019/11/newWBA.pdf",
@@ -246,14 +242,6 @@ AVERAGE_ANNUAL_WAGE = {
     2023: (
         "56662.05",
         "https://web.archive.org/web/20230306111219/https://labor.hawaii.gov/dcd/files/2019/11/newWBA.pdf",
-    ),
-    2024: (
-        "59081.47",
-        "https://labor.hawaii.gov/dcd/files/2023/11/2024-Max-Weekly-Wage-Base-Weekly-Benefit-Amount.pdf",
-    ),
-    2025: (
-        "61958.21",
-        "https://labor.hawaii.gov/dcd/files/2023/05/2025-Max-Weekly-Wage-Base-Rev-2025.03.pdf",
     ),
     2026: (
         "64471.82",
@@ -305,8 +293,13 @@ def _federal_wage_base(year):
 
 def test_tables_cover_every_year():
     assert sorted(WAGE_BASE) == list(range(FIRST_YEAR, LAST_YEAR + 1))
-    assert sorted(AVERAGE_ANNUAL_WAGE) == list(range(2004, LAST_YEAR + 1))
     assert sorted(SCHEDULE) == list(range(2015, LAST_YEAR + 1))
+
+
+def test_average_annual_wage_fixtures_exclude_unavailable_notices():
+    unavailable_notice_years = {2018, 2019, 2024, 2025}
+    expected_years = set(range(2004, LAST_YEAR + 1)) - unavailable_notice_years
+    assert set(AVERAGE_ANNUAL_WAGE) == expected_years
 
 
 def test_wage_base_equals_the_published_base_on_the_first_and_last_day():
