@@ -46,6 +46,20 @@
   output:
     wa_birth_to_three_eceap_age_eligible: false
 
+- name: The Birth to Three application age test ends at 36 months.
+  period: 2024
+  input:
+    age: 2
+    state_code: WA
+    wa_birth_to_three_eceap_age_months:
+      2024-10: 35
+      2024-11: 36
+  output:
+    # SHB 1945 section 5 (PDF p. 9): 35 months < 36 months; 36 is at the limit.
+    wa_birth_to_three_eceap_age_eligible:
+      2024-10: true
+      2024-11: false
+
 - name: The July Birth to Three expansion applies to the two-year-old.
   period: 2026
   input:

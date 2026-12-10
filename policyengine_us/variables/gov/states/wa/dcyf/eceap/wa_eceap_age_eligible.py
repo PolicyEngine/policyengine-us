@@ -13,12 +13,9 @@ class wa_eceap_age_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # RCW 43.216.505(4) requires a child to be at least 3 by August 31 of
-        # the school year and not yet kindergarten-age. WAC 110-425-0080
-        # extends eligibility through the school year for a child who enrolls
-        # at age 4 and turns 5 mid-year. PolicyEngine evaluates age annually
-        # without an Aug-31 anchor, so we take the generous reading and treat
-        # ages 3-5 as eligible to capture the mid-year carry-over case.
+        # Annual age approximates the August 31 cutoff, including children
+        # who turn five during the school year. Kindergarten entry ends ECEAP.
         age = person("age", period.this_year)
+        began_kindergarten = person("wa_eceap_has_begun_kindergarten", period)
         p = parameters(period).gov.states.wa.dcyf.eceap
-        return p.age_range.calc(age)
+        return p.age_range.calc(age) & ~began_kindergarten
