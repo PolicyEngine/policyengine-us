@@ -558,7 +558,6 @@ CAP_CLAIMS = {
         "al_ui_high_quarter_wages": 2_613,
         "al_ui_second_high_quarter_wages": 2_613,
         "al_ui_base_period_wages": 5_400,
-        "al_ui_quarters_with_wages": 3,
     },
     # 2026: the WBA is 4.25% x $10,000 = $425, so 16 weeks pay $6,800, above
     # the maximum of floor($15,001 / 3) = $5,000.
@@ -579,7 +578,7 @@ PARTIAL_CAP_CLAIMS = {
     # §§ 25-4-73(a) and 25-4-74(a)).
     "al_ui": {
         **CAP_CLAIMS["al_ui"],
-        "al_ui_weekly_earnings": 60,
+        "al_ui_gross_weekly_earnings": 60,
         "weeks_unemployed": 20,
     },
 }
