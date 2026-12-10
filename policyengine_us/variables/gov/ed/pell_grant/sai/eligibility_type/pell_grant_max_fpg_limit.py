@@ -16,12 +16,16 @@ class pell_grant_max_fpg_percent_limit(Variable):
         independent_single = (
             household_type == household_type.possible_values.INDEPENDENT_SINGLE
         )
-        has_dependents = person.tax_unit("tax_unit_dependents", period) > 0
+        independent_single_tax_unit = person.tax_unit.any(independent_single)
+        dependent_children = person("is_tax_unit_dependent", period) & person(
+            "is_child_of_tax_head", period
+        )
+        has_dependent_children = person.tax_unit.sum(dependent_children) > 0
 
         # 20 U.S.C. § 1070a(a)(2)(D)(ii) requires an independent student to
         # be a parent to qualify for the higher single-parent income limit.
         return where(
-            independent_single & ~has_dependents,
+            independent_single_tax_unit & ~has_dependent_children,
             limits.INDEPENDENT_NOT_SINGLE,
             limits[household_type],
         )

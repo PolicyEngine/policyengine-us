@@ -5,6 +5,7 @@
       head:
         is_tax_unit_head: true
       child:
+        age: 10
         is_tax_unit_dependent: true
         is_tax_unit_spouse: false
     tax_units:
@@ -68,3 +69,35 @@
   output:
     pell_grant_max_fpg_percent_limit: 1.75
     pell_grant_eligibility_type: MINIMUM
+
+- name: Independent student with an adult dependent is not a single parent
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+        is_tax_unit_head: true
+      adult_dependent:
+        age: 60
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, adult_dependent]
+  output:
+    pell_grant_max_fpg_percent_limit: [1.75, 1.75]
+
+- name: Independent student with a dependent child is a single parent
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+  output:
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25]
