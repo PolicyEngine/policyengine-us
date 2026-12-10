@@ -1,0 +1,14 @@
+description: New Jersey limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+values:
+  2025-01-01: 875
+  2026-01-01: 905
+  2027-01-01: 937
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Jersey UI maximum weekly benefit amount
+  reference:
+    - title: N.J.S.A. 43:21-3(c)(1)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJDOL rate information, contributions, and due dates
+      href: https://www.nj.gov/labor/ea/employer-services/rate-info/

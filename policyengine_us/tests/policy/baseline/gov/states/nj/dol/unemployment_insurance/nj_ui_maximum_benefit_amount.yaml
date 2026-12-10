@@ -1,0 +1,32 @@
+- name: Twenty base weeks multiply the weekly rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_maximum_benefit_amount: 6000
+- name: Base weeks are capped at twenty six.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 52
+        nj_ui_base_period_wages: 26000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_maximum_benefit_amount: 7800

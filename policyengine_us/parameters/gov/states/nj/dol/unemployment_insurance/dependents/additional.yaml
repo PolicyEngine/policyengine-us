@@ -1,0 +1,10 @@
+description: New Jersey increases the Unemployment Insurance weekly benefit rate by this share for each of the second and third dependents.
+values:
+  1984-10-01: 0.04
+metadata:
+  unit: /1
+  period: year
+  label: New Jersey UI additional-dependent rate
+  reference:
+    - title: N.J.S.A. 43:21-3(c)(2)(A)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm

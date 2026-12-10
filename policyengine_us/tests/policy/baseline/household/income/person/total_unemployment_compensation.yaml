@@ -40,15 +40,15 @@
     snap: 228
 
 - name: Case 2, modeled NJ UI flows into federal unemployment compensation.
-  period: 2024
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 35
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 5_660
-        nj_unemployment_insurance_weeks_claimed: 26
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 5_660
+        weeks_unemployed: 26
     spm_units:
       spm_unit:
         members: [person1]
@@ -60,22 +60,22 @@
     # Average weekly wage = 5,660 / 20 = 283; weekly benefit rate =
     # floor(0.6 * 283) = 169; weeks = min(26 claimed, 20 base weeks) = 20;
     # annual benefit = 169 * 20 = 3,380.
-    nj_unemployment_insurance: 3_380
+    nj_ui: 3_380
     modeled_state_unemployment_compensation: 3_380
     total_unemployment_compensation: 3_380
     tax_unit_unemployment_compensation: 3_380
     taxable_unemployment_compensation: 3_380
 
 - name: Case 3, modeled NJ UI counts as SNAP unearned income in a month.
-  period: 2024-01
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 35
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 5_660
-        nj_unemployment_insurance_weeks_claimed: 26
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 5_660
+        weeks_unemployed: 26
     spm_units:
       spm_unit:
         members: [person1]
@@ -87,10 +87,10 @@
     # 3,380 / 12 = 281.67 per month.
     total_unemployment_compensation: 281.67
     snap_unearned_income: 281.67
-    # 281.67 - 198 standard deduction = 83.67 -> 84 (no utility allowance).
-    snap_net_income: 84
-    # 291 maximum allotment - ceil(0.3 * 84 = 25.20) = 291 - 26 = 265.
-    snap: 265
+    # 281.67 - 209 standard deduction = 72.67 -> 73 (no utility allowance).
+    snap_net_income: 73
+    # 298 maximum allotment - ceil(0.3 * 73 = 21.90) = 298 - 22 = 276.
+    snap: 276
 
 - name: Case 4, asymmetric couple with reported UC for one spouse and modeled PA UC for the other.
   period: 2025
@@ -423,18 +423,12 @@
     # HAR 17-798.3-10(b) counts strike benefits: 12,000 / 12 = 1,000 per month.
     hi_ccap_countable_income: 1_000
 
-- name: Case 18, modeled NJ UI computes but does not count as UC before its 2024 start year.
+- name: Case 18, rebuilt NJ UI does not count as UC before its 2026 start year.
   period: 2023
   absolute_error_margin: 0.01
   input:
     age: 35
     state_code: NJ
-    nj_unemployment_insurance_base_period_weeks: 20
-    nj_unemployment_insurance_base_period_wages: 5_660
-    nj_unemployment_insurance_weeks_claimed: 26
   output:
-    # Case 2 inputs: 169 weekly * 20 weeks = 3,380.
-    nj_unemployment_insurance: 3_380
-    # NJ enters the modeled list in 2024.
     modeled_state_unemployment_compensation: 0
     total_unemployment_compensation: 0

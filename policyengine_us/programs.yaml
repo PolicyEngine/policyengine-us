@@ -2738,16 +2738,16 @@ programs:
     parameter_prefix: gov.states.nj.dobi.njhps
     verified_start_year: 2026
 
-  - id: nj_unemployment_insurance
-    name: New Jersey Unemployment Insurance
+  - id: nj_ui
+    name: New Jersey UI
     full_name: New Jersey Unemployment Insurance
     category: Benefits
     agency: NJ Department of Labor and Workforce Development
-    status: complete
+    status: partial
     coverage: NJ
-    variable: nj_unemployment_insurance
+    variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
-    verified_years: "2024-2026"
+    verified_years: "2026"
 
   - id: ny_drive_clean_rebate
     name: NY Drive Clean Rebate

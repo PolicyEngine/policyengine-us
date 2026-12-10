@@ -1,0 +1,48 @@
+- name: Nineteen base weeks and wages below alternative fail.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 15499
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_monetarily_eligible: false
+- name: Twenty base weeks qualify.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6200
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_monetarily_eligible: true
+- name: Alternative earnings threshold qualifies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 0
+        nj_ui_base_period_wages: 15500
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_monetarily_eligible: true

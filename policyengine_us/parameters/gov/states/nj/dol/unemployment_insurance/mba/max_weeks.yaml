@@ -1,0 +1,10 @@
+description: New Jersey limits maximum total regular Unemployment Insurance benefits to this multiple of the weekly benefit rate.
+values:
+  2003-07-01: 26
+metadata:
+  unit: week
+  period: year
+  label: New Jersey UI maximum benefit rate multiple
+  reference:
+    - title: N.J.S.A. 43:21-3(d)(2)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm

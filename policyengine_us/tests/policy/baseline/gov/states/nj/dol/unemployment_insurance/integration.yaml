@@ -1,914 +1,118 @@
-# Edge case tests for New Jersey Unemployment Insurance
-# These tests cover boundary conditions, zero values, and combined scenarios
-
-#######################################
-# ZERO/NULL EDGE CASES
-#######################################
-
-- name: NJ UI zero base period wages - not eligible (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 30
-        nj_unemployment_insurance_base_period_weeks: 0
-        nj_unemployment_insurance_base_period_wages: 0
-        nj_unemployment_insurance_weeks_claimed: 10
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: false
-        nj_unemployment_insurance: 0
-
-- name: NJ UI zero base period weeks - not eligible (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 35
-        nj_unemployment_insurance_base_period_weeks: 0
-        nj_unemployment_insurance_base_period_wages: 10_000
-        nj_unemployment_insurance_weeks_claimed: 26
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # 0 weeks < 20 minimum, but wages $10,000 < $14,200 alternative
-        nj_unemployment_insurance_eligible: false
-        nj_unemployment_insurance: 0
-
-- name: NJ UI zero weeks claimed - zero annual benefit (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 40
-        nj_unemployment_insurance_base_period_weeks: 26
-        nj_unemployment_insurance_base_period_wages: 20_000
-        nj_unemployment_insurance_weeks_claimed: 0
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: true
-        # Eligible but claims 0 weeks, so zero benefit
-        nj_unemployment_insurance: 0
-
-- name: NJ UI zero average weekly wage (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 28
-        nj_unemployment_insurance_average_weekly_wage: 0
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # 0 * 60% = 0
-        nj_unemployment_insurance_weekly_benefit_rate: 0
-
-#######################################
-# BOUNDARY CONDITIONS - BASE WEEKS
-#######################################
-
-- name: NJ UI exactly 20 qualifying base weeks - minimum threshold met (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 30
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 6000
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # Exactly 20 qualifying base weeks = eligible
-        nj_unemployment_insurance_eligible: true
-
-- name: NJ UI exactly 19 qualifying base weeks - just below threshold (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 32
-        nj_unemployment_insurance_base_period_weeks: 19
-        nj_unemployment_insurance_base_period_wages: 5700
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # 19 qualifying base weeks < 20 minimum, $5,700 < $14,200 alternative
-        nj_unemployment_insurance_eligible: false
-        # N.J.S.A. 43:21-3(d)(1)(B)(i) sets a maximum only for a claimant to
-        # whom benefits are payable, so 19 * $180 = $3,420 does not apply.
-        nj_unemployment_insurance_maximum_benefit_amount: 0
-
-- name: NJ UI 19 qualifying base weeks but meets alternative earnings threshold (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 34
-        nj_unemployment_insurance_base_period_weeks: 19
-        nj_unemployment_insurance_base_period_wages: 14_200
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # 19 qualifying base weeks < 20 but $14,200 meets alternative threshold
-        nj_unemployment_insurance_eligible: true
-
-#######################################
-# BOUNDARY CONDITIONS - EARNINGS THRESHOLDS
-#######################################
-
-- name: NJ UI exactly at total earnings threshold (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 40
-        nj_unemployment_insurance_base_period_weeks: 15
-        nj_unemployment_insurance_base_period_wages: 14_200
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # Exactly $14,200 total = threshold for 2024
-        nj_unemployment_insurance_eligible: true
-
-- name: NJ UI one dollar below total earnings threshold (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 42
-        nj_unemployment_insurance_base_period_weeks: 15
-        nj_unemployment_insurance_base_period_wages: 14_199
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # 15 weeks < 20, $14,199 < $14,200 alternative
-        nj_unemployment_insurance_eligible: false
-
-#######################################
-# MAXIMUM VALUES - WEEKLY BENEFIT
-#######################################
-
-- name: NJ UI very high wages exceed maximum weekly benefit (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 45
-        nj_unemployment_insurance_average_weekly_wage: 10_000
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # $10,000 * 60% = $6,000 but capped at $854
-        nj_unemployment_insurance_weekly_benefit_rate: 854
-
-- name: NJ UI extremely high wages exceed maximum weekly benefit (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 50
-        nj_unemployment_insurance_average_weekly_wage: 50_000
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # $50,000 * 60% = $30,000 but capped at $854
-        nj_unemployment_insurance_weekly_benefit_rate: 854
-
-#######################################
-# MAXIMUM VALUES - TOTAL BENEFITS
-# N.J.S.A. 43:21-3(d) caps the dollar total in a benefit year at
-# min(base weeks, 26) * weekly benefit rate; it does not cap weeks paid.
-#######################################
-
-- name: NJ UI total benefits capped at 26 times the weekly benefit rate (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 35
-        nj_unemployment_insurance_base_period_weeks: 52
-        nj_unemployment_insurance_base_period_wages: 52_000
-        nj_unemployment_insurance_weeks_claimed: 30
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: true
-        # avg weekly wage = $52000/52 = $1000, WBR = $600
-        # Maximum benefit amount = min(52, 26) * $600 = $15,600
-        # 30 full weeks * $600 = $18,000, capped at $15,600
-        nj_unemployment_insurance_maximum_benefit_amount: 15_600
-        nj_unemployment_insurance: 15_600
-
-- name: NJ UI total benefits capped at base weeks times the weekly benefit rate (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 30
-        nj_unemployment_insurance_base_period_weeks: 22
-        nj_unemployment_insurance_base_period_wages: 11_000
-        nj_unemployment_insurance_weeks_claimed: 26
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: true
-        # avg weekly wage = $11000/22 = $500, WBR = $300
-        # Maximum benefit amount = min(22, 26) * $300 = $6,600
-        # 26 full weeks * $300 = $7,800, capped at $6,600
-        nj_unemployment_insurance_maximum_benefit_amount: 6600
-        nj_unemployment_insurance: 6600
-
-#######################################
-# MAXIMUM VALUES - DEPENDENTS
-#######################################
-
-- name: NJ UI maximum 3 dependents caps at 15 percent rate (2024)
-  period: 2024
-  absolute_error_margin: 0.001
-  input:
-    people:
-      person:
-        age: 45
-        nj_unemployment_insurance_qualifying_dependents: 3
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # 3 qualifying dependents = 7% + 4% + 4% = 15%
-        nj_unemployment_insurance_dependency_allowance: 0.15
-
-#######################################
-# COMBINED SCENARIOS
-#######################################
-
-- name: NJ UI low earner just meeting eligibility with limited weeks (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 25
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 5660
-        nj_unemployment_insurance_weeks_claimed: 26
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: true
-        # avg weekly wage = $5660/20 = $283, WBR = floor($169.80) = $169
-        # Maximum benefit amount = min(20, 26) * $169 = $3,380
-        # 26 full weeks * $169 = $4,394, capped at $3,380
-        nj_unemployment_insurance: 3380
-
-- name: NJ UI full annual benefit calculation - max weeks max benefit (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 55
-        nj_unemployment_insurance_base_period_weeks: 52
-        nj_unemployment_insurance_base_period_wages: 104_000
-        nj_unemployment_insurance_weeks_claimed: 26
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: true
-        # avg weekly wage = $104000/52 = $2000, WBR capped at $854
-        # 26 weeks * $854 = $22,204, equal to the maximum benefit amount
-        # min(52, 26) * $854 = $22,204
-        nj_unemployment_insurance: 22_204
-
-#######################################
-# YEAR-SPECIFIC BOUNDARY TESTS
-#######################################
-
-- name: NJ UI 2025 exactly at total earnings threshold
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 34
-        nj_unemployment_insurance_base_period_weeks: 15
-        nj_unemployment_insurance_base_period_wages: 15_200
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # Exactly $15,200 = 2025 alternative threshold
-        nj_unemployment_insurance_eligible: true
-
-- name: NJ UI 2026 exactly at total earnings threshold
+- name: No waiting week is deducted.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person:
-        age: 38
-        nj_unemployment_insurance_base_period_weeks: 15
-        nj_unemployment_insurance_base_period_wages: 15_500
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10000
+        weeks_unemployed: 1
     households:
       household:
-        members: [person]
+        members: [claimant]
         state_code: NJ
   output:
     people:
-      person:
-        # Exactly $15,500 = 2026 alternative threshold
-        nj_unemployment_insurance_eligible: true
-
-- name: NJ UI part-time wages reduce annual benefits (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 31
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 10_000
-        nj_unemployment_insurance_weeks_claimed: 10
-        nj_unemployment_insurance_weekly_gross_wages: 100.75
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # WBR = floor($500 * 60%) = $300, disregard = max(floor($60), $5) = $60.
-        # N.J.S.A. 43:21-3(b) subtracts wages with cents and rounds the payment
-        # down: floor($300 - ($100.75 - $60)) = floor($259.25) = $259.
-        # 10 weeks * $259 = $2,590 < $6,000 maximum benefit amount.
-        nj_unemployment_insurance_eligible: true
-        nj_unemployment_insurance: 2590
-
-- name: NJ UI full-time work blocks annual benefits for claimed weeks (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 31
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 10_000
-        nj_unemployment_insurance_weeks_claimed: 10
-        nj_unemployment_insurance_weekly_gross_wages: 100
-        nj_unemployment_insurance_working_less_than_full_time: false
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: true
-        nj_unemployment_insurance: 0
-
-# Synthetic: 20 base weeks at the 2024 $283 base-week amount need at least
-# $5,660 of base-year wages, which would give a $283 average weekly wage. The
-# test overrides the average weekly wage to $40 so that 20% of the weekly
-# benefit rate falls below the statutory $5 disregard.
-- name: NJ UI statutory five-dollar partial disregard floor applies (synthetic average weekly wage, 2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 31
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 5_660
-        nj_unemployment_insurance_average_weekly_wage: 40
-        nj_unemployment_insurance_weeks_claimed: 1
-        nj_unemployment_insurance_weekly_gross_wages: 20
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # WBR = floor($40 * 60%) = $24. The 20% disregard floors to $4,
-        # so the statutory $5 floor applies: floor($24 - ($20 - $5)) = $9.
-        # Maximum benefit amount = min(20, 26) * $24 = $480.
-        nj_unemployment_insurance_weekly_benefit_rate: 24
-        nj_unemployment_insurance_maximum_benefit_amount: 480
-        nj_unemployment_insurance: 9
-
-- name: NJ UI partial benefits stop at the partial benefit rate boundary (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 31
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 10_000
-        nj_unemployment_insurance_weeks_claimed: 10
-        nj_unemployment_insurance_weekly_gross_wages: 360
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # WBR = $300 and the partial benefit rate is $360.
-        nj_unemployment_insurance_weekly_benefit_rate: 300
-        nj_unemployment_insurance: 0
-
-- name: NJ UI partial benefits remain zero above the partial benefit rate boundary (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 31
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 10_000
-        nj_unemployment_insurance_weeks_claimed: 10
-        nj_unemployment_insurance_weekly_gross_wages: 361
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_weekly_benefit_rate: 300
-        nj_unemployment_insurance: 0
-
-- name: NJ UI full-week claimant past 26 weeks is capped by base weeks times the weekly benefit rate (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 35
-        nj_unemployment_insurance_base_period_weeks: 24
-        nj_unemployment_insurance_base_period_wages: 12_000
-        nj_unemployment_insurance_weeks_claimed: 30
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        # avg weekly wage = $12000/24 = $500, WBR = $300
-        # Maximum benefit amount = min(24, 26) * $300 = $7,200
-        # 30 full weeks * $300 = $9,000, capped at $7,200
-        nj_unemployment_insurance_eligible: true
-        nj_unemployment_insurance_weekly_benefit_rate: 300
-        nj_unemployment_insurance_maximum_benefit_amount: 7200
-        nj_unemployment_insurance: 7200
-
-- name: NJ UI part-time integration verifies intermediate values (2024)
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
-        age: 31
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 10_000
-        nj_unemployment_insurance_weeks_claimed: 10
-        nj_unemployment_insurance_weekly_gross_wages: 100.75
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
-    households:
-      household:
-        members: [person]
-        state_code: NJ
-  output:
-    people:
-      person:
-        nj_unemployment_insurance_eligible: true
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 10_000
-        nj_unemployment_insurance_average_weekly_wage: 500
-        nj_unemployment_insurance_weekly_benefit_rate: 300
-        nj_unemployment_insurance_dependency_allowance: 0
-        nj_unemployment_insurance_weekly_benefit: 300
-        nj_unemployment_insurance_weeks_claimed: 10
-        nj_unemployment_insurance_weekly_gross_wages: 100.75
-        nj_unemployment_insurance_working_less_than_full_time: true
-        # Partial weekly benefit = floor($300 - ($100.75 - $60)) = $259
-        # min(20, 26) * $300 = $6,000; 10 weeks * $259 = $2,590 stays below it
-        nj_unemployment_insurance_maximum_benefit_amount: 6000
-        nj_unemployment_insurance: 2590
-
-# Candidate: us-nj:ui-partial-benefit-regulation-formula
-- name: NJ UI partial benefit with a dependent follows N.J.S.A. 43:21-3(b), not the 120 percent formula in N.J.A.C. 12:17-7.1(c) (2026)
+      claimant:
+        nj_ui: 300
+- name: Annual payment is capped by maximum dollar total.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person:
-        age: 38
-        nj_unemployment_insurance_base_period_weeks: 20
-        nj_unemployment_insurance_base_period_wages: 9_480
-        nj_unemployment_insurance_qualifying_dependents: 1
-        nj_unemployment_insurance_weeks_claimed: 1
-        nj_unemployment_insurance_weekly_gross_wages: 100.50
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10000
+        weeks_unemployed: 26
     households:
       household:
-        members: [person]
+        members: [claimant]
         state_code: NJ
   output:
     people:
-      person:
-        # 20 base weeks at $474, above the 2026 $310 base-week amount.
-        # avg weekly wage = $9,480 / 20 = $474
-        # WBR = floor($474 * 60%) = floor($284.40) = $284
-        # One dependent adds 7%: floor($284 * 1.07) = floor($303.88) = $303
-        # Disregard = max(floor($303 * 20%), $5) = floor($60.60) = $60
-        # N.J.S.A. 43:21-3(b): floor($303 - ($100.50 - $60)) = floor($262.50) = $262
-        # N.J.A.C. 12:17-7.1(c) would give 120% * $303 - $100.50 = $263.10.
-        # Maximum benefit amount = min(20, 26) * $303 = $6,060; 1 week * $262 stays below it
-        nj_unemployment_insurance_eligible: true
-        nj_unemployment_insurance_weekly_benefit_rate: 284
-        nj_unemployment_insurance_weekly_benefit: 303
-        nj_unemployment_insurance_maximum_benefit_amount: 6060
-        nj_unemployment_insurance: 262
-
-#######################################
-# DOLLAR CAP - PARTIAL CLAIMANTS PAST 26 WEEKS
-# N.J.S.A. 43:21-3(d) limits the dollar total, so reduced partial payments
-# continue past 26 weeks until the balance or the 52-week benefit year
-# (N.J.S.A. 43:21-19(d), 364 days) runs out.
-#######################################
-
-- name: NJ UI partial claimant keeps drawing past 26 weeks below the dollar cap (2024)
-  period: 2024
+      claimant:
+        nj_ui: 6000
+- name: Partial claimant can claim more than twenty six weeks.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person:
-        age: 40
-        nj_unemployment_insurance_base_period_weeks: 52
-        nj_unemployment_insurance_base_period_wages: 52_000
-        nj_unemployment_insurance_weeks_claimed: 30
-        nj_unemployment_insurance_weekly_gross_wages: 300
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
+      claimant:
+        nj_ui_base_weeks: 52
+        nj_ui_base_period_wages: 26000
+        nj_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 39
     households:
       household:
-        members: [person]
+        members: [claimant]
         state_code: NJ
   output:
     people:
-      person:
-        # avg weekly wage = $52000/52 = $1000, WBR = $600
-        # Maximum benefit amount = min(52, 26) * $600 = $15,600
-        # Disregard = max(floor($600 * 20%), $5) = $120
-        # Partial weekly benefit = $600 + $120 - $300 = $420
-        # 30 weeks * $420 = $12,600 < $15,600, so all 30 weeks are paid
-        # (a 26-week clip would have paid 26 * $420 = $10,920)
-        nj_unemployment_insurance_eligible: true
-        nj_unemployment_insurance_maximum_benefit_amount: 15_600
-        nj_unemployment_insurance: 12_600
-
-- name: NJ UI partial claimant past 26 weeks stops at the maximum benefit amount (2024)
-  period: 2024
+      claimant:
+        nj_ui: 7800
+- name: Official partial benefit example pays four hundred.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person:
-        age: 40
-        nj_unemployment_insurance_base_period_weeks: 52
-        nj_unemployment_insurance_base_period_wages: 52_000
-        nj_unemployment_insurance_weeks_claimed: 40
-        nj_unemployment_insurance_weekly_gross_wages: 300
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 16666.67
+        nj_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
     households:
       household:
-        members: [person]
+        members: [claimant]
         state_code: NJ
   output:
     people:
-      person:
-        # Partial weekly benefit = $600 + $120 - $300 = $420 (as above)
-        # 40 weeks * $420 = $16,800, capped at min(52, 26) * $600 = $15,600
-        # (37 weeks * $420 = $15,540, then a final payment of $60)
-        nj_unemployment_insurance: 15_600
-
-- name: NJ UI partial claimant with fewer than 26 base weeks draws past the base weeks (2024)
-  period: 2024
+      claimant:
+        nj_ui: 4000
+- name: Alternative earnings claimant is eligible.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person:
-        age: 33
-        nj_unemployment_insurance_base_period_weeks: 22
-        nj_unemployment_insurance_base_period_wages: 11_000
-        nj_unemployment_insurance_weeks_claimed: 25
-        nj_unemployment_insurance_weekly_gross_wages: 100.75
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
+      claimant:
+        nj_ui_base_weeks: 0
+        nj_ui_base_period_wages: 15500
+        weeks_unemployed: 10
     households:
       household:
-        members: [person]
+        members: [claimant]
         state_code: NJ
   output:
     people:
-      person:
-        # avg weekly wage = $11000/22 = $500, WBR = $300
-        # Maximum benefit amount = min(22, 26) * $300 = $6,600
-        # Disregard = max(floor($300 * 20%), $5) = $60
-        # Partial weekly benefit = floor($300 - ($100.75 - $60)) = $259
-        # 25 weeks * $259 = $6,475 < $6,600, so all 25 weeks are paid
-        # (a 22-week clip would have paid 22 * $259 = $5,698)
-        nj_unemployment_insurance_maximum_benefit_amount: 6600
-        nj_unemployment_insurance: 6475
-
-- name: NJ UI partial claimant with 53 attempted weeks on one claim is paid for no more than the 52-week benefit year (2024)
-  period: 2024
+      claimant:
+        nj_ui: 0
+- name: Both spouses claim but only the elected spouse receives the dependency award.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person:
-        age: 40
-        nj_unemployment_insurance_base_period_weeks: 52
-        nj_unemployment_insurance_base_period_wages: 52_000
-        nj_unemployment_insurance_weeks_claimed: 53
-        nj_unemployment_insurance_weekly_gross_wages: 600
-        nj_unemployment_insurance_working_less_than_full_time: true
-    tax_units:
-      tax_unit:
-        members: [person]
-    spm_units:
-      spm_unit:
-        members: [person]
+      spouse1:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        nj_ui_dependent_count: 1
+        weeks_unemployed: 20
+      spouse2:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        # N.J.S.A. 43:21-3(c)(2)(B) permits only one spouse the award.
+        nj_ui_dependent_count: 0
+        weeks_unemployed: 20
+    marital_units:
+      marital_unit:
+        members: [spouse1, spouse2]
     households:
       household:
-        members: [person]
+        members: [spouse1, spouse2]
         state_code: NJ
   output:
     people:
-      person:
-        # WBR = $600, disregard = $120
-        # Partial weekly benefit = $600 + $120 - $600 = $120
-        # Synthetic: 53 attempted weeks on one claim. A week is the calendar
-        # week ending at midnight Saturday (N.J.S.A. 43:21-19(q)), and the
-        # 364-day benefit year holds exactly 52 of them.
-        # Weeks paid = min(53, 52) = 52; 52 * $120 = $6,240 < $15,600
-        # (without the benefit-year limit: 53 * $120 = $6,360)
-        nj_unemployment_insurance: 6240
+      spouse1:
+        # floor($300 * 1.07) = $321; $321 * 20 = $6,420.
+        nj_ui: 6_420
+      spouse2:
+        # No second dependency award: $300 * 20 = $6,000.
+        nj_ui: 6_000

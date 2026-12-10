@@ -1,0 +1,14 @@
+description: New Jersey requires this amount of base-year earnings under the alternative regular Unemployment Insurance monetary eligibility test.
+values:
+  2025-01-01: 15200
+  2026-01-01: 15500
+  2027-01-01: 16000
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Jersey UI alternative earnings amount
+  reference:
+    - title: N.J.S.A. 43:21-4(e)(4)(B)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41225?f=templates$fn=document-frameset.htm
+    - title: NJDOL rate information, contributions, and due dates
+      href: https://www.nj.gov/labor/ea/employer-services/rate-info/

@@ -1,0 +1,10 @@
+description: New Jersey provides at least this weekly earnings disregard when reducing Unemployment Insurance for remuneration.
+values:
+  1961-07-01: 5
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Jersey UI minimum weekly earnings disregard
+  reference:
+    - title: N.J.S.A. 43:21-3(b)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm

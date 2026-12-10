@@ -1,0 +1,12 @@
+description: New Jersey requires this many base weeks for regular Unemployment Insurance monetary eligibility.
+values:
+  2001-01-07: 20
+metadata:
+  unit: week
+  period: year
+  label: New Jersey UI required base weeks
+  reference:
+    - title: N.J.S.A. 43:21-4(e)(4)(A)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41225?f=templates$fn=document-frameset.htm
+    - title: N.J.S.A. 43:21-19(t)(3)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm
