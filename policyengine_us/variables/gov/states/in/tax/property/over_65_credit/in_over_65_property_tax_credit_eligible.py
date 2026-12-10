@@ -5,14 +5,20 @@ class in_over_65_property_tax_credit_eligible(Variable):
     value_type = bool
     entity = TaxUnit
     label = "Eligible for the Indiana Over 65 Property Tax Credit"
+    documentation = (
+        "Eligibility starts with property taxes first due and payable in 2026."
+    )
     definition_period = YEAR
     reference = (
+        # SEA 1 (2025), sections 84 and 243, PDF pages 141-142 and 342
+        "https://iga.in.gov/pdf-documents/124/2025/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=141",
         "https://www.in.gov/counties/monroe/Departments/auditor/over-65/",
         "https://www.in.gov/dlgf/files/2025-memos/250612-Cockerill-Memo-Legislation-Affecting-Deductions%2C-Exemptions%2C-and-Credits.pdf#page=2",
     )
     defined_for = StateCode.IN
 
-    def formula(tax_unit, period, parameters):
+    def formula_2026(tax_unit, period, parameters):
+        # SEA 1 section 243 starts with the 2025 assessment, payable in 2026.
         prior_prior_year = period.offset(-2, "year")
         p = parameters(period).gov.states["in"].tax.property.over_65_credit
         income_year_filing_status = tax_unit("filing_status", prior_prior_year)

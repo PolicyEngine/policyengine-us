@@ -1,0 +1,39 @@
+# §§ 1338a and 1339: disregard 50% of gross wages and deduct the remainder dollar-for-dollar.
+- name: Earnings at zero receive full benefit
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_000
+    vt_ui_second_high_quarter_wages: 9_000
+    vt_ui_gross_weekly_earnings: 0
+    state_code: VT
+  output:
+    vt_ui_weekly_payable: 400
+- name: Handbook worked example
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_000
+    vt_ui_second_high_quarter_wages: 9_000
+    vt_ui_gross_weekly_earnings: 300
+    state_code: VT
+  output:
+    # Handbook p.15: $400 - (50% * $300 = $150) = $250.
+    vt_ui_weekly_payable: 250
+- name: Earnings at benefit plus disregarded earnings
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_000
+    vt_ui_second_high_quarter_wages: 9_000
+    vt_ui_gross_weekly_earnings: 800
+    state_code: VT
+  output:
+    # $400 - floor(50% * $800) = $0.
+    vt_ui_weekly_payable: 0
+- name: Earnings above benefit plus disregarded earnings
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_000
+    vt_ui_second_high_quarter_wages: 9_000
+    vt_ui_gross_weekly_earnings: 802
+    state_code: VT
+  output:
+    vt_ui_weekly_payable: 0

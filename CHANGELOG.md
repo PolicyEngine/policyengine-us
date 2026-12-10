@@ -1,3 +1,78 @@
+## [2.210.1] - 2026-12-10
+
+### Fixed
+
+- Apply Massachusetts’s 12% tax rate to long-term collectible gains after capital loss offsets and the 50% deduction.
+- Apply Michigan’s $5,000 deduction cap for 529 plan contributions to qualifying surviving spouses.
+- Apply Minnesota's $1,500 cap on the 529 contribution subtraction for qualifying surviving spouses.
+
+
+## [2.210.0] - 2026-12-10
+
+### Added
+
+- Add Iowa unemployment insurance benefits.
+
+### Fixed
+
+- Apply Colorado's 2026 inflation-adjusted income thresholds for the child tax credit.
+- Correct Georgia’s 2026 standard deduction for qualifying surviving spouses to $15,000.
+- Recognize qualifying HUD and USDA housing assistance for categorical eligibility under the Illinois Home Weatherization Assistance Program.
+- Start Indiana's blind or disabled, Over 65, and supplemental homestead property tax credits in the 2026 payable year.
+- Include aggregate taxable pension income in Louisiana's age-65 retirement exemption after accounting for separately exempt public pensions.
+- Correct the 2026 Maine property tax fairness credit benefit bases for larger households and filers age 65 or older.
+- Deduct qualifying moving expenses from Michigan total household resources starting in tax year 2025.
+
+
+## [2.209.0] - 2026-12-10
+
+### Added
+
+- Add Idaho unemployment insurance benefits.
+- Add Indiana unemployment insurance benefits.
+- Add Kentucky unemployment insurance benefits.
+- Add Maine unemployment insurance benefits.
+- Add Nebraska unemployment insurance benefits.
+- Add New Hampshire unemployment insurance benefits.
+- Add New Mexico unemployment insurance benefits.
+- Add Rhode Island unemployment insurance benefits.
+- Add Vermont unemployment insurance benefits.
+
+
+## [2.208.0] - 2026-12-10
+
+### Added
+
+- Add Arizona unemployment insurance benefits.
+- Add Florida unemployment insurance benefits.
+- Add Illinois unemployment insurance benefits.
+- Add Missouri unemployment insurance benefits.
+- Add Virginia unemployment insurance benefits.
+- Add Wyoming unemployment insurance benefits.
+
+
+## [2.207.0] - 2026-12-10
+
+### Added
+
+- Add Arkansas unemployment insurance benefits.
+- Add District of Columbia unemployment insurance benefits.
+- Add Kansas unemployment insurance benefits.
+- Add Louisiana unemployment insurance benefits.
+- Add North Dakota unemployment insurance benefits.
+- Add Oregon unemployment insurance benefits.
+- Add South Carolina unemployment insurance benefits.
+- Add South Dakota unemployment insurance benefits.
+- Add Washington unemployment insurance benefits.
+
+
+## [2.206.1] - 2026-12-10
+
+### Fixed
+
+- Correct the Minnesota dependent care credit at income cutoffs and apply the 2026 phaseout to the calculated credit.
+
+
 ## [2.206.0] - 2026-12-10
 
 ### Added
