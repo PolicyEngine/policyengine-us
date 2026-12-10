@@ -1,4 +1,4 @@
-# Tests the MN CCAP family copayment (DHS-6413N, eff Oct 13 2025). Copay is
+# Tests the MN CCAP family copayment (DHS-6413N and DHS-6413O). Copay is
 # looked up by household size (2-13) and gross annual income after deductions,
 # returning a biweekly dollar amount converted to monthly (x 26 / 12). The $0
 # first band embodies the below-75%-FPG no-copay rule (manual section 6.21).
@@ -275,3 +275,68 @@
     # Size-10 table (DHS-6413N p.10): 75,000 lands in the 73,944-76,659 band ->
     # $86 biweekly. Monthly = 86 * 26 / 12 = 186.33.
     mn_ccap_copay: 186.33
+
+- name: Two-person family on both sides of the first nonzero November copay.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+      person2:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MN}
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 16_229
+          max: 16_230
+  output:
+    # DHS-6413O p. 6: $16,229 is in the $0 band.
+    # At $16,230 the biweekly copay is $2, or 2 * 26 / 12 = $4.33 monthly.
+    mn_ccap_copay: [0, 4.33]
+
+- name: October schedule cannot raise an approved fee during certification.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 22_000}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        mn_ccap_approved_biweekly_copay: {2026-10: 27, 2026-12: -1}
+    households:
+      home: {members: [parent, child], state_code: {2026: MN}}
+  output:
+    # DHS-6413N and DHS-6413O p. 6: $22,000 moves from $27 to $28 biweekly.
+    # Minn. Stat. 142E.15 subd. 2: min($27, $28) * 26 / 12 = $58.50.
+    # At December redetermination the prior cap expires: $28 * 26 / 12 = $60.67.
+    mn_ccap_copay: {2026-09: 58.50, 2026-10: 58.50, 2026-11: 58.50, 2026-12: 60.67}
+
+- name: October schedule can lower an approved fee during certification.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 16_000}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_enrolled: true
+        mn_ccap_approved_biweekly_copay: 2
+    households:
+      home: {members: [parent, child], state_code: {2026: MN}}
+  output:
+    # DHS-6413N and DHS-6413O p. 6: $16,000 moves from $2 to $0.
+    # min($2, $0) * 26 / 12 = $0.
+    mn_ccap_copay: 0

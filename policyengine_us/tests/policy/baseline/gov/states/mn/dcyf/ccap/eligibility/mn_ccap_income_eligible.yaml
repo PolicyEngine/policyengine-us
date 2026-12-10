@@ -318,3 +318,94 @@
     # Enrolled families test against 85% regardless of MFIP/DWP status.
     # 95,000 <= 102,814.57 -> eligible.
     mn_ccap_income_eligible: true
+
+- name: Size-3 MFIP applicant at and one dollar above the November entrance limit.
+  period: 2026-11
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+      person2:
+        age: {2026: 28}
+      person3:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: MN}
+    axes:
+      - - name: employment_income
+          period: 2026
+          count: 2
+          min: 83_260
+          max: 83_261
+  output:
+    # DHS-6413O p. 5: $147,939 * 0.84 * 0.67 = $83,260.07.
+    # The $83,260 published limit passes and $83,261 exceeds it.
+    mn_ccap_income_eligible: [true, false]
+
+- name: Two-person applicant at and above the published November entrance limit.
+  period: 2026-11
+  input:
+    people: &two_person_family
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: false
+    households: &two_person_household
+      home: {members: [parent, child], state_code: {2026: MN}}
+    axes:
+      - - {name: employment_income, period: 2026, count: 2, min: 47_282, max: 47_283}
+  output:
+    # DHS-6413O p. 5: $47,282 <= $47,282; $47,283 exceeds it by $1.
+    mn_ccap_income_eligible: [true, false]
+
+- name: Two-person enrolled family at and above the published November limit.
+  period: 2026-11
+  input:
+    people: *two_person_family
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_enrolled: true
+    households: *two_person_household
+    axes:
+      - - {name: employment_income, period: 2026, count: 2, min: 85_509, max: 85_510}
+  output:
+    # DHS-6413O p. 5: $85,509 <= $85,509; $85,510 exceeds it by $1.
+    mn_ccap_income_eligible: [true, false]
+
+- name: Eight-person MFIP applicant at and above the published November entrance limit.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      other_parent: {age: {2026: 39}, employment_income: {2026: 30_000}}
+      child1: {age: {2026: 1}}
+      child2: {age: {2026: 3}}
+      child3: {age: {2026: 5}}
+      child4: {age: {2026: 7}}
+      child5: {age: {2026: 9}}
+      child6: {age: {2026: 11}}
+    spm_units:
+      family:
+        members: &eight_person_members [parent, other_parent, child1, child2, child3, child4, child5, child6]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: true
+    households:
+      home: {members: *eight_person_members, state_code: {2026: MN}}
+    axes:
+      - - {name: employment_income, period: 2026, count: 2, min: 106_785, max: 106_786}
+  output:
+    # DHS-6413O p. 5: $106,785 + $30,000 = $136,785, at the limit.
+    # $106,786 + $30,000 = $136,786, one dollar over the limit.
+    mn_ccap_countable_income: {2026: [136_785, 136_786]}
+    mn_ccap_income_eligible: [true, false]
