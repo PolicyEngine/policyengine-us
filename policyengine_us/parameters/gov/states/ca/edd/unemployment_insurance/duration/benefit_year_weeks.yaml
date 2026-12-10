@@ -1,0 +1,15 @@
+description: California limits the period of a regular claim to this number of weeks under the Unemployment Insurance program.
+values:
+  # Section 1276 was last amended in 1979.
+  1980-01-01: 52
+metadata:
+  unit: week
+  period: year
+  label: California UI benefit year weeks
+  reference:
+    - title: California Unemployment Insurance Code Section 1276
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1276.
+    - title: EDD Benefit Determination Guide MI 15
+      href: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_15
+    - title: California Employer's Guide (DE 44 Rev. 52, 4-26)
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de44.pdf#page=90

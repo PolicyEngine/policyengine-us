@@ -1,0 +1,11 @@
+description: Oregon requires wages since a preceding benefit year began to equal this multiple of the weekly benefit amount when prior benefits were paid under the Unemployment Insurance program.
+
+values:
+  1970-01-01: 6
+
+metadata:
+  unit:  /1
+  label: Oregon UI requalification WBA multiple
+  reference:
+    - title: ORS 657.150(2)(a)(B)
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors657.html

@@ -1,0 +1,14 @@
+description: Missouri limits the maximum benefit amount to this share of base period wage credits under the Unemployment Insurance program.
+
+values:
+  2011-04-13: 0.3333333333333333
+
+metadata:
+  unit: /1
+  period: year
+  label: Missouri UI maximum benefit base period wage credits share
+  reference:
+    - title: RSMo § 288.060.4
+      href: https://www.revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+    - title: Missouri Division of Employment Security Information for Workers (March 2026)
+      href: https://labor.mo.gov/sites/labor/files/media/pdf/2026/03/M-INF-170-11-AI_0.pdf#page=2

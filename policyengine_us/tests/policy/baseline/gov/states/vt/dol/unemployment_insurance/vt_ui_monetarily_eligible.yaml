@@ -1,0 +1,96 @@
+# 21 V.S.A. § 1338(d)(1), (h): indexed HQW threshold ($3,739 on 2026-01-01, $3,832 from July 5, 2026);
+# other wages >= 40% HQW; repeat earnings >= 4 x prior WBA.
+- name: Just below high-quarter threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 3_738
+    vt_ui_second_high_quarter_wages: 1_496
+    vt_ui_base_period_wages: 5_234
+    state_code: VT
+  output:
+    # $3,738 < $3,739; other wages $1,496 >= 40% * $3,738 = $1,495.20.
+    vt_ui_monetarily_eligible: false
+- name: At high-quarter threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 3_739
+    vt_ui_second_high_quarter_wages: 1_496
+    vt_ui_base_period_wages: 5_235
+    state_code: VT
+  output:
+    # $3,739 >= $3,739; other wages $1,496 >= 40% * $3,739 = $1,495.60.
+    vt_ui_monetarily_eligible: true
+- name: Old printed $1,000 minimum no longer qualifies
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 1_000
+    vt_ui_second_high_quarter_wages: 400
+    vt_ui_base_period_wages: 1_400
+    state_code: VT
+  output:
+    # $1,000 < $3,739 indexed minimum.
+    vt_ui_monetarily_eligible: false
+- name: Just below July 2026 high-quarter threshold
+  period: 2027
+  input:
+    vt_ui_high_quarter_wages: 3_831
+    vt_ui_second_high_quarter_wages: 1_533
+    vt_ui_base_period_wages: 5_364
+    state_code: VT
+  output:
+    # $3,831 < $3,832; other wages $1,533 >= 40% * $3,831 = $1,532.40.
+    vt_ui_monetarily_eligible: false
+- name: At July 2026 high-quarter threshold
+  period: 2027
+  input:
+    vt_ui_high_quarter_wages: 3_832
+    vt_ui_second_high_quarter_wages: 1_533
+    vt_ui_base_period_wages: 5_365
+    state_code: VT
+  output:
+    # $3,832 >= $3,832; other wages $1,533 >= 40% * $3,832 = $1,532.80.
+    vt_ui_monetarily_eligible: true
+- name: At additional-wages threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 4_000
+    vt_ui_second_high_quarter_wages: 1_600
+    vt_ui_base_period_wages: 5_600
+    state_code: VT
+  output:
+    # Other wages $1,600 = 40% * $4,000.
+    vt_ui_monetarily_eligible: true
+- name: One dollar below additional-wages threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 4_000
+    vt_ui_second_high_quarter_wages: 1_599
+    vt_ui_base_period_wages: 5_599
+    state_code: VT
+  output:
+    # Other wages $1,599 < 40% * $4,000 = $1,600.
+    vt_ui_monetarily_eligible: false
+- name: Repeat claimant one dollar below requalification threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 4_000
+    vt_ui_second_high_quarter_wages: 1_600
+    vt_ui_base_period_wages: 5_600
+    vt_ui_prior_benefit_year_weekly_benefit_amount: 100
+    vt_ui_subsequent_wages: 399
+    state_code: VT
+  output:
+    # $399 < 4 * $100.
+    vt_ui_monetarily_eligible: false
+- name: Repeat claimant at requalification threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 4_000
+    vt_ui_second_high_quarter_wages: 1_600
+    vt_ui_base_period_wages: 5_600
+    vt_ui_prior_benefit_year_weekly_benefit_amount: 100
+    vt_ui_subsequent_wages: 400
+    state_code: VT
+  output:
+    # $400 = 4 * $100.
+    vt_ui_monetarily_eligible: true
