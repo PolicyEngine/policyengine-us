@@ -69,7 +69,8 @@
 # ceil(49.8% × $1,334.81) - $545) = min($135, $665 - $545) = $120. With no
 # current earnings, MBA = min(24 × $665, $39,000) = min($15,960, $39,000)
 # = $15,960, and min($665 × (30 - 1), $15,960) = min($19,285, $15,960)
-# = $15,960.
+# = $15,960. The $1,334.81 statewide average weekly wage is the 2026 value
+# carried forward; update this case when IDES publishes its 2027-2029 tables.
 - name: P.A. 104-839 cuts the 2029 rate, spouse cap and benefit-year maximum
   period: 2029
   input:

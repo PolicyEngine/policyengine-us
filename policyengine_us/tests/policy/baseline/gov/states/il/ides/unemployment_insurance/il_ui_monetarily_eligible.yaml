@@ -25,6 +25,7 @@
     people:
       claimant:
         il_ui_high_quarter_wages: 1_159.99
+        il_ui_second_high_quarter_wages: 440
         il_ui_base_period_wages: 1_599.99
     households:
       household:
@@ -35,13 +36,15 @@
       claimant:
         il_ui_monetarily_eligible: false
 
-# $1,600 - $1,160.01 = $439.99, one cent below the outside-high-quarter threshold.
+# $1,160.01 + $439.99 = $1,600; $1,600 - $1,160.01 = $439.99, one cent below
+# the outside-high-quarter threshold.
 - name: Outside-high-quarter wages one cent below the threshold
   period: 2026
   input:
     people:
       claimant:
         il_ui_high_quarter_wages: 1_160.01
+        il_ui_second_high_quarter_wages: 439.99
         il_ui_base_period_wages: 1_600
     households:
       household:
@@ -61,6 +64,7 @@
     people:
       claimant:
         il_ui_high_quarter_wages: 1_100
+        il_ui_second_high_quarter_wages: 500
         il_ui_base_period_wages: 1_600
     households:
       household:

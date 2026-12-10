@@ -7,7 +7,8 @@ class il_ui_dependent_allowance(Variable):
     Marital and tax-unit membership proxy for the support and relationship tests.
     A spouse with no entered Illinois base-period wages is treated as
     monetarily ineligible and therefore as a dependent nonworking spouse,
-    whatever the spouse's other income.
+    whatever the spouse earns; the claimant's share of the spouse's support
+    is not checked.
     """
 
     value_type = float

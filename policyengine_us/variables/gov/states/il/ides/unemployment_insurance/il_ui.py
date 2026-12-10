@@ -20,13 +20,16 @@ class il_ui(Variable):
         90-day inability to work for adult children, and the filing order of
         two parents are unavailable at claim-week resolution. A spouse with no
         entered Illinois base-period wages is treated as monetarily ineligible
-        and therefore as a dependent nonworking spouse, whatever the spouse's
-        other income. Uses one weekly earnings amount and one dependent status
-        for the claim and one claim per year, and treats all weeks unemployed
-        in the year as falling in that claim's benefit year. Claim-year rates
-        and payment-year ceilings are aligned to the same calendar year.
-        Insured wages for the standard base period are supplied directly,
-        excluding wages used for prior paid claims.
+        and therefore as a dependent nonworking spouse, whatever the spouse
+        earns, so enter the spouse's wage inputs to apply Section 500(E). Uses
+        one weekly earnings amount and one dependent status for the claim and
+        one claim per year, and treats all weeks unemployed in the year as
+        falling in that claim's benefit year. Claim-year rates and
+        payment-year ceilings are aligned to the same calendar year. Insured
+        wages for the standard base period are supplied directly, excluding
+        wages used for prior paid claims. Years after 2026 reuse the 2026
+        statewide average weekly wage and dependent child allowance rate
+        until IDES publishes later benefit tables.
 
     Microsimulation limitation:
         The wage inputs default to zero and are not imputed in the national
