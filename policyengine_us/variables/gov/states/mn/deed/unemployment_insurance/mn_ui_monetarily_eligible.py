@@ -16,22 +16,13 @@ class mn_ui_monetarily_eligible(Variable):
     )
 
     def formula_2026(person, period, parameters):
-        # No DEED source gives the threshold for an account effective before
-        # its first dated value, so such an account is not monetarily eligible.
         (minimum_wages,) = benefit_account_amounts(
-            person,
-            period,
-            parameters,
-            "eligibility",
-            "min_wage_credits",
-            missing=np.nan,
+            person, period, parameters, "eligibility", "min_wage_credits"
         )
-        has_threshold = ~np.isnan(minimum_wages)
         prior_benefit_account = person("mn_ui_has_prior_benefit_account", period) > 0
         base_period_wages = person("mn_ui_base_period_wages", period)
         subsequent_wages = person("mn_ui_subsequent_covered_wages", period)
         qualifying_wages = where(
             prior_benefit_account, subsequent_wages, base_period_wages
         )
-        meets_threshold = qualifying_wages >= where(has_threshold, minimum_wages, 0)
-        return has_threshold & meets_threshold
+        return qualifying_wages >= minimum_wages

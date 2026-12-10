@@ -321,10 +321,12 @@
     mn_ui: 0
     modeled_state_unemployment_compensation: 0
 
-# An Oct. 19, 2025 account predates Minnesota's first dated qualifying-wage
-# threshold (Oct. 26, 2025), so it is not monetarily eligible however large
-# its wages, and it adds $0 instead of raising an error.
-- name: Minnesota UI is zero for an account effective before the first wage threshold
+# An Oct. 19, 2025 account uses Minnesota's amounts in force from Oct. 27,
+# 2024: a $3,700 wage threshold and $914 and $589 weekly caps. $52,000 clears
+# the threshold. WBA = floor(max(min($52,000 / 104, $914), min($13,000 / 26,
+# $589))) = $500 and MBA = floor(min($52,000 / 3, 26 × $500)) = $13,000.
+# After the waiting week it pays min(9 × $500, $13,000) = $4,500.
+- name: Minnesota UI for an account effective before the October 2025 wage minimum change counts in 2026
   period: 2026
   input:
     state_code: MN
@@ -333,9 +335,9 @@
     mn_ui_high_quarter_wages: 13_000
     weeks_unemployed: 10
   output:
-    mn_ui_monetarily_eligible: false
-    mn_ui: 0
-    modeled_state_unemployment_compensation: 0
+    mn_ui_monetarily_eligible: true
+    mn_ui: 4_500
+    modeled_state_unemployment_compensation: 4_500
 
 - name: Missouri UI counts toward modeled state unemployment compensation in 2026
   period: 2026

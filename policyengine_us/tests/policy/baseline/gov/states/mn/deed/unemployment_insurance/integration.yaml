@@ -95,42 +95,43 @@
         mn_ui_monetarily_eligible: false
         mn_ui: 0
 
-# Both accounts have $52,000 of base-period wages and $13,000 in the high
-# quarter. The Oct. 19, 2025 account predates the first dated threshold, so
-# it is not monetarily eligible and pays $0. The Oct. 26, 2025 account meets
-# $3,900. Its WBA is floor(max(min($52,000 / 104, $948), min($13,000 / 26,
-# $611))) = $500 and MBA is min(floor($52,000 / 3), 26 × $500) = $13,000.
-# After the waiting week it pays min(9 × $500, $13,000) = $4,500.
-- name: Minnesota household with accounts on either side of the first wage threshold
+# Both accounts have $3,800 of base-period wages and $1,300 in the high
+# quarter. The Oct. 19, 2025 account meets the $3,700 threshold in force
+# from Oct. 27, 2024. Its WBA is floor(max(min($3,800 / 104, $914),
+# min($1,300 / 26, $589))) = floor(max($36.54, $50)) = $50 and its MBA is
+# floor(min($3,800 / 3, 26 × $50)) = floor(min($1,266.67, $1,300)) = $1,266.
+# After the waiting week, 29 × $50 = $1,450 exceeds the MBA, so it pays
+# $1,266. The Oct. 26, 2025 account falls short of $3,900 and pays $0.
+- name: Minnesota household with accounts on either side of the October 2025 wage minimum change
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      before_threshold:
+      earlier_account:
         age: 41
         mn_ui_benefit_account_effective_date: 20251019
-        mn_ui_base_period_wages: 52_000
-        mn_ui_high_quarter_wages: 13_000
-        weeks_unemployed: 10
-      at_threshold:
+        mn_ui_base_period_wages: 3_800
+        mn_ui_high_quarter_wages: 1_300
+        weeks_unemployed: 30
+      later_account:
         age: 38
         mn_ui_benefit_account_effective_date: 20251026
-        mn_ui_base_period_wages: 52_000
-        mn_ui_high_quarter_wages: 13_000
-        weeks_unemployed: 10
+        mn_ui_base_period_wages: 3_800
+        mn_ui_high_quarter_wages: 1_300
+        weeks_unemployed: 30
     households:
       household:
-        members: [before_threshold, at_threshold]
+        members: [earlier_account, later_account]
         state_code: MN
   output:
     people:
-      before_threshold:
+      earlier_account:
+        mn_ui_monetarily_eligible: true
+        mn_ui_weekly_benefit_amount: 50
+        mn_ui_weekly_payable: 50
+        mn_ui_maximum_benefit_amount: 1_266
+        mn_ui: 1_266
+      later_account:
         mn_ui_monetarily_eligible: false
         mn_ui_weekly_benefit_amount: 0
         mn_ui: 0
-      at_threshold:
-        mn_ui_monetarily_eligible: true
-        mn_ui_weekly_benefit_amount: 500
-        mn_ui_weekly_payable: 500
-        mn_ui_maximum_benefit_amount: 13_000
-        mn_ui: 4_500
