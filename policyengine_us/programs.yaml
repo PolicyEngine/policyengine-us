@@ -2792,6 +2792,17 @@ programs:
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
 
+  - id: ar_ui
+    name: Arkansas Unemployment Insurance
+    full_name: Arkansas Unemployment Insurance
+    category: Benefits
+    agency: Arkansas Division of Workforce Services
+    status: complete
+    coverage: AR
+    variable: ar_ui
+    parameter_prefix: gov.states.ar.dws.unemployment_insurance
+    verified_years: "2026"
+
   - id: ca_ui
     name: California Unemployment Insurance
     full_name: California Unemployment Insurance
@@ -2946,6 +2957,17 @@ programs:
     parameter_prefix: gov.states.or.oed.unemployment_insurance
     verified_years: "2026"
 
+  - id: sc_ui
+    name: South Carolina Unemployment Insurance
+    full_name: South Carolina Unemployment Insurance
+    category: Benefits
+    agency: South Carolina Department of Employment and Workforce
+    status: complete
+    coverage: SC
+    variable: sc_ui
+    parameter_prefix: gov.states.sc.dew.unemployment_insurance
+    verified_years: "2026"
+
   - id: sd_ui
     name: South Dakota Unemployment Insurance
     full_name: South Dakota Unemployment Insurance
@@ -2977,6 +2999,17 @@ programs:
     coverage: TX
     variable: tx_ui
     parameter_prefix: gov.states.tx.twc.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wa_ui
+    name: Washington Unemployment Insurance
+    full_name: Washington Unemployment Insurance
+    category: Benefits
+    agency: Washington Employment Security Department
+    status: complete
+    coverage: WA
+    variable: wa_ui
+    parameter_prefix: gov.states.wa.esd.unemployment_insurance
     verified_years: "2026"
 
   - id: wi_ui

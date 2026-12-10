@@ -22,6 +22,7 @@ values:
     - ut_ui
   2026-01-01:
     - al_ui
+    - ar_ui
     - ca_ui
     - co_ui
     - dc_ui
@@ -40,10 +41,12 @@ values:
     - ok_ui
     - or_ui
     - pa_uc
+    - sc_ui
     - sd_ui
     - tn_ui
     - tx_ui
     - ut_ui
+    - wa_ui
     - wi_ui
 metadata:
   unit: list
