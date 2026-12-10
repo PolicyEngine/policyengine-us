@@ -2902,6 +2902,17 @@ programs:
     parameter_prefix: gov.states.in.dwd.unemployment_insurance
     verified_years: "2026"
 
+  - id: ia_ui
+    name: Iowa Unemployment Insurance
+    full_name: Iowa Unemployment Insurance
+    category: Benefits
+    agency: Iowa Workforce Development
+    status: complete
+    coverage: IA
+    variable: ia_ui
+    parameter_prefix: gov.states.ia.iwd.unemployment_insurance
+    verified_years: "2026"
+
   - id: ks_ui
     name: Kansas Unemployment Insurance
     full_name: Kansas Unemployment Insurance

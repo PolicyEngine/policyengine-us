@@ -168,6 +168,23 @@
     in_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: Iowa UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: IA
+    ia_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Iowa UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: IA
+    weeks_unemployed: 20
+  output:
+    ia_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: Kansas UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
