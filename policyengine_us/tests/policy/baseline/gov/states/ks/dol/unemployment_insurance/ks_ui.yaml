@@ -25,7 +25,8 @@
         age: 35
         ks_ui_high_quarter_wages: 10000
         ks_ui_base_period_wages: 30000
-        ks_ui_quarters_with_wages: 2
+        # $30,000 can be three $10,000 quarters; 4.25% * $10,000 = $425.
+        ks_ui_quarters_with_wages: 3
         weeks_unemployed: 2
     households:
       household:
