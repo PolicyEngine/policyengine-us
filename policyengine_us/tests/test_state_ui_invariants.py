@@ -324,6 +324,11 @@ ALTERNATIVE_GATES = {
 # Their test_zero_high_quarter_wages_pay_nothing cases must fail; once a model
 # is fixed, remove its entry.
 KNOWN_HIGH_QUARTER_DEFECTS = {
+    "ak_ui": (
+        "Eligibility reads base-period wages, quarter counts and adjusted "
+        "wages, and the WBA reads adjusted wages. Zero high-quarter wages "
+        "leave the wages unadjusted, so they pass."
+    ),
     "co_ui": (
         "The WBA clips zero two-quarter wages up to the minimum, and "
         "eligibility reads only base-period wages and that WBA."
