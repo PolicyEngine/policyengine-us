@@ -1,0 +1,35 @@
+- name: Waiting week
+  # One claimed week - one waiting week = zero payable weeks.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5200
+    id_ui_base_period_wages: 10400
+    id_ui_forecasted_unemployment_rate: 0.036
+    weeks_unemployed: 1
+  output:
+    id_ui: 0
+- name: Maximum benefit amount caps annual benefit
+  # WBA $200; 11-week MBA = $2200; (20 - 1) * $200 = $3800, capped at $2200.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5200
+    id_ui_base_period_wages: 10400
+    id_ui_forecasted_unemployment_rate: 0.036
+    weeks_unemployed: 20
+  output:
+    id_ui: 2200
+- name: Partial claimant can claim beyond maximum weeks
+  # WBA $200, earnings $150 => $150 payable. After waiting week, 15 * $150
+  # = $2250, capped only by the $2200 MBA (not by 11 paid weeks = $1650).
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5200
+    id_ui_base_period_wages: 10400
+    id_ui_forecasted_unemployment_rate: 0.036
+    id_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 16
+  output:
+    id_ui: 2200
