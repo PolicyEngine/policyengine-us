@@ -1,0 +1,39 @@
+- name: Minnesota 2027 published single deduction and first tax bracket
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    employment_income: 50_000
+    filing_status: SINGLE
+    state_code: MN
+  output:
+    # DOR bulletin pp. 1 and 3: $50,000 - $15,800 = $34,200,
+    # below the $34,390 threshold; $34,200 x 5.35% = $1,829.70.
+    mn_standard_deduction: 15_800
+    mn_taxable_income: 34_200
+    mn_income_tax_before_credits: 1_829.70
+
+- name: Minnesota 2026 standard deduction and tax remain unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    employment_income: 50_000
+    filing_status: SINGLE
+    state_code: MN
+  output:
+    # DOR 2026 bulletin: $33,310 x 5.35% + $1,390 x 6.80%.
+    mn_standard_deduction: 15_300
+    mn_taxable_income: 34_700
+    mn_income_tax_before_credits: 1_876.605
+
+- name: Minnesota 2027 single taxable income just above the second bracket threshold
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    mn_taxable_income: 34_400
+    state_code: MN
+  output:
+    # DOR 2027 bulletin p. 3: $34,390 x 5.35% + $10 x 6.80%.
+    mn_basic_tax: 1_840.545

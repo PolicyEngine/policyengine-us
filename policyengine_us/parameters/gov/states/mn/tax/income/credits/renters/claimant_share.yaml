@@ -12,6 +12,8 @@ metadata:
       href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1rent-25.pdf#page=5
     - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0693 Subd. 3 Renter's Credit, Percent Paid by Claimant column
       href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=5
+    - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, Renter's Credit
+      href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=5
     - title: Minnesota Department of Revenue, Tax Year 2025 Inflation-Adjusted Amounts, 290.0693 Subd. 3 Renter's Credit, Percent Paid by Claimant column
       href: https://www.revenue.state.mn.us/sites/default/files/2024-12/inflation-adjusted-amounts-2025.pdf#page=5
 
@@ -25,6 +27,7 @@ brackets:
         2024-01-01: 6_480
         2025-01-01: 6_670
         2026-01-01: 6_820
+        2027-01-01: 7_040
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -38,6 +41,7 @@ brackets:
         2024-01-01: 15_090
         2025-01-01: 15_530
         2026-01-01: 15_880
+        2027-01-01: 16_390
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -51,6 +55,7 @@ brackets:
         2024-01-01: 21_540
         2025-01-01: 22_160
         2026-01-01: 22_670
+        2027-01-01: 23_400
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -64,6 +69,7 @@ brackets:
         2024-01-01: 30_160
         2025-01-01: 31_030
         2026-01-01: 31_740
+        2027-01-01: 32_770
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -77,6 +83,7 @@ brackets:
         2024-01-01: 36_630
         2025-01-01: 37_690
         2026-01-01: 38_540
+        2027-01-01: 39_790
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -90,6 +97,7 @@ brackets:
         2024-01-01: 45_230
         2025-01-01: 46_540
         2026-01-01: 47_590
+        2027-01-01: 49_140
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -103,6 +111,7 @@ brackets:
         2024-01-01: 51_690
         2025-01-01: 53_180
         2026-01-01: 54_390
+        2027-01-01: 56_160
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -116,6 +125,7 @@ brackets:
         2024-01-01: 60_320
         2025-01-01: 62_060
         2026-01-01: 63_470
+        2027-01-01: 65_530
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -129,6 +139,7 @@ brackets:
         2024-01-01: 66_790
         2025-01-01: 68_720
         2026-01-01: 70_280
+        2027-01-01: 72_560
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -142,6 +153,7 @@ brackets:
         2024-01-01: 75_390
         2025-01-01: 77_570
         2026-01-01: 79_330
+        2027-01-01: 81_900
       metadata:
         uprating:
           parameter: gov.irs.uprating

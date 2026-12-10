@@ -155,3 +155,19 @@
     # Line 13 is 12%: line 8 is empty, but so is line 5, so 9% does not apply.
     # 12% x (34,000 - 31,950) = 12% x 2,050.
     mn_cwfc_phase_out: 246
+
+- name: Minnesota 2027 childless phaseout uses the published threshold
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    mn_wfc_eligible: true
+    filing_status: SINGLE
+    eitc_earned_income: 34_000
+    adjusted_gross_income: 34_000
+    mn_cwfc_ctc_amount: 0
+    mn_cwfc_qualifying_older_children: 0
+    state_code: MN
+  output:
+    # DOR 2027 inflation bulletin p. 3: 12% x ($34,000 - $33,740).
+    mn_cwfc_phase_out: 31.20

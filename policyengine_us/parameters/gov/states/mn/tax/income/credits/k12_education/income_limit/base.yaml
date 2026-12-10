@@ -8,6 +8,8 @@ values:
   # 2026 phase-out threshold of $77,550 plus the $6,000 over which subd. 2(a)
   # reduces $1,500 by $1 per $4 (one child) or $3,000 by $2 per $4 (two children).
   2026-01-01: 83_550
+  # Published 2027 phase-out threshold of $80,060 plus $6,000.
+  2027-01-01: 86_060
 
 metadata:
   period: year
@@ -20,3 +22,5 @@ metadata:
     href: https://www.revisor.mn.gov/statutes/cite/290.0674#stat.290.0674.2
   - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0674 Subd. 2 K-12 Credit Phase-out Threshold
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=3
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, K-12 Education Credit Phase-out Threshold
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=3

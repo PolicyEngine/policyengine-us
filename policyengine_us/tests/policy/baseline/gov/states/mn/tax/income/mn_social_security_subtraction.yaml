@@ -185,3 +185,16 @@
     # step 9: 70,000; step 11: 70,000 - 62,090 = 7,910; step 12: 1,582;
     # step 14: 4,090 - 1,582 = 2,508; step 18: min(2,508, 8,500).
     mn_social_security_subtraction: 2_508
+
+- name: MN 2027 single at the published simplified subtraction threshold
+  period: 2027
+  input:
+    filing_status: SINGLE
+    social_security: 40_000
+    taxable_social_security: 20_000
+    irs_gross_income: 89_210
+    adjusted_gross_income: 89_210
+    state_code: MN
+  output:
+    # DOR 2027 bulletin p. 2: no reduction at $89,210 of AGI.
+    mn_social_security_subtraction: 20_000
