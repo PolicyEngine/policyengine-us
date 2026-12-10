@@ -13,6 +13,11 @@ class mn_ui(Variable):
     federal disaster assistance exception to the waiting week; Extended
     Benefits and training extensions; and work sharing.
 
+    The maximum benefit amount, not a count of paid weeks, ends regular
+    benefits (§ 268.07, subd. 2a(c)). Partial payments draw the balance down
+    until it runs out or the benefit year ends (§ 268.085, subd. 1(2)), so
+    the week bound is the benefit year less the nonpayable week.
+
     A single representative weekly earnings amount applies to all claimed
     weeks. Claimants supply the total weeks on the account, including the
     waiting week. Splitting payments across calendar years is not modeled.
