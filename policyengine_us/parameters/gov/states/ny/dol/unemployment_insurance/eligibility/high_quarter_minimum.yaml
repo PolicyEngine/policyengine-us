@@ -1,5 +1,12 @@
 description: New York requires at least this much high-quarter remuneration for monetary eligibility under the Unemployment Insurance program.
 values:
+  # N.Y. Labor Law § 527(1)(d): 221 times the minimum wage, rounded down to the
+  # nearest $100. § 652(1)(d) excludes the New York City and downstate rates,
+  # so the rest-of-state rate applies. 2026: 221 x $16.00 = $3,536 -> $3,500
+  # (§ 652(1-a)(c), from January 1, 2026; NYSDOL states $3,500 for claims filed
+  # in 2026, and its calculator applies it from Monday, January 5, 2026).
+  # 2027: NYSDOL states the minimum wage stays $16.00 on January 1, 2027, so
+  # 221 x $16.00 = $3,536 -> $3,500.
   2026-01-01: 3_500
   2027-01-01: 3_500
 metadata:
@@ -9,5 +16,9 @@ metadata:
   reference:
     - title: N.Y. Labor Law § 527(1)(d)
       href: https://www.nysenate.gov/legislation/laws/LAB/527
+    - title: N.Y. Labor Law § 652
+      href: https://www.nysenate.gov/legislation/laws/LAB/652
     - title: NYSDOL How Your Weekly Unemployment Insurance Payment is Calculated
       href: https://dol.ny.gov/services/ui/pfg/mdl/calculation
+    - title: NYSDOL Your New York State Minimum Wage
+      href: https://dol.ny.gov/minimum-wage

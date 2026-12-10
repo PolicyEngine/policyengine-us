@@ -1,4 +1,6 @@
 - name: Below high-quarter minimum
+  # $3,499 is below the 2026 minimum of $3,500 (221 * $16.00 = $3,536, rounded
+  # down to the nearest $100).
   period: 2026
   input:
     state_code: NY
@@ -18,12 +20,33 @@
   output:
     ny_ui_monetarily_eligible: true
 - name: Below base-period multiple
+  # 1.5 * $4,000 = $6,000 > $5,999.
   period: 2026
   input:
     state_code: NY
     ny_ui_high_quarter_wages: 4_000
     ny_ui_base_period_wages: 5_999
     ny_ui_quarters_with_wages: 2
+  output:
+    ny_ui_monetarily_eligible: false
+- name: Base-period multiple at the line in cents
+  # 1.5 * $4,000.02 = $6,000.03, exactly the base-period remuneration.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 4_000.02
+    ny_ui_base_period_wages: 6_000.03
+    ny_ui_quarters_with_wages: 3
+  output:
+    ny_ui_monetarily_eligible: true
+- name: One cent below the base-period multiple
+  # $6,000.02 < 1.5 * $4,000.02 = $6,000.03.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 4_000.02
+    ny_ui_base_period_wages: 6_000.02
+    ny_ui_quarters_with_wages: 3
   output:
     ny_ui_monetarily_eligible: false
 - name: Only one quarter
@@ -37,6 +60,7 @@
     ny_ui_monetarily_eligible: false
 - name: Statutory high-quarter cap in multiple test
   # Cap is 22 * $869 = $19,118; other-quarter wages must be $9,559.
+  # $34,559 - ($25,000 - $19,118) = $28,677 = 1.5 * $19,118.
   period: 2026
   input:
     state_code: NY
@@ -45,3 +69,14 @@
     ny_ui_quarters_with_wages: 2
   output:
     ny_ui_monetarily_eligible: true
+- name: One dollar below the capped multiple
+  # Other-quarter wages of $34,558 - $25,000 = $9,558 < $9,559:
+  # $34,558 - $5,882 = $28,676 < $28,677.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 25_000
+    ny_ui_base_period_wages: 34_558
+    ny_ui_quarters_with_wages: 2
+  output:
+    ny_ui_monetarily_eligible: false

@@ -1,5 +1,8 @@
 description: New York uses the low-remuneration weekly benefit formula at or below this high-quarter amount under the Unemployment Insurance program.
 values:
+  # N.Y. Labor Law § 590(5)(a) text in force on January 1, 2026 (NYS Open
+  # Legislation revision from 2025-05-23); the enactment date is not verified.
+  # 2026-01-01 marks the start of modeled coverage.
   2026-01-01: 3_575
 metadata:
   unit: currency-USD

@@ -1,5 +1,8 @@
 description: New York limits regular benefits in a benefit year to this multiple of the weekly benefit rate under the Unemployment Insurance program.
 values:
+  # N.Y. Labor Law § 590(4) text in force on January 1, 2026 (NYS Open
+  # Legislation revision from 2025-05-23); the enactment date is not verified.
+  # 2026-01-01 marks the start of modeled coverage.
   2026-01-01: 26
 metadata:
   unit: /1
@@ -8,5 +11,5 @@ metadata:
   reference:
     - title: N.Y. Labor Law § 590(4)
       href: https://www.nysenate.gov/legislation/laws/LAB/590
-    - title: "NYSDOL Unemployment Insurance Claimant Handbook (TC 320 (11/26)) #page 19-20"
-      href: https://itswebny.widen.net/s/xdxht67pdh/unemployment-insurance-claimant-handbook#page=19
+    - title: NYSDOL Unemployment Insurance Claimant Handbook (TC 320 (11/26))
+      href: https://itswebny.widen.net/content/ibt9hccoxd/original/Unemployment-Insurance-Claimant-Handbook.pdf#page=19

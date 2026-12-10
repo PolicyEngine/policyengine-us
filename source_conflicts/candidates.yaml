@@ -28002,3 +28002,38 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ny:ui-partial-benefit-hours-tiers
+  program: unemployment-insurance
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: From February 1, 2025 until NYSDOL's Unemployment Services system launched on November 12, 2026, does New York pay a partial week as the weekly benefit rate less remuneration above the partial benefit credit, as N.Y. Labor Law §§ 525 and 590(5)(c) provide, or by the hours-based days-of-employment tiers NYSDOL's partial-unemployment page described?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 590(5)(c), NYS Open Legislation revision from 2025-05-23
+    url: https://www.nysenate.gov/legislation/laws/LAB/590
+  - kind: statute
+    citation: N.Y. Labor Law § 525, NYS Open Legislation revision from 2025-02-07
+    url: https://www.nysenate.gov/legislation/laws/LAB/525
+  - kind: statute
+    citation: Ch. 56 of 2024 (S.8306-C), Part Z, amending Ch. 277 of 2021 § 33, PDF page 80
+    url: https://legislation.nysenate.gov/pdf/bills/2023/S8306C#page=80
+  - kind: guidance
+    citation: NYSDOL, Partial Unemployment Eligibility, archived October 19, 2026
+    url: https://web.archive.org/web/20261019025635/https://dol.ny.gov/unemployment/partial-unemployment-eligibility
+  - kind: guidance
+    citation: NYSDOL, Reporting Earnings While Collecting Unemployment Insurance - Partial Unemployment Insurance Benefits
+    url: https://dol.ny.gov/services/ui/partial
+  readings:
+    statute: 'Section 590(5)(c) pays "a benefit equal to their weekly benefit rate less the total of the remuneration, if any, paid or payable to them with respect to such week for services performed which is in excess of their partial benefit credit", and § 525 sets the credit at "fifty per centum of the individual''s weekly benefit rate, or one hundred dollars, whichever is the greater", raised to a whole dollar. Part Z made these provisions take effect on the first Monday after October 1, 2024 or on IT certification, extendable in fifteen-day steps, "provided the effective date shall not be extended past February 1, 2025"; the hours-based § 31 of Ch. 277 is "deemed repealed on the same date".'
+    other: 'NYSDOL''s page, archived January 22 and October 19, 2026, says "NYS DOL''s new partial unemployment system uses an "hours-based" approach": 10 or fewer hours pay the full rate, 11-16 hours 75%, 17-21 hours 50%, 22-30 hours 25% and 31 or more nothing, and earnings above the maximum benefit rate pay nothing. Its page for the system launched November 12, 2026 says "The number of hours you work does not matter."'
+  example: A claimant with a $300 weekly benefit rate who works 20 hours for $200 in a week is paid $300 - ($200 - $150) = $250 under the statute and 50% of $300 = $150 under the hours tiers. Working 12 hours for $440, the statute pays $300 - ($440 - $150) = $10 and the hours tiers pay 75% of $300 = $225.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12188
+  state: unreviewed
+  note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.

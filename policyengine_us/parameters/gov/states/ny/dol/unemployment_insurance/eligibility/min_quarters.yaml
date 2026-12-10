@@ -1,5 +1,8 @@
 description: New York requires remuneration in at least this many base-period quarters for monetary eligibility under the Unemployment Insurance program.
 values:
+  # N.Y. Labor Law § 527(1)(d) text in force on January 1, 2026 (NYS Open
+  # Legislation revision from 2025-02-07); the enactment date is not verified.
+  # 2026-01-01 marks the start of modeled coverage.
   2026-01-01: 2
 metadata:
   unit: int

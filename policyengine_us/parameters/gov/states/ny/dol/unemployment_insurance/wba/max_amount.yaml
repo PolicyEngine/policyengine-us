@@ -1,12 +1,29 @@
 description: New York limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  # N.Y. Labor Law § 590(5)(a), as amended by Ch. 56 of 2025, Part KK, sets the
+  # maximum at $869 from the first Monday of October 2025 (October 6, 2025).
+  # From the first Monday of October 2026 (October 5, 2026) it schedules 50% of
+  # the average weekly wage, but § 590(5)(b) suspends that increase in a year
+  # when the fund did not reach 30% of the average high cost multiple on at
+  # least one day from April 1 to June 30. USDOL put New York's multiple at
+  # 0.06 on January 1, 2026, and the fund's highest April-June 2026 month-end
+  # balance was $2.2 billion, roughly 0.2 of the multiple and below the 0.3
+  # the statute requires (inferred from USDOL ETA 2112 monthly data; daily
+  # balances are not published). NYSDOL's October 2026 handbook and its
+  # benefit rate calculator still give $869, so no increase took effect on
+  # October 5, 2026. No published determination of the 2026 suspension was
+  # found.
   2025-10-06: 869
 metadata:
   unit: currency-USD
   period: week
   label: New York UI maximum weekly benefit amount
   reference:
-    - title: N.Y. Labor Law § 590(5)(a)
+    - title: N.Y. Labor Law § 590(5)(a)-(b)
       href: https://www.nysenate.gov/legislation/laws/LAB/590
     - title: NYSDOL What is the Maximum Benefit Rate?
       href: https://dol.ny.gov/MBR
+    - title: NYSDOL Unemployment Insurance Claimant Handbook (TC 320 (11/26))
+      href: https://itswebny.widen.net/content/ibt9hccoxd/original/Unemployment-Insurance-Claimant-Handbook.pdf#page=19
+    - title: USDOL State Unemployment Insurance Trust Fund Solvency Report 2026, New York
+      href: https://oui.doleta.gov/unemploy/docs/trustFundSolvReport2026.pdf#page=41

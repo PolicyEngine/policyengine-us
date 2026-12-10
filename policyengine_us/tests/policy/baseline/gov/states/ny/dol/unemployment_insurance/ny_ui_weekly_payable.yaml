@@ -1,5 +1,6 @@
 - name: Handbook full payment example
-  # $300 rate, $150 credit, and $125 earnings: $300.
+  # Claimant Handbook (TC 320 (11/26)), PDF page 28: $300 rate,
+  # max(ceil(0.5 * $300), $100) = $150 credit, and $125 earnings: $300.
   period: 2026
   input: &rate300
     state_code: NY
@@ -11,13 +12,21 @@
   output:
     ny_ui_weekly_payable: 300
 - name: Handbook partial payment example
-  # $300 - ($200 - $150 credit) = $250.
+  # Handbook PDF page 28: $300 - ($200 - $150 credit) = $250.
   period: 2026
   input:
     <<: *rate300
     ny_ui_gross_weekly_earnings: 200
   output:
     ny_ui_weekly_payable: 250
+- name: One dollar below the earnings cap
+  # $300 - ($449 - $150) = $1.
+  period: 2026
+  input:
+    <<: *rate300
+    ny_ui_gross_weekly_earnings: 449
+  output:
+    ny_ui_weekly_payable: 1
 - name: Earnings at cap pay zero
   # $300 rate + $150 credit = $450 earnings cap.
   period: 2026
@@ -26,3 +35,74 @@
     ny_ui_gross_weekly_earnings: 450
   output:
     ny_ui_weekly_payable: 0
+- name: Handbook $180 example with the $100 minimum credit
+  # $4,680 / 26 = $180 rate; max(ceil(0.5 * $180), $100) = $100 credit.
+  # Handbook PDF page 28: $120 earnings pay $180 - $20 = $160.
+  period: 2026
+  input: &rate180
+    state_code: NY
+    ny_ui_high_quarter_wages: 4_680
+    ny_ui_base_period_wages: 7_020
+    ny_ui_quarters_with_wages: 4
+    ny_ui_gross_weekly_earnings: 120
+  output:
+    ny_ui_weekly_payable: 160
+- name: Handbook $180 example at the earnings cap
+  # Handbook PDF page 28: $280 = $180 + $100 earnings pay $0.
+  period: 2026
+  input:
+    <<: *rate180
+    ny_ui_gross_weekly_earnings: 280
+  output:
+    ny_ui_weekly_payable: 0
+- name: Handbook $200 example
+  # $5,200 / 26 = $200 rate; $100 credit. Handbook PDF page 28: $135
+  # earnings pay $200 - $35 = $165.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 5_200
+    ny_ui_base_period_wages: 7_800
+    ny_ui_quarters_with_wages: 4
+    ny_ui_gross_weekly_earnings: 135
+  output:
+    ny_ui_weekly_payable: 165
+- name: $400 rate with earnings at the $200 credit
+  # $10,400 / 26 = $400 rate; 0.5 * $400 = $200 credit; $200 earnings pay $400.
+  period: 2026
+  input: &rate400
+    state_code: NY
+    ny_ui_high_quarter_wages: 10_400
+    ny_ui_base_period_wages: 15_600
+    ny_ui_quarters_with_wages: 4
+    ny_ui_gross_weekly_earnings: 200
+  output:
+    ny_ui_weekly_payable: 400
+- name: $400 rate with $300 earnings
+  # $400 - ($300 - $200) = $300.
+  period: 2026
+  input:
+    <<: *rate400
+    ny_ui_gross_weekly_earnings: 300
+  output:
+    ny_ui_weekly_payable: 300
+- name: $400 rate with earnings at the $600 cap
+  # $400 + $200 = $600 earnings pay $0.
+  period: 2026
+  input:
+    <<: *rate400
+    ny_ui_gross_weekly_earnings: 600
+  output:
+    ny_ui_weekly_payable: 0
+- name: Odd rate rounds the credit up
+  # $7,826 / 26 = $301 rate; ceil(0.5 * $301) = ceil($150.50) = $151 credit.
+  # $200 earnings pay $301 - ($200 - $151) = $252.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 7_826
+    ny_ui_base_period_wages: 11_739
+    ny_ui_quarters_with_wages: 4
+    ny_ui_gross_weekly_earnings: 200
+  output:
+    ny_ui_weekly_payable: 252
