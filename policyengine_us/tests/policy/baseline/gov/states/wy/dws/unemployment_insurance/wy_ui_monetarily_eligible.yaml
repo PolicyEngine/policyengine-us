@@ -112,3 +112,30 @@
       july_claimant:
         # $5,000 < $5,050.
         wy_ui_monetarily_eligible: false
+
+# A floor in cents that float32 cannot hold exactly: Core stores wages as
+# float32, so $4,900.01 of wages meets a $4,900.01 floor for a claimant with
+# no start day and for one with a start day, in the same household.
+- name: Wages equal to a reformed floor in cents meet it on any start day
+  period: 2026
+  input:
+    gov.states.wy.dws.unemployment_insurance.eligibility.min_base_period_wages: 4_900.01
+    people:
+      blank_claimant:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+      july_claimant:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [blank_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      blank_claimant:
+        # $4,900.01 >= $4,900.01 and $4,900.01 >= 1.4 * $3,000 = $4,200.
+        wy_ui_monetarily_eligible: true
+      july_claimant:
+        wy_ui_monetarily_eligible: true

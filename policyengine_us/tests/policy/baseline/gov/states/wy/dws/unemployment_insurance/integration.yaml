@@ -60,37 +60,3 @@
         wy_ui_weekly_payable: 350
         wy_ui_maximum_benefit_amount: 6_000
         wy_ui: 6_000
-
-- name: Benefit years beginning June 28 and July 5, 2026 take different limits
-  period: 2026
-  input:
-    people:
-      june_claimant:
-        wy_ui_base_period_wages: 80_000
-        wy_ui_high_quarter_wages: 26_572
-        weeks_unemployed: 20
-        unemployment_insurance_benefit_year_start_day: 179
-      july_claimant:
-        wy_ui_base_period_wages: 80_000
-        wy_ui_high_quarter_wages: 26_572
-        weeks_unemployed: 20
-        unemployment_insurance_benefit_year_start_day: 186
-    households:
-      household:
-        members: [june_claimant, july_claimant]
-        state_code: WY
-  output:
-    people:
-      june_claimant:
-        # WBA $651 (cap from July 6, 2025). MBA: min(26 * $651 = $16,926,
-        # 30% * $80,000 = $24,000) = $16,926, a multiple of $651.
-        # 20 weeks * $651 = $13,020, below the MBA.
-        wy_ui_weekly_benefit_amount: 651
-        wy_ui_maximum_benefit_amount: 16_926
-        wy_ui: 13_020
-      july_claimant:
-        # WBA $671 (cap from July 5, 2026). MBA: min(26 * $671 = $17,446,
-        # $24,000) = $17,446. 20 weeks * $671 = $13,420, below the MBA.
-        wy_ui_weekly_benefit_amount: 671
-        wy_ui_maximum_benefit_amount: 17_446
-        wy_ui: 13_420

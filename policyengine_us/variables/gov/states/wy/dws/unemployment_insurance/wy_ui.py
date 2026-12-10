@@ -8,9 +8,10 @@ class wy_ui(Variable):
     benefits under W.S. 27-3-303(a), (c), and the benefit-year dollar cap under
     W.S. 27-3-304. W.S. 27-3-306(c) is repealed, so no waiting week is deducted.
 
-    The minimum and maximum weekly benefit and the minimum base period wages
-    change for benefit years beginning on or after July 1 (W.S. 27-3-303(a)).
-    They are read on the day of the year that
+    The minimum and maximum weekly benefit change for benefit years beginning
+    on or after July 1 (W.S. 27-3-303(a)), and the minimum base period wages
+    are tested in the monetary determination at the beginning of a benefit
+    year (W.S. 27-3-402(c)). All three are read on the day of the year that
     unemployment_insurance_benefit_year_start_day gives. Left at zero, that day
     is January 1, so a benefit year that began from the first Sunday of July
     onward reads the earlier amounts unless the input is set (day 186 for a
