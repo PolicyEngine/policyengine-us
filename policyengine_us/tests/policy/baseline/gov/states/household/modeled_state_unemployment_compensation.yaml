@@ -321,6 +321,22 @@
     mn_ui: 0
     modeled_state_unemployment_compensation: 0
 
+# An Oct. 19, 2025 account predates Minnesota's first dated qualifying-wage
+# threshold (Oct. 26, 2025), so it is not monetarily eligible however large
+# its wages, and it adds $0 instead of raising an error.
+- name: Minnesota UI is zero for an account effective before the first wage threshold
+  period: 2026
+  input:
+    state_code: MN
+    mn_ui_benefit_account_effective_date: 20251019
+    mn_ui_base_period_wages: 52_000
+    mn_ui_high_quarter_wages: 13_000
+    weeks_unemployed: 10
+  output:
+    mn_ui_monetarily_eligible: false
+    mn_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: Missouri UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:

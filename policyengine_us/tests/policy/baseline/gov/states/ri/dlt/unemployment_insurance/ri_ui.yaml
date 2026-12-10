@@ -50,3 +50,44 @@
         state_code: RI
   output:
     ri_ui: [6_370, 0, 0, 0]
+# Partial weeks with one dependent: WBA floor(.0385 * ($3,500 + $1,700) / 2 =
+# $100.10) = $100. Eligible: HQ $3,500 >= 200 * $16 = $3,200; BPW $6,516 >=
+# 1.5 * $3,500 = $5,250 and >= 400 * $16 = $6,400. $100 earnings less the
+# floor(50% * $100) = $50 disregard leaves $50 of wages, so the base payment
+# is $100 - $50 = $50. The full allowance max($15, 5% * $100) = $15 is
+# prorated to floor($15 * $50 / $100 = $7.50) = $7 (§ 28-44-6(b)(1), (b)(4)).
+# MBA floor(min(33% * $6,516 = $2,150.28, 26 * $100)) = $2,150 covers
+# $2,150 / $50 = 43 of the 46 - 1 = 45 claimed weeks, and the allowance is
+# paid for those 43 weeks: $2,150 + 43 * $7 = $2,451. Splitting the combined
+# $57 by the full-week ratio $100 / $115 would instead give $2,472.50.
+- name: Rounded partial-week allowance stops with the base benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 3_500
+        ri_ui_second_high_quarter_wages: 1_700
+        ri_ui_base_period_wages: 6_516
+        ri_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 46
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 100
+        ri_ui_maximum_benefit_amount: 2_150
+        ri_ui_weekly_base_payable: 50
+        ri_ui_dependent_allowance: 15
+        ri_ui_weekly_payable: 57
+        ri_ui: 2_451
+      child:
+        ri_ui: 0

@@ -42,21 +42,15 @@ class ri_ui(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ri.dlt.unemployment_insurance
-        weekly = person("ri_ui_weekly_payable", period)
         weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
         mba = person("ri_ui_maximum_benefit_amount", period)
         # § 28-44-9 caps total benefit dollars, not the count of paid weeks.
-        # Dependents' allowances are expressly in addition to that total.
-        base_wba = person("ri_ui_weekly_benefit_amount", period)
-        full_allowance = person("ri_ui_dependent_allowance", period)
-        # Invert weekly = partial base * (1 + allowance / full WBA), so the
-        # maximum benefit amount caps base benefits while allowances remain
-        # additional under § 28-44-9.
-        base_weekly = where(
-            base_wba + full_allowance > 0,
-            weekly * base_wba / (base_wba + full_allowance),
-            0,
-        )
+        # Dependents' allowances are expressly in addition to that total, so
+        # the cap applies to the weekly benefit before the allowance.
+        base_weekly = person("ri_ui_weekly_base_payable", period)
+        # The weekly payable amount adds the allowance, prorated for a partial
+        # week and rounded down under § 28-44-6(b)(1) and (b)(4).
+        weekly = person("ri_ui_weekly_payable", period)
         dependent_weekly = weekly - base_weekly
         base_total = min_(base_weekly * weeks, mba)
         # § 28-44-6(b)(1) pays the allowance only for weeks in which benefits

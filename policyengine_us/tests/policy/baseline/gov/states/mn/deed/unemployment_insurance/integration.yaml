@@ -94,3 +94,43 @@
       late_claimant:
         mn_ui_monetarily_eligible: false
         mn_ui: 0
+
+# Both accounts have $52,000 of base-period wages and $13,000 in the high
+# quarter. The Oct. 19, 2025 account predates the first dated threshold, so
+# it is not monetarily eligible and pays $0. The Oct. 26, 2025 account meets
+# $3,900. Its WBA is floor(max(min($52,000 / 104, $948), min($13,000 / 26,
+# $611))) = $500 and MBA is min(floor($52,000 / 3), 26 × $500) = $13,000.
+# After the waiting week it pays min(9 × $500, $13,000) = $4,500.
+- name: Minnesota household with accounts on either side of the first wage threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      before_threshold:
+        age: 41
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_base_period_wages: 52_000
+        mn_ui_high_quarter_wages: 13_000
+        weeks_unemployed: 10
+      at_threshold:
+        age: 38
+        mn_ui_benefit_account_effective_date: 20251026
+        mn_ui_base_period_wages: 52_000
+        mn_ui_high_quarter_wages: 13_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [before_threshold, at_threshold]
+        state_code: MN
+  output:
+    people:
+      before_threshold:
+        mn_ui_monetarily_eligible: false
+        mn_ui_weekly_benefit_amount: 0
+        mn_ui: 0
+      at_threshold:
+        mn_ui_monetarily_eligible: true
+        mn_ui_weekly_benefit_amount: 500
+        mn_ui_weekly_payable: 500
+        mn_ui_maximum_benefit_amount: 13_000
+        mn_ui: 4_500

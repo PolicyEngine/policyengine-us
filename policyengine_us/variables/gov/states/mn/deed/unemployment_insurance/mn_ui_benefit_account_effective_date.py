@@ -25,8 +25,12 @@ class mn_ui_benefit_account_effective_date(Variable):
     )
 
 
-def benefit_account_amounts(person, period, parameters, group, *names):
-    """Read indexed dollar amounts on each claimant's account effective date."""
+def benefit_account_amounts(person, period, parameters, group, *names, missing=None):
+    """Read indexed dollar amounts on each claimant's account effective date.
+
+    A date before an amount's first value raises an error, unless `missing`
+    gives the value to use instead.
+    """
     dates = person("mn_ui_benefit_account_effective_date", period)
     amounts = [np.empty(dates.shape) for name in names]
     for account_date in np.unique(dates):
@@ -40,5 +44,8 @@ def benefit_account_amounts(person, period, parameters, group, *names):
         group_parameters = getattr(p, group)
         mask = dates == account_date
         for name, amount in zip(names, amounts):
-            amount[mask] = getattr(group_parameters, name)
+            if missing is None:
+                amount[mask] = getattr(group_parameters, name)
+            else:
+                amount[mask] = getattr(group_parameters, name, missing)
     return amounts

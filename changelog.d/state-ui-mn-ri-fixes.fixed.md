@@ -1,0 +1,1 @@
+Return $0 instead of an error for a Minnesota unemployment insurance account effective before the first dated qualifying-wage threshold (October 26, 2025), and stop Rhode Island unemployment insurance from overstating annual benefits when a rounded partial-week dependents' allowance runs to the maximum benefit amount.

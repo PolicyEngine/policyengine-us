@@ -93,3 +93,34 @@
         mn_ui_monetarily_eligible: false
       later_at:
         mn_ui_monetarily_eligible: true
+
+# The first dated threshold, $3,900, applies to accounts effective from
+# Oct. 26, 2025. An Oct. 19, 2025 account has no threshold, so it fails on
+# either test however large its wages. $3,900 = $3,900 passes on Oct. 26.
+- name: Account effective before the first dated wage minimum
+  period: 2026
+  input:
+    people:
+      before_first_threshold:
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_base_period_wages: 100_000
+      successive_before_first_threshold:
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 100_000
+        mn_ui_subsequent_covered_wages: 100_000
+      at_first_threshold:
+        mn_ui_benefit_account_effective_date: 20251026
+        mn_ui_base_period_wages: 3_900
+    households:
+      household:
+        members: [before_first_threshold, successive_before_first_threshold, at_first_threshold]
+        state_code: MN
+  output:
+    people:
+      before_first_threshold:
+        mn_ui_monetarily_eligible: false
+      successive_before_first_threshold:
+        mn_ui_monetarily_eligible: false
+      at_first_threshold:
+        mn_ui_monetarily_eligible: true
