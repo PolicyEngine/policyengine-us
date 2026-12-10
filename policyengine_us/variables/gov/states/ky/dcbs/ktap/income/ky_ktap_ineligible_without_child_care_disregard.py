@@ -23,7 +23,7 @@ class ky_ktap_ineligible_without_child_care_disregard(Variable):
         # incapacitated adults only.
         p = parameters(period).gov.states.ky.dcbs.ktap
         person = spm_unit.members
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("ky_ktap_gross_earned_income", period)
         adult_care = spm_unit("ky_ktap_incapacitated_adult_care_disregard", period)
         adult_care_person = spm_unit.project(adult_care) * ky_ktap_dependent_care_share(
             person, period
