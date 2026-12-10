@@ -32,10 +32,8 @@ Invariants:
 """
 
 import math
-from pathlib import Path
 
 import pytest
-import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
@@ -86,11 +84,38 @@ LAST_PUBLISHED_YEAR = max(PUBLISHED)
 # Years the C-CPI-U-based 223(g) (after Pub. L. 115-97) governs.
 CHAINED_YEARS = range(2018, LAST_PUBLISHED_YEAR + 1)
 REV_PROC_2018_18 = (3_450, 6_850)
-PROJECTION_CASES = yaml.safe_load(
-    Path(__file__)
-    .with_name("hsa_contribution_limit_projections.yaml")
-    .read_text(encoding="utf-8")
-)
+# § 223(b)(2) bases ($2,250 and $4,500), § 223(g) base year and rounding:
+# https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec223.pdf#page=1
+# PDF pages 1, 6. § 1(f)(3)–(6) conversion and windows:
+# https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partI-sec1.pdf#page=2
+# Using gov.bls.cpi: March denominator = (1895.9 / 12) * (1627.413 / 2851.815)
+# = 90.159317. The August pair gives (1895.9 / 12) * (1631.916 / 2863.788)
+# = 90.030801. The split 2016 window gives (1895.9 / 12) * (1631.916 / 2851.815)
+# = 90.408785.
+# Raw limits use unrounded inputs. Rows give (tax year, self-only limit, family limit).
+PROJECTION_CASES = [
+    # 2028: April–August 2026 sum to 925.981. For September–March use
+    # 185.739 * (187.2 / 185.739)^(m / 10.5), m = 1..7. The 12-month mean is
+    # about 185.83683. Multiply the statutory bases by 185.83683 / 90.159317:
+    # $4,637.71 and $9,275.42 round to $4,650 and $9,300. The August pair's
+    # raw $4,644.33 and $9,288.66 round to the same amounts. The split ratio's
+    # raw $4,624.91 and $9,249.83 round to $4,600 and $9,250.
+    (2028, 4_650, 9_300),
+    # 2032: For April–June 2030 use 194.9 * (198.8 / 194.9)^(m / 12) at
+    # m = 9.5, 10.5, 11.5. For July 2030–March 2031 use
+    # 198.8 * (202.7 / 198.8)^(m / 12) at m = 0.5, 1.5, ..., 8.5.
+    # The 12-month mean is about 199.768644. Multiply the bases by 199.768644 /
+    # 90.159317: $4,985.39 and $9,970.78 round to $5,000 and $9,950. With the
+    # August pair, $4,992.51 and $9,985.01 round to $5,000 and $10,000.
+    (2032, 5_000, 9_950),
+    # 2045: Interpolate April 2043–March 2044 at the post-2036 geometric
+    # growth rate 223.5 / 219.2. Average 223.5 * (223.5 / 219.2)^(m / 12)
+    # at m = 81.5, 82.5, ..., 92.5 months after the mid-2036 anchor: about
+    # 257.307472. March's raw $6,421.32 and $12,842.64 round to $6,400 and
+    # $12,850. The August pair's raw $6,430.49 and $12,860.97 round to
+    # $6,450 and $12,850.
+    (2045, 6_400, 12_850),
+]
 
 
 def _limit(name, year):
