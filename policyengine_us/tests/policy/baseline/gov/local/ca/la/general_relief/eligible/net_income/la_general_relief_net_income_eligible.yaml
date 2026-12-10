@@ -15,3 +15,60 @@
     la_general_relief_net_income_limit: 2_833.5
   output:
     la_general_relief_net_income_eligible: true
+
+- name: Two-person recipient case one dollar below the income limit
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 9_288} # $774 per month
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # ABP 392 (Rev. 05/2026) requires income below $775.
+    la_general_relief_net_income_limit: 775
+    la_general_relief_net_income_eligible: true
+
+- name: Two-person recipient case exactly at the income limit
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 9_300} # $775 per month
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    la_general_relief_net_income_limit: 775
+    la_general_relief_net_income_eligible: false
