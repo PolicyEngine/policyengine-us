@@ -1,3 +1,11 @@
+## [2.204.0] - 2026-12-10
+
+### Added
+
+- Add Michigan unemployment insurance benefits.
+- Add Ohio unemployment insurance benefits.
+
+
 ## [2.203.1] - 2026-12-10
 
 ### Changed
