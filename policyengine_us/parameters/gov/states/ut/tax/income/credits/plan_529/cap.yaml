@@ -11,31 +11,48 @@ metadata:
   reference:
   - title: Utah state tax benefits information - my529
     href: https://my529.org/utah-state-tax-benefits-information/
-  - title: TC-40A Supplemental Schedule Instructions - my529
-    href: https://incometax.utah.gov/credits/my529
+  - title: 2025 Utah TC-40 instructions, my529 credit
+    href: https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=21
+  - title: Utah Code §59-10-1017(1)(d), effective May 5, 2021
+    href: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S1017_2021050520210505.pdf#page=1
+  - title: Utah Code §59-10-1017(1)(d), effective October 14, 2025
+    href: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S1017_2025101420251206.pdf#page=1
+  - title: Utah Code §53H-10-205(1)(e)–(g)
+    href: https://le.utah.gov/xcode/Title53H/Chapter10/C53H-10-S205_2025101420251206.html
+  - title: 2026 my529 Program Description, Utah state tax credits and deductions
+    href: https://my529.org/wp-content/uploads/docs/my529-Program-Description.pdf#page=81
 
+# Section 53H-10-205(1)(f) rounds the indexed individual cap to the
+# nearest $10 and doubles that amount for spouses filing jointly.
 JOINT:
   2022-01-01: 4_260
   2023-01-01: 4_580
   2024-01-01: 4_820
   2025-01-01: 4_980
+  2026-01-01: 5_120
 SURVIVING_SPOUSE:
   2022-01-01: 4_260
   2023-01-01: 4_580
   2024-01-01: 4_820
-  2025-01-01: 4_980
+  # The 2025 TC-40 instructions assign surviving spouses to box 1A,
+  # the individual amount under Section 59-10-1017(1)(d)(i).
+  2025-01-01: 2_490
+  2026-01-01: 2_560
 SINGLE:
   2022-01-01: 2_130
   2023-01-01: 2_290
   2024-01-01: 2_410
   2025-01-01: 2_490
+  2026-01-01: 2_560
 HEAD_OF_HOUSEHOLD:
   2022-01-01: 2_130
   2023-01-01: 2_290
   2024-01-01: 2_410
   2025-01-01: 2_490
+  2026-01-01: 2_560
 SEPARATE:
   2022-01-01: 2_130
   2023-01-01: 2_290
   2024-01-01: 2_410
   2025-01-01: 2_490
+  2026-01-01: 2_560
