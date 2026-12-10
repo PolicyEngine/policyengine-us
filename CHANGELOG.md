@@ -1,3 +1,18 @@
+## [2.207.0] - 2026-12-10
+
+### Added
+
+- Add Arkansas unemployment insurance benefits.
+- Add District of Columbia unemployment insurance benefits.
+- Add Kansas unemployment insurance benefits.
+- Add Louisiana unemployment insurance benefits.
+- Add North Dakota unemployment insurance benefits.
+- Add Oregon unemployment insurance benefits.
+- Add South Carolina unemployment insurance benefits.
+- Add South Dakota unemployment insurance benefits.
+- Add Washington unemployment insurance benefits.
+
+
 ## [2.206.1] - 2026-12-10
 
 ### Fixed

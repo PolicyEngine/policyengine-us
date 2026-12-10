@@ -1,0 +1,16 @@
+description: Florida limits the maximum benefit amount to this amount within a benefit year under the Unemployment Insurance program.
+
+values:
+  2012-01-01: 6_325
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Florida UI maximum benefit amount
+  reference:
+    - title: Florida Statutes § 443.111(5)(b)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+    - title: Florida Department of Revenue Reemployment Assistance Benefits
+      href: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=2
+    - title: "Laws of Florida ch. 2011-235 § 7 #page 10-11"
+      href: https://laws.flrules.org/2011/235#page=10
