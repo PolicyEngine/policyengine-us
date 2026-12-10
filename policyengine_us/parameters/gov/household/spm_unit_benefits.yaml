@@ -106,6 +106,8 @@ values:
     - ny_drive_clean_rebate
 
   # From 2024, child care subsidies reduce out-of-pocket expenses.
+  # Census SPM technical documentation, section 4.3.1 (PDF pp. 11-14):
+  # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=11
   2024-01-01:
     - social_security
     - ssi

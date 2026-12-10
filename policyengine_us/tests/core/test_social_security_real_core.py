@@ -188,6 +188,10 @@ def test_dump_function_captured_before_installation_is_guarded(installed_hooks, 
     with pytest.raises(ValueError, match="does not yet dump a reform simulation"):
         alias(simulation, str(destination))
     assert not destination.exists()
+    # The same process can still use the native dumper for another country.
+    simulation.tax_benefit_system._social_security_input_compatibility = False
+    alias(simulation, str(destination))
+    assert (destination / "__entities__").is_dir()
 
 
 def fresh_without_holder_cache(mode, names, inputs=None):
