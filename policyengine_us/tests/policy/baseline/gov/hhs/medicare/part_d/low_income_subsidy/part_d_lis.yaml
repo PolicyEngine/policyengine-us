@@ -1,6 +1,34 @@
 # Each enrollee gets the Trustees' average subsidy per low-income subsidy
 # enrollee (2026 report, Table IV.B9; 2015 from the 2025 report; 2013 and
-# 2014 from the 2023 report).
+# 2014 from the 2023 report; 2006 through 2012 from the 2016 report).
+
+- name: An enrolled recipient receives the 2006 average in the first year of Extra Help.
+  period: 2006
+  input:
+    part_d_lis_enrolled: true
+  output:
+    # 1 recipient x $1,817, 2016 Medicare Trustees report, Table IV.B9, PDF p. 154.
+    part_d_lis: 1_817
+
+- name: A Texas Part D enrollee qualifies for the 2012 average through the means tests.
+  period: 2012
+  input:
+    state_code: TX
+    age: 70
+    medicare_enrolled:
+      2011: false
+      2012: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    msp_eligible: false
+    ssi: 0
+    takes_up_part_d_lis_if_eligible: true
+  output:
+    # $0 < $11,170 x 150% = $16,755 and $0 <= $11,570 + $1,500 = $13,070.
+    part_d_lis_eligible: true
+    part_d_lis_enrolled: true
+    # 1 recipient x $2,045, 2021 Medicare Trustees report, Table IV.B9, PDF p. 157.
+    part_d_lis: 2_045
 
 - name: Enrollee in 2026.
   period: 2026
@@ -77,3 +105,35 @@
         part_d_lis_enrolled: false
   output:
     part_d_lis: [1_254, 1_254, 0]
+- name: A first July award has six months of subsidy value.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    msp_eligible: false
+    ssi: 0
+    part_d_lis_application_month: 7
+  output:
+    # $0 countable income < 150% x $15,960 x 6/12 = $11,970; resources are $0.
+    # At the 2026 Trustees average, July through December is $1,254 x 6/12.
+    part_d_lis_enrolled: true
+    part_d_lis: 627
+
+- name: A July application leaves prior deeming carryover in effect all year.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    msp_eligible: false
+    ssi: 0
+    part_d_lis_application_month: 7
+    part_d_lis_deemed_in_second_half: {2025: true}
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # Prior July–December deeming already covers all of 2026 ($1,254 x 12/12).
+    part_d_lis_enrolled: true
+    part_d_lis: 1_254

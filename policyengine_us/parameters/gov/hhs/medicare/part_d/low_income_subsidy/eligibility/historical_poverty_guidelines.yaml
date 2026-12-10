@@ -11,6 +11,7 @@ CONTIGUOUS_US:
     2012-01-01: [11170, 15130, 19090, 23050, 27010, 30970, 34930, 38890, 3960]
     2013-01-01: [11490, 15510, 19530, 23550, 27570, 31590, 35610, 39630, 4020]
     2014-01-01: [11670, 15730, 19790, 23850, 27910, 31970, 36030, 40090, 4060]
+    # Candidate: us:part-d-lis-2015-contiguous-poverty-increment
     2015-01-01: [11770, 15930, 20090, 24250, 28410, 32570, 36730, 40890, 4160]
     2016-01-01: [11880, 16020, 20160, 24300, 28440, 32580, 36730, 40890, 4160]
 AK:
@@ -45,3 +46,7 @@ metadata:
   reference:
     - title: HHS prior poverty guidelines and Federal Register notices
       href: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references
+    - title: HHS Annual Update of the Poverty Guidelines, 80 FR 3236
+      href: https://www.govinfo.gov/content/pkg/FR-2015-01-22/pdf/2015-01120.pdf#page=2
+    - title: "CMS, 2015 Medicare Part D Low-Income Subsidy (LIS) Income and Resource Standards #page 1-2"
+      href: https://www.cms.gov/files/document/2015-lis-income-and-resourcespdf#page=1

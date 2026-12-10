@@ -18,16 +18,16 @@ class part_d_lis_resource_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_E",
-        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773#p-423.773(d)(2)",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3405",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3410",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3425",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=4",
+        # PDF pages 2-3
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=2",
+        # PDF pages 10-12
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-part418-subpartD.pdf#page=10",
         "https://secure.ssa.gov/poms.nsf/lnx/0603030020",
         "https://secure.ssa.gov/poms.nsf/lnx/0603030025",
     )
 
-    def formula(person, period, parameters):
+    def formula_2006(person, period, parameters):
         p = parameters(
             period
         ).gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources

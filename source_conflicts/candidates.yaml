@@ -19111,6 +19111,34 @@ candidates:
   note: The same instructions say on page 1 that income excepted under sections 1402(a)(1) through (17) "is subject to
     NIIT", and the self-employment bullet in line 4b's list removes income taken into account in self-employment
     income.
+- id: us:part-d-lis-2015-contiguous-poverty-increment
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2015
+    to: 2015
+    type: calendar
+  question: What poverty-guideline increment applies above family size eight for 2015 LIS applications in the 48 contiguous states and DC?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(A)(ii) and (C)(ii)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3
+  - kind: guidance
+    citation: HHS Annual Update of the Poverty Guidelines, 80 FR 3236, PDF p. 2
+    url: https://www.govinfo.gov/content/pkg/FR-2015-01-22/pdf/2015-01120.pdf#page=2
+  - kind: guidance
+    citation: CMS 2015 Medicare Part D LIS Income and Resource Standards, Attachment 1, PDF p. 2
+    url: https://www.cms.gov/files/document/2015-lis-income-and-resourcespdf#page=2
+  readings:
+    statute: The statute incorporates the HHS poverty line under 42 U.S.C. 9902(2). HHS lists $4,160 per additional person.
+    other: The CMS memorandum prints $4,060 per additional person below the eight-person row.
+  example: A Texas household of nine in 2015 with $67,500 in countable income passes the HHS-based $67,575 limit. The CMS increment would give $67,425.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicare/part_d/low_income_subsidy/eligibility/historical_poverty_guidelines.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10127
+  state: unreviewed
 - id: us:part-d-lis-couple-resource-limit-2015
   program: medicare-part-d-low-income-subsidy
   years:

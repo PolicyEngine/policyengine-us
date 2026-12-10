@@ -13,12 +13,13 @@ Parameters:
 
 1. Transcription: ``low_income_subsidy_per_recipient`` equals Table IV.B9's
    "Subsidy amount" (2026 report; the 2025 report for 2015; the 2023 report
-   for 2013 and 2014).
+   for 2013 and 2014; the 2016 report for 2006 through 2012).
 2. Conservation: IV.B9 enrollment times the amount returns Table IV.B10's
    low-income subsidy payments, within the cells' rounding.
 3. Differential: the same payments over Table V.B3's total enrollment equal
    ``part_d_low_income_subsidy_per_enrollee``, the series
-   ``cbo_medicare_benefit`` subtracts, built from different cells.
+   ``cbo_medicare_benefit`` subtracts, built from different cells for 2013
+   onward.
 4. Indexing: each resource limit is the previous year's limit raised by the
    September-to-September change in the CPI-U (not seasonally adjusted),
    never lowered, and rounded to the nearest $10, from the statute's 2006
@@ -95,8 +96,16 @@ KINDS = ["individual", "couple"]
 # page 158): low-income subsidy enrollment (millions) and subsidy amount ($).
 # 2015 from the 2025 report (sha256 1b3de7a4...4d95), Table IV.B9 (page 158);
 # 2013 and 2014 from the 2023 report (sha256 89daaf29...fa67), Table IV.B9
-# (page 158).
+# (page 158); 2006 through 2012 from the 2016 report (sha256 9cda2a4b...e87c),
+# Table IV.B9 (page 154).
 IV_B9 = {
+    2006: (8.3, 1_817),
+    2007: (9.2, 1_820),
+    2008: (9.7, 1_858),
+    2009: (10.0, 1_955),
+    2010: (10.4, 2_020),
+    2011: (10.6, 2_093),
+    2012: (11.0, 2_045),
     2013: (11.5, 2_023),
     2014: (11.8, 2_052),
     2015: (12.1, 2_112),
@@ -123,8 +132,11 @@ IV_B9 = {
 }
 # Table IV.B10 (file page 159), low-income subsidy, $ billions, incurred;
 # 2015 from the 2025 report's Table IV.B10 (page 159), 2013 and 2014 from the
-# 2023 report's (page 159).
+# 2023 report's (page 159); 2006 through 2012 from the 2016 report's
+# Table IV.B10 (page 155).
 IV_B10 = {
+    **{2006: 15.0, 2007: 16.7, 2008: 18.1, 2009: 19.6},
+    **{2010: 21.1, 2011: 22.2, 2012: 22.5},
     **{2013: 23.2, 2014: 24.3},
     **{2015: 25.6, 2016: 26.4, 2017: 27.3, 2018: 28.5, 2019: 29.7, 2020: 33.0},
     **{2021: 35.0, 2022: 39.4, 2023: 44.2, 2024: 41.2, 2025: 17.4, 2026: 18.1},
@@ -192,7 +204,7 @@ def test_enrollment_times_amount_returns_table_iv_b10(year):
     assert abs(rebuilt - IV_B10[year]) <= tolerance
 
 
-@pytest.mark.parametrize("year", sorted(IV_B9))
+@pytest.mark.parametrize("year", sorted(V_B3_TOTAL))
 def test_recipients_times_amount_matches_per_enrollee_series(year):
     per_enrollee = (
         P.calibration.gov.hhs.medicare.part_d_low_income_subsidy_per_enrollee(

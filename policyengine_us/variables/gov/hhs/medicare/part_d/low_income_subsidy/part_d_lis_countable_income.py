@@ -18,31 +18,31 @@ class part_d_lis_countable_income(Variable):
         "determinations. For a first application, amounts received before "
         "the application month can be supplied separately. Interest and "
         "dividends are excluded, and in-kind support counts only before "
-        "2010. The standard exclusions apply once to the combined income."
+        "2010. Gambling winnings count without an offset for gambling losses. "
+        "The standard exclusions apply once to the combined income."
     )
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_C",
-        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.772",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3310",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3325",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3335",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3340#p-418.3340(f)",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3350",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=2",
+        # PDF pages 7-10
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-part418-subpartD.pdf#page=7",
         "https://secure.ssa.gov/poms.nsf/lnx/0603020050",
         "https://secure.ssa.gov/poms.nsf/lnx/0500830505",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500830525#b1",
     )
 
     def formula_2006(person, period, parameters):
         p = parameters(period)
         excluded = p.gov.hhs.medicare.part_d.low_income_subsidy.income.excluded_sources
-        # SSI's unearned income sources without the ones the subsidy excludes,
-        # so a change to SSI's list carries through and an excluded source is
-        # never subtracted when SSI no longer counts it.
+        # Count SSI's modeled sources and gross gambling winnings, subject to
+        # the LIS exclusions. A future addition to SSI's list counts once.
+        # 20 CFR 418.3335(a) and POMS SI 00830.525 B.1.
+        ssi_sources = p.gov.ssa.ssi.income.sources.unearned
         sources = [
             source
-            for source in p.gov.ssa.ssi.income.sources.unearned
+            for source in dict.fromkeys((*ssi_sources, "gambling_winnings"))
             if source not in excluded
         ]
         # SSI counts net rental income, and expenses above the rent do not

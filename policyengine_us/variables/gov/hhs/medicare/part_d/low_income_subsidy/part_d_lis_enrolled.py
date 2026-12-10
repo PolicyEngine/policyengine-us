@@ -7,9 +7,11 @@ class part_d_lis_enrolled(Variable):
     label = "Enrolled in the Medicare Part D low-income subsidy"
     documentation = (
         "Medicare pays the subsidy only for people enrolled in a Part D plan "
-        "(medicare_part_d_enrolled). Full-benefit dual enrollees and Supplemental "
-        "Security Income recipients get the subsidy without applying; other "
-        "eligible people in a plan get it if they take it up. CMS enrolls "
+        "(medicare_part_d_enrolled). Full-benefit dual enrollees, Supplemental "
+        "Security Income recipients, and known Medicare Savings Program "
+        "participants get the subsidy without applying. People in a plan who "
+        "qualify by the means tests or the MSP eligibility proxy use the Extra "
+        "Help take-up input. CMS enrolls "
         "subsidy-eligible people who don't choose a plan, and any of them "
         "can decline (42 CFR 423.34(d)(1) and (e)). Qualifying covered "
         "retirees, whose employer retiree drug coverage qualifies for the "
@@ -18,21 +20,23 @@ class part_d_lis_enrolled(Variable):
         "approved for that subsidy, and only if they confirm that they want "
         "a plan (423.34(d)(3)). So microdata that set "
         "takes_up_medicare_part_d_if_eligible should set it true for "
-        "Medicaid enrollees and SSI recipients other than those who decline "
+        "subsidy-eligible beneficiaries other than those who decline "
         "and covered retirees who don't choose a plan; a person whose Part D "
         "input is false gets no subsidy. A beneficiary with a prior second-half "
         "deeming determination keeps the subsidy for the following year."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_A",
-        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773#p-423.773(c)(2)",
-        "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3101",
-        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-B/section-423.34#p-423.34(d)",
+        # PDF pages 2-3
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=2",
+        # PDF pages 2-3
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-part418-subpartD.pdf#page=2",
+        # PDF pages 1-2
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-sec423-34.pdf#page=1",
     )
     defined_for = "part_d_lis_eligible"
 
-    def formula(person, period, parameters):
+    def formula_2006(person, period, parameters):
         in_part_d = person("medicare_part_d_enrolled", period)
         automatic = person("part_d_lis_automatic_enrollment", period)
         carryover = person("part_d_lis_deemed_in_second_half", period.last_year)

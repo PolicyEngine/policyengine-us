@@ -81,6 +81,80 @@
   output:
     part_d_lis_eligible: true
 
+- name: Extra Help has no eligibility or payment before it began.
+  period: 2005
+  input:
+    state_code: TX
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    msp_eligible: false
+    ssi: 0
+  output:
+    # Initial subsidy eligibility starts January 1, 2006, so 2005 pays $0.
+    part_d_lis_eligible: false
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    part_d_lis: 0
+
+- name: Puerto Rico residents are excluded before the territorial FPG exists.
+  period: 2023
+  input:
+    state_code: PR
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+  output:
+    # Puerto Rico falls outside the 50 states and DC, so there is no award.
+    part_d_lis_eligible: false
+    part_d_lis_income_eligible: false
+    part_d_lis: 0
+
+- name: The income test looks up guidelines only for eligible jurisdictions.
+  period: 2023
+  input:
+    people:
+      texas:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        is_medicaid_eligible: false
+        msp_asset_eligible: false
+        msp_countable_income: 0
+        part_d_lis_countable_income: 20_000
+        part_d_lis_resource_eligible: true
+      guam:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        is_medicaid_eligible: false
+        msp_asset_eligible: false
+        msp_countable_income: 0
+        part_d_lis_countable_income: 0
+        part_d_lis_resource_eligible: true
+      virgin_islands:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        is_medicaid_eligible: false
+        msp_asset_eligible: false
+        msp_countable_income: 0
+        part_d_lis_countable_income: 0
+        part_d_lis_resource_eligible: true
+    households:
+      texas:
+        members: [texas]
+        state_code: TX
+      guam:
+        members: [guam]
+        state_code: GU
+      virgin_islands:
+        members: [virgin_islands]
+        state_code: VI
+  output:
+    # $20,000 < 1.5 x $14,580 = $21,870 in Texas. Neither territory qualifies.
+    part_d_lis_income_eligible: [true, false, false]
+    part_d_lis_eligible: [true, false, false]
+
 - name: July SSI deeming continues through the following December.
   period: 2026
   input:

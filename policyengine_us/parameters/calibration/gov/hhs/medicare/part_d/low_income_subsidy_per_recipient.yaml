@@ -13,8 +13,10 @@ metadata:
   # subsidy" payments, e.g. 14.4 million x $1,254 = $18.1 billion in 2026.
   # 2016 to 2035 come from the 2026 report (file page 158); 2015, which that
   # table no longer shows, from the 2025 report (file page 158); 2013 and
-  # 2014 from the 2023 report (file page 158), the newest that shows both,
-  # as for the per-enrollee series beside this one. The 2026 report moves
+  # 2014 from the 2023 report (file page 158), the newest that shows both.
+  # The 2016 report (file page 154) covers 2006 to 2012. The 2021 report
+  # (file page 157) confirms the overlapping 2011 and 2012 amounts.
+  # The 2026 report moves
   # 2021 to 2023 by $1 to $2 from the 2025 report, and 2024 by $15 ($2,848
   # in the 2025 report, $2,833 in the 2026 report). 2026 Medicare Trustees
   # Report, transmitted 2026-06-09, retrieved 2026-10-11, sha256
@@ -23,6 +25,10 @@ metadata:
   # 1b3de7a4faeee5ad42059e10740603182b716a5fa7b53b30d360b45b9e474d95; 2023
   # report retrieved 2026-11-07, sha256
   # 89daaf2909ae18648783f652c05114d007c5f902cc5fa5fad0f76d43f6ccfa67.
+  # 2016 report sha256
+  # 9cda2a4bc1a88a035578665191b44d3dca243da9cc8c8be67f322f70a4e5e87c;
+  # 2021 report sha256
+  # ef3d1fa77e99362c460f45b3d0ff0734181340e617675e21fde99276a520fc8e.
   # The average includes enrollees in institutions, whom CBO removes along
   # with their benefits (Habib 2018, file page 52). CBO's adjusted 2015
   # totals, $22.6 billion for 10.7 million recipients (file page 51), give
@@ -35,10 +41,21 @@ metadata:
     href: https://www.cms.gov/oact/tr/2025#page=158
   - title: 2023 Annual Report of the Boards of Trustees of the Federal Hospital Insurance and Federal Supplementary Medical Insurance Trust Funds, Table IV.B9
     href: https://www.cms.gov/oact/tr/2023#page=158
+  - title: 2021 Annual Report of the Boards of Trustees of the Federal Hospital Insurance and Federal Supplementary Medical Insurance Trust Funds, Table IV.B9
+    href: https://www.cms.gov/files/document/2021-medicare-trustees-report.pdf#page=157
+  - title: "2016 Annual Report of the Boards of Trustees of the Federal Hospital Insurance and Federal Supplementary Medical Insurance Trust Funds, Tables IV.B9 and IV.B10 #page 154-155"
+    href: https://www.cms.gov/research-statistics-data-and-systems/statistics-trends-and-reports/reportstrustfunds/downloads/tr2016.pdf#page=154
   - title: "Habib, How CBO Adjusts for Survey Underreporting of Transfer Income in Its Distributional Analyses, CBO Working Paper 2018-07, Appendix C #page 51-52"
     href: https://www.cbo.gov/system/files/2018-07/54234-workingpaper.pdf#page=51
 values:
   # Historical.
+  2006-01-01: 1_817
+  2007-01-01: 1_820
+  2008-01-01: 1_858
+  2009-01-01: 1_955
+  2010-01-01: 2_020
+  2011-01-01: 2_093
+  2012-01-01: 2_045
   2013-01-01: 2_023
   2014-01-01: 2_052
   2015-01-01: 2_112

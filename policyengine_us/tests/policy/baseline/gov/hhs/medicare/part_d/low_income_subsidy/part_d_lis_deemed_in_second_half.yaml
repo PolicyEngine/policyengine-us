@@ -1,0 +1,60 @@
+- name: A July MSP participation determination carries into the next year.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled:
+      2025: true
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled:
+      2025: false
+      2026: false
+    ssi:
+      2025: 0
+      2026: 0
+    msp_eligible:
+      2025-07: true
+      2026: false
+    msp:
+      2025-07: 185
+      2026: 0
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # July is month 7, so 42 CFR 423.773(c)(2)(ii) carries eligibility to
+    # the next December. $50,000 > $16,590 + $1,500 = $18,090, so current
+    # means testing cannot qualify. Trustees Table IV.B9 gives 1 x $1,254.
+    part_d_lis_deemed_in_second_half:
+      2025: true
+    part_d_lis_eligible: true
+    part_d_lis: 1_254
+
+- name: June MSP participation and July eligibility alone give no carryover.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled:
+      2025: true
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled:
+      2025: false
+      2026: false
+    ssi:
+      2025: 0
+      2026: 0
+    msp_eligible:
+      2025-06: true
+      2025-07: true
+      2026: false
+    msp:
+      2025-06: 185
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # June is month 6 and current resources exceed $16,590 + $1,500 = $18,090.
+    # The 2026 payment is 0 x $1,254 = $0.
+    part_d_lis_deemed_in_second_half:
+      2025: false
+    part_d_lis_eligible: false
+    part_d_lis: 0

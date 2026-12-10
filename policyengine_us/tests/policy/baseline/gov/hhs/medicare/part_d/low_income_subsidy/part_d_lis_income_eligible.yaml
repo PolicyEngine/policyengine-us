@@ -50,6 +50,17 @@
     # 1.5 x 19,950 = 29,925; the contiguous-state limit would be 23,940.
     part_d_lis_income_eligible: true
 
+- name: A two-person Hawaii family uses the published 2018 guideline.
+  period: 2018
+  input:
+    state_code: HI
+    part_d_lis_family_size: 2
+    part_d_lis_countable_income: 28_200
+  output:
+    # HHS 83 FR 2643, https://www.govinfo.gov/content/pkg/FR-2018-01-18/pdf/2018-00814.pdf#page=2
+    # $28,200 < 1.5 x ($13,960 + $4,970) = $28,395.
+    part_d_lis_income_eligible: true
+
 - name: 2023, income from 135% to 150% of the guideline qualified for the partial subsidy.
   period: 2023
   input:
@@ -90,3 +101,13 @@
   output:
     # $84,550 >= 1.5 x ($51,120 + $5,200) = $84,480.
     part_d_lis_income_eligible: false
+
+- name: The 2015 contiguous-state nine-person cutoff uses the HHS increment.
+  period: 2015
+  input:
+    state_code: TX
+    part_d_lis_family_size: 9
+    part_d_lis_countable_income: 67_500
+  output:
+    # 150% x ($40,890 + $4,160) = $67,575. CMS's $4,060 gives $67,425.
+    part_d_lis_income_eligible: true

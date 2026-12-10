@@ -86,3 +86,42 @@
     # The Title XIX route suffices on its own, even with a state route.
     medicaid_enrolled: true
     part_d_lis_deemed_eligible: true
+
+- name: A Medicaid category with state-only immigration eligibility gives no deeming.
+  period: 2026
+  input:
+    state_code: IL
+    age: 70
+    il_hbi_eligible: true
+    medicaid_category: SENIOR_OR_DISABLED
+    is_medicaid_immigration_status_eligible: true
+    is_federal_medicaid_immigration_status_eligible: false
+    ssi: 0
+    msp_eligible: false
+  output:
+    # A category and state-only eligibility yield zero Title XIX routes.
+    medicaid_enrolled: true
+    part_d_lis_deemed_eligible: false
+
+- name: State-funded Medi-Cal alone provides no Extra Help deeming.
+  period: 2024
+  input:
+    state_code: CA
+    age: 70
+    immigration_status: TPS
+    medicare_quarters_of_coverage: 40
+    medicaid_category: SENIOR_OR_DISABLED
+    bank_account_assets: 50_000
+    ssi: 0
+    msp_eligible: false
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # Title XIX enrollment is required for the Medicaid deeming route.
+    # $50,000 > $15,720 + $1,500 = $17,220, so the resource test also fails.
+    # Zero eligible recipients x $2,833 per recipient gives $0.
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: true
+    is_federal_medicaid_immigration_status_eligible: false
+    part_d_lis_deemed_eligible: false
+    part_d_lis_eligible: false
+    part_d_lis: 0

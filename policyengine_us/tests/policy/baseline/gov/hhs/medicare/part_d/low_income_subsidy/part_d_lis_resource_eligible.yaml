@@ -99,6 +99,22 @@
     # 1,500 = 37,360.
     part_d_lis_resource_eligible: [true, true]
 
+- name: A married couple with one burial allowance is one dollar over the projected 2027 limit.
+  period: 2027
+  input:
+    people:
+      spouse1:
+        bank_account_assets: 35_861
+        part_d_lis_expects_burial_use: true
+      spouse2:
+        part_d_lis_expects_burial_use: false
+    marital_units:
+      marital_unit:
+        members: [spouse1, spouse2]
+  output:
+    # $35,861 > $34,360 + $1,500 = $35,860 for both spouses.
+    part_d_lis_resource_eligible: [false, false]
+
 - name: Non-home real estate counts for the household head's couple only.
   period: 2026
   input:

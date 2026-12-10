@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
+    lis_residence_eligible,
+)
 
 
 class part_d_lis_deemed_eligible(Variable):
@@ -8,18 +11,29 @@ class part_d_lis_deemed_eligible(Variable):
     documentation = (
         "Treated as eligible for the full subsidy without an income or "
         "resource test: full-benefit dual eligibles (Title XIX Medicaid enrollees), "
-        "Supplemental Security Income recipients, and people eligible for a "
-        "Medicare Savings Program (QMB, SLMB or QI). Deeming from July through "
+        "Supplemental Security Income recipients, and participants in a "
+        "Medicare Savings Program (QMB, SLMB or QI). Current MSP eligibility "
+        "serves as a proxy when participation is unconfirmed; this route uses "
+        "the separate Extra Help take-up input. Deeming from July through "
         "December also applies in the following year."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_B_v",
-        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773#p-423.773(c)",
+        # PDF pages 2-3
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=2",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-part418-subpartD.pdf#page=3",
     )
 
-    def formula(person, period, parameters):
+    def formula_2006(person, period, parameters):
+        in_jurisdiction = lis_residence_eligible(person, period, parameters)
+        if not in_jurisdiction.any():
+            return in_jurisdiction
+
         automatic = person("part_d_lis_automatic_enrollment", period)
-        msp = add(person, period, ["msp_eligible"]) > 0
         carryover = person("part_d_lis_deemed_in_second_half", period.last_year)
-        return automatic | msp | carryover
+        known = automatic | carryover
+        if not (in_jurisdiction & ~known).any():
+            return in_jurisdiction & known
+
+        msp = add(person, period, ["msp_eligible"]) > 0
+        return in_jurisdiction & (known | msp)

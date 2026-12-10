@@ -118,6 +118,18 @@
     # (14,400 / 12 - 20) x 12 = 14,160.
     part_d_lis_countable_income: 14_160
 
+- name: Gross gambling winnings count without a gambling loss offset.
+  period: 2026
+  input:
+    state_code: TX
+    gambling_winnings: 30_000
+    gambling_losses: 6_000
+  output:
+    # POMS SI 00830.525 B.1 counts winnings without a loss offset.
+    # 12 x ($2,500 - $20) = $29,760, above 1.5 x $15,960 = $23,940.
+    part_d_lis_countable_income: 29_760
+    part_d_lis_income_eligible: false
+
 - name: Liquidation of an accessible IRA converts a resource to cash.
   period: 2026
   input:
@@ -214,3 +226,24 @@
     # $20,000 - $9,000 - 6 x $20 = $10,880 < $11,970.
     part_d_lis_countable_income: 10_880
     part_d_lis_income_eligible: true
+
+- name: A July applicant counts both spouses' remaining income.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        social_security: 18_000
+        part_d_lis_application_month: 7
+        # $9,000 of Social Security and $4,000 of pension before July.
+        part_d_lis_pre_application_unearned_income: 13_000
+      spouse:
+        age: 67
+        pension_income: 8_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+  output:
+    # Applicant: $18,000 + $8,000 - $13,000 - 6 x $20 = $12,880.
+    # Spouse's full-year determination: $18,000 + $8,000 - 12 x $20 = $25,760.
+    part_d_lis_countable_income: [12_880, 25_760]
