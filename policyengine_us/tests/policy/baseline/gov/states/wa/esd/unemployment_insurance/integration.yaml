@@ -32,8 +32,10 @@
 # 1,800 hours meets the monetary threshold. $32,000 × 0.0385 = $1,232;
 # neither the $2,461.54 claimant wage nor the $383 minimum binds. The July 5
 # maximum is $1,208. MBA = min(26 × $1,208, $110,000 ÷ 3) = $31,408.
-# After the wait, 29 × $1,208 = $35,032, capped at $31,408.
-- name: July 5 claim uses the new maximum and exhausts its balance
+# Day 186 is Sunday, July 5; claim weeks starting on days 186 + 7k ≤ 365
+# allow k = 0 to 25, so 26 weeks fit in 2026.
+# After the wait, 25 × $1,208 = $30,200, below the $31,408 cap.
+- name: July 5 claim pays at the new maximum
   period: 2026
   input:
     people:
@@ -44,7 +46,7 @@
         wa_ui_high_quarter_wages: 34_000
         wa_ui_second_high_quarter_wages: 30_000
         wa_ui_base_period_wages: 110_000
-        weeks_unemployed: 30
+        weeks_unemployed: 26
     households:
       household:
         members: [claimant]
@@ -56,7 +58,7 @@
         wa_ui_weekly_benefit_amount: 1_208
         wa_ui_maximum_benefit_amount: 31_408
         wa_ui_weekly_payable: 1_208
-        wa_ui: 31_408
+        wa_ui: 30_200
 
 # 1,040 hours meets the monetary threshold. floor($10,400 × 0.0385) = $400.
 # MBA = min(26 × $400, $36,000 ÷ 3) = $10,400. Deduct earnings as in
