@@ -20,7 +20,9 @@ which records it projects, and refuses a record it projects whose age in t
 is not a whole number, so E is a whole year for every record it projects.
 b_d is read as twelve full months at the data year's benefit level, so a record whose entitlement began during d, or
 whose benefits the earnings test withheld, gets a PIA equivalent below its
-PIA; under current law with ages held fixed this cancels in b_t / b_d.
+PIA; under current law with ages held fixed this nearly cancels in
+b_t / b_d, since the dollar rounding of published bend points makes growth
+depend slightly on the amount.
 C(E, y) multiplies the COLAs effective each December from E through y - 1,
 the COLAs in a year-y payment (42 USC 415(i)). f is the claiming factor
 (42 USC 402(q), 402(w)). Bend points index to the national average wage
@@ -62,7 +64,11 @@ request, absent and levers rows), and at the start of ``projection_basis``
   In 2000 the projection values the December 1999 COLA at the 2.4 percent
   first paid, where the COLA lever reads the corrected 2.5 percent, and the
   indexing series the projection reads (third-quarter CPI-W and NAWI,
-  extended through 2100) end in 2100.
+  extended through 2100) end in 2100. ``calculate_divide`` and
+  ``calculate_add`` turn the period asked for into calendar years before
+  ``calculate`` sees it, so for them the row reads the period as asked:
+  whole calendar months from a month's first day, or whole calendar years
+  from January 1.
 - Loaders: a dataset loaded through ``Microsimulation(dataset=...)`` (a
   single-year file extended by the engine, a ``USMultiYearDataset``, or an
   annual family loaded as one), or a household situation. Both route each
@@ -83,9 +89,9 @@ request, absent and levers rows), and at the start of ``projection_basis``
   never carries one into t. On a dataset, each is stored for every year the
   dataset stores ``age`` for, with the same values in all of them: one past
   report.
-- Ages: on a dataset, a record whose data year d is earlier than t and held
-  by the dataset has an ``age`` in d equal to its data-year age where it
-  supplies one, and to its age in t otherwise.
+- Ages: on a dataset, a record whose data year d is earlier than t, where
+  the dataset stores ``age`` for d, has an ``age`` in d equal to its
+  data-year age where it supplies one, and to its age in t otherwise.
 - Marker: ``projected_year_reweighted`` is 0 or 1 where stored for t. A
   dataset run that projects any record from d < t stores it for t, 1 for
   every household.
@@ -113,7 +119,11 @@ request, absent and levers rows), and at the start of ``projection_basis``
   from a receipt date, and a projected record has none: an unknown date
   reads as already in payment, while the projection's claiming convention
   dates a fixed-age record below its full retirement age to January of t.
-  A tree without the parameter has the test off.
+  And wherever the lever adjusts any COLA by the end of t (withholding on,
+  a percentage-point change, or an alternative rate of zero or more, as the
+  lever decides it), the means test's switch has a value on every date
+  through then: the lever reads it at each payment year, and core raises
+  where it has none. A tree without the lever has neither check.
 
 Then, per record: a data-year amount or age without a data year raises;
 where d is no later than t, so does a data-year age above the age in t in
@@ -139,7 +149,10 @@ that changes value on a day other than January 1, in a calendar year that
 calculation covers, raises ``Stage1InputError``, whichever way it changes and
 whatever its value at the request's start. Core answers a month from its
 calendar year, whose formulas read the switch on January 1. A date that
-sets the value already in effect is not a change.
+sets the value already in effect is not a change. ``calculate_divide`` and
+``calculate_add`` are checked the same way, on the period as asked and so
+over every calendar year it touches, before core turns it into calendar
+years.
 
 t is each year the run calculates the retirement amount for, not only the
 year requested.
@@ -179,6 +192,9 @@ Limits, stated here and handled nowhere:
   data-year inputs refuses it too wherever the retirement base is
   calculated, since no public amount reaches a reported source; where only
   a stored public amount is read, it pays as on main;
+- a COLA lever without a means-test switch that adjusts no COLA by the end
+  of t: the levers row accepts it, and the lever raises reading the switch's
+  history for any reported record, as on main;
 - a reform that abolishes or neutralizes both
   ``social_security_retirement_projected_from_data_year`` and
   ``social_security_retirement_projected``: the projection, and its full
@@ -513,6 +529,26 @@ def _check_request(period):
         )
 
 
+def check_option_request(period):
+    """The request row for ``calculate_divide`` and ``calculate_add``, on the
+    period as asked, before core turns it into calendar years: whole
+    calendar months from a month's first day, or whole calendar years from
+    January 1. Core then calculates each calendar year they fall in, which
+    the request row judges as usual, or raises its own error for a shape it
+    does not divide or sum, as on main."""
+    period = to_period(period)
+    start = period.start
+    months = period.unit == MONTH and start.day == 1
+    years = period.unit == YEAR and start.month == 1 and start.day == 1
+    if not (months or years):
+        _refuse(
+            "a calculate_divide or calculate_add request for whole calendar "
+            "months from a month's first day or whole calendar years from "
+            "January 1",
+            f"the request is for {period}",
+        )
+
+
 def _check_absent(simulation, names, *, switch_on=True):
     """The absent row: no input stored for any period of ``names``. Presence
     only; no value is read. With the switch off it is called for the
@@ -614,24 +650,66 @@ def _check_ages(simulation, period, year, supplied_age):
             )
 
 
+def _cola_lever_active(policy, t):
+    """Whether the COLA lever adjusts any COLA through the end of t, as
+    ``reported_joint_cola_factor`` decides it: withholding on, a
+    percentage-point change, or an alternative rate of zero or more, on any
+    date through December 31 of t. Only then does the lever read its
+    means-test switch at a payment year. Read here as the lever reads it,
+    since the lever's reading is inline."""
+    end = f"{t}-12-31"
+    for name in ("withholding_enabled", "pp_change", "alternative_rate"):
+        try:
+            entries = getattr(policy, name).values_list
+        except (AttributeError, ParameterNotFoundError):
+            continue
+        for entry in entries:
+            if entry.instant_str > end or entry.value is None:
+                continue
+            if entry.value >= 0 if name == "alternative_rate" else bool(entry.value):
+                return True
+    return False
+
+
 def _check_levers(simulation, period):
     """The levers row: the COLA lever's means test, and with it its
     pre-receipt index, not enabled on any date through the end of t, by the
-    lever's own reading of its parameter's history. A tree without the
-    parameter has it off."""
+    lever's own reading of its parameter's history. And wherever the lever
+    adjusts any COLA by then, its means-test switch has a value on every date
+    through the end of t: the lever reads it at each payment year, and core
+    raises where it has none. A tree without the lever has neither check."""
     t = to_period(period).start.year
     try:
         policy = simulation.tax_benefit_system.parameters.gov.contrib.ssa
         policy = policy.benefit_levers.cola
-        policy.means_test.enabled.values_list
     except (AttributeError, ParameterNotFoundError):
         return
-    if means_test_ever_enabled(policy, t):
+    try:
+        entries = policy.means_test.enabled.values_list
+    except (AttributeError, ParameterNotFoundError):
+        entries = None
+    if entries is not None and means_test_ever_enabled(policy, t):
         _refuse(
             "the COLA lever's means test off on every date through the end of "
             "the scoring year: the test reads a receipt date, which a "
             "projected record does not have",
             f"it is enabled on or before December 31, {t}",
+            policy=True,
+        )
+    end = f"{t}-12-31"
+    if entries is None:
+        undefined = "its means-test switch is missing"
+    else:
+        gaps = [
+            e.instant_str for e in entries if e.instant_str <= end and e.value is None
+        ]
+        undefined = gaps and f"its means-test switch has no value from {min(gaps)}"
+    if undefined and _cola_lever_active(policy, t):
+        _refuse(
+            "a value for the COLA lever's means-test switch on every date "
+            "through the end of the scoring year wherever the lever adjusts a "
+            "COLA by then: the lever reads it at each payment year",
+            f"the lever adjusts a COLA by December 31, {t}, and {undefined}",
             policy=True,
         )
 

@@ -1319,6 +1319,48 @@ def _install_stage1_check(CoreSimulation):
         return inner(simulation, name, period)
 
     CoreSimulation._calculate = calculate
+    for method in ("calculate_divide", "calculate_add"):
+        setattr(
+            CoreSimulation, method, _check_as_asked(getattr(CoreSimulation, method))
+        )
+
+
+def _check_as_asked(inner):
+    """Wrap ``calculate_divide`` or ``calculate_add``, which turn the period
+    asked for into calendar years before ``_calculate`` sees it, so the
+    switch-date scan covers every calendar year the period as asked touches,
+    and, with the switch on at its start, a watched name accepts only whole
+    calendar months from a month's first day or whole calendar years from
+    January 1 (``check_option_request``). With the switch off this is one
+    set-membership test, and for those names a read of the switch's dates
+    and, for a watched name, of its value at the period's start."""
+
+    @wraps(inner)
+    def option(simulation, variable_name, period=None, *args, **kwargs):
+        if (
+            variable_name in STAGE1_SWITCH_READERS
+            and period is not None
+            and _enabled(simulation)
+            and _initial_social_security_writes.get() is None
+        ):
+            change = switch_change_after_january_1(simulation, period)
+            if change is not None:
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    refuse_switch_change,
+                )
+
+                refuse_switch_change(change)
+            if variable_name in STAGE1_WATCHED and projection_on_at_start(
+                simulation, period
+            ):
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    check_option_request,
+                )
+
+                check_option_request(period)
+        return inner(simulation, variable_name, period, *args, **kwargs)
+
+    return option
 
 
 def export_source_inputs(simulation):

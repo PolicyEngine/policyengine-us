@@ -674,6 +674,90 @@ def test_a_direct_request_of_a_switch_reader_raises_where_the_switch_changes(
         )
 
 
+# Requests that calculate_divide and calculate_add turn into the calendar
+# year 2029 before the hook on calculate sees them.
+UNALIGNED = {
+    "a month from its fifteenth day, divided": (
+        lambda simulation: simulation.calculate_divide(PREFIX, "month:2029-07-15:1")
+    ),
+    "a year from July, added": (
+        lambda simulation: simulation.calculate_add(PREFIX, "year:2029-07:1")
+    ),
+}
+# A record aged 70 in 2029 and 71 in 2030, each year from its 2024 report.
+TWO_YEARS = record(
+    age={2029: 70, 2030: 71},
+    **{DATA_YEAR: {2029: 2024, 2030: 2024}, AMOUNT: {2029: 20_000, 2030: 20_000}},
+)
+PUBLIC_2029 = {"age": {2029: 70}, f"{PREFIX}_reported": {2029: 26_390.27}}
+
+
+@pytest.mark.parametrize("entry", UNALIGNED)
+def test_a_divide_or_add_of_another_period_raises(switched_system, entry):
+    """Core would answer each from the calendar year 2029, which the hook on
+    calculate accepts: the divided month paid a twelfth of 2029's amount
+    where caching allowed it."""
+    with pytest.raises(Stage1InputError, match="whole calendar months"):
+        run(switched_system, [record()], UNALIGNED[entry])
+
+
+def test_an_add_from_july_raises_where_the_switch_changes_in_the_next_year():
+    """On from January 1, 2029 through June 30, 2030: the year from July 2029
+    touches that change, where the calendar year 2029, which core would sum
+    alone, does not."""
+    system = dated_switch("2029-01-01.2030-06-30")
+    with pytest.raises(Stage1InputError, match="only on January 1"):
+        run(system, [record()], UNALIGNED["a year from July, added"])
+    year = run(
+        system, [record()], lambda simulation: simulation.calculate(PREFIX, 2029)
+    )
+    assert list(year) == pytest.approx([EXPECTED_2029], abs=0.01)
+
+
+def test_a_calendar_month_divided_and_calendar_years_added_match_calculate(
+    switched_system,
+):
+    """Twelve calendar months added pass the request row too; core refuses a
+    monthly sum of a yearly variable itself, as with the switch off."""
+    from policyengine_us.system import system as main
+
+    def requests(simulation):
+        return [
+            simulation.calculate(PREFIX, 2029),
+            simulation.calculate(PREFIX, 2030),
+            simulation.calculate_divide(PREFIX, "month:2029-07:1"),
+            simulation.calculate_add(PREFIX, "year:2029:2"),
+        ]
+
+    year, next_year, july, both = run(switched_system, [TWO_YEARS], requests)
+    assert list(year) == pytest.approx([EXPECTED_2029], abs=0.01)
+    assert list(july) == pytest.approx(list(year / 12))
+    assert list(both) == pytest.approx(list(year + next_year))
+    for system, person in ((switched_system, TWO_YEARS), (main, PUBLIC_2029)):
+        with pytest.raises(ValueError, match="year-long periods") as error:
+            run(
+                system,
+                [person],
+                lambda simulation: simulation.calculate_add(PREFIX, "month:2029-01:12"),
+            )
+        assert not isinstance(error.value, Stage1InputError)
+
+
+@pytest.mark.parametrize("entry", UNALIGNED)
+def test_a_divide_or_add_of_another_period_is_not_checked_with_the_switch_off(
+    entry,
+):
+    """Answered as on main: a value, or core's own error for the shape."""
+    from policyengine_us.system import system as main
+
+    try:
+        run(main, [PUBLIC_2029], UNALIGNED[entry])
+    except Stage1InputError:
+        pytest.fail("refused with the switch off")
+    except ValueError:
+        pass
+
+
 # A request for 2028 and 2029, with the switch off in 2028 and on from
 # January 1, 2029: a record aged 70 in both years, in both forms.
 SPANNING = record(

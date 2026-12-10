@@ -10,7 +10,10 @@ follow the joint COLA factor; the retirement base abolished; the base
 neutralized) and six requests (a calendar year, one month, two years, year
 9999, two years from 9999, and two days from December 31, 9999); the
 differential adds the year 10000 as an integer, which core takes as a year
-whose first day no date can hold. In the household situation the first
+whose first day no date can hold, and four requests through
+``calculate_divide`` and ``calculate_add``, which turn the period asked for
+into calendar years (a calendar month, a month from its fifteenth day, two
+calendar years and a year from July). In the household situation the first
 person also stores the public amount and its reported twin for the two
 years from 9999, which pays as a final override.
 Each loader can add the inputs only the projection reads: the three
@@ -47,7 +50,16 @@ REQUESTS = (
     "year:9999:2",
     "day:9999-12-31:2",
 )
-DIFFERENTIAL_REQUESTS = (*REQUESTS, 10_000)
+# Requests through calculate_divide and calculate_add, which turn the period
+# asked for into calendar years: a calendar month, a month from its fifteenth
+# day, two calendar years and a year from July.
+OPTION_REQUESTS = (
+    f"calculate_divide {SCORING_YEAR}-07",
+    f"calculate_divide month:{SCORING_YEAR}-07-15:1",
+    f"calculate_add year:{SCORING_YEAR}:2",
+    f"calculate_add year:{SCORING_YEAR}-07:1",
+)
+DIFFERENTIAL_REQUESTS = (*REQUESTS, 10_000, *OPTION_REQUESTS)
 TARGETS = (
     "social_security_retirement",
     "social_security_retirement_base",
@@ -286,9 +298,12 @@ def run_case(loader, policy, *, new, names, system=None, requests=REQUESTS):
     results = {}
     try:
         for request in requests:
+            method, period = "calculate", request
+            if isinstance(request, str) and " " in request:
+                method, period = request.split(" ", 1)
             for name in names:
                 try:
-                    values = simulation.calculate(name, request)
+                    values = getattr(simulation, method)(name, period)
                     results[(request, name)] = np.asarray(values)
                 except Exception as error:
                     results[(request, name)] = (type(error).__name__, str(error))

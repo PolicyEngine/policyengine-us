@@ -153,8 +153,9 @@ def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
     read the switch (through a gate function under any name it is imported
     as, or by attribute, name or path), so the hook checks every formula
     that reads it for a change off January 1. In the gate, only its three
-    functions read it; in the hook, only the wrapped ``calculate``; the
-    projection names it in a module constant its messages use."""
+    functions read it; in the hook, only the wrapped ``calculate`` and the
+    wrapper of ``calculate_divide`` and ``calculate_add``; the projection
+    names it in a module constant its messages use."""
     import ast
 
     from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS
@@ -212,7 +213,7 @@ def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
     assert variables == SWITCH_READERS
     assert modules == {
         "tools/social_security/stage1_gate.py": set(gate),
-        "tools/social_security_inputs.py": {"calculate"},
+        "tools/social_security_inputs.py": {"calculate", "option"},
         "tools/social_security/data_year_projection.py": {"<module>"},
     }
 

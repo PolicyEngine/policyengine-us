@@ -4,7 +4,8 @@ A projected record's benefit and each lever the switch supports describe the
 same record. With the switch on, a lever set equal to current law leaves
 every projected amount unchanged; the COLA means test, which dates COLAs
 from a receipt date a projected record does not have, raises; so does a
-fractional age on a projected record, whose cohort the levers read from its
+COLA reform whose means-test switch has no value, which the lever reads at
+each payment year; so does a fractional age on a projected record, whose cohort the levers read from its
 age as stored, and a scoring year before 2001; and a reform of the full
 retirement age reaches a cohort past its claim date. Each case builds its
 own reform system.
@@ -219,6 +220,86 @@ def test_a_means_test_on_only_after_the_scoring_year_runs():
     }
     paid = retirement(system_with(reform), [reported_in_2024(age=64)])
     assert list(paid) == pytest.approx([24_465.03], abs=0.01)
+
+
+# A 3 percent COLA from 2027, and a means-test switch with no value from
+# 2027. The lever reads that switch at each payment year once it adjusts a
+# COLA; core raises where it has no value, with the switch off as on main.
+COLA_FROM_2027 = {f"{COLA}.alternative_rate": {FROM_2027: 0.03}}
+NO_SWITCH_VALUE = {f"{COLA}.means_test.enabled": {FROM_2027: None}}
+# Aged 70 in 2029 on the reported route.
+PUBLIC_70 = {"age": {2029: 70}, f"{PREFIX}_reported": {2029: 26_390.27}}
+
+
+def without_means_test_switch(reform=None):
+    """A fresh system, so no other case shares its tree, whose COLA lever has
+    no means-test switch."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.system import CountryTaxBenefitSystem
+
+    system = CountryTaxBenefitSystem(
+        **({"reform": Reform.from_dict(reform, country_id="us")} if reform else {})
+    )
+    node = system.parameters.gov.contrib.ssa.benefit_levers.cola.means_test
+    del node.children["enabled"]
+    delattr(node, "enabled")
+    system._parameters_at_instant_cache = {}
+    return system
+
+
+def test_a_cola_reform_with_the_means_test_switch_set_pays():
+    """The control: a COLA of 3 percent in place of those paid from 2027."""
+    paid = retirement(
+        system_with({SWITCH: {ON: True}, **COLA_FROM_2027}),
+        [reported_in_2024(age=70)],
+    )
+    assert list(paid) == pytest.approx([24_758.70], abs=0.01)
+
+
+@pytest.mark.parametrize("missing", [False, True], ids=["no value from 2027", "none"])
+def test_a_cola_reform_raises_where_the_means_test_switch_has_no_value(missing):
+    """The contract passed it, then the lever raised reading the switch."""
+    reform = {SWITCH: {ON: True}, **COLA_FROM_2027}
+    system = (
+        without_means_test_switch(reform)
+        if missing
+        else system_with({**reform, **NO_SWITCH_VALUE})
+    )
+    with pytest.raises(Stage1InputError, match="means-test switch"):
+        retirement(system, [reported_in_2024(age=70)])
+
+
+def test_without_a_cola_reform_the_means_test_switch_is_not_checked():
+    """With no value from 2027, the lever adjusts no COLA and never reads the
+    switch at a payment year, so the record is paid. With no switch at all,
+    the contract accepts the tree and the lever raises reading the switch's
+    history, as it does with the switch off."""
+    from policyengine_core.errors import ParameterNotFoundError
+
+    paid = retirement(
+        system_with({SWITCH: {ON: True}, **NO_SWITCH_VALUE}),
+        [reported_in_2024(age=70)],
+    )
+    assert list(paid) == pytest.approx([24_613.62], abs=0.01)
+    errors = []
+    for system, person in (
+        (without_means_test_switch({SWITCH: {ON: True}}), reported_in_2024(age=70)),
+        (without_means_test_switch(), PUBLIC_70),
+    ):
+        with pytest.raises((AttributeError, ParameterNotFoundError)) as error:
+            retirement(system, [person])
+        errors.append(type(error.value))
+        del system
+        gc.collect()
+    assert errors[0] is errors[1]
+
+
+def test_with_the_switch_off_a_cola_reform_without_a_means_test_value_raises():
+    """As on main, whose lever reads the switch at each payment year."""
+    from policyengine_core.errors import ParameterNotFoundError
+
+    with pytest.raises(ParameterNotFoundError):
+        retirement(system_with({**COLA_FROM_2027, **NO_SWITCH_VALUE}), [PUBLIC_70])
 
 
 def test_a_full_retirement_age_reform_reaches_a_cohort_past_its_claim_date():
