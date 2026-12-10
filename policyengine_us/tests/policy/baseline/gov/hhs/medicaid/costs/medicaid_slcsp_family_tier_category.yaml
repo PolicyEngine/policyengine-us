@@ -16,7 +16,7 @@
   output:
     medicaid_slcsp_family_tier_category: CHILD_ONLY
 
-- name: Case 2, Vermont child-only unit remains age rated.
+- name: Case 2, Vermont child-only unit uses child-only tier.
   period: 2026
   input:
     people:
@@ -32,7 +32,7 @@
         members: [person1]
         state_code: VT
   output:
-    medicaid_slcsp_family_tier_category: INDIVIDUAL_AGE_RATED
+    medicaid_slcsp_family_tier_category: CHILD_ONLY
 
 - name: Case 3, New York adult with child uses one-adult-with-children tier.
   period: 2026
