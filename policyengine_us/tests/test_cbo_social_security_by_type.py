@@ -135,10 +135,13 @@ TABLE_UNITS = {
 
 @pytest.mark.parametrize("name", FILES)
 def test_every_value_is_a_whole_number_of_printed_units(name):
-    """A cell one dollar or one person off the printed figure would pass the
-    rounding identities; this catches it. Each table's unit and period are
-    pinned here, so a table labelled with another unit cannot borrow that
-    unit's step."""
+    """Each value is a whole number of its table's printed units: an outlay
+    or count one dollar or one person off its printed figure would pass the
+    rounding identities, and fails here. Averages are printed in whole
+    dollars, so this checks only that they are whole; a dollar off is caught
+    by transcription review, not here. Each table's unit and period are
+    pinned, so a table labelled with another unit cannot borrow that unit's
+    step."""
     data = load(name)
     unit, period, step = TABLE_UNITS[name]
     assert (data["metadata"]["unit"], data["metadata"]["period"]) == (unit, period)

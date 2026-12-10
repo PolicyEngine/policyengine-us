@@ -52,11 +52,10 @@ metadata. It is never divided by population, and nothing may uprate by it:
   since derivation removes or restores that sibling before the check; a
   marker on its total, or on a node above, stays in the copy, and the
   rebuild checks it against what the reformed system uprates by;
-- a reform applied after the build that the check rejects
-  (``ScoringOnlyUpratingError``) gives a simulation that borrowed its tree
-  the policy before the reform back, and otherwise leaves the policy marked
-  rejected, so that every later calculation raises
-  (``ScoringOnlyUpratingCheck.apply_reform``);
+- a reform applied after the build that the check rejects raises
+  ``ScoringOnlyUpratingError``; as with any reform that raises, core keeps
+  what its modifier wrote and the simulation is not refreshed, so build a
+  new one (``CountryTaxBenefitSystem.modify_parameters``);
 - and dataset extension rejects a column that uprates by it, or by a
   national total whose per-capita sibling is marked.
 """

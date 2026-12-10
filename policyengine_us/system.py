@@ -94,13 +94,11 @@ from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
     SPMSimulationMixin,
-    SharedParameterPolicy,
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
     parameters_without_detaching,
     plain_policy_copy,
-    tree_is_shared,
 )
 
 install_social_security_input_compatibility()
@@ -3442,23 +3440,23 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         """Apply ``modifier_function`` as core does, then rebuild the
         per-capita series a built system uprates by.
 
-        Core hands the modifier the live tree, so a modifier the per-capita
-        step rejects (``ScoringOnlyUpratingError``) has already changed it,
-        and nothing records how to change it back. The system is then marked
-        rejected (``REJECTED_REFORM``), and every calculation on it raises
-        (``_check_calculated_uprating``). A simulation whose tree was
-        borrowed gets its policy back instead
-        (``ScoringOnlyUpratingCheck.apply_reform``).
+        Core hands the modifier the live tree and keeps no copy, so a
+        modifier the per-capita step rejects (``ScoringOnlyUpratingError``)
+        has already changed it, and core's ``Simulation.apply_reform`` then
+        skips rebinding holders and clearing cached results, as it does for
+        any reform that raises. The rejected policy is neither the policy
+        before the reform nor the reform: build a new simulation. A
+        simulation that borrowed the shared default tree gets a private copy
+        as the reform first writes, so the shared tree is not changed, and
+        every calculation that runs still checks its variable's uprating
+        (``ScoringOnlyUpratingCheck``), so nothing calculates by a marked
+        series.
         """
         result = super().modify_parameters(modifier_function)
         # Reforms applied after init (core's Simulation applies the reform
         # once more) must reach the derived per-capita series too.
         if getattr(self, "_per_capita_uprating_built", False):
-            try:
-                add_per_capita_uprating(self)
-            except ScoringOnlyUpratingError as error:
-                self.__dict__[REJECTED_REFORM] = str(error)
-                raise
+            add_per_capita_uprating(self)
         return result
 
     def clone(self):
@@ -4129,20 +4127,11 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
 
 
 def _check_calculated_uprating(policy, variable_name):
-    """Raise if ``variable_name`` uprates by a scoring-only series, or if
-    ``policy`` rejected a reform after the reform changed it
-    (``REJECTED_REFORM``).
+    """Raise if ``variable_name`` uprates by a scoring-only series.
 
     Reads the tree without the copy-on-write barrier, so it clones nothing.
     Core sets ``uprating`` as a string; anything else is left to core.
     """
-    rejected = policy.__dict__.get(REJECTED_REFORM)
-    if rejected is not None:
-        raise ValueError(
-            "This policy rejected a reform after the reform had changed it, "
-            "so it is neither the policy before the reform nor the reform. "
-            f"Build a new simulation. The reform was rejected because: {rejected}"
-        )
     uprating = getattr(policy.variables.get(variable_name), "uprating", None)
     if isinstance(uprating, str) and uprating:
         check_no_scoring_only_uprating(
@@ -4159,17 +4148,6 @@ def _check_ltci_uprating_before_writing(simulation, variable_name):
     it was."""
     if variable_name == "medicaid_ltss_long_term_care_insurance_income":
         _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
-
-
-# Set on a system whose policy a reform changed before a scoring-only check
-# rejected it; every calculation on the system then raises.
-REJECTED_REFORM = "_scoring_only_rejected_reform"
-
-
-def _same_variables(variables, before):
-    return variables.keys() == before.keys() and all(
-        variables[name] is variable for name, variable in before.items()
-    )
 
 
 class ScoringOnlyUpratingCheck:
@@ -4193,41 +4171,6 @@ class ScoringOnlyUpratingCheck:
     def _calculate(self, variable_name, *args, **kwargs):
         _check_calculated_uprating(self.tax_benefit_system, variable_name)
         return super()._calculate(variable_name, *args, **kwargs)
-
-    def apply_reform(self, reform):
-        """Apply ``reform``; if a scoring-only check rejects it, put back the
-        policy before it where that is possible.
-
-        It is possible when the tree was borrowed, so that the reform wrote
-        to a private copy and left the borrowed tree untouched, and the
-        reform changed no registered variable before the rejection, so that
-        no holder was rebound or dropped. The borrowed tree and its
-        at-instant cache are then put back, which leaves the branches,
-        which follow the tree, as they were. Results cached before the
-        reform stand, and any an earlier part of the reform cleared are
-        recalculated under the same policy. Otherwise the policy stays
-        marked rejected (``REJECTED_REFORM``) and every calculation raises:
-        putting back a private tree would need a copy of it, taken before
-        every reform at a cost of seconds, although every simulation built
-        with a parametric reform applies the reform a second time to a
-        private tree.
-        """
-        policy = self.tax_benefit_system
-        tree = parameters_without_detaching(policy)
-        # Only the copy-on-write barrier writes a reform to a private copy.
-        borrowed = isinstance(policy, SharedParameterPolicy) and tree_is_shared(tree)
-        cache = policy.__dict__.get("_parameters_at_instant_cache")
-        variables = dict(policy.variables)
-        try:
-            return super().apply_reform(reform)
-        except ScoringOnlyUpratingError as error:
-            if borrowed and _same_variables(policy.variables, variables):
-                policy.parameters = tree
-                policy._parameters_at_instant_cache = cache
-                policy.__dict__.pop(REJECTED_REFORM, None)
-            else:
-                policy.__dict__[REJECTED_REFORM] = str(error)
-            raise
 
 
 class Simulation(
