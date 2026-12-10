@@ -479,3 +479,96 @@
       claimant:
         pa_ui_weekly_benefit_amount: 60
         pa_ui_monetarily_eligible: false
+
+# A $0 highest quarter means all four quarters paid $0, so the most a real
+# base year can contain is 4 x $0 + $2 = $2 after the rounding tolerance.
+# $4,000 > $2 is inconsistent. Although 50% x $200 = $100 and 18 credit
+# weeks would otherwise pay up to 18 x $100 = $1,800 before reduction, the
+# inconsistent record receives a $0 rate, is ineligible, and pays $0.
+- name: Zero highest-quarter wages with positive base-year and full-time wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 0
+        pa_ui_base_period_wages: 4_000
+        pa_ui_full_time_weekly_wage: 200
+        pa_ui_credit_weeks: 18
+        weeks_unemployed: 19
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+        pa_ui: 0
+
+# The highest quarter is part of the base year, but $4,001 > $4,000, so these
+# inputs cannot describe a base year. The record therefore receives a $0 rate,
+# is ineligible, and pays $0 for 26 claimed weeks.
+- name: Highest-quarter wages exceed base-year wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 4_001
+        pa_ui_base_period_wages: 4_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+        pa_ui: 0
+
+# With highest-quarter wages rounded to $1,688, the four-quarter ceiling plus
+# the rounding tolerance is 4 x $1,688 + $2 = $6,754. Base-year wages of
+# $6,754.01 exceed that ceiling by $0.01, so the record is inconsistent and
+# receives a $0 rate and no eligibility.
+- name: Base-year wages one cent above the four-quarter consistency ceiling
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 6_754.01
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+
+# The consistency ceiling is 4 x $1,688 + $2 = $6,754, so $6,754 is possible.
+# It also exceeds the first 2026 table line's qualifying wages: ($1,688 + $24)
+# x 100 / 63 = $2,717.46, rounded up to $2,718. The rate is therefore $68 and
+# 18 credit weeks make the claimant monetarily eligible.
+- name: Base-year wages exactly at the four-quarter consistency ceiling
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 6_754
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 68
+        pa_ui_monetarily_eligible: true

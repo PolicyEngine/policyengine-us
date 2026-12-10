@@ -37,6 +37,15 @@ class pa_ui_weekly_benefit_amount(Variable):
     Act 55 of 2025 moved the averaged high-quarter rule of § 404(e)(2)(v) to
     calendar years 2029 and later, so § 404(b)'s actual highest quarter
     applies in 2026.
+
+    As an input-validation check rather than a statutory eligibility test,
+    the model also requires the wage inputs to be capable of describing a
+    real four-quarter base year: highest-quarter wages cannot exceed total
+    base-year wages, and total base-year wages cannot exceed four times the
+    rounded highest-quarter wages plus $2. The $2 tolerance allows each of
+    four quarters to differ by up to half a dollar when § 404(b) rounds the
+    highest quarter to the nearest dollar. An inconsistent record receives
+    no rate under either the table or full-time-wage route.
     """
 
     value_type = float
@@ -77,12 +86,15 @@ class pa_ui_weekly_benefit_amount(Variable):
         line_last_entry = first_entry + width * lines + width - 1
         line_qualifying = -(-line_last_entry * 10_000 // share)
 
-        high_quarter = np.floor(
-            max_(person("pa_ui_high_quarter_wages", period), 0) + 0.5
-        ).astype(int)
+        high_quarter_wages = max_(person("pa_ui_high_quarter_wages", period), 0)
+        high_quarter = np.floor(high_quarter_wages + 0.5).astype(int)
+        high_quarter_cents = np.round(high_quarter_wages * 100).astype(int)
         base_cents = np.round(
             max_(person("pa_ui_base_period_wages", period), 0) * 100
         ).astype(int)
+        consistent_wages = (high_quarter_cents <= base_cents) & (
+            base_cents <= (4 * high_quarter + 2) * 100
+        )
         outside_share = int(round(p.eligibility.outside_high_quarter_share * 10_000))
         meets_outside_share = (
             base_cents * (10_000 - outside_share) >= high_quarter * 100 * 10_000
@@ -132,4 +144,8 @@ class pa_ui_weekly_benefit_amount(Variable):
             [table_rate, one_lower, two_lower],
             0,
         )
-        return where(use_wage_rate, wage_rate, table_result)
+        return where(
+            consistent_wages,
+            where(use_wage_rate, wage_rate, table_result),
+            0,
+        )

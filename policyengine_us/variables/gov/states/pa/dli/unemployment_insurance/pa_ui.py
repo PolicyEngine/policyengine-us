@@ -59,7 +59,9 @@ class pa_ui(Variable):
     us-pa:ui-benefit-table-repeated-588-rate and
     us-pa:ui-dependent-allowance-both-spouses.
 
-    Not modeled: the alternate base year for a work-related injury;
+    Not modeled: requalification for a later benefit year under 26 U.S.C.
+    § 3304(a)(7), so inputs describe a first claim or a claimant who has
+    already requalified; the alternate base year for a work-related injury;
     nonmonetary eligibility (§ 401(b)-(d), (f)); disqualifications (§ 402);
     vacation pay, severance pay and pension deductions (§ 404(d)(1)(ii)-(iii),
     (d)(2)); the infirmity exception for dependent children 18 and older and
@@ -88,6 +90,7 @@ class pa_ui(Variable):
         "https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=2025&ActNum=0055.&SessInd=0#page=3",
         "https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html",
         "https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/eligibility-faqs.html",
+        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section3304&num=0&edition=prelim",
     )
 
     def formula(person, period, parameters):
