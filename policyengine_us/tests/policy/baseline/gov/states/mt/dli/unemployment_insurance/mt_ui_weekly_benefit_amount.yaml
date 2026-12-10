@@ -2,6 +2,7 @@
 # WBA = floor(max(1% x BPW, 1.9% x (HQW + second HQW))), held between the
 # minimum and maximum. DLI's benefits estimator takes the greater of the two
 # computations; the statute rounds down to a whole dollar.
+# Minimum / maximum in force on 2024-01-01 (from 2023-07-01): $207 / $698.
 # Minimum / maximum in force on 2025-01-01 (from 2024-07-01): $217 / $732.
 # Minimum / maximum in force on 2026-01-01: $227 / $767.
 # Minimum / maximum in force on 2027-01-01 (from 2026-07-01): $238 / $805.
@@ -79,15 +80,16 @@
   output:
     mt_ui_weekly_benefit_amount: 228
 
-# 1% x $22,600 = $226; 1.9% x $11,000 = $209 -> $226 < $227 minimum -> $227.
+# Four quarters of $5,650 each. 1% x $22,600 = $226; 1.9% x ($5,650 + $5,650)
+# = 1.9% x $11,300 = $214.70 -> greater is $226 < $227 minimum -> $227.
 - name: Case 5, computed amount one dollar below the minimum is raised to it.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        mt_ui_high_quarter_wages: 6_000
-        mt_ui_second_high_quarter_wages: 5_000
+        mt_ui_high_quarter_wages: 5_650
+        mt_ui_second_high_quarter_wages: 5_650
         mt_ui_base_period_wages: 22_600
     households:
       household:
@@ -253,3 +255,40 @@
         state_code: MT
   output:
     mt_ui_weekly_benefit_amount: 732
+
+# 2024 uses the values in force from 2023-07-01. Eligible ($3,800 >=
+# 1.5 x $2,000 = $3,000 and >= 7% x $53,793.28 = $3,765.5296); 1% x $3,800 =
+# $38; 1.9% x ($2,000 + $1,000) = $57 -> raised to the $207 minimum. The same
+# wages in 2025 fall short of 7% x $56,393.48 = $3,947.5436.
+- name: Case 15, 2024 minimum and average annual wage from the July 2023 update.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_000
+        mt_ui_base_period_wages: 3_800
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 207
+
+# 2024 uses the maximum in force from 2023-07-01: $1,200 -> capped at $698.
+- name: Case 16, 2024 maximum from the July 2023 update.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 30_000
+        mt_ui_second_high_quarter_wages: 30_000
+        mt_ui_base_period_wages: 120_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 698

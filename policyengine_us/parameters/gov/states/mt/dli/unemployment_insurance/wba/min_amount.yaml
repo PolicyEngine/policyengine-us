@@ -5,6 +5,10 @@ values:
   # contribution schedule is Schedule I (19% for Schedule II or higher),
   # applied with the maximum to benefit years beginning on or after July 1.
   # Values are DLI's published amounts.
+  # 2023-07-01: Schedule I for 2023 (DLI UI Quick Facts 10-year review); 20% x
+  # $1,034.49 (SFY 2024 average weekly wage) = $206.90 -> $207 (DLI UI Quick
+  # Facts, SFY 2024 minimum; estimator's earliest block).
+  2023-07-01: 207
   # 2024-07-01: Schedule I for 2024 (DLI UI Quick Facts); 20% x $1,084.49
   # (SFY 2025 average weekly wage) = $216.90 -> $217 (DOL Significant
   # Provisions, January 2025).
@@ -25,6 +29,8 @@ metadata:
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf
     - title: Montana DLI, UI Quick Facts, 2-year review
       href: https://uid.dli.mt.gov/_docs/news/quick-facts-2yr.pdf
+    - title: Montana DLI, UI Quick Facts, 10-year review
+      href: https://uid.dli.mt.gov/_docs/news/quick-facts-10yr.pdf
     - title: Montana DLI, Benefits Estimator calculator script
       href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
     - title: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance Benefits

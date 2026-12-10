@@ -9,6 +9,11 @@ values:
   # wages; DLI updates it together with the minimum and maximum weekly benefit
   # amounts, which apply to benefit years beginning on or after July 1
   # (39-51-2201(3)), so each value is dated July 1.
+  # 2023-07-01: $53,793.28, the constant in the estimator's earliest block,
+  # now commented out above its "2025 UPDATES" block. $53,793.28 / 52 = $1,034.49, the LMI
+  # average weekly wage for state fiscal year 2024; DLI's UI Quick Facts
+  # 10-year review shows the matching average annual wage rounded to $53,793.
+  2023-07-01: 53_793.28
   # 2024-07-01: derived from the LMI average weekly wage for state fiscal
   # year 2025: $1,084.49 x 52 = $56,393.48. DLI's UI Quick Facts 10-year
   # review shows the matching average annual wage rounded to $56,393; no DLI

@@ -9924,6 +9924,196 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:ui-partial-payment-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Does Montana pay a partial benefit to the cent after rounding the week's wages and one-fourth of the
+    weekly benefit amount down to whole dollars, as MCA 39-51-2202 provides, or round the payment to the nearest
+    dollar without rounding those inputs, as DLI's partial benefit calculator computes it?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2202
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0020/0390-0510-0220-0020.html
+  - kind: calculator
+    citation: Montana DLI, Partial Benefit Calculator script (partial-benefits-calculator.js), compute function
+    url: https://uid.dli.mt.gov/_files/js/partial-benefits-calculator.js
+  - kind: guidance
+    citation: Montana DLI, Partial Benefit Calculator page
+    url: https://uid.dli.mt.gov/claimants/partial-benefit-calculator
+  readings:
+    statute: A partial payment "is the claimant's weekly benefit amount less 50% of wages for employment earned in
+      excess of one-fourth of the claimant's weekly benefit amount", and "The wages for employment and the one-fourth
+      weekly benefit amount, if not a multiple of $1, must be rounded to the nearest lower full dollar amount." The
+      section does not round the payment, so a 50-cent reduction stays in it.
+    other: The calculator subtracts half of the excess of unrounded earnings over an unrounded one-fourth of the
+      weekly benefit amount, then rounds the payment with "uidtot_mt = Math.round(uidtot_mt);". The page tells
+      claimants to round gross earnings down to the next full dollar.
+  example: With a $300 weekly benefit amount and $200 of earnings, the statute pays $300 - 50% x ($200 - $75) =
+    $237.50 and the calculator shows $238. With DLI's own example, a $106 weekly benefit amount and $150.80 of
+    earnings, both give $44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_payable.py
+    prs: []
+  state: ruled
+  note: PE-US follows 39-51-2202 and keeps half dollars; weekly payable test Cases 4, 6 and 10 pin payments of
+    $399.50, $50.50 and $226.50. The readings differ by less than $1 a week.
+- id: us-mt:ui-qualifying-wage-threshold-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Are Montana's qualifying-wage floors exactly 7% and 50% of the average annual wage, as MCA 39-51-2105
+    states them, or those amounts rounded to the nearest dollar, as DLI's benefits estimator tests them?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2105
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), halfsaaw and
+      svnprcntsaaw constants
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  readings:
+    statute: Base period wages must be at least 1 1/2 times high quarter wages and "equal to or greater than 7% of
+      the average annual wage described in 39-51-2201", or "equal to or greater than 50% of the average annual wage".
+      The section states no rounding.
+    other: The estimator compares base period wages with "Math.round(0.07*saaw)" and "Math.round(saaw/2)", the
+      floors rounded to the nearest dollar.
+  example: With the $61,987.12 average annual wage from July 2026, 7% is $4,339.0984 and 50% is $30,993.56; the
+    estimator uses $4,339 and $30,994. Base period wages of $4,339.05 with a $2,000 high quarter qualify under the
+    estimator and not under the statute. Base period wages of $30,993.80, all earned in one quarter, qualify under
+    the statute and not under the estimator.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/min_bpw_aaw_share.yaml
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/alternative_bpw_aaw_share.yaml
+    prs: []
+  state: ruled
+  note: PE-US compares base period wages with the unrounded floors; eligibility test Cases 3 to 8 pin them to the
+    cent. The readings differ only for base period wages within 50 cents of a floor.
+- id: us-mt:ui-weekly-benefit-amount-greater-computation
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: When 1% of base period wages and 1.9% of the wages in the two highest quarters differ, which sets a
+    Montana claimant's weekly benefit amount? MCA 39-51-2201(1) names both without choosing between them; DLI's
+    benefits estimator takes the greater.
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2201(1)
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), compute function
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  readings:
+    statute: The weekly benefit amount "must be an amount equal to 1% of the total base period wages or equal to
+      1.9% of the total wages paid in the 2 calendar quarters in which wages were the highest during the base
+      period". The section does not say which computation applies when they differ.
+    other: The estimator computes both and takes "let largewba = Math.max(wba1, wba2);" before applying the minimum
+      and maximum.
+  example: In 2026, base period wages of $30,000 with $12,000 and $9,010 in the two highest quarters give $300 under
+    the 1% computation and $399.19 under the 1.9% computation. Taking the greater pays $399 a week; taking the
+    lesser pays $300.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_benefit_amount.py
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/bpw_rate.yaml
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/two_high_quarters_rate.yaml
+    prs: []
+  state: ruled
+  note: PE-US takes the greater computation, following DLI's estimator where the statute does not choose (the
+    agency breaks true ties). Weekly benefit amount test Cases 1 to 3 pin it.
+- id: us-mt:ui-weekly-benefit-amount-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Does Montana round a weekly benefit amount computed as 1% of base period wages down to the next lower
+    dollar, as MCA 39-51-2201(1) says, or to the nearest dollar, as DLI's benefits estimator computes it?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2201(1)
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), compute function
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  readings:
+    statute: Section 39-51-2201(1) sets the weekly benefit amount at 1% of base period wages or 1.9% of the wages in
+      the two highest quarters, and "The weekly benefit amount, if not a multiple of $1, must be rounded to the
+      nearest lower full dollar amount."
+    other: The estimator computes "let wba1 = Math.round(oneprcntbase);", rounding the 1% amount to the nearest
+      dollar, so 50 cents or more rounds up. It truncates the 1.9% amount with parseInt, as the statute does.
+  example: In 2026, base period wages of $45,678 with $11,500 in each of the two highest quarters give $456.78 under
+    the 1% computation and $437 under the 1.9% computation. The statute pays $456 a week and the estimator shows
+    $457; over the 24 weeks the table gives, the maximum benefit amounts are $10,944 and $10,968.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_benefit_amount.py
+    prs: []
+  state: ruled
+  note: PE-US rounds the greater computation down to a whole dollar before applying the minimum and maximum;
+    weekly benefit amount test Case 3 pins the $456. The readings differ by $1 a week, and only when the 1%
+    computation governs and its cents are 50 or more.
+- id: us-mt:ui-weekly-benefit-limits-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Under Schedule I, are Montana's minimum and maximum weekly benefit amounts exactly 20% and 67.5% of the
+    average weekly wage, as MCA 39-51-2201(3) states them, those percentages rounded down to a whole dollar under
+    39-51-2201(1), or the amounts DLI publishes, which round to the nearest dollar and so sometimes exceed the
+    percentage?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2201(1) and (3)(b)
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), maxwba and minwba
+      constants
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  - kind: agency-practice
+    citation: Montana DLI, UI Quick Facts, 10-year review, SFY 2024 minimum and maximum weekly benefit amounts
+    url: https://uid.dli.mt.gov/_docs/news/quick-facts-10yr.pdf
+  - kind: agency-practice
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2025,
+      Montana row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf
+  - kind: guidance
+    citation: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance
+      Benefits
+    url: https://lmi.mt.gov/qcewWkWage
+  readings:
+    statute: Under Schedule I, "the maximum weekly benefit amount is 67.5% of the average weekly wage" and "The
+      minimum weekly benefit amount must be 20% of the average weekly wage" (39-51-2201(3)(b)). Subsection (3) states
+      no rounding. Subsection (1) rounds the weekly benefit amount down to the nearest lower full dollar, which may
+      also reach an amount set by a limit.
+    other: With LMI average weekly wages of $1,034.49, $1,084.49, $1,136.67 and $1,192.06 for state fiscal years 2024
+      to 2027, the percentages give minimums of $206.90, $216.90, $227.33 and $238.41 and maximums of $698.28,
+      $732.03, $767.25 and $804.64. DLI and the Department of Labor publish minimums of $207, $217, $227 and
+      $238 and maximums of $698, $732, $767 and $805, each rounded to the nearest dollar.
+  example: From July 2026 a claimant whose computed amount is $805 or more receives $805 a week under DLI's amounts,
+    $804.64 under the exact percentage and $804 if 39-51-2201(1) rounds the limit down; over 24 weeks that is
+    $19,320, $19,311.36 or $19,296. From July 2025 a claimant at the minimum receives $227 under DLI's amounts or
+    $227.33 under the exact percentage.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/min_amount.yaml
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/max_amount.yaml
+    prs: []
+  state: open
+  note: PE-US uses DLI's published amounts, reading 39-51-2201(3) as setting no rounding rule for the limits.
+    Weekly benefit amount test Cases 5 to 10 and 13 to 16 pin them. DLI's amounts sit above the percentage for the
+    $207 and $217 minimums and the $805 maximum, and below it for the rest. PolicyEngine has not ruled whether the
+    percentage bounds DLI's rounding. Montana's state fiscal year 2024 began July 1, 2023.
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:
