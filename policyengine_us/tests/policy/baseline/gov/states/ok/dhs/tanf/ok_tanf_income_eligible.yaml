@@ -52,13 +52,13 @@
     # Monthly gross income: $1,300 > $1,193
     ok_tanf_income_eligible: false
 
-- name: Family of 2 - at exact limit
+- name: Family of 2 - just below the limit
   period: 2024-01
   input:
     people:
       adult:
         age: 30
-        employment_income_before_lsr: 11_076  # $923/month (exact limit)
+        employment_income_before_lsr: 11_076  # $923/month
       child:
         age: 5
     spm_units:
@@ -71,8 +71,8 @@
   output:
     # Family size: 2
     # Need standard: $499
-    # Gross income limit: $499 * 1.85 = $923
-    # Monthly gross income: $923 = $923
+    # Gross income limit: $499 * 1.85 = $923.15
+    # Monthly gross income: $923 < $923.15
     ok_tanf_income_eligible: true
 
 - name: Family of 1 - no income
@@ -82,6 +82,7 @@
       adult:
         age: 30
         employment_income_before_lsr: 0
+        is_pregnant: true
     spm_units:
       spm_unit:
         members: [adult]
@@ -94,4 +95,70 @@
     # Need standard: $398
     # Gross income limit: $398 * 1.85 = $736
     # Monthly gross income: $0 < $736
+    ok_tanf_income_eligible: true
+
+- name: A child's $400 in gross wages exceeds the child-only limit
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      child:
+        age: {2026: 17}
+        is_in_secondary_school: {2026: true}
+        tanf_gross_earned_income: {2026-07: 400}
+        weekly_hours_worked: {2026: 30}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $400 > $193 x 1.85 = $357.05; no grant even after wage deductions.
+    ok_tanf_income_eligible: false
+    ok_tanf: 0
+
+- name: Gross income at 185 percent of child-only need fails
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      child: {age: {2026: 17}, tanf_gross_earned_income: {2026-07: 357.05}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $357.05 = $193 x 1.85, so gross income meets the maximum.
+    ok_tanf_income_eligible: false
+
+- name: Gross income just below 185 percent of child-only need passes
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      child: {age: {2026: 17}, tanf_gross_earned_income: {2026-07: 357.04}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $357.04 < $193 x 1.85 = $357.05.
+    ok_tanf_income_eligible: true
+
+- name: Gross income at 185 percent of adult need fails
+  period: 2026-07
+  input:
+    people:
+      applicant: {age: {2026: 35}, is_pregnant: {2026: true}, tanf_gross_earned_income: {2026-07: 736.30}}
+    spm_units: {unit: {members: [applicant]}}
+    households: {home: {members: [applicant], state_code: {2026: OK}}}
+  output:
+    # $736.30 = $398 x 1.85, so gross income meets the maximum.
+    ok_tanf_income_eligible: false
+
+- name: Gross income uses 185 percent of need for three children
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      a: {age: {2026: 17}, tanf_gross_earned_income: {2026-07: 989}}
+      b: {age: {2026: 12}}
+      c: {age: {2026: 8}}
+    spm_units: {unit: {members: [parent, a, b, c]}}
+    households: {home: {members: [parent, a, b, c], state_code: {2026: OK}}}
+  output:
+    # $989 < $535 x 1.85 = $989.75; Appendix C-1 lists $987.
     ok_tanf_income_eligible: true

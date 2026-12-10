@@ -1,0 +1,1 @@
+Apply Oklahoma TANF child-only rates and income limits to eligible assistance units, exclude SSI recipients and their income and resources, and correct the pregnancy payment standard and resource limit.
