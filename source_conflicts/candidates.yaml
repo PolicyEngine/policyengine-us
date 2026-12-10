@@ -2628,16 +2628,18 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/co/doi/premium_assistance/co_premium_assistance.py
+    - policyengine_us/variables/gov/states/co/doi/premium_assistance/co_premium_assistance_eligible.py
     - policyengine_us/variables/gov/aca/eligibility/is_aca_ptc_eligible_before_premium.py
     - policyengine_us/variables/gov/aca/slspc/aca_ptc_slcsp.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10041
   state: ruled
-  note: 'Ruled in October 2026 to follow the statute. The code is in PR 10041, not yet on main.
+  note: 'Ruled in October 2026 to follow the statute.
     co_premium_assistance.py counts the members eligible for the federal credit, which requires tax-family
-    membership (is_aca_ptc_eligible_before_premium.py), and caps the subsidy at the coverage family''s benchmark
-    (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended version linked from the Division
-    of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
+    membership (is_aca_ptc_eligible_before_premium.py). The tax unit eligibility gate also requires a positive
+    annual federal credit as a proxy for advance credit receipt. The amount formula caps the subsidy at the
+    coverage family''s benchmark (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended
+    version linked from the Division of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
     for "including payments to carriers pursuant to" 10-16-1205(1)(b)(II).'
 - id: us-co:ptc-rebate-income-limit-boundary
   program: property-tax-relief
