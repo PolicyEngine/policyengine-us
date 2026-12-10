@@ -2,7 +2,11 @@ from policyengine_us.model_api import *
 
 
 class ut_ui_maximum_benefit_amount(Variable):
-    """Total benefit entitlement under Utah Code § 35A-4-401(4)."""
+    """Total benefit entitlement under Utah Code § 35A-4-401(4)(a).
+
+    The weekly benefit amount "times the individual's potential duration". It
+    caps the dollars paid in the benefit year, not the number of paid weeks.
+    """
 
     value_type = float
     entity = Person

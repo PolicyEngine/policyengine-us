@@ -2,7 +2,7 @@ description: Modeled state unemployment insurance programs summed into modeled u
 values:
   # Each block sets a program's START year only (first verified_years year in
   # programs.yaml). Lists carry forward, so no end year is enforced. Before its
-  # start year a program's variable still computes but does not feed
+  # start year a program's variable does not feed
   # total_unemployment_compensation. The empty base keeps earlier years from
   # reaching state UI parameters that start later.
   0000-01-01: []

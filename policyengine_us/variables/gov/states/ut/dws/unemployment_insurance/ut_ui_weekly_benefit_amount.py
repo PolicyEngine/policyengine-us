@@ -2,7 +2,16 @@ from policyengine_us.model_api import *
 
 
 class ut_ui_weekly_benefit_amount(Variable):
-    """Weekly benefit under Utah Code § 35A-4-401(2)(a)(ii)-(b)(ii)."""
+    """Weekly benefit under Utah Code § 35A-4-401(2)(a)(ii)-(b)(ii).
+
+    "1/26th minus $5, disregarding any fraction of $1," of high-quarter wages,
+    capped at the published maximum. No statute, rule or DWS page sets a
+    minimum; an eligible claimant's lowest amount is $47, from high-quarter
+    wages of $1,375 (the $5,500 requirement spread over four quarters). The
+    formula follows the statute where 28 rows of the January 2026 benefit
+    schedule print $1 more, for high-quarter wages of $20,332.00 through
+    $21,059.99 (candidate us-ut:ui-2026-benefit-schedule-misprint).
+    """
 
     value_type = float
     entity = Person
@@ -12,7 +21,7 @@ class ut_ui_weekly_benefit_amount(Variable):
     defined_for = StateCode.UT
     reference = (
         "https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html",
-        "https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1",
+        "https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1",
     )
 
     def formula(person, period, parameters):

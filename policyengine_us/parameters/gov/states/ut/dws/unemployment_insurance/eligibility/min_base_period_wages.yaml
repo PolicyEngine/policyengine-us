@@ -1,14 +1,22 @@
 description: Utah requires at least this amount of base period wages for monetary eligibility under the Unemployment Insurance program.
 
 values:
-  2026-01-01: 5500
+  # Utah Code § 35A-4-201(16) sets the monetary base period wage requirement at
+  # 8% of the insured average fiscal year wage for the preceding fiscal year,
+  # "rounded up to the next higher multiple of $100", for benefit years
+  # established in the following calendar year; R994-401-201(5) applies it.
+  # DWS publishes $5,500 for claims effective January 1 through December 31,
+  # 2026.
+  2026-01-01: 5_500
 
 metadata:
   unit: currency-USD
   period: year
   label: Utah UI minimum base period wages
   reference:
+    - title: Utah Code § 35A-4-201(16)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S201_1800010118000101.html
     - title: Utah Admin. Code R994-401-201(5)
       href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R994-401-201
-    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026
-      href: https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126 (Internet Archive copy of July 1, 2026)
+      href: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1

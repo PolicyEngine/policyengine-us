@@ -1,3 +1,7 @@
+# Utah monetary eligibility for 2026: base-period wages (BPW) of at least
+# $5,500 (§ 35A-4-201(16), R994-401-201(5)) and at least 1.5 times high-quarter
+# wages (HQW) (§ 35A-4-403(1)(f)(i)), and wages in at least two quarters (DWS).
+
 - name: Each monetary threshold is inclusive
   period: 2026
   input:
@@ -8,12 +12,38 @@
   output:
     # Cases: all thresholds; below $5,500; below two quarters; and 5,500 < 1.5 x 3,666.67.
     ut_ui_monetarily_eligible: [true, false, false, false]
-- name: Exact one and one-half high-quarter test
+
+- name: Just below and at one and one-half times high-quarter wages
   period: 2026
   input:
-    state_code: UT
-    ut_ui_high_quarter_wages: 4_000
-    ut_ui_base_period_wages: 6_000
-    ut_ui_quarters_with_wages: 2
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [4_000, 4_000]
+    ut_ui_base_period_wages: [5_999.99, 6_000]
+    ut_ui_quarters_with_wages: [2, 2]
   output:
-    ut_ui_monetarily_eligible: true
+    # 1.5 x 4,000 = 6,000: 5,999.99 fails and 6,000 passes; both exceed $5,500.
+    ut_ui_monetarily_eligible: [false, true]
+
+- name: Lowest qualifying wages and missing quarters
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [1_375, 1_375, 1_375]
+    ut_ui_base_period_wages: [5_500, 5_500, 5_500]
+    ut_ui_quarters_with_wages: [4, 2, 0]
+  output:
+    # 5,500 >= 5,500 and 5,500 >= 1.5 x 1,375 = 2,062.50; quarters 4 and 2
+    # pass, 0 fails.
+    ut_ui_monetarily_eligible: [true, true, false]
+
+- name: Default inputs and a non-Utah resident are not eligible
+  period: 2026
+  input:
+    state_code: [UT, ID]
+    ut_ui_high_quarter_wages: [0, 4_000]
+    ut_ui_base_period_wages: [0, 12_000]
+    ut_ui_quarters_with_wages: [0, 4]
+  output:
+    # $0 < $5,500. The Idaho resident's wages would qualify in Utah, but the
+    # variable is defined for Utah only.
+    ut_ui_monetarily_eligible: [false, false]

@@ -1,3 +1,10 @@
+# Integration tests for Utah Unemployment Insurance (ut_ui), 2026.
+# Utah Code §§ 35A-4-401(2) (WBA = floor(HQW / 26) - $5, at most $806),
+# 35A-4-401(3) (30% earnings disregard), 35A-4-401(4) (MBA = WBA x
+# floor(floor(.27 x BPW) / WBA), 10 to 26 weeks), 35A-4-403(1)(d) (one unpaid
+# waiting week) and 35A-4-403(1)(f)(i) with R994-401-201(5) (BPW >= $5,500 and
+# >= 1.5 x HQW; DWS: wages in two quarters).
+
 - name: Maximum claimant exhausts the 26-week entitlement after waiting week
   period: 2026
   input:
@@ -24,7 +31,8 @@
   input:
     people:
       claimant:
-        # 7,930 / 26 - 5 = $300; guide example earns $90, exactly 30%.
+        # 7,930 / 26 - 5 = $300; the claimant guide (form 04-02-0926, page 12)
+        # example earns $90, exactly 30%.
         ut_ui_high_quarter_wages: 7_930
         ut_ui_base_period_wages: 15_000
         ut_ui_quarters_with_wages: 4
@@ -66,7 +74,118 @@
   output:
     people:
       spouse1:
+        # floor(5,200/26)-5 = $195; one paid week.
         ut_ui: 195
       spouse2:
         # floor(4,000/26)-5 = $148; one paid week.
         ut_ui: 148
+
+- name: Lowest qualifying wages give the 47-dollar weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 22
+        ut_ui_high_quarter_wages: 1_375
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 4
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: UT
+  output:
+    people:
+      claimant:
+        # BPW 5,500 >= 5,500 and >= 1.5 x 1,375 = 2,062.50; 4 quarters.
+        ut_ui_monetarily_eligible: true
+        # floor(1,375 / 26) = 52, - 5 = 47.
+        ut_ui_weekly_benefit_amount: 47
+        # floor(.27 x 5,500) = 1,485 / 47 = 31.6 -> 31, capped at 26.
+        ut_ui_max_weeks: 26
+        # 47 x 26 = 1,222.
+        ut_ui_maximum_benefit_amount: 1_222
+        # 29 paid weeks x 47 = 1,363, capped at 1,222.
+        ut_ui: 1_222
+
+- name: Misprinted schedule row household counts in total unemployment compensation
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 50
+        ut_ui_high_quarter_wages: 20_340
+        ut_ui_base_period_wages: 80_000
+        ut_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: UT
+  output:
+    people:
+      claimant:
+        # Candidate us-ut:ui-2026-benefit-schedule-misprint: floor(20,340 / 26)
+        # = 782, - 5 = 777 (the schedule row prints 778).
+        ut_ui_weekly_benefit_amount: 777
+        # 21,600 / 777 = 27.8 -> 27, capped at 26; MBA = 777 x 26 = 20,202.
+        ut_ui_maximum_benefit_amount: 20_202
+        # 19 paid weeks x 777 = 14,763 < 20,202.
+        ut_ui: 14_763
+        # ut_ui counts in modeled state UC from 2026; no UC is reported.
+        total_unemployment_compensation: 14_763
+
+- name: Couple with one partial claimant and one spouse below the wage minimum
+  period: 2026
+  input:
+    people:
+      spouse1:
+        age: 41
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 15_000
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+      spouse2:
+        age: 39
+        ut_ui_high_quarter_wages: 3_000
+        ut_ui_base_period_wages: 4_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: UT
+  output:
+    people:
+      spouse1:
+        # WBA $300; payment 300 - (100 - 90) = 290; MBA = 300 x 13 = 3,900;
+        # 9 paid weeks x 290 = 2,610.
+        ut_ui_weekly_payable: 290
+        ut_ui: 2_610
+      spouse2:
+        # BPW 4,000 < 5,500.
+        ut_ui_monetarily_eligible: false
+        ut_ui: 0
+
+- name: Utah wage inputs give nothing to a household outside Utah
+  period: 2026
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 15_000
+        ut_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: NV
+  output:
+    people:
+      claimant:
+        ut_ui_monetarily_eligible: false
+        ut_ui: 0

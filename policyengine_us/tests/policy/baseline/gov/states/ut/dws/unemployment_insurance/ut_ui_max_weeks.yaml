@@ -1,4 +1,8 @@
-- name: Potential duration minimum interior and maximum
+# Utah Code § 35A-4-401(4)(b): potential duration =
+# floor(floor(27% x BPW) / WBA), not less than 10 nor more than 26 weeks.
+# Unless noted: HQW $5,200 -> WBA = floor(5,200 / 26) - 5 = $195; 2 quarters.
+
+- name: Potential duration at ten weeks, interior and capped at 26
   period: 2026
   input:
     state_code: [UT, UT, UT]
@@ -6,5 +10,44 @@
     ut_ui_base_period_wages: [7_800, 12_000, 25_000]
     ut_ui_quarters_with_wages: [2, 2, 2]
   output:
-    # WBA $195. floor(.27*BPW)/195 gives 10, 16, 34, bounded to 10, 16, 26.
+    # floor(.27 x 7,800) = 2,106 / 195 = 10.8 -> 10 (the formula, not the floor);
+    # 3,240 / 195 = 16.6 -> 16; 6,750 / 195 = 34.6 -> 34, capped at 26.
     ut_ui_max_weeks: [10, 16, 26]
+
+- name: Twenty-seven percent drops cents before dividing, just below and at 26 weeks
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [5_200, 5_200, 5_200, 5_200]
+    ut_ui_base_period_wages: [18_777.77, 18_777.78, 19_499.99, 19_500]
+    ut_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    # 26 x 195 = 5,070 and 27 x 195 = 5,265.
+    # .27 x 18,777.77 = 5,069.9979 -> 5,069; 5,069 / 195 = 25.99 -> 25.
+    # .27 x 18,777.78 = 5,070.0006 -> 5,070; 5,070 / 195 = 26.
+    # .27 x 19,499.99 = 5,264.9973 -> 5,264; 5,264 / 195 = 26.99 -> 26.
+    # .27 x 19,500 = 5,265; 5,265 / 195 = 27, capped at 26.
+    ut_ui_max_weeks: [25, 26, 26, 26]
+
+- name: Lowest weekly benefit reaches the 26-week cap
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 1_375
+    ut_ui_base_period_wages: 5_500
+    ut_ui_quarters_with_wages: 4
+  output:
+    # WBA = floor(1,375 / 26) - 5 = 47; floor(.27 x 5,500) = 1,485;
+    # 1,485 / 47 = 31.6 -> 31, capped at 26.
+    ut_ui_max_weeks: 26
+
+- name: Ineligible claimant has no potential duration
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 5_200
+    ut_ui_base_period_wages: 7_799.99
+    ut_ui_quarters_with_wages: 2
+  output:
+    # 7,799.99 < 1.5 x 5,200 = 7,800, so not monetarily eligible.
+    ut_ui_max_weeks: 0

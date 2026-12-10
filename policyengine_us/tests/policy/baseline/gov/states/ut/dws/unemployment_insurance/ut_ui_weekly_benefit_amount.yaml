@@ -1,3 +1,7 @@
+# Utah Code § 35A-4-401(2)(a)(ii)-(b)(ii): WBA = floor(HQW / 26) - $5, at
+# least $0, at most the $806 maximum for 2026. Each $26 of high-quarter wages
+# adds $1.
+
 - name: Formula rounds down once and subtracts five dollars
   period: 2026
   input:
@@ -6,3 +10,53 @@
   output:
     # floor(1352.99 / 26) - 5 = 47; floor(1378 / 26) - 5 = 48; third is capped.
     ut_ui_weekly_benefit_amount: [47, 48, 806]
+
+- name: Just below and at a $26 step, and the lowest amount an eligible claimant draws
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [1_377.99, 1_378, 1_375]
+  output:
+    # floor(1,377.99 / 26) = floor(52.999) = 52, - 5 = 47.
+    # floor(1,378 / 26) = 53, - 5 = 48.
+    # $1,375 is the $5,500 requirement spread over four quarters:
+    # floor(1,375 / 26) = floor(52.88) = 52, - 5 = 47.
+    ut_ui_weekly_benefit_amount: [47, 48, 47]
+
+- name: Maximum weekly benefit from high-quarter wages of 21,086 dollars
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [21_085.99, 21_086, 22_000]
+  output:
+    # floor(21,085.99 / 26) = floor(810.999) = 810, - 5 = 805.
+    # floor(21,086 / 26) = 811, - 5 = 806 = the maximum.
+    # floor(22,000 / 26) = floor(846.15) = 846, - 5 = 841, capped at 806. The
+    # FAQ's $801 would give 801 (candidate us-ut:ui-2026-maximum-wba).
+    ut_ui_weekly_benefit_amount: [805, 806, 806]
+
+- name: Low high-quarter wages floor the weekly amount at zero
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [0, 155.99, 156]
+  output:
+    # 0 - 5 < 0 -> 0; floor(155.99 / 26) = 5, - 5 = 0; floor(156 / 26) = 6, - 5 = 1.
+    ut_ui_weekly_benefit_amount: [0, 0, 1]
+
+- name: Statute's 1/26 minus 5 dollars governs over the 28 misprinted 2026 schedule rows
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [20_332, 20_357.99, 21_034, 21_059.99, 21_060, 21_086]
+  output:
+    # Candidate us-ut:ui-2026-benefit-schedule-misprint. The January 2026
+    # schedule (form 04-13-0126, page 2) prints rows "20332.00 to 20383 | 778"
+    # through "21034.00 to 21085 | 805", each $1 above the statute.
+    # floor(20,332 / 26) = 782, - 5 = 777 (schedule prints 778).
+    # 20,357.99 -> 2,035,799 cents // 2,600 = 782, - 5 = 777.
+    # floor(21,034 / 26) = 809, - 5 = 804 (schedule prints 805).
+    # 21,059.99 -> 2,105,999 cents // 2,600 = 809, - 5 = 804.
+    # floor(21,060 / 26) = 810, - 5 = 805 (schedule row "21060.00 to 21085.99 | 805").
+    # floor(21,086 / 26) = 811, - 5 = 806, equal to the maximum.
+    ut_ui_weekly_benefit_amount: [777, 777, 804, 804, 805, 806]
