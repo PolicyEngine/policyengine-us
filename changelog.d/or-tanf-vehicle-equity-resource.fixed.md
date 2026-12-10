@@ -1,0 +1,1 @@
+Counted excess vehicle equity for Oregon TANF financial groups from October 2017, used household equity as an estimate for SPM units covering the whole household with no SSI cash recipient, and applied the $2,500 resource limit to new applicants and other specified need groups through December 2022.
