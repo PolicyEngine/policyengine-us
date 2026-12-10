@@ -53,11 +53,11 @@ values:
   2009-01-01: 13_000
   # Section 383-61(c) set 2010 and 2011 at 90% of the average annual wage
   # (Act 2 of 2010, retroactive to January 1, 2010). Subsection (b) rounds the
-  # average to the nearest hundred dollars. The model provisionally uses 90%
-  # of $38,800 for 2010, conditional on the unverified $38,750.59 wage input.
+  # average to the nearest hundred dollars. DLIR's February 2010 testimony
+  # on H.B. 2169 H.D. 2 confirms the pre-amendment base was $38,800 because
+  # the trust fund was below the adequate reserve. Thus 90% is $34,920.
   # DLIR's $34,900 is consistent with rounding the 90% result.
   # Its evaluation leaves the rounding order unspecified.
-  # Candidate: us-hi:ui-taxable-wage-base-2010-rounding
   2010-01-01: 34_920
   2011-01-01: 34_200
   2012-01-01: 38_800
@@ -85,5 +85,7 @@ metadata:
       href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
     - title: "Hawaii Department of Labor and Industrial Relations, Annual Evaluation of the Unemployment Compensation Trust Fund, December 2019 (taxable wage bases, 1970 to 2020) #page 9,29"
       href: https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=9
+    - title: "Hawaii Department of Labor and Industrial Relations, testimony on H.B. 2169 H.D. 2, February 24, 2010 #page 2,4-5"
+      href: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=2
     - title: Hawaii Department of Labor and Industrial Relations, Tax Rate Schedule and Weekly Benefit Amount (new employer rate and taxable wage base, 2020 to 2026)
       href: https://labor.hawaii.gov/ui/tax-rate-schedule-and-weekly-benefit-amount/

@@ -19,8 +19,9 @@ The tables below copy DLIR's publications, not the parameters:
   reserve fund for 1988, 2008 and 2009;
 - SCHEDULE: the rate schedule in effect, from the evaluation through 2020 and
   from the schedule page from 2021;
-- AVERAGE_ANNUAL_WAGE: transcribed DLIR TDI wage fixtures for 2004 to 2026.
-  The 2010 input still needs verification against the official notice.
+- AVERAGE_ANNUAL_WAGE: DLIR TDI wage fixtures for 2004 to 2026, except
+  2010, for which DLIR's contemporaneous legislative testimony establishes
+  the already-rounded average annual wage.
 
 The tests read only parameters, so they build no simulation:
 
@@ -36,10 +37,10 @@ The tests read only parameters, so they build no simulation:
    at 50% of the average annual wage for a reserve ratio of 1.2 or more, and
    DLIR's $8,700 doubles to an average between the 1987 and 1989 bases. 2010
    and 2011 take 90% of the average annual wage, which subsection (b) rounds
-   to the nearest hundred dollars. With the stored wage input, that gives
-   $34,920 for 2010. DLIR's $34,900 is consistent with rounding the 90%
-   result. Its evaluation leaves the rounding order unspecified.
-   The 2010 calculation is conditional on the unverified notice figure.
+   to the nearest hundred dollars. DLIR's February 2010 testimony confirms
+   that the pre-amendment base was $38,800, the ordinary rounded average.
+   That gives $34,920 for 2010. DLIR's $34,900 is consistent with rounding
+   the 90% result. Its evaluation leaves the rounding order unspecified.
 5. Federal floor: the base never falls below the federal unemployment tax
    base in force for wages paid that calendar year, and 1991 meets the
    $7,000 federal base.
@@ -124,7 +125,8 @@ FIRST_YEAR = min(WAGE_BASE)
 LAST_YEAR = max(WAGE_BASE)
 
 # HRS 383-61(c) sets 2010 at 90% of the rounded average annual wage.
-# The $34,920 reading is conditional on the unverified $38,750.59 wage input.
+# DLIR's February 2010 testimony on H.B. 2169 H.D. 2 (file p. 5) confirms
+# the pre-amendment base was $38,800, the rounded average annual wage.
 STATUTE_READING = {2010: 34_920}
 
 # The evaluation's Appendix B, Ratio of Current to Adequate Reserve Fund. The
@@ -162,7 +164,8 @@ ZERO_RESERVE_RATE = {
 }
 
 # Average annual wage under HRS 383-61(b), from DLIR Disability Compensation
-# Division notices of the TDI maximum weekly wage base, with each notice.
+# Division notices of the TDI maximum weekly wage base, except the already
+# rounded 2010 figure established by legislative testimony.
 AVERAGE_ANNUAL_WAGE = {
     2004: (
         "30972.13",
@@ -189,8 +192,8 @@ AVERAGE_ANNUAL_WAGE = {
         "https://web.archive.org/web/20121025001236/http://hawaii.gov/labor/dcd/PDF/general/2009%20Wage%20Base.pdf",
     ),
     2010: (
-        "38750.59",
-        "https://web.archive.org/web/20101215215838/http://hawaii.gov/labor/dcd/PDF/general/2010%20Wage%20Base.pdf",
+        "38800",
+        "https://data.capitol.hawaii.gov/sessions/session2010/Testimony/HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=5",
     ),
     2011: (
         "38002.62",

@@ -863,6 +863,27 @@ def test_candidates_are_not_yet_registered():
     )
 
 
+@pytest.mark.parametrize(
+    "global_id",
+    [
+        "us-hi:ui-taxable-wage-base-2010-rounding",
+        "us-ok:ui-taxable-wage-base-2026",
+    ],
+)
+def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
+    # The initial register pin requires cites_entry: false. The external
+    # verifier reads raw file text, so even an informal candidate comment
+    # containing the ID counts. Registered entries use the marker guards.
+    _, entries = _load()
+    if global_id in entries:
+        return
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    paths = candidate["pe_us"]["code"]
+    assert paths
+    for path in paths:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
+
+
 def test_candidate_fields():
     problems = []
     for item in _candidates():
@@ -931,6 +952,22 @@ def test_co_amt_capture_preserves_the_instruction_and_page_context():
         text,
     )
     assert text.endswith("the DR 0104AMT.")
+
+
+def test_hi_ui_2010_capture_preserves_the_pre_amendment_wage_base():
+    capture = (
+        FOLDER / "sources/us-hi/dlir-ui-hb2169-2010-testimony-p5-excerpt.txt"
+    ).read_text(encoding="utf-8")
+    assert capture.startswith(
+        "Source: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/"
+        "HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=2\n"
+    )
+    text = " ".join(capture.split())
+    assert "DEPARTMENT OF LABOR AND INDUSTRIAL RELATIONS" in text
+    assert (
+        "Effective 1/1/2010, the taxable wage base is $38,800 "
+        "based on a lower than adequate reserve fund level." in text
+    )
 
 
 def _year_problems(years) -> list[str]:

@@ -1,11 +1,12 @@
-- name: Hawaii 2010 uses the provisional statutory wage base.
+- name: Hawaii 2010 uses the statutory wage base.
   period: 2010
   absolute_error_margin: 0.01
   input:
     state_code: HI
     employment_income: 40_000
   output:
-    # If the unverified average was $38,750.59, it rounds to $38,800.
+    # DLIR testimony on H.B. 2169 H.D. 2, file p. 5, confirms the
+    # pre-amendment base and rounded average of $38,800.
     # HRS 383-61(b)–(c): min($40,000, $38,800 × 90%) = $34,920.
     taxable_earnings_for_state_unemployment_tax: 34_920
 

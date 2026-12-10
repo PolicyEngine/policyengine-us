@@ -19,7 +19,6 @@ values:
   # from November 1, 2025, set condition A's share at 41.25%, so the base
   # comes to $24,200 ($24,240.95 rounded to the nearest $100). The notice
   # lists $25,000, the base under the earlier 42.5% share.
-  # Candidate: us-ok:ui-taxable-wage-base-2026
   2026-01-01: 24_200
 
 metadata:

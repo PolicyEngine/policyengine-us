@@ -4881,12 +4881,16 @@ candidates:
     citation: HRS 383-61(b) and (c), as amended by Act 2, SLH 2010, section 3
     url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
   - kind: agency-practice
+    citation: Hawaii DLIR, testimony on H.B. 2169 H.D. 2, February 24, 2010, current law
+    url: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=5
+  - kind: agency-practice
     citation: Hawaii DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December 2019, Appendix B,
       Total and Taxable Wages
     url: https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29
   readings:
-    statute: If the 2010 average annual wage was $38,750.59, subsection (b) rounds it to $38,800. Subsection (c)
-      excludes wages above 90% of that average in 2010 and 2011. For 2010 that gives $34,920.
+    statute: DLIR's February 2010 testimony confirms the pre-amendment wage base was $38,800 because the trust fund
+      fell below the adequate reserve. That is the rounded average under subsection (b). Subsection (c) excludes
+      wages above 90% of that average in 2010 and 2011. For 2010 that gives $34,920.
     other: DLIR lists $34,900 for 2010, consistent with rounding the 90% result to the nearest hundred dollars.
       DLIR's evaluation leaves the rounding order unspecified.
   example: A worker paid $40,000 in 2010 has $34,920 of taxable wages under the statute's reading and $34,900 under
@@ -4899,10 +4903,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10770
   state: ruled
   note: Subsection (c) applies 90% to the average defined in subsection (b) without a rounding rule of its own.
-    The $38,750.59 input attributed to DLIR's 2010 maximum weekly wage base notice remains unverified.
-    The official notice URL redirects to the department homepage. For 2011, 90% of $38,000 gives the published
+    The exact unrounded wage of $38,750.59 attributed to DLIR's 2010 maximum weekly wage base notice remains unverified,
+    but it is not needed because the rounded average is independently established. For 2011, 90% of $38,000 gives the published
     $34,200. The 2010 difference precedes PE-US's FIRST_MODELED_YEAR of 2015.
-    See source_conflicts/sources/us-hi/hrs-383-61-b-c-ui-2010-excerpt.txt and
+    See source_conflicts/sources/us-hi/hrs-383-61-b-c-ui-2010-excerpt.txt,
+    source_conflicts/sources/us-hi/dlir-ui-hb2169-2010-testimony-p5-excerpt.txt and
     source_conflicts/sources/us-hi/dlir-ui-fund-evaluation-2019-p29-excerpt.txt.
 - id: us-ia:medicaid-infant-income-standard
   program: medicaid
