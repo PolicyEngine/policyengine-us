@@ -1,3 +1,15 @@
+## [2.208.0] - 2026-12-10
+
+### Added
+
+- Add Arizona unemployment insurance benefits.
+- Add Florida unemployment insurance benefits.
+- Add Illinois unemployment insurance benefits.
+- Add Missouri unemployment insurance benefits.
+- Add Virginia unemployment insurance benefits.
+- Add Wyoming unemployment insurance benefits.
+
+
 ## [2.207.0] - 2026-12-10
 
 ### Added

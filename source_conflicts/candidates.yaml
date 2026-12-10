@@ -5387,6 +5387,62 @@ candidates:
     the same checklist. The ruling covers VA benefits, general assistance, minors'' earnings and id_aabd; Part B netting
     under plan 1.9 and miscellaneous_income, pfml_benefits, life_insurance_benefits, gi_cash_assistance and capital_gains,
     which stay uncounted, are unchanged and outside it.'
+- id: us-id:ui-base-period-wage-ratio
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Idaho require a claimant's total base-period wages, or the wages in the base-period quarters other than the high quarter, to reach 1.25 times high-quarter wages?
+  sources:
+  - kind: statute
+    citation: Idaho Code § 72-1367(1)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1367/
+  - kind: guidance
+    citation: Idaho Department of Labor, Unemployment insurance (UI) facts, March 2026, page 1
+    url: https://www.labor.idaho.gov/wp-content/uploads/2026/07/UI-facts.pdf#page=1
+  - kind: guidance
+    citation: Idaho Department of Labor, Monetary eligibility requirements FAQ
+    url: https://www.labor.idaho.gov/Unemployment-Benefits/Monetary-Eligibility/
+  readings:
+    statute: An eligible individual "shall have total base period wages of at least one and one-quarter (1 1/4) times his high quarter wages."
+    other: The March 2026 facts sheet says "Your total earnings for all other quarters must equal at least 1.25 times your highest quarterly earnings." The department's FAQ follows the statute.
+  example: High-quarter wages of $1,872 and base-period wages of $2,340 pass the statute's test ($1,872 × 1.25 = $2,340). Under the facts sheet the other quarters hold $468, short of $2,340, and the claimant would need $4,212 in base-period wages.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/id/dol/unemployment_insurance/eligibility/base_period_high_quarter_multiplier.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12137
+  state: ruled
+- id: us-id:ui-maximum-weekly-benefit-percent
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Idaho cap the weekly benefit at 55% or at 60% of the state average weekly wage?
+  sources:
+  - kind: statute
+    citation: Idaho Code § 72-1367(2)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1367/
+  - kind: guidance
+    citation: Idaho Department of Labor, Unemployment insurance (UI) facts, March 2026, page 1
+    url: https://www.labor.idaho.gov/wp-content/uploads/2026/07/UI-facts.pdf#page=1
+  - kind: policy
+    citation: Idaho Department of Labor, Administrative Order No. 683 (Nov. 6, 2025)
+    url: https://www.labor.idaho.gov/wp-content/uploads/2024/12/AO.683.pdf#page=1
+  readings:
+    statute: The maximum weekly benefit amount "shall be fifty-five percent (55%) of the state average weekly wage paid by covered employers for the preceding calendar year." Administrative Order No. 683 applies that rate to set $624.00 for new claims filed from the first full week of January 2026.
+    other: The March 2026 facts sheet says "You may be eligible for up to 60% of the state’s average wage."
+  example: High-quarter wages of $20,000 give $769.23, rounded down to $769. The statute's 55% cap, $624 for 2026, limits the weekly benefit to $624. At 60% of the order's $1,135.33 average weekly wage, the cap would be about $681.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui_weekly_benefit_amount.py
+    - policyengine_us/parameters/gov/states/id/dol/unemployment_insurance/wba/maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12137
+  state: ruled
 - id: us-il:2022-rebate-claimed-vs-claimable
   program: income-tax
   years:
@@ -8401,6 +8457,35 @@ candidates:
   note: 'PE-US follows the rule: the deduction also covers each incapacitated adult needing care, at the $175 tier
     (me_tanf_child_care_deduction.py). The formula cites 22 M.R.S. §3762(3)(B)(7-D) for the per-child amounts; if
     that statute''s child-only scope is verified, the statute-first rule requires removing the adult-care deduction.'
+- id: us-me:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does Maine end a claimant's regular benefits after 26 paid weeks, or only when payments reach the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: 26 MRSA § 1191(4)
+    url: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+  - kind: guidance
+    citation: Maine Department of Labor, Unemployment Claims FAQ, How Long May I Receive Benefits?
+    url: https://www.maine.gov/unemployment/claimsfaq/
+  - kind: manual
+    citation: Maine Department of Labor, Unemployment Insurance Guide (2018)
+    url: https://www.maine.gov/unemployment/docs/2018/UIGuide2018.pdf
+  readings:
+    statute: Subsection 4 caps "The maximum amount of benefits that may be paid to any eligible individual with respect to any benefit year, whether for total or partial unemployment" at the lesser of 26 times the weekly benefit amount and one-third of base-period wages. Sections 1191 and 1192-A set no limit on the number of weeks of regular benefits, so reduced partial payments continue within the benefit year until they reach the cap.
+    other: MDOL's claims FAQ says the length of time a claimant may receive benefits "is limited to a maximum of 26 weeks of regular unemployment benefits." Read as a limit on paid weeks, it ends payments after 26 paid weeks even when partial payments leave part of the maximum benefit amount unpaid.
+  example: High-quarter and second-high-quarter wages of $8,800 each give a $400 weekly benefit, and base-period wages of $35,200 give a $10,400 maximum benefit amount, the lesser of 26 × $400 and one-third of $35,200 = $11,733. With $323 in weekly earnings and the $123 disregard in effect from June 1, 2025, each paid week pays $400 − ($323 − $123) = $200. Over 40 claimed weeks, 39 after the waiting week, the statute pays 39 × $200 = $7,800, while a 26-week limit stops payments at 26 × $200 = $5,200.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12129
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. They differ only when partial earnings reduce the weekly payment below the weekly benefit. MDOL's 2018 guide says "You may be eligible for up to 26 full benefit payments during your Benefit Year", which counts full payments as the statute's dollar cap does, and DOL's Significant Provisions, July 2026, lists 15 to 26 benefit weeks payable for Maine. Under the statute reading the dependents' allowance also continues past 26 paid weeks, since § 1191(6) pays it "for each week of that unemployment".
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:
@@ -11380,6 +11465,76 @@ candidates:
   state: ruled
   note: "Follows the specific unit-size rule. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
 
+- id: us-ne:ui-wba-rounding-order
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Nebraska round a claimant's weekly benefit amount down to an even dollar after halving the average
+    weekly wage, or halve the average weekly wage after rounding it down to an even dollar?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 48-624(1) and (2)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=48-624
+  - kind: guidance
+    citation: Nebraska Department of Labor, How Are Benefit Amounts Calculated?
+    url: https://dol.nebraska.gov/UIBenefits/UIBenefitsOverview/BenefitAmounts
+  readings:
+    statute: 'Section 48-624(1) sets the weekly benefit amount at "one-half of his or her average weekly wage rounded
+      down to the nearest even whole dollar amount", and (2) sets the average weekly wage at high quarter wages divided
+      by thirteen. Read with "rounded down" attached to the average weekly wage, the benefit is half of that wage after
+      it is rounded down to an even dollar, a whole dollar that can be odd.'
+    other: 'NDOL divides high quarter wages "by 13 - then divided by 2 and rounded down to the next even dollar
+      amount", so the rounding follows the halving and the weekly benefit amount is always an even dollar.'
+  example: High quarter wages of $1,850 give an average weekly wage of $142.31. NDOL's order pays $70 a week ($71.15
+    rounded down to an even dollar); rounding the average weekly wage first pays $71 (half of $142).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ne/dol/unemployment_insurance/ne_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12134
+  state: ruled
+  note: The statute's words allow either reading, and the canons do not settle which amount "rounded down" modifies,
+    so the model follows the administering agency's reading. The case "Minimum eligible high-quarter wages produce
+    $70" in ne_ui_weekly_benefit_amount.yaml pins it.
+- id: us-ne:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Can a Nebraska claimant paid partial benefits draw regular benefits for more than 26 weeks in a benefit
+    year, until the maximum benefit amount runs out, or do benefits stop after 26 weeks?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 48-626(1) and (3)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=48-626
+  - kind: guidance
+    citation: Nebraska Department of Labor, Payment Information frequently asked questions
+    url: https://dol.nebraska.gov/UIBenefits/Claims/FAQ/PaymentInformation
+  readings:
+    statute: 'Section 48-626(3) entitles an eligible individual during any benefit year to "a total amount of benefits
+      equal to whichever is the lesser of (a) twenty-six times his or her weekly benefit amount or (b) one-third of his
+      or her wages in the employment of each employer per calendar quarter of his or her base period"; (1) says the
+      same for benefit years beginning before July 21, 2022. The limit is a dollar total and sets no number of weeks,
+      so a claimant whose earnings reduce the weekly payment can draw for more than 26 weeks until that total runs out.'
+    other: 'NDOL''s payment FAQ says "You may be eligible for up to 26 weeks of benefits during a 12-month period that
+      begins with your claim''s effective date."'
+  example: In 2026 a claimant with a $200 weekly benefit amount, four $5,200 base period quarters and $150 of weekly
+    earnings is paid $100 a week against a $5,200 maximum benefit amount. Over 40 claimed weeks (39 paid after the
+    waiting week) the statute's dollar limit pays $3,900; a 26-week limit pays $2,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/dol/unemployment_insurance/ne_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12134
+  state: ruled
+  note: Statute first. The model caps total benefits at the maximum benefit amount and sets no week limit; the case
+    "Partial claimant beyond 26 weeks is capped only by dollar MBA" in ne_ui.yaml pins it. NDOL's benefit amount page
+    states the total as the statute does ("26 times your weekly benefit amount, or one - third of your total base
+    period wages, whichever is less"). The model does not end the benefit year after 12 months.
+
 - id: us-nh:fanf-resource-limit-equality
   program: tanf
   years:
@@ -11488,6 +11643,83 @@ candidates:
     wait, and the NOTE records AAM 305.13''s contrary rule (nh_ssp_eligible.py, immigration/permanent_resident_qualifying_quarters.yaml).
     The quarters come from snap_alien_qualifying_quarters, which defaults to 0. The manual may rest on 8 U.S.C.
     1624, which lets a State restrict general cash public assistance; whether the adult categories are that is unsettled.'
+- id: us-nh:ui-partial-unemployment-earnings-limit
+  program: unemployment-insurance
+  years:
+    from: 2007
+    type: calendar
+  question: Does a New Hampshire claimant in a week of less than full-time work receive a partial benefit when wages
+    equal or exceed the weekly benefit amount but are below the weekly benefit amount plus the 30% earnings disregard?
+  sources:
+  - kind: statute
+    citation: RSA 282-A:14, II and III(a)
+    url: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-14.htm
+  - kind: guidance
+    citation: NHES 0177, Partial Earnings/Qualifying Wages (R 7-11), WBA+30% column
+    url: https://mm.nh.gov/files/uploads/nhes/documents/nhes0177.pdf#page=1
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-8 (PDF page 21)
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=21
+  readings:
+    statute: An individual is "partially unemployed" in a week of less than full-time work only "if the wages computed
+      to the nearest dollar payable to him with respect to such week fail to equal his weekly benefit amount", so
+      wages at or above the WBA leave no partial benefit for that week. DOL Table 3-8 gives New Hampshire's limit as
+      "WBA".
+    other: NHES 0177, headed "PARTIAL EARNINGS/QUALIFYING WAGES", lists a "WBA+30%" amount for each WBA ($143 at a
+      $110 WBA), the earnings at which the III(a) reduction reaches zero. Read as the limit on partial earnings, it
+      pays a reduced benefit for wages from the WBA up to that amount.
+  example: A claimant with a $110 WBA who earns $120 in a week of less than full-time work receives $0 under RSA
+    282-A:14, II, which PE-US follows, and $23 ($110 - ($120 - $33)) if NHES 0177's $143 amount sets the limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nh/nhes/unemployment_insurance/nh_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12135
+  state: unreviewed
+  note: NHES 0177 does not state in words that wages above the WBA still count as partial unemployment; the conflict
+    rests on reading its "PARTIAL EARNINGS" column as an eligibility limit. NHES 0188 (file page 5,
+    https://web.archive.org/web/20260106034212/https://mm.nh.gov/files/uploads/nhes/documents/nhes0188.pdf#page=5)
+    supports the statute reading, telling claimants "If you have returned to work full time or are earning more than
+    your weekly benefit amount, you can simply stop filing weekly claims." NHES claim processing was not checked. The
+    nh_ui_weekly_payable.yaml cases at a $110 WBA with earnings of $109, $110, $109.60 and $120 pin the statute
+    reading.
+- id: us-nh:ui-earnings-disregard-half-dollar
+  program: unemployment-insurance
+  years:
+    from: 2007
+    type: calendar
+  question: When 30 percent of a New Hampshire weekly benefit amount ends in $0.50, does the earnings disregard round
+    up, as rounding half up to the nearest dollar would, or follow NHES 0177, which rounds down at eight such weekly
+    benefit amounts and up at $405?
+  sources:
+  - kind: statute
+    citation: RSA 282-A:14, III(a)
+    url: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-14.htm
+  - kind: guidance
+    citation: NHES 0177, Partial Earnings/Qualifying Wages (R 7-11), WBA+30% column
+    url: https://mm.nh.gov/files/uploads/nhes/documents/nhes0177.pdf#page=1
+  readings:
+    statute: 'Round half up. The WBA "shall be reduced by all wages and earnings in excess of 30 percent, rounded to the
+      nearest dollar, of the individual''s weekly benefit amount"; the statute gives no rule for a $0.50 tie. Rounding
+      half up gives a $11 disregard at a $35 WBA and $122 at a $405 WBA.'
+    other: 'NHES 0177 table. It lists WBA+30% as $45 at a $35 WBA ("3,100 35 45") and $527 at a $405 WBA ("39,500 405
+      527"), so the disregard is $10 and $122. The table rounds the tie down at WBAs of $35, $45, $55, $75, $105, $115,
+      $265 and $275 and up only at $405.'
+  example: A claimant with a $35 WBA who earns $11 in a week receives $34 under the NHES 0177 table, which PE-US
+    follows, and $35 if the $10.50 disregard rounds half up to $11.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nh/nhes/unemployment_insurance/nh_ui_weekly_payable.py
+    - policyengine_us/parameters/gov/states/nh/nhes/unemployment_insurance/partial/half_dollar_round_up_wba.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12135
+  state: unreviewed
+  note: The two readings differ only at the eight weekly benefit amounts where the table rounds down, by up to $1 a
+    week. The $405 row is the table's only tie that rounds up, and the code reproduces it through
+    half_dollar_round_up_wba.yaml. The nh_ui_weekly_payable.yaml cases "Half-dollar disregard rounds down at WBA 35"
+    and "Half-dollar disregard rounds up at WBA 405" pin the table.
 - id: us-nj:childless-eitc-listed-as-dependent
   program: income-tax
   years:
@@ -12286,6 +12518,49 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:ui-minimum-weekly-benefit-amount
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does New Mexico raise a computed weekly benefit amount below the statutory minimum to that minimum, or does
+    a claimant whose computed amount falls below the minimum fail to qualify?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 § 51-1-4(B)(1)
+    url: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=8
+  - kind: agency-practice
+    citation: New Mexico Department of Workforce Solutions, UI Tax Information, Weekly Benefit Amount (WBA) section, in
+      a commented-out block of the page source
+    url: https://www.dws.nm.gov/UI-Tax-Information
+  - kind: guidance
+    citation: U.S. DOL ETA, Significant Provisions of State UI Laws, July 2026, New Mexico row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=4
+  readings:
+    statute: 'Subsection (B)(1) computes the weekly benefit amount as 53.5% of the high-quarter average weekly wage and
+      says "No benefit as so computed may be less than ten percent or more than fifty-three and one-half percent of the
+      state''s average weekly wage". It does not say whether a lower computed amount rises to the minimum or leaves no
+      benefit; its only other monetary test is wages in at least two base-period quarters.'
+    other: DWS pairs each year's minimum WBA with a minimum qualifying wage equal to the minimum times 13 divided by 53.5%
+      ($86 and $2,089.72 for 2020). DOL lists New Mexico's 2026 qualifying requirement as "$2,818.70 in HQW and wages in
+      at least 1 other qtr", which is $116 x 13 / 0.535.
+  example: In 2026 a claimant with $2,000 of high-quarter wages and wages in two quarters computes $82.31 a week. The
+    claimant receives $116 a week, up to $3,016 in the benefit year, if the minimum is a floor, and nothing if it is a
+    bar.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nm/dws/unemployment_insurance/nm_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nm/dws/unemployment_insurance/nm_ui_weekly_benefit_amount.py
+    - policyengine_us/parameters/gov/states/nm/dws/unemployment_insurance/wba/min_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12138
+  state: ruled
+  note: 'PE-US follows the agency''s reading under the 2026-10-20 tie-break rule, because the text does not settle
+    whether the minimum is a floor or a bar: a computed WBA below the minimum makes the claimant monetarily ineligible
+    (nm_ui_monetarily_eligible.py), and the WBA formula applies only the maximum (nm_ui_weekly_benefit_amount.py).
+    Pinning cases: the $2,818.69 and $2,818.70 high-quarter wage cases in nm_ui_weekly_benefit_amount.yaml and
+    nm_ui_monetarily_eligible.yaml. The years start at 2025, the first year the model computes nm_ui.'
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:
@@ -14915,6 +15190,32 @@ candidates:
   note: The model computes the couple jointly at $90, which the couple.yaml comment derives from the per-individual
     allowance in §40-6-27(a)(3); ri_ssp.yaml Case 18 pins [45, 45] for a couple with no income. SSA administered
     Category E only through December 31, 2010.
+- id: us-ri:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Rhode Island end a claimant's regular benefits after 26 paid weeks, or only when payments reach the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 28-44-9
+    url: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-9.htm
+  - kind: guidance
+    citation: RI DLT, 2026 UI and TDI Quick Reference (effective July 1, 2026), Maximum duration
+    url: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2026-06/7.1.26%20UI%20%26%20TDI%20Quick%20Reference.pdf#page=1
+  readings:
+    statute: 'Section 28-44-9 provides that "no individual shall be paid total benefits in any benefit year that exceed twenty-six (26) times his or her weekly benefit rate". It caps the dollar total and sets no number of paid weeks, so reduced partial payments continue until they reach the cap or the benefit year ends.'
+    other: 'The Quick Reference gives the "MAXIMUM DURATION" for unemployment insurance as "26 weeks". Read as a limit on paid weeks, it ends payments after 26 paid weeks even when partial payments leave part of the maximum benefit amount unpaid.'
+  example: Two $5,200 high quarters give a $200 weekly benefit, and $20,000 of base-period wages gives a $5,200 maximum benefit amount (the lesser of $6,600 and 26 × $200). With $150 in weekly earnings, each paid week pays $200 − ($150 − $100) = $150. Over 40 claimed weeks, 39 after the waiting week, the statute pays $5,200 (39 × $150 = $5,850, capped at the maximum benefit amount), while a 26-week limit stops payments at 26 × $150 = $3,900.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui.py
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12130
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. DOL's Significant Provisions, July 2026, gives Rhode Island's benefit weeks payable as "17-26". integration.yaml ("Partial claimant exceeds maximum weeks but is capped only by dollars") pays a partial claimant for more than 26 weeks.
 - id: us-sc:2021-survivor-offset-surviving-spouse
   program: income-tax
   years:
@@ -17708,6 +18009,99 @@ candidates:
     and (ii), § 5822(a)(1) and (3)), and (29)(B) does not. The act that added (29)(B) did the same two sections later,
     when its § 7 renamed the qualifying widow or widower status "surviving spouse" in § 5830e(a)(1)'s list of
     filing statuses. The Department's form gives them the $120,000 limit. Code not yet on main.
+- id: us-vt:ui-maximum-weekly-benefit-no-decrease
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: program
+    note: Vermont adjusts the maximum weekly benefit on the first day of the first calendar week in July; 2026 is the
+      year that begins with the benefit week of July 5, 2026.
+  question: When Act 183 Sec. 52d or 52e replaced the $60 addition to Vermont's maximum weekly benefit with a $25
+    addition in July 2026, did 21 V.S.A. § 1338(f)(2)(B) hold the maximum at $757, or did it fall to the $751 that
+    the Department of Labor applies?
+  sources:
+  - kind: statute
+    citation: 21 V.S.A. § 1338(f)(1)-(2)
+    url: https://legislature.vermont.gov/statutes/section/21/017/01338
+  - kind: statute
+    citation: 2022 Acts and Resolves No. 183, Secs. 52(5), 52d and 52e
+    url: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf#page=97
+  - kind: guidance
+    citation: Vermont Department of Labor, Calculating Your UI Benefits
+    url: https://labor.vermont.gov/unemployment-insurance/ui-claimants/calculating-your-ui-benefits
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, effective July
+      2026, Vermont row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=5
+  readings:
+    statute: 'Section 1338(f)(2) opens "Notwithstanding any provision of subdivision (1) of this subsection to the
+      contrary" and provides in (B) that "The maximum weekly benefit amount shall not decrease." Secs. 52d and 52e
+      amend only subsection (e) and subdivision (f)(1), so the bar applies to the amount they enact and holds the
+      maximum at the $757 set for July 2025, above the $751 that $25 plus 57% of the State average weekly wage gives
+      for July 2026.'
+    other: 'Act 183 Sec. 52(5) describes the $60 maximum increase as one "that will later be replaced by a temporary
+      $25.00 increase in the weekly unemployment insurance benefit amount", and Secs. 52d and 52e lower the addition
+      in (f)(1) from $60 to $25. The department''s page reads "The current maximum weekly benefit amount is $751."
+      The July 2026 summary lists a $751 maximum.'
+  example: A claimant with $20,000 in each of the two highest quarters whose benefit year begins on or after July 5,
+    2026 receives $757 a week if the bar on decreases applies and $751 under the department's maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/dol/unemployment_insurance/wba/maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12141
+  state: ruled
+  note: PE-US holds the maximum at $757 from the benefit week beginning July 5, 2026, so annual periods carry it
+    from 2027. The statute-first rule decides it, because the "notwithstanding" clause in (f)(2) reaches every
+    version of (f)(1), including the one Secs. 52d and 52e enact. The department's 2026 maximum determination was
+    not found; $751 implies a 2025 State average weekly wage of $1,274 or $1,275.
+- id: us-vt:ui-weekly-benefit-25-dollar-addition
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: program
+    note: Vermont's annual benefit determinations take effect in the first calendar week of July; 2026 is the year
+      that begins with the benefit week of July 5, 2026.
+  question: For benefit weeks beginning after July 1, 2026, is Vermont's weekly benefit amount the two highest
+    quarters' wages divided by 45 plus $25, as Act 183 Secs. 52d and 52e provide, or the quotient alone, as the
+    Department of Labor's calculation page and the U.S. Department of Labor's July 2026 summary state?
+  sources:
+  - kind: statute
+    citation: 2022 Acts and Resolves No. 183, Secs. 52d, 52e and 59(b)(3)-(5), amending 21 V.S.A. § 1338(e) and (f)(1)
+    url: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf#page=98
+  - kind: statute
+    citation: 2025 Acts and Resolves No. 40, Sec. 21a
+    url: https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT040/ACT040%20As%20Enacted.pdf#page=13
+  - kind: guidance
+    citation: Vermont Department of Labor, Calculating Your UI Benefits
+    url: https://labor.vermont.gov/unemployment-insurance/ui-claimants/calculating-your-ui-benefits
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, effective July
+      2026, Vermont row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=5
+  readings:
+    statute: 'Sec. 52d (if the Sec. 52c repeal of the $60 maximum rider has not taken effect) or Sec. 52e (if it has)
+      amends 21 V.S.A. § 1338(e) to divide the two high quarters'' wages "by 45 and adding $25.00 to the resulting
+      quotient". Act 40 Sec. 21a moved both effective dates to July 1, 2026, for benefit weeks beginning after that
+      date, so one of the two takes effect in every case.'
+    other: 'The department''s page says the weekly benefit amount "is computed by dividing the total wages paid in
+      the two highest quarters in the worker’s base period by 45." The July 2026 summary gives "Wages in the 2
+      highest qtrs divided by 45" and a $96 minimum that does not include the $25.'
+  example: A claimant with $9,000 in each of the two highest quarters whose benefit year begins on or after July 5,
+    2026 receives $425 a week under Secs. 52d and 52e and $400 under the department's formula.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dol/unemployment_insurance/vt_ui_weekly_benefit_amount.py
+    - policyengine_us/parameters/gov/states/vt/dol/unemployment_insurance/wba/additional_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12141
+  state: ruled
+  note: PE-US adds $25 from the benefit week beginning July 5, 2026, so annual periods carry it from 2027; the
+    statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
+    and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
+    by a $25 increase to all weekly benefit amounts in the new system".
 - id: us-wa:liheap-minimum-benefit-cost-cap
   program: liheap
   years:
@@ -22101,6 +22495,41 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first rule applies. Indiana's 405 IAC 2-1.1-5(a) incorporates 42 U.S.C. section 1382a(a)(1)(B) and section 411(a)(11)'s 0.9235 deduction for all positive net self-employment earnings without SSA POMS SI 00820.210's $400 floor.
+- id: us-in:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Indiana end a claimant's regular benefits after 26 paid weeks, or only when payments reach the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: Ind. Code § 22-4-12-4(a)
+    url: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_12.pdf#page=3
+  - kind: statute
+    citation: Ind. Code § 22-4-2-21
+    url: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_2.pdf#page=4
+  - kind: manual
+    citation: Indiana DWD, Unemployment Insurance Claimant Handbook (version Jul-25), page 18
+    url: https://www.in.gov/dwd/files/Claimant_Handbook%20early%20July%202026.pdf#page=18
+  - kind: guidance
+    citation: Indiana DWD, Unemployment Insurance Brochure, page 2
+    url: https://www.in.gov/dwd/indiana-unemployment/files/Unemployment-Insurance-Brochure-040926.pdf#page=2
+  - kind: manual
+    citation: Indiana DWD, Unemployment Insurance Employer Handbook, page 7
+    url: https://www.in.gov/dwd/files/Employer_Handbook.pdf#page=7
+  readings:
+    statute: Total benefits in a benefit period "shall not exceed twenty-six (26) times the individual's weekly benefit, or twenty-eight percent (28%) of the individual's wage credits with respect to the individual's base period, whichever is less." The section caps the dollar total and sets no number of paid weeks, and § 22-4-2-21 makes the benefit period a 52-week period, so reduced partial payments continue until they reach the cap.
+    other: 'The Claimant Handbook lists "Length of time you may receive benefits" as a limit separate from the maximum benefit amount and says claimants "may draw regular unemployment insurance benefits for up to 26 weeks or until your maximum benefit amount (MBA) has been reached". The brochure says "The maximum length of benefits is 26 weeks." The Employer Handbook gives "Benefit Length: 1-26 weeks".'
+  example: Base-period wages of $22,200 give a $200 weekly benefit and a $5,200 maximum benefit amount, the lesser of 26 × $200 and 28% × $22,200 = $6,216. With $130 in weekly earnings, each paid week pays $200 − ($130 − $100) = $170. Over 39 paid weeks, the statute pays $5,200, while a 26-week limit stops payments at 26 × $170 = $4,420.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/dwd/unemployment_insurance/in_ui.py
+    - policyengine_us/variables/gov/states/in/dwd/unemployment_insurance/in_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12107
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose 26 full payments reach the 26 × weekly benefit cap. They differ only when partial earnings reduce the weekly payment below the weekly benefit.
 - id: us-ga:medicaid-ltss-positive-self-employment-nese-floor
   program: medicaid-ltss
   years:
@@ -23552,6 +23981,92 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. Initial resource eligibility follows 42 U.S.C. section 1396r-5(c)(2); post-eligibility awaiting-transfer protection in continuing months is gated via medicaid_ltss_csra_resources_awaiting_transfer.
+- id: us-ky:ui-minimum-wages-cpi-adjustment
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Are Kentucky's unemployment insurance minimums of $1,500 in the high quarter and $1,500 outside it
+    adjusted by the CPI-U every even-numbered year from 2020, as KRS 341.350(6) directs, or still $1,500, as the
+    agency publishes?
+  sources:
+  - kind: statute
+    citation: KRS 341.350(6)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=2
+  - kind: manual
+    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Base Period (PDF page 15)
+    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=15
+  - kind: calculator
+    citation: Kentucky Career Center, Unemployment Insurance Benefits Calculator script (UICalculator.js)
+    url: https://kcc.ky.gov/Style%20Library/UICalculator.js
+  - kind: agency-practice
+    citation: U.S. Department of Labor, Significant Provisions of State UI Laws, effective July 2026, Kentucky row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=2
+  readings:
+    statute: Subsection (6) requires high-quarter wages of at least $1,500 and "a minimum of one thousand five hundred
+      dollars ($1,500) earned outside the high quarter", then provides that "Beginning on January 1, 2020, and
+      continuing on January 1 in even-numbered years thereafter, the secretary shall adjust the minimum base-period
+      wages at a rate that is directly proportional to the average percentage change in the Consumer Price Index for
+      All Urban Consumers (CPI-U) for the two (2) previous calendar years".
+    other: The guide edition that lists the $746 maximum from July 5, 2026 says "You must have wages of at least
+      $1,500 in at least one quarter" and "Total wages outside of the highest quarter must be at least $1,500" (page
+      15). The calculator script tests both minimums against 1500, and the Department of Labor's July 2026 summary
+      lists "at least $1,500 outside HQ". None of the three adjusts $1,500 for the CPI-U.
+  example: A 2026 claimant with base-period quarters of $500, $500, $500 and $1,500 has $3,000 in base-period wages,
+    $1,500 outside the high quarter and $2,000 in the last two quarters. Under the guide's minimums the weekly benefit
+    amount is $39 (3,000 x 0.011923 = $35.77, raised to the $39 minimum) and the maximum benefit amount is $624 (16 x
+    $39). The CPI-U annual average rose in every year from 2018 through 2025 (BLS series CUUR0000SA0), so any
+    statutory adjustment lifts the minimum base-period wages above $1,500, and this claimant, at exactly $1,500 in the
+    high quarter and outside it, is not monetarily eligible under the statute.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/high_quarter_minimum.yaml
+    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/outside_high_quarter_minimum.yaml
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12133
+  state: unreviewed
+  note: PE-US uses the unadjusted $1,500 for both minimums, as the guide, calculator and Department of Labor summary
+    do, and ky_ui.py records the statute's biennial CPI-U adjustment as not modeled. None of these sources publishes
+    an adjusted amount, and the statute does not say how to round one.
+- id: us-ky:ui-waiting-week-paid-at-exhaustion
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Kentucky pay the unemployment insurance waiting week once the remaining balance on the claim is no
+    more than that week's amount, or never?
+  sources:
+  - kind: statute
+    citation: KRS 341.350(2)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=1
+  - kind: manual
+    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Waiting Week (PDF page 22) and
+      glossary (PDF page 49)
+    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=22
+  readings:
+    statute: For an initial claim made on or after January 1, 2012, the claimant serves a one-week waiting period
+      "during which he or she has not received benefits", and "The waiting week shall become compensable once the
+      remaining balance on the claim is equal to or less than the compensable amount for the waiting week".
+    other: The guide says "benefits are not paid for the first week that you are eligible" (page 22) and, in its
+      glossary, "By statute, Unemployment Insurance benefits are not paid for the waiting week" (page 49), with no
+      payment when the claim is exhausted.
+  example: A 2026 claimant with a $358 weekly benefit amount and a $5,728 maximum benefit amount who claims 16 weeks
+    receives $5,728 under the statute (15 paid weeks leave a $358 balance, so the waiting week is paid) and $5,370
+    (15 x $358) under the guide. A claimant who claims 10 weeks receives $3,222 (9 x $358) under both readings.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12133
+  state: ruled
+  note: PE-US withholds the waiting week unless the weekly payable amount times weeks claimed reaches the maximum
+    benefit amount, and then pays the maximum. The guide read is the edition that lists the $746 maximum weekly
+    benefit amount from July 5, 2026. The test case "Waiting week paid when claim exhausted" in
+    policyengine_us/tests/policy/baseline/gov/states/ky/elc/unemployment_insurance/ky_ui.yaml pins the statute's
+    reading.
 - id: us-ar:medicaid-ltss-pre-2006-home-equity-approval-vs-application
   program: medicaid-ltss
   years:
