@@ -14,8 +14,8 @@ values:
   # (SFY 2024 average weekly wage) = $698.28 -> $698, as DLI publishes.
   2023-07-01: 698
   # 2024-07-01: Schedule I for 2024 (DLI UI Quick Facts); 67.5% x $1,084.49
-  # (SFY 2025 average weekly wage) = $732.03 -> $732, as DLI and the U.S.
-  # Department of Labor publish.
+  # (SFY 2025 average weekly wage) = $732.03 -> $732, matching the U.S.
+  # Department of Labor's January 2025 Significant Provisions (page 3).
   2024-07-01: 732
   # 2025-07-01: Schedule I for 2025 (DLI 2025 rate flyer); 67.5% x $1,136.67
   # (SFY 2026 average weekly wage) = $767.25 -> $767, as DLI publishes.

@@ -376,3 +376,42 @@
   output:
     mt_ui_monetarily_eligible: true
     mt_ui_weekly_benefit_amount: 0
+
+# Eligible ($30,000 >= 1.5 x $9,000 = $13,500 and >= $4,137.4648); consistent
+# ($9,000 + $8,315.79 = $17,315.79 <= $30,000 <= $9,000 + 3 x $8,315.79 =
+# $33,947.37). 1% x $30,000 = $300; 1.9% x $17,315.79 = $329.00001 -> $329.
+# Floating-point arithmetic on the float32 inputs gave $328.
+- name: Case 21, two high quarters product just above a whole dollar floors to it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 8_315.79
+        mt_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 329
+
+# Consistent ($16,684.21 <= $30,000 <= $9,000 + 3 x $7,684.21 = $32,052.63).
+# 1% x $30,000 = $300; 1.9% x $16,684.21 = $316.99999 -> $316. Floating-point
+# arithmetic on the float32 inputs gave $317.
+- name: Case 22, two high quarters product just below a whole dollar floors below it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 7_684.21
+        mt_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 316

@@ -2,7 +2,7 @@
 # Weeks come from the table line that includes the ratio of base period
 # wages (BPW) to high quarter wages (HQW): each line runs from "At Least" one
 # threshold to "But Less Than" the next. Table as amended by Ch. 731, L. 2023
-# (HB 652), effective 2023-07-01. Every case uses HQW = $10,000.
+# (HB 652), effective 2023-07-01. Cases 1-13 use HQW = $10,000.
 # Reference: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html
 
 # $10,000 / $10,000 = 1.00 -> line 1.00 to 1.25 -> 8 weeks.

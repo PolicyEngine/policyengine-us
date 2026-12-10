@@ -10387,7 +10387,7 @@ candidates:
       statement, a bankruptcy schedule, a department wage claim or a decision. The rule lists 39-51-2105 among the
       statutes it implements.
   example: In 2026, a claimant paid $2,000, $1,000 and $1,000 in three base period quarters, with $500 documented
-    as unpaid in the fourth, has $4,000 of paid wages, below the $4,137.46 floor at 7% of the average annual wage,
+    as unpaid in the fourth, has $4,000 of paid wages, below the $4,137.4648 floor (7% of the average annual wage),
     and qualifies for nothing under the statute. Counting the unpaid $500 gives $4,500, which qualifies for the
     $228 minimum for 18 weeks (ratio 2.25), a $4,104 maximum benefit amount.
   pe_us:
@@ -10519,9 +10519,9 @@ candidates:
       (3)(b)(iii) computed the minimum "to the nearest lower full dollar amount"; Sec. 17, Ch. 25, L. 2009 struck
       both.
     other: DLI's estimator uses a $227 minimum and $767 maximum for July 2025 and a $238 minimum and $805 maximum for
-      July 2026, each percentage rounded to the nearest dollar. DLI's Quick Facts and the Department of Labor print
-      the same rounding for earlier years, where it stays inside the bounds ($207 and $698 for July 2023, $217 and
-      $732 for July 2024).
+      July 2026, each percentage rounded to the nearest dollar. For earlier years, where that rounding stays inside
+      the bounds, DLI's Quick Facts print $207 and $698 for July 2023 and the Department of Labor prints $217 and
+      $732 for July 2024.
   example: From July 2026 a claimant whose computed amount is $805 or more receives $805 a week under DLI's amounts
     and $804 under the statutory bounds, $24 apart over 24 weeks, and a claimant at the minimum receives $238 or
     $239. From July 2025 a claimant at the minimum receives $227 or $228. The minimum also moves the partial-week

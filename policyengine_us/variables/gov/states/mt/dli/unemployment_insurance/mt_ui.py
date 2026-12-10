@@ -33,7 +33,12 @@ class mt_ui(Variable):
     the countable earnings of one representative claimed week and applies to
     every paid week; with uneven earnings an average can misstate the total.
     At a $400 weekly benefit amount, two paid weeks with $0 and $300 of
-    earnings pay $700, while $150 in each pays $750.
+    earnings pay $700, while $150 in each pays $750. Countable earnings leave
+    out jury duty pay and National Guard weekend drill pay, which DLI says do
+    not have to be reported, and the expense reimbursements and allowances
+    that 39-51-201(25)(b)(ii) excludes from wages; the model does not
+    allocate one-off payments such as bonuses to weeks (see
+    mt_ui_gross_weekly_earnings).
 
     Wages. The wage inputs describe the claim's applicable base period: the
     standard base period or, when its wages do not qualify, the alternate
@@ -123,6 +128,7 @@ class mt_ui(Variable):
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0040/0390-0510-0210-0040.html",
         "https://uid.dli.mt.gov/claimants/partial-benefit-calculator",
         "https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=7",
+        "https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=16",
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html",
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0020/section_0030/0390-0510-0020-0030.html",
         "https://news.dli.mt.gov/News/2020/03/241",

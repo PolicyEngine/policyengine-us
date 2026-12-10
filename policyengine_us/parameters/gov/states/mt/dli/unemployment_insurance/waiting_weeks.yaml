@@ -5,7 +5,7 @@ values:
   # before the first week paid. No provision pays the waiting week later.
   # Coverage start, not an effective date: the 1995 MCA, the earliest edition
   # checked, prints the same one-week waiting period (section last amended by
-  # Sec. 1, Ch. 404, L. 1993), so the value is dated October 1, 1995. Later
+  # Sec. 11, Ch. 195, L. 1995), so the value is dated October 1, 1995. Later
   # amendments, through Sec. 12, Ch. 88, L. 2009, kept it.
   1995-10-01: 1
 
