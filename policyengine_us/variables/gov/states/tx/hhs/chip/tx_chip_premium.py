@@ -13,10 +13,20 @@ class tx_chip_premium(Variable):
     )
     definition_period = YEAR
     defined_for = StateCode.TX
-    reference = "https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-1820-enrollment-fees"
+    reference = (
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-1820-enrollment-fees",
+        "https://www.hhs.texas.gov/sites/default/files/documents/chip-state-plan.pdf#page=136",
+    )
 
     def formula(tax_unit, period, parameters):
         has_chip_member = add(tax_unit, period, ["is_chip_eligible"]) > 0
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.tx.hhs.chip.enrollment_fee
-        return has_chip_member * p.calc(income_level)
+        # D-1820 includes the upper boundary of each fee tier. Compare at
+        # the stored income ratio's precision so exact equality stays in
+        # the lower tier even when the decimal threshold rounds up.
+        fee = 0
+        for threshold, amount in zip(p.thresholds, p.amounts):
+            cutoff = np.asarray(threshold, dtype=income_level.dtype)
+            fee = where(income_level > cutoff, amount, fee)
+        return has_chip_member * fee
