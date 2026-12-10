@@ -129,7 +129,6 @@
     pension_income: 3_000
     retirement_distributions: 4_000
     military_retirement_pay: 5_000
-    railroad_benefits: 6_000
     survivor_benefits: 7_000
     veterans_benefits: 8_000
     disability_benefits: 9_000
@@ -144,21 +143,33 @@
     estate_income: 18_000
     miscellaneous_income: 19_000
   output:
-    # 1,000 + 2,000 + ... + 19,000 = 190,000
-    il_liheap_countable_income: 190_000
+    # The amounts run from 1,000 to 19,000 without 6,000:
+    # 190,000 - 6,000 = 184,000
+    il_liheap_countable_income: 184_000
 
 - name: Case 9, gifts, child support and proceeds from a sale of property are not income.
   period: 2026
   absolute_error_margin: 0.01
   input:
-    state_code: IL
-    age: 50
-    ssi: 0
-    il_aabd: 0
-    # Cash help from a relative outside the household.
-    financial_assistance: 3_000
-    child_support_received: 6_000
-    long_term_capital_gains: 10_000
+    people:
+      person1:
+        age: 50
+        ssi: 0
+        # Cash help from a relative outside the household.
+        financial_assistance: 3_000
+        child_support_received: 6_000
+        long_term_capital_gains: 10_000
+      person2:
+        age: 12
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        il_tanf: 0
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
   output:
     il_liheap_countable_income: 0
 
@@ -171,3 +182,62 @@
     employment_income: 24_000
   output:
     il_liheap_countable_income: 0
+
+# DCEO procedures manual: "All Medicare deductions should not be counted as
+# income for Social Security-Exempt Pension Programs (for example: Railroad
+# Retirement, Teachers Retirement, etc.)".
+- name: Case 11, the Medicare premium comes out of Social Security and Railroad Retirement together.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    ssi: 0
+    il_aabd: 0
+    social_security_retirement: 1_800
+    railroad_benefits: 22_200
+    # 2026 standard premium: 12 * 202.90.
+    medicare_part_b_premium: 2_434.80
+  output:
+    # 1,800 + 22,200 - 2,434.80 = 21,565.20. The premium is larger than the
+    # Social Security benefit, so the rest comes out of Railroad Retirement.
+    il_liheap_countable_income: 21_565.20
+
+- name: Case 12, a child's SSI counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+      person2:
+        age: 10
+        # 2026 federal benefit rate: 12 * 994.
+        ssi: 11_928
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        il_tanf: 0
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    # The rule excludes only the earned income of dependent minors.
+    # 12,000 + 11,928 = 23,928
+    il_liheap_countable_income: 23_928
+
+- name: Case 13, earnings of a 17-year-old who is not a dependent count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 17
+    is_tax_unit_dependent: false
+    employment_income: 9_000
+    ssi: 0
+    il_aabd: 0
+  output:
+    il_liheap_countable_income: 9_000

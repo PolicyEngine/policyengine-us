@@ -841,11 +841,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 2_000
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         heating_type: ELECTRICITY
     households:
       household:
@@ -865,11 +865,11 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 0
         heating_expense_person: 300
     spm_units:
       spm_unit:
         members: [person1]
+        il_liheap_countable_income: 0
         il_liheap_heating_type: ALL_ELECTRIC
         heating_cooling_expense: 2_000
     households:
@@ -889,7 +889,6 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 5_000
         heating_expense_person: 500
       person2:
         age: 28
@@ -905,6 +904,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6]
+        il_liheap_countable_income: 5_000
         il_liheap_heating_type: ALL_ELECTRIC
     households:
       household:

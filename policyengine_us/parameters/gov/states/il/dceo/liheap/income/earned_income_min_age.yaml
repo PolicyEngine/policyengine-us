@@ -1,6 +1,6 @@
-description: Illinois counts earnings from people at or above this age under the Low Income Home Energy Assistance Program.
+description: Illinois excludes the earnings of dependent household members below this age under the Low Income Home Energy Assistance Program.
 # The rule excludes "Earned income of dependent minors (children under 18)".
-# Age stands for the dependent minor test.
+# The formula pairs this age with tax-unit dependency.
 values:
   2025-10-01: 18
 

@@ -12,7 +12,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        il_liheap_countable_income: 12_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
@@ -47,7 +46,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
-        il_liheap_countable_income: 45_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
@@ -75,7 +73,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        il_liheap_countable_income: 24_000
         heat_expense_included_in_rent: true
     households:
       household:
@@ -101,7 +98,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        il_liheap_countable_income: 28_000
         heat_expense_included_in_rent: true
     households:
       household:
@@ -126,7 +122,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        il_liheap_countable_income: 95_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: NAT_GAS_OTHER
     households:
@@ -150,7 +145,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        il_liheap_countable_income: 5_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: ALL_ELECTRIC
     households:
@@ -161,10 +155,13 @@
     il_liheap_income_eligible: true
     il_liheap_eligible: true
     il_liheap_heating_type: ALL_ELECTRIC
-    # 5,000 / ~15,060 FPG ~ 33% -> bracket 1, size 1, all electric -> $840
-    # min(840, 1,200) = 840
-    il_liheap_base_payment: 840
-    il_liheap: 840
+    # Social Security 5,000 + modeled SSI 6,556 = 11,556. SSI is 943 less
+    # (416.67 - 20) = 546.33 a month.
+    il_liheap_countable_income: 11_556
+    # 11,556 / ~15,060 FPG ~ 77% -> bracket 2, size 1, all electric -> $530
+    # min(530, 1,200) = 530
+    il_liheap_base_payment: 530
+    il_liheap: 530
 
 - name: Case 7, propane fuel oil.
   period: 2024
@@ -173,11 +170,11 @@
     people:
       person1:
         age: 55
+        pension_income: 8_000
         heating_expense_person: 1_200
     spm_units:
       spm_unit:
         members: [person1]
-        il_liheap_countable_income: 8_000
         heat_expense_included_in_rent: false
         il_liheap_heating_type: PROPANE_FUEL_OIL
     households:

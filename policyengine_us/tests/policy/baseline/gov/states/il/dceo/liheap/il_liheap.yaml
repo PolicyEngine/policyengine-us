@@ -43,7 +43,7 @@
   input:
     state_code: [IL, IL]
     age: [40, 40]
-    irs_gross_income: [0, 0]
+    il_liheap_countable_income: [0, 0]
     heating_type: [NATURAL_GAS, ELECTRICITY]
     il_liheap_electricity_provider: [AMEREN_ILLINOIS, AMEREN_ILLINOIS]
     il_liheap_natural_gas_provider: [AMEREN_ILLINOIS, UNSPECIFIED]
