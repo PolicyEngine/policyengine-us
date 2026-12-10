@@ -94,3 +94,98 @@
     # person2: max_($500 - $350, 0) * 0.75 = $150 * 0.75 = $112.50
     # person3: max_($200 - $350, 0) * 0.75 = $0
     vt_reach_up_countable_earned_income_person: [337.5, 112.5, 0]
+
+- name: Reach Up excludes a full-time secondary student's earnings.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        tax_unit_role_input: HEAD
+        immigration_status: CITIZEN
+        pre_subsidy_rent: 3_696  # $308/month
+      child:
+        age: 15
+        tax_unit_role_input: DEPENDENT
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 14_400  # $1,200/month
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    households:
+      family:
+        members: [parent, child]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # Rule 2253(a)(16) excludes all $1,200, leaving $0 of household income.
+    vt_reach_up_countable_earned_income_person: [0, 0]
+    vt_reach_up_countable_income: 0
+    vt_reach_up_income_eligible: true
+    vt_reach_up_eligible: true
+    # ($942 + $308) * 0.496 - $0 = $620.
+    vt_reach_up: 620
+
+- name: Reach Up keeps a minor parent's and a nonstudent's wages countable.
+  period: 2024
+  input:
+    people:
+      minor_parent:
+        age: 17
+        tax_unit_role_input: HEAD
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 14_400
+      child:
+        age: 1
+        tax_unit_role_input: DEPENDENT
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 14_400
+      part_time_secondary: &secondary
+        age: 15
+        tax_unit_role_input: DEPENDENT
+        is_in_secondary_school: true
+        is_full_time_student: false
+        is_in_k12_school: false
+        employment_income_before_lsr: 14_400
+      nonstudent: &nonstudent
+        <<: *secondary
+        is_in_secondary_school: false
+      part_time_college:
+        <<: *nonstudent
+        age: 17
+        is_part_time_college_student: true
+      technical_training:
+        <<: *nonstudent
+        age: 17
+        technical_institution_student: true
+    tax_units:
+      minor_parent_family:
+        members: [minor_parent, child]
+      family:
+        members: [parent, part_time_secondary, nonstudent, part_time_college, technical_training]
+    spm_units:
+      minor_parent_family:
+        members: [minor_parent, child]
+      family:
+        members: [parent, part_time_secondary, nonstudent, part_time_college, technical_training]
+    households:
+      minor_parent_family:
+        members: [minor_parent, child]
+        state_code: VT
+      family:
+        members: [parent, part_time_secondary, nonstudent, part_time_college, technical_training]
+        state_code: VT
+  output:
+    # Ordinary disregard: ($1,200 - $350) * 0.75 = $637.50 per earner.
+    # Starting in August, exclude the $1,200 for each student dependent.
+    vt_reach_up_countable_earned_income_person:
+      2024-07: [637.50, 0, 637.50, 637.50, 637.50, 637.50, 637.50]
+      2024-08: [637.50, 0, 637.50, 0, 637.50, 0, 0]
