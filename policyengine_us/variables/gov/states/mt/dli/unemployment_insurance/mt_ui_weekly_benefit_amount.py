@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     cent_range,
     decimal_fraction,
+    joint_wage_extrema,
 )
 
 
@@ -41,20 +42,33 @@ class mt_ui_weekly_benefit_amount(Variable):
         # Floating-point sums and products can land on either side of a whole
         # dollar: 1.9% x ($9,000 + $8,315.79) is $329.00001, but float32
         # inputs floor it to $328. Whole cents times exact decimal rates give
-        # the exact amount. Each wage is a range of whole cents (see _exact);
-        # the amount uses the top of each range.
+        # the exact amount. Each wage is a range of whole cents (see _exact),
+        # and each computation uses its largest value from a feasible tuple.
         base_low, base_high = cent_range(base_period_wages)
         high_low, high_high = cent_range(high_quarter_wages)
         second_low, second_high = cent_range(second_high_quarter_wages)
+        (
+            consistent_quarters,
+            favorable_base,
+            favorable_top_two,
+            _,
+            _,
+        ) = joint_wage_extrema(
+            (base_low, base_high),
+            (high_low, high_high),
+            (second_low, second_high),
+        )
         bpw_rate = decimal_fraction(p.bpw_rate)
         two_high_quarters_rate = decimal_fraction(p.two_high_quarters_rate)
         # Candidate: us-mt:ui-weekly-benefit-amount-rounding
         # Integer floor division rounds each computation down to the nearest
         # lower full dollar; the greater of the floors is the floor of the
         # greater.
-        bpw_amount = (base_high * bpw_rate.numerator) // (bpw_rate.denominator * 100)
+        bpw_amount = (favorable_base * bpw_rate.numerator) // (
+            bpw_rate.denominator * 100
+        )
         two_high_quarters_amount = (
-            (high_high + second_high) * two_high_quarters_rate.numerator
+            favorable_top_two * two_high_quarters_rate.numerator
         ) // (two_high_quarters_rate.denominator * 100)
         rounded_amount = max_(bpw_amount, two_high_quarters_amount).astype(float)
         bounded_amount = min_(max_(rounded_amount, p.min_amount), p.max_amount)
@@ -65,10 +79,4 @@ class mt_ui_weekly_benefit_amount(Variable):
         # wages in one quarter only (base period = high quarter). A record
         # fails only when no cents within the float32 ranges satisfy a
         # condition.
-        consistent_quarters = (
-            (second_high >= 0)
-            & (second_low <= high_high)
-            & (high_low + second_low <= base_high)
-            & (base_low <= high_high + 3 * second_high)
-        )
         return where(consistent_quarters, bounded_amount, 0)

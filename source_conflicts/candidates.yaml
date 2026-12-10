@@ -10284,6 +10284,31 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:ui-tip-reporting
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Does weekly countable pay include every tip a claimant must report under the handbook, or only tips the employee documents to the employer for tax purposes under the statutory definition of wages?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-201(25)(a), definition of wages
+    url: https://mca.legmt.gov/bills/2025/mca/title_0390/chapter_0510/part_0020/section_0010/0390-0510-0020-0010.html
+  - kind: handbook
+    citation: Montana DLI Claimant Handbook, report gross earnings (PDF page 16)
+    url: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=16
+  readings:
+    statute: Tips are wages only to the extent that the employee documents them to the employer for tax purposes.
+    other: The handbook tells claimants to report all tips when filing a weekly payment request, without stating the statutory documentation qualification.
+  example: At a $400 weekly benefit amount, $100 of covered wages and $19 of tips not documented to the employer give $400 under the statute; counting every reported tip gives $390.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_gross_weekly_earnings.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: ruled
+  note: PE-US follows the statutory definition under the statute-first rule in CONTRIBUTING.md#source-conflicts. The input documentation states the narrower rule; no formula can infer whether a tip was documented.
 - id: us-mt:ui-partial-payment-rounding
   program: unemployment-insurance
   years:

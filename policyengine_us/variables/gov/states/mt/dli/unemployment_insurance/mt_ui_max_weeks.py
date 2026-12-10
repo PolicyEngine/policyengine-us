@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     cent_range,
+    joint_wage_extrema,
 )
+from policyengine_us.tools.general import has_input_for_period
 
 
 class mt_ui_max_weeks(Variable):
@@ -29,10 +31,23 @@ class mt_ui_max_weeks(Variable):
         # quarter-step line it reaches and never rounds up onto one. Each wage
         # is a range of whole cents (see _exact); the ratio takes the most base
         # period wages over the least high quarter wages, the claimant's favor.
-        _, base_high = cent_range(base_period_wages)
-        high_low, _ = cent_range(high_quarter_wages)
-        base_cents = base_high.astype(np.float64)
-        high_cents = high_low.astype(np.float64)
+        base_range = cent_range(base_period_wages)
+        high_range = cent_range(high_quarter_wages)
+        if has_input_for_period(
+            person.simulation, "mt_ui_second_high_quarter_wages", period
+        ):
+            second_range = cent_range(person("mt_ui_second_high_quarter_wages", period))
+            feasible, _, _, ratio_base, ratio_high = joint_wage_extrema(
+                base_range, high_range, second_range
+            )
+            base_cents = ratio_base.astype(np.float64)
+            high_cents = ratio_high.astype(np.float64)
+        else:
+            # Preserve the disclosed two-input calculation for standalone
+            # callers that omit the second-highest quarter.
+            feasible = np.ones_like(base_range[0], dtype=bool)
+            base_cents = base_range[1].astype(np.float64)
+            high_cents = high_range[0].astype(np.float64)
         has_high_quarter_wages = high_cents > 0
         wage_ratio = np.divide(
             base_cents,
@@ -41,4 +56,4 @@ class mt_ui_max_weeks(Variable):
             where=has_high_quarter_wages,
         )
         # Without high quarter wages there is no ratio and no table line.
-        return where(has_high_quarter_wages, p.max_weeks.calc(wage_ratio), 0)
+        return where(feasible & has_high_quarter_wages, p.max_weeks.calc(wage_ratio), 0)

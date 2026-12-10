@@ -103,9 +103,9 @@
   output:
     mt_ui_maximum_benefit_amount: 0
 
-# Eligible ($30,000 >= 1.5 x $12,000 and >= $4,137.4648), but a $30,000
-# second quarter cannot exceed the $12,000 high quarter -> WBA $0 -> MBA $0.
-# Ratio $30,000 / $12,000 = 2.5 -> 20 weeks.
+# The second quarter $30,000 > HQW $12,000, so no one quarterly wage record
+# can satisfy 0 <= second <= high. The impossible record is monetarily
+# ineligible; WBA, weeks and MBA are all $0.
 - name: Case 6, impossible second quarter gives no maximum benefit amount.
   period: 2026
   absolute_error_margin: 0.01
@@ -120,7 +120,7 @@
         members: [person1]
         state_code: MT
   output:
-    mt_ui_monetarily_eligible: true
+    mt_ui_monetarily_eligible: false
     mt_ui_weekly_benefit_amount: 0
-    mt_ui_max_weeks: 20
+    mt_ui_max_weeks: 0
     mt_ui_maximum_benefit_amount: 0

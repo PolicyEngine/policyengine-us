@@ -298,10 +298,8 @@
   output:
     mt_ui_weekly_benefit_amount: 698
 
-# Eligible ($30,000 >= 1.5 x $12,000 and >= $4,137.4648), but a $30,000
-# second quarter cannot exceed the $12,000 high quarter -> $0. Taking the
-# inputs at face value gave 1.9% x $42,000 = $798 -> $767; any valid second
-# quarter (at most $12,000) gives at most 1.9% x $24,000 = $456.
+# A $30,000 second quarter cannot be <= the $12,000 high quarter, so there is
+# no feasible record and monetary eligibility is false. The WBA is $0.
 - name: Case 17, second quarter above the high quarter gives no weekly benefit amount.
   period: 2026
   absolute_error_margin: 0.01
@@ -316,8 +314,28 @@
         members: [person1]
         state_code: MT
   output:
-    mt_ui_monetarily_eligible: true
+    mt_ui_monetarily_eligible: false
     mt_ui_weekly_benefit_amount: 0
+
+# Stored inputs individually admit a top-two sum of $16,631.58, but BPW
+# $16,631.57 requires HQW + second HQW <= $16,631.57. The largest feasible
+# top-two computation is 1.9% x $16,631.57 = $315.99983 -> $315. The BPW
+# computation is 1% x $16,631.57 = $166.3157 -> $166, so the WBA is $315.
+- name: Case 18, weekly amount maximizes over one feasible wage record.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 8_999.994
+        mt_ui_second_high_quarter_wages: 7_631.574
+        mt_ui_base_period_wages: 16_631.57
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 315
 
 # All wages in one quarter: second quarter $0 and BPW = HQW = $31,000 is a
 # valid record. Eligible by the 50% test ($31,000 >= $29,553.32);
@@ -339,8 +357,9 @@
     mt_ui_monetarily_eligible: true
     mt_ui_weekly_benefit_amount: 589
 
-# Eligible ($20,000 >= 1.5 x $10,000), but the two other quarters can hold at
-# most 2 x $2,000, so BPW <= $10,000 + 3 x $2,000 = $16,000 < $20,000 -> $0.
+# HQW $10,000 and second HQW $2,000 can support at most
+# $10,000 + 3 x $2,000 = $16,000, below BPW $20,000. No feasible record
+# exists, so monetary eligibility is false and the WBA is $0.
 - name: Case 19, base period wages above the high quarter plus three second quarters.
   period: 2026
   absolute_error_margin: 0.01
@@ -355,11 +374,11 @@
         members: [person1]
         state_code: MT
   output:
-    mt_ui_monetarily_eligible: true
+    mt_ui_monetarily_eligible: false
     mt_ui_weekly_benefit_amount: 0
 
-# Eligible ($15,000 >= 1.5 x $10,000), but the two highest quarters alone
-# total $18,000 > $15,000 base period wages -> $0.
+# HQW $10,000 plus second HQW $8,000 = $18,000, above BPW $15,000. No
+# feasible record exists, so monetary eligibility is false and the WBA is $0.
 - name: Case 20, two highest quarters above base period wages.
   period: 2026
   absolute_error_margin: 0.01
@@ -374,7 +393,7 @@
         members: [person1]
         state_code: MT
   output:
-    mt_ui_monetarily_eligible: true
+    mt_ui_monetarily_eligible: false
     mt_ui_weekly_benefit_amount: 0
 
 # Eligible ($30,000 >= 1.5 x $9,000 = $13,500 and >= $4,137.4648); consistent

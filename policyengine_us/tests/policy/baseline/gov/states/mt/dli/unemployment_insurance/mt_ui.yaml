@@ -323,14 +323,13 @@
     mt_ui_maximum_benefit_amount: 6_080
     mt_ui: 6_080
 
-# Four quarters of $10,000.004 and BPW $40,000.016, exactly 4 x $10,000.004.
-# Rounding each wage to its nearest cent ($10,000.00 and $40,000.02) would put
-# BPW above 4 x HQW; the model reads each wage as either neighboring cent and
-# keeps the record. Eligible ($40,000.016 >= 1.5 x $10,000.004 = $15,000.006
-# and >= $4,137.4648). WBA max(1% x $40,000.016 = $400.00016, 1.9% x
-# $20,000.008 = $380.000152) -> $400. Ratio 4.00 -> 24 weeks; MBA $400 x 24 =
+# Each sub-cent wage is read at its nearest cent: HQW and second HQW
+# $10,000.004 -> $10,000.00, and BPW $40,000.004 -> $40,000.00. Thus the
+# record is consistent at four quarters of $10,000. Eligible: $40,000 >=
+# 1.5 x $10,000 = $15,000 and >= $4,137.4648. WBA max(1% x $40,000 = $400,
+# 1.9% x $20,000 = $380) -> $400. Ratio 4.00 -> 24 weeks; MBA $400 x 24 =
 # $9,600. 25 - 1 = 24 paid weeks x $400 = $9,600.
-- name: Case 15, sub-cent quarters that total the base period stay consistent.
+- name: Case 15, sub-cent wages round to one jointly consistent cent record.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -338,7 +337,7 @@
       person1:
         mt_ui_high_quarter_wages: 10_000.004
         mt_ui_second_high_quarter_wages: 10_000.004
-        mt_ui_base_period_wages: 40_000.016
+        mt_ui_base_period_wages: 40_000.004
         weeks_unemployed: 25
     households:
       household:
@@ -350,3 +349,30 @@
     mt_ui_max_weeks: 24
     mt_ui_maximum_benefit_amount: 9_600
     mt_ui: 9_600
+
+# Four quarters of $35,000.10 total $140,000.40. Float32 stores nearby cents
+# together, but one feasible record has BPW = 4 x HQW = 4 x $35,000.10.
+# Eligible: $140,000.40 >= 1.5 x $35,000.10 = $52,500.15. WBA: 1% x
+# $140,000.40 = $1,400.004 versus 1.9% x $70,000.20 = $1,330.0038; floor
+# $1,400, capped at $767. Ratio 4.00 -> 24 weeks; MBA = 24 x $767 = $18,408.
+# With 25 unemployed weeks, 25 - 1 = 24 paid weeks -> $18,408.
+- name: Case 16, four equal high-value quarters remain jointly feasible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 35_000.10
+        mt_ui_second_high_quarter_wages: 35_000.10
+        mt_ui_base_period_wages: 140_000.40
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 18_408
+    mt_ui: 18_408

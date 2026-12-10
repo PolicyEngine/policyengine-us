@@ -1,6 +1,7 @@
 # Tests for Montana UI monetary eligibility (MCA 39-51-2105).
-# Eligible if the wage record is consistent (0 < HQW <= BPW <= 4 x HQW) and
-# base period wages (BPW) are
+# Eligible if the wage record is consistent (0 < HQW <= BPW <= 4 x HQW; when
+# second HQW is supplied, 0 <= second HQW <= HQW and HQW + second HQW <= BPW
+# <= HQW + 3 x second HQW) and base period wages (BPW) are
 #   (1) at least 1.5 x high quarter wages (HQW) AND at least 7% of the
 #       average annual wage (AAW), or
 #   (2) at least 50% of the AAW.
@@ -281,6 +282,47 @@
       person1:
         mt_ui_high_quarter_wages: 10_000
         mt_ui_base_period_wages: 15_000.39
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# The sub-cent BPW $4,137.464 is read as its nearest cent, $4,137.46.
+# $4,137.46 < 7% x $59,106.64 = $4,137.4648, and it is also below
+# 50% x $59,106.64 = $29,553.32 -> ineligible. A neighboring-cent fallback
+# must not raise the record to $4,137.47 and create eligibility.
+- name: Case 18, a sub-cent input below the statutory floor stays ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_000
+        mt_ui_base_period_wages: 4_137.464
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# Stored $4,194,304.50 has float32 neighbors $4,194,304.00 and $4,194,305.00.
+# The midpoint cents $4,194,304.25 and $4,194,304.75 round to those even
+# neighboring floats, so this value represents $4,194,304.26 through
+# $4,194,304.74. With a reformed AAW of $8,388,609.50, the 50% floor is
+# $4,194,304.75; the largest compatible BPW is one cent short. HQW
+# $3,000,000 represents $2,999,999.88 through $3,000,000.12, and
+# $4,194,304.74 < 1.5 x $2,999,999.88 = $4,499,999.82 -> ineligible.
+- name: Case 19, midpoint cents belonging to adjacent floats are excluded.
+  period: 2026
+  input:
+    gov.states.mt.dli.unemployment_insurance.average_annual_wage: 8_388_609.50
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 3_000_000
+        mt_ui_base_period_wages: 4_194_304.50
     households:
       household:
         members: [person1]

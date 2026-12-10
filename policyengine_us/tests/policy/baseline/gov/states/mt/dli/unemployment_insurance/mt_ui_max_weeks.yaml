@@ -250,3 +250,22 @@
         state_code: MT
   output:
     mt_ui_max_weeks: 24
+
+# The stored BPW can represent $150,000.98 or $150,000.99, but HQW $50,000.33
+# and second HQW $33,333.55 cap a feasible BPW at
+# $50,000.33 + 3 x $33,333.55 = $150,000.98. Thus $150,000.98 / $50,000.33
+# = 2.9999998 < 3.00 -> 22 weeks, not 24.
+- name: Case 17, a float32 tie is limited by jointly feasible quarters.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 50_000.33
+        mt_ui_second_high_quarter_wages: 33_333.55
+        mt_ui_base_period_wages: 150_000.98
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 22

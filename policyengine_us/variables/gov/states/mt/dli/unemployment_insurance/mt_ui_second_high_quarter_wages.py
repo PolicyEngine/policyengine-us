@@ -8,8 +8,10 @@ class mt_ui_second_high_quarter_wages(Variable):
     computation at 1.9% of the wages paid in the 2 calendar quarters in which
     wages were highest. It must be no more than the high quarter, and base
     period wages must lie between the two quarters' sum and the high quarter
-    plus three times this amount; otherwise the weekly benefit amount is
-    zero. Enter zero when all base period wages fall in one quarter.
+    plus three times this amount. Otherwise no wage record fits the inputs:
+    the weekly benefit amount is zero and, when this input is supplied, the
+    claimant is monetarily ineligible with no weeks of benefits. Enter zero
+    when all base period wages fall in one quarter.
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input rather than a computed value; populate via test fixtures or
     reform. Defaults to zero, so it is inert in microsimulation until

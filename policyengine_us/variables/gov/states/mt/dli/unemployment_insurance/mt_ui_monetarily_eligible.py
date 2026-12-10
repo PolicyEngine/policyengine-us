@@ -2,7 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     cent_range,
     decimal_fraction,
+    joint_wage_extrema,
 )
+from policyengine_us.tools.general import has_input_for_period
 
 
 class mt_ui_monetarily_eligible(Variable):
@@ -35,6 +37,29 @@ class mt_ui_monetarily_eligible(Variable):
         # wage is a range of whole cents (see _exact).
         base_low, base_high = cent_range(base_period_wages)
         high_low, high_high = cent_range(high_quarter_wages)
+        second_is_supplied = has_input_for_period(
+            person.simulation, "mt_ui_second_high_quarter_wages", period
+        )
+        if second_is_supplied:
+            second_range = cent_range(person("mt_ui_second_high_quarter_wages", period))
+            (
+                valid_wages,
+                favorable_base,
+                _,
+                favorable_ratio_base,
+                favorable_ratio_high,
+            ) = joint_wage_extrema(
+                (base_low, base_high), (high_low, high_high), second_range
+            )
+        else:
+            # Standalone callers historically supplied only B and H. Preserve
+            # that two-input reading when no second-quarter record is present.
+            valid_wages = (
+                (high_high > 0) & (high_low <= base_high) & (base_low <= 4 * high_high)
+            )
+            favorable_base = base_high
+            favorable_ratio_base = base_high
+            favorable_ratio_high = high_low
         multiplier = decimal_fraction(p.eligibility.bpw_to_hqw_multiplier)
         # The 7% and 50% floors in cents.
         aaw_cents = decimal_fraction(p.average_annual_wage) * 100
@@ -46,22 +71,20 @@ class mt_ui_monetarily_eligible(Variable):
         # consistent wage record has 0 < high quarter <= base period <= 4 x
         # high quarter. Both tests require it. A record fails only when no
         # cents within the float32 ranges satisfy a condition.
-        valid_wages = (
-            (high_high > 0) & (high_low <= base_high) & (base_low <= 4 * high_high)
-        )
-        # Within the float32 ranges, each test takes the amounts that favor
-        # the claimant: the most base period wages and the least high quarter
-        # wages.
+        # Each test takes its claimant-favorable amounts from one feasible
+        # record, rather than combining incompatible ends of three ranges.
         meets_high_quarter_test = (
-            base_high * multiplier.denominator >= multiplier.numerator * high_low
+            favorable_ratio_base * multiplier.denominator
+            >= multiplier.numerator * favorable_ratio_high
         )
         # Candidate: us-mt:ui-qualifying-wage-threshold-rounding
         # The 7% and 50% floors are exact, with no rounding to whole dollars.
         meets_minimum_wages = (
-            base_high * minimum_floor.denominator >= minimum_floor.numerator
+            favorable_base * minimum_floor.denominator >= minimum_floor.numerator
         )
         meets_alternative_test = (
-            base_high * alternative_floor.denominator >= alternative_floor.numerator
+            favorable_base * alternative_floor.denominator
+            >= alternative_floor.numerator
         )
         return valid_wages & (
             (meets_high_quarter_test & meets_minimum_wages) | meets_alternative_test
