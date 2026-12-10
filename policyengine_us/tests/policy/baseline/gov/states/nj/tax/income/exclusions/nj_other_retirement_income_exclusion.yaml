@@ -1,8 +1,9 @@
 - name: NJ other retirement income exclusion test 1
   # Example from the "Only One Spouse Qualifies for Exclusion" section
   #      of the "Unclaimed Pension Exclusion" section of the New Jersey
-  #      "Retirement Income: Understanding Income Tax" document:
-  # https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git1&2.pdf#page=24
+  #      "Retirement Income: Understanding Income Tax" document (GIT-1 & 2,
+  #      January 2026, PDF pages 25-26):
+  # https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git1&2.pdf#page=25
   absolute_error_margin: 0.01
   period: 2021
   input:
@@ -247,12 +248,11 @@
 - name: An age-eligible dependent's income stays off the filer's Worksheet D total income
   # Head 65 with $10,000 of private pension and $10,000 of interest; a dependent
   # parent aged 70 with $20,000 of interest, which goes on the parent's own
-  # return. Worksheet D line 1 counts only the filer's total income ("Joint
-  # filers: If only one spouse is 62 or older, only the income of that spouse
-  # can be excluded"; 2025 NJ-1040 instructions, Worksheet D). Head of household
-  # maximum $75,000; line 1 = min($20,000, $75,000) - $10,000 pension exclusion
-  # = $10,000. Counting the dependent's interest would give $40,000 - $10,000 =
-  # $30,000.
+  # return. Worksheet D line 1 uses NJ-1040 line 27, the filer's total income,
+  # and line 9 lets only a filer's own income be excluded (2025 NJ-1040
+  # instructions, Worksheet D). Head of household maximum $75,000; line 1 =
+  # min($20,000, $75,000) - $10,000 pension exclusion = $10,000. Counting the
+  # dependent's interest would give $40,000 - $10,000 = $30,000.
   period: 2025
   input:
     people:
@@ -374,4 +374,286 @@
     nj_wages: [0, 6_000]
     nj_total_income: [20_000, 6_000]
     nj_pension_retirement_exclusion: 0
+    nj_other_retirement_income_exclusion: 0
+
+- name: Worksheet D line 1 applies the percentage to the couple's whole line 27 when only one spouse is 62 or older
+  # 2026, joint. Head 65 with $60,000 of interest; spouse 55 with $50,000 of
+  # interest; no wages or pensions. Line 27 = 110,000, so line 1 = 50% x
+  # 110,000 = 55,000 (2026 NJ-1040 Worksheet D, PDF page 23: "50% of line
+  # 27"); line 2 (line 28a) = 0; line 3 = 55,000. Line 9 lets only the
+  # 62-or-older head's income be excluded: 55,000 is within the head's
+  # 60,000, so line 28b = 55,000. New Jersey gross income = 110,000 - 55,000
+  # = 55,000; exemptions 2 x 1,000 regular + 1,000 for the head aged 65 =
+  # 3,000; taxable income 52,000; tax = 1.4% x 20,000 + 1.75% x 30,000 +
+  # 2.45% x 2,000 = 280 + 525 + 49 = 854. Applying the percentage to the
+  # head's income alone would give 50% x 60,000 = 30,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 60_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 55
+        taxable_interest_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_total_income: [60_000, 50_000]
+    nj_pension_retirement_exclusion: 0
+    nj_other_retirement_income_exclusion: 55_000
+    nj_agi: 55_000
+    nj_taxable_income: 52_000
+    nj_main_income_tax: 854
+
+- name: Worksheet D line 9 caps the unclaimed exclusion at the 62-or-older spouse's income
+  # 2026, joint. Head 65 with $20,000 of interest; spouse 55 with $90,000 of
+  # interest. Line 27 = 110,000; line 1 = 50% x 110,000 = 55,000; line 3 =
+  # 55,000; but only the head's 20,000 can be excluded, so line 28b = 20,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 20_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 55
+        taxable_interest_income: 90_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 20_000
+
+- name: Worksheet D line 2 subtracts the whole line 28a, including a disabled spouse's pension
+  # 2026, joint. Head 65 with $80,000 of interest; spouse 50, disabled, with a
+  # $20,000 private pension and $10,000 of interest. Line 27 = 110,000. Line
+  # 28a = 50% x 20,000 = 10,000 (a disabled spouse's pension qualifies).
+  # Line 1 = 50% x 110,000 = 55,000; line 2 = 10,000; line 3 = 45,000; the
+  # total of both exclusions cannot exceed the maximum (N.J.S.A.
+  # 54A:6-15(a)(3)). 45,000 is within the head's 80,000, so line 28b =
+  # 45,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 80_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 50
+        is_disabled: true
+        taxable_private_pension_income: 20_000
+        taxable_interest_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_pension_retirement_exclusion: 10_000
+    nj_other_retirement_income_exclusion: 45_000
+
+- name: Worksheet D line 9 counts the 62-or-older spouse's pension left in income after the partial pension exclusion
+  # 2026, joint. Head 65 with an $80,000 private pension; spouse 55 with
+  # $30,000 of interest. Line 27 = 110,000; line 28a = 50% x 80,000 =
+  # 40,000; line 1 = 55,000; line 3 = 15,000. The head's income still in
+  # gross income is 80,000 - 40,000 = 40,000 (income "received ... by a
+  # person aged 62 years or older", N.J.S.A. 54A:6-15(a)(1)), so line 28b =
+  # 15,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_private_pension_income: 80_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 55
+        taxable_interest_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_pension_retirement_exclusion: 40_000
+    nj_other_retirement_income_exclusion: 15_000
+
+- name: GIT-1 and 2 joint example with $114,000 of income and more than $3,000 of earnings
+  # GIT-1 & 2 (January 2026), PDF page 25: both spouses over 62, combined
+  # total income $114,000; one spouse has a $6,200 taxable pension and $1,500
+  # of net business profits, the other $2,306 of wages. Pension exclusion =
+  # 50% x 6,200 = 3,100; maximum exclusion = 50% x 114,000 = 57,000;
+  # unclaimed 53,900, but earnings of 1,500 + 2,306 = 3,806 are more than
+  # $3,000, so the unclaimed exclusion is $0. The rest of the income
+  # (unspecified in the example) is interest here.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_private_pension_income: 6_200
+        self_employment_income: 1_500
+        taxable_interest_income: 103_994
+      person2:
+        is_tax_unit_spouse: true
+        age: 64
+        employment_income: 2_306
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_total_income: [111_694, 2_306]
+    nj_pension_retirement_exclusion: 3_100
+    nj_other_retirement_income_exclusion: 0
+
+- name: GIT-1 and 2 joint example with $114,000 of income, earnings replaced by interest
+  # Same couple as the GIT-1 & 2 example, with the business profits and
+  # wages replaced by interest, so the earnings test passes. Maximum
+  # exclusion = 50% x 114,000 = 57,000, less the 3,100 pension exclusion =
+  # 53,900 ("Unclaimed Maximum Exclusion"), within the couple's income.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_private_pension_income: 6_200
+        taxable_interest_income: 105_494
+      person2:
+        is_tax_unit_spouse: true
+        age: 64
+        taxable_interest_income: 2_306
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_pension_retirement_exclusion: 3_100
+    nj_other_retirement_income_exclusion: 53_900
+
+- name: GIT-1 and 2 example where only one spouse qualifies, 2026
+  # GIT-1 & 2 (January 2026), PDF pages 25-26: spouse 58 with an $18,000
+  # pension, $2,000 of interest and $500 of wages; spouse 63 with a $6,000
+  # pension, $2,000 of interest and $1,500 of wages. Total income 30,000;
+  # maximum 100,000 less 6,000 pension exclusion = 94,000 unused, but only
+  # the 63-year-old's other income (1,500 + 2,000 = 3,500) can be excluded.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 58
+        employment_income: 500
+        taxable_interest_income: 2_000
+        taxable_private_pension_income: 18_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 63
+        employment_income: 1_500
+        taxable_interest_income: 2_000
+        taxable_private_pension_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_pension_retirement_exclusion: 6_000
+    nj_other_retirement_income_exclusion: 3_500
+
+- name: Single filer at age 62 can use the unclaimed exclusion
+  # Boundary: 62 or older on the last day of the tax year. $20,000 of
+  # interest; maximum 75,000; no pension exclusion; line 28b = 20,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 62
+        taxable_interest_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 20_000
+
+- name: Single filer at age 61 cannot use the unclaimed exclusion
+  # Boundary: one year under the age requirement.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 61
+        taxable_interest_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
     nj_other_retirement_income_exclusion: 0
