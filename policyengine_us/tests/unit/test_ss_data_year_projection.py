@@ -1287,6 +1287,108 @@ def test_an_abolished_household_override_is_not_checked():
     assert simulation.calculate("social_security_retirement", 2029).tolist() == [0]
 
 
+def test_a_household_override_reaching_past_9999_pays_as_before():
+    """Core reads no parameter after 9999. A public amount and its twin
+    stored for 9999 and 10000 pay as on main with the switch off: the
+    multi-year check reads the switch up to 9999 only."""
+    from policyengine_us import Simulation
+
+    people = {"p": _override("public", "year:9999:2", 26_000)}
+    simulation = Simulation(situation=situation(people))
+    paid = simulation.calculate("social_security_retirement", "year:9999:2")
+    assert paid.tolist() == pytest.approx([26_000])
+
+
+def test_an_abolished_multi_year_base_pays_the_default_with_the_switch_on(
+    switched_system,
+):
+    """Core pays an abolished base's default before its stored value, so a
+    base stored for 2029 and 2030 and abolished for them pays zero with the
+    switch on, as a direct read of the base does. Without the abolition the
+    same base raises."""
+    from policyengine_core.reforms import Reform
+
+    from policyengine_us import Simulation
+    from policyengine_us.system import CountryTaxBenefitSystem, system
+
+    switch = "gov.simulation.project_reported_social_security_retirement"
+    abolished = Reform.from_dict(
+        {
+            switch: {"2024-01-01.2100-12-31": True},
+            "gov.abolitions.social_security_retirement_base": {
+                "2029-01-01.2030-12-31": True
+            },
+        },
+        country_id="us",
+    )
+    # Derived from the shared default system where that gives the same
+    # result, as the module's switched-on system is.
+    if system.can_derive_reform_systems():
+        abolished_system = system.derive_reform_system(abolished)
+    else:
+        abolished_system = CountryTaxBenefitSystem(reform=abolished)
+    people = {"p": _override("base", "year:2029:2", 26_000)}
+    simulation = Simulation(
+        situation=situation(people), tax_benefit_system=abolished_system
+    )
+    paid = simulation.calculate("social_security_retirement", "year:2029:2")
+    assert paid.tolist() == pytest.approx([0])
+    simulation = _household(people, True, switched_system)
+    with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
+        simulation.calculate("social_security_retirement", "year:2029:2")
+
+
+def test_a_dataset_column_for_a_neutralized_base_is_no_override(monkeypatch):
+    """Core stores no input for a neutralized variable, so a dataset that
+    sets a base column beside data-year inputs, in a system that neutralizes
+    the base, raises nothing as it loads: core ignores the column and pays
+    the default. The base is marked neutralized for this test only, on the
+    variable core's holder and the checks read, rather than by building a
+    whole reformed system."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(situation=situation({"p": {}}))
+    base = simulation.tax_benefit_system.get_variable("social_security_retirement_base")
+    assert simulation.get_holder("social_security_retirement_base").variable is base
+    monkeypatch.setattr(base, "is_neutralized", True)
+    # Mark the simulation as running over a dataset, as policyengine.py does
+    # before it sets each column.
+    simulation.is_over_dataset = True
+    for name, value in (
+        ("social_security_retirement_data_year", 2024.0),
+        ("social_security_retirement_data_year_reported", 20_000.0),
+    ):
+        simulation.set_input(name, 2029, np.array([value]))
+    with pytest.warns(Warning, match="neutralized"):
+        simulation.set_input("social_security_retirement_base", 2029, np.array([100.0]))
+    assert simulation.calculate("social_security_retirement_base", 2029).tolist() == [0]
+
+
+@pytest.mark.parametrize("claim_months, covered", [(755, True), (756, False)])
+def test_a_claim_up_to_the_last_month_of_the_year_of_age_is_covered(
+    claim_months, covered, switched_system
+):
+    """A record aged 62 in whole years is at most 62 years and 11 months
+    old, 755 months, so a supplied claim at 755 months can have been made
+    and the record is projected. One at 756 months cannot, so the record is
+    not covered and, stored only in data-year form, raises."""
+    people = {
+        "p": {
+            **DATA_YEAR_ONLY,
+            "age": {2029: 62},
+            "social_security_retirement_claim_age_months": {2029: claim_months},
+        }
+    }
+    simulation = _household(people, True, switched_system)
+    if covered:
+        assert simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2029
+        ).tolist() == [True]
+    else:
+        with pytest.raises(ValueError, match="does not cover them"):
+            simulation.calculate("social_security_retirement", 2029)
+
+
 PROJECTION_OUTPUT = "an output of the Social Security"
 
 

@@ -250,8 +250,9 @@ four; nothing re-solves that factor against a smaller total. Outside Stage 1:
   computation year (a record from an earlier data year whose cohort moves
   raises instead, above);
 - records with a calculated source;
-- a supplied claim age outside 62 to 70, or above the record's age in d
-  (a supplied claim age above the age in t leaves a record uncovered).
+- a supplied claim age outside 62 to 70, or after the last month of the
+  record's year of age in d (12 x age + 11 months; one after that month of
+  the age in t leaves a record uncovered).
 
 The early-retirement reduction uses the statutory 5/9 and 5/12 percent a month,
 not the ``reduction_rates`` parameter, so a reform to those rates does not move
@@ -531,13 +532,16 @@ def _switched_years(simulation, period):
     switch turned on during its first year, and an eternity period at its
     start only. ``check_stored_at_use`` passes a request's storage key, so a
     request for a year from January 15 is checked as the calendar year, on
-    January 1."""
+    January 1. Core reads no parameter after the year 9999, so a period that
+    reaches past it is checked up to 9999, whose value a parameter keeps
+    from then on."""
     period = to_period(period)
     if period.unit == ETERNITY:
         return [period] if _switch_on(simulation, period) else []
+    last = min(period.stop.year, date.max.year)
     switched = [
         year
-        for year in range(period.start.year, period.stop.year + 1)
+        for year in range(period.start.year, last + 1)
         if _switch_on(simulation, year)
     ]
     if (
@@ -623,8 +627,9 @@ def check_dataset_input(simulation, name, period):
     for two years of a yearly amount under ``year:2023:2`` itself, so a
     public amount and its reported twin for those years form a pair. An
     override counts in every calendar year its period touches, whatever its
-    unit or length. ``check_stored_at_use`` checks the same inputs again as
-    they are calculated, in a household situation too, where Stage 1 outputs
+    unit or length. An override for a neutralized variable, which core does
+    not store, is none. ``check_stored_at_use`` checks the same inputs again
+    as they are calculated, in a household situation too, where Stage 1 outputs
     and an override beside a data-year input raise the same way.
     """
     if name in PROJECTION_OUTPUTS:
@@ -646,6 +651,13 @@ def check_dataset_input(simulation, name, period):
     # pending store under the keys core will store it under.
     periods[name] |= _stored_keys(simulation.get_holder(name), period)
     public, reported = _PUBLIC_TWINS
+    # Core stores no input for a neutralized variable and pays its default
+    # (``Holder.set_input``, ``Holder.get_array``), so a neutralized override
+    # is none. An abolition is dated, and is judged as the override is
+    # calculated (``check_stored_at_use``).
+    for other in (public, _BASE):
+        if simulation.tax_benefit_system.get_variable(other).is_neutralized:
+            periods[other] = set()
     if _initial_social_security_writes.get() is None:
         overrides = set(periods[public])
     else:
@@ -1354,7 +1366,8 @@ def projection_basis(person, period):
         (supplied_claim >= EARLIEST_CLAIM_MONTHS)
         & (supplied_claim <= LATEST_CLAIM_MONTHS)
     )
-    # No age in d up to the age in t pays a claim at a later age in d.
+    # A record aged a in whole years is at most 12a + 11 months old, the last
+    # month of that year of age, so it cannot have claimed later than that.
     claim_by_now = (supplied_claim == 0) | (supplied_claim <= 12 * age_now + 11)
     covered = (
         (person(f"{PREFIX}_source", period) == SocialSecurityBenefitSource.reported)
@@ -1382,7 +1395,8 @@ def projection_basis(person, period):
         )
     in_range = stored & (year <= t)
     eligibility_then = year - age_then + 62
-    # A record paid in d claimed by the end of its age in d.
+    # A record paid in d claimed by the last month of its year of age in d
+    # (12a + 11 months).
     claimed_by_then = (supplied_claim == 0) | (supplied_claim <= 12 * age_then + 11)
     modeled = (
         in_range

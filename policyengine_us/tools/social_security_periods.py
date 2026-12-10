@@ -91,8 +91,9 @@ def _calculate_social_security_period(self, variable_name, period, original_calc
     except Exception:
         base_abolished = False
     if has_exact_base or base_variable.is_neutralized or base_abolished:
-        if has_exact_base:
-            # An exact multi-year base skips the base formula too.
+        if has_exact_base and not (base_variable.is_neutralized or base_abolished):
+            # An exact multi-year base that core pays skips the base formula
+            # too; a neutralized or abolished one pays core's default.
             _check_compound_retirement(self, variable_name, period)
         # Let Core preserve exact base-input and neutralization precedence.
         amount = CoreSimulation.calculate(self, base_name, period)
