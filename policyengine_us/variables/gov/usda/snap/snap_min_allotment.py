@@ -27,7 +27,6 @@ class snap_min_allotment(Variable):
         relevant_max_allotment = snap.max_allotment.main[snap_region][
             str(min_allotment.relevant_max_allotment_household_size)
         ]
-        # Candidate: us:snap-minimum-allotment-rounding-base
         federal_minimum = (
             np.round(min_allotment.rate * relevant_max_allotment)
             + min_allotment.published_adjustment[snap_region]

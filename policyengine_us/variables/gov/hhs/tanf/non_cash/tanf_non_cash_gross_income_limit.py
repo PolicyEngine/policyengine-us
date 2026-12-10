@@ -50,6 +50,5 @@ class tanf_non_cash_gross_income_limit(Variable):
             rounded_fpg = snap_monthly_income_standard(
                 spm_unit, period, parameters, 1.0
             )
-            # Candidate: us:snap-bbce-income-chart-rounding
             fpg = where(state == "HI", rounded_fpg, fpg)
         return gross_limit * fpg
