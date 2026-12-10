@@ -1,0 +1,13 @@
+description: Arkansas disregards a child family member's earnings under the Transitional Employment Assistance program.
+values:
+  1900-01-01: false
+  2011-12-06: true
+metadata:
+  unit: bool
+  period: month
+  label: Arkansas TEA disregards child earnings
+  reference:
+    - title: 20 CAR § 502-510(a)(4) - Earned income to be disregarded
+      href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52672&subChapterID=230&subPartID=7993&titleID=20
+    - title: "Arkansas DHS Transitional Employment Assistance Policy Manual, section 2341 #page 81-82"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/TEA_MANUAL-10.1.24.pdf#page=81

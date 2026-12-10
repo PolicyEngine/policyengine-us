@@ -1,0 +1,62 @@
+- name: Parent with Pickle Medicaid and zero cash SSI keeps the unearned income disregard.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, medicaid_category: SSI_RECIPIENT, receives_ssi: false, ssi: 0, tanf_gross_unearned_income: 600}
+      child: {age: 10}
+    spm_units: &parent_child_unit
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households: &parent_child_home
+      home: {members: [parent, child], state_code: AR}
+  output:
+    # Disregard $600 of unearned income. Both members remain for the $162 grant.
+    ar_tea_countable_income: 0
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: Ordinary SSI receipt in February does not exempt January income.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, medicaid_category: SSI_RECIPIENT, receives_ssi: {2024-02: true}, tanf_gross_unearned_income: 600}
+      child: {age: 10}
+    spm_units: *parent_child_unit
+    households: *parent_child_home
+  output:
+    # January counts all $600. $600 exceeds $513, so the grant is $0.
+    ar_tea_countable_income: 600
+    ar_tea: 0
+
+- name: Excluded SSI parent has no countable income in August 2018.
+  period: 2018-08
+  input:
+    people:
+      parent: {age: {2018: 35}, receives_ssi: true, tanf_gross_unearned_income: 600}
+      other_parent: {age: {2018: 35}}
+      child: {age: {2018: 10}}
+    spm_units: &historical_unit
+      unit: {members: [parent, other_parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, other_parent, child], state_code: {2018: AR}}
+  output:
+    # Exclude $600 for the SSI parent. Three minus one gives a $162 maximum and grant.
+    ar_tea_maximum_benefit: 162
+    ar_tea_countable_income: 0
+    ar_tea: 162
+
+- name: Excluded SSI parent has no countable income in April 2019.
+  period: 2019-04
+  input:
+    people:
+      parent: {age: {2019: 35}, receives_ssi: true, tanf_gross_unearned_income: 600, tanf_gross_earned_income: 100}
+      other_parent: {age: {2019: 35}}
+      child: {age: {2019: 10}}
+    spm_units: *historical_unit
+    households:
+      home: {members: [parent, other_parent, child], state_code: {2019: AR}}
+  output:
+    # Exclude $600 of other income and $100 of wages. The other two members get $162.
+    ar_tea_maximum_benefit: 162
+    ar_tea_countable_earned_income: 0
+    ar_tea_countable_income: 0
+    ar_tea: 162
