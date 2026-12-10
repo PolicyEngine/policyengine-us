@@ -25058,3 +25058,87 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-fl:ui-base-period-wage-ratio-equality
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Florida claimant whose base-period wages equal exactly 1.5 times high-quarter wages meet the wage test, or must base-period wages exceed 1.5 times high-quarter wages?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. § 443.111(2)(b)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+  - kind: statute
+    citation: Fla. Stat. § 443.091(1)(g)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.091
+  - kind: guidance
+    citation: FloridaCommerce, Reemployment Assistance claimant FAQ, How are my benefits calculated?
+    url: https://www.floridajobs.org/workforce-resources/reemployment-assistance/claimants/claimant-faq
+  - kind: guidance
+    citation: FloridaCommerce, Reviewing Your Notice of Monetary Determination (revised 05.23.2024), page 1
+    url: https://www.floridajobs.org/docs/default-source/reemployment-assistance-center/unemployment/guides/20240523_guide_en_reviewmondet.pdf#page=1
+  readings:
+    statute: Section 443.111(2)(b) requires "Minimum total base period wage credits equal to the high quarter wages multiplied by 1.5, but at least $3,400 in the base period", so equality passes.
+    other: The FAQ says "Total base period gross wages must be more than 1.5x the highest wage quarter", and the monetary determination guide says "Your total base period wages MUST be more than 1.5 x the highest wage quarter."
+  example: A claimant with $8,000 in the high quarter and $12,000 across two base-period quarters has exactly 1.5 times high-quarter wages. The statute makes the claimant eligible for a $275 weekly benefit and a $3,000 maximum benefit amount (25% of $12,000); the FAQ's strict test denies the claim.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12096
+  state: ruled
+  note: The Reemployment Assistance Appeals Commission's precedential order 22-00946 (https://floridajobs.org/docs/default-source/ra-appeals-commission/raac-precedential-orders/22-00946.pdf#page=2) and the Department of Revenue's employer brochure RT-800001 (https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=1) both state the test as at least 1.5 times high-quarter wages, matching the statute.
+- id: us-fl:ui-maximum-benefit-amount-weeks-limit
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Is a Florida claimant's maximum benefit amount the lesser of one-fourth of base-period wages and the $3,300 yearly maximum, or does the weekly benefit times the maximum weeks also limit it?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. § 443.111(5)(b)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+  - kind: guidance
+    citation: FloridaCommerce, Reemployment Assistance claimant FAQ, How are my benefits calculated?
+    url: https://www.floridajobs.org/workforce-resources/reemployment-assistance/claimants/claimant-faq
+  readings:
+    statute: Each eligible individual is entitled to "a total amount of benefits equal to 25 percent of the total wages in his or her base period, not to exceed $6,325 or the product arrived at by multiplying the weekly benefit amount with the number of weeks determined in paragraph (c), whichever is less."
+    other: The FAQ says "Maximum Benefit Amount (MBA) is your total base period wages divided by 4 OR the yearly maximum amount $3300, whichever is less."
+  example: With the monetary determination guide's sample wages ($6,317.03 in the high quarter and $11,794.83 in the base period), the weekly benefit is $242; the statute gives a $2,904 maximum benefit amount (12 × $242) and the FAQ formula $2,948 (one-fourth of base-period wages, rounded down). With four $5,000 quarters the weekly benefit is $192; the statute gives $2,304 (12 × $192) and the FAQ formula $3,300.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12096
+  state: ruled
+  note: FloridaCommerce's own monetary determination guide, page 4 (https://www.floridajobs.org/docs/default-source/reemployment-assistance-center/unemployment/guides/20240523_guide_en_reviewmondet.pdf#page=4), applies the statute's weeks limit to the same sample and concludes "The MBA for this claim would be $2,904." The model's test reproduces that example.
+- id: us-fl:ui-partial-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Florida stop paying a partially unemployed claimant after the maximum number of weeks in § 443.111(5)(c), or does it keep paying reduced weekly benefits until the claimant has received the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. § 443.111(5)(b)-(c)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+  - kind: manual
+    citation: FloridaCommerce, Reemployment Assistance Benefit Rights Information Handbook (version 8.21.2026), You Exhaust Your Benefits, file page 27
+    url: https://www.floridajobs.org/docs/reemployment-assistance-center/unemployment/bri/bri_english.pdf#page=27
+  - kind: guidance
+    citation: FloridaCommerce, Reviewing Your Notice of Monetary Determination (revised 05.23.2024), page 4
+    url: https://www.floridajobs.org/docs/default-source/reemployment-assistance-center/unemployment/guides/20240523_guide_en_reviewmondet.pdf#page=4
+  readings:
+    statute: Section 443.111(5)(c) says "For claims submitted during a calendar year, the duration of benefits is limited to:" twelve weeks at an average unemployment rate at or below 5 percent, which read literally ends payments after 12 paid weeks even when partial payments leave part of the maximum benefit amount unpaid. Section 443.111(5)(b) sizes the total amount and says "These benefits are payable at a weekly rate no greater than the weekly benefit amount."
+    other: The handbook sets the limit in dollars, "If you get this maximum amount of money before your benefit year ends, you cannot collect or file for benefits for the rest of your benefits year." The monetary determination guide divides the maximum benefit amount by the weekly benefit to find that the sample claim is eligible "to receive 12 weeks of full benefits."
+  example: A claimant with a $275 weekly benefit and a $3,300 maximum benefit amount earns $100 a week, so each week pays $233 (275 − (100 − 58)). Over 20 claimed weeks, 19 after the waiting week, a 12-week limit pays $2,796 (12 × $233), while the dollar limit pays $3,300 (19 × $233 = $4,427, capped at the maximum benefit amount).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12096
+  state: ruled
+  note: The text does not settle whether paragraph (c) limits the number of paid weeks or only sets the weeks that size the total in paragraph (b), which pays that total at a weekly rate no greater than the weekly benefit. Under the repository's rule that the administering agency breaks such ties, the model follows FloridaCommerce and caps dollars, not weeks. A totally unemployed claimant gets the same result under either reading, because the maximum benefit amount never exceeds the weekly benefit times the maximum weeks.
