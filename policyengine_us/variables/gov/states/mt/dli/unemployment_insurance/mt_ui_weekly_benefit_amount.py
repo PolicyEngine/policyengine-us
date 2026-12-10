@@ -3,7 +3,9 @@ from policyengine_us.model_api import *
 
 def _whole_units(value, scale):
     # Rescale to whole units (cents, basis points) in float64 and round, so
-    # float32 inputs such as 8,315.79 recover their exact cents.
+    # float32 inputs such as 8,315.79 recover their exact cents. Rates are
+    # held in basis points, so a rate finer than 0.01% would be rounded; every
+    # baseline rate is exact.
     return np.round(np.asarray(value, dtype=np.float64) * scale).astype(np.int64)
 
 

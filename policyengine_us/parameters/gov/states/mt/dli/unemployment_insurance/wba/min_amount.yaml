@@ -20,10 +20,10 @@ values:
   # Department of Labor's January 2025 Significant Provisions (page 3).
   2024-07-01: 217
   # 2025-07-01: Schedule I for 2025 (DLI 2025 rate flyer); 20% x $1,136.67
-  # (SFY 2026 average weekly wage) = $227.334 -> $228. DLI publishes $227.
+  # (SFY 2026 average weekly wage) = $227.334 -> $228. DLI's benefits estimator uses $227.
   2025-07-01: 228
   # 2026-07-01: Schedule I for 2026 (DLI 2026 rate flyer); 20% x $1,192.06
-  # (SFY 2027 average weekly wage) = $238.412 -> $239. DLI publishes $238.
+  # (SFY 2027 average weekly wage) = $238.412 -> $239. DLI's benefits estimator uses $238.
   2026-07-01: 239
 
 metadata:

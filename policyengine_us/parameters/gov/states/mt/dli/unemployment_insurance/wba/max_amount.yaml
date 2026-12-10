@@ -21,7 +21,7 @@ values:
   # (SFY 2026 average weekly wage) = $767.25 -> $767, as DLI publishes.
   2025-07-01: 767
   # 2026-07-01: Schedule I for 2026 (DLI 2026 rate flyer); 67.5% x $1,192.06
-  # (SFY 2027 average weekly wage) = $804.6405 -> $804. DLI publishes $805.
+  # (SFY 2027 average weekly wage) = $804.6405 -> $804. DLI's benefits estimator uses $805.
   2026-07-01: 804
 
 metadata:

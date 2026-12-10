@@ -3,11 +3,17 @@ from policyengine_us.model_api import *
 
 def _whole_units(value, scale):
     # Rescale to whole units (cents, basis points) in float64 and round, so
-    # float32 inputs such as 4,500.03 recover their exact cents.
+    # float32 inputs such as 4,500.03 recover their exact cents. Rates are
+    # held in basis points, so a rate finer than 0.01% would be rounded; every
+    # baseline rate is exact.
     return np.round(np.asarray(value, dtype=np.float64) * scale).astype(np.int64)
 
 
 class mt_ui_monetarily_eligible(Variable):
+    """Montana monetary eligibility under MCA 39-51-2105. The average annual
+    wage read on January 1 is the one set the previous July 1 (see mt_ui for
+    who that affects)."""
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for Montana Unemployment Insurance"

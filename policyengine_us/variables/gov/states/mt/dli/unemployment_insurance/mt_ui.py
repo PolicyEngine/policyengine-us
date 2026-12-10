@@ -47,8 +47,9 @@ class mt_ui(Variable):
     choose. Base period wages are wages paid, as 39-51-2105 requires. ARM
     24.40.809(3) lets DLI consider unpaid wages documented by a notarized
     affidavit; the model does not. In a 2026 run, $4,000 paid over three
-    quarters plus $500 documented as unpaid in a fourth qualifies for nothing
-    here and for $4,104 (18 weeks at $228) if DLI counts the unpaid wages.
+    quarters ($2,000, $1,000 and $1,000) plus $500 documented as unpaid in a
+    fourth qualifies for nothing here and for $4,104 (18 weeks at $228) if DLI
+    counts the unpaid wages.
 
     Residence stands in for the liable state. The model computes Montana UI
     only for people in Montana households, while Montana's liability follows
@@ -88,13 +89,13 @@ class mt_ui(Variable):
       nearest dollar, which can raise the weekly amount by $1.
     - Partial payments keep half dollars, since 39-51-2202 rounds only the
       wages and the one-fourth disregard. DLI's partial benefit calculator
-      rounds the payment to the nearest dollar, a difference of 50 cents a
-      week.
+      rounds the payment to the nearest dollar, a difference of up to 50
+      cents a week.
     - The minimum and maximum are the lowest whole dollar at or above 20% and
       the highest whole dollar at or below 67.5% of the average weekly wage
       ($228 and $767 from July 2025; $239 and $804 from July 2026), so a
-      weekly benefit amount stays within the statutory bounds. DLI publishes
-      $227, $238 and $805, rounded to the nearest dollar.
+      weekly benefit amount stays within the statutory bounds. DLI's benefits
+      estimator uses $227, $238 and $805, rounded to the nearest dollar.
     - Base period wages count only wages paid (see Wages above).
 
     Not modeled: automatic choice between the standard and alternate base
