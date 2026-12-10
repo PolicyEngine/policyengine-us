@@ -24,32 +24,41 @@ class ms_ui(Variable):
     the § 71-5-507 total for one benefit year.
 
     weeks_unemployed counts weeks of unemployment as § 71-5-11 Q defines
-    them. Q(1) is the general rule: weeks with no services and no wages
-    payable, and weeks of less than
-    full-time work with wages payable below the weekly benefit amount plus $40
-    (the amount as adjusted in § 71-5-505). Leave out weeks of voluntary
-    employer payments "in lieu of the worker's regular wages" (full wage
-    replacement), which Q(1) excludes. Q(1) says individuals receiving
-    voluntary payments "of less than their set full weekly wage", and
-    individuals whose weekly hours vary, "resulting in inconsistent weekly
+    them. Under Q(1), these are weeks with no services and no wages payable,
+    and weeks of less than full-time work with wages payable below the weekly
+    benefit amount plus $40 (the amount as adjusted in § 71-5-505). Leave out
+    weeks of voluntary employer payments "in lieu of the worker's regular
+    wages" (full wage replacement), which Q(1) excludes. Q(1) says individuals
+    receiving voluntary payments "of less than their set full weekly wage",
+    and individuals whose weekly hours vary, "resulting in inconsistent weekly
     wages", who receive voluntary payments "for partial wage substitution",
     "may be considered 'unemployed'" but "would be required to report the
     gross amount of the voluntary payments to be treated as wages"; count such
     a week only if it qualifies with those payments included in
-    ms_ui_gross_weekly_earnings. Q(3)-(5) treat official administrative leave
-    separately. A week of employer-designated leave for a specified period,
-    with no apparent permanent separation, is not unemployment when the
-    employee "has received compensation equal to his or her standard
-    compensation" (Q(3)). An employee on such leave who "does not receive full
-    compensation" may be eligible "as partially unemployed for the wages they
-    are missing" (Q(4)) and must "report all compensation received" (Q(5));
-    count such a week and enter the leave pay in ms_ui_gross_weekly_earnings.
-    The earnings input describes one
+    ms_ui_gross_weekly_earnings. The earnings input describes one
     representative week of that unemployment, applied to every claimed week,
     so the waiting week and each paid week carry the same earnings; claims
     whose weeks have different earnings are not modeled. MDES Regulation
     313.00 would also count a full-time week with wages below that amount; see
     the source-conflict candidate us-ms:ui-part-total-unemployment-hours.
+
+    Q(3)-(5) address official administrative leave. S.B. 2124 (2021 Regular
+    Session) § 1 added them, and its § 6 made the act effective July 1, 2021,
+    so they apply from that date. Under Q(3), "Unemployment shall not include
+    administrative leave" for a week in which all of these hold: (a) the
+    employer "has designated their employee as being on official
+    administrative leave"; (b) the leave "is for a specified period of time";
+    (c) "There is no apparent permanent job separation"; and (d) the employee
+    "has received compensation equal to his or her standard compensation".
+    Q(4) is a separate rule: an individual "on official administrative leave,
+    as designated by the employer," who "does not receive full compensation in
+    line with his or her standard hours or salary" "may be eligible for
+    unemployment insurance benefits as partially unemployed for the wages they
+    are missing". Q(4) does not repeat Q(3)'s specified-period and
+    no-separation conditions. Count a week that qualifies under Q(4) in
+    weeks_unemployed and enter the leave pay in ms_ui_gross_weekly_earnings.
+    Q(5): "Any individual on official administrative leave is required to
+    report all compensation received."
 
     Parameters are read on January 1 of the simulated year. Each value is
     dated at its effective date where a source confirms one, or otherwise at
@@ -99,6 +108,8 @@ class ms_ui(Variable):
         "https://mdes.ms.gov/unemployment-claims/claims-information/interstate-claims/",
         "https://mdes.ms.gov/unemployment-faqs/",
         "https://mdes.ms.gov/media/444391/rapidresponseresourcebook_web.pdf#page=23",
+        # S.B. 2124 (2021 Regular Session), sections 1 and 6
+        "https://billstatus.ls.state.ms.us/documents/2021/html/SB/2100-2199/SB2124SG.htm",
     )
 
     def formula(person, period, parameters):

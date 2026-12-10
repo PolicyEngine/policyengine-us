@@ -8,11 +8,11 @@ class ms_ui_weekly_payable(Variable):
     dollar. The formula does not test hours worked: weeks_unemployed counts
     only weeks of unemployment as § 71-5-11 Q defines them (under Q(1), no
     services and no wages payable for the week, or less than full-time work
-    with wages payable below the weekly benefit amount plus $40; under
-    Q(3)-(5), also a week of partly paid official administrative leave), and
-    the earnings input describes one such week. The statute's $40 disregard governs;
-    MDES's 2023 Rapid Response guide describes deducting two-thirds of gross
-    earnings instead (source-conflict candidate
+    with wages payable below the weekly benefit amount plus $40; under Q(4),
+    also a qualifying week of partly paid official administrative leave), and
+    the earnings input describes one such week. The statute's $40 disregard
+    governs; MDES's 2023 Rapid Response guide describes deducting two-thirds
+    of gross earnings instead (source-conflict candidate
     us-ms:ui-partial-earnings-two-thirds).
     """
 
@@ -31,16 +31,16 @@ class ms_ui_weekly_payable(Variable):
 
     def formula(person, period, parameters):
         # § 71-5-505(1): the weekly benefit amount less the part of the week's
-        # wages in excess of $40, computed to the next lower dollar. With a
-        # $100 weekly benefit amount, $140 is the statutory cutoff: a week
-        # with wages of $140 or more is not a week of unemployment under
-        # § 71-5-11 Q(1) and cannot serve as the § 71-5-505(1) waiting week.
-        # Rounding can make the payment zero just below that cutoff: wages of
-        # $139.50 leave $0.50, which rounds down to $0, yet an otherwise eligible week
-        # of less than full-time work at that wage is still a week of
-        # unemployment and can serve as the waiting week. Hours are not tested
-        # here; weeks_unemployed carries the § 71-5-11 Q(1) definition of a
-        # week of unemployment.
+        # wages in excess of $40, computed to the next lower dollar. Under
+        # § 71-5-11 Q(1), with a $100 weekly benefit amount, $140 is the
+        # statutory cutoff: a week with wages of $140 or more is not a week of
+        # unemployment. Rounding can make the payment zero just below that
+        # cutoff: wages of $139.50 leave $0.50, which rounds down to $0, yet an
+        # otherwise eligible week of less than full-time work at that wage is
+        # still a week of unemployment under Q(1) and can serve as the
+        # § 71-5-505(1) waiting week. Hours are not tested here;
+        # weeks_unemployed carries the § 71-5-11 Q definition of a week of
+        # unemployment as a whole.
         # Candidate: us-ms:ui-part-total-unemployment-hours
         p = parameters(period).gov.states.ms.mdes.unemployment_insurance.partial
         weekly_benefit_amount = person("ms_ui_weekly_benefit_amount", period)

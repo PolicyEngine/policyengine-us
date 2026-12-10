@@ -8,9 +8,9 @@ class ms_ui_gross_weekly_earnings(Variable):
     WEEKLY figure: one representative week of unemployment as § 71-5-11 Q
     defines it (under Q(1), no services and no wages payable for the week, or
     less than full-time work with wages payable below the weekly benefit
-    amount plus $40; under Q(3)-(5), also a week of partly paid official
-    administrative leave), applied to every claimed week, the waiting week
-    included. Claims whose weeks have different earnings are not modeled.
+    amount plus $40; under Q(4), also a qualifying week of partly paid
+    official administrative leave), applied to every claimed week, the waiting
+    week included. Claims whose weeks have different earnings are not modeled.
 
     Allocate earnings to weeks by the statute's shift-start rule: "the date of
     commencing a shift shall determine the week for which the earnings are
@@ -25,8 +25,8 @@ class ms_ui_gross_weekly_earnings(Variable):
     required to make are excluded). Include the gross amount of voluntary
     payments for partial wage substitution, which § 71-5-11 Q(1) says are
     reported "to be treated as wages", and the compensation received for a
-    week of partly paid official administrative leave, which Q(5) requires
-    the employee to report. Exclude pay that does not reduce
+    qualifying week of partly paid official administrative leave, which Q(5)
+    requires the individual to report. Exclude pay that does not reduce
     benefits: reserve "inactive duty training" or "unit training assembly"
     pay and jury duty pay (§ 71-5-505(1)), and vacation and holiday pay
     (Regulation 322.00). MDES's earnings-reporting page also tells claimants
