@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    has_parent_ids,
+from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    tax_unit_parent_paths,
+    verified_parent_indices,
 )
 
 
@@ -30,35 +31,26 @@ class mo_tanf_non_parent_caretaker(Variable):
             head_or_spouse & ~is_dependent & person.tax_unit.any(dependent_child)
         )
         non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
-        # 13 CSR 40-2.300(5)(D) admits a needy non-parent caretaker relative
-        # or guardian only "if there are no natural or adoptive parents in
-        # the home", and DSS Manual 0210.005.10 excludes "A legal guardian
-        # or NPCR if a biological or adoptive parent is in the home." Two
-        # signals mark a parent in the home:
-        # - a caretaker not marked as a non-parent, presumed to be a parent
-        #   only for unknown child parent ids, or identified by the parent
-        #   flag, including one who receives SSI (excluded from the unit,
-        #   but still in the home);
-        # - any other member of the tax unit marked as a parent of a
-        #   dependent child, such as an adult daughter claimed as the
-        #   grandparent's dependent. A parent who is a cash-eligible child
-        #   is left out: DSS Manual 0210.005.05 makes the parent the
-        #   caretaker payee "unless that parent is also a cash eligible
-        #   child". A minor parent on SSI is not cash-eligible
-        #   (0210.005.10), so she still counts.
-        # The check covers the tax unit only, so a parent who files a
-        # separate return is not seen.
+        # Under DSS Manual 0210.005.05 and 0210.005.10, a parent in the
+        # home excludes a non-parent caretaker unless the parent is a
+        # cash-eligible child. SSI recipients still count as parents in
+        # the home even though their needs are excluded from the grant.
         is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
         cash_eligible_child = dependent_child & ~is_ssi_recipient
-        parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
-        other_parent = parent & ~cash_eligible_child
-        unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
-        # A known child's ids override the presumed parenthood of an
-        # unmarked head/spouse; retain the proxy only for unknown links.
-        parent_caretaker = caretaker & (parent | person.tax_unit.any(unknown_child))
-        parent_in_home = person.tax_unit.any(
-            (parent_caretaker | other_parent) & ~non_parent
+        unknown_child, tax_unit_parent = tax_unit_parent_paths(
+            person, period, dependent_child
         )
+        parent_caretaker = caretaker & (tax_unit_parent | unknown_child)
+        parent_in_home = person.tax_unit.any(
+            (parent_caretaker | (tax_unit_parent & ~cash_eligible_child)) & ~non_parent
+        )
+        # Check each dependent child's own links so a parent of a child
+        # in another tax unit does not exclude an unrelated caretaker.
+        parent_can_be_payee = ~cash_eligible_child & ~non_parent
+        linked_parent_in_home = np.zeros(person.count, dtype=bool)
+        for parent in verified_parent_indices(person, period.this_year):
+            linked_parent_in_home |= (parent >= 0) & parent_can_be_payee[parent]
+        parent_in_home |= person.tax_unit.any(dependent_child & linked_parent_in_home)
         # DSS Manual 0210.005.35: an NPCR who receives SSI, SSI-SP or SP
         # cannot have their needs and income included. SP receipt is not
         # observable (see mo_tanf_is_assistance_unit_member).

@@ -1,0 +1,5 @@
+Source: https://revisor.mo.gov/main/OneSection.aspx?section=208.040
+Retrieved: 2026-12-01
+Extraction: RSMo §208.040.1(1) age-cutoff excerpt from the official HTML.
+
+Is under the age of eighteen years; or is under the age of nineteen years and a full-time student
