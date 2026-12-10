@@ -1,3 +1,10 @@
+## [2.206.1] - 2026-12-10
+
+### Fixed
+
+- Correct the Minnesota dependent care credit at income cutoffs and apply the 2026 phaseout to the calculated credit.
+
+
 ## [2.206.0] - 2026-12-10
 
 ### Added

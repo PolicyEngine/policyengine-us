@@ -1,0 +1,11 @@
+description: Kansas requires this many unpaid waiting weeks under the Unemployment Insurance program.
+
+values:
+  2021-04-01: 1
+
+metadata:
+  unit: week
+  label: Kansas UI unpaid waiting weeks
+  reference:
+    - title: Kansas Statutes Annotated 44-705
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
