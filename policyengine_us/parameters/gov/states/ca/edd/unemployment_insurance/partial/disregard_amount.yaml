@@ -1,8 +1,8 @@
 description: California disregards the greater of this amount or a share of weekly earnings when calculating the partial weekly benefit under the Unemployment Insurance program.
 
 values:
-  # Verified 2026 baseline; original effective date not established.
-  2026-01-01: 25
+  # Current text of Sections 1252(a)(2) and 1279(a) in force since 1983-01-01.
+  1983-01-01: 25
 
 metadata:
   unit: currency-USD
