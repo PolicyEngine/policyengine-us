@@ -15,10 +15,16 @@ metadata:
       href: https://www.law.cornell.edu/uscode/text/42/1396u-1
     - title: KFF - Medicaid Eligibility for Parents
       href: https://www.kff.org/medicaid/state-indicator/medicaid-income-eligibility-limits-for-parents/
+    - title: New Jersey approved state plan S25 (NJ-13-0011-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=31
+    - title: Florida Statutes § 409.903(1)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/409.903
+    - title: Florida approved state plan S25 (FL-13-0015-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/FL/FL-13-0015-MM1.pdf#page=12
+    - title: Florida DCF ESS Policy Manual § 2030.0201
+      href: https://ffic.myflfamilies.com/manual/2000.pdf#page=11
 # Non-expansion states that use Section 1931 deprivation rules
 AL:
-  2018-01-01: true
-FL:
   2018-01-01: true
 GA:
   2018-01-01: true
@@ -41,7 +47,7 @@ WI:
   2018-01-01: true
 WY:
   2018-01-01: true
-# Expansion states - no deprivation requirement
+# States with no deprivation requirement
 AK:
   2018-01-01: false
 AR:
@@ -58,6 +64,11 @@ DC:
   2018-01-01: false
 DE:
   2018-01-01: false
+# Florida's approved S25 removes the deprivation requirement effective
+# January 1, 2014. DCF § 2030.0201 includes qualifying parents and spouses
+# living together.
+FL:
+  2014-01-01: false
 HI:
   2018-01-01: false
 IA:
@@ -92,8 +103,11 @@ NE:
   2018-01-01: false
 NH:
   2018-01-01: false
+# Sourced: New Jersey's approved S25 "elects to eliminate the requirement
+# that a dependent child must be deprived of parental support or care"
+# (NJ-13-0011-MM1, effective 01/01/2014).
 NJ:
-  2018-01-01: false
+  2014-01-01: false
 NM:
   2018-01-01: false
 NV:

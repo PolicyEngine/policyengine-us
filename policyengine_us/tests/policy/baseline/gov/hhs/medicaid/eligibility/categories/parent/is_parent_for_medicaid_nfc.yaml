@@ -1,0 +1,762 @@
+# New Jersey's approved state plan S25 (NJ-13-0011-MM1) elects the
+# 42 CFR 435.4 paragraph (3) option counting any adult who lives with a
+# dependent child and assumes primary responsibility for the child's care
+# as a caretaker relative, and the 18-year-old full-time student option.
+# The Missouri counterparts, where foster children stay excluded, are in
+# ../is_parent_for_medicaid.yaml.
+
+# Issue 10775: a Household API partner reported this household (an adult
+# with $3,600 of employment income caring for a child in foster care) in
+# New Jersey for 2026; the adult got the adult group, not the parent and
+# caretaker relative group. $3,600 / $21,640 (2026 poverty guideline for
+# two) = 16.6%, at or below New Jersey's 0.34 parent limit and 1.47
+# older-child limit, so the adult is PARENT and the 8-year-old OLDER_CHILD.
+- name: Case 1, New Jersey counts an unrelated adult caring for a foster child as a caretaker.
+  period: 2026
+  input:
+    people:
+      foster_parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 3_600
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [foster_parent, foster_child]
+    households:
+      household:
+        members: [foster_parent, foster_child]
+        state_code: NJ
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+# A grandmother is a caretaker relative by blood under 42 CFR 435.4 in
+# every state; in New Jersey the any-adult election also lifts the foster
+# exclusion that reaches her in Missouri. Part-time work: 20 hours a week
+# at New Jersey's 2026 minimum wage of $15.92 (20 x 52 x 15.92).
+- name: Case 2, New Jersey counts a grandmother fostering her grandchild as a caretaker.
+  period: 2026
+  input:
+    people:
+      grandmother:
+        age: 60
+        is_tax_unit_head: true
+        employment_income: 16_556.8
+      grandchild:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [grandmother, grandchild]
+    households:
+      household:
+        members: [grandmother, grandchild]
+        state_code: NJ
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+
+# An 18-year-old high school senior attending full time. Full-time work at
+# New Jersey's 2026 minimum wage of $15.92 (2,080 x 15.92).
+- name: Case 3, New Jersey counts an 18-year-old full-time student as a dependent child.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 33_113.6
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: NJ
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+
+# The student option needs full-time attendance in secondary school or
+# equivalent training: an 18-year-old who has left school is not a
+# dependent child, so the parent is not a caretaker. Full-time work at
+# New Jersey's 2026 minimum wage of $15.92 (2,080 x 15.92).
+- name: Case 4, New Jersey does not count an 18-year-old who is not a student as a dependent child.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 33_113.6
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student]
+    households:
+      household:
+        members: [parent, non_student]
+        state_code: NJ
+  output:
+    is_parent_for_medicaid_nfc: [false, false]
+
+# Florida State Plan S25 removes the parental deprivation requirement.
+# https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/FL/FL-13-0015-MM1.pdf#page=12
+# DCF ESS Manual section 2030.0201 covers parents and spouses living together.
+# https://ffic.myflfamilies.com/manual/2000.pdf#page=11
+- name: Case 5, Florida covers both married parents with dependent children and zero income.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 0
+        immigration_status: CITIZEN
+      person2:
+        age: 29
+        employment_income: 0
+        immigration_status: CITIZEN
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+      person4:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: FL
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid: [true, true, false, false]
+    is_medicaid_eligible: [true, true, true, true]
+
+# The April 2026 DCF schedule sets the size-four parent limit at $723/month.
+# https://www.myflfamilies.com/documents/Medicaid%20Income%20Limits%20April%202026.pdf
+# Annual earnings of $8,688 yield $724/month in countable income.
+- name: Case 6, Florida married parents meet non-financial criteria above the income limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 8_688
+      person2:
+        age: 29
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: FL
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid:
+      2026-04: [false, false, false, false]
+
+# Issue 11099: each state below checks the 18-year-old full-time student
+# option on its approved state plan S25 page (student_option.yaml lists
+# the transmittal numbers), so a parent living only with an 18-year-old
+# full-time secondary-school student cares for a dependent child. The
+# case tests the non-financial criteria and carries no income.
+- name: Case 7, parents living with an 18-year-old full-time secondary-school student in AK, AZ, CA, CO, CT, DC, DE, HI, IA, ID, LA, MD, ME, MI, MN, MT, NE, NH, NM, NV, NY, OR, PA, RI, SD, UT, VA and VT meet the parent criteria.
+  period: 2026
+  input:
+    people:
+      parent_ak:
+        age: 45
+        is_tax_unit_head: true
+      student_ak:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_az:
+        age: 45
+        is_tax_unit_head: true
+      student_az:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ca:
+        age: 45
+        is_tax_unit_head: true
+      student_ca:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_co:
+        age: 45
+        is_tax_unit_head: true
+      student_co:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ct:
+        age: 45
+        is_tax_unit_head: true
+      student_ct:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_dc:
+        age: 45
+        is_tax_unit_head: true
+      student_dc:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_de:
+        age: 45
+        is_tax_unit_head: true
+      student_de:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_hi:
+        age: 45
+        is_tax_unit_head: true
+      student_hi:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ia:
+        age: 45
+        is_tax_unit_head: true
+      student_ia:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_id:
+        age: 45
+        is_tax_unit_head: true
+      student_id:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_la:
+        age: 45
+        is_tax_unit_head: true
+      student_la:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_md:
+        age: 45
+        is_tax_unit_head: true
+      student_md:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_me:
+        age: 45
+        is_tax_unit_head: true
+      student_me:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mi:
+        age: 45
+        is_tax_unit_head: true
+      student_mi:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mn:
+        age: 45
+        is_tax_unit_head: true
+      student_mn:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mt:
+        age: 45
+        is_tax_unit_head: true
+      student_mt:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ne:
+        age: 45
+        is_tax_unit_head: true
+      student_ne:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_nh:
+        age: 45
+        is_tax_unit_head: true
+      student_nh:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_nm:
+        age: 45
+        is_tax_unit_head: true
+      student_nm:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_nv:
+        age: 45
+        is_tax_unit_head: true
+      student_nv:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ny:
+        age: 45
+        is_tax_unit_head: true
+      student_ny:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_or:
+        age: 45
+        is_tax_unit_head: true
+      student_or:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_pa:
+        age: 45
+        is_tax_unit_head: true
+      student_pa:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ri:
+        age: 45
+        is_tax_unit_head: true
+      student_ri:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_sd:
+        age: 45
+        is_tax_unit_head: true
+      student_sd:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ut:
+        age: 45
+        is_tax_unit_head: true
+      student_ut:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_va:
+        age: 45
+        is_tax_unit_head: true
+      student_va:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_vt:
+        age: 45
+        is_tax_unit_head: true
+      student_vt:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit_ak:
+        members: [parent_ak, student_ak]
+      tax_unit_az:
+        members: [parent_az, student_az]
+      tax_unit_ca:
+        members: [parent_ca, student_ca]
+      tax_unit_co:
+        members: [parent_co, student_co]
+      tax_unit_ct:
+        members: [parent_ct, student_ct]
+      tax_unit_dc:
+        members: [parent_dc, student_dc]
+      tax_unit_de:
+        members: [parent_de, student_de]
+      tax_unit_hi:
+        members: [parent_hi, student_hi]
+      tax_unit_ia:
+        members: [parent_ia, student_ia]
+      tax_unit_id:
+        members: [parent_id, student_id]
+      tax_unit_la:
+        members: [parent_la, student_la]
+      tax_unit_md:
+        members: [parent_md, student_md]
+      tax_unit_me:
+        members: [parent_me, student_me]
+      tax_unit_mi:
+        members: [parent_mi, student_mi]
+      tax_unit_mn:
+        members: [parent_mn, student_mn]
+      tax_unit_mt:
+        members: [parent_mt, student_mt]
+      tax_unit_ne:
+        members: [parent_ne, student_ne]
+      tax_unit_nh:
+        members: [parent_nh, student_nh]
+      tax_unit_nm:
+        members: [parent_nm, student_nm]
+      tax_unit_nv:
+        members: [parent_nv, student_nv]
+      tax_unit_ny:
+        members: [parent_ny, student_ny]
+      tax_unit_or:
+        members: [parent_or, student_or]
+      tax_unit_pa:
+        members: [parent_pa, student_pa]
+      tax_unit_ri:
+        members: [parent_ri, student_ri]
+      tax_unit_sd:
+        members: [parent_sd, student_sd]
+      tax_unit_ut:
+        members: [parent_ut, student_ut]
+      tax_unit_va:
+        members: [parent_va, student_va]
+      tax_unit_vt:
+        members: [parent_vt, student_vt]
+    households:
+      household_ak:
+        members: [parent_ak, student_ak]
+        state_code: AK
+      household_az:
+        members: [parent_az, student_az]
+        state_code: AZ
+      household_ca:
+        members: [parent_ca, student_ca]
+        state_code: CA
+      household_co:
+        members: [parent_co, student_co]
+        state_code: CO
+      household_ct:
+        members: [parent_ct, student_ct]
+        state_code: CT
+      household_dc:
+        members: [parent_dc, student_dc]
+        state_code: DC
+      household_de:
+        members: [parent_de, student_de]
+        state_code: DE
+      household_hi:
+        members: [parent_hi, student_hi]
+        state_code: HI
+      household_ia:
+        members: [parent_ia, student_ia]
+        state_code: IA
+      household_id:
+        members: [parent_id, student_id]
+        state_code: ID
+      household_la:
+        members: [parent_la, student_la]
+        state_code: LA
+      household_md:
+        members: [parent_md, student_md]
+        state_code: MD
+      household_me:
+        members: [parent_me, student_me]
+        state_code: ME
+      household_mi:
+        members: [parent_mi, student_mi]
+        state_code: MI
+      household_mn:
+        members: [parent_mn, student_mn]
+        state_code: MN
+      household_mt:
+        members: [parent_mt, student_mt]
+        state_code: MT
+      household_ne:
+        members: [parent_ne, student_ne]
+        state_code: NE
+      household_nh:
+        members: [parent_nh, student_nh]
+        state_code: NH
+      household_nm:
+        members: [parent_nm, student_nm]
+        state_code: NM
+      household_nv:
+        members: [parent_nv, student_nv]
+        state_code: NV
+      household_ny:
+        members: [parent_ny, student_ny]
+        state_code: NY
+      household_or:
+        members: [parent_or, student_or]
+        state_code: OR
+      household_pa:
+        members: [parent_pa, student_pa]
+        state_code: PA
+      household_ri:
+        members: [parent_ri, student_ri]
+        state_code: RI
+      household_sd:
+        members: [parent_sd, student_sd]
+        state_code: SD
+      household_ut:
+        members: [parent_ut, student_ut]
+        state_code: UT
+      household_va:
+        members: [parent_va, student_va]
+        state_code: VA
+      household_vt:
+        members: [parent_vt, student_vt]
+        state_code: VT
+  output:
+    # Each pair is the parent, then the student, in the order of the
+    # households above.
+    is_parent_for_medicaid_nfc:
+      [
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false
+      ]
+
+# Issue 10775: each state below checks the 42 CFR 435.4 paragraph (3)
+# any-adult option on its approved state plan S25 page
+# (any_adult_option.yaml lists the transmittal numbers), so an unrelated
+# adult caring for a child in foster care is the child's caretaker.
+- name: Case 8, unrelated adults caring for a foster child in Colorado, Delaware, Hawaii, Iowa, Pennsylvania, Rhode Island and Vermont count as caretakers.
+  period: 2026
+  input:
+    people:
+      foster_parent_co:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_co:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_de:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_de:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_hi:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_hi:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_ia:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_ia:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_pa:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_pa:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_ri:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_ri:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_vt:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_vt:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit_co:
+        members: [foster_parent_co, foster_child_co]
+      tax_unit_de:
+        members: [foster_parent_de, foster_child_de]
+      tax_unit_hi:
+        members: [foster_parent_hi, foster_child_hi]
+      tax_unit_ia:
+        members: [foster_parent_ia, foster_child_ia]
+      tax_unit_pa:
+        members: [foster_parent_pa, foster_child_pa]
+      tax_unit_ri:
+        members: [foster_parent_ri, foster_child_ri]
+      tax_unit_vt:
+        members: [foster_parent_vt, foster_child_vt]
+    households:
+      household_co:
+        members: [foster_parent_co, foster_child_co]
+        state_code: CO
+      household_de:
+        members: [foster_parent_de, foster_child_de]
+        state_code: DE
+      household_hi:
+        members: [foster_parent_hi, foster_child_hi]
+        state_code: HI
+      household_ia:
+        members: [foster_parent_ia, foster_child_ia]
+        state_code: IA
+      household_pa:
+        members: [foster_parent_pa, foster_child_pa]
+        state_code: PA
+      household_ri:
+        members: [foster_parent_ri, foster_child_ri]
+        state_code: RI
+      household_vt:
+        members: [foster_parent_vt, foster_child_vt]
+        state_code: VT
+  output:
+    # Each pair is the foster parent, then the foster child, in the order
+    # of the households above.
+    is_child_of_medicaid_caretaker:
+      [
+        false, true, false, true, false, true, false, true, false, true,
+        false, true, false, true
+      ]
+    is_parent_for_medicaid_nfc:
+      [
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false
+      ]
+
+# Iowa's S25 selected no caretaker relative option until IA-15-0005
+# checked the any-adult option effective April 1, 2015. The yearly
+# parameter takes its January 1 value, so 2015 still excludes the foster
+# child and 2016 is the first year the election applies.
+- name: Case 9, Iowa did not count an unrelated adult caring for a foster child as a caretaker in 2015.
+  period: 2015
+  input:
+    people:
+      foster_parent:
+        age: 40
+        is_tax_unit_head: true
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [foster_parent, foster_child]
+    households:
+      household:
+        members: [foster_parent, foster_child]
+        state_code: IA
+  output:
+    is_child_of_medicaid_caretaker: [false, false]
+    is_parent_for_medicaid_nfc: [false, false]
+
+# South Dakota had not adopted the adult group in 2022, so the student
+# option decides coverage: the 18-year-old is a dependent child, which
+# places the parent in the parent and caretaker relative group. Part-time
+# work: 15 hours a week at South Dakota's 2022 minimum wage of $9.95
+# (15 x 52 x 9.95 = $7,761). $7,761 / $18,310 (2022 poverty guideline for
+# two) = 42.4%, at or below South Dakota's 0.57 parent limit and 1.87
+# older-child limit.
+- name: Case 10, a South Dakota parent of an 18-year-old full-time secondary-school student qualifies in the parent group in 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 7_761
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: SD
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+# Colorado's any-adult election places a foster parent in the parent and
+# caretaker relative group, which comes before the adult group in
+# medicaid_category. Part-time work: 15 hours a week at Colorado's 2026
+# minimum wage of $15.16 (15 x 52 x 15.16 = $11,824.80). $11,824.80 /
+# $21,640 (2026 poverty guideline for two) = 54.6%, at or below
+# Colorado's 0.73 parent limit and 1.47 older-child limit.
+- name: Case 11, a Colorado foster parent working part time qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      foster_parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 11_824.8
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [foster_parent, foster_child]
+    households:
+      household:
+        members: [foster_parent, foster_child]
+        state_code: CO
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]

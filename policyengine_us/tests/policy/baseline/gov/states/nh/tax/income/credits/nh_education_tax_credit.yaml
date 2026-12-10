@@ -1,125 +1,103 @@
-- name: In 2013, charitable cash donations = 600_000, charitable non cash donations = 0, the credit amount is 510_000
-  period: 2013
+- name: Ordinary cash gifts do not qualify in 2026
+  period: 2026
   input:
     state_code: NH
-    charitable_cash_donations: 600_000
-    charitable_non_cash_donations: 0
+    employment_income: 50_000
+    charitable_cash_donations: 1_000
   output:
-    nh_education_tax_credit: 510_000
+    nh_education_tax_credit: 0 # No approved scholarship contribution.
+    nh_income_tax: 0
 
-- name: In 2013, charitable cash donations = 0, charitable non cash donations = 600_000, the credit amount is 510_000
-  period: 2013
+- name: Approved scholarship gifts cannot offset unmodeled business taxes
+  period: 2026
   input:
     state_code: NH
-    charitable_cash_donations: 0
-    charitable_non_cash_donations: 600_000
+    employment_income: 50_000
+    charitable_cash_donations: 1_000
+    nh_education_tax_credit_qualified_contributions: 1_000
   output:
-    nh_education_tax_credit: 510_000
+    nh_education_tax_credit: 0 # No modeled liability, despite 1,000 * 85% = 850.
+    nh_income_tax: 0
 
-- name: In 2013, charitable cash donations = 700_000, charitable non cash donations = 0, the credit amount is 510_000
-  period: 2013
+- name: Interest and dividends tax repeal removes the offset in 2025
+  period: 2025
   input:
     state_code: NH
-    charitable_cash_donations: 700_000
-    charitable_non_cash_donations: 0
+    nh_taxable_income: 40_000
+    nh_education_tax_credit_qualified_contributions: 1_000
   output:
-    nh_education_tax_credit: 510_000
+    nh_income_tax_before_credits: 0
+    nh_education_tax_credit: 0
+    nh_income_tax: 0 # No interest and dividends tax from 2025.
 
-- name: In 2013, charitable cash donations = 0, charitable non cash donations = 700_000, the credit amount is 510_000
-  period: 2013
+- name: Ordinary cash and noncash gifts do not offset 2024 tax
+  period: 2024
   input:
     state_code: NH
-    charitable_cash_donations: 0
-    charitable_non_cash_donations: 700_000
-  output:
-    nh_education_tax_credit: 510_000
-
-- name: In 2013, charitable cash donations = 0, charitable non cash donations = 0, the credit amount is 0
-  period: 2013
-  input:
-    state_code: NH
-    charitable_cash_donations: 0
-    charitable_non_cash_donations: 0
+    nh_taxable_income: 20_000
+    charitable_cash_donations: 1_000
+    charitable_non_cash_donations: 1_000
   output:
     nh_education_tax_credit: 0
+    nh_income_tax: 600 # 20,000 * 3% = 600, unchanged.
 
-- name: In 2013, charitable cash donations = 300_000, charitable non cash donations = 300_000, the credit amount is 510_000
+- name: Approved contribution credit is limited to 2024 tax due
+  period: 2024
+  input:
+    state_code: NH
+    nh_taxable_income: 20_000
+    nh_education_tax_credit_qualified_contributions: 1_000
+  output:
+    nh_income_tax_before_credits: 600 # 20,000 * 3% = 600.
+    nh_education_tax_credit: 600 # min(1,000 * 85%, 600) = 600.
+    nh_income_tax_before_refundable_credits: 0
+    nh_refundable_credits: 0
+    nh_income_tax: 0
+
+- name: Approved gift offsets only part of 2024 tax
+  period: 2024
+  input:
+    state_code: NH
+    nh_taxable_income: 40_000
+    charitable_cash_donations: 5_000
+    nh_education_tax_credit_qualified_contributions: 1_000
+  output:
+    nh_income_tax_before_credits: 1_200 # 40,000 * 3% = 1,200.
+    nh_education_tax_credit: 850 # 1,000 * 85% = 850.
+    nh_income_tax: 350 # 1,200 - 850 = 350.
+
+- name: Earlier tax without donations is unchanged
+  period: 2023
+  input:
+    state_code: NH
+    nh_taxable_income: 2_000
+  output:
+    nh_education_tax_credit: 0
+    nh_income_tax: 80 # 2,000 * 4% = 80.
+
+- name: Per taxpayer credit cap
+  period: 2020
+  input:
+    state_code: NH
+    nh_taxable_income: 20_000_000
+    nh_education_tax_credit_qualified_contributions: 700_000
+  output:
+    nh_income_tax_before_credits: 1_000_000 # 20,000,000 * 5%.
+    nh_education_tax_credit: 510_000 # 10% of 5,100,000, below tax due.
+    nh_income_tax: 490_000 # 1,000,000 - 510,000.
+
+- name: No modeled offset for the earlier business-only credit
   period: 2013
   input:
     state_code: NH
-    charitable_cash_donations: 300_000
-    charitable_non_cash_donations: 300_000
+    nh_education_tax_credit_qualified_contributions: 600_000
   output:
-    nh_education_tax_credit: 510_000
+    nh_education_tax_credit: 0 # Model has no BPT or BET.
 
-- name: In 2013, charitable cash donations = 400_000, charitable non cash donations = 400_000, the credit amount is 510_000
-  period: 2013
-  input:
-    state_code: NH
-    charitable_cash_donations: 400_000
-    charitable_non_cash_donations: 400_000
-  output:
-    nh_education_tax_credit: 510_000
-
-- name: In 2012, charitable cash donations = 600_000, charitable non cash donations = 0, the credit amount is 0
+- name: No credit before the program began
   period: 2012
   input:
     state_code: NH
     charitable_cash_donations: 600_000
-    charitable_non_cash_donations: 0
-  output:
-    nh_education_tax_credit: 0
-
-- name: In 2012, charitable cash donations = 0, charitable non cash donations = 600_000, the credit amount is 0
-  period: 2012
-  input:
-    state_code: NH
-    charitable_cash_donations: 0
-    charitable_non_cash_donations: 600_000
-  output:
-    nh_education_tax_credit: 0
-
-- name: In 2012, charitable cash donations = 700_000, charitable non cash donations = 0, the credit amount is 0
-  period: 2012
-  input:
-    state_code: NH
-    charitable_cash_donations: 700_000
-    charitable_non_cash_donations: 0
-  output:
-    nh_education_tax_credit: 0
-
-- name: In 2012, charitable cash donations = 0, charitable non cash donations = 700_000, the credit amount is 0
-  period: 2012
-  input:
-    state_code: NH
-    charitable_cash_donations: 0
-    charitable_non_cash_donations: 700_000
-  output:
-    nh_education_tax_credit: 0
-
-- name: In 2012, charitable cash donations = 0, charitable non cash donations = 0, the credit amount is 0
-  period: 2012
-  input:
-    state_code: NH
-    charitable_cash_donations: 0
-    charitable_non_cash_donations: 0
-  output:
-    nh_education_tax_credit: 0
-
-- name: In 2012, charitable cash donations = 300_000, charitable non cash donations = 300_000, the credit amount is 0
-  period: 2012
-  input:
-    state_code: NH
-    charitable_cash_donations: 300_000
-    charitable_non_cash_donations: 300_000
-  output:
-    nh_education_tax_credit: 0
-
-- name: In 2012, charitable cash donations = 400_000, charitable non cash donations = 400_000, the credit amount is 0
-  period: 2012
-  input:
-    state_code: NH
-    charitable_cash_donations: 400_000
-    charitable_non_cash_donations: 400_000
   output:
     nh_education_tax_credit: 0

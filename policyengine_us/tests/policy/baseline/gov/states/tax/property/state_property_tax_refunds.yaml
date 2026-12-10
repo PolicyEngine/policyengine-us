@@ -238,10 +238,11 @@
           2024: UT
           2025: UT
   output:
-    ut_homeowner_renter_relief: 1_550
-    ut_renters_credit: 950
+    # 10,000 + SSI 7,114 = 17,114: 8.5% of 10,000 rent = 850, + 600 homeowner's.
+    ut_homeowner_renter_relief: 1_450
+    ut_renters_credit: 850
     ut_homeowners_credit: 600
-    state_property_tax_refunds: 950
+    state_property_tax_refunds: 850
 
 - name: North Dakota's primary residence credit lowers the bill and counts in neither total.
   period: 2026
@@ -311,3 +312,27 @@
     ut_renters_credit: 0
     vt_renter_credit: 0
     state_property_tax_refunds: 0
+
+- name: Colorado's Property Tax/Rent/Heat Rebate counts in both benefit totals.
+  period: 2025
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income: 500_000
+    tax_units:
+      tax_unit:
+        members: [adult]
+        co_ptc_rebate: 600
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code: CO
+  output:
+    state_property_tax_refunds: 600
+    household_state_benefits: 600
+    household_benefits: 600
+    spm_unit_benefits: 600

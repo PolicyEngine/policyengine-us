@@ -19,8 +19,10 @@ metadata:
     # Appendix D (PDF page 41) defines Medicare as "measured by the average
     # cost to the government of providing those benefits", with no netting
     # clause.
-    - title: "Congressional Budget Office, The Distribution of Household Income in 2021, Appendixes A and D #page 27,41"
+    - title: "Congressional Budget Office, The Distribution of Household Income in 2021, Appendix A note 3 (Medicare net of offsetting receipts) and Appendix D (social insurance benefits) #page 27,41"
       href: https://www.cbo.gov/system/files/2024-09/60341-income.pdf#page=27
+    - title: Congressional Budget Office, Reconciling the Official Poverty Measure and CBO's Distributional Analysis of Household Income (Medicare benefits net of premiums)
+      href: https://www.cbo.gov/publication/61157
     # "The measure of Medicare benefits in The Distribution of Household
     # Income includes the federal government's average cost per enrollee of
     # providing Medicare, net of premiums paid by enrollees." (Report PDF,

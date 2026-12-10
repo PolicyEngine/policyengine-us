@@ -94,14 +94,12 @@ class ia_ssa(Variable):
         # count as other income, and the eligible couple shares one $20.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         sources = federal.income.sources
-        # Interest and dividends are excluded from income as in
-        # ia_ssa_care_countable_income (20 CFR 416.1124(c)(22)), so they are
-        # not other income here (ia_ssa.yaml Case 63).
-        excluded = p.excluded_unearned_sources
+        # SSI's sources leave out interest and dividends (20 CFR
+        # 416.1124(c)(22)), so they are not other income here (ia_ssa.yaml
+        # Case 63).
         has_other_income = np.zeros(person.count, dtype=bool)
         for source in list(sources.earned) + list(sources.unearned):
-            if source not in excluded:
-                has_other_income = has_other_income | (person(source, period) > 0)
+            has_other_income = has_other_income | (person(source, period) > 0)
         has_other_income = where(
             joint,
             has_other_income | ia_ssa_spouse_value(person, period, has_other_income),
@@ -138,7 +136,7 @@ class ia_ssa(Variable):
         # Medicaid-paid stay, which SSI separates).
         spouse_income = (
             joint
-            | person("is_ssi_spousal_deeming_applies", period.this_year)
+            | person("is_ssi_spousal_deeming_applies_monthly", period)
             | person("ia_ssa_smme_spousal_deeming_applies", period)
             | ia_ssa_smme_spouse_is_sga_applicant(person, period)
         )

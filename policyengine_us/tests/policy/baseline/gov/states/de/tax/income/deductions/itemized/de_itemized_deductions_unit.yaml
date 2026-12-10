@@ -1,0 +1,119 @@
+- name: Delaware carries the federal wagering losses deduction.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    age: 40
+    employment_income: 50_000
+    gambling_winnings: 10_000
+    gambling_losses: 8_000
+    state_code: DE
+  output:
+    adjusted_gross_income: 60_000
+    # 90% of 8,000 from 2026
+    de_itemized_deductions_unit: 7_200
+
+- name: Delaware carries the federal medical and dental expense deduction (PIT-RSA lines 1-4).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    age: 40
+    employment_income: 50_000
+    other_medical_expenses: 20_000
+    state_code: DE
+  output:
+    adjusted_gross_income: 50_000
+    # 20,000 - 7.5% * 50,000 = 16,250
+    medical_expense_deduction: 16_250
+    de_itemized_deductions_unit: 16_250
+
+- name: Delaware medical expense deduction flows into combined-separate proration.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        other_medical_expenses: 20_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # 20,000 - 7.5% * 100,000 = 12,500; prorated 60/40 across head and spouse.
+    medical_expense_deduction: 12_500
+    de_itemized_deductions_unit: 12_500
+    de_itemized_deductions_indv: [7_500, 5_000]
+
+- name: Delaware applies the federal section 68 reduction proportionally in 2026
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+  output:
+    # Federal deductions total $105,000, including $95,000 of gifts after the floor.
+    # The $359,400 bracket excess exceeds $105,000. Delaware keeps 35/37
+    # of its $95,000 deduction after excluding the post-limit state income tax.
+    de_itemized_deductions_unit: 89_864.86
+
+- name: Delaware allows the full itemized amount below the section 68 threshold
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 600_000
+    charitable_cash_donations: 100_000
+  output:
+    # The 0.5% floor reduces the gift by $3,000.
+    de_itemized_deductions_unit: 97_000
+
+- name: Delaware allows the full itemized amount at high income in 2025
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+  output:
+    # Section 68 is suspended and the charitable floor does not apply in 2025.
+    de_itemized_deductions_unit: 100_000
+
+- name: Delaware allocates the reduced gift to the spouse who made it
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 600_000
+      spouse:
+        age: 40
+        employment_income: 400_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # The $231,300 joint bracket excess exceeds $105,000. The spouse gets
+    # 35/37 of the $95,000 allowed after the charitable floor.
+    de_itemized_deductions_unit: 89_864.86
+    de_itemized_deductions_indv: [0, 89_864.86]

@@ -1,0 +1,15 @@
+description: Oregon sets these monthly ongoing ERDC income limits for need groups of two through eight or more.
+values:
+  2015-01-01: null
+  2025-03-01: [5_683, 7_020, 9_306, 9_695, 11_032, 12_564, 12_843]
+  2026-03-01: null
+
+metadata:
+  unit: list
+  period: month
+  label: Oregon ERDC published ongoing monthly income limits
+  reference:
+    - title: Oregon Eligibility Partnership Transmittal OEP-PT-25-004, Table 7
+      href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt25004.pdf#page=7
+    - title: OAR 414-175-0050(1)(b)(B), Income Limits and Copay Amounts
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050

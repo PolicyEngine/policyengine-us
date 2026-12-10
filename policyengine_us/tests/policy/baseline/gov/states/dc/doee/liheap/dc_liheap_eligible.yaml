@@ -1,7 +1,7 @@
 - name: Case 1, household size of 4, eligible.
   period: 2023
   input: 
-    irs_gross_income: 91_000
+    dc_liheap_countable_income: 91_000
     spm_unit_size: 4
     state_code: DC
   output:
@@ -12,9 +12,10 @@
 - name: Case 2, household size of 4, ineligible.
   period: 2023
   input: 
-    irs_gross_income: 92_000
+    dc_liheap_countable_income: 92_000
     spm_unit_size: 4
     state_code: DC
+    snap: 0
   output: 
     dc_liheap_eligible: false
 
@@ -23,7 +24,8 @@
   input:
     state_code: [DC, DC, DC, DC, DC]
     spm_unit_size: [36, 36, 36, 36, 35]
-    irs_gross_income: [212_000, 213_927.99, 213_928, 213_929, 210_000]
+    dc_liheap_countable_income: [212_000, 213_927.99, 213_928, 213_929, 210_000]
+    snap: [0, 0, 0, 0, 0]
   output:
     # 42 U.S.C. 8624(b)(2)(B) bars excluding a household on income below 110%
     # of the poverty guideline. FY2024 uses the 2023 guidelines (LIHEAP IM
@@ -43,7 +45,8 @@
   input:
     state_code: DC
     spm_unit_size: 36
-    irs_gross_income: 215_000
+    dc_liheap_countable_income: 215_000
+    snap: 0
   output:
     # FY2024 uses the 2023 guidelines, so the floor is 213,928. The 2024
     # guidelines would give 110% x (15,060 + 5,380 x 35) = 223,696.
@@ -54,7 +57,8 @@
   input:
     state_code: [DC, DC]
     spm_unit_size: [39, 39]
-    irs_gross_income: [212_244.99, 212_245]
+    dc_liheap_countable_income: [212_244.99, 212_245]
+    snap: [0, 0]
   output:
     # 110% x (13,590 + 4,720 x 38) = 212,245 for 39 people, above the
     # 210,729 FY2023 60% SMI limit (91,225 x 2.31, rounded down).
@@ -65,9 +69,88 @@
   input:
     state_code: [DC, DC]
     spm_unit_size: [2, 2]
-    irs_gross_income: [80_869, 80_870]
+    dc_liheap_countable_income: [80_869, 80_870]
+    snap: [0, 0]
   output:
     # FY2026: 198,211 x 0.6 = 118,926 (rounded down) x 0.68 = 80,869 (rounded
     # down), DOEE's published two-person limit. The unrounded 80,870.09 would
     # admit $80,870.
     dc_liheap_eligible: [true, false]
+
+- name: Case 7, FY2027 limits match DOEE's published table.
+  period: 2027
+  input:
+    state_code: [DC, DC, DC, DC]
+    spm_unit_size: [1, 1, 6, 6]
+    dc_liheap_countable_income: [63_024, 63_025, 159_984, 159_985]
+    snap: [0, 0, 0, 0]
+  output:
+    # FY 2027 table: $63,024 for one person and $159,984 for six. 202,000 x 0.6
+    # = 121,200, times 0.52 = 63,024 and times 1.32 = 159,984.
+    dc_liheap_eligible: [true, false, true, false]
+
+# Plan section 1.6: "A household where at least one member of the household
+# receives a SNAP, TANF, or SSI benefit is categorically eligible for LIHEAP
+# payment assistance."
+- name: Case 8, an SSI recipient's household over the income limit is categorically eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 70_000
+      person2:
+        age: 72
+        # 2026 federal benefit rate: 12 * 994.
+        ssi: 11_928
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap: 0
+        dc_tanf: 0
+        dc_power: 0
+        dc_gac: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: DC
+  output:
+    # 70,000 + 11,928 = 81,928, above the 80,869 two-person limit.
+    dc_liheap_countable_income: 81_928
+    dc_liheap_eligible: true
+
+- name: Case 9, SNAP or TANF receipt replaces the income test.
+  period: 2026
+  input:
+    state_code: [DC, DC, DC]
+    spm_unit_size: [2, 2, 2]
+    dc_liheap_countable_income: [80_870, 80_870, 80_870]
+    snap: [1_200, 0, 0]
+    tanf: [0, 1_200, 0]
+  output:
+    # The third household receives neither and is one dollar over the limit.
+    dc_liheap_eligible: [true, true, false]
+
+- name: Case 10, reported SSI receipt replaces the income test.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        ssi: 0
+        receives_ssi:
+          2026-01: true
+    spm_units:
+      spm_unit:
+        members: [person1]
+        # One dollar over the FY2026 one-person limit of 61,841.
+        dc_liheap_countable_income: 61_842
+        snap: 0
+        tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DC
+  output:
+    dc_liheap_eligible: true

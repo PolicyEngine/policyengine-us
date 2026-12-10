@@ -26,6 +26,8 @@ class medicaid_optional_senior_or_disabled_income_limit(Variable):
         "https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-2-Eligibility-Standards.pdf#page=10",
         "https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/103/04/1/c",
         "https://www.ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=89",
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-72-4-1",
+        "https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19",
     )
 
     def formula(person, period, parameters):
@@ -56,9 +58,47 @@ class medicaid_optional_senior_or_disabled_income_limit(Variable):
         limit_pct = where(is_mo & is_blind_adult, mo_mhabd.blind, limit_pct)
         state_group = person.household("state_group_str", period)
         unit_fpg = fpg(where(is_couple, 2, 1), state_group, period, parameters)
-        # Missouri publishes monthly dollar standards (Appendix J), each the
-        # percentage of the monthly guideline rounded up to the next dollar.
-        mo_monthly_limit = np.ceil(limit_pct * unit_fpg / MONTHS_IN_YEAR)
+        limit = p.income.limit
+        # Some states set the monthly standard in whole dollars: their share
+        # of the monthly guideline rounded down (New Jersey, N.J.A.C.
+        # 10:72-4.1(a)), up (Massachusetts, 130 CMR 520.009(B); Missouri,
+        # MHABD Appendix J) or to the nearest dollar. California and Florida
+        # round the monthly guideline up before they apply the share. A state
+        # at a 100% share with no written rounding rule keeps the cents: 42
+        # U.S.C. 1396a(m)(2)(A) allows no more than 100 percent of the
+        # poverty line, which a rounded-up monthly standard exceeds. Each
+        # amount is fixed at cent precision before it is rounded, so
+        # floating-point noise cannot move an exact whole dollar (as in
+        # medicaid_medically_needy_income_limit).
+        monthly_fpg = unit_fpg / MONTHS_IN_YEAR
+        rounds_guideline = limit.rounds_monthly_guideline_up[state].astype(bool)
+        monthly_fpg = where(
+            rounds_guideline, np.ceil(np.round(monthly_fpg, 2)), monthly_fpg
+        )
+        monthly_fpg_limit = np.round(limit_pct * monthly_fpg, 2)
+        # With no whole-dollar rounding the limit keeps its cents: the share
+        # of the rounded-up monthly guideline where the state rounds that, and
+        # otherwise the share of the annual guideline, which dividing by 12
+        # and multiplying back could move in the last digit.
+        unrounded_limit = where(
+            rounds_guideline,
+            limit_pct * monthly_fpg * MONTHS_IN_YEAR,
+            limit_pct * unit_fpg,
+        )
+        fpg_limit = select(
+            [
+                limit.rounds_monthly_limit_down[state].astype(bool),
+                limit.rounds_monthly_limit_up[state].astype(bool),
+                limit.rounds_monthly_limit_to_nearest[state].astype(bool),
+            ],
+            [
+                np.floor(monthly_fpg_limit) * MONTHS_IN_YEAR,
+                np.ceil(monthly_fpg_limit) * MONTHS_IN_YEAR,
+                # Half a dollar rounds up; np.round would go to the even dollar.
+                np.floor(monthly_fpg_limit + 0.5) * MONTHS_IN_YEAR,
+            ],
+            default=unrounded_limit,
+        )
         # Some states test aged, blind, and disabled people who do not
         # receive SSI against the SSI federal benefit rate itself, a monthly
         # dollar amount for an individual or a couple, rather than a share of
@@ -112,7 +152,7 @@ class medicaid_optional_senior_or_disabled_income_limit(Variable):
         )
         uses_state_standard = p.income.limit.uses_state_standard[state].astype(bool)
         return select(
-            [is_mo, uses_ssi_rate, uses_state_standard],
-            [mo_monthly_limit * MONTHS_IN_YEAR, ssi_rate, state_standard],
-            default=limit_pct * unit_fpg,
+            [uses_ssi_rate, uses_state_standard],
+            [ssi_rate, state_standard],
+            default=fpg_limit,
         )

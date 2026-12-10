@@ -327,6 +327,7 @@
   input:
     state_code: HI
     filing_status: SINGLE
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_total_itemized_deductions: 0
     charitable_cash_donations: 1_500
@@ -340,6 +341,7 @@
   input:
     state_code: HI
     filing_status: JOINT
+    adjusted_gross_income: 90_000
     hi_agi: 90_000
     hi_total_itemized_deductions: 0
     charitable_cash_donations: 3_000
@@ -378,6 +380,7 @@
   input:
     state_code: HI
     filing_status: SINGLE
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_itemized_deductions: 20_000
     charitable_cash_donations: 1_500
@@ -390,6 +393,7 @@
   input:
     state_code: HI
     filing_status: SINGLE
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_itemized_deductions: 8_500
     charitable_cash_donations: 1_500
@@ -429,6 +433,7 @@
     filing_status: SINGLE
     claimed_as_dependent_on_another_return: true
     standard_deduction_worksheet_earned_income: 100
+    adjusted_gross_income: 60_000
     hi_agi: 60_000
     hi_total_itemized_deductions: 0
     charitable_cash_donations: 1_500
@@ -449,3 +454,34 @@
   output:
     charitable_deduction_for_non_itemizers: 0
     hi_deductions: 2_200
+
+- name: Hawaii uses its own 2026 contribution base
+  period: 2026
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000
+    hi_agi: 20_000
+    hi_itemized_deductions: 0
+    charitable_cash_donations: 1_000
+  output:
+    # Federal: min(1,000 gift, 1,000 cap, 60% x 1,000) = 600.
+    charitable_deduction_for_non_itemizers: 600
+    # Hawaii: 8,000 + min(1,000 gift, 1,000 cap, 60% x 20,000) = 9,000.
+    hi_deductions: 9_000
+
+- name: The Hawaii cash ceiling binds below the federal cash ceiling
+  period: 2026
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    employment_income: 20_000
+    hi_agi: 1_000
+    hi_itemized_deductions: 0
+    charitable_cash_donations: 1_000
+  output:
+    # Federal: min(1,000 gift, 1,000 cap, 60% x 20,000) = 1,000.
+    charitable_deduction_for_non_itemizers: 1_000
+    hi_itemizes_effective: false
+    # Hawaii: 8,000 + min(1,000 gift, 1,000 cap, 60% x 1,000) = 8,600.
+    hi_deductions: 8_600

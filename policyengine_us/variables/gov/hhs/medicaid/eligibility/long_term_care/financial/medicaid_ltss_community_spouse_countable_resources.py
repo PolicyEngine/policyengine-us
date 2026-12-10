@@ -10,11 +10,13 @@ class medicaid_ltss_community_spouse_countable_resources(Variable):
     definition_period = MONTH
     default_value = 0
     documentation = (
-        "Texas, Delaware, and Washington derive the community spouse's own current countable "
+        "Modeled states (including Texas, Delaware, Washington, New Jersey, "
+        "Florida, Colorado, Ohio, Oregon, Alabama, Georgia, Indiana, and "
+        "Idaho) derive the community spouse's own current countable "
         "resources from the other person's resource inventory within their "
         "two-person marital unit. Supply each spouse's own "
         "medicaid_ltss_individual_countable_resources rather than a "
-        "pre-attributed community-spouse total. For Texas or Washington "
+        "pre-attributed community-spouse total. For non-Delaware "
         "applicants whose community spouse is outside the simulation, "
         "the singleton marital unit instead reads "
         "medicaid_ltss_non_delaware_community_spouse_countable_resources, "

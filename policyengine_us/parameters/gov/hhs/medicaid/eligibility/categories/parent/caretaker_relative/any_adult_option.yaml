@@ -1,0 +1,388 @@
+description: Whether the state elects the federal option to count any adult who lives with a dependent child and assumes primary responsibility for the child's care as a caretaker relative for the Medicaid parent and other caretaker relative category.
+metadata:
+  unit: bool
+  period: year
+  label: Medicaid parent category caretaker relative any-adult option
+  breakdown:
+    - state_code
+  reference:
+    - title: 42 CFR 435.4 - definition of caretaker relative, paragraph (3)
+      href: https://www.law.cornell.edu/cfr/text/42/435.4
+    - title: Alaska approved state plan S25 (AK 14-004), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=5
+    - title: Alabama approved state plan S25 (AL 14-0005-MM1), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AL/AL-14-0005-MM1.pdf#page=5
+    - title: Arkansas approved state plan S25 (AR 13-15), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-15-MM1.pdf#page=12
+    - title: Arizona approved state plan S25 (AZ-13-0007-MM), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AZ/AZ-13-0007-MM.pdf#page=7
+    - title: California approved state plan S25 (CA-13-0021-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0021.pdf#page=12
+    - title: Colorado approved state plan S25 (CO-13-0045-MM1), any-adult caretaker option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CO/CO-13-0045-MM1.pdf#page=14
+    - title: Connecticut approved state plan S25 (CT-24-0025), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-24-0025.pdf#page=10
+    - title: District of Columbia approved state plan S25 (DC-25-0013), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/medicaid/spa/downloads/DC-25-0013.pdf#page=10
+    - title: Delaware approved state plan S25 (DE-13-0005-MM), any-adult caretaker option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/DE/DE-13-0005-MM.pdf#page=11
+    - title: Florida approved state plan S25 (FL-13-0015-MM1), any-adult caretaker option not selected
+      href: https://ahca.myflorida.com/content/download/7808/file/S25_CMS_Approval_FL-13-0015-MM1-2.pdf#page=1
+    - title: Georgia approved state plan S25 (GA-13-0020-MM1), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
+    - title: Hawaii approved state plan S25 (HI-13-0007-MM1), any-adult caretaker option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=14
+    - title: Iowa approved state plan S25 (IA-15-0005), any-adult caretaker option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-15-0005.pdf#page=4
+    - title: Idaho approved state plan S25 (ID-13-0020-MM), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-13-0020-MM.pdf#page=12
+    - title: Illinois approved state plan S25 (IL-14-0003-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-14-0003-MM1.pdf#page=26
+    - title: Indiana approved state plan S25 (IN-15-0013-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=4
+    - title: Kansas approved state plan S25 (KS-14-0021-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0021.pdf#page=4
+    - title: Kentucky approved state plan S25 (KY-13-0008-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=15
+    - title: Louisiana approved state plan S25 (LA 13-49), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/LA/LA-13-49MM1.pdf#page=16
+    - title: Massachusetts state plan S25 as approved in 2014 (MA-13-0024-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=12
+    - title: 130 CMR 505.002(C)(1)(c)2 - caretaker relative related by blood, adoption, or marriage
+      href: https://www.mass.gov/doc/130-cmr-505000-masshealth-coverage-types-6/download
+    - title: Maryland approved state plan S25 (MD-18-0005), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-18-0005.pdf#page=14
+    - title: Maine approved state plan S25 (ME-14-0016-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-14-0016-MM1.pdf#page=4
+    - title: Michigan approved state plan S25 (MI-13-0100-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MI/MI-13-0100-MM1.pdf#page=23
+    - title: Minnesota approved state plan S25 (MN-13-0027-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM1.pdf#page=12
+    - title: Missouri approved state plan S25 (MO-13-0021-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MO/MO-13-0021.pdf#page=13
+    - title: Mississippi approved state plan S25 (MS-13-0019-MM1), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0019-MM1.pdf#page=13
+    - title: Montana approved state plan S25 (MT-17-0010), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-17-0010.pdf#page=4
+    - title: North Carolina approved state plan S25 (NC-13-0014-MM1), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0014-MM1.pdf#page=9
+    - title: North Dakota approved state plan S25 (ND-13-0017-MM1), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=13
+    - title: Nebraska approved state plan S25 (NE 15-0008), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NE/NE-15-0008.pdf#page=4
+    - title: New Hampshire approved state plan S25 (NH-13-0017-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=12
+    - title: New Jersey approved state plan S25 (NJ-13-0011-MM1), any-adult caretaker option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=31
+    - title: New Mexico approved state plan S25 (NM 13-22 MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=13
+    - title: Nevada approved state plan S25 (NV-15-0002-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+    - title: Nevada Medical Assistance Manual B-110 - list of caretakers ends "An adult with whom the child is living"
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-100_MAGI_Medical_Categories_Mar_17.pdf#page=2
+    - title: New York approved state plan S25 (NY-13-0053-MM1), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0053-MM1.pdf#page=14
+    - title: Ohio approved state plan S25 (OH-16-0030), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-0030.pdf#page=4
+    - title: Oklahoma approved state plan S25 (OK 13-17), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OK/OK-13-17-MM1.pdf#page=13
+    - title: Oregon approved state plan S25 (OR 13-0012-MM), any-adult caretaker option not selected
+      href: https://www.oregon.gov/oha/HSD/Medicaid-Policy/StatePlans/Medicaid-State-Plan.pdf#page=1241
+    - title: Pennsylvania approved state plan S25 (PA-14-0012-MM1), any-adult caretaker option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/PA/PA-14-0012-MM1.pdf#page=15
+    - title: Rhode Island approved state plan S25 (RI-26-0001), any-adult caretaker option checked
+      href: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0001.pdf#page=13
+    - title: South Carolina approved state plan S25 (SC-13-0014-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SC/SC-13-0014-MM1.pdf#page=14
+    - title: South Dakota approved state plan S25 (SD-13-0015-MM), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SD/SD-13-0015-MM.pdf#page=22
+    - title: Tennessee approved state plan S25 (TN-21-0010), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/TN-21-0010.pdf#page=48
+    - title: Texas approved state plan S25 (TX-17-0024), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TX/TX-17-0024.pdf#page=13
+    - title: Utah approved state plan S25 (UT-19-0001), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/UT/UT-19-0001.pdf#page=11
+    - title: Virginia approved state plan S25 (VA-13-0009-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VA/VA-13-0009-MM1.pdf#page=16
+    - title: Vermont approved state plan S25 (VT-21-0002), any-adult caretaker option checked
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/Eligibility-SPAs-6.3.2026.pdf#page=65
+    - title: Washington approved state plan S25 (WA 14-0024), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WA/WA-14-0024-MM.pdf#page=5
+    - title: Wisconsin approved state plan S25 (WI 14-011-MM1), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-14-011-MM1.pdf#page=4
+    - title: West Virginia approved state plan S25 (WV-15-0006), any-adult caretaker option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=6
+    - title: Wyoming approved state plan S25 (WY-22-0004), any-adult caretaker option not selected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WY-22-0004.pdf#page=10
+# Each value is the state's election on its approved state plan page S25
+# (Parents and Other Caretaker Relatives), read from the page image of
+# the amendment in force because the check boxes are not in the PDF text
+# layer. True means the state checks "any adult with whom the child is
+# living and who assumes primary responsibility for the dependent
+# child's care". A state that checks only the domestic partner or other
+# relatives options, or selects no caretaker relative option, is false,
+# and the formula keeps excluding foster children there as a proxy for
+# an unrelated foster placement.
+# Not found marks a state whose page in force could not be obtained; it
+# keeps the election on the last page read.
+# Sourced: Alaska's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (AK 14-004, effective 01/01/2014;
+# unchanged from AK-13-0027-MM1).
+AK:
+  2014-01-01: false
+# Sourced: Alabama's S25 selects no caretaker relative option (AL
+# 14-0005-MM1, effective 07/01/2014; unchanged from AL 13-0021-MM1).
+AL:
+  2014-01-01: false
+# Sourced: Arkansas's S25 selects no caretaker relative option (AR
+# 13-15).
+AR:
+  2014-01-01: false
+# Sourced: Arizona's S25 selects no caretaker relative option
+# (AZ-13-0007-MM).
+AZ:
+  2014-01-01: false
+# Sourced: California's S25 checks the domestic partner and other
+# relatives options and leaves the any-adult option unchecked
+# (CA-13-0021-MM1).
+CA:
+  2014-01-01: false
+# Sourced: Colorado's S25 checks the any-adult option
+# (CO-13-0045-MM1).
+CO:
+  2014-01-01: true
+# Sourced: Connecticut's S25 checks the other relatives option and
+# leaves the any-adult option unchecked (CT-24-0025, effective
+# 10/01/2024; unchanged from CT-14-0001-MM1, CT-15-0050, CT-18-0003
+# and CT-18-0024; CT-19-0028, the page it supersedes, was not found on
+# medicaid.gov). Its other relatives description adds "Legal guardian"
+# and "Individual who has applied for legal guardianship", a narrower
+# group than the any-adult option.
+CT:
+  2014-01-01: false
+# Sourced: District of Columbia's S25 checks the other relatives
+# option and leaves the any-adult option unchecked (DC-25-0013,
+# effective 01/01/2026; unchanged from DC-13-07-MM).
+DC:
+  2014-01-01: false
+# Sourced: Delaware's S25 checks the any-adult option and the domestic
+# partner option (DE-13-0005-MM).
+DE:
+  2014-01-01: true
+# Sourced: Florida's S25 selects no caretaker relative option
+# (FL-13-0015-MM1).
+FL:
+  2014-01-01: false
+# Sourced: Georgia's S25 selects no caretaker relative option
+# (GA-13-0020-MM1).
+GA:
+  2014-01-01: false
+# Sourced: Hawaii's S25 checks the any-adult option (HI-13-0007-MM1).
+HI:
+  2014-01-01: true
+# Sourced: Iowa's S25 selected no caretaker relative option
+# (IA-13-0026-MM1, IA-14-0020-MM1) until IA-15-0005 checked the
+# any-adult option, effective 04/01/2015.
+IA:
+  2014-01-01: false
+  2015-04-01: true
+# Sourced: Idaho's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (ID-13-0020-MM).
+ID:
+  2014-01-01: false
+# Sourced: Illinois's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (IL-14-0003-MM1).
+IL:
+  2014-01-01: false
+# Sourced: Indiana's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (IN-15-0013-MM1, effective
+# 04/01/2015; unchanged from IN-13-001-MM1).
+IN:
+  2014-01-01: false
+# Sourced: Kansas's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (KS-14-0021-MM1, effective
+# 12/01/2014). Its other relatives description adds "any adult (not
+# just those related by blood, half-blood, adoption or marriage) who
+# has legally established a conservatorship, guardianship or
+# custodianship or who has received permission from a parent of the
+# child", a narrower group than the any-adult option.
+KS:
+  2014-01-01: false
+# Sourced: Kentucky's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (KY-13-0008-MM1).
+KY:
+  2014-01-01: false
+# Sourced: Louisiana's S25 selects no caretaker relative option (LA
+# 13-49).
+LA:
+  2014-01-01: false
+# Not found: the Massachusetts page in force. The S25 approved in 2014
+# checks the other relatives option and leaves the any-adult option
+# unchecked (MA-13-0024-MM1). CMS lists of Massachusetts's mandatory
+# groups show that a later page replaced it between 12/12/2019 and
+# 06/01/2023; it is not on medicaid.gov and was not found on mass.gov,
+# so its election is unread. 130 CMR 505.002(C)(1)(c)2, revised
+# 02/13/2026, still requires a caretaker relative to live with
+# children "to whom they are related by blood, adoption, or marriage",
+# so the value stays at the 2014 election.
+MA:
+  2014-01-01: false
+# Sourced: Maryland's S25 selects no caretaker relative option
+# (MD-18-0005, effective 07/01/2018; unchanged from MD-13-0020-MM1).
+MD:
+  2014-01-01: false
+# Sourced: Maine's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (ME-14-0016-MM1, effective
+# 07/01/2014); ME-13-0018-MM1 selected no caretaker relative option.
+ME:
+  2014-01-01: false
+# Sourced: Michigan's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (MI-13-0100-MM1).
+MI:
+  2014-01-01: false
+# Sourced: Minnesota's S25 checks the other relatives option and
+# leaves the any-adult option unchecked (MN-13-0027-MM1).
+MN:
+  2014-01-01: false
+# Sourced: Missouri's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (MO-13-0021-MM1).
+MO:
+  2014-01-01: false
+# Sourced: Mississippi's S25 selects no caretaker relative option
+# (MS-13-0019-MM1).
+MS:
+  2014-01-01: false
+# Sourced: Montana's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (MT-17-0010, effective 07/01/2017;
+# unchanged from MT-13-0042-MM and MT-15-0025).
+MT:
+  2014-01-01: false
+# Sourced: North Carolina's S25 selects no caretaker relative option
+# (NC-13-0014-MM1).
+NC:
+  2014-01-01: false
+# Sourced: North Dakota's S25 selects no caretaker relative option
+# (ND-13-0017-MM1).
+ND:
+  2014-01-01: false
+# Sourced: Nebraska's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (NE 15-0008, effective 11/01/2015;
+# unchanged from NE-13-0027-MM1 and NE 15-0009). Its other relatives
+# description has added caretakers with a court ordered guardianship
+# or conservatorship since NE-13-0027-MM1. NE 15-0008 words it as
+# caretakers who "need not be related by blood, marriage, or adoption,
+# but must have a court ordered guardianship or conservatorship in
+# place and be living with the child", a narrower group than the
+# any-adult option.
+NE:
+  2014-01-01: false
+# Sourced: New Hampshire's S25 checks the other relatives option and
+# leaves the any-adult option unchecked (NH-13-0017-MM1).
+NH:
+  2014-01-01: false
+# Sourced: New Jersey's approved S25 checks "The definition of
+# caretaker relative includes any adult with whom the child is living
+# and who assumes primary responsibility for the dependent child's
+# care" (NJ-13-0011-MM1, approved 02/28/2014, effective 01/01/2014; no
+# later New Jersey amendment replaces the page). N.J.A.C. 10:69,
+# readopted in 2024 for AFDC-related Medicaid, still confines the
+# parent role to listed relatives (10:69-1.5 "Dependent child" and
+# "Parent-person"; 10:69-3.10(a)1); this file follows the approved
+# state plan.
+# Candidate: us-nj:medicaid-caretaker-relative-any-adult until registered.
+NJ:
+  2014-01-01: true
+# Sourced: New Mexico's S25 checks the other relatives option and
+# leaves the any-adult option unchecked (NM 13-22 MM1).
+NM:
+  2014-01-01: false
+# Sourced: Nevada's S25 checks the domestic partner and other
+# relatives options and leaves the any-adult option unchecked
+# (NV-15-0002-MM1, effective 01/01/2015; unchanged from NV-13-0024-MM;
+# the page in force prints that number as 13-0024-MM1). Medical
+# Assistance Manual B-110, April 2025, ends its list of caretakers
+# with "An adult with whom the child is living and who assumes primary
+# responsibility for the dependent child's care", under a lead-in that
+# covers "A relative of a dependent child by blood, adoption, or
+# marriage". The value follows the S25, through which a state elects
+# the option.
+# Candidate: us-nv:medicaid-caretaker-relative-any-adult until registered.
+NV:
+  2014-01-01: false
+# Sourced: New York's S25 selects no caretaker relative option
+# (NY-13-0053-MM1).
+NY:
+  2014-01-01: false
+# Sourced: Ohio's S25 selects no caretaker relative option
+# (OH-16-0030, effective 01/01/2017; unchanged from OH-13-0025,
+# OH-14-0007 and OH-14-0026).
+OH:
+  2014-01-01: false
+# Sourced: Oklahoma's S25 selects no caretaker relative option (OK
+# 13-17).
+OK:
+  2014-01-01: false
+# Sourced: Oregon's S25 selects no caretaker relative option (OR
+# 13-0012-MM), read from the state plan the Oregon Health Authority
+# publishes because medicaid.gov posts no copy of the page.
+OR:
+  2014-01-01: false
+# Sourced: Pennsylvania's S25 checks the any-adult option
+# (PA-14-0012-MM1).
+PA:
+  2014-01-01: true
+# Sourced: Rhode Island's S25 checks the any-adult option (RI-26-0001,
+# effective 01/01/2026; unchanged from RI 13-018).
+RI:
+  2014-01-01: true
+# Sourced: South Carolina's S25 checks the other relatives option and
+# leaves the any-adult option unchecked (SC-13-0014-MM1).
+SC:
+  2014-01-01: false
+# Sourced: South Dakota's S25 selects no caretaker relative option
+# (SD-13-0015-MM).
+SD:
+  2014-01-01: false
+# Sourced: Tennessee's S25 selects no caretaker relative option
+# (TN-21-0010, effective 10/01/2021; unchanged from TN 14-0005).
+TN:
+  2014-01-01: false
+# Sourced: Texas's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (TX-17-0024, effective 08/01/2017;
+# unchanged from TX-14-02-MM1).
+TX:
+  2014-01-01: false
+# Sourced: Utah's S25 selects no caretaker relative option
+# (UT-19-0001, effective 04/01/2019; unchanged from UT-14-0001-MM1 and
+# UT-16-0025).
+UT:
+  2014-01-01: false
+# Sourced: Virginia's S25 checks the other relatives option and leaves
+# the any-adult option unchecked (VA-13-0009-MM1).
+VA:
+  2014-01-01: false
+# Sourced: Vermont's S25 checks the any-adult option (VT-21-0002,
+# effective 01/01/2021; unchanged from VT-13-0002-MM1), read from the
+# eligibility pages the Vermont Agency of Human Services publishes
+# because the file medicaid.gov posted for the amendment holds no
+# state plan pages.
+VT:
+  2014-01-01: true
+# Sourced: Washington's S25 selects no caretaker relative option (WA
+# 14-0024, effective 04/01/2014; unchanged from WA-13-0030-MM).
+WA:
+  2014-01-01: false
+# Sourced: Wisconsin's S25 checks the other relatives option and
+# leaves the any-adult option unchecked (WI 14-011-MM1, effective
+# 04/01/2014; unchanged from WI-13-021-MM1 and WI 14-005).
+WI:
+  2014-01-01: false
+# Sourced: West Virginia's S25 checks the other relatives option and
+# leaves the any-adult option unchecked (WV-15-0006, effective
+# 07/01/2015; unchanged from WV 13-0014-MM1).
+WV:
+  2014-01-01: false
+# Sourced: Wyoming's S25 selects no caretaker relative option
+# (WY-22-0004, effective 04/01/2022; unchanged from WY-13-0008-MM1).
+WY:
+  2014-01-01: false

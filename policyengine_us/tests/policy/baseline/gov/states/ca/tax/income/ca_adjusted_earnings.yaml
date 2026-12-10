@@ -38,3 +38,50 @@
     adjusted_earnings: 0
     # max(4,000 - 5,000, 0) = 0.
     ca_adjusted_earnings: 0
+
+- name: 2025, strike benefits are California earned income for the dependent care credit
+  # FTB 3506 (2025) line 4: "Earned income includes: ... Strike benefits."
+  period: 2025
+  input:
+    strike_benefits: 2_000
+    state_code: CA
+  output:
+    ca_adjusted_earnings: 2_000
+
+- name: 2025, elected IHSS pay is not California earned income for the dependent care credit
+  # R&TC 17052.6(d)(2) limits earned income to "earned income subject to tax
+  # under this part", and FTB 3506 line 4 counts "taxable employee
+  # compensation". California does not tax the excluded pay, and FTB 3506
+  # offers no election to count it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 80_000
+      person2:
+        age: 40
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # The federal election puts the pay on Form 1040 line 1d, so it counts
+    # for the federal credit.
+    adjusted_earnings: [80_000, 20_000, 0]
+    # California: 20,000 - 20,000 = 0 for person2.
+    ca_adjusted_earnings: [80_000, 0, 0]
+    # The lower earner has no California earned income, so the credit is
+    # limited to $0. Counting the pay would give 34% x (20% x 3,000) = 204.
+    ca_cdcc: 0

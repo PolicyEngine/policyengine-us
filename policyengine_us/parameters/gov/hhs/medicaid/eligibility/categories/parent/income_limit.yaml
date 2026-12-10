@@ -13,8 +13,24 @@ metadata:
       href: https://www.macpac.gov/wp-content/uploads/2024/12/EXHIBIT-36.-Medicaid-Income-Eligibility-Levels-as-a-Percentage-of-the-FPL-for-Non-Aged-Non-Disabled-Non-Pregnant-Adults-July-2024.pdf
     - title: MACPAC Exhibit 36, Medicaid Income Eligibility Levels as a Percentage of the FPL (July 2025, data as of January 2025) - Georgia parents/caretakers 26% + 5% MAGI disregard
       href: https://www.macpac.gov/wp-content/uploads/2026/01/EXHIBIT-36.-Medicaid-Income-Eligibility-Levels-as-a-Percentage-of-the-Federal-Poverty-Level-for-Non-Aged-Non-Disabled-Non-Pregnant-Adults-by-State-2025.pdf
-    - title: Medicaid and CHIP Eligibility and Enrollment Policies as of January 2022 | KFF
-      href: https://files.kff.org/attachment/REPORT-Medicaid-and-CHIP-Eligibility-and-Enrollment-Policies-as-of-January-2022.pdf#page=33
+    - title: "Medicaid and CHIP Eligibility and Enrollment Policies as of January 2022 | KFF - Table 4, Section 1931 parent limits for a family of three as a truncated percentage of the 2022 guideline ($23,030), 5-point disregard included (notes 1 and 10) #page 40-41"
+      href: https://files.kff.org/attachment/REPORT-Medicaid-and-CHIP-Eligibility-and-Enrollment-Policies-as-of-January-2022.pdf#page=40
+    - title: "Medicaid and CHIP Eligibility, Enrollment, and Renewal Policies as States Prepare for the Unwinding of the Pandemic-Era Continuous Enrollment Provision | KFF - Table 4, January 2023 Section 1931 parent limits for a family of three as a truncated percentage of the 2023 guideline ($24,860), 5-point disregard included #page 50-51"
+      href: https://files.kff.org/attachment/REPORT-Medicaid-and-CHIP-Eligibility-Enrollment-and-Renewal-Policies-as-States-Prepare-for-the-Unwinding-of-the-Pandemic-Era-Continuous-Enrollment-Provision.pdf#page=50
+    - title: "Basic Medicaid Eligibility chart (updated April 2019) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, $667/month for a family of three under MAGI methodology"
+      href: https://medicaid.ncdhhs.gov/documents/files/basic-medicaid-eligibility-chart-2019-1/open#page=2
+    - title: "Medicaid Eligibility chart (updated April 2024) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, $667/month for a family of three under MAGI methodology"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MEDICAID-ELIGIBILITY.pdf#page=2
+    - title: ARSD 67:46:12:08, Income limit - Parent/caretaker relative | South Dakota Legislature - $796/month for a family of three "plus five percent of the current year's federal poverty guidelines" (41 SDR 7, effective July 29, 2014)
+      href: https://sdlegislature.gov/Rules/Administrative/67:46:12:08
+    - title: South Dakota Expands Medicaid Bringing Health Coverage to More than 52,000 State Residents (June 30, 2023) | CMS - adults aged 19 to 64 under 138% of the guidelines qualify from July 1, 2023
+      href: https://www.cms.gov/newsroom/press-releases/south-dakota-expands-medicaid-bringing-health-coverage-more-52000-state-residents
+    - title: "TennCare Families and Children Manual 015.040, Caretaker Relative MAGI (revised June 11, 2024) - section 4.b, \"The income standard for the Caretaker Relative MAGI category is 100% FPL,\" with the MAGI 5% deduction in the section 4.c budget #page 2-3"
+      href: https://www.tn.gov/content/dam/tn/tenncare/documents/CaretakerRelativeMAGI.pdf#page=2
+    - title: CMS Approves TennCare III Amendment (May 21, 2024) | TennCare - more parents and caregivers qualify for TennCare beginning June 1, 2024
+      href: https://www.tn.gov/tenncare/news/2024/5/21/cms-approves-tenncare-iii-amendment.html
+    - title: "Medicaid and CHIP Eligibility and Enrollment Policies as of January 2021 | KFF - Table 4, Section 1931 parent limits for a family of three as a truncated percentage of the 2021 guideline ($21,960), 5-point disregard included (notes 1 and 10) #page 25-27"
+      href: https://files.kff.org/attachment/Report-Medicaid-and-CHIP-Eligibility-and-Enrollment-Policies-as-of-January-2021-Findings-from-a-50-State-Survey.pdf#page=25
     - title: medicaidscreener.com
       href: https://www.medicaidscreener.com/?p=table
     - title: Medicaid, Children's Health Insurance Program, & Basic Health Program Eligibility Levels
@@ -55,6 +71,10 @@ metadata:
       href: https://www.medicaid.gov/medicaid/spa/downloads/CT-24-0025.pdf#page=2
     - title: Medicaid Income Eligibility Limits for Parents, 2002-2026 | KFF State Health Facts - family of three, 5-point disregard included (May 2024 and January 2025 columns)
       href: https://www.kff.org/affordable-care-act/state-indicator/medicaid-income-eligibility-limits-for-parents/
+    - title: Utah Medicaid State Plan Amendment UT-16-0025, approved March 2017
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/UT/UT-16-0025.pdf#page=7
+    - title: Utah R414-303-4, parent and caretaker relative income standard effective July 2017
+      href: https://rules.utah.gov/publicat/bulletin/2017/20170415/41429.htm
 
 # Most of the states carrying a 2026 entry below set the section 1931
 # parent/caretaker standard as a frozen dollar amount, so its share of the
@@ -109,7 +129,10 @@ DE:
   2021-01-01: 0.92
 FL:
   2018-01-01: 0.34
-  2021-01-01: 0.32
+  # $486/month MNIL = $5,832/year: $5,832 / $21,960 + 0.05 = 0.316, which
+  # KFF's January 2021 Table 4 truncates to 31% (DCF ESS Appendix A-7). The
+  # Florida dollar route replaces this fallback from 2017.
+  2021-01-01: 0.316
   # The $303 standard is dated April 1992 and the $486 MNIL it forms with the
   # $183 standard disregard is dated January 2014 (DCF ESS Appendix A-7), so
   # both held in 2024 and 2025. $486/month = $5,832/year, plus the 5-point
@@ -177,15 +200,18 @@ MO:
 MS:
   2018-01-01: 0.28
   2021-01-01: 0.26
+  # Legacy ratios below serve the Mississippi fallback for household sizes
+  # above 20 and periods outside 2017-2026, including 2027 onward. Sizes 1-20
+  # in 2017-2026 use the separate Mississippi dollar-table route.
   # COE-075 for a household of three, disregard included (MS DOM Appendix
   # A-3): $492/month = $5,904/year in the table effective March 1, 2024, and
   # $495/month = $5,940/year in the table effective March 1, 2025.
-  # $5,904 / $25,820 = 0.229 and $5,940 / $26,650 = 0.223. The State Set
-  # Income Limit is exactly $384 in every table from 2020 to 2026; each
-  # year's figure is $384 plus that year's 5% disregard. The variable is
-  # annual and reads the January 1 value, so each entry applies that year's
-  # March table to the whole year, although in January and February 2024
-  # the 2023 table's $488 (0.227) still applied.
+  # $5,904 / $25,820 = 0.229 and $5,940 / $26,650 = 0.223. Every table from
+  # 2020 to 2026 lists a $384 State Set Income Limit; the combined column
+  # adds that year's 5% disregard. Within 2017-2026,
+  # annual comparisons use each year's March table throughout the modeled year.
+  # These fallback ratios do not establish legal ceilings above size 20 or
+  # from 2027 onward; January/February legal timing also remains unqualified.
   2024-01-01: 0.229
   2025-01-01: 0.223
   # $498/month = $5,976/year, disregard included (MS DOM, eff. 2026-03-01)
@@ -195,7 +221,18 @@ MT:
   2021-01-01: 0.29
 NC:
   2018-01-01: 0.48
-  2021-01-01: 0.45
+  # The MAF parent and caretaker standard is $667/month for a family of three
+  # in both the April 2019 and April 2024 NC DHHS eligibility charts, so it
+  # held from 2021 through 2023. $667/month = $8,004/year, plus the 5-point
+  # MAGI disregard: $8,004 / $21,960 + 0.05 = 0.414 (2021), $8,004 / $23,030
+  # + 0.05 = 0.398 (2022) and $8,004 / $24,860 + 0.05 = 0.372 (2023). KFF's
+  # January Table 4 truncates these to 41%, 39% and 37%. The North Carolina
+  # dollar route (gov.states.nc.ncdhhs.medicaid.parent) applies the MAF-C/N
+  # standard for each household size in 2021-2023, so these family-of-three
+  # entries record KFF's figures rather than set any household's limit.
+  2021-01-01: 0.414
+  2022-01-01: 0.398
+  2023-01-01: 0.372
   2023-12-01: 1.38
 ND:
   2018-01-01: 0.57
@@ -262,13 +299,56 @@ SC:
   # entry at the implementation date rather than restoring a 2021 value.
 SD:
   2018-01-01: 0.62
-  2021-01-01: 0.57
+  # ARSD 67:46:12:08 sets $796/month for a family of three "plus five percent
+  # of the current year's federal poverty guidelines," unchanged since July
+  # 29, 2014. $796/month = $9,552/year: $9,552 / $21,960 + 0.05 = 0.485
+  # (2021), $9,552 / $23,030 + 0.05 = 0.465 (2022) and $9,552 / $24,860 +
+  # 0.05 = 0.434 (2023), which KFF's January Table 4 truncates to 48%, 46%
+  # and 43%. The same standard gives $9,552 / $25,820 + 0.05 = 0.420 (2024),
+  # $9,552 / $26,650 + 0.05 = 0.408 (2025) and $9,552 / $27,320 + 0.05 =
+  # 0.400 (2026). From 2021 the South Dakota dollar route
+  # (gov.states.sd.dss.medicaid.parent) applies the rule's amount for each
+  # family size from 1 to 10; these family-of-three entries remain the limit
+  # only for families of 11 or more, which the rule does not list.
+  # South Dakota expanded Medicaid to adults aged 19 to 64 under 138% of the
+  # guidelines on July 1, 2023 (CMS, June 30, 2023; the adult group's SD
+  # entry). The annual variable reads the January 1 value, so from 2024 a
+  # parent of that age between this limit and 138% falls to the adult group
+  # instead of losing coverage; the 2024-2026 entries only move parents from
+  # the parent group to the adult group.
+  2021-01-01: 0.485
+  2022-01-01: 0.465
+  2023-01-01: 0.434
+  2024-01-01: 0.420
+  2025-01-01: 0.408
+  2026-01-01: 0.400
 TN:
+  # The state dollar schedule overrides this entry from 2018 until June 1,
+  # 2024, so annual calculations use it for 2018 through 2024.
   2018-01-01: 1.06
-  2021-01-01: 1.00
+  # KFF January 2021 Table 4: 93%. The $1,611/month size-three standard
+  # (TN-14-0005, kept by TN-21-0010) = $19,332/year: $19,332 / $21,960 +
+  # 0.05 = 0.930.
+  2021-01-01: 0.93
+  # TennCare III Amendment 5 raised the Caretaker Relative MAGI standard to
+  # 100% FPL from June 1, 2024 (TennCare, May 21, 2024; Manual 015.040), plus
+  # the 5-point MAGI deduction in the manual's budget. The variable is annual
+  # and reads the January 1 value, so 2024 keeps the dollar schedule and 1.05
+  # applies from 2025.
+  2024-06-01: 1.05
 TX:
   2018-01-01: 0.20
-  2021-01-01: 0.19
+  # $230/month C-131.2 one-parent standard = $2,760/year: $2,760 / $21,960
+  # + 0.05 = 0.176, which KFF's January 2021 Table 4 truncates to 17%.
+  # Married adult parents who share a Medicaid household, on a joint return
+  # or as cohabiting spouses filing separately, use the C-131.2 two-parent
+  # column through the Texas dollar route instead of this entry. Unmarried
+  # parents keep this entry, which follows the one-parent column.
+  2021-01-01: 0.176
+  # $2,760 / $23,030 + 0.05 = 0.170 (2022) and $2,760 / $24,860 + 0.05 =
+  # 0.161 (2023); KFF's January Table 4 truncates both to 16%.
+  2022-01-01: 0.170
+  2023-01-01: 0.161
   # The $230/month C-131.2 standard is Revision 15-4, effective October 1,
   # 2015, so it held in 2024 and 2025. $2,760/year plus the 5-point disregard:
   # $2,760 / $25,820 + 0.05 = 0.157 (2024) and $2,760 / $26,650 + 0.05 =
@@ -278,9 +358,15 @@ TX:
   # $230/month + $113.85 disregard = $4,126/year (Texas Works Handbook C-131)
   2026-01-01: 0.151
 UT:
-  2018-01-01: 0.49
+  # Retain the existing backdated value before the 2018 correction.
+  2015-01-01: 0.49
+  # Source conflict: Utah set 55% FPL; CMS's 2018 table reports 44%.
+  # Add the five-point MAGI disregard to Utah's state standard.
+  2018-01-01: 0.60
+  # Utah's household-size dollar schedule overrides the fallback from 2020 onward.
   2021-01-01: 0.46
 VA:
+  # The state dollar schedule overrides this entry in 2018-2020.
   2018-01-01: 0.54
   2021-01-01: 0.54
 VT:
@@ -296,7 +382,13 @@ WV:
   2021-01-01: 0.23
 WY:
   2018-01-01: 0.59
-  2021-01-01: 0.56
+  # $873/month Family Care standard = $10,476/year: $10,476 / $21,960 + 0.05
+  # = 0.527, which KFF's January 2021 Table 4 truncates to 52%.
+  2021-01-01: 0.527
+  # $10,476 / $23,030 + 0.05 = 0.505 (2022) and $10,476 / $24,860 + 0.05 =
+  # 0.471 (2023); KFF's January Table 4 truncates these to 50% and 47%.
+  2022-01-01: 0.505
+  2023-01-01: 0.471
   # Family Care rests on the 1996 AFDC standard (WDH, 2026 Healthcare
   # Coverage Options in Wyoming, footnote 3), so the $873/month held in 2024
   # and 2025. $10,476/year plus the 5-point disregard, as in the 2026 entry:

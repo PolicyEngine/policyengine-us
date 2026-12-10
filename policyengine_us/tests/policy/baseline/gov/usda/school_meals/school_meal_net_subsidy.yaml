@@ -150,3 +150,141 @@
     school_meal_net_subsidy: [0, 1_065.60, 3_196.80]
     free_school_meals: [0, 748.80, 2_246.40]
     reduced_price_school_meals: [0, 316.80, 950.40]
+
+- name: School meal take-up defaults to participation.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [FL, FL, FL]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+    is_in_k12_school: [true, true, true]
+  output:
+    takes_up_school_meals_if_eligible: [true, true, true]
+    school_meal_tier: [FREE, REDUCED, PAID]
+    # Free: (2.37 - 0.39 + 4.43 - 0.42) * 180 = 1,078.20.
+    # Reduced: (2.07 - 0.39 + 4.03 - 0.42) * 180 = 952.20.
+    # Paid: no subsidy above the paid rate, so 0.
+    school_meal_net_subsidy: [1078.2, 952.2, 0]
+    free_school_meals: [1078.2, 0, 0]
+    reduced_price_school_meals: [0, 952.2, 0]
+
+- name: School meal take-up preserves benefits with explicit participation.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [FL, FL, FL]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+    is_in_k12_school: [true, true, true]
+    takes_up_school_meals_if_eligible: [true, true, true]
+  output:
+    school_meal_tier: [FREE, REDUCED, PAID]
+    # Free: (2.37 - 0.39 + 4.43 - 0.42) * 180 = 1,078.20.
+    # Reduced: (2.07 - 0.39 + 4.03 - 0.42) * 180 = 952.20.
+    # Paid: no subsidy above the paid rate, so 0.
+    school_meal_net_subsidy: [1078.2, 952.2, 0]
+    free_school_meals: [1078.2, 0, 0]
+    reduced_price_school_meals: [0, 952.2, 0]
+
+- name: School meal take-up removes benefits when the unit declines participation.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [FL, FL, FL]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+    is_in_k12_school: [true, true, true]
+    takes_up_school_meals_if_eligible: [false, false, false]
+  output:
+    school_meal_tier: [FREE, REDUCED, PAID]
+    # Declining participation removes the free amount:
+    # (2.37 - 0.39 + 4.43 - 0.42) * 180 = 1,078.20.
+    # Declining participation removes the reduced-price amount:
+    # (2.07 - 0.39 + 4.03 - 0.42) * 180 = 952.20.
+    # Declining participation gives zero in every tier.
+    school_meal_net_subsidy: [0, 0, 0]
+    free_school_meals: [0, 0, 0]
+    reduced_price_school_meals: [0, 0, 0]
+
+# A Texas parent earning $100,000 with children aged 8 and 12 is in the paid
+# tier outside the federal pandemic waivers. The model reads rates on
+# January 1, so 2021 uses the SY 2020-21 rates and 2022 the SY 2021-22 rates.
+- name: Federal pandemic waivers give a paid-tier Texas family free meals in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 100_000
+      person2:
+        age: 8
+      person3:
+        age: 12
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    school_meal_tier: FREE
+    school_meal_breakfast_tier: FREE
+    school_meal_lunch_tier: FREE
+    # Breakfast 1.89 - 0.32 = 1.57; lunch 3.51 - 0.33 = 3.18.
+    # (1.57 + 3.18) * 2 children * 180 days = 1,710.
+    school_meal_net_subsidy: 1_710
+    free_school_meals: 1_710
+    reduced_price_school_meals: 0
+
+- name: Federal pandemic waivers give a paid-tier Texas family free meals in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 100_000
+      person2:
+        age: 8
+      person3:
+        age: 12
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    school_meal_tier: FREE
+    # Breakfast 1.97 - 0.33 = 1.64; lunch 3.66 - 0.35 = 3.31.
+    # (1.64 + 3.31) * 2 children * 180 days = 1,782.
+    school_meal_net_subsidy: 1_782
+    free_school_meals: 1_782
+    reduced_price_school_meals: 0
+
+- name: The same Texas family gets no school meal subsidy in 2023, after the waivers ended.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 100_000
+      person2:
+        age: 8
+      person3:
+        age: 12
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    school_meal_tier: PAID
+    school_meal_net_subsidy: 0
