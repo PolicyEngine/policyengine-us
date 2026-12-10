@@ -1,19 +1,99 @@
-# $7,799 is below 1.5 x $5,200 = $7,800.
-- name: just below wage multiple
+# Ala. Code § 25-4-77(a)(6): base-period wages of at least 1.5 x high-quarter
+# wages, and a weekly benefit amount under § 25-4-72 (raw amount above $44.50).
+# Wages are compared in whole cents.
+
+- name: Case 1, base-period wages one dollar below 1.5 x high-quarter wages.
   period: 2026
   input:
     people:
-      claimant:
+      person1:
         al_ui_high_quarter_wages: 5_200
         al_ui_second_high_quarter_wages: 2_600
         al_ui_base_period_wages: 7_799
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui_monetarily_eligible: false}
-# $7,800 meets 1.5 x $5,200 and ($5,200+$2,600)/52=$150.
-- name: at wage multiple
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 7,799 < 1.5 x 5,200 = 7,800.
+    al_ui_monetarily_eligible: false
+
+- name: Case 2, base-period wages exactly 1.5 x high-quarter wages.
   period: 2026
   input:
     people:
-      claimant: {al_ui_high_quarter_wages: 5_200, al_ui_second_high_quarter_wages: 2_600, al_ui_base_period_wages: 7_800}
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui_monetarily_eligible: true}
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 2_600
+        al_ui_base_period_wages: 7_800
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 7,800 >= 7,800; weekly benefit amount (5,200 + 2,600) / 52 = 150 > 0.
+    al_ui_monetarily_eligible: true
+
+- name: Case 3, base-period wages exactly at the multiple in cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_333.34
+        al_ui_second_high_quarter_wages: 1_666.67
+        al_ui_base_period_wages: 5_000.01
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 1.5 x 333,334 cents = 500,001 cents = base-period wages. Weekly benefit
+    # amount 5,000.01 / 52 = 96.15 -> 96 > 0.
+    al_ui_monetarily_eligible: true
+
+- name: Case 4, base-period wages one cent below the multiple.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 3_333.34
+        al_ui_second_high_quarter_wages: 1_666.67
+        al_ui_base_period_wages: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 500,000 cents < 500,001 cents.
+    al_ui_monetarily_eligible: false
+
+- name: Case 5, the wage multiple is met but the raw weekly amount is only $44.50.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 1_157
+        al_ui_second_high_quarter_wages: 1_157
+        al_ui_base_period_wages: 3_471
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 3,471 >= 1.5 x 1,157 = 1,735.50, but 2,314 / 52 = 44.50 gives no weekly
+    # benefit amount, so the claimant does not qualify under § 25-4-72.
+    al_ui_monetarily_eligible: false
+
+- name: Case 6, no wage inputs.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 0 >= 1.5 x 0 holds, but the weekly benefit amount is 0.
+    al_ui_monetarily_eligible: false

@@ -1,16 +1,158 @@
-# min(14 x $200 = $2,800, $9,000 / 4 = $2,250) = $2,250.
-period: 2026
-input:
-  people:
-    claimant:
-      age: 40
-      al_ui_high_quarter_wages: 5_200
-      al_ui_second_high_quarter_wages: 5_200
-      al_ui_base_period_wages: 9_000
-      al_ui_quarters_with_wages: 3
-      weeks_unemployed: 20
-  households:
-    household:
-      members: [claimant]
-      state_code: AL
-output: {al_ui_maximum_benefit_amount: 2_250}
+# Ala. Code § 25-4-74(a): maximum benefit amount = the lesser of
+# al_ui_max_weeks x WBA and one fourth of base-period wages, computed to the
+# nearest dollar (an exact 50 cents rounds up). In 2026 the state's average
+# unemployment rate is July-September 2025 = (3.0 + 2.9 + 2.8) / 3 = 2.9%,
+# below 7.0% -> 14 weeks.
+# Unless noted: high and second-high quarters $5,200 each -> WBA 10,400 / 52
+# = $200, so 14 x $200 = $2,800.
+
+- name: Case 1, one fourth of base-period wages binds.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 9_000
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # Eligible: 9,000 >= 1.5 x 5,200 = 7,800. min(2,800, 9,000 / 4 = 2,250) = 2,250.
+    al_ui_maximum_benefit_amount: 2_250
+
+- name: Case 2, fourteen times the weekly benefit amount binds.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 15_600
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # min(2,800, 15,600 / 4 = 3,900) = 2,800.
+    al_ui_maximum_benefit_amount: 2_800
+
+- name: Case 3, a quarter-dollar fraction rounds down.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 9_001
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 9,001 / 4 = 2,250.25 -> 2,250.
+    al_ui_maximum_benefit_amount: 2_250
+
+- name: Case 4, an exact 50-cent fraction rounds up.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 9_002
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 9,002 / 4 = 2,250.50. Section 25-4-74(a) says "nearest multiple of one
+    # dollar" without a tie rule; the model rounds an exact 50 cents up -> 2,251.
+    al_ui_maximum_benefit_amount: 2_251
+
+- name: Case 5, a three-quarter-dollar fraction rounds up.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 9_003
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 9,003 / 4 = 2,250.75 -> 2,251.
+    al_ui_maximum_benefit_amount: 2_251
+
+- name: Case 6, maximum weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 10_400
+        al_ui_second_high_quarter_wages: 10_400
+        al_ui_base_period_wages: 31_200
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # WBA min(20,800 / 52 = 400, 275) = 275. min(14 x 275 = 3,850, 31,200 / 4
+    # = 7,800) = 3,850.
+    al_ui_maximum_benefit_amount: 3_850
+
+- name: Case 7, the source-conflict candidate's example.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 2_613
+        al_ui_second_high_quarter_wages: 2_613
+        al_ui_base_period_wages: 5_300
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # WBA 5,226 / 52 = 100.50 -> 100 (the 50-cent fraction drops). Eligible:
+    # 5,300 >= 1.5 x 2,613 = 3,919.50. min(14 x 100 = 1,400, 5,300 / 4 =
+    # 1,325) = 1,325 (candidate us-al:ui-maximum-benefit-amount).
+    al_ui_weekly_benefit_amount: 100
+    al_ui_maximum_benefit_amount: 1_325
+
+- name: Case 8, a monetarily ineligible claimant has no maximum benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 2_600
+        al_ui_base_period_wages: 7_799
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 7,799 < 1.5 x 5,200 = 7,800 -> ineligible -> 0.
+    al_ui_maximum_benefit_amount: 0
+
+- name: Case 9, 2027 uses July-September 2026, also 14 weeks.
+  period: 2027
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 15_600
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # (3.4 + 3.4 + 3.5) / 3 = 3.4333% < 7.0% -> 14. min(14 x 200 = 2,800,
+    # 15,600 / 4 = 3,900) = 2,800.
+    al_ui_max_weeks: 14
+    al_ui_maximum_benefit_amount: 2_800

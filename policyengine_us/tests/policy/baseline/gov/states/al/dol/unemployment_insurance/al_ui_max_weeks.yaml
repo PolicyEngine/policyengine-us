@@ -1,15 +1,97 @@
-period: 2026
-input:
-  people:
-    claimant:
-      age: 40
-      al_ui_high_quarter_wages: 5_200
-      al_ui_second_high_quarter_wages: 5_200
-      al_ui_base_period_wages: 15_600
-      al_ui_quarters_with_wages: 3
-      weeks_unemployed: 20
-  households:
-    household:
-      members: [claimant]
-      state_code: AL
-output: {al_ui_max_weeks: 14}
+# Ala. Code § 25-4-74(a): 14 times the WBA at a state average unemployment rate
+# at or below 6.5%, one more for each completed 0.5 point above 6.5%, and 20 at
+# 9.5% or more. § 25-4-74(d): the average of the most recent third calendar
+# quarter's seasonally adjusted monthly rates; the model reads the quarter
+# published by January 1.
+#
+# Each distinct parameter override makes policyengine-core build and cache a
+# separate tax-benefit system for the test process, so the Alabama tests keep
+# to four distinct override values (0.069, 0.07, 0.0949, 0.095).
+
+- name: Case 1, 2026 uses July-September 2025.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # (3.0 + 2.9 + 2.8) / 3 = 2.9% < 7.0% -> 14.
+    al_ui_max_weeks: 14
+
+- name: Case 2, 2027 uses July-September 2026.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # (3.4 + 3.4 + 3.5) / 3 = 3.4333% < 7.0% -> 14.
+    al_ui_max_weeks: 14
+
+- name: Case 3, a rate above 6.5% short of a full 0.5 point stays at 14.
+  period: 2026
+  input:
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.069
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 6.9% is 0.4 point above 6.5%, no completed 0.5-point increase -> 14.
+    al_ui_max_weeks: 14
+
+- name: Case 4, the first completed 0.5 point adds a week.
+  period: 2026
+  input:
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.07
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 7.0% = 6.5% + 0.5 -> 14 + 1 = 15.
+    al_ui_max_weeks: 15
+
+- name: Case 5, just below the 9.5% maximum.
+  period: 2026
+  input:
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.0949
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 9.49% has five completed 0.5-point increases above 6.5% -> 19.
+    al_ui_max_weeks: 19
+
+- name: Case 6, a rate of 9.5% reaches 20.
+  period: 2026
+  input:
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.095
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # "equals or exceeds 9.5 percent" -> 20.
+    al_ui_max_weeks: 20

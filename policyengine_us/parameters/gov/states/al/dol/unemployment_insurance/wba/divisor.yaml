@@ -1,12 +1,25 @@
-description: Alabama divides the sum of the two highest-quarter wages by this divisor to determine the weekly benefit amount under Unemployment Insurance.
+description: Alabama divides the sum of wages in the two highest base-period quarters by this number to compute the weekly benefit amount under the Unemployment Insurance program.
+
 values:
-  2020-01-01: 52
+  # Ala. Code § 25-4-72(b): one twenty-sixth of the average of the wages in the
+  # two highest base-period quarters, which equals their sum divided by 52.
+  # Act 2019-204 replaced "equal to one twenty-sixth of the average" with
+  # "based on an equal division of the current weeks compensated" from January
+  # 1, 2020; Act 2021-6 (HB 169) restored the one twenty-sixth text effective
+  # July 1, 2021. U.S. DOL's Significant Provisions lists one twenty-sixth of
+  # the average of the two highest quarters in January 2020 and July 2026.
+  2021-07-01: 52
+
 metadata:
   unit: /1
   period: year
-  label: Alabama UI weekly benefit divisor
+  label: Alabama UI weekly benefit amount divisor
   reference:
-    - title: Code of Alabama 1975, Section 25-4-72
+    - title: Code of Alabama 1975, Section 25-4-72(b)
       href: https://alaleg.gov/code-of-alabama?section=25-4-72
-    - title: Alabama Department of Workforce, Unemployment FAQ
-      href: https://workforce.alabama.gov/unemployment/faq/
+    - title: "Alabama Act 2021-6 (HB 169, 2021 Regular Session), enrolled, amending Section 25-4-72 #page 10,13"
+      href: https://alaleg.gov/files/pdf/SearchableInstruments/2021RS/PrintFiles/HB169-Enr.pdf#page=10
+    - title: "Alabama Act 2019-204 (SB 193, 2019 Regular Session), enrolled, amending Section 25-4-72 #page 2,28"
+      href: https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=2
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, effective July 2026
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=1

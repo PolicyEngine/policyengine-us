@@ -1,12 +1,22 @@
-description: Alabama requires base-period wages to equal at least this multiple of high-quarter wages under Unemployment Insurance.
+description: Alabama requires base-period wages of at least this multiple of high-quarter wages under the Unemployment Insurance program.
+
 values:
+  # Ala. Code § 25-4-77(a)(6). The test predates 2020 and its enactment date is
+  # unverified; January 1, 2020 marks the start of parameter coverage, when Act
+  # 2019-204 set the current weekly benefit maximum and duration schedule. U.S.
+  # DOL's Significant Provisions effective January 2020 lists 1½ x HQW.
   2020-01-01: 1.5
+
 metadata:
   unit: /1
   period: year
-  label: Alabama UI base-period wage multiple
+  label: Alabama UI base-period wage multiple of high-quarter wages
   reference:
-    - title: Code of Alabama 1975, Section 25-4-77
+    - title: Code of Alabama 1975, Section 25-4-77(a)(6)
       href: https://alaleg.gov/code-of-alabama?section=25-4-77
     - title: Alabama Department of Workforce, Unemployment FAQ
       href: https://workforce.alabama.gov/unemployment/faq/
+    - title: "Alabama Department of Workforce, Benefit Rights and Responsibilities: A Handbook for Alabama Unemployment Compensation Claimants (Revised 10-2025)"
+      href: https://adol.alabama.gov/wp-content/uploads/2024/07/2025-11-Online-BRI-Eng-Lrg-Font.pdf#page=12
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, effective January 2020
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2020.pdf#page=1

@@ -1,21 +1,137 @@
-# Raw $44.50 is not in excess of the statutory floor.
-- name: floor boundary
+# Ala. Code § 25-4-72(b): weekly benefit amount = (high quarter + second-high
+# quarter) / 52, with no amount when that is not in excess of $44.50 ((b)(2)),
+# fractions above 50 cents rounded up and 50 cents or less dropped ((b)(1)),
+# and a $275 maximum ((b)(5)). The amount does not depend on eligibility.
+
+- name: Case 1, raw amount exactly $44.50 gives no weekly benefit amount.
   period: 2026
   input:
-    people: {claimant: {al_ui_high_quarter_wages: 1_157, al_ui_second_high_quarter_wages: 1_157}}
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui_weekly_benefit_amount: 0}
-# $45.50 drops to $45 because exact half-dollar ties round down.
-- name: half dollar rounds down
+    people:
+      person1:
+        al_ui_high_quarter_wages: 1_157
+        al_ui_second_high_quarter_wages: 1_157
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # (1,157 + 1,157) / 52 = 2,314 / 52 = 44.50, not in excess of 44.50 -> 0.
+    al_ui_weekly_benefit_amount: 0
+
+- name: Case 2, raw amount one cent of quarterly wages above $44.50 rounds up to $45.
   period: 2026
   input:
-    people: {claimant: {al_ui_high_quarter_wages: 1_183, al_ui_second_high_quarter_wages: 1_183}}
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui_weekly_benefit_amount: 45}
-# ($10,400+$10,400)/52=$400, capped at $275.
-- name: maximum
+    people:
+      person1:
+        al_ui_high_quarter_wages: 1_157.01
+        al_ui_second_high_quarter_wages: 1_157
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 2,314.01 / 52 = 44.5002 > 44.50; fraction 0.5002 > 0.50 -> 45.
+    al_ui_weekly_benefit_amount: 45
+
+- name: Case 3, an exact 50-cent fraction is dropped.
   period: 2026
   input:
-    people: {claimant: {al_ui_high_quarter_wages: 10_400, al_ui_second_high_quarter_wages: 10_400}}
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui_weekly_benefit_amount: 275}
+    people:
+      person1:
+        al_ui_high_quarter_wages: 1_183
+        al_ui_second_high_quarter_wages: 1_183
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 2,366 / 52 = 45.50; a fraction of 50 cents or less drops -> 45.
+    al_ui_weekly_benefit_amount: 45
+
+- name: Case 4, a fraction above 50 cents rounds up.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 1_183.26
+        al_ui_second_high_quarter_wages: 1_183.26
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 2,366.52 / 52 = 45.51 -> 46.
+    al_ui_weekly_benefit_amount: 46
+
+- name: Case 5, raw amount exactly $274.50 drops to $274, under the maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 7_137
+        al_ui_second_high_quarter_wages: 7_137
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 14,274 / 52 = 274.50 -> 274 (not more than 274.50, so (b)(5) does not apply).
+    al_ui_weekly_benefit_amount: 274
+
+- name: Case 6, raw amount just above $274.50 reaches the $275 maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 7_137.26
+        al_ui_second_high_quarter_wages: 7_137.26
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 14,274.52 / 52 = 274.51 -> 275.
+    al_ui_weekly_benefit_amount: 275
+
+- name: Case 7, high wages are capped at $275.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 10_400
+        al_ui_second_high_quarter_wages: 10_400
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 20,800 / 52 = 400 -> min(400, 275) = 275.
+    al_ui_weekly_benefit_amount: 275
+
+- name: Case 8, unequal top quarters are averaged.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 6_000
+        al_ui_second_high_quarter_wages: 4_400
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # One twenty-sixth of the average: ((6,000 + 4,400) / 2) / 26 = 5,200 / 26 = 200.
+    al_ui_weekly_benefit_amount: 200
+
+- name: Case 9, no wages give no weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    al_ui_weekly_benefit_amount: 0

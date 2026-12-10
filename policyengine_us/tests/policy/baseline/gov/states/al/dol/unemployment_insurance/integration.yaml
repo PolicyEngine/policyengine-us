@@ -1,21 +1,171 @@
-# Minimum-paying claim: raw $45, 3 weeks less waiting = 2 x $45 = $90.
-- name: minimum full claim
+# Full Alabama UI households, 2026 unless noted. The state's average
+# unemployment rate for 2026 is July-September 2025 = 2.9% -> 14 weeks.
+
+- name: Case 1, maximum weekly benefit amount with no earnings.
   period: 2026
   input:
-    people: {claimant: {al_ui_high_quarter_wages: 1_170, al_ui_second_high_quarter_wages: 1_170, al_ui_base_period_wages: 3_510, weeks_unemployed: 3}}
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui: 90}
-# Maximum WBA: 14 x $275 = $3,850 account cap.
-- name: maximum claim
+    people:
+      person1:
+        age: 45
+        al_ui_high_quarter_wages: 10_400
+        al_ui_second_high_quarter_wages: 10_400
+        al_ui_base_period_wages: 31_200
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # WBA min(20,800 / 52 = 400, 275) = 275; eligible (31,200 >= 15,600).
+    al_ui_weekly_benefit_amount: 275
+    al_ui_monetarily_eligible: true
+    al_ui_max_weeks: 14
+    # MBA min(14 x 275 = 3,850, 31,200 / 4 = 7,800) = 3,850.
+    al_ui_maximum_benefit_amount: 3_850
+    al_ui_weekly_payable: 275
+    # min(19 x 275 = 5,225, 3,850) = 3,850.
+    al_ui: 3_850
+
+- name: Case 2, minimum weekly benefit amount.
   period: 2026
   input:
-    people: {claimant: {al_ui_high_quarter_wages: 10_400, al_ui_second_high_quarter_wages: 10_400, al_ui_base_period_wages: 31_200, weeks_unemployed: 20}}
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui: 3_850}
-# Earnings of $100 make weekly payable $167; 30 less waiting exceeds 14 weeks but reaches the $2,800 account cap.
-- name: partial long claim
+    people:
+      person1:
+        age: 22
+        al_ui_high_quarter_wages: 1_170
+        al_ui_second_high_quarter_wages: 1_170
+        al_ui_base_period_wages: 3_510
+        weeks_unemployed: 3
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 2,340 / 52 = 45.00 > 44.50 -> WBA 45; eligible (3,510 >= 1,755).
+    al_ui_weekly_benefit_amount: 45
+    # MBA min(14 x 45 = 630, 3,510 / 4 = 877.50) = 630.
+    al_ui_maximum_benefit_amount: 630
+    # 3 - 1 waiting week = 2 paid weeks: 2 x 45 = 90.
+    al_ui: 90
+
+- name: Case 3, two claimants in one household, and a child with no claim.
   period: 2026
   input:
-    people: {claimant: {al_ui_high_quarter_wages: 5_200, al_ui_second_high_quarter_wages: 5_200, al_ui_base_period_wages: 15_600, al_ui_gross_weekly_earnings: 100, weeks_unemployed: 30}}
-    households: {household: {members: [claimant], state_code: AL}}
-  output: {al_ui: 2_800}
+    people:
+      person1:
+        age: 40
+        al_ui_high_quarter_wages: 10_400
+        al_ui_second_high_quarter_wages: 10_400
+        al_ui_base_period_wages: 31_200
+        weeks_unemployed: 14
+      person2:
+        age: 38
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 18_000
+        al_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+      person3:
+        age: 8
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: AL
+  output:
+    # person1: WBA 275, MBA 3,850; 13 paid weeks: min(13 x 275 = 3,575, 3,850).
+    # person2: WBA 200, MBA min(2,800, 18,000 / 4 = 4,500) = 2,800; payable
+    # 200 - (100 - 66.67) = 166.67 -> 167; 9 paid weeks: 9 x 167 = 1,503.
+    # person3: no wages -> ineligible -> 0.
+    al_ui_weekly_payable: [275, 167, 0]
+    al_ui: [3_575, 1_503, 0]
+
+- name: Case 4, a partial claimant runs past 14 weeks to the maximum benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 15_600
+        al_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # Payable 167; MBA min(2,800, 3,900) = 2,800; min(29 x 167 = 4,843, 2,800).
+    al_ui: 2_800
+
+- name: Case 5, Alabama UI counts as unemployment compensation when none is reported.
+  period: 2026
+  input:
+    age: 35
+    state_code: AL
+    employment_income: 100_000
+    is_tax_unit_dependent: false
+    al_ui_high_quarter_wages: 10_400
+    al_ui_second_high_quarter_wages: 10_400
+    al_ui_base_period_wages: 31_200
+    weeks_unemployed: 20
+  output:
+    al_ui: 3_850
+    # al_ui is in the 2026 block of modeled state unemployment compensation.
+    modeled_state_unemployment_compensation: 3_850
+    total_unemployment_compensation: 3_850
+    # The IRC 85(c) exclusion amount is 0 after 2020.
+    taxable_unemployment_compensation: 3_850
+
+- name: Case 6, reported unemployment compensation takes precedence.
+  period: 2026
+  input:
+    age: 35
+    state_code: AL
+    employment_income: 100_000
+    is_tax_unit_dependent: false
+    unemployment_compensation: 5_000
+    al_ui_high_quarter_wages: 10_400
+    al_ui_second_high_quarter_wages: 10_400
+    al_ui_base_period_wages: 31_200
+    weeks_unemployed: 20
+  output:
+    al_ui: 3_850
+    modeled_state_unemployment_compensation: 3_850
+    # The reported 5,000 replaces the modeled amount; nothing is added.
+    total_unemployment_compensation: 5_000
+
+- name: Case 7, Alabama UI does not count before 2026.
+  period: 2025
+  input:
+    age: 35
+    state_code: AL
+    employment_income: 100_000
+    is_tax_unit_dependent: false
+    al_ui_high_quarter_wages: 10_400
+    al_ui_second_high_quarter_wages: 10_400
+    al_ui_base_period_wages: 31_200
+    weeks_unemployed: 20
+  output:
+    # al_ui is absent from the 2025 block, so it is not computed or counted.
+    modeled_state_unemployment_compensation: 0
+    total_unemployment_compensation: 0
+
+- name: Case 8, a household outside Alabama gets no Alabama UI.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        al_ui_high_quarter_wages: 10_400
+        al_ui_second_high_quarter_wages: 10_400
+        al_ui_base_period_wages: 31_200
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # al_ui_monetarily_eligible is defined only for Alabama -> 0.
+    al_ui_monetarily_eligible: false
+    al_ui: 0

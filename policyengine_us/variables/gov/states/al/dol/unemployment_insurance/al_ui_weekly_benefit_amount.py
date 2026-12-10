@@ -2,6 +2,17 @@ from policyengine_us.model_api import *
 
 
 class al_ui_weekly_benefit_amount(Variable):
+    """Weekly benefit amount under Ala. Code § 25-4-72(b): "one twenty-sixth
+    of the average of the wages for insured work paid to the individual
+    during the two quarters of his or her base period in which the total
+    wages were the highest", which is their sum divided by 52. An amount "not
+    in excess of" $44.50 before rounding gives no weekly benefit amount
+    ((b)(2)); otherwise a fraction above 50 cents rounds up and 50 cents or
+    less is dropped ((b)(1)), and the result is capped at $275 ((b)(5)).
+    Computed in whole cents. The amount shows whether or not the claimant
+    meets § 25-4-77(a)(6); al_ui pays only when it does.
+    """
+
     value_type = float
     entity = Person
     label = "Alabama UI weekly benefit amount"
@@ -21,7 +32,9 @@ class al_ui_weekly_benefit_amount(Variable):
             * 100
         ).astype(int)
         raw_cents = wage_cents / p.divisor
-        # One precision unit less than 50 cents preserves the exact-tie drop.
+        # The raw amount is wage_cents / (divisor x 100) dollars. Adding
+        # divisor x 50 - 1 before the floor rounds a fraction above 50 cents
+        # up and drops a fraction of 50 cents or less.
         rounded_dollars = np.floor(
             (wage_cents + p.divisor * 50 - 1) / (p.divisor * 100)
         )

@@ -132,7 +132,11 @@
     taxable_unemployment_compensation: [0, 0, 0]
 
 - name: Case 5, modeled or reported compensation is removed from the dependent's own AGI once.
-  period: 2024
+  # 2026: al_ui counts in modeled unemployment compensation from 2026, the
+  # first year of the rebuilt Alabama model. The IRC 85(c) exclusion amount
+  # is 0 after 2020 and the 2026 above-the-line deductions keep the early
+  # withdrawal penalty, so every expectation matches the earlier 2024 case.
+  period: 2026
   input:
     people:
       person1:
@@ -159,12 +163,15 @@
         members: [person1, person2, person3]
         state_code: AL
   output:
-    # Rebuilt Alabama UI begins in 2026, so the 2024 modeled amount is excluded;
-    # the nonzero reported amount still takes precedence.
-    total_unemployment_compensation: [0, 0, 4_000]
-    dependent_taxable_ss_magi: [0, 11_900, 15_900]
+    # The modeled state amount (the al_ui input of 6_000) flows through when
+    # nothing is reported; a nonzero report takes precedence. Both totals
+    # enter modified AGI (12_000 - 100 + 6_000 = 17_900 and 12_000 - 100 +
+    # 4_000 = 15_900), then leave the exclusion AGI, which is 12_000 - 100 =
+    # 11_900 for each child. With no exclusion, all of it is taxable.
+    total_unemployment_compensation: [0, 6_000, 4_000]
+    dependent_taxable_ss_magi: [0, 17_900, 15_900]
     dependent_taxable_uc_agi: [0, 11_900, 11_900]
-    taxable_unemployment_compensation: [0, 0, 4_000]
+    taxable_unemployment_compensation: [0, 6_000, 4_000]
 
 - name: Case 6, a dependent's net repayment does not increase their exclusion AGI.
   # Taxpayers leave unemployment compensation out when they calculate

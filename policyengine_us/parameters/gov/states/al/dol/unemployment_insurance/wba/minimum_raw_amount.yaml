@@ -1,12 +1,24 @@
-description: Alabama requires the unrounded weekly benefit calculation to exceed this amount under Unemployment Insurance.
+description: Alabama provides no weekly benefit amount when the unrounded weekly amount does not exceed this amount under the Unemployment Insurance program.
+
 values:
+  # Ala. Code § 25-4-72(b)(2): no weekly benefit amount if the amount before
+  # rounding is "not in excess of" $44.50, so the lowest weekly benefit amount
+  # is $45. The floor predates Act 2019-204, which left it unchanged; its start
+  # date is unverified, and January 1, 2020 marks the start of parameter
+  # coverage. U.S. DOL's Significant Provisions lists a $45 minimum in January
+  # 2020.
   2020-01-01: 44.5
+
 metadata:
   unit: currency-USD
-  period: year
-  label: Alabama UI minimum raw weekly amount
+  period: week
+  label: Alabama UI minimum unrounded weekly benefit amount
   reference:
-    - title: Code of Alabama 1975, Section 25-4-72
+    - title: Code of Alabama 1975, Section 25-4-72(b)(2)
       href: https://alaleg.gov/code-of-alabama?section=25-4-72
     - title: Alabama Department of Workforce, Unemployment FAQ
       href: https://workforce.alabama.gov/unemployment/faq/
+    - title: "Alabama Department of Workforce, Benefit Rights and Responsibilities: A Handbook for Alabama Unemployment Compensation Claimants (Revised 10-2025)"
+      href: https://adol.alabama.gov/wp-content/uploads/2024/07/2025-11-Online-BRI-Eng-Lrg-Font.pdf#page=12
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, effective January 2020
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2020.pdf#page=1
