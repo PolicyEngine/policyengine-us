@@ -11,17 +11,27 @@ class ct_ui_dependent_allowance(Variable):
     at most five dependents and may not exceed the whole dollars in 100% of
     the total unemployment benefit rate.
 
-    Dependents come from household structure. A qualifying child is a
+    Dependents come from household structure. A qualifying child is any
     dependent in the claimant's tax unit (the proxy for "wholly or mainly
     supported") who is under 18, under 21 and a full-time student
-    (is_full_time_student), or disabled. A nonworking spouse, defined in
-    Regs., Conn. State Agencies § 31-222-15, is the other head or spouse of a
-    married tax unit who is pregnant, is disabled, or had no employment
+    (is_full_time_student), or disabled. The model does not check that the
+    dependent is the claimant's child or stepchild, or a child in the
+    claimant's legal guardianship or care, which CT DOL's benefits guide also
+    accepts, so it also counts other tax-unit dependents who meet those tests,
+    such as a disabled parent or adult sibling. A nonworking spouse, defined
+    in Regs., Conn. State Agencies § 31-222-15, is the other head or spouse of
+    a married tax unit who is pregnant, is disabled, or had no employment
     income; zero annual employment income stands in for "not gainfully
-    employed for hire" in the three months before the benefit year. When both
-    spouses receive benefits, neither counts the other, and only one counts
-    the children: the tax-unit head if the head is monetarily eligible,
-    otherwise the spouse.
+    employed for hire" in the three months before the benefit year.
+
+    A person receives benefits when monetarily eligible, unemployed for at
+    least one week (weeks_unemployed) and owed a payable weekly benefit
+    (ct_ui_weekly_payable). When both spouses receive benefits, neither counts
+    the other, and only one counts the children: the tax-unit head if the head
+    receives benefits, otherwise the spouse. Benefits are annual, so two
+    spouses who both claim are treated as claiming in the same weeks. A
+    spouse who is monetarily eligible but claims no benefits can still be the
+    claimant's nonworking spouse.
     """
 
     value_type = float
@@ -55,17 +65,26 @@ class ct_ui_dependent_allowance(Variable):
             | disabled
         )
         qualifying_children = tax_unit.sum(qualifying_child)
-        # Only one spouse receives the allowance for the children.
-        head_is_eligible = tax_unit.sum(is_head & monetarily_eligible) > 0
-        counts_children = is_head | (is_spouse & ~head_is_eligible)
+        # § 31-234 keys the both-spouses rule to receiving benefits, not to
+        # monetary eligibility: a person receives benefits when eligible,
+        # unemployed for at least one week and owed a payable weekly benefit.
+        weeks_unemployed = person("weeks_unemployed", period)
+        weekly_payable = person("ct_ui_weekly_payable", period)
+        receives_benefits = (
+            monetarily_eligible & (weeks_unemployed > 0) & (weekly_payable > 0)
+        )
+        # Only one spouse receives the allowance for the children: the head
+        # if the head receives benefits, otherwise the spouse.
+        head_receives_benefits = tax_unit.sum(is_head & receives_benefits) > 0
+        counts_children = is_head | (is_spouse & ~head_receives_benefits)
         children = where(counts_children, qualifying_children, 0)
 
         # Nonworking spouse. A spouse who also receives benefits does not
-        # count, so a monetarily eligible spouse is excluded.
+        # count; a monetarily eligible spouse who claims nothing can.
         employment_income = person("employment_income", period)
         pregnant = person("is_pregnant", period)
         nonworking = (employment_income <= 0) | disabled | pregnant
-        spouse_candidate = head_or_spouse & nonworking & ~monetarily_eligible
+        spouse_candidate = head_or_spouse & nonworking & ~receives_benefits
         partner_candidates = tax_unit.sum(spouse_candidate) - spouse_candidate
         married = tax_unit("tax_unit_married", period)
         has_dependent_spouse = married & head_or_spouse & (partner_candidates > 0)

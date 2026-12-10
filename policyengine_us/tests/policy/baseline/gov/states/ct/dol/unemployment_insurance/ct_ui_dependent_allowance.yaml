@@ -4,7 +4,9 @@
 # dependents; total no more than 100% of the rate. Nonworking spouse per Regs.,
 # Conn. State Agencies § 31-222-15 (not employed in the prior three months,
 # disabled, or pregnant). If both spouses receive benefits, neither counts the
-# other and only one counts the children.
+# other and only one counts the children. A spouse receives benefits when
+# monetarily eligible, unemployed for at least one week and owed a payable
+# weekly benefit; eligibility alone does not count.
 # Unless noted, the claimant (person1) has a $500 rate: ($13,000 + $13,000) / 2
 # / 26 = $500, and base-period wages $30,000 >= 40 x $500 = $20,000.
 
@@ -312,6 +314,7 @@
         ct_ui_high_quarter_wages: 13_000
         ct_ui_second_high_quarter_wages: 13_000
         ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
       person2:
         age: 40
         is_tax_unit_dependent: false
@@ -319,6 +322,7 @@
         ct_ui_high_quarter_wages: 6_500
         ct_ui_second_high_quarter_wages: 6_500
         ct_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
       person3:
         age: 12
         is_tax_unit_dependent: true
@@ -338,9 +342,10 @@
   output:
     people:
       person1:
-        # Head (older spouse) is eligible: counts 2 children = $30. Spouse is
-        # also eligible (rate $6,500 / 26 = $250; $20,000 >= $10,000), so no
-        # spouse allowance. $30.
+        # Head (older spouse) receives benefits ($500 a week for 26 weeks):
+        # counts 2 children = $30. Spouse also receives benefits (rate
+        # ($6,500 + $6,500) / 2 / 26 = $250; $20,000 >= 40 x $250 = $10,000;
+        # $250 a week for 26 weeks), so no spouse allowance. $30.
         ct_ui_dependent_allowance: 30
       person2:
         # Children go to the head; head receives benefits, so no spouse
@@ -384,3 +389,100 @@
         # Head is not eligible, so the claimant spouse counts the child ($15);
         # head works, so no spouse allowance. $15.
         ct_ui_dependent_allowance: 15
+
+- name: Case 12, the head is eligible but claims nothing; the claimant spouse counts the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 50_000
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 50_000
+        weeks_unemployed: 0
+      person2:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Rate $500; $50,000 >= 40 x $500 = $20,000 -> eligible, but no weeks
+        # claimed, so the head receives no benefits: ct_ui = $0.
+        ct_ui_monetarily_eligible: true
+        ct_ui: 0
+      person2:
+        # § 31-234 bars a second child allowance only when both spouses
+        # receive benefits. The head receives none, so the claimant spouse
+        # counts the child ($15); the head works, so no spouse allowance. $15.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, 26 x $500 = $13,000) = $13,000.
+        # Allowance: $15 x min(26, ceil($13,000 / $500) = 26) = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
+
+- name: Case 13, a pregnant spouse who is eligible but claims nothing is the claimant's nonworking spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        age: 38
+        is_tax_unit_dependent: false
+        employment_income: 30_000
+        is_pregnant: true
+        ct_ui_high_quarter_wages: 6_500
+        ct_ui_second_high_quarter_wages: 6_500
+        ct_ui_base_period_wages: 20_000
+        weeks_unemployed: 0
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Spouse is pregnant (§ 31-222-15) and receives no benefits, so she
+        # counts as a nonworking spouse -> 1 x $15 = $15.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, $13,000) = $13,000.
+        # Allowance: $15 x 26 payable weeks = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
+      person2:
+        # Rate ($6,500 + $6,500) / 2 / 26 = $250; $20,000 >= 40 x $250 =
+        # $10,000 -> eligible, but no weeks claimed: ct_ui = $0.
+        ct_ui_monetarily_eligible: true
+        ct_ui: 0

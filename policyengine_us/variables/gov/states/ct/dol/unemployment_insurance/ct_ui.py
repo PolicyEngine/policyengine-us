@@ -35,9 +35,13 @@ class ct_ui(Variable):
     claimants aged 62 or older; disqualifications (§ 31-236); requalification
     for a second benefit year; offsets for pensions, severance and other
     deductible payments; the § 31-229 exclusion of services performed in lieu
-    of delinquent municipal taxes; dependency allowances for children under
-    legal guardianship, mid-year changes in dependents, and a spouse living
-    apart from the claimant; Extended Benefits and other extensions
+    of delinquent municipal taxes; mid-year changes in dependents and a
+    spouse living apart from the claimant; the § 31-234 limit of the
+    dependency allowance to children (every tax-unit dependent who meets the
+    age, student or disability test counts; that covers a child in the
+    claimant's legal guardianship or care, which CT DOL's benefits guide also
+    accepts, but also dependents who are not children, such as a disabled
+    parent or adult sibling); Extended Benefits and other extensions
     (§§ 31-232b to 31-232k); training extensions; Shared Work; and benefit
     years that span two calendar years (all weeks use the rates in force on
     January 1 of the period).
