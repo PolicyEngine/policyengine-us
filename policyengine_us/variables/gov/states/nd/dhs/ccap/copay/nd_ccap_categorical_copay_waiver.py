@@ -22,4 +22,5 @@ class nd_ccap_categorical_copay_waiver(Variable):
         diversion = spm_unit("nd_ccap_tanf_diversion_enrolled", period)
         arsen = spm_unit("nd_ccap_arsen_enrolled", period)
         exception = spm_unit("nd_ccap_tanf_copay_exception", period)
-        return crossroads | (diversion & ~exception) | arsen
+        waived_care_only = spm_unit("nd_ccap_diversion_waived_care_only", period)
+        return crossroads | (diversion & ~exception) | arsen | waived_care_only
