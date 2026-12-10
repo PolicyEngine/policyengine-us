@@ -13,12 +13,32 @@ def _cent_range(amount):
     holds one amount, the exact cents.
     """
     stored = np.asarray(amount, dtype=np.float32)
-    cents = stored.astype(np.float64) * 100
-    # A stored float32 lies within half its spacing of the amount entered.
-    half_spacing = np.spacing(np.abs(stored)).astype(np.float64) * 50
-    low = np.ceil(cents - half_spacing).astype(np.int64)
-    high = np.floor(cents + half_spacing).astype(np.int64)
-    return low, high
+    below = np.nextafter(stored, np.float32(-np.inf)).astype(np.float64)
+    above = np.nextafter(stored, np.float32(np.inf)).astype(np.float64)
+    exact = stored.astype(np.float64)
+    # The amounts float32 stores as this value lie between the midpoints to
+    # its neighbors, whose spacing halves just below a power of two. Both
+    # sums and products are exact in float64.
+    low = np.ceil((exact + below) * 50)
+    high = np.floor((exact + above) * 50)
+    # A midpoint cent belongs to this value only if float32 rounds it here.
+    low = np.where((low / 100).astype(np.float32) != stored, low + 1, low)
+    high = np.where((high / 100).astype(np.float32) != stored, high - 1, high)
+    return low.astype(np.int64), high.astype(np.int64)
+
+
+def _at_least(left, left_factor, right, right_factor):
+    """left * left_factor >= right * right_factor in exact integers, using
+    Python integers where an int64 product could overflow."""
+    largest = max(
+        int(np.abs(left).max(initial=0)) * abs(left_factor),
+        int(np.abs(right).max(initial=0)) * abs(right_factor),
+    )
+    if largest < 2**62:
+        return left * left_factor >= right * right_factor
+    return (
+        left.astype(object) * left_factor >= right.astype(object) * right_factor
+    ).astype(bool)
 
 
 class nv_ui_monetarily_eligible(Variable):
@@ -36,10 +56,11 @@ class nv_ui_monetarily_eligible(Variable):
     either monetary test receive a $16 weekly benefit amount under
     NRS 612.340(1).
 
-    Wages are compared in whole cents. Above $131,072, where float32 storage
-    cannot tell adjacent cents apart, each test takes the amounts that favor
-    the claimant, so a claimant within a cent or two of the 1 1/2 times line
-    at those wage levels can pass.
+    Wages are compared in whole cents. Above $131,072, float32 storage cannot
+    always tell adjacent cents apart, so each wage stands for the range of
+    cents float32 stores as its value, and the test passes when a compatible
+    pair of cent amounts meets the 1 1/2 times line. A claimant within a cent
+    or two of the line at those wage levels can therefore pass.
 
     The model computes this only for people in Nevada households. A claim
     filed from another state against Nevada wages (an interstate claim with
@@ -70,8 +91,8 @@ class nv_ui_monetarily_eligible(Variable):
         high_low, high_high = _cent_range(high_quarter_wages)
         has_valid_wages = (high_high > 0) & (high_low <= base_high)
         multiple = Fraction(str(float(p.bpw_to_hqw_multiple)))
-        meets_multiple_test = (
-            base_high * multiple.denominator >= multiple.numerator * high_low
+        meets_multiple_test = _at_least(
+            base_high, multiple.denominator, high_low, multiple.numerator
         )
         meets_quarters_test = quarters_with_wages >= p.quarters_with_wages
         return has_valid_wages & (meets_multiple_test | meets_quarters_test)

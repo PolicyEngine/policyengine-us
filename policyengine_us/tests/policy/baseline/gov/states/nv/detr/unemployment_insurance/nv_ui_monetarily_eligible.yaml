@@ -236,7 +236,7 @@
         # fall short of 3, so both routes fail.
         nv_ui_monetarily_eligible: false
 
-- name: Case 13, base period wages at 1 1/2 times a high quarter above $131,072 pass.
+- name: Case 13, base period wages above $131,072 at exactly 1 1/2 times the high quarter pass.
   period: 2026
   input:
     people:
@@ -257,7 +257,7 @@
         # $131,072 the model resolves such ties for the claimant.
         nv_ui_monetarily_eligible: true
 
-- name: Case 14, base period wages four cents short of 1 1/2 times a high quarter above $131,072 fail.
+- name: Case 14, base period wages above $131,072 four cents short of 1 1/2 times the high quarter fail.
   period: 2026
   input:
     people:
@@ -274,4 +274,25 @@
       person1:
         # $150,000.20 is stored as $150,000.203125, whose cent range tops out at
         # $150,000.21, short of $150,000.24, and 2 quarters fall short of 3.
+        nv_ui_monetarily_eligible: false
+
+- name: Case 15, a high quarter of exactly $524,288 cannot stand for $524,287.97.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 524_288
+        nv_ui_base_period_wages: 786_431.96
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # Just below 2^19, float32 spacing halves to $0.03125, so the least
+        # high quarter float32 stores as $524,288 is $524,287.99, needing
+        # $786,431.985. $786,431.96 is stored as $786,431.9375, whose cent
+        # range tops out at $786,431.96, and 2 quarters fall short of 3.
         nv_ui_monetarily_eligible: false
