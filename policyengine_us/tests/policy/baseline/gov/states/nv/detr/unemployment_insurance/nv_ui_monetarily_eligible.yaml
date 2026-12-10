@@ -235,3 +235,43 @@
         # $15,000.05 is one cent below 1.5 x $10,000.04 = $15,000.06, and 2 quarters
         # fall short of 3, so both routes fail.
         nv_ui_monetarily_eligible: false
+
+- name: Case 13, base period wages at 1 1/2 times a high quarter above $131,072 pass.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 100_000.16
+        nv_ui_base_period_wages: 150_000.24
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # 1.5 x $100,000.16 = $150,000.24, so equality passes. float32 stores the total as
+        # $150,000.234375; the model takes the highest cents in its range, $150,000.24.
+        # float32 stores $150,000.23 identically, so it also passes: above
+        # $131,072 the model resolves such ties for the claimant.
+        nv_ui_monetarily_eligible: true
+
+- name: Case 14, base period wages four cents short of 1 1/2 times a high quarter above $131,072 fail.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 100_000.16
+        nv_ui_base_period_wages: 150_000.20
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $150,000.20 is stored as $150,000.203125, whose cent range tops out at
+        # $150,000.21, short of $150,000.24, and 2 quarters fall short of 3.
+        nv_ui_monetarily_eligible: false
