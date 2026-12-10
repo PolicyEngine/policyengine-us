@@ -1,0 +1,24 @@
+# MCL 400.105d(1)(a) (2018 PA 208) requires eligibility under 42 CFR 435.406.
+# https://www.legislature.mi.gov/documents/2017-2018/publicact/htm/2018-PA-0208.htm
+# An undocumented adult ineligible for full Medicaid does not qualify.
+- name: Undocumented adult is ineligible for Healthy Michigan and owes no contribution.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 18_000
+        immigration_status: UNDOCUMENTED
+        takes_up_medicaid_if_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    is_medicaid_eligible: false
+    medicaid_enrolled: false
+    is_mi_healthy_michigan_adult: false
+    mi_healthy_michigan_contribution: 0
