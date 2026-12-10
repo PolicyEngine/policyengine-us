@@ -1,0 +1,52 @@
+# The dependent child age, student and foster care rules this variable
+# applies are tested through is_parent_for_medicaid_nfc.yaml and
+# ../is_parent_for_medicaid.yaml.
+
+- name: Case 1, married parents of an 8-year-old are caretakers before any deprivation test.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, true, false]
+    # Georgia's parent and caretaker relative group requires a deprived
+    # child, which married parents do not have.
+    is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Case 2, parents whose only child has reached Georgia's dependent child age limit of 19 are not caretakers.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+      person2:
+        age: 43
+        is_tax_unit_spouse: true
+      person3:
+        age: 19
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    is_medicaid_caretaker_of_dependent_child: [false, false, false]

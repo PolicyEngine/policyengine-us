@@ -72,6 +72,8 @@ def wheel_identity(
         bad_member = wheel.testzip()
         if bad_member is not None:
             raise ValueError(f"Invalid wheel member: {bad_member}")
+        if any(name.startswith("policyengine_us/tests/") for name in wheel.namelist()):
+            raise ValueError("The wheel must leave out policyengine_us/tests")
         infos = [name for name in wheel.namelist() if name.endswith(".dist-info/WHEEL")]
         if len(infos) != 1:
             raise ValueError("Expected exactly one wheel metadata directory")
