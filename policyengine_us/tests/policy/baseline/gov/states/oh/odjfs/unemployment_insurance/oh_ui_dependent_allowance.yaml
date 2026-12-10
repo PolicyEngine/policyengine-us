@@ -1,0 +1,67 @@
+# Ohio Revised Code 4141.30(B), (E): the increment is the difference
+# between the actual dependency-class WBA and the class A WBA.
+
+# $24,000 / 20 * 0.5 = $600, below the class A cap. No increment.
+- name: No dependency increase below class A cap
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 24_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 3
+  output:
+    oh_ui_dependent_allowance: 0
+
+# $24,960 / 20 * 0.5 = $624; at class A cap the increase is zero.
+- name: No dependency increase at class A cap
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 24_960
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 1
+  output:
+    oh_ui_dependent_allowance: 0
+
+# $25,000 / 20 * 0.5 = $625; increment $625 - $624 = $1.
+- name: Dependency increase only for wages above class A cap
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 25_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 1
+  output:
+    oh_ui_dependent_allowance: 1
+
+# $40,000 / 20 * 0.5 = $1,000; class A cap $624, no increase.
+- name: No dependents
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_dependent_allowance: 0
+
+# $1,000 uncapped WBA; class B cap $757 => $757 - $624 = $133.
+- name: Maximum class B increase
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 2
+  output:
+    oh_ui_dependent_allowance: 133
+
+# $1,000 uncapped WBA; class C cap $842 => $842 - $624 = $218.
+- name: Maximum class C increase
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 4
+  output:
+    oh_ui_dependent_allowance: 218
