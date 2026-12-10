@@ -1,0 +1,18 @@
+from policyengine_us.model_api import *
+
+
+class la_ccap_minimum_wage_weekly_hours(Variable):
+    value_type = float
+    entity = Person
+    definition_period = MONTH
+    label = "Louisiana CCAP weekly work hours at or above the federal minimum wage"
+    unit = "hour"
+    documentation = (
+        "Average weekly hours of employment and self-employment paid at or above "
+        "the federal minimum wage for the month's activity assessment. Enter zero "
+        "if no hours qualify. Leave unset to estimate qualifying hours from annual "
+        "earnings, weeks worked, and usual weekly hours."
+    )
+    default_value = -1
+    defined_for = StateCode.LA
+    reference = "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22"
