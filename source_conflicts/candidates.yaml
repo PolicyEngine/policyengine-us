@@ -20173,35 +20173,56 @@ candidates:
   years:
     from: 2018
     type: tax
-  question: Does section 223(g)'s March 31 substitution apply throughout the indexing calculation, or does IRS practice
-    retain an August-window 2016 ratio?
+  question: Which 2016 windows should be used to convert the March 1997 CPI base to chained CPI-U when projecting HSA contribution limits?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 223(g)
-    url: https://www.law.cornell.edu/uscode/text/26/223#g
+    citation: 26 U.S.C. 223(g)(1)-(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec223.pdf#page=6
+  - kind: statute
+    citation: 26 U.S.C. 1(f)(3)-(6)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partI-sec1.pdf#page=2
   - kind: guidance
-    citation: IRS-published HSA limits (Rev. Procs. for 2019-2027)
-    url: null
+    citation: Rev. Proc. 2018-30, sec. 2 (2019 limits)
+    url: https://www.irs.gov/pub/irs-drop/rp-18-30.pdf#page=1
+  - kind: guidance
+    citation: Rev. Proc. 2022-24, sec. 2 (2023 limits)
+    url: https://www.irs.gov/pub/irs-drop/rp-22-24.pdf#page=1
+  - kind: guidance
+    citation: Rev. Proc. 2024-25, sec. 2 (2025 limits)
+    url: https://www.irs.gov/pub/irs-drop/rp-24-25.pdf#page=1
   readings:
-    statute: The literal March-window method matches 7 of 16 published 2019-2026 limits; its precise scope is not
-      settled.
-    other: Mixed March and August windows match all 18 published 2019-2027 limits.
-  example: The method projected 2027 limits of $4,500 and $9,000 before those amounts were published.
+    statute: >-
+      Use March for both CPI windows under 223(g)(1)'s substitution in 1(f)(4). Read the June 1 deadline as support
+      for using March for the preceding year's C-CPI-U, and compare the two 2016 series over the same March months.
+      This reconstruction matches 15 of 18 published 2019-2027 limits.
+    other: >-
+      Use the August window for both 2016 series, the general 1(f)(3)(B) convention, and use March for the 1997 CPI
+      and the preceding year's C-CPI-U. This reconstruction matches all 18 published 2019-2027 limits.
+    split-2016: >-
+      Apply the express March substitution to the two CPI windows and keep August under the separate 1(f)(6)(B)
+      definition for the fixed 2016 chained index. Use March for the preceding year's C-CPI-U to meet the June deadline.
+  # April 2017–March 2018 C-CPI-U sums to 1675.716, averaging 139.643.
+  # March: $4,500 * 139.643 / 90.159317 = $6,969.81, nearest $50 is $6,950.
+  # August pair: $4,500 * 139.643 / 90.030801 = $6,979.76, nearest $50 is $7,000.
+  example: >-
+    The March reconstruction rounds the 2019 family limit to $6,950. The August-pair reconstruction and Rev. Proc.
+    2018-30 give $7,000. The parameter uses the published $7,000 for 2019.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/uprating_extensions.py
     - policyengine_us/parameters/gov/irs/gross_income/health_savings_account_contributions/limit/self_only.yaml
     - policyengine_us/parameters/gov/irs/gross_income/health_savings_account_contributions/limit/family.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10097
-  state: unreviewed
-  note: 'PE-US follows IRS practice: projections after the published limits use 12-month windows ending March 31,
-    except the 2016 C-CPI-U-to-CPI ratio, which keeps the window ending August 31, and the docstring says these
-    windows reproduce every published 2019-2027 limit (get_hsa_cola and set_hsa_c_cpi_u_index in uprating_extensions.py,
-    limit/self_only.yaml, limit/family.yaml). The statute-first rule requires changing conflicting projections;
-    verify the statutory window substitution first, and preserve the distinction from published limits fixed through
-    2027.'
+    - https://github.com/PolicyEngine/policyengine-us/pull/10327
+  state: ruled
+  note: >-
+    The October 20, 2026 ruling uses March throughout the HSA projection. The August 2016 chained index was already
+    available when chained indexing took effect, so the deadline does not resolve that fixed observation. The ruling
+    treats the 2016 ratio as a conversion over matching months. The separate vintage cutoff in 1(f)(6)(A) is tied to
+    the preceding year's initial August release; the projection uses the vintages in the model inputs. The procedures
+    state dollar amounts without identifying their windows. Published limits are encoded through 2027.
 - id: us:idr-10-year-cap-before-spousal-proration
   program: student-loans
   years:
