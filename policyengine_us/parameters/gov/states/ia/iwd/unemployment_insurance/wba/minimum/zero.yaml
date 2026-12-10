@@ -1,0 +1,15 @@
+description: Iowa sets this minimum weekly benefit amount for claimants in the zero-dependent category under Unemployment Insurance.
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Iowa UI zero-dependent minimum weekly benefit
+  reference:
+    - title: Iowa Code §96.3
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
+      href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+
+values:
+  2025-07-06: 93
+  2026-07-05: 96

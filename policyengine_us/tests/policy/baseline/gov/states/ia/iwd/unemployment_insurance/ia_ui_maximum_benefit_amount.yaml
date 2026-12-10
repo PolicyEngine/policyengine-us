@@ -1,0 +1,19 @@
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 2_000
+        ia_ui_base_period_wages: 8_000
+        ia_ui_quarters_with_wages: 2
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: IA
+  output:
+    # min($8,000 / 3 = $2,666.67, 16 * $200 = $3,200).
+    ia_ui_maximum_benefit_amount: 2_666.6667

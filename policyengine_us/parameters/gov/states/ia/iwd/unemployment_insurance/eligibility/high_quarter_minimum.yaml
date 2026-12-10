@@ -1,0 +1,15 @@
+description: Iowa requires at least this amount of high-quarter wages for Unemployment Insurance eligibility.
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Iowa UI minimum high-quarter wages
+  reference:
+    - title: Iowa Code §96.4(4)(a)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.4.pdf
+    - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
+      href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+
+values:
+  2025-07-06: 2_140
+  2026-07-05: 2_210

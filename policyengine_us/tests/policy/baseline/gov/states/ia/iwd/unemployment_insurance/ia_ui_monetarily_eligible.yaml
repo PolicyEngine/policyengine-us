@@ -1,0 +1,41 @@
+- name: Just below high-quarter threshold
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_139
+    ia_ui_second_high_quarter_wages: 1_070
+    ia_ui_base_period_wages: 3_000
+    ia_ui_quarters_with_wages: 2
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: false
+- name: At all monetary thresholds
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_140
+    ia_ui_second_high_quarter_wages: 1_070
+    # $2,140 * 1.25 = $2,675.
+    ia_ui_base_period_wages: 2_675
+    ia_ui_quarters_with_wages: 2
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: true
+- name: Just below other-quarter threshold
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_140
+    ia_ui_second_high_quarter_wages: 1_069
+    ia_ui_base_period_wages: 2_675
+    ia_ui_quarters_with_wages: 2
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: false
+- name: Just below 1.25 times high-quarter wages
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_140
+    ia_ui_second_high_quarter_wages: 1_070
+    ia_ui_base_period_wages: 2_674
+    ia_ui_quarters_with_wages: 2
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: false

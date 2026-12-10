@@ -1,0 +1,14 @@
+description: Iowa treats a spouse earning no more than this weekly amount as a dependent under Unemployment Insurance.
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Iowa UI dependent spouse weekly wage limit
+  reference:
+    - title: Iowa Code §96.3(4)(b)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Administrative Code 871—24.2(1)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/871.24.pdf#page=4
+
+values:
+  1983-07-01: 120

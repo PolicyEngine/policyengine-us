@@ -1,0 +1,14 @@
+description: Iowa limits regular Unemployment Insurance benefits to this multiple of the weekly benefit amount.
+
+metadata:
+  unit: week
+  period: year
+  label: Iowa UI maximum benefit weeks
+  reference:
+    - title: Iowa Code §96.3
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
+      href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+
+values:
+  2022-07-03: 16

@@ -1,0 +1,36 @@
+- name: No waiting week, first claimed week is paid
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 4_600
+    ia_ui_second_high_quarter_wages: 2_000
+    ia_ui_base_period_wages: 8_000
+    ia_ui_quarters_with_wages: 2
+    weeks_unemployed: 1
+    state_code: IA
+  output:
+    ia_ui: 200
+
+- name: Ineligible household receives zero
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_139
+    ia_ui_second_high_quarter_wages: 1_070
+    ia_ui_base_period_wages: 3_000
+    ia_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    state_code: IA
+  output:
+    ia_ui: 0
+
+- name: Full-benefit claimant reaches the sixteen-WBA dollar cap
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 4_600
+    ia_ui_second_high_quarter_wages: 2_000
+    ia_ui_base_period_wages: 20_000
+    ia_ui_quarters_with_wages: 2
+    weeks_unemployed: 20
+    state_code: IA
+  output:
+    # min(20 * $200, 16 * $200, $20,000 / 3) = $3,200.
+    ia_ui: 3_200

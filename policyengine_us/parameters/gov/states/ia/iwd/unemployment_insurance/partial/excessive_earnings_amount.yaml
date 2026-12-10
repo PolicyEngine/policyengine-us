@@ -1,0 +1,14 @@
+description: Iowa pays no partial Unemployment Insurance when weekly earnings reach the weekly benefit amount plus this amount.
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Iowa UI excessive earnings amount
+  reference:
+    - title: Iowa Code §96.3(3)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Workforce Development Claimant Handbook - Continued Eligibility
+      href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/continued-eligibility
+
+values:
+  1983-07-01: 15

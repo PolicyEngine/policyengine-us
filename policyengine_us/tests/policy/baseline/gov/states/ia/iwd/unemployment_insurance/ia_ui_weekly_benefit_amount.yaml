@@ -1,0 +1,43 @@
+- name: Baseline claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 2_000
+        ia_ui_base_period_wages: 8_000
+        ia_ui_quarters_with_wages: 2
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: IA
+  output:
+    # floor($4,600 / 23) = $200.
+    ia_ui_weekly_benefit_amount: 200
+- name: Minimum WBA boundary
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_140
+    ia_ui_second_high_quarter_wages: 1_070
+    ia_ui_base_period_wages: 3_000
+    ia_ui_quarters_with_wages: 2
+    state_code: IA
+  output:
+    # floor($2,140 / 23) = $93.
+    ia_ui_weekly_benefit_amount: 93
+
+- name: Maximum WBA boundary
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 20_000
+    ia_ui_second_high_quarter_wages: 10_000
+    ia_ui_base_period_wages: 30_000
+    ia_ui_quarters_with_wages: 2
+    state_code: IA
+  output:
+    # floor($20,000 / 23) exceeds the FY2026 $622 cap.
+    ia_ui_weekly_benefit_amount: 622

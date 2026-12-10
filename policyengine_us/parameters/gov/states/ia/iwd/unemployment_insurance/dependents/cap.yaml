@@ -1,0 +1,14 @@
+description: Iowa caps the number of dependents used in the Unemployment Insurance weekly benefit schedule at this amount.
+
+metadata:
+  unit: person
+  period: year
+  label: Iowa UI dependents cap
+  reference:
+    - title: Iowa Code §96.3(4)(b)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Administrative Code 871—24.2(1)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/871.24.pdf#page=4
+
+values:
+  1983-07-01: 4
