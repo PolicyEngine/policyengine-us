@@ -223,3 +223,125 @@
     # Commercial Preschool; this pairs both provider types at the same
     # three-year-old band so a one-sided edit to either row fails.
     ut_ccap_market_rate: [437, 437]
+
+- name: Case 15, monthly participation caps change in October 2026.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center_part_time:
+        age: {"2026": 3}
+        childcare_hours_per_week: {"2026": 20}
+        ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
+      exempt_home:
+        age: {"2026": 2}
+        childcare_hours_per_week: {"2026": 15}
+        ut_ccap_provider_type: {"2026-09": LICENSE_EXEMPT_HOME, "2026-10": LICENSE_EXEMPT_HOME}
+      preschool:
+        age: {"2026": 2}
+        childcare_hours_per_week: {"2026": 23}
+        ut_ccap_provider_type: {"2026-09": LICENSED_COMMERCIAL_PRESCHOOL, "2026-10": LICENSED_COMMERCIAL_PRESCHOOL}
+      exempt_center:
+        age: {"2026": 4}
+        childcare_hours_per_week: {"2026": 14.9}
+        ut_ccap_provider_type: {"2026-09": LICENSE_EXEMPT_CENTER, "2026-10": LICENSE_EXEMPT_CENTER}
+      family_home:
+        age: {"2026": 6}
+        childcare_hours_per_week: {"2026": 31.9}
+        ut_ccap_provider_type: {"2026-09": LICENSED_FAMILY_HOME, "2026-10": LICENSED_FAMILY_HOME}
+      center_full_time:
+        age: {"2026": 3}
+        childcare_hours_per_week: {"2026": 32}
+        ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
+      no_reported_hours:
+        age: {"2026": 1}
+        ut_ccap_provider_type: {"2026-09": LICENSED_CENTER, "2026-10": LICENSED_CENTER}
+    households:
+      household:
+        members:
+          - center_part_time
+          - exempt_home
+          - preschool
+          - exempt_center
+          - family_home
+          - center_full_time
+          - no_reported_hours
+        state_code: {"2026": UT}
+  output:
+    ut_ccap_market_rate:
+      # September Table 5 tiers: 20 >= 15, 15 >= 15, 23 >= 23,
+      # 14.9 < 15, and 31.9 < 32. Full time: min(902, 900) = 900.
+      # Unreported hours use the $1,230 Table 3 market cap.
+      2026-09: [618, 304, 429, 248, 619, 900, 1_230]
+      # October Table 5: 15 < 15.1 and 23 < 23.1 for FFN and preschool.
+      # The other five children stay in their September tiers or fallback.
+      2026-10: [516, 165, 254, 212, 511, 900, 1_230]
+
+- name: Reported zero and missing hours differ within one household.
+  period: 2026-10
+  input:
+    people:
+      no_care: {age: {2026: 3}, childcare_hours_per_week: {2026: 0}}
+      missing: {age: {2026: 3}}
+      below_minimum: {age: {2026: 3}, childcare_hours_per_week: {2026: 1.8}}
+      above_minimum: {age: {2026: 3}, childcare_hours_per_week: {2026: 1.9}}
+    households:
+      household:
+        members: [no_care, missing, below_minimum, above_minimum]
+        state_code: {2026: UT}
+  output:
+    # Default licensed center. Known monthly hours: 0, 7.74, and 8.17.
+    # Below eight pays $0, tier 1 caps at $336, missing uses Table 3's $900.
+    ut_ccap_market_rate: [0, 900, 0, 336]
+
+- name: Approved weekly need changes by month and overrides reported hours.
+  period: 2026-10
+  input:
+    state_code: {2026: UT}
+    age: {2026: 3}
+    childcare_hours_per_week: {2026: 40}
+    ut_ccap_approved_weekly_hours: {2026-10: 20, 2026-11: 32, 2026-12: 0}
+  output:
+    # Table 5 assigns $516 at tier 2 and $900 at tier 4.
+    # October's uncapped rule calculation is 20 * 4.3 * 900 / 137.6 = $562.50.
+    # Zero approved hours in December falls below the eight-hour minimum.
+    ut_ccap_market_rate: {2026-10: 516, 2026-11: 900, 2026-12: 0}
+
+- name: October Table 5 uses the provider's printed weekly tier starts.
+  period: 2026-10
+  input:
+    people:
+      ffn: {age: {2026: 2}, childcare_hours_per_week: {2026: 15.1}, ut_ccap_provider_type: LICENSE_EXEMPT_HOME}
+      preschool: {age: {2026: 2}, childcare_hours_per_week: {2026: 23.1}, ut_ccap_provider_type: LICENSED_COMMERCIAL_PRESCHOOL}
+      exempt_center: {age: {2026: 4}, childcare_hours_per_week: {2026: 23}, ut_ccap_provider_type: LICENSE_EXEMPT_CENTER}
+      family_home: {age: {2026: 6}, childcare_hours_per_week: {2026: 23}, ut_ccap_provider_type: LICENSED_FAMILY_HOME}
+      center: {age: {2026: 3}, childcare_hours_per_week: {2026: 23}, ut_ccap_provider_type: LICENSED_CENTER}
+    households:
+      household:
+        members: [ffn, preschool, exempt_center, family_home, center]
+        state_code: {2026: UT}
+  output:
+    # Table 5 starts tiers 2 and 3 at 15.1 and 23.1 in the first two rows.
+    # At 23, only the licensed center starts tier 3. The others use tier 2.
+    ut_ccap_market_rate: [254, 353, 325, 367, 718]
+
+- name: Approved special-needs care uses the dated Table 13 schedule.
+  period: 2026-10
+  input:
+    people:
+      approved: {age: {2026: 3}, childcare_hours_per_week: {2026: 20}, ut_ccap_special_needs_approved: {2026-09: true, 2026-10: true}}
+      disabled: {age: {2026: 3}, childcare_hours_per_week: {2026: 20}, is_disabled: {2026: true}}
+      older: {age: {2026: 14}, childcare_hours_per_week: {2026: 40}, ut_ccap_special_needs_approved: {2026-09: true, 2026-10: true}}
+      infant: {age: {2026: 1}, childcare_hours_per_week: {2026: 15}, ut_ccap_provider_type: {2026-09: LICENSED_FAMILY_HOME, 2026-10: LICENSED_FAMILY_HOME}, ut_ccap_special_needs_approved: {2026-09: true, 2026-10: true}}
+    households:
+      household:
+        members: [approved, disabled, older, infant]
+        state_code: {2026: UT}
+  output:
+    # 20 and 15 hours are tier 2. Table 13 gives $845 before October and
+    # $705 from October for the approved center child and family-home infant.
+    # The standard center tier gives $618 and $516 without approval.
+    # At 40 hours the older child uses Table 11's market cap ($1,230).
+    ut_ccap_market_rate:
+      2026-09: [845, 618, 1_230, 845]
+      2026-10: [705, 516, 1_230, 705]

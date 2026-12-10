@@ -1,0 +1,12 @@
+Source: https://jobs.utah.gov/occ/provider/r986700.pdf
+Retrieved: 2026-12-01
+Source SHA-256: 4651b408fb0ddf121aa7ab4f99a6dd4bf6168e920ce76a978b8fbb343bd517aa
+Extraction: pdftotext -layout; PDF page 6, R986-700-713.
+
+R986-700-713. Amount of CC.
+          CC will be paid at the lower of the following levels:
+          (1) the maximum monthly local market rate as calculated using the Local Market Survey; or
+          (2) the rate established by the provider for services and reported to the local Care About Child Care agency or the
+Department, provided that CC cannot pay more for services than is charged to the public for the same service; or
+          (3) the unit cost multiplied by the number of hours approved by the Department. The unit cost is determined by
+dividing the maximum monthly local market rate by 137.6 hours.
