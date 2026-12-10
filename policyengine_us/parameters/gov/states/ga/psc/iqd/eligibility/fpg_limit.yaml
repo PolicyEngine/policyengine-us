@@ -1,0 +1,13 @@
+description: Georgia Power limits the senior qualification to households with combined income at or below this multiple of the federal poverty guideline under the Income-Qualified Discount program.
+values:
+  2024-05-01: 2
+
+metadata:
+  unit: /1
+  period: year
+  label: Georgia Power IQD federal poverty guideline limit
+  reference:
+    - title: 'Georgia Power Electric Service Tariff, Income Qualified Discount Service Rider Schedule "IQD-1", Applicability, qualification (a)'
+      href: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf
+    - title: Georgia Power, Income-Qualified Discount, household income table
+      href: https://www.georgiapower.com/residential/assistance/income-qualified-discount.html

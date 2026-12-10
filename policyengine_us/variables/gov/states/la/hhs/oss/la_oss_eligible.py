@@ -28,4 +28,11 @@ class la_oss_eligible(Variable):
         in_medical_facility = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )
+        # J-300's list of people the payment is not available to does not
+        # name section 1619(a) recipients, so they are not excluded here.
+        # POMS SI 02302.010 B.2.b lists Louisiana among the States that do not
+        # supplement 1619(a) payments; the model follows the LDH manual
+        # (candidate us:ssi-state-supplement-section-1619a-recipients). Their
+        # countable earnings exceed the personal care needs allowance, so
+        # la_oss is $0 for them either way.
         return ssi_eligible & in_medical_facility

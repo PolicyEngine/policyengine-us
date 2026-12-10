@@ -313,7 +313,9 @@
     ca_cc_general_assistance_eligible_person: false
 
 - name: Case 12, modeled NY UI counts as SSI unearned income and in federal and NY AGI.
-  period: 2025
+  # The rebuilt program begins in 2026; floor(8,000 / 26) * (26 - 1 waiting
+  # week) = $307 * 25 = $7,675.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     age: 35
@@ -322,19 +324,17 @@
     ny_ui_base_period_wages: 28_000
     ny_ui_quarters_with_wages: 4
     weeks_unemployed: 26
-    ny_ui_weekly_hours_worked: 0
     ny_ui_gross_weekly_earnings: 0
   output:
-    # NY UI integration inputs give ny_ui = 7,982; with no reported UC and no
-    # earnings, total UC and all income below are the modeled 7,982.
-    ny_ui: 7_982
-    total_unemployment_compensation: 7_982
-    ssi_unearned_income: 7_982
-    adjusted_gross_income: 7_982
-    ny_agi: 7_982
+    ny_ui: 7_675
+    total_unemployment_compensation: 7_675
+    ssi_unearned_income: 7_675
+    adjusted_gross_income: 7_675
+    ny_agi: 7_675
 
 - name: Case 13, modeled NY UI counts as TANF gross unearned income in a month.
-  period: 2025-01
+  # Rebuilt NY UI begins in 2026; $7,675 / 12 = $639.58 per month.
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
     age: 35
@@ -343,12 +343,10 @@
     ny_ui_base_period_wages: 28_000
     ny_ui_quarters_with_wages: 4
     weeks_unemployed: 26
-    ny_ui_weekly_hours_worked: 0
     ny_ui_gross_weekly_earnings: 0
   output:
-    # 7,982 / 12 = 665.17 per month.
-    total_unemployment_compensation: 665.17
-    tanf_gross_unearned_income: 665.17
+    total_unemployment_compensation: 639.58
+    tanf_gross_unearned_income: 639.58
 
 - name: Case 14, modeled PA UI counts in Social Security MAGI.
   period: 2026
