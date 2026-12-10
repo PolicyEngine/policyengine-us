@@ -334,7 +334,9 @@ def dump(path):
             if isinstance(value, tuple):
                 errors[key] = value
             else:
-                arrays[key] = value
+                # Decoded enums are object arrays, which np.load refuses
+                # without pickle; their names compare as text.
+                arrays[key] = value.astype(str) if value.dtype == object else value
     meta = {
         "tree": policyengine_us.__file__,
         "cases": len(cases),

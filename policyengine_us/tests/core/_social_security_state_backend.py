@@ -62,6 +62,7 @@ from policyengine_core.data_storage.store_history import (
     advance_sequence_past,
     next_sequence_number,
 )
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import Period
 from policyengine_core.simulations import simulation as core_simulation
 
@@ -790,6 +791,15 @@ class Backend:
                 "SOCIAL_SECURITY_INPUT_SOURCE", ROOT / "tools/social_security_inputs.py"
             )
         )
+        # The hook module imports the data-year projection's switch reader;
+        # run that module's unmodified source too, so the country stays
+        # unimported. This tree has no switch, which reads as off.
+        gate = {
+            "ParameterNotFoundError": ParameterNotFoundError,
+            "to_period": as_period,
+            "_untraced": core_simulation._untraced,
+        }
+        exec(compiled_hooks(ROOT / "tools/social_security/stage1_gate.py"), gate)
         hook_module = module(
             "_social_security_state_hooks",
             json=json,
@@ -804,6 +814,8 @@ class Backend:
             get_stored_input=namespace["get_stored_input"],
             to_period=as_period,
             NpEncoder=core_simulation.NpEncoder,
+            STAGE1_WATCHED=gate["WATCHED"],
+            projection_on_at_start=gate["projection_on_at_start"],
         )
         self.stack.enter_context(
             patch.dict(sys.modules, {hook_module.__name__: hook_module})
