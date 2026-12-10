@@ -1,6 +1,6 @@
 # nj_ccap_eligible_child: Person, bool, MONTH
-# Child must be: age < 13 (or < 19 if special needs), dependent, immigration eligible
-# Age threshold params: child = 13, special_needs = 19
+# Ordinary child age limits depend on enrollment. Special needs and court
+# supervision can extend age eligibility.
 
 - name: Case 1, child age 4 is eligible.
   period: 2026-01
@@ -154,3 +154,82 @@
         state_code: NJ
   output:
     nj_ccap_eligible_child: false
+
+- name: Case 11, turning 13 during enrollment preserves child eligibility and care payments.
+  period: 2026-04
+  input:
+    people:
+      enrolled_parent: &working_parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 12_000}
+        immigration_status: {2026: CITIZEN}
+      enrolled_child: &school_age_child
+        age: {2026: 13}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 35}
+        nj_ccap_provider_type: LICENSED_CENTER
+        nj_ccap_grow_nj_kids_rating: NONE
+      applicant_parent: *working_parent
+      applicant_child: *school_age_child
+      older_parent: *working_parent
+      older_child:
+        <<: *school_age_child
+        age: {2026: 14}
+    tax_units:
+      enrolled_family:
+        members: &enrolled_family [enrolled_parent, enrolled_child]
+      applicant_family:
+        members: &applicant_family [applicant_parent, applicant_child]
+      older_family:
+        members: &older_family [older_parent, older_child]
+    spm_units:
+      enrolled_family:
+        members: *enrolled_family
+        nj_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      applicant_family:
+        members: *applicant_family
+        nj_ccap_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      older_family:
+        members: *older_family
+        nj_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      enrolled_family:
+        members: *enrolled_family
+        state_code: {2026: NJ}
+      applicant_family:
+        members: *applicant_family
+        state_code: {2026: NJ}
+      older_family:
+        members: *older_family
+        state_code: {2026: NJ}
+  output:
+    # The enrolled 13-year-old meets the continuing age limit. The applicant
+    # aged 13 and the enrolled child aged 14 are both over their age limits.
+    nj_ccap_eligible_child: [false, true, false, false, false, false]
+    nj_ccap_eligible: [true, false, false]
+    # $12,000 in wages is below the $21,640 poverty guideline for two, so
+    # the copay is $0. The $12,000 / 12 = $1,000 monthly bill is below
+    # the $1,193.54 full-time school-age ceiling (CC-230, p. 1).
+    nj_ccap: [1_000, 0, 0]
+
+- name: Case 12, the continuing age limit starts after the federal rule takes effect.
+  period: 2016-11
+  input:
+    state_code: {2016: NJ}
+    age: {2016: 13}
+    is_tax_unit_dependent: {2016: true}
+    immigration_status: {2016: CITIZEN}
+    nj_ccap_enrolled:
+      2016-11: true
+      2016-12: true
+  output:
+    # The November 29 effective date falls after the November period starts.
+    # At the start of December, age 13 is below the continuing limit of 14.
+    nj_ccap_eligible_child:
+      2016-11: false
+      2016-12: true
