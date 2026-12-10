@@ -32,8 +32,7 @@ class ok_tanf_eligible(Variable):
             & ~person("is_pregnant", year)
         )
         demographic_eligible = spm_unit.any(
-            person("is_person_demographic_tanf_eligible", period)
-            & ~part_time_extension
+            person("is_person_demographic_tanf_eligible", period) & ~part_time_extension
         )
         # Only included members can supply citizenship or qualified
         # noncitizen status (OAC 340:10-15-1(a)).
