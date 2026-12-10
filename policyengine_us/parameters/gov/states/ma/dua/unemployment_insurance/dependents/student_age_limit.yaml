@@ -1,0 +1,13 @@
+description: Massachusetts applies this exclusive age limit to the child dependency allowance for full-time students under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 24
+
+metadata:
+  unit: year
+  label: Massachusetts UI student dependency allowance age limit
+  reference:
+    - title: "M.G.L. c. 151A, § 29(c)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section29
+    - title: "Massachusetts DUA, How Unemployment Insurance Benefits Are Determined"
+      href: https://www.mass.gov/info-details/how-unemployment-insurance-benefits-are-determined

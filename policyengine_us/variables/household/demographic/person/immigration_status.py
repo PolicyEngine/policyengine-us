@@ -14,6 +14,15 @@ class ImmigrationStatus(Enum):
     DACA = "Deferred Action for Childhood Arrivals"
     TPS = "Temporary Protected Status"
     COFA_RESIDENT = "Lawful U.S. resident under a Compact of Free Association"
+    T_STATUS_OR_PRIMA_FACIE_APPLICATION = (
+        "T nonimmigrant status or qualifying prima facie pending T application"
+    )
+    # 8 U.S.C. § 1641(c)(1)–(3) requires a qualifying petition and an agency
+    # finding that the abuse is substantially connected to the need for this benefit.
+    # The abuser must live outside the survivor's household and family eligibility unit.
+    QUALIFIED_BATTERED_NONCITIZEN = (
+        "Battered noncitizen or family member qualified for this benefit"
+    )
 
 
 class immigration_status(Variable):

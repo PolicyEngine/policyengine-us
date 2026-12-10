@@ -1,4 +1,4 @@
-description: Colorado subtracts charitable contributions above this amount from the adjusted gross income of filers who do not itemize on their federal return.
+description: Colorado subtracts the portion of the hypothetical federal itemized charitable deduction that exceeds this amount from federal taxable income for filers who claim the federal basic standard deduction.
 values:
   2021-01-01: 500
 
@@ -7,6 +7,10 @@ metadata:
   period: year
   label: Colorado charitable contributions subtraction adjustment
   reference:
+    - title: C.R.S. 39-22-104(4)(m)(I)
+      href: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=394
+    - title: "1 CCR 201-2, Rule 39-22-104(4)(m) #page 23-24"
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=1%20CCR%20201-2&ruleVersionId=12424#page=23
     - title: 1 CCR 201-2, Rule 39-22-104(4)(m)(1)
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=1+CCR+201-2&ruleVersionId=11214#page=15
     - title: 2021 Colorado Individual Tax Filing Guide 104 Book 

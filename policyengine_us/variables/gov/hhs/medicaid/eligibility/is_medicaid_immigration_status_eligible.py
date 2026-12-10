@@ -14,6 +14,7 @@ class is_medicaid_immigration_status_eligible(Variable):
         "https://www.kff.org/racial-equity-and-health-policy/fact-sheet/key-facts-on-health-coverage-of-immigrants/",
         "https://www.nysenate.gov/legislation/laws/SOS/366",
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section16D",
+        "https://legislature.vermont.gov/statutes/section/33/019/02092",
     )
 
     def formula(person, period, parameters):
@@ -54,6 +55,13 @@ class is_medicaid_immigration_status_eligible(Variable):
         age = person("age", period)
         child_age_limit = p.regardless_of_immigration_status.child_age_limit[state]
         child_eligible_regardless_of_status = age < child_age_limit
+        # Vermont's child age limit and pregnancy flag come from its Immigrant
+        # Health Insurance Plan, which covers only residents "who are
+        # otherwise uninsured" (33 V.S.A. 2092(b)). The variable is false
+        # outside Vermont.
+        state_funded_eligible = (
+            undocumented_eligible | child_eligible_regardless_of_status
+        ) & ~person("vt_ihip_has_disqualifying_health_coverage", period)
 
         ca_eligible_regardless_of_immigration_status = person(
             "is_ca_medicaid_immigration_status_eligible", period
@@ -66,8 +74,7 @@ class is_medicaid_immigration_status_eligible(Variable):
 
         return (
             federally_eligible
-            | undocumented_eligible
-            | child_eligible_regardless_of_status
+            | state_funded_eligible
             | ca_eligible_regardless_of_immigration_status
             | ny_state_funded_eligible
         )

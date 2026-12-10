@@ -8,38 +8,146 @@ metadata:
   reference:
     - title: 42 CFR 435.4 - definition of dependent child, paragraph (1)
       href: https://www.law.cornell.edu/cfr/text/42/435.4
-    - title: Texas Works Handbook A-521 - dependent child "under age 18; or if age 18, attends school full-time"
-      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-520-relationship
+    - title: Alaska approved state plan S25 (AK 14-004), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=4
+    - title: Alabama approved state plan S25 (AL 14-0005-MM1), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AL/AL-14-0005-MM1.pdf#page=5
+    - title: Arkansas approved state plan S25 (AR 13-15), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-15-MM1.pdf#page=12
+    - title: Arizona approved state plan S25 (AZ-13-0007-MM), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AZ/AZ-13-0007-MM.pdf#page=7
+    - title: California approved state plan S25 (CA-13-0021-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0021.pdf#page=12
+    - title: Colorado approved state plan S25 (CO-13-0045-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CO/CO-13-0045-MM1.pdf#page=14
+    - title: Connecticut approved state plan S25 (CT-24-0025), student option checked
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-24-0025.pdf#page=10
+    - title: District of Columbia approved state plan S25 (DC-25-0013), student option checked
+      href: https://www.medicaid.gov/medicaid/spa/downloads/DC-25-0013.pdf#page=10
+    - title: Delaware approved state plan S25 (DE-13-0005-MM), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/DE/DE-13-0005-MM.pdf#page=11
     - title: Florida approved state plan S25 (FL-13-0015-MM1), student option unchecked
       href: https://ahca.myflorida.com/content/download/7808/file/S25_CMS_Approval_FL-13-0015-MM1-2.pdf#page=1
     - title: Fla. Admin. Code R. 65A-1.703(2)(e) - child under age 18, no student extension
       href: https://www.flrules.org/gateway/ruleno.asp?id=65A-1.703
+    - title: Georgia approved state plan S25 (GA-13-0020-MM1), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
+    - title: Hawaii approved state plan S25 (HI-13-0007-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=14
+    - title: HAR § 17-1717-10(a) - caretaker of "a child under age nineteen years"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1717-PARENTCARETAKER-RELATIVE-Final-10-31-16-1.pdf#page=3
+    - title: Iowa approved state plan S25 (IA-15-0005), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-15-0005.pdf#page=4
+    - title: Idaho approved state plan S25 (ID-13-0020-MM), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-13-0020-MM.pdf#page=12
+    - title: Illinois approved state plan S25 (IL-14-0003-MM1), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-14-0003-MM1.pdf#page=26
+    - title: 89 Ill. Adm. Code 120.312(d) - AFDC-MANG dependent child, amended 1983
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.312
+    - title: Indiana approved state plan S25 (IN-15-0013-MM1), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=4
+    - title: Kansas approved state plan S25 (KS-14-0021-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0021.pdf#page=4
+    - title: Kentucky approved state plan S25 (KY-13-0008-MM1), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=14
+    - title: Kentucky DCBS Operation Manual Volume IVB MS 1070 - parent or caretaker relative of "a child under the age of 19"
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=13
+    - title: Louisiana approved state plan S25 (LA 13-49), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/LA/LA-13-49MM1.pdf#page=16
+    - title: Massachusetts state plan S25 as approved in 2014 (MA-13-0024-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=12
+    - title: Maryland approved state plan S25 (MD-18-0005), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-18-0005.pdf#page=14
+    - title: COMAR 10.09.24.02B(10)(a) - caretaker relative of "an unmarried child younger than 21 years old"
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.02
+    - title: Maine approved state plan S25 (ME-14-0016-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-14-0016-MM1.pdf#page=4
+    - title: Michigan approved state plan S25 (MI-13-0100-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MI/MI-13-0100-MM1.pdf#page=23
+    - title: Minnesota approved state plan S25 (MN-13-0027-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM1.pdf#page=12
+    - title: Minn. Stat. § 256B.055, subd. 3a - caretaker relative of "a child under the age of 19"
+      href: https://www.revisor.mn.gov/statutes/cite/256B.055
+    - title: Missouri DSS Manual § 1810.020.20.20 - Eligibility for 18-Year-Olds
+      href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-20/1810-020-20-20/
     - title: Mississippi approved state plan S25 (MS 13-0019-MM1), student option unchecked
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0019-MM1.pdf#page=13
-    - title: Mississippi Eligibility Manual Chapter 101 § 101.02.01 - dependent child under age 18
-      href: https://medicaid.ms.gov/wp-content/uploads/2017/10/Chapter-101.pdf#page=8
+    - title: Miss. Code R. 23-102-5.6(D) - dependent child under age 18
+      href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-102-5-6
+    - title: Montana approved state plan S25 (MT-17-0010), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-17-0010.pdf#page=4
+    - title: Montana Family Medicaid Manual FMA 201-1 - eligible child is "a child under age 19"
+      href: https://www.dphhs.mt.gov/assets/hcsd/mamanual/FMA201.1.pdf
+    - title: North Carolina approved state plan S25 (NC-13-0014-MM1), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0014-MM1.pdf#page=9
+    - title: North Dakota approved state plan S25 (ND-13-0017-MM1), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=13
+    - title: Nebraska approved state plan S25 (NE 15-0008), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NE/NE-15-0008.pdf#page=4
+    - title: New Hampshire approved state plan S25 (NH-13-0017-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=12
     - title: New Jersey approved state plan S25 (NJ-13-0011-MM1), student option checked
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=31
     - title: N.J.A.C. 10:69-3.13(a) - child "under age 19 and a full-time student in a secondary school, or in the equivalent level of vocational or technical training"
       href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_69%20AFDC-RELATED%20MEDICAID.PDF#page=69
+    - title: New Mexico approved state plan S25 (NM 13-22 MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=13
+    - title: Nevada approved state plan S25 (NV-15-0002-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+    - title: Nevada Medical Assistance Manual A-200 - dependent child "up to the age of 19"
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/A-200_Definitions_and_Acronyms_Nov_24_ADA.pdf#page=3
+    - title: New York approved state plan S25 (NY-13-0053-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0053-MM1.pdf#page=14
+    - title: Ohio approved state plan S25 (OH-16-0030), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-0030.pdf#page=4
+    - title: Oklahoma approved state plan S25 (OK 13-17), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OK/OK-13-17-MM1.pdf#page=13
+    - title: Oregon approved state plan S25 (OR 13-0012-MM), student option checked
+      href: https://www.oregon.gov/oha/HSD/Medicaid-Policy/StatePlans/Medicaid-State-Plan.pdf#page=1241
+    - title: Pennsylvania approved state plan S25 (PA-14-0012-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/PA/PA-14-0012-MM1.pdf#page=15
+    - title: Rhode Island approved state plan S25 (RI-26-0001), student option checked
+      href: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0001.pdf#page=13
     - title: South Carolina approved state plan S25 (SC-13-0014-MM1), student option checked
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SC/SC-13-0014-MM1.pdf#page=14
+    - title: South Dakota approved state plan S25 (SD-13-0015-MM), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SD/SD-13-0015-MM.pdf#page=22
     - title: Tennessee approved state plan S25 (TN-21-0010), student option checked
-      href: https://www.tn.gov/content/dam/tn/tenncare/documents2/SSPPParentsAndOtherCaretakerRelatives.pdf#page=1
-    - title: Missouri DSS Manual § 1810.020.20.20 - Eligibility for 18-Year-Olds
-      href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-20/1810-020-20-20/
+      href: https://www.medicaid.gov/medicaid/spa/downloads/TN-21-0010.pdf#page=48
+    - title: Texas Works Handbook A-521 - dependent child "under age 18; or if age 18, attends school full-time"
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-520-relationship
+    - title: Utah approved state plan S25 (UT-19-0001), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/UT/UT-19-0001.pdf#page=11
+    - title: Virginia approved state plan S25 (VA-13-0009-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VA/VA-13-0009-MM1.pdf#page=16
+    - title: Vermont approved state plan S25 (VT-21-0002), student option checked
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/Eligibility-SPAs-6.3.2026.pdf#page=65
+    - title: Washington approved state plan S25 (WA 14-0024), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WA/WA-14-0024-MM.pdf#page=5
     - title: Wis. Stat. § 49.471(4)(a)4.a. - dependent child includes an 18-year-old full-time student expected to complete school before 19
       href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/471
-    - title: Wisconsin approved state plan S25 (WI-13-021-MM1), student option checked
-      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-13-021-MM1.pdf#page=13
-    - title: Wyoming approved state plan S25 (WY-13-0008-MM1), student option unchecked
-      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WY/WY-13-0008-MM1.pdf#page=14
+    - title: Wisconsin approved state plan S25 (WI 14-011-MM1), student option checked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-14-011-MM1.pdf#page=4
+    - title: West Virginia approved state plan S25 (WV-15-0006), student option unchecked
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=5
+    - title: Wyoming approved state plan S25 (WY-22-0004), student option unchecked
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WY-22-0004.pdf#page=10
     - title: Wyoming Eligibility Operations Manual POL M1204A - caretaker relative of "a child under the age of 18"
       href: https://ecom.wyo.gov/m1200-family-and-childrens-programs/m1204-family-care/m1204a-family-care
-# Sourced elections only. States marked false without a comment are not
-# verified non-elections: they apply the federal under-18 floor pending a
-# source. In Medicaid-expansion states the impact is limited to category
-# assignment, since parents there qualify for the adult group regardless.
+# Each value is the state's election on its approved state plan page S25
+# (Parents and Other Caretaker Relatives), read from the page image of
+# the amendment in force because the check boxes are not in the PDF text
+# layer. A state comment names any other source used. Moot marks a state
+# whose dependent child age limit is already 19 (see age_limit.yaml),
+# where the option adds no one. In Hawaii, Maryland, Minnesota, Montana
+# and Nevada the state's own statute, regulation or manual sets a higher
+# plain age for the child than the S25 page does. An 18-year-old
+# full-time student counts under either text, so those values follow the
+# page, and the plain age is left to age_limit.yaml. In
+# Medicaid-expansion states a parent outside the option moves to the
+# adult group, which requires the 18-year-old to have coverage (42 CFR
+# 435.119(c)): with coverage only the category changes, and without it
+# the parent is not eligible.
 # The formula's is_full_time_student proxy is broader than the 42 CFR
 # 435.4 option (a full-time student in secondary school or equivalent
 # vocational or technical training): it also captures full-time college
@@ -48,87 +156,181 @@ metadata:
 # maps no CPS column to it - so requiring it would deny the option
 # wherever that obscure input is left unset and zero it out in
 # microsimulation, where only college enrollment carries signal at 18.
+# Sourced: Alaska's S25 checks the student option (AK 14-004,
+# effective 01/01/2014; unchanged from AK-13-0027-MM1).
 AK:
-  2014-01-01: false
-# Moot: Alabama's S25 leaves the option unchecked, and its current
-# admin code applies an under-19 age limit with no student condition
-# (see age_limit.yaml).
+  2014-01-01: true
+# Moot: Alabama's S25 leaves the option unchecked (AL 14-0005-MM1),
+# and its current admin code applies an under-19 age limit with no
+# student condition (see age_limit.yaml).
+# Candidate: us-al:medicaid-parent-dependent-child-age until registered.
 AL:
   2014-01-01: false
+# Sourced: Arkansas's S25 leaves the student option unchecked (AR
+# 13-15).
 AR:
   2014-01-01: false
+# Sourced: Arizona's S25 checks the student option (AZ-13-0007-MM).
 AZ:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: California's S25 checks the student option
+# (CA-13-0021-MM1).
 CA:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Colorado's S25 checks the student option (CO-13-0045-MM1).
 CO:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Connecticut's S25 checks the student option (CT-24-0025,
+# effective 10/01/2024; unchanged from CT-14-0001-MM1, CT-15-0050,
+# CT-18-0003 and CT-18-0024; CT-19-0028, the page it supersedes, was
+# not found on medicaid.gov).
 CT:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: District of Columbia's S25 checks the student option
+# (DC-25-0013, effective 01/01/2026; unchanged from DC-13-07-MM).
 DC:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Delaware's S25 checks the student option (DE-13-0005-MM).
 DE:
-  2014-01-01: false
+  2014-01-01: true
 # Sourced: Florida's approved S25 leaves the student option unchecked,
 # and Fla. Admin. Code R. 65A-1.703(2)(e) limits the group to children
 # under 18 with no student extension.
 FL:
   2014-01-01: false
-# Moot: Georgia applies an under-19 age limit with no student condition
-# (see age_limit.yaml).
+# Moot: Georgia applies an under-19 age limit with no student
+# condition (see age_limit.yaml). Its S25 leaves the student option
+# unchecked (GA-13-0020-MM1).
+# Candidate: us-ga:medicaid-parent-dependent-child-age until registered.
 GA:
   2014-01-01: false
+# Sourced: Hawaii's S25 checks the student option (HI-13-0007-MM1).
+# HAR § 17-1717-10(a), amended 11/10/2016, covers a caretaker of "a
+# child under age nineteen years" with no student condition. An
+# 18-year-old full-time student counts under either text, so the value
+# follows the page. Whether an 18-year-old who is not a student counts
+# is the age_limit.yaml question; that file holds 18 for Hawaii.
+# Candidate: us-hi:medicaid-parent-dependent-child-age until registered.
 HI:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Iowa's S25 checks the student option (IA-15-0005, effective
+# 04/01/2015; unchanged from IA-13-0026-MM1 and IA-14-0020-MM1).
 IA:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Idaho's S25 checks the student option (ID-13-0020-MM).
 ID:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Illinois's S25 leaves the student option unchecked
+# (IL-14-0003-MM1), and DHS Policy Manual PM 03-05-01 defines a
+# dependent child as "a child less than 18 years old". 89 Ill. Adm.
+# Code 120.312(d), last amended in 1983 for AFDC-MANG cases, still
+# lists a child who is "age 18 and a full time high school senior";
+# the value follows the newer S25 page.
+# Candidate: us-il:medicaid-parent-student-option until registered.
 IL:
   2014-01-01: false
+# Sourced: Indiana's S25 leaves the student option unchecked
+# (IN-15-0013-MM1, effective 04/01/2015; unchanged from
+# IN-13-001-MM1).
 IN:
   2014-01-01: false
 # Moot: Kansas operates an under-19 age limit (see age_limit.yaml),
-# subsuming its S25 election of the student option (KS 14-0002-MM1).
+# subsuming its S25 election of the student option (KS-14-0021-MM1,
+# unchanged from KS 14-0002-MM1).
 # Guard: if Kansas's age_limit is ever returned to 18, flip this to
 # true - the stored false would otherwise silently drop the state's
 # actual S25 election.
+# Candidate: us-ks:medicaid-parent-dependent-child-age until registered.
 KS:
   2014-01-01: false
+# Sourced: Kentucky's S25 leaves the student option unchecked
+# (KY-13-0008-MM1). DCBS Operation Manual Volume IVB MS 1070, revised
+# 07/01/2024, covers a parent or caretaker relative of "a child under
+# the age of 19" with no student condition, while age_limit.yaml holds
+# 18 for Kentucky. The value is false under either text.
+# Candidate: us-ky:medicaid-parent-dependent-child-age until registered.
 KY:
   2014-01-01: false
+# Sourced: Louisiana's S25 checks the student option (LA 13-49).
 LA:
-  2014-01-01: false
+  2014-01-01: true
 # Moot: Massachusetts covers caretakers of any child younger than 19
-# (see age_limit.yaml, 130 CMR 505.002(C)).
+# (see age_limit.yaml, 130 CMR 505.002(C)), subsuming the student
+# option its 2014 S25 elects (MA-13-0024-MM1). CMS lists of
+# Massachusetts's mandatory groups show that a later page replaced
+# that S25 between 12/12/2019 and 06/01/2023; it is not on
+# medicaid.gov and was not found on mass.gov, so its election is
+# unread.
+# Guard: if Massachusetts's age_limit is ever returned to 18, read the
+# page in force before setting this value - the 2014 page elects the
+# option, and the stored false would otherwise silently drop it.
+# Candidate: us-ma:medicaid-parent-dependent-child-age until registered.
 MA:
   2014-01-01: false
+# Sourced: Maryland's S25 checks the student option (MD-18-0005,
+# effective 07/01/2018; unchanged from MD-13-0020-MM1; this print
+# marks a checked box with an open border and no check glyph). COMAR
+# 10.09.24.02B(10)(a) defines a caretaker relative by "an unmarried
+# child younger than 21 years old" with no student condition. An
+# 18-year-old full-time student counts under either text, so the value
+# follows the page. Whether an 18-year-old who is not a student counts
+# is the age_limit.yaml question; that file holds 18 for Maryland.
+# Candidate: us-md:medicaid-parent-dependent-child-age until registered.
 MD:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Maine's S25 checks the student option (ME-14-0016-MM1,
+# effective 07/01/2014; unchanged from ME-13-0018-MM1; the page in
+# force prints that number as 13-0008MM1).
 ME:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Michigan's S25 checks the student option (MI-13-0100-MM1).
 MI:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Minnesota's S25 checks the student option (MN-13-0027-MM1).
+# Minn. Stat. § 256B.055, subd. 3a covers "a caretaker relative of a
+# child under the age of 19" with no student condition. An 18-year-old
+# full-time student counts under either text, so the value follows the
+# page. Whether an 18-year-old who is not a student counts is the
+# age_limit.yaml question; that file holds 18 for Minnesota.
+# Candidate: us-mn:medicaid-parent-dependent-child-age until registered.
 MN:
-  2014-01-01: false
-# Sourced: Missouri elects the option (DSS Manual § 1810.020.20.20).
+  2014-01-01: true
+# Sourced: Missouri elects the option (DSS Manual § 1810.020.20.20),
+# and its S25 checks it (MO-13-0021-MM1).
 MO:
   2014-01-01: true
 # Sourced: Mississippi's approved S25 leaves the student option
-# unchecked, and Eligibility Manual § 101.02.01 covers caretakers of
-# children "under the age of eighteen (18)" only.
+# unchecked (MS-13-0019-MM1), and Miss. Code R. 23-102-5.6(D), revised
+# 08/01/2020, defines a dependent child as "under the age of eighteen
+# (18)" with no student extension.
 MS:
   2014-01-01: false
+# Sourced: Montana's S25 checks the student option (MT-17-0010,
+# effective 07/01/2017; unchanged from MT-13-0042-MM and MT-15-0025).
+# Family Medicaid Manual FMA 201-1, effective 07/01/2016, covers "a
+# child under age 19" with no student condition. An 18-year-old
+# full-time student counts under either text, so the value follows the
+# page. Whether an 18-year-old who is not a student counts is the
+# age_limit.yaml question; that file holds 18 for Montana.
+# Candidate: us-mt:medicaid-parent-dependent-child-age until registered.
 MT:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: North Carolina's S25 leaves the student option unchecked
+# (NC-13-0014-MM1).
 NC:
   2014-01-01: false
+# Sourced: North Dakota's S25 leaves the student option unchecked
+# (ND-13-0017-MM1).
 ND:
   2014-01-01: false
+# Sourced: Nebraska's S25 checks the student option (NE 15-0008,
+# effective 11/01/2015; unchanged from NE-13-0027-MM1 and NE 15-0009).
 NE:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: New Hampshire's S25 checks the student option
+# (NH-13-0017-MM1).
 NH:
-  2014-01-01: false
+  2014-01-01: true
 # Sourced: New Jersey's approved S25 checks the student option
 # (NJ-13-0011-MM1, effective 01/01/2014), and N.J.A.C. 10:69-3.13(a)
 # covers a child "under age 19 and a full-time student in a secondary
@@ -136,57 +338,101 @@ NH:
 # training" who is expected to complete the program before turning 19.
 NJ:
   2014-01-01: true
+# Sourced: New Mexico's S25 checks the student option (NM 13-22 MM1).
 NM:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Nevada's S25 checks the student option (NV-15-0002-MM1,
+# effective 01/01/2015; unchanged from NV-13-0024-MM; the page in
+# force prints that number as 13-0024-MM1). Medical Assistance Manual
+# A-200, November 2024, defines a dependent child as "up to the age of
+# 19" with no student condition, and says the definition "is used in
+# determining relationship and eligibility for the parent/caretaker
+# group". An 18-year-old full-time student counts under either text,
+# so the value follows the page. Whether an 18-year-old who is not a
+# student counts is the age_limit.yaml question; that file holds 18
+# for Nevada.
+# Candidate: us-nv:medicaid-parent-dependent-child-age until registered.
 NV:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: New York's S25 checks the student option (NY-13-0053-MM1).
 NY:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Ohio's S25 leaves the student option unchecked (OH-16-0030,
+# effective 01/01/2017; unchanged from OH-13-0025, OH-14-0007 and
+# OH-14-0026).
 OH:
   2014-01-01: false
+# Sourced: Oklahoma's S25 leaves the student option unchecked (OK
+# 13-17).
 OK:
   2014-01-01: false
+# Sourced: Oregon's S25 checks the student option (OR 13-0012-MM,
+# effective 01/01/2014), read from the state plan the Oregon Health
+# Authority publishes because medicaid.gov posts no copy of the page.
+# OAR 410-200-0015(34) gives the same definition.
 OR:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Pennsylvania's S25 checks the student option
+# (PA-14-0012-MM1).
 PA:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Rhode Island's S25 checks the student option (RI-26-0001,
+# effective 01/01/2026; unchanged from RI 13-018).
 RI:
-  2014-01-01: false
+  2014-01-01: true
 # Sourced: South Carolina's approved S25 checks the student option
 # (SC-13-0014-MM1).
 SC:
   2014-01-01: true
+# Sourced: South Dakota's S25 checks the student option
+# (SD-13-0015-MM).
 SD:
-  2014-01-01: false
+  2014-01-01: true
 # Sourced: Tennessee's current approved S25 checks the student option
 # (TN-21-0010, effective 10/1/2021, carrying forward TN 14-0005).
 TN:
   2014-01-01: true
 # Sourced: Texas Works Handbook A-521 - "under age 18; or if age 18,
 # attends school full-time and expects to graduate in or before the
-# month of their 19th birthday."
+# month of their 19th birthday." Its S25 checks the option
+# (TX-17-0024, effective 08/01/2017; unchanged from TX-14-02-MM1).
 TX:
   2014-01-01: true
+# Sourced: Utah's S25 checks the student option (UT-19-0001, effective
+# 04/01/2019; unchanged from UT-14-0001-MM1 and UT-16-0025).
 UT:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Virginia's S25 checks the student option (VA-13-0009-MM1).
 VA:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Vermont's S25 checks the student option (VT-21-0002,
+# effective 01/01/2021; unchanged from VT-13-0002-MM1), read from the
+# eligibility pages the Vermont Agency of Human Services publishes
+# because the file medicaid.gov posted for the amendment holds no
+# state plan pages.
 VT:
-  2014-01-01: false
+  2014-01-01: true
+# Sourced: Washington's S25 leaves the student option unchecked (WA
+# 14-0024, effective 04/01/2014; unchanged from WA-13-0030-MM).
 WA:
   2014-01-01: false
-# Sourced: Wisconsin's approved S25 checks the student option
-# (WI-13-021-MM1) and Wis. Stat. § 49.471(4)(a)4.a. requires "a
-# full-time student in secondary school or equivalent vocational or
-# technical training" expected to complete before 19. (The BadgerCare
-# Plus Handbook § 2.2.1.3 paraphrase omits the full-time qualifier;
-# the statute and state plan control.)
+# Sourced: Wisconsin's approved S25 checks the student option (WI
+# 14-011-MM1, effective 04/01/2014; unchanged from WI-13-021-MM1 and
+# WI 14-005) and Wis. Stat. § 49.471(4)(a)4.a. requires "a full-time
+# student in secondary school or equivalent vocational or technical
+# training" expected to complete before 19. (The BadgerCare Plus
+# Handbook § 2.2.1.3 paraphrase omits the full-time qualifier; the
+# statute and state plan control.)
+# Candidate: us-wi:medicaid-parent-student-option-full-time until registered.
 WI:
   2014-01-01: true
+# Sourced: West Virginia's S25 leaves the student option unchecked
+# (WV-15-0006, effective 07/01/2015; unchanged from WV 13-0014-MM1).
 WV:
   2014-01-01: false
 # Sourced: Wyoming's approved S25 leaves the student option unchecked
-# (WY-13-0008-MM1), and the Eligibility Operations Manual M1204A covers
-# caretakers of "a child under the age of 18."
+# (WY-22-0004, effective 04/01/2022; unchanged from WY-13-0008-MM1),
+# and the Eligibility Operations Manual M1204A covers caretakers of "a
+# child under the age of 18."
 WY:
   2014-01-01: false
