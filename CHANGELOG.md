@@ -1,3 +1,22 @@
+## [2.206.1] - 2026-12-10
+
+### Fixed
+
+- Correct the Minnesota dependent care credit at income cutoffs and apply the 2026 phaseout to the calculated credit.
+
+
+## [2.206.0] - 2026-12-10
+
+### Added
+
+- Add Colorado unemployment insurance benefits.
+- Add Georgia unemployment insurance benefits.
+- Add Massachusetts unemployment insurance benefits.
+- Add Minnesota unemployment insurance benefits.
+- Add North Carolina unemployment insurance benefits.
+- Add Tennessee unemployment insurance benefits.
+
+
 ## [2.205.0] - 2026-12-10
 
 ### Added
