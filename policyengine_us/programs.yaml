@@ -2376,7 +2376,7 @@ programs:
 
   # --- State programs ---
   - id: al_ui
-    name: Alabama UI
+    name: Alabama Unemployment Insurance
     full_name: Alabama Unemployment Insurance
     category: Benefits
     agency: Alabama Department of Workforce
@@ -2573,6 +2573,18 @@ programs:
     variable: ca_fera
     parameter_prefix: gov.states.ca.cpuc.fera
 
+  - id: ga_power_iqd
+    name: Georgia Power Income-Qualified Discount
+    full_name: Georgia Power Income-Qualified Discount (Rider Schedule IQD-1)
+    category: Energy
+    agency: State
+    status: partial
+    coverage: GA
+    variable: ga_power_iqd
+    parameter_prefix: gov.states.ga.psc.iqd
+    verified_years: "2024-2026"
+    notes: Monthly electric bill credit for Georgia Power customers, from the May 2024 billing month.
+
   - id: hi_tdi
     name: Hawaii Temporary Disability Insurance
     full_name: Hawaii Temporary Disability Insurance employee contribution
@@ -2738,16 +2750,16 @@ programs:
     parameter_prefix: gov.states.nj.dobi.njhps
     verified_start_year: 2026
 
-  - id: nj_unemployment_insurance
+  - id: nj_ui
     name: New Jersey Unemployment Insurance
     full_name: New Jersey Unemployment Insurance
     category: Benefits
     agency: NJ Department of Labor and Workforce Development
-    status: complete
+    status: partial
     coverage: NJ
-    variable: nj_unemployment_insurance
+    variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
-    verified_years: "2024-2026"
+    verified_years: "2026"
 
   - id: ny_drive_clean_rebate
     name: NY Drive Clean Rebate
@@ -2764,33 +2776,517 @@ programs:
     full_name: New York Unemployment Insurance
     category: Benefits
     agency: New York State Department of Labor
-    status: partial
+    status: complete
     coverage: NY
     variable: ny_ui
     parameter_prefix: gov.states.ny.dol.unemployment_insurance
-    verified_years: "2025-2026"
+    verified_years: "2026"
 
   - id: ok_ui
-    name: Oklahoma UI
-    full_name: Oklahoma Unemployment Insurance
+    name: theirs Unemployment Insurance
+    full_name: theirs Unemployment Insurance
     category: Benefits
     agency: Oklahoma Employment Security Commission
     status: complete
     coverage: OK
     variable: ok_ui
     parameter_prefix: gov.states.ok.oesc.unemployment_insurance
-    verified_years: "2022-2026"
+    verified_years: "2026-2027"
 
   - id: ut_ui
-    name: Utah UI
+    name: Utah Unemployment Insurance
     full_name: Utah Unemployment Insurance
     category: Benefits
-    agency: State
-    status: complete
+    agency: Utah Department of Workforce Services
+    status: partial
     coverage: UT
-    verified_years: "2024-2026"
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ak_ui
+    name: Alaska Unemployment Insurance
+    full_name: Alaska Unemployment Insurance
+    category: Benefits
+    agency: Alaska Department of Labor and Workforce Development
+    status: complete
+    coverage: AK
+    variable: ak_ui
+    parameter_prefix: gov.states.ak.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: az_ui
+    name: Arizona Unemployment Insurance
+    full_name: Arizona Unemployment Insurance
+    category: Benefits
+    agency: Arizona Department of Economic Security
+    status: complete
+    coverage: AZ
+    variable: az_ui
+    parameter_prefix: gov.states.az.des.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ar_ui
+    name: Arkansas Unemployment Insurance
+    full_name: Arkansas Unemployment Insurance
+    category: Benefits
+    agency: Arkansas Division of Workforce Services
+    status: complete
+    coverage: AR
+    variable: ar_ui
+    parameter_prefix: gov.states.ar.dws.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ca_ui
+    name: California Unemployment Insurance
+    full_name: California Unemployment Insurance
+    category: Benefits
+    agency: California Employment Development Department
+    status: complete
+    coverage: CA
+    variable: ca_ui
+    parameter_prefix: gov.states.ca.edd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: co_ui
+    name: Colorado Unemployment Insurance
+    full_name: Colorado Unemployment Insurance
+    category: Benefits
+    agency: Colorado Department of Labor and Employment
+    status: complete
+    coverage: CO
+    variable: co_ui
+    parameter_prefix: gov.states.co.cdle.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ct_ui
+    name: Connecticut Unemployment Insurance
+    full_name: Connecticut Unemployment Insurance
+    category: Benefits
+    agency: Connecticut Department of Labor
+    status: complete
+    coverage: CT
+    variable: ct_ui
+    parameter_prefix: gov.states.ct.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: de_ui
+    name: Delaware Unemployment Insurance
+    full_name: Delaware Unemployment Insurance
+    category: Benefits
+    agency: Delaware Department of Labor
+    status: complete
+    coverage: DE
+    variable: de_ui
+    parameter_prefix: gov.states.de.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: dc_ui
+    name: District of Columbia Unemployment Insurance
+    full_name: District of Columbia Unemployment Insurance
+    category: Benefits
+    agency: District of Columbia Department of Employment Services
+    status: complete
+    coverage: DC
+    variable: dc_ui
+    parameter_prefix: gov.states.dc.does.unemployment_insurance
+    verified_years: "2026"
+
+  - id: fl_ui
+    name: Florida Unemployment Insurance
+    full_name: Florida Unemployment Insurance
+    category: Benefits
+    agency: Florida Department of Commerce
+    status: complete
+    coverage: FL
+    variable: fl_ui
+    parameter_prefix: gov.states.fl.commerce.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ga_ui
+    name: Georgia Unemployment Insurance
+    full_name: Georgia Unemployment Insurance
+    category: Benefits
+    agency: Georgia Department of Labor
+    status: complete
+    coverage: GA
+    variable: ga_ui
+    parameter_prefix: gov.states.ga.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: hi_ui
+    name: Hawaii Unemployment Insurance
+    full_name: Hawaii Unemployment Insurance
+    category: Benefits
+    agency: Hawaii Department of Labor and Industrial Relations
+    status: complete
+    coverage: HI
+    variable: hi_ui
+    parameter_prefix: gov.states.hi.dlir.unemployment_insurance
+    verified_years: "2026"
+
+  - id: id_ui
+    name: Idaho Unemployment Insurance
+    full_name: Idaho Unemployment Insurance
+    category: Benefits
+    agency: Idaho Department of Labor
+    status: complete
+    coverage: ID
+    variable: id_ui
+    parameter_prefix: gov.states.id.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: il_ui
+    name: Illinois Unemployment Insurance
+    full_name: Illinois Unemployment Insurance
+    category: Benefits
+    agency: Illinois Department of Employment Security
+    status: complete
+    coverage: IL
+    variable: il_ui
+    parameter_prefix: gov.states.il.ides.unemployment_insurance
+    verified_years: "2026"
+
+  - id: in_ui
+    name: Indiana Unemployment Insurance
+    full_name: Indiana Unemployment Insurance
+    category: Benefits
+    agency: Indiana Department of Workforce Development
+    status: complete
+    coverage: IN
+    variable: in_ui
+    parameter_prefix: gov.states.in.dwd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ia_ui
+    name: Iowa Unemployment Insurance
+    full_name: Iowa Unemployment Insurance
+    category: Benefits
+    agency: Iowa Workforce Development
+    status: complete
+    coverage: IA
+    variable: ia_ui
+    parameter_prefix: gov.states.ia.iwd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ks_ui
+    name: Kansas Unemployment Insurance
+    full_name: Kansas Unemployment Insurance
+    category: Benefits
+    agency: Kansas Department of Labor
+    status: complete
+    coverage: KS
+    variable: ks_ui
+    parameter_prefix: gov.states.ks.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ky_ui
+    name: Kentucky Unemployment Insurance
+    full_name: Kentucky Unemployment Insurance
+    category: Benefits
+    agency: Kentucky Education and Labor Cabinet
+    status: complete
+    coverage: KY
+    variable: ky_ui
+    parameter_prefix: gov.states.ky.elc.unemployment_insurance
+    verified_years: "2026"
+
+  - id: la_ui
+    name: Louisiana Unemployment Insurance
+    full_name: Louisiana Unemployment Insurance
+    category: Benefits
+    agency: Louisiana Workforce Commission
+    status: complete
+    coverage: LA
+    variable: la_ui
+    parameter_prefix: gov.states.la.lwc.unemployment_insurance
+    verified_years: "2026"
+
+  - id: me_ui
+    name: Maine Unemployment Insurance
+    full_name: Maine Unemployment Insurance
+    category: Benefits
+    agency: Maine Department of Labor
+    status: complete
+    coverage: ME
+    variable: me_ui
+    parameter_prefix: gov.states.me.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: md_ui
+    name: Maryland Unemployment Insurance
+    full_name: Maryland Unemployment Insurance
+    category: Benefits
+    agency: Maryland Department of Labor
+    status: complete
+    coverage: MD
+    variable: md_ui
+    parameter_prefix: gov.states.md.labor.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ma_ui
+    name: Massachusetts Unemployment Insurance
+    full_name: Massachusetts Unemployment Insurance
+    category: Benefits
+    agency: Massachusetts Department of Unemployment Assistance
+    status: complete
+    coverage: MA
+    variable: ma_ui
+    parameter_prefix: gov.states.ma.dua.unemployment_insurance
+    verified_years: "2026"
+
+  - id: mi_ui
+    name: Michigan Unemployment Insurance
+    full_name: Michigan Unemployment Insurance
+    category: Benefits
+    agency: Michigan Unemployment Insurance Agency
+    status: complete
+    coverage: MI
+    variable: mi_ui
+    parameter_prefix: gov.states.mi.uia.unemployment_insurance
+    verified_years: "2026"
+
+  - id: mn_ui
+    name: Minnesota Unemployment Insurance
+    full_name: Minnesota Unemployment Insurance
+    category: Benefits
+    agency: Minnesota Department of Employment and Economic Development
+    status: complete
+    coverage: MN
+    variable: mn_ui
+    parameter_prefix: gov.states.mn.deed.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ms_ui
+    name: Mississippi Unemployment Insurance
+    full_name: Mississippi Unemployment Insurance
+    category: Benefits
+    agency: Mississippi Department of Employment Security
+    status: complete
+    coverage: MS
+    variable: ms_ui
+    parameter_prefix: gov.states.ms.mdes.unemployment_insurance
+    verified_years: "2026"
+
+  - id: mo_ui
+    name: Missouri Unemployment Insurance
+    full_name: Missouri Unemployment Insurance
+    category: Benefits
+    agency: Missouri Department of Labor and Industrial Relations
+    status: complete
+    coverage: MO
+    variable: mo_ui
+    parameter_prefix: gov.states.mo.dolir.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ne_ui
+    name: Nebraska Unemployment Insurance
+    full_name: Nebraska Unemployment Insurance
+    category: Benefits
+    agency: Nebraska Department of Labor
+    status: complete
+    coverage: NE
+    variable: ne_ui
+    parameter_prefix: gov.states.ne.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nv_ui
+    name: Nevada Unemployment Insurance
+    full_name: Nevada Unemployment Insurance
+    category: Benefits
+    agency: Nevada Department of Employment, Training and Rehabilitation
+    status: complete
+    coverage: NV
+    variable: nv_ui
+    parameter_prefix: gov.states.nv.detr.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nh_ui
+    name: New Hampshire Unemployment Insurance
+    full_name: New Hampshire Unemployment Insurance
+    category: Benefits
+    agency: New Hampshire Employment Security
+    status: complete
+    coverage: NH
+    variable: nh_ui
+    parameter_prefix: gov.states.nh.nhes.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nm_ui
+    name: New Mexico Unemployment Insurance
+    full_name: New Mexico Unemployment Insurance
+    category: Benefits
+    agency: New Mexico Department of Workforce Solutions
+    status: complete
+    coverage: NM
+    variable: nm_ui
+    parameter_prefix: gov.states.nm.dws.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nc_ui
+    name: North Carolina Unemployment Insurance
+    full_name: North Carolina Unemployment Insurance
+    category: Benefits
+    agency: North Carolina Division of Employment Security
+    status: complete
+    coverage: NC
+    variable: nc_ui
+    parameter_prefix: gov.states.nc.des.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nd_ui
+    name: North Dakota Unemployment Insurance
+    full_name: North Dakota Unemployment Insurance
+    category: Benefits
+    agency: Job Service North Dakota
+    status: complete
+    coverage: ND
+    variable: nd_ui
+    parameter_prefix: gov.states.nd.jsnd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: oh_ui
+    name: Ohio Unemployment Insurance
+    full_name: Ohio Unemployment Insurance
+    category: Benefits
+    agency: Ohio Department of Job and Family Services
+    status: complete
+    coverage: OH
+    variable: oh_ui
+    parameter_prefix: gov.states.oh.odjfs.unemployment_insurance
+    verified_years: "2026"
+
+  - id: or_ui
+    name: Oregon Unemployment Insurance
+    full_name: Oregon Unemployment Insurance
+    category: Benefits
+    agency: Oregon Employment Department
+    status: complete
+    coverage: OR
+    variable: or_ui
+    parameter_prefix: gov.states.or.oed.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ri_ui
+    name: Rhode Island Unemployment Insurance
+    full_name: Rhode Island Unemployment Insurance
+    category: Benefits
+    agency: Rhode Island Department of Labor and Training
+    status: complete
+    coverage: RI
+    variable: ri_ui
+    parameter_prefix: gov.states.ri.dlt.unemployment_insurance
+    verified_years: "2026"
+
+  - id: sc_ui
+    name: South Carolina Unemployment Insurance
+    full_name: South Carolina Unemployment Insurance
+    category: Benefits
+    agency: South Carolina Department of Employment and Workforce
+    status: complete
+    coverage: SC
+    variable: sc_ui
+    parameter_prefix: gov.states.sc.dew.unemployment_insurance
+    verified_years: "2026"
+
+  - id: sd_ui
+    name: South Dakota Unemployment Insurance
+    full_name: South Dakota Unemployment Insurance
+    category: Benefits
+    agency: South Dakota Department of Labor and Regulation
+    status: complete
+    coverage: SD
+    variable: sd_ui
+    parameter_prefix: gov.states.sd.dlr.unemployment_insurance
+    verified_years: "2026"
+
+  - id: tn_ui
+    name: Tennessee Unemployment Insurance
+    full_name: Tennessee Unemployment Insurance
+    category: Benefits
+    agency: Tennessee Department of Labor and Workforce Development
+    status: complete
+    coverage: TN
+    variable: tn_ui
+    parameter_prefix: gov.states.tn.dlwd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: tx_ui
+    name: Texas Unemployment Insurance
+    full_name: Texas Unemployment Insurance
+    category: Benefits
+    agency: Texas Workforce Commission
+    status: complete
+    coverage: TX
+    variable: tx_ui
+    parameter_prefix: gov.states.tx.twc.unemployment_insurance
+    verified_years: "2026"
+
+  - id: vt_ui
+    name: Vermont Unemployment Insurance
+    full_name: Vermont Unemployment Insurance
+    category: Benefits
+    agency: Vermont Department of Labor
+    status: complete
+    coverage: VT
+    variable: vt_ui
+    parameter_prefix: gov.states.vt.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: va_ui
+    name: Virginia Unemployment Insurance
+    full_name: Virginia Unemployment Insurance
+    category: Benefits
+    agency: Virginia Employment Commission
+    status: complete
+    coverage: VA
+    variable: va_ui
+    parameter_prefix: gov.states.va.vec.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wa_ui
+    name: Washington Unemployment Insurance
+    full_name: Washington Unemployment Insurance
+    category: Benefits
+    agency: Washington Employment Security Department
+    status: complete
+    coverage: WA
+    variable: wa_ui
+    parameter_prefix: gov.states.wa.esd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wv_ui
+    name: West Virginia Unemployment Insurance
+    full_name: West Virginia Unemployment Insurance
+    category: Benefits
+    agency: WorkForce West Virginia
+    status: complete
+    coverage: WV
+    variable: wv_ui
+    parameter_prefix: gov.states.wv.workforce.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wi_ui
+    name: Wisconsin Unemployment Insurance
+    full_name: Wisconsin Unemployment Insurance
+    category: Benefits
+    agency: Wisconsin Department of Workforce Development
+    status: complete
+    coverage: WI
+    variable: wi_ui
+    parameter_prefix: gov.states.wi.dwd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wy_ui
+    name: Wyoming Unemployment Insurance
+    full_name: Wyoming Unemployment Insurance
+    category: Benefits
+    agency: Wyoming Department of Workforce Services
+    status: complete
+    coverage: WY
+    variable: wy_ui
+    parameter_prefix: gov.states.wy.dws.unemployment_insurance
+    verified_years: "2026"
 
   - id: tx_fpp_benefit
     name: Texas FPP
@@ -2802,16 +3298,16 @@ programs:
     variable: tx_fpp_benefit
     parameter_prefix: gov.states.tx.fpp
 
-  - id: pa_uc
-    name: Pennsylvania Unemployment Compensation
-    full_name: Pennsylvania Unemployment Compensation
+  - id: pa_ui
+    name: theirs Unemployment Insurance
+    full_name: theirs Unemployment Insurance
     category: Benefits
     agency: PA Department of Labor & Industry
     status: complete
     coverage: PA
-    variable: pa_uc
-    parameter_prefix: gov.states.pa.dli.unemployment_compensation
-    verified_years: "2025"
+    variable: pa_ui
+    parameter_prefix: gov.states.pa.dli.unemployment_insurance
+    verified_years: "2026"
 
   - id: tx_dart_benefit
     name: Texas DART

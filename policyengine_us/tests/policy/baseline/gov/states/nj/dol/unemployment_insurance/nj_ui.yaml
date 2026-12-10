@@ -1,0 +1,146 @@
+# nj_ui = min(weekly payable x min(weeks_unemployed, 52), maximum benefit
+# amount). No waiting week (N.J.S.A. 43:21-4(d)); the 364-day benefit year
+# holds 52 weeks (§ 43:21-19(d)); § 43:21-3(d) limits the dollar total.
+
+- name: One claimed week is paid because there is no waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # Rate 300; 300 x 1 = 300.
+        nj_ui: 300
+
+- name: Weeks below the maximum are all paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 19
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 300 x 19 = 5,700 < 20 x 300 = 6,000.
+        nj_ui: 5_700
+
+- name: The maximum benefit amount caps the annual total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # min(300 x 26 = 7,800, 20 x 300 = 6,000) = 6,000.
+        nj_ui: 6_000
+
+- name: A partial claimant draws past 26 weeks until the dollar total is paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 52
+        nj_ui_base_period_wages: 52_000
+        nj_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 37
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # Candidate us-nj:ui-maximum-benefits-26-weeks example: 52,000 / 52 =
+        # 1,000 -> rate 600; disregard 120; 600 - (300 - 120) = 420;
+        # 37 x 420 = 15,540 < 26 x 600 = 15,600.
+        nj_ui_weekly_payable: 420
+        nj_ui_maximum_benefit_amount: 15_600
+        nj_ui: 15_540
+
+- name: The 38th partial week pays only the remaining balance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 52
+        nj_ui_base_period_wages: 52_000
+        nj_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 38
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # min(38 x 420 = 15,960, 15,600) = 15,600: 37 weeks of 420 and a
+        # final 60.
+        nj_ui: 15_600
+
+- name: The 52-week benefit year limits claimed weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        nj_ui_gross_weekly_earnings: 355
+        weeks_unemployed: 60
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 355 < 360; 300 - (355 - 60) = 5; min(60, 52) = 52 weeks;
+        # min(5 x 52 = 260, 6,000) = 260.
+        nj_ui_weekly_payable: 5
+        nj_ui: 260
+
+- name: An ineligible claimant receives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 19 < 20 and 15,000 < 15,500: not monetarily eligible.
+        nj_ui: 0

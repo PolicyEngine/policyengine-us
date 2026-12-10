@@ -2962,6 +2962,91 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:ui-minimum-weekly-benefit-2024
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does Connecticut's $40 minimum weekly benefit rate apply to every benefit year that begins in 2024, as CT DOL
+    lists it, or only to a benefit year "commencing on January 1, 2024", a Monday on which no benefit year can begin?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. 31-231a(a)(2) and (b)(2)
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231a
+  - kind: statute
+    citation: Conn. Gen. Stat. 31-230(a)
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-230
+  - kind: guidance
+    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, Appendix C, weekly benefit rate
+    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  - kind: guidance
+    citation: CT DOL, Getting to Unemployment Trust Fund Solvency, UI benefit changes effective January 1, 2024
+    url: https://portal.ct.gov/dol/Getting-to-Unemployment-Trust-Fund-Solvency
+  readings:
+    statute: 'Subdivisions (a)(2) and (b)(2) set the $40 floor for "the individual''s benefit year commencing on January
+      1, 2024". Section 31-230(a) starts a benefit year "with the beginning of the week" of the claim and runs it
+      "through the Saturday of the fifty-first week following", so a benefit year begins on a Sunday, and January 1,
+      2024 was a Monday. Read literally, no benefit year gets the $40 floor, and the $15 floor of subdivision (b)(1)
+      stays for benefit years that begin in 2024.'
+    other: 'CT DOL lists the minimum by calendar year: "2024 $40 x 40 = $1600", then $42 for 2025 and $44 for 2026.'
+  example: A claimant whose benefit year begins on Sunday, March 3, 2024, with $2,000 of base-period wages, all in one
+    quarter, has a rate of $1,000 / 26 = $38.46, rounded down to $38. CT DOL's floor raises it to $40 and requires $1,600
+    of base-period wages; the literal reading keeps $38 and requires $1,520. With $1,000 in one quarter the rate is $19,
+    and the claimant is ineligible under CT DOL's floor ($1,000 is below 40 x $40 = $1,600) but receives $19 a week
+    under the literal reading ($1,000 is at least 40 x $19 = $760).
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ct/dol/unemployment_insurance/wba/min_amount.yaml
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12139
+  state: open
+  note: PE-US applies CT DOL's calendar-year reading, $40 for every 2024 period (min_amount.yaml, dated January 1, 2024;
+    tests ct_ui_weekly_benefit_amount.yaml Case 12 and ct_ui_monetarily_eligible.yaml Cases 9 and 10). CT DOL's reform
+    notice lists the change among the UI benefit changes "effective January 1, 2024". The model has no claim start date
+    and looks up rates on January 1 of each period (ct_ui.py). The canon that reads timing rules so they can operate,
+    and the agency's reading where the text leaves a tie, favor the calendar-year reading. If the literal reading held,
+    the prior-year rate that subdivision (b)(3) adjusts for 2025 could also start from $15 rather than $40. PolicyEngine
+    has not ruled.
+- id: us-ct:ui-nonworking-spouse-unemployed
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Connecticut pay the $15 dependency allowance for a spouse who works but is pregnant or has a long-term
+    disability, as Regs. Conn. State Agencies 31-222-15 lists those conditions as alternatives, or only for a spouse
+    who is unemployed, as CT DOL's benefits guide says?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. 31-234
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+  - kind: regulation
+    citation: Regs. Conn. State Agencies 31-222-15, official eRegulations text, page 1
+    url: https://eregulations.ct.gov/eRegsPortal/Browse/getDocument?guid=%7B99EC8E8A-0D2B-4A9D-80F1-D6A758B50077%7D#page=1
+  - kind: guidance
+    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, dependency allowance
+    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  readings:
+    regulation: 'A non-working spouse is one "who has not been gainfully employed for hire at any time during the
+      three-month period preceding the beginning of the benefit year, or who has a mental or physical disability that
+      is expected to continue for a long or indefinite time or who is pregnant." Section 31-234 pays the allowance for
+      a "nonworking spouse, as defined by regulation".'
+    other: 'The guide pays it "if, at the beginning of your benefit year, your spouse is unemployed, lives in the same
+      household with you and either has not worked during the past three months or is pregnant or has a mental or
+      physical disability expected to last for a long or indefinite time."'
+  example: A claimant with a $500 weekly rate whose pregnant spouse earns $30,000 a year gets a $15 weekly allowance
+    under the regulation and none under the guide, $390 over 26 weeks.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12139
+  state: unreviewed
+  note: PE-US applies the regulation's definition, which section 31-234 incorporates, and does not add the guide's
+    unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The official regulation text gives "Effective
+    October 31, 1967"; the years start with the guide version checked in December 2026.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:
@@ -6560,6 +6645,9 @@ candidates:
   - kind: regulation
     citation: HAR 17-1717-10(a), amended 11/10/2016, PDF page 3
     url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1717-PARENTCARETAKER-RELATIVE-Final-10-31-16-1.pdf#page=3
+  - kind: regulation
+    citation: HAR 17-1717-1 and 17-1717-10(a)(1) as adopted, effective 09/30/2013, PDF pages 2-3
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1717-PARENTCARETAKER-RELATIVE-06.06.13-Final.pdf#page=2
   - kind: plan
     citation: Hawaii approved state plan S25 (HI-13-0007-MM1), approved 09/13/2013, effective 01/01/2014
     url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=14
@@ -6576,19 +6664,23 @@ candidates:
   example: A Hawaii parent whose only child is an 18-year-old who has left school is in the parent group under HAR
     17-1717-10 and is not under S25.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
+    - https://github.com/PolicyEngine/policyengine-us/pull/12047
   state: ruled
-  note: 'From pull request 11889 PolicyEngine sets Hawaii''s student option to true, as S25 elects it, and keeps
-    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
-    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
-    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
-    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
-    year from 2014.'
+  note: 'PolicyEngine follows HAR 17-1717-10(a): Hawaii''s age limit is 19 from 2014, so any child under 19 is a dependent
+    child, whether or not an 18-year-old attends school. The student option stays true, as S25 elects it, and adds no
+    one while the age limit is 19. Ruled 2026-12-09 by the project lead: the student option follows S25 (pull request
+    11889) and the plain age follows the state text, 19 (pull request 12047). The rule as
+    adopted effective 09/30/2013 set no age in 17-1717-10(a)(1), which required that the child be "enrolled in
+    Medicaid", but 17-1717-1 described the group as caretakers "living with a child under age nineteen"; the 11/10/2016
+    amendment put "under age nineteen years" in 17-1717-10(a). The model applies 19 to every year from 2014 and does not
+    model the 2013 enrollment condition. Case 12 of is_parent_for_medicaid_nfc.yaml pins this reading.'
 - id: us-il:medicaid-parent-student-option
   program: medicaid
   years:
@@ -6772,6 +6864,9 @@ candidates:
   - kind: statute
     citation: Minn. Stat. 256B.055, subdivision 3a
     url: https://www.revisor.mn.gov/statutes/cite/256B.055
+  - kind: statute
+    citation: Laws of Minnesota 2013, chapter 108, article 1, section 9
+    url: https://www.revisor.mn.gov/laws/2013/0/Session+Law/Chapter/108/
   - kind: manual
     citation: Minnesota Health Care Programs Eligibility Policy Manual 2.2.2.1, published 06/03/2026
     url: https://hcopub.dhs.state.mn.us/epm/2_2_2_1.htm
@@ -6791,19 +6886,23 @@ candidates:
   example: A Minnesota parent whose only child is an 18-year-old who has left school is in the parent group under
     subdivision 3a and is not under S25.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
+    - https://github.com/PolicyEngine/policyengine-us/pull/12047
   state: ruled
-  note: 'From pull request 11889 PolicyEngine sets Minnesota''s student option to true, as S25 elects it, and keeps
-    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
-    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
-    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
-    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
-    year from 2014.'
+  note: 'PolicyEngine follows Minn. Stat. 256B.055, subdivision 3a: Minnesota''s age limit is 19 from 2014, so any child
+    under 19 is a dependent child, whether or not an 18-year-old attends school. The student option stays true, as S25
+    elects it, and adds no one while the age limit is 19. Ruled 2026-12-09 by the project lead: the student option
+    follows S25 (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Laws 2013,
+    chapter 108, article 1, section 9 put "under the age of 19" into subdivision 3a in place of "under the age of 18,
+    or age 18 if a full-time student in a secondary school", and is "effective January 1, 2014, or upon federal
+    approval, whichever is later", so the model applies this reading from 2014. Whether that federal approval
+    condition was met was not checked. Cases 13 and 15 of is_parent_for_medicaid_nfc.yaml pin this reading.'
 - id: us-mt:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -6835,19 +6934,22 @@ candidates:
   example: A Montana parent whose only child is an 18-year-old who has left school is in the parent group under
     ARM 37.82.701 and is not under S25.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11889
+    - https://github.com/PolicyEngine/policyengine-us/pull/12047
   state: ruled
-  note: 'From pull request 11889 PolicyEngine sets Montana''s student option to true, as S25 elects it, and keeps
-    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
-    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
-    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
-    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
-    year from 2014.'
+  note: 'PolicyEngine follows ARM 37.82.701(1)(k) and FMA 201-1: Montana''s age limit is 19 from 2014, so any child under 19
+    is a dependent child, whether or not an 18-year-old attends school. The student option stays true, as S25 elects it,
+    and adds no one while the age limit is 19. Ruled 2026-12-09 by the project lead: the student option follows S25
+    (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Only
+    the current texts were read (the rule as last amended effective 09/21/2024, and FMA 201-1 effective 07/01/2016), and
+    the model applies the same reading to every year from 2014. ARM 37.82.701(1)(k) also requires that the child be
+    eligible for Medicaid, which the model does not apply. Case 14 of is_parent_for_medicaid_nfc.yaml pins this reading.'
 - id: us-nv:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -13471,9 +13573,10 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_weekly_payable.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: unreviewed
 - id: us-nj:ui-maximum-benefits-26-weeks
   program: unemployment-insurance
@@ -13495,10 +13598,11 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_maximum_benefit_amount.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: unreviewed
 - id: us-nj:ui-benefit-year-364-days
   program: unemployment-insurance
@@ -13520,10 +13624,11 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
-    - policyengine_us/parameters/gov/states/nj/dol/unemployment_insurance/benefit_year_weeks.yaml
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    - policyengine_us/parameters/gov/states/nj/dol/unemployment_insurance/duration/benefit_year_weeks.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: unreviewed
 - id: us-nj:ui-partial-benefit-regulation-formula
   program: unemployment-insurance
@@ -13545,11 +13650,12 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_weekly_payable.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: open
-  note: Project lead ruling pending. A state regulation that flatly contradicts its statute is not followed automatically, so PE-US follows the statute meanwhile. The 2026 one-dependent case in integration.yaml pins the $262 payment.
+  note: Project lead ruling pending. A state regulation that flatly contradicts its statute is not followed automatically, so PE-US follows the statute meanwhile. The 2026 case "Partial claimant with one dependent is paid under the statutory disregard." in integration.yaml pins the $262 payment.
 - id: us-nj:ui-election-board-pay-limit
   program: unemployment-insurance
   years:
@@ -13573,11 +13679,12 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance_weekly_gross_wages.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_gross_weekly_earnings.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: open
-  note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_unemployment_insurance_weekly_gross_wages under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit. Section 43:21-19(m)(2) defines remuneration "as used in this subsection", that is, for whether a week counts as unemployment, and section 43:21-3(b) reduces the payment by any remuneration, exempting only self-employment pay. So below the limit, excluding board pay from the payment rests on the regulation, the NJDOL calculator and the act's synopsis rather than on section 43:21-3(b).
+  note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_ui_gross_weekly_earnings under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit. Section 43:21-19(m)(2) defines remuneration "as used in this subsection", that is, for whether a week counts as unemployment, and section 43:21-3(b) reduces the payment by any remuneration, exempting only self-employment pay. So below the limit, excluding board pay from the payment rests on the regulation, the NJDOL calculator and the act's synopsis rather than on section 43:21-3(b).
 - id: us-nm:ccap-income-ceilings
   program: child-care-assistance
   years:
@@ -15409,12 +15516,15 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ok/tax/payroll/unemployment/taxable_wage_base.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_monetarily_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10700
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
   state: ruled
   note: PE-US uses $24,200 for 2026. Section 1-223 picks the share by the conditional factor in place during the year,
     and OESC's notice gives factor A for 2026, so the 41.25% share applies; OESC's $25,000 matches the share that factor
-    A carried before Senate Bill 911 took effect.
+    A carried before Senate Bill 911 took effect. The Oklahoma UI monetary test in 40 O.S. § 2-207(B) reads the same
+    parameter, so in 2026 total base-period wages of $24,200 or more, with any taxable wages, meet it.
 - id: us-or:2026-standard-deduction-agency-figures
   program: income-tax
   years:
@@ -19345,6 +19455,9 @@ candidates:
   - kind: statute
     citation: 2022 Acts and Resolves No. 183, Secs. 52(5), 52d and 52e
     url: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf#page=97
+  - kind: statute
+    citation: 2021 Acts and Resolves No. 51, Sec. 10, adding 21 V.S.A. § 1338(f)(2)
+    url: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT051/ACT051%20As%20Enacted.pdf#page=17
   - kind: guidance
     citation: Vermont Department of Labor, Calculating Your UI Benefits
     url: https://labor.vermont.gov/unemployment-insurance/ui-claimants/calculating-your-ui-benefits
@@ -22477,6 +22590,71 @@ candidates:
     POMS SI 01310.140 A lists only the couple's children and is not followed. The code finds a sibling through a parent
     id the claimant and the child share, and a step-sibling when the claimant's parent and that parent's spouse both
     live in the household. It applies this scope in every year; the 1987 final rule is the earliest text checked.
+- id: us:ssi-state-supplement-section-1619a-recipients
+  program: ssi-state-supplement
+  years:
+    from: 2025
+    type: calendar
+  question: Do Florida's Optional State Supplementation, Maryland's Public Assistance to Adults, Ohio's Residential
+    State Supplement and Louisiana's Optional State Supplement cover a person who is SSI disabled only through section
+    1619(a), as each state's own rule reads, or exclude that person, as POMS SI 02302.010 B.2.b lists these states?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382h(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1382h#a_1
+  - kind: regulation
+    citation: 20 CFR 416.261
+    url: https://www.law.cornell.edu/cfr/text/20/416.261
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-2.033(1)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-2-033
+  - kind: regulation
+    citation: COMAR 07.03.07.03(A)(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/07.03.07.03
+  - kind: regulation
+    citation: OAC 5160:1-5-01(A), (C)(1) and (E)(4)(a)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01
+  - kind: manual
+    citation: Louisiana Medicaid Eligibility Manual J-300 (J-0000, page 2 of 4, reissued July 21, 2025)
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/J-0000.pdf#page=2
+  - kind: manual
+    citation: POMS SI 02302.010 B.2.b
+    url: https://secure.ssa.gov/poms.nsf/lnx/0502302010#b
+  readings:
+    statute: 'Section 1382h(a)(1) pays a section 1619(a) benefit "in lieu of" regular SSI and treats the person as
+      "receiving supplemental security income benefits" for title XIX, and 20 CFR 416.261 makes a supplement SSA
+      administers optional for the State. Each state''s own rule reaches the group. Florida''s 65A-2.033(1) covers a
+      person "eligible for and receiving a check from the Supplemental Security Income (SSI) Program". Maryland''s
+      07.03.07.03(A)(2) covers a person who "Is receiving a federal benefit for age, blindness, or disability". Ohio''s
+      5160:1-5-01 pays aged, blind or disabled adults "who are eligible for medical assistance" and makes SSI
+      "countable income in the RSS program", not a condition. Louisiana''s J-300 lists the people the payment "is not
+      available to" and does not name section 1619(a) recipients.'
+    other: 'POMS SI 02302.010 B.2 says States "have the option of making supplementary payments to individuals eligible
+      under section 1619(a)", and B.2.b lists "States not supplementing 1619(a) payments": Arkansas, Florida,
+      Louisiana, Maryland, Mississippi, Montana, Nevada and Ohio.'
+  example: 'A disabled 40-year-old continuing recipient earns $1,800 a month, so countable earned income is ($1,800 -
+    $20 - $65) / 2 = $857.50. In a Florida Redesign assisted living facility in January 2025, SSI is $967 - $857.50 =
+    $109.50, and OSS is $991.40 + $160 - $857.50 = $293.90, capped at $184.40, under the rule and $0 under POMS. In a
+    Maryland CARE Home Level B, PAA is $875 + $102 - ($857.50 + $109.50) = $10 under COMAR and $0 under POMS. In Ohio
+    in January 2026, SSI is $994 - $857.50 = $136.50 and RSS is $1,600 + $200 - ($857.50 + $136.50) = $806 under the
+    rules and $0 under POMS. In Louisiana the payment is $0 either way, because countable income exceeds the personal
+    care needs allowance.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/oss/fl_oss_eligible.py
+    - policyengine_us/variables/gov/states/md/dhs/fia/paa/md_paa_eligible.py
+    - policyengine_us/variables/gov/states/oh/dbh/rss/oh_rss_eligible.py
+    - policyengine_us/variables/gov/states/la/hhs/oss/la_oss_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11782
+  state: ruled
+  note: 'PE-US follows each state''s own rule and does not apply the POMS list to these state-administered programs;
+    fl_oss_eligible.yaml Case 8, md_paa_eligible.yaml Case 19, oh_rss.yaml Case 24 and la_oss_eligible.yaml Case 9
+    pin it. Montana keeps the exclusion, because SSA administers its supplement and POMS SI DEN01415.010 B.1 says
+    "Montana does not supplement 1619(a) benefits". Nevada pays no supplement to disabled recipients, and Arkansas
+    and Mississippi have no supplement in the model. Ruled in review, 2026-12-09:
+    https://github.com/PolicyEngine/policyengine-us/pull/11782#pullrequestreview-6265984945'
 - id: us:standard-plan-minimum-consolidated
   program: student-loans
   years:
@@ -26187,6 +26365,79 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US excludes both valid earned and unearned QIT deposits in Nevada under 42 U.S.C. section 1396p(d)(4)(B)(i) and CMS State Medicaid Manual section 3259.7(C), overriding Nevada MAM F-520.6(a)(2)'s unearned-only manual wording.
+- id: us-nv:ui-high-quarter-minimum
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Must a Nevada claimant have at least $400 of high-quarter wages to be monetarily eligible for unemployment insurance, as DETR's claimant handbook says for the three-quarter test and DOL's Significant Provisions say for both tests, when NRS 612.375(1)(d) names no dollar amount and NRS 612.340(1) pays at least $16 a week?
+  sources:
+  - kind: statute
+    citation: NRS 612.375(1)(d)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375
+  - kind: statute
+    citation: NRS 612.340(1)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340
+  - kind: manual
+    citation: DETR, Unemployment Insurance Claimant Handbook (updated May 2025), section 7.2, PDF page 7
+    url: https://web.archive.org/web/20250815135603id_/https://detr.nv.gov/content/media/DETR_250032_001_Claimant_Handbook_EN_v2_F.pdf#page=7
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2026, Nevada row, PDF page 4
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=4
+  readings:
+    statute: Under NRS 612.375(1)(d), a person qualifies with base-period wages, paragraph (1), "Equal to or exceeding 1 1/2 times the person's total wages for employment by employers during the quarter of the person's base period in which the person's total wages were highest", or, paragraph (2), "In each of at least three of the four quarters in the person's base period". Neither test names a dollar amount. NRS 612.340(1) sets the weekly benefit amount at one twenty-fifth of high-quarter wages, "but not less than $16 per week".
+    other: Handbook section 7.2 says "You must have wages in at least three of the four quarters in the base period, with at least $400 earned in the highest quarter." and sets no dollar amount for the 1.5 multiple test. DOL's July 2026 table lists "1½ x HQW in BP and $400 in HQ; or wages in 3 of 4 qtrs in BP and $400 in HQ".
+  example: A claimant with $300 of high-quarter wages and $400 of base-period wages, paid in three quarters, fails the 1.5 multiple ($400 < $450) and qualifies through three quarters under NRS 612.375(1)(d)(2). The statute gives a $16 weekly benefit ($300 / 25 = $12, raised to the floor) and a $133 maximum benefit amount (the lesser of 26 × $16 = $416 and $400 / 3 = $133.33, rounded down). The handbook and DOL make that claimant ineligible and pay $0. With $700 of base-period wages the claimant also passes the 1.5 multiple ($700 ≥ $450), which the handbook accepts and DOL's table does not.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/nv/detr/unemployment_insurance/wba/min_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12125
+  state: open
+  note: The code follows the statute until PolicyEngine rules. PE-US applies no high-quarter dollar minimum (nv_ui_monetarily_eligible.py), so claimants with valid high-quarter wages under $400 who pass either monetary test receive a $16 weekly benefit amount under NRS 612.340(1) (wba/min_amount.yaml). One twenty-fifth of $400 is $16, so a $400 minimum would leave the floor with no effect. NAC 612 has no high-quarter dollar minimum either; the other readings come from DETR's handbook and DOL's table. The reading changes results only for claimants with high-quarter wages under $400. The YAML tests nv_ui_monetarily_eligible.yaml Cases 6 and 8, nv_ui_weekly_benefit_amount.yaml Case 3 and nv_ui_maximum_benefit_amount.yaml Case 6 pin it. The earliest stored maximum weekly benefit amount takes effect July 1, 2024, so 2025 is the first period the model computes.
+- id: us-nv:ui-partial-earnings-limit
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Is a Nevada claimant in a week of less than full-time work unemployed when the remuneration payable for the week is less than 1 1/2 times the weekly benefit amount, as NRS 612.185(1) has said since 2020 Senate Bill 3, or only when it is less than the weekly benefit amount, as NAC 612.090(1)(b), last amended in 2006, says for a person separated from work?
+  sources:
+  - kind: statute
+    citation: NRS 612.185(1)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec185
+  - kind: statute
+    citation: 2020 Nevada Senate Bill 3, 32nd Special Session (enrolled), digest and section 4, PDF pages 1 and 5
+    url: https://archive.leg.state.nv.us/Session/32nd2020Special/Bills/SB/SB3_EN.pdf#page=1
+  - kind: statute
+    citation: 2020 Nevada Senate Bill 3, 32nd Special Session (enrolled), section 18(2)(a)-(b), PDF page 22
+    url: https://archive.leg.state.nv.us/Session/32nd2020Special/Bills/SB/SB3_EN.pdf#page=22
+  - kind: statute
+    citation: 2021 Nevada Senate Bill 75 (enrolled), section 20(2)(b), PDF page 27, which made the 66 2/3 percent reduction of section 4 effective January 1, 2022
+    url: https://www.leg.state.nv.us/Session/81st2021/Bills/SB/SB75_EN.pdf#page=27
+  - kind: agency-practice
+    citation: DETR Chief Economist testimony on 2021 Senate Bill 75, Assembly Committee on Commerce and Labor minutes, May 12, 2021, PDF page 25
+    url: https://www.leg.state.nv.us/Session/81st2021/Minutes/Assembly/CL/Final/1211.pdf#page=25
+  - kind: regulation
+    citation: NAC 612.090(1)(b) and (1)(c)(3)-(4), as amended by R199-05 (February 23, 2006)
+    url: https://www.leg.state.nv.us/NAC/NAC-612.html#NAC612Sec090
+  - kind: manual
+    citation: DETR, Unemployment Insurance Claimant Handbook (updated May 2025), section 1.6, PDF page 3
+    url: https://web.archive.org/web/20250815135603id_/https://detr.nv.gov/content/media/DETR_250032_001_Claimant_Handbook_EN_v2_F.pdf#page=3
+  readings:
+    statute: NRS 612.185(1) deems a person unemployed "in any week of less than full-time work if the remuneration payable to the person with respect to such week is less than one and one-half times the person's weekly benefit amount". The SB 3 digest says section 4 "expands the eligibility for a person who performs less than full-time work to be deemed to be unemployed to include persons who are paid remuneration that is less than one and one-half times the amount the person would otherwise receive in unemployment benefits." Section 18(2) made section 4 effective "Sixty days after passage and approval of this act" or on the date the Administrator notified the Governor and the Director of the Legislative Counsel Bureau that the Division had the resources to carry it out, whichever occurred first; SB 3 was approved August 6, 2020, so section 4 took effect by October 5, 2020. On May 12, 2021, DETR's Chief Economist told the Assembly Committee on Commerce and Labor that SB 3 "raised that to if you earn less than one and one-half times your weekly benefit amount, then you could still be eligible for benefit payments", and that cutting the reduction to 66 2/3 percent brings benefits to zero at that 1.5 limit.
+    other: Under NAC 612.090(1)(b), a person is part-totally unemployed in a week of less than full-time work "if the remuneration payable to him or her with respect to that week is less than the person's weekly benefit amount". Paragraph (1)(c) treats a person as partially unemployed in a week in which the person has "(1) Performed services for his or her regular employer; (2) Not been separated from employment with his or her regular employer; (3) Earned less than his or her weekly benefit amount; or (4) Worked less than his or her customary full-time hours for his or her regular employer because of lack of full-time work." Its reduced-hours provision in (1)(c)(4) can reach a worker still attached to a regular employer whatever the earnings, so the earnings limit in (1)(b) differs most clearly from the statute for a separated worker. Handbook section 1.6 says "If you're working full-time or earning more than your weekly benefit amount, you can stop filing."
+  example: A claimant separated from their regular employer, with a $400 weekly benefit amount, earns $450 in a week of part-time work for a new employer. $450 is less than 1.5 × $400 = $600, so NRS 612.185(1) and NRS 612.350(1) pay $400 − 2/3 × $450 = $100. The claimant has been separated, so the week falls under NAC 612.090(1)(b), and $450 is not less than the $400 weekly benefit amount, so the regulation treats the week as one without unemployment and pays $0. Earnings equal to the $400 weekly benefit amount pay $133 under the statute ($400 − $266.67 = $133.33, rounded down) and $0 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nv/detr/unemployment_insurance/partial/earnings_limit_multiple.yaml
+    - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12125
+  state: open
+  note: The code follows the statute until PolicyEngine rules on the regulation. PE-US pays a reduced benefit for earnings below 1.5 times the weekly benefit amount (partial/earnings_limit_multiple.yaml, nv_ui_weekly_payable.py). NAC 612.090 predates the 2020 amendment to NRS 612.185(1), and CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. With the 66 2/3 percent reduction in force since January 1, 2022, 1.5 times the weekly benefit amount is also where the unrounded reduced benefit reaches $0; flooring to a whole dollar can reach $0 sooner (on a $400 weekly benefit amount, $599 of earnings leaves $0.67 before flooring and pays $0). The regulation's limit would end payments of up to one third of the weekly benefit amount. The YAML tests nv_ui_weekly_payable.yaml Cases 6 to 8 pin the statute reading. The parameter starts the 1.5 multiple on 2021-01-01, a model coverage date, and the earliest stored maximum weekly benefit amount takes effect July 1, 2024, so 2025 is the first period the model computes.
 - id: us-ia:medicaid-ltss-flat-rate-ltci-actual-use-exclusion
   program: medicaid-ltss
   years:
@@ -28245,3 +28496,217 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ut:ui-2026-maximum-wba
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Is Utah's maximum weekly benefit amount for benefit years beginning in 2026 $806, as the January 2026 benefit schedule prints, or $801, as the Department of Workforce Services FAQ says?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(b)(ii), read with §§ 35A-4-201(11), (12) and (16) and 35A-4-208(2)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 1 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Frequently Asked Questions, question 12
+    url: https://jobs.utah.gov/ui/FAQ.html
+  - kind: guidance
+    citation: Utah DWS, Tax Rates, What is the Current Taxable Wage Base? (Internet Archive copy of October 29, 2026)
+    url: https://web.archive.org/web/20261029072651/https://jobs.utah.gov/ui/employer/Public/Questions/TaxRates.aspx
+  readings:
+    statute: The weekly benefit "may not exceed 62.5% of the insured average fiscal year weekly wage during the preceding fiscal year minus $5, disregarding any fraction of $1." DWS has not published the fiscal year 2025 wage, but the same wage sets the 2026 monetary base period wage requirement (8%, "rounded up to the next higher multiple of $100", § 35A-4-201(16)), which DWS publishes as $5,500, and the 2026 taxable wage base (75%, "rounded to the next higher multiple of $100", § 35A-4-208(2)), which DWS publishes as $50,700. Those figures place the wage at $67,500 to $67,600, so the statutory maximum is $806 or $807. A $801 maximum would need a wage below $67,142.40.
+    other: The FAQ says claimants receive "up to $801 for new claims effective on or after January 1, 2026." The schedule prints "Maximum weekly benefit amount (WBA) $806" and a $20,956 maximum benefit amount, 26 times $806.
+  example: High-quarter wages of $22,000 give floor(22,000 / 26) - $5 = $841 before the cap, so the weekly benefit is $806 under the schedule and $801 under the FAQ; 26 weeks pay $20,956 or $20,826.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ut/dws/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: PolicyEngine uses the schedule's $806, the one published figure within the statutory range. The US DOL Significant Provisions of State UI Laws, July 2026, page 5, also lists $806. The FAQ gave $801 in Internet Archive captures of January 22, July 2 and November 2, 2026. DWS's Benefit Schedule computation page (https://jobs.utah.gov/UI/Employer/Public/Questions/TaxableWageBase.aspx, still showing 2007) derives the maximum weekly benefit, the monetary requirement and the taxable wage base from one average annual wage.
+- id: us-ut:ui-2026-benefit-schedule-misprint
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For a benefit year beginning in 2026, does a claimant with high-quarter wages of $20,332.00 to $20,357.99 get the $777 weekly benefit that 1/26 minus $5 gives, or the $778 that the only benefit schedule row covering those wages prints?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(a)(ii)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 2 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
+  readings:
+    statute: The weekly benefit is "an amount equal to 1/26th minus $5, disregarding any fraction of $1," of high-quarter wages, so $20,332.00 gives $782 - $5 = $777, and each further $26 adds $1, up to $804 for $21,034.00 to $21,059.99.
+    other: The schedule's 28 rows from "20332.00 to 20383 | 778" through "21034.00 to 21085 | 805" each print a whole-dollar upper bound $51 above the lower bound, running into the next row, and a weekly benefit $1 above 1/26 minus $5 at the lower bound. No row prints $777, and the row before ends at $20,331.99.
+  example: High-quarter wages of $20,340 and base-period wages of $80,000 give floor(20,340 / 26) - $5 = $777 a week and 26 weeks (floor($21,600 / $777) = 27, capped at 26), a $20,202 maximum benefit amount. The schedule's $778 gives $20,228.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.py
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: Read by the first row that covers the wages, the overlapping bounds give the statutory amount for whole-dollar wages from $20,358 through $21,085, so that reading differs from the statute only for $20,332.00 to $20,357.99 and for the cents just above the misprinted rows' whole-dollar upper bounds from $20,383 through $21,059 (for example $20,383.50, statute $778, next row $779). Read by lower bound, all 28 rows are $1 above the statute. The rows "21060.00 to 21085.99 | 805" and "21086.00 and above | 806" and the other rows match the formula, except "17316.00 to 17314.99 | 661", whose upper bound falls below its lower bound, so no row covers $17,316.00 to $17,341.99; its $661 matches the formula. The January 2025 schedule (form 04-13-0125, https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2) ended with "20332.00 and above | 777".
+- id: us-ok:ui-2026-handbook-example-maximum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does a $14,000 highest taxable-wage quarter produce the statutory $608 weekly benefit, although the 2026 handbook says $608.70 exceeds the maximum?
+  sources:
+  - kind: statute
+    citation: 40 O.S. §§ 2-102 and 2-104(A), Oklahoma Statutes Title 40, PDF pages 54-55
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=54
+  - kind: manual
+    citation: OESC Claimant Handbook OES-339 (Rev. 06-3-2026), page 4
+    url: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4
+  readings:
+    statute: One twenty-third of $14,000 is $608.70, § 2-102 rounds it down to $608, and $608 is below the published 2026 maximum of $649.
+    other: The handbook example says $608.70 exceeds the maximum and would be adjusted to the maximum.
+  example: A claimant with $14,000 in the highest taxable-wage quarter receives $608 under the statute, not the $649 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine follows the current statute and OESC's separately published $649 maximum for 2026. The same handbook page gives $649 as the 2026 maximum. The example's result held in 2025, when the maximum weekly benefit amount was $541.
+- id: us-ok:ui-duration-claims-increments
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Under 40 O.S. § 1-231(B)(1)(b), does a 13-week average of continued claims above 5,000 add two weeks to the 16-week duration before it reaches a full 15,000-claim increment above 5,000?
+  sources:
+  - kind: statute
+    citation: 40 O.S. § 1-231, Oklahoma Statutes Title 40, PDF pages 53-54
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=53
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2025
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Important-Numbers-2025.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2026
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2027
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Oklahoma Unemployment Insurance Weekly Claims Data
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/documents/labor-market/ok-weekly-claims-unemployment-insurance-nsa.xlsx
+  readings:
+    statute: Section 1-231(B)(1) gives "Sixteen (16) weeks if the state's average unemployment insurance claims are at or below five thousand (5,000) claims" and adds two weeks "for each fifteen thousand (15,000) increments if the state's average unemployment insurance claims are above five thousand (5,000) claims", up to 20 weeks. Counting a started increment, any average above 5,000 gives 18 weeks. The 13-week averages in OESC's weekly claims data are 10,379.85 for 2025, 11,454.23 for 2026 and 10,596.77 for 2027.
+    other: OESC's maximum benefit amounts equal 16 times the maximum weekly benefit amount ($8,656 = 16 x $541 for 2025, $10,384 = 16 x $649 for 2026, $11,248 = 16 x $703 for 2027), as do its maximum benefit wage charges (3 x 16 x the maximum weekly benefit amount), so OESC adds weeks only for full 15,000-claim increments.
+  example: For a 2026 claim at the $649 maximum weekly benefit amount, 16 weeks give a $10,384 maximum benefit amount and 18 weeks give $11,682.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ok/oesc/unemployment_insurance/duration/weeks_by_average_continued_claims.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine adds two weeks for each full 15,000 claims above 5,000, giving 16 weeks below an average of 20,000, 18 weeks from 20,000 and 20 weeks from 35,000, and 16 weeks for 2025 to 2027 as OESC applies. Counting increments from zero (18 weeks from 15,000, 20 from 30,000) would leave the 5,000 figure with no effect. Every July-to-September average from 2022 through 2026 is below 15,000, where both readings give 16 weeks.
+- id: us-pa:ui-dependent-allowance-both-spouses
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When both spouses qualify for Pennsylvania unemployment compensation with overlapping benefit years, does only one of them receive the dependents' allowance, or may each claim the allowance for up to two different children?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(3), 43 P.S. § 804(e)(3), in L&I's 2022 reprint of the law (marked not an official copy), PDF page 159
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=159
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Calculating the Weekly Benefit Rate (UC benefit guide), Allowance for Dependents
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html
+  readings:
+    statute: Section 404(e)(3) pays "five dollars ($5) for a dependent spouse or a dependent child if such eligible employe has no spouse, plus three dollars ($3) for one other dependent child" and adds "If both a husband and wife qualify for benefit rights with overlapping benefit years, only one of them shall be entitled to the additional allowances provided in this paragraph."
+    other: The guide says "If both spouses file claims with overlapping benefit years, one spouse may not claim the same child or children as the other spouse. However, each spouse may claim up to two different children."
+  example: Two spouses who both qualify in 2026, each with a $393 weekly benefit rate, support two children under 18. Under the model's reading of the statute one spouse receives $5 + $3 = $8 a week and the other nothing. Under the guide each spouse claims a different child and receives $5, $10 a week in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: ruled
+  note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-pa:ui-benefit-table-repeated-588-rate
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's 2026 benefit table pay $588 on two highest-quarterly-wage lines, as the published table does, or extend Part B from the statutory $561 line in one-dollar steps, which pays $1 more for highest quarterly wages of $14,963 to $15,387?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(1) and (e)(2)(i)(B)(I)-(III), 43 P.S. § 804(e)(1)-(2), in L&I's 2022 reprint of the law (marked not an official copy), PDF pages 152-153
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=152
+  - kind: regulation
+    citation: 34 Pa. Code § 65.112(a)(3)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/034/chapter65/s65.112.html
+  - kind: regulation
+    citation: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026), Doc. No. 26-88
+    url: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Am I Eligible for UC?, Financial Charts footnote
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html
+  readings:
+    statute: The section 404(e)(1) table ends "$14,263 or more", $561. To extend it, "Part A shall be extended as much as necessary by adding twenty-five dollars ($25) to each amount of the preceding line" and "Part B shall be extended in increments of one dollar ($1)". 34 Pa. Code § 65.112(a)(3) also says Part B "shall be extended in increments of $1.00". Extended this way, the line beginning $14,963 pays $589 and the line beginning $15,363 reaches the $605 maximum.
+    other: The 2026 table prints "$14,938—$14,962 | $588" and "$14,963—$14,987 | $588", then rises $1 a line to "$15,363—$15,387 | $604" and "$15,388 or more | $605". L&I's chart footnote says that "to accommodate the 2% benefit reduction required under Act 144" the rates $98 through $588 "now correspond to two different ranges of the Highest Quarterly Wage".
+  example: A claimant with highest quarterly wages of $15,000 (line $14,988-$15,012) and enough base-year wages has a $589 weekly benefit rate under the published table and $590 under a one-dollar-a-line extension; at $15,370 the table pays $604 and the extension $605. Qualifying wages are the same on both readings because Part C follows the Part A line.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_interval.yaml
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_offset.yaml
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: open
+  note: The model reproduces the published table, which repeats a rate on one line in every 50. The statutory table enacted by Act 144 of 2016 already repeats $98, $147, $196, $245, $294, $343, $392, $441, $490 and $539 on two lines each, and the published extension above $561 continues that spacing with $588. Section 404(e)(2)(i) has the table "extended or contracted annually, automatically by regulations promulgated by the secretary"; the 2025 notice (54 Pa.B. 8560) printed the same table and said it was "being adopted by this notice and will be codified in 34 Pa. Code Chapter 65, Appendix A". Under the source-conflict principles a regulation binds and a flat contradiction of its statute goes to the project lead for a ruling. PolicyEngine follows the adopted table, which section 404(e)(2)(i) has the secretary promulgate by regulation. Whether a state agency's legislative rule governs where it departs from its statute is an open methodology question for PolicyEngine; this entry stays open until that is settled.
+- id: us-ny:ui-partial-benefit-hours-tiers
+  program: unemployment-insurance
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: From February 1, 2025 until NYSDOL's Unemployment Services system launched on November 12, 2026, does New York pay a partial week as the weekly benefit rate less remuneration above the partial benefit credit, as N.Y. Labor Law §§ 525 and 590(5)(c) provide, or by the hours-based days-of-employment tiers NYSDOL's partial-unemployment page described?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 590(5)(c), NYS Open Legislation revision from 2025-05-23
+    url: https://www.nysenate.gov/legislation/laws/LAB/590
+  - kind: statute
+    citation: N.Y. Labor Law § 525, NYS Open Legislation revision from 2025-02-07
+    url: https://www.nysenate.gov/legislation/laws/LAB/525
+  - kind: statute
+    citation: Ch. 56 of 2024 (S.8306-C), Part Z, amending Ch. 277 of 2021 § 33, PDF page 80
+    url: https://legislation.nysenate.gov/pdf/bills/2023/S8306C#page=80
+  - kind: guidance
+    citation: NYSDOL, Partial Unemployment Eligibility, archived October 19, 2026
+    url: https://web.archive.org/web/20261019025635/https://dol.ny.gov/unemployment/partial-unemployment-eligibility
+  - kind: guidance
+    citation: NYSDOL, Reporting Earnings While Collecting Unemployment Insurance - Partial Unemployment Insurance Benefits
+    url: https://dol.ny.gov/services/ui/partial
+  readings:
+    statute: 'Section 590(5)(c) pays "a benefit equal to their weekly benefit rate less the total of the remuneration, if any, paid or payable to them with respect to such week for services performed which is in excess of their partial benefit credit", and § 525 sets the credit at "fifty per centum of the individual''s weekly benefit rate, or one hundred dollars, whichever is the greater", raised to a whole dollar. Part Z made these provisions take effect on the first Monday after October 1, 2024 or on IT certification, extendable in fifteen-day steps, "provided the effective date shall not be extended past February 1, 2025"; the hours-based § 31 of Ch. 277 is "deemed repealed on the same date".'
+    other: 'NYSDOL''s page, archived January 22 and October 19, 2026, says "NYS DOL''s new partial unemployment system uses an "hours-based" approach": 10 or fewer hours pay the full rate, 11-16 hours 75%, 17-21 hours 50%, 22-30 hours 25% and 31 or more nothing, and earnings above the maximum benefit rate pay nothing. Its page for the system launched November 12, 2026 says "The number of hours you work does not matter."'
+  example: A claimant with a $300 weekly benefit rate who works 20 hours for $200 in a week is paid $300 - ($200 - $150) = $250 under the statute and 50% of $300 = $150 under the hours tiers. Working 12 hours for $440, the statute pays $300 - ($440 - $150) = $10 and the hours tiers pay 75% of $300 = $225.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12188
+  state: unreviewed
+  note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.

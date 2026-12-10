@@ -26,6 +26,12 @@ class md_paa_eligible(Variable):
         # md_paa_pending_federal_benefit input — we don't auto-detect
         # income-denied SSI applicants at the moment, so the caller must
         # set the flag manually.
+        # A section 1619(a) payment is an SSI payment made because of
+        # disability (20 CFR 416.261), so it is "a federal benefit for age,
+        # blindness, or disability" under COMAR 07.03.07.03(A)(2). POMS SI
+        # 02302.010 B.2.b lists Maryland among the States that do not
+        # supplement 1619(a) payments; the model follows COMAR (candidate
+        # us:ssi-state-supplement-section-1619a-recipients).
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         ssdi = person("social_security_disability", period)
         receives_ssdi = ssdi > 0

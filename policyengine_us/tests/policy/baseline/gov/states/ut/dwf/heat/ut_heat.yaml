@@ -1377,8 +1377,10 @@
     ut_heat_countable_income: 15_925.20
     ut_heat: 460
 
-# Section 402 counts UI payments. The state UI formula gives 764 per week for
-# 14 weeks: 10,696. Wages 15,000 x 0.8 = 12,000; 12,000 + 10,696 = 22,696,
+# Section 402 counts UI payments. Utah UI: WBA = floor(20,000 / 26) - 5 = 764;
+# duration floor(.27 x 40,000) = 10,800 / 764 = 14.1 -> 14, so MBA = 764 x 14
+# = 10,696; 19 paid weeks after the waiting week (764 x 19 = 14,516) cap at
+# 10,696. Wages 15,000 x 0.8 = 12,000; 12,000 + 10,696 = 22,696,
 # within the 23,940 limit. I=1,891.33, ceil(142.21)=143 => 107;
 # 211/1,891.33=11.16 => 11 => 110; 107+110=217.
 - name: "Case 44, modeled unemployment compensation counts as unearned income."
@@ -1393,9 +1395,8 @@
         ut_ui_base_period_wages: 40_000
         ut_ui_high_quarter_wages: 20_000
         ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 20
+        weeks_unemployed: 20
         ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
     spm_units:
       spm_unit1:
         members: [person1]
