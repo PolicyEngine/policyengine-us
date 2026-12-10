@@ -8,8 +8,12 @@ class al_ui_state_average_unemployment_rate(Variable):
     unit = "/1"
     documentation = (
         "Average of the seasonally adjusted statewide unemployment rate for "
-        "July through September of the year before the benefit year begins, "
-        "which sets the number of weeks of regular benefits."
+        "July through September of the year before the simulated year. Code "
+        "of Ala. § 25-4-74(d) uses the most recently published third-quarter "
+        "rate and does not state the date as of which it is read; reading it "
+        "on January 1, which gives the prior year's third quarter, is a model "
+        "convention. The rate sets the 14 to 20 multiple of the weekly "
+        "benefit amount in the dollar maximum benefit amount."
     )
     definition_period = YEAR
     reference = "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=6"
@@ -17,10 +21,12 @@ class al_ui_state_average_unemployment_rate(Variable):
 
     def formula(person, period, parameters):
         # Ala. Code § 25-4-74(d): the average of the three months of the most
-        # recent third calendar quarter. The model applies the previous year's
-        # July-September average to every benefit year that begins in the
-        # period, so a benefit year that begins after September uses a
-        # quarter that is a year old.
+        # recent third calendar quarter "as published". The model reads it on
+        # January 1 of the period, a model convention that gives the prior
+        # year's July-September average for every claim in the year. Reading
+        # it as of each claim's filing date is an interpretation, under which
+        # a claim filed after the September data appear uses the current
+        # year's quarter.
         third_quarter_start = period.start.offset(-6, "month")
         rates = [
             parameters(

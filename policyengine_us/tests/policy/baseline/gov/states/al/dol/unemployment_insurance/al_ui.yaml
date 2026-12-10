@@ -1,14 +1,22 @@
-# Tests for Alabama UI annual benefit (§§ 25-4-72, 25-4-74).
+# Tests for Alabama UI annual benefit (§§ 25-4-72, 25-4-73, 25-4-74).
 # Formula:
-#   payable_weeks = min(max(0, weeks_unemployed - waiting_weeks), max_weeks)
+#   payable_weeks = min(max(0, weeks_unemployed - waiting_weeks), 52 - waiting_weeks)
+#                 = min(max(0, weeks_unemployed - 1), 51)
 #   al_ui = min(partial_weekly_benefit * payable_weeks, maximum_benefit_amount)
-# - 1-week waiting week subtracted (BRR p.6; eff 2012-08-01).
-# - Annual benefit capped at MBA from § 25-4-74(a).
+# - 1-week waiting week subtracted (§ 25-4-73(c); BRR p.6; eff 2012-08-01).
+# - Each case is one claim within the year at constant weekly earnings.
+# - Annual benefit capped at the dollar MBA from § 25-4-74(a), the "total
+#   amount of benefits" in the benefit year. al_ui_max_weeks (14, or 20 in
+#   case 13) sets the MBA as a multiple of the WBA but does not cap the weeks
+#   paid, so a partial claimant keeps drawing reduced payments until the MBA
+#   is used up or the 52-week benefit year ends.
 # References:
-#   https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-72/
-#   https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-74/
+#   § 25-4-72(b): https://alaleg.gov/files/pdf/SearchableInstruments/2021RS/PrintFiles/HB169-Enr.pdf#page=10
+#   § 25-4-73(a) and (c), PDF pages 2-3: https://alaleg.gov/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=2
+#   § 25-4-74(a) and (d), PDF pages 5-6: https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5
+#   https://labor.alabama.gov/docs/guides/uc_brr.pdf#page=9
 
-- name: Case 1, full 14 weeks at $275 WBA - hits N x WBA cap.
+- name: Case 1, full WBA past 14 weeks - hits the 14 x WBA dollar cap.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -20,7 +28,7 @@
         al_ui_base_period_wages: 40_000
         al_ui_quarters_with_wages: 4
         al_ui_weekly_earnings: 0
-        # weeks_unemployed >= max_weeks + 1 so the entire duration is paid.
+        # 19 payable weeks at the full WBA exceed the MBA, so the MBA binds.
         weeks_unemployed: 20
     households:
       household:
@@ -29,13 +37,14 @@
   output:
     people:
       person1:
-        # UR 2024 ~ 2.9% -> 14 weeks; WBA capped at 275.
+        # July-September 2023 UR = (2.4% + 2.5% + 2.6%) / 3 = 2.5% -> 14 weeks;
+        # WBA capped at 275.
         al_ui_max_weeks: 14
         al_ui_weekly_benefit_amount: 275
         # MBA = min(14 * 275, 0.25 * 40,000) = min(3,850, 10,000) = 3,850.
         al_ui_maximum_benefit_amount: 3_850
-        # weeks_unemployed 20 - waiting 1 = 19, capped at 14 -> 14 weeks paid.
-        # Annual = 275 * 14 = 3,850.
+        # payable_weeks = min(max(0, 20 - 1), 51) = 19.
+        # Annual = min(275 * 19, 3,850) = min(5,225, 3,850) = 3,850.
         al_ui: 3_850
 
 - name: Case 2, annual capped at MBA when weeks_unemployed x WBA exceeds MBA.
@@ -46,10 +55,11 @@
       person1:
         age: 30
         # WBA = 100 (from 2,613 each). 14 * 100 = 1,400 if N*WBA binds.
-        # BPW = 5,000 -> 0.25 * 5,000 = 1,250 -> MBA = 1,250.
+        # BPW 5,300 covers the two top quarters (5,226) plus 74 in the other
+        # two -> 0.25 * 5,300 = 1,325 -> MBA = 1,325.
         al_ui_high_quarter_wages: 2_613
         al_ui_second_high_quarter_wages: 2_613
-        al_ui_base_period_wages: 5_000
+        al_ui_base_period_wages: 5_300
         al_ui_quarters_with_wages: 4
         al_ui_weekly_earnings: 0
         weeks_unemployed: 20
@@ -61,11 +71,13 @@
     people:
       person1:
         al_ui_max_weeks: 14
+        # Unrounded WBA = 5,226 / 52 = 100.50; a 50-cent fraction drops -> 100.
         al_ui_weekly_benefit_amount: 100
-        # MBA = min(14 * 100, 0.25 * 5,000) = min(1,400, 1,250) = 1,250.
-        al_ui_maximum_benefit_amount: 1_250
-        # weekly_payable * (20 - 1) = 100 * 19 = 1,900 -> capped at 1,250.
-        al_ui: 1_250
+        # MBA = min(14 * 100, 0.25 * 5,300) = min(1,400, 1,325) = 1,325.
+        al_ui_maximum_benefit_amount: 1_325
+        # payable_weeks = min(max(0, 20 - 1), 51) = 19.
+        # Annual = min(100 * 19, 1,325) = min(1,900, 1,325) = 1,325.
+        al_ui: 1_325
 
 - name: Case 3, monetarily ineligible (1 quarter only) - $0 annual benefit.
   period: 2024
@@ -113,7 +125,7 @@
       person1:
         al_ui_monetarily_eligible: true
         al_ui_weekly_benefit_amount: 275
-        # payable_weeks = min(max(0, 0 - 1), 14) = 0 -> al_ui = 0.
+        # payable_weeks = min(max(0, 0 - 1), 51) = 0 -> al_ui = 0.
         al_ui: 0
 
 - name: Case 5, exactly 1 week unemployed - waiting week consumes it - $0.
@@ -137,7 +149,7 @@
     people:
       person1:
         al_ui_weekly_benefit_amount: 275
-        # payable_weeks = min(max(0, 1 - 1), 14) = 0 -> al_ui = 0.
+        # payable_weeks = min(max(0, 1 - 1), 51) = 0 -> al_ui = 0.
         al_ui: 0
 
 - name: Case 6, mid-duration unemployment - 10 paid weeks after waiting.
@@ -161,7 +173,7 @@
     people:
       person1:
         al_ui_weekly_benefit_amount: 275
-        # payable_weeks = min(max(0, 11 - 1), 14) = min(10, 14) = 10.
+        # payable_weeks = min(max(0, 11 - 1), 51) = 10.
         # Annual = 275 * 10 = 2,750; MBA = 3,850 (not binding).
         al_ui: 2_750
 
@@ -269,5 +281,113 @@
         al_ui_weekly_benefit_amount: 275
         # max_(earnings - disregard, 0) clamps negative to 0 -> partial = WBA.
         al_ui_partial_weekly_benefit: 275
-        # payable_weeks = 10. Annual = 275 * 10 = 2,750.
+        # payable_weeks = min(max(0, 11 - 1), 51) = 10.
+        # Annual = min(275 * 10, 3,850) = 2,750.
         al_ui: 2_750
+
+- name: Case 11, partial claimant keeps drawing past 14 weeks while the MBA lasts.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        # Unrounded WBA = (7,150 + 7,150) / 52 = 275 -> WBA 275.
+        al_ui_high_quarter_wages: 7_150
+        al_ui_second_high_quarter_wages: 7_150
+        al_ui_base_period_wages: 28_600
+        al_ui_quarters_with_wages: 4
+        # Partially unemployed: earnings 150 fall between WBA / 3 and WBA.
+        al_ui_weekly_earnings: 150
+        weeks_unemployed: 17
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    people:
+      person1:
+        al_ui_weekly_benefit_amount: 275
+        al_ui_max_weeks: 14
+        # MBA = min(14 * 275, 0.25 * 28,600) = min(3,850, 7,150) = 3,850.
+        al_ui_maximum_benefit_amount: 3_850
+        # Disregard = 275 / 3 = 91.67; countable = 150 - 91.67 = 58.33;
+        # partial = 275 - 58.33 = 216.67 -> rounds to 217.
+        al_ui_partial_weekly_benefit: 217
+        # payable_weeks = min(max(0, 17 - 1), 51) = 16, more than the 14 weeks.
+        # Annual = min(217 * 16, 3,850) = min(3,472, 3,850) = 3,472.
+        # A 14-week clip would have paid 217 * 14 = 3,038.
+        al_ui: 3_472
+
+- name: Case 12, partial claimant past 14 weeks stops when the MBA runs out.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        al_ui_high_quarter_wages: 7_150
+        al_ui_second_high_quarter_wages: 7_150
+        al_ui_base_period_wages: 28_600
+        al_ui_quarters_with_wages: 4
+        al_ui_weekly_earnings: 150
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    people:
+      person1:
+        # Same claimant as Case 11: WBA 275, partial 217, MBA 3,850.
+        al_ui_maximum_benefit_amount: 3_850
+        al_ui_partial_weekly_benefit: 217
+        # payable_weeks = min(max(0, 20 - 1), 51) = 19.
+        # Annual = min(217 * 19, 3,850) = min(4,123, 3,850) = 3,850. The
+        # claimant draws 17 payments of 217 (3,689) and an 18th payment of
+        # 3,850 - 3,689 = 161, which exhausts the MBA; the 19th payable week
+        # pays nothing.
+        # A 14-week clip would have paid 217 * 14 = 3,038.
+        al_ui: 3_850
+
+- name: Case 13, small partial payments run the whole 52-week benefit year and no further.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    # A synthetic 9.5% state rate in every month, so the July-September 2023
+    # average is 9.5% and the MBA exceeds what 51 small partial payments add
+    # up to.
+    gov.states.al.dol.unemployment_insurance.state_unemployment_rate: 0.095
+    people:
+      person1:
+        age: 30
+        # Unrounded WBA = 20,000 / 52 = 384.62 -> capped at 275.
+        al_ui_high_quarter_wages: 10_000
+        al_ui_second_high_quarter_wages: 10_000
+        al_ui_base_period_wages: 40_000
+        al_ui_quarters_with_wages: 4
+        # Earnings just under the WBA leave a small partial payment.
+        al_ui_weekly_earnings: 274
+        # One week more than the 52-week benefit year.
+        weeks_unemployed: 53
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    people:
+      person1:
+        al_ui_weekly_benefit_amount: 275
+        # Rate 9.5% reaches the top bracket (>= 9.5%) -> 20 weeks.
+        al_ui_max_weeks: 20
+        # MBA = min(20 * 275, 0.25 * 40,000) = min(5,500, 10,000) = 5,500.
+        al_ui_maximum_benefit_amount: 5_500
+        # Disregard = 275 / 3 = 91.67; countable = 274 - 91.67 = 182.33;
+        # partial = 275 - 182.33 = 92.67 -> rounds to 93.
+        al_ui_partial_weekly_benefit: 93
+        # payable_weeks = min(max(0, 53 - 1), 52 - 1) = 51: every week of the
+        # benefit year after the waiting week, and none beyond it.
+        # Annual = min(93 * 51, 5,500) = min(4,743, 5,500) = 4,743.
+        # Without the 51-week limit: min(93 * 52, 5,500) = 4,836.
+        # A 20-week clip would have paid 93 * 20 = 1,860.
+        al_ui: 4_743

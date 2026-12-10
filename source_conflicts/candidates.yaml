@@ -566,6 +566,61 @@ candidates:
   note: 'PE-US follows the administrative code: Alabama''s age limit is 19 from 2014 with no student condition,
     and the file''s comment records the S25 conflict (age_limit.yaml). Verify overlapping effective dates and any
     conflict before the cited 2023 code, since the model applies 19 from 2014.'
+- id: us-al:ui-maximum-benefit-amount
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Is Alabama's maximum benefit amount the lesser of 14 to 20 times the weekly benefit amount and one fourth of base-period wages, or the weekly benefit amount times the number of benefit weeks with no one-fourth limit, as the handbook glossary can be read?
+  sources:
+  - kind: statute
+    citation: Code of Ala. § 25-4-74(a), as amended by SB 193 (2019), PDF page 5
+    url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5
+  - kind: manual
+    citation: Alabama Department of Workforce, Unemployment Compensation Benefit Rights and Responsibilities handbook, glossary, PDF page 22
+    url: https://labor.alabama.gov/docs/guides/uc_brr.pdf#page=22
+  readings:
+    statute: A claimant is entitled in a benefit year to "a total amount of benefits equal to whichever is the lesser of" 14 to 20 times the weekly benefit amount and "one fourth of the wages paid to him or her for insured work during his or her base period", rounded to the nearest $1.
+    other: The glossary says the maximum benefit amount "is based on the wages earned in the Base Period of a claim multiplied by the number of benefit weeks you are eligible for within the Claim Year", with no one-fourth limit.
+  example: A claimant with a $100 weekly benefit amount, 14 benefit weeks and $5,300 in base-period wages has a $1,325 maximum benefit amount under the statute, because one fourth of $5,300 is less than 14 x $100 = $1,400. The glossary has no one-fourth limit; read as the weekly benefit amount times the benefit weeks, it gives $1,400.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/al/dol/unemployment_insurance/al_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/8283
+    - https://github.com/PolicyEngine/policyengine-us/pull/12115
+  state: ruled
+  note: Statute-first rule applies. Section 25-4-74(a) sets the lesser-of formula, and the handbook is a manual. Workforce Alabama's duration FAQ agrees with the statute ("The total amount that you can draw for the year is the maximum benefit amount shown on your monetary determination"), as does its Spanish version (PDF page 4). Only the 2026 handbook was checked.
+- id: us-al:ui-partial-earnings-disregard
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: Does Alabama reduce a partially unemployed claimant's weekly payment by wages above one third of the weekly benefit amount, by wages above $15, or by all gross weekly earnings?
+  sources:
+  - kind: statute
+    citation: Code of Ala. § 25-4-73(a), as amended by HB 19 (2015), PDF page 2
+    url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=2
+  - kind: regulation
+    citation: Ala. Admin. Code r. 480-4-3-.33(2)(a)5, PDF page 1
+    url: https://admincode.legislature.state.al.us/api/rule/480-4-3-.33#page=1
+  - kind: guidance
+    citation: Alabama Department of Workforce, unemployment benefits FAQ in Spanish, PDF page 3
+    url: https://workforce.alabama.gov/documents/claim-benefits-faq-spanish/#page=3
+  readings:
+    statute: The weekly payment is the weekly benefit amount "less that part of the wages, if any, payable to him or her with respect to such week which is in excess of ... one third of the weekly benefit amount", rounded to the nearest $1.
+    other: The rule reduces the payment "by any amount of wages payable with respect to a week which is in excess of $15", the disregard the statute set before HB 19 (2015). The Spanish FAQ subtracts all gross weekly earnings with no disregard ("Ingresos brutos semanales se restará de la cantidad de su beneficio semanal").
+  example: With a $275 weekly benefit amount and $150 in weekly earnings, the statute pays $217 (275 - (150 - 91.67) = 216.67, rounded), the rule pays $140 (275 - (150 - 15)) and the Spanish FAQ pays $125 (275 - 150).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/al/dol/unemployment_insurance/partial/disregard_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/8283
+    - https://github.com/PolicyEngine/policyengine-us/pull/12115
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. The rule, last amended effective September 17, 2012, keeps the $15 disregard that HB 19 (2015) replaced with one third of the weekly benefit amount. Under the source-conflict principles in CONTRIBUTING.md, a regulation that flatly contradicts its statute goes to the project lead. The Spanish FAQ is guidance, which the statute-first rule settles. The disregard parameter starts in 2020.
 - id: us-ar:bound-rounding-ties-down
   program: income-tax
   years:
