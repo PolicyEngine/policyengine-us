@@ -10,23 +10,44 @@ class wv_ui_weekly_payable(Variable):
     defined_for = "wv_ui_monetarily_eligible"
     reference = (
         "https://code.wvlegislature.gov/21A-6-11/",
-        # PDF pages 9 (§21A-6-1d(g)) and 27 (§21A-6-10 post-table (b))
+        "https://code.wvlegislature.gov/21A-1A-27/",
+        # PDF page 9 (§21A-6-1d(g))
         "https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9",
+        # PDF page 27 (§21A-6-10 post-table (b))
+        "https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=27",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wv.workforce.unemployment_insurance.partial
         weekly_benefit_amount = person("wv_ui_weekly_benefit_amount", period)
-        gross_weekly_earnings = max_(person("wv_ui_gross_weekly_earnings", period), 0)
-        # §21A-6-11: the weekly benefit rate less wages in excess of $60,
-        # computed to the next lowest multiple of $1. Earnings of the weekly
-        # rate plus $60 or more end partial unemployment (§21A-1A-27(2)),
-        # which the floor at zero reproduces.
-        earnings_reduction = max_(gross_weekly_earnings - p.disregard, 0)
+        other_earnings = max_(person("wv_ui_gross_weekly_earnings", period), 0)
+        part_time_wages = max_(person("wv_ui_accepted_part_time_wages", period), 0)
+        # Candidate: us-wv:ui-part-time-employment-earnings-reduction
+        # §21A-6-1d(g), in effect from July 1, 2024: wages from accepted
+        # part-time employment that are less than the weekly benefit rate
+        # leave the benefit "without reduction for those wages". Wages from
+        # such a job of at least the rate are deducted like other earnings.
+        part_time_exempt = p.part_time_exception_in_effect & (
+            part_time_wages < weekly_benefit_amount
+        )
+        deductible_earnings = other_earnings + where(
+            part_time_exempt, 0, part_time_wages
+        )
+        # §21A-6-11: the weekly benefit rate less wages from any source
+        # payable or bonus paid in excess of $60, computed to the next lowest
+        # multiple of $1, and not below zero.
+        earnings_reduction = max_(deductible_earnings - p.disregard, 0)
         partial_benefit = max_(np.floor(weekly_benefit_amount - earnings_reduction), 0)
-        # §21A-6-1d(g): a claimant who accepts part-time employment paying
-        # less than the weekly benefit rate keeps benefits without reduction
-        # for those wages.
-        accepted_part_time = person("wv_ui_accepted_part_time_employment", period)
-        unreduced = accepted_part_time & (gross_weekly_earnings < weekly_benefit_amount)
-        return where(unreduced, weekly_benefit_amount, partial_benefit)
+        # §21A-1A-27(2): a claimant who has not been separated from
+        # employment is partially unemployed only in a week with wages of at
+        # least $61 and less than the weekly benefit amount plus $60; in any
+        # other week that claimant receives nothing. A separated claimant
+        # keeps the §21A-6-10 post-table (b) path: earnings over $60 are
+        # deducted under §21A-6-11 with no minimum.
+        not_separated = person("wv_ui_not_separated_from_employment", period)
+        weekly_wages = other_earnings + part_time_wages
+        partially_unemployed = (weekly_wages >= p.not_separated_min_earnings) & (
+            weekly_wages
+            < weekly_benefit_amount + p.not_separated_earnings_limit_above_rate
+        )
+        return where(not_separated & ~partially_unemployed, 0, partial_benefit)

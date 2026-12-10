@@ -1,10 +1,11 @@
 description: West Virginia requires at least this amount of base period wages for monetary eligibility under the Unemployment Insurance program.
 
 values:
-  # SB 246 (2009), in effect from passage on April 11, 2009, is the earliest
-  # enactment of this $2,200 test read for this encoding; SB 841 (2024)
-  # reenacted it unchanged.
-  2009-04-11: 2_200
+  # HB 1904 (1985), passed April 13, 1985 and in effect from passage, set
+  # "two thousand two hundred dollars", replacing the $1,150 of HB 1255
+  # (1981). SB 195 (1985), in effect July 1, 1985, enacted the same amount.
+  # SB 246 (2009) and SB 841 (2024) reenacted it unchanged.
+  1985-04-13: 2_200
 
 metadata:
   unit: currency-USD
@@ -15,5 +16,9 @@ metadata:
       href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
     - title: W. Va. Code §21A-6-1(5), Enrolled Committee Substitute for SB 246 (2009)
       href: https://www.wvlegislature.gov/Bill_Text_HTML/2009_SESSIONS/RS/Bills/SB246%20SUB1%20enr.htm
+    - title: W. Va. Code §21A-6-1(5), Enrolled HB 1904 (1985)
+      href: https://code.wvlegislature.gov/signed_bills/1985/1985-RS-HB1904-ENR_signed.pdf#page=25
+    - title: W. Va. Code §21A-6-1(5), Enrolled Committee Substitute for SB 195 (1985)
+      href: https://code.wvlegislature.gov/signed_bills/1985/1985-RS-SB195-SUB1%20ENR_signed.pdf#page=8
     - title: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025)
       href: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1

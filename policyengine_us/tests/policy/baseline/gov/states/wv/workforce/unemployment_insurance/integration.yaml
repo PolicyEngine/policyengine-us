@@ -3,7 +3,8 @@
 # Rule chain: eligibility §21A-6-1(5); rate from the §21A-6-10 benefit table;
 # maximum benefit 26 x rate (§21A-6-10(b), §21A-6-13); partial reduction of
 # wages over $60 rounded down to $1 (§21A-6-11); part-time employment rule
-# (§21A-6-1d(g)); one unpaid waiting week (§21A-6-1(4), §21A-6-2).
+# (§21A-6-1d(g), from 2025 in a YEAR run); one unpaid waiting week
+# (§21A-6-1(4), §21A-6-2).
 # References: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
 # https://code.wvlegislature.gov/21A-6-11/
 
@@ -102,8 +103,7 @@
         age: 52
         wv_ui_base_period_wages: 62_650
         wv_ui_quarters_with_wages: 4
-        wv_ui_gross_weekly_earnings: 400
-        wv_ui_accepted_part_time_employment: true
+        wv_ui_accepted_part_time_wages: 400
         weeks_unemployed: 30
     tax_units:
       tax_unit:
@@ -170,7 +170,10 @@
         # 8 - 1 = 7 paid weeks -> 211 x 7 = $1,477.
         wv_ui: 1_477
 
-- name: Case 5, out-of-state household - state gate yields zero.
+# The model pays only members of West Virginia households. A West Virginia
+# claim filed by a resident of another state (an interstate claim) is not
+# modeled; see wv_ui.
+- name: Case 5, Pennsylvania household - the model's West Virginia residence gate yields zero.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -190,6 +193,7 @@
   output:
     people:
       person1:
-        # state_code PA -> defined_for StateCode.WV -> not eligible, $0.
+        # state_code PA -> defined_for StateCode.WV -> not eligible, $0,
+        # whatever the source of the wages.
         wv_ui_monetarily_eligible: false
         wv_ui: 0

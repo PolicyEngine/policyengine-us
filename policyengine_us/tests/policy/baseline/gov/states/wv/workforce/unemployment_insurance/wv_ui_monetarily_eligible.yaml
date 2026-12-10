@@ -1,6 +1,9 @@
 # Tests for West Virginia UI monetary eligibility (W. Va. Code §21A-6-1(5)).
 # Rule: base period wages >= $2,200 and wages in more than one quarter of the
-# base period (at least 2 quarters).
+# base period (at least 2 quarters). The wage and quarter inputs describe the
+# base period that applies to the claim: the regular one, or the alternative
+# base period when the claimant fails under the regular one; the caller
+# determines which.
 # Reference: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
 
 # $2,199.99 < $2,200 -> fails the wage test, though wages fall in 2 quarters.
@@ -80,3 +83,21 @@
         state_code: WV
   output:
     wv_ui_monetarily_eligible: false
+
+# Alternative base period (§21A-1A-5(b), §21A-6-1(5)): $2,100 in the regular
+# base period fails the $2,200 test, so the caller enters the alternative
+# period's $3,000 earned in 2 quarters -> $3,000 >= $2,200 and 2 >= 2.
+- name: Case 6, wages of an alternative base period after the regular one fails - eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wv_ui_base_period_wages: 3_000
+        wv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_monetarily_eligible: true

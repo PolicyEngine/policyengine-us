@@ -2,9 +2,10 @@ description: West Virginia requires wages in at least this number of base period
 
 values:
   # The statute requires wages "in more than one quarter" of the base period,
-  # that is, in at least two quarters. Dated from SB 246 (2009), in effect
-  # from passage on April 11, 2009; SB 841 (2024) reenacted it unchanged.
-  2009-04-11: 2
+  # that is, in at least two quarters. Dated from HB 1286 (1979), passed
+  # March 10, 1979 and in effect July 1, 1979, the earliest act read for this
+  # encoding; later acts through SB 841 (2024) reenacted it unchanged.
+  1979-07-01: 2
 
 metadata:
   unit: int
@@ -15,3 +16,5 @@ metadata:
       href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
     - title: W. Va. Code §21A-6-1(5), Enrolled Committee Substitute for SB 246 (2009)
       href: https://www.wvlegislature.gov/Bill_Text_HTML/2009_SESSIONS/RS/Bills/SB246%20SUB1%20enr.htm
+    - title: "W. Va. Code §21A-6-1(5), Enrolled Committee Substitute for HB 1286 (1979) #page 23-24"
+      href: https://code.wvlegislature.gov/signed_bills/1979/1979-RS-HB1286-SUB%20ENR_signed.pdf#page=23

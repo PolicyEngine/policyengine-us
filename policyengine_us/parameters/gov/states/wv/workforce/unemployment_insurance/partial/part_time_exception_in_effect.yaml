@@ -1,0 +1,20 @@
+description: West Virginia pays benefits without reduction for wages from accepted part-time employment paying less than the weekly benefit rate under the Unemployment Insurance program, if this is true.
+
+values:
+  # §21A-6-1d(g), added by SB 841 (2024); §21A-6-1d(k) makes the section
+  # effective July 1, 2024. A YEAR run reads this on January 1, so the
+  # exception applies from the 2025 period onward.
+  0000-01-01: false
+  2024-07-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: West Virginia UI accepted part-time employment exception in effect
+  reference:
+    - title: W. Va. Code §21A-6-1d(g), Enrolled Committee Substitute for SB 841 (2024)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9
+    - title: W. Va. Code §21A-6-1d(k), Enrolled Committee Substitute for SB 841 (2024)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
+    - title: W. Va. Code §21A-6-1d
+      href: https://code.wvlegislature.gov/21A-6-1D/
