@@ -22209,11 +22209,13 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10121
   state: unreviewed
-  note: 'The code follows Form 7206: the Schedule C business takes Schedule 1 line 15 in proportion to its share of
-    the positive net profits of Schedule C, Schedule F and K-1 box 14 code A, through form_7206_line_7, the helper the
-    self-employed health insurance limit uses for the same earned income. Code not yet on main:
-    self_employed_pension_earned_income. Its texts for the register are captured in
-    source_conflicts/sources/us/p560-2025-p39.txt (step 2) and f7206-2023-p1.txt (lines 5 to 8).'
+  note: >-
+    The code follows Form 7206 and splits Schedule 1 line 15 in proportion to the selected plan businesses' share
+    of the positive net profits of Schedule C, Schedule F and K-1 box 14 code A through form_7206_line_7. With all
+    profitable businesses selected, they take the whole deduction unless other profits, such as owners' draw
+    profits subject to SECA, also enter the split. The cited example assumes a plan under Schedule C only.
+    Its texts for the register are captured in source_conflicts/sources/us/p560-2025-p39.txt (step 2) and
+    f7206-2023-p1.txt (lines 5 to 8).
 - id: us:separate-filer-zero-income-threshold
   program: income-tax
   years:
