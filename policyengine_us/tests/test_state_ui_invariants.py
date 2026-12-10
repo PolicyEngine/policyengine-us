@@ -62,7 +62,9 @@ the cap test lifts the maximum benefit amount.
    weekly benefit amount, so only the upper bound is checked. A 52-week claim
    with the fixture's own wages and earnings, and no dependents, must also stay
    within the maximum. New York and New Jersey have no maximum benefit amount
-   variable.
+   variable. PARTIAL_CAP_CLAIMS lists partial claims whose reduced weekly
+   payments continue past the duration that sets the maximum; each must reach
+   the maximum, and exceed it with the maximum lifted.
 7. Claim length. With zero weekly earnings, zero weeks claimed pays nothing
    and 52 weeks pays something.
 
@@ -485,10 +487,20 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "The WBA clips zero two-quarter wages up to the minimum, and "
         "eligibility reads only base-period wages and that WBA.",
     ),
+    "de_ui": (
+        BOTH,
+        "The WBA clips zero two-quarter wages up to the $20 minimum, and "
+        "eligibility reads only base-period wages and that WBA.",
+    ),
     "fl_ui": (
         BOTH,
         "Eligibility reads base-period wages, quarter counts and a ratio that "
         "zero high-quarter wages pass, and the WBA rises to the minimum.",
+    ),
+    "hi_ui": (
+        BOTH,
+        "The WBA clips zero high-quarter wages up to the $5 minimum, and "
+        "eligibility reads base-period wages, that WBA and quarter counts.",
     ),
     "il_ui": (
         BOTH,
@@ -575,6 +587,21 @@ CAP_CLAIMS = {
         "ks_ui_high_quarter_wages": 10_000,
         "ks_ui_base_period_wages": 15_001,
         "ks_ui_quarters_with_wages": 2,
+    },
+}
+# Partial claims that must still reach the dollar cap, because reduced weekly
+# payments continue past the duration that sets the maximum benefit amount.
+PARTIAL_CAP_CLAIMS = {
+    # 2024 (the fixture's year): CAP_CLAIMS' wages give a $100 WBA and a
+    # $1,350 maximum. $60 of weekly earnings less the one-third disregard
+    # ($33.33) leaves $26.67, so each week pays round($100 - $26.67) = $73.
+    # 20 weeks less the waiting week pay 19 x $73 = $1,387, so the claim
+    # stops at $1,350, not after 14 payments ($1,022) (Code of Ala.
+    # §§ 25-4-73(a) and 25-4-74(a)).
+    "al_ui": {
+        **CAP_CLAIMS["al_ui"],
+        "al_ui_weekly_earnings": 60,
+        "weeks_unemployed": 20,
     },
 }
 # Programs whose maximum benefit amount is the duration times the weekly
@@ -1117,6 +1144,41 @@ def test_annual_benefit_reaches_the_maximum_benefit_amount(program, tax_benefit_
         f"{program['benefit']} pays {benefit}, below its {program['maximum']} "
         f"of {maximum}, though {uncapped} without it."
     )
+
+
+@pytest.mark.parametrize(
+    "program",
+    [
+        pytest.param(program, id=program["id"])
+        for program in PROGRAMS
+        if program["id"] in PARTIAL_CAP_CLAIMS
+    ],
+)
+def test_partial_claim_reaches_the_maximum_benefit_amount(program, tax_benefit_system):
+    require_fixture(program)
+    claim = {**PARTIAL_CAP_CLAIMS[program["id"]], **program["dependents"]}
+    names = [program["benefit"], program["maximum"]]
+    values = calculate(tax_benefit_system, program, names, [claim])
+    benefit, maximum = (values[name][0] for name in names)
+    lifted = calculate(
+        tax_benefit_system,
+        program,
+        [program["benefit"]],
+        [{**claim, program["maximum"]: UNCAPPED}],
+    )[program["benefit"]][0]
+    assert maximum > TOLERANCE, f"{program['maximum']} is {maximum} for {claim}."
+    assert lifted > maximum + TOLERANCE, (
+        f"Without its {program['maximum']} of {maximum}, {program['benefit']} "
+        f"pays {lifted} on {claim}, so the cap does not bind."
+    )
+    assert abs(benefit - maximum) <= TOLERANCE, (
+        f"{program['benefit']} pays {benefit} on the partial claim {claim}, "
+        f"not its {program['maximum']} of {maximum}."
+    )
+
+
+def test_partial_cap_claims_name_programs():
+    assert set(PARTIAL_CAP_CLAIMS) <= {program["id"] for program in PROGRAMS}
 
 
 @pytest.mark.parametrize("program", programs_with("benefit"))
