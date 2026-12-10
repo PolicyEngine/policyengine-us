@@ -61,6 +61,7 @@ from .tools.ltss_inputs import (
     LTSS_PRECISION_PAIRS as _LTSS_PRECISION_PAIRS,
     install_ltss_input_sync,
 )
+from .tools.msp_inputs import install_msp_payment_allocation_tracking
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.ltss_mn_inputs import (
     install_ltss_mn_input_hooks,
@@ -105,6 +106,7 @@ install_start_month_validation()
 install_ltss_home_share_sync()
 install_ltss_input_sync()
 install_ltss_mn_input_hooks()
+install_msp_payment_allocation_tracking()
 
 COUNTRY_DIR = Path(__file__).parent
 

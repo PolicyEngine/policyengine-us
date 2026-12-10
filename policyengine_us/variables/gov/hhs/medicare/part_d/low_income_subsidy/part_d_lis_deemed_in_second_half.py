@@ -15,8 +15,8 @@ class part_d_lis_deemed_in_second_half(Variable):
         "Deeming in the second half of a year carries into the next year. "
         "Supply the determination if it is known. The default uses annual "
         "Medicare and full-benefit Medicaid enrollment and July through "
-        "December SSI or reported Medicare Savings Program payments. "
-        "The carryover requires participation for the MSP route."
+        "December SSI or explicitly monthly Medicare Savings Program "
+        "payments. An annual MSP total leaves participation dates unknown."
     )
     definition_period = YEAR
     reference = (
@@ -37,5 +37,7 @@ class part_d_lis_deemed_in_second_half(Variable):
         second_half = period.start.offset(6, MONTH).period(MONTH, 6)
         medicaid = full_benefit_medicaid_enrolled(person, period)
         ssi = person("ssi", second_half, options=[ADD]) > 0
-        msp = reported_msp_participation(person, second_half)
+        msp = reported_msp_participation(
+            person, second_half, require_monthly_report=True
+        )
         return medicare & (medicaid | ssi | msp)

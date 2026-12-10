@@ -58,3 +58,63 @@
       2025: false
     part_d_lis_eligible: false
     part_d_lis: 0
+
+- name: An annual MSP total alone leaves second-half participation unconfirmed.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled:
+      2025: true
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled:
+      2025: false
+      2026: false
+    ssi:
+      2025: 0
+      2026: 0
+    msp_eligible:
+      2026: false
+    msp:
+      2025: 185
+      2026: 0
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # $185 / 12 is about $15.42 per allocated month, with no known payment
+    # date. 42 CFR 423.773(c)(2)(ii) requires deeming between July and
+    # December for carryover. $50,000 > $16,590 + $1,500 = $18,090, so the
+    # 2026 award is 0 x $1,254 = $0 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half:
+      2025: false
+    part_d_lis: 0
+
+- name: A July MSP report retains its date alongside annual totals.
+  period: 2025
+  input:
+    people:
+      annual_only:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: 185
+      july_reported:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp:
+          2025: 185
+          2025-07: 185
+    households:
+      annual_only:
+        members: [annual_only]
+        state_code: TX
+      july_reported:
+        members: [july_reported]
+        state_code: TX
+  output:
+    # The July array has $0 for the annual-only person, and Core allocates
+    # $185 / 11 to each remaining month. The dated $185 July payment leaves
+    # ($185 - $185) / 11 = $0 to allocate for the second person. Only the
+    # dated payment establishes second-half receipt under 42 CFR 423.773(c)(2)(ii).
+    part_d_lis_deemed_in_second_half: [false, true]

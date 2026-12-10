@@ -1,4 +1,5 @@
 from policyengine_us.model_api import MONTH, np
+from policyengine_us.tools.msp_inputs import MSP_PAYMENT_ALLOCATION
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
@@ -57,11 +58,16 @@ def full_benefit_medicaid_enrolled(person, period):
     return enrolled & (~state_only_route | title_xix)
 
 
-def reported_msp_participation(person, period):
-    """Find reported MSP payments without treating modeled amounts as receipt."""
+def reported_msp_participation(person, period, *, require_monthly_report=False):
+    """Find reported MSP payments, using dated evidence where timing matters."""
     participates = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
         payment = monthly_input(person, month, "msp")
         if payment is not None:
-            participates |= payment > 0
+            received_payment = payment > 0
+            if require_monthly_report and received_payment.any():
+                allocated = monthly_input(person, month, MSP_PAYMENT_ALLOCATION)
+                if allocated is not None:
+                    received_payment &= ~allocated
+            participates |= received_payment
     return participates

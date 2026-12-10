@@ -16,7 +16,7 @@ class part_d_lis_automatic_enrollment(Variable):
         "Before 2015, supplied Medicaid enrollment stands in for Title XIX "
         "enrollment, subject to supplied federal immigration eligibility "
         "and state-only coverage indicators. "
-        "A supplied positive monthly msp payment indicates participation."
+        "A supplied positive msp payment indicates participation in the year."
     )
     definition_period = YEAR
     reference = (
