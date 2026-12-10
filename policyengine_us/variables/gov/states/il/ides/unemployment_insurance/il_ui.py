@@ -4,6 +4,12 @@ from policyengine_us.model_api import *
 class il_ui(Variable):
     """Annual Illinois regular unemployment insurance benefits for one claim.
 
+    Section 403 caps the total benefits payable in a benefit year, not the
+    number of weeks paid. The 26 (24 in 2029) full-benefit weeks only size
+    that dollar maximum, so a claimant receiving reduced weekly payments
+    keeps drawing them past that many paid weeks until the maximum benefit
+    amount is exhausted or the benefit year ends.
+
     Not modeled:
         Alternate or extended base periods, interstate or combined-wage
         claims, later benefit-year requalification, non-monetary eligibility,
@@ -16,12 +22,11 @@ class il_ui(Variable):
         entered Illinois base-period wages is treated as monetarily ineligible
         and therefore as a dependent nonworking spouse, whatever the spouse's
         other income. Uses one weekly earnings amount and one dependent status
-        for the claim, one claim per year, and limits payable weeks to the
-        full-benefit weeks in the benefit-year maximum (26, or 24 in 2029)
-        even when payments are partial. Claim-year rates and payment-year
-        ceilings are aligned to the same calendar year. Insured wages for the
-        standard base period are supplied directly, excluding wages used for
-        prior paid claims.
+        for the claim and one claim per year, and treats all weeks unemployed
+        in the year as falling in that claim's benefit year. Claim-year rates
+        and payment-year ceilings are aligned to the same calendar year.
+        Insured wages for the standard base period are supplied directly,
+        excluding wages used for prior paid claims.
 
     Microsimulation limitation:
         The wage inputs default to zero and are not imputed in the national
@@ -45,7 +50,6 @@ class il_ui(Variable):
         weekly_payable = person("il_ui_weekly_payable", period)
         maximum_benefit = person("il_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        weeks_paid = clip(
-            weeks_unemployed - p.duration.waiting_weeks, 0, p.mba.max_weeks
-        )
+        # 820 ILCS 405/403 limits the benefit-year total, not the weeks paid.
+        weeks_paid = max_(weeks_unemployed - p.duration.waiting_weeks, 0)
         return min_(weekly_payable * weeks_paid, maximum_benefit)

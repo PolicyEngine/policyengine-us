@@ -27,8 +27,9 @@
 
 # §§ 401, 403 and 500(D): AWW = $39,000 / 26 = $1,500. WBA is limited to
 # $628 and the spouse allowance to $748 - $628 = $120. With no current earnings,
-# $748 × min(30 - 1, 26) = $19,448, below the $39,000 base-period wage limit.
-- name: Married claimant reaches the dollar and duration limits for a spouse allowance
+# MBA = min(26 × $748, $39,000) = min($19,448, $39,000) = $19,448, and
+# min($748 × (30 - 1), $19,448) = min($21,692, $19,448) = $19,448.
+- name: Married claimant reaches the benefit-year dollar limit with a spouse allowance
   period: 2026
   input:
     people:
@@ -66,9 +67,10 @@
 # = $1,500. WBA = min(ceil(40.8% × $1,500), ceil(40.8% × $1,334.81))
 # = min($612, $545) = $545. Spouse allowance = min(ceil(9% × $1,500),
 # ceil(49.8% × $1,334.81) - $545) = min($135, $665 - $545) = $120. With no
-# current earnings, $665 × min(30 - 1, 24) = $15,960, which equals the 24-week
-# maximum and is below the $39,000 base-period wage limit.
-- name: P.A. 104-839 cuts the 2029 rate, spouse cap and maximum weeks
+# current earnings, MBA = min(24 × $665, $39,000) = min($15,960, $39,000)
+# = $15,960, and min($665 × (30 - 1), $15,960) = min($19,285, $15,960)
+# = $15,960.
+- name: P.A. 104-839 cuts the 2029 rate, spouse cap and benefit-year maximum
   period: 2029
   input:
     people:
