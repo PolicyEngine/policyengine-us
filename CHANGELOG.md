@@ -1,3 +1,12 @@
+## [2.210.1] - 2026-12-10
+
+### Fixed
+
+- Apply Massachusetts’s 12% tax rate to long-term collectible gains after capital loss offsets and the 50% deduction.
+- Apply Michigan’s $5,000 deduction cap for 529 plan contributions to qualifying surviving spouses.
+- Apply Minnesota's $1,500 cap on the 529 contribution subtraction for qualifying surviving spouses.
+
+
 ## [2.210.0] - 2026-12-10
 
 ### Added
