@@ -11,9 +11,11 @@ class medicaid_magi_person(Variable):
         "additions. A person-level addition, such as tax-exempt interest, is "
         "the person's own; an addition recorded only for the tax unit is "
         "divided equally between the head and spouse. Social Security "
-        "benefits stay with the filer who receives them (with any unallocated "
-        "tax-unit residual split equally), so changes in federal Social "
-        "Security taxability do not shift Medicaid MAGI between spouses. "
+        "benefits stay with the person who receives them (with any unallocated "
+        "tax-unit residual split equally among filers), so changes in federal "
+        "Social Security taxability do not shift Medicaid MAGI between spouses. "
+        "Dependents' known benefits are not allocated to filers; the dependent "
+        "filing rule in medicaid_household_income determines whether they count. "
         "The Alaska dividend paid with taxable energy relief follows the "
         "receipt-month rule in medicaid_adjusted_gross_income_person. "
         "This amount is not floored at zero, so one household member's loss "
@@ -22,9 +24,12 @@ class medicaid_magi_person(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.govinfo.gov/link/uscode/42/1396a",
-        "https://www.govinfo.gov/link/uscode/26/36B",
-        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(e)",
+        # 42 USC 1396a(e)(14)(G)
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXIX-sec1396a.pdf#page=26",
+        # 26 USC 36B(d)(2)(B); PDF pages 4-5
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.pdf#page=4",
+        # 42 CFR 435.603(d)(2)(i), (e); PDF pages 1-2
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=1",
     )
 
     def formula(person, period, parameters):
@@ -44,17 +49,22 @@ class medicaid_magi_person(Variable):
                     addition == "tax_exempt_social_security"
                     and "taxable_social_security" in sources
                 ):
-                    # Remove the taxable amount already in each filer's AGI
-                    # and attribute each filer's own Social Security directly,
-                    # splitting only any unallocated tax-unit residual equally.
-                    taxable = where(
-                        share > 0, max_(0, person("taxable_social_security", period)), 0
-                    )
+                    # Remove the taxable amount already in AGI. The tax-unit
+                    # exempt amount includes dependent benefits, while its
+                    # taxable amount is allocated only to filers. Keep each
+                    # dependent's known benefits with that dependent, before
+                    # sharing the unallocated residual between filers.
+                    taxable = max_(0, person("taxable_social_security", period))
                     total = total - taxable
-                    total_ss = amount + person.tax_unit.sum(taxable)
-                    own_ss = where(
-                        share > 0, max_(0, person("social_security", period)), 0
+                    reported_ss = max_(0, person("social_security", period))
+                    dependent_ss = where(share == 0, reported_ss, 0)
+                    total_ss = max_(
+                        0,
+                        amount
+                        + person.tax_unit.sum(where(share > 0, taxable, 0))
+                        - person.tax_unit.sum(dependent_ss),
                     )
+                    own_ss = where(share > 0, reported_ss, 0)
                     filers_own_ss = person.tax_unit.sum(own_ss)
                     allocated = where(
                         filers_own_ss > 0,
@@ -66,7 +76,7 @@ class medicaid_magi_person(Variable):
                         ),
                         total_ss * share,
                     )
-                    total = total + allocated
+                    total = total + allocated + dependent_ss
                 else:
                     total = total + amount * share
         return total
