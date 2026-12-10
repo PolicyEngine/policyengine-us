@@ -1,0 +1,50 @@
+# 21 V.S.A. § 1338(d)(1): HQW threshold; other wages >= 40% HQW; repeat earnings >= 4 x prior WBA.
+- name: Just below high-quarter threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 999
+    vt_ui_second_high_quarter_wages: 400
+    vt_ui_base_period_wages: 1_399
+    state_code: VT
+  output:
+    vt_ui_monetarily_eligible: false
+- name: At high-quarter and additional-wages thresholds
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 1_000
+    vt_ui_second_high_quarter_wages: 400
+    vt_ui_base_period_wages: 1_400
+    state_code: VT
+  output:
+    vt_ui_monetarily_eligible: true
+- name: One dollar below additional-wages threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 1_000
+    vt_ui_second_high_quarter_wages: 399
+    vt_ui_base_period_wages: 1_399
+    state_code: VT
+  output:
+    vt_ui_monetarily_eligible: false
+- name: Repeat claimant one dollar below requalification threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 2_000
+    vt_ui_second_high_quarter_wages: 800
+    vt_ui_base_period_wages: 2_800
+    vt_ui_prior_benefit_year_weekly_benefit_amount: 100
+    vt_ui_subsequent_wages: 399
+    state_code: VT
+  output:
+    vt_ui_monetarily_eligible: false
+- name: Repeat claimant at requalification threshold
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 2_000
+    vt_ui_second_high_quarter_wages: 800
+    vt_ui_base_period_wages: 2_800
+    vt_ui_prior_benefit_year_weekly_benefit_amount: 100
+    vt_ui_subsequent_wages: 400
+    state_code: VT
+  output:
+    vt_ui_monetarily_eligible: true

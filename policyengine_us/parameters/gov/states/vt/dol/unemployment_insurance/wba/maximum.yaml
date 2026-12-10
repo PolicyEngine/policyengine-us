@@ -1,0 +1,12 @@
+description: Vermont limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+values:
+  2025-07-01: 757
+metadata:
+  unit: currency-USD
+  period: year
+  label: Vermont UI maximum weekly benefit amount
+  reference:
+    - title: 21 V.S.A. § 1338(f)
+      href: https://legislature.vermont.gov/statutes/section/21/017/01338
+    - title: Vermont DOL Unemployment Insurance Trust Fund Report
+      href: https://legislature.vermont.gov/Documents/2026/Workgroups/House%20Commerce/Unemployment%20Insurance/Department%20of%20Labor/W~Mat%20Barewicz~Trust%20Fund%20Report~5-6-2026.pdf#page=5

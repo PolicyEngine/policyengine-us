@@ -1,0 +1,46 @@
+- name: Full-benefit claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        vt_ui_high_quarter_wages: 9_000
+        vt_ui_second_high_quarter_wages: 9_000
+        vt_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: VT
+  output:
+    vt_ui: 4_000
+- name: Partial-benefit claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        vt_ui_high_quarter_wages: 9_000
+        vt_ui_second_high_quarter_wages: 9_000
+        vt_ui_base_period_wages: 30_000
+        vt_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: VT
+  output:
+    vt_ui: 2_500
+- name: Ineligible claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        vt_ui_high_quarter_wages: 999
+        vt_ui_second_high_quarter_wages: 399
+        vt_ui_base_period_wages: 1_398
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: VT
+  output:
+    vt_ui: 0

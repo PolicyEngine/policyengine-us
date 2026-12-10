@@ -1,0 +1,34 @@
+# § 1338(e), § 1301(22): floor((HQW + second HQW) / 45), capped at $757.
+- name: Formula and payment rounding down
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_001
+    vt_ui_second_high_quarter_wages: 8_999
+    state_code: VT
+  output:
+    # floor($18,000 / 45) = $400.
+    vt_ui_weekly_benefit_amount: 400
+- name: No statutory minimum produces zero below one dollar
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 44
+    state_code: VT
+  output:
+    # floor($44 / 45) = $0.
+    vt_ui_weekly_benefit_amount: 0
+- name: One dollar weekly benefit boundary
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 45
+    state_code: VT
+  output:
+    vt_ui_weekly_benefit_amount: 1
+- name: Maximum weekly benefit cap
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 20_000
+    vt_ui_second_high_quarter_wages: 20_000
+    state_code: VT
+  output:
+    # floor($40,000 / 45) = $888, capped at $757.
+    vt_ui_weekly_benefit_amount: 757

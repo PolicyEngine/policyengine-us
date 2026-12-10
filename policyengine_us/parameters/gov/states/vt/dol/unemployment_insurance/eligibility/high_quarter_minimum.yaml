@@ -1,0 +1,10 @@
+description: Vermont requires at least this amount of wages in one base-period quarter under the Unemployment Insurance program.
+values:
+  2022-07-01: 1_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Vermont UI high quarter minimum
+  reference:
+    - title: 21 V.S.A. § 1338(d)(1)(A), (h)
+      href: https://legislature.vermont.gov/statutes/section/21/017/01338
