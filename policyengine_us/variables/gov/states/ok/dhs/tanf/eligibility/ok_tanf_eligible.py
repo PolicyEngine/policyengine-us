@@ -9,19 +9,36 @@ class ok_tanf_eligible(Variable):
     reference = (
         # PDF pages 5-6
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=5",
-        # PDF pages 564-565
+        # PDF pages 564-565, 567
         "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564",
     )
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
-        member = spm_unit.members("ok_tanf_is_assistance_unit_member", period)
+        person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
         has_member = spm_unit.any(member)
-        # Use federal demographic eligibility (minor child or pregnant)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        # Citizenship or qualified noncitizen status is required.
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        # The federal demographic test includes part-time secondary students.
+        # Oklahoma requires full-time attendance for the extended child age
+        # limit, but pregnancy remains an independent qualifying condition.
+        year = period.this_year
+        age = person("age", year)
+        age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        part_time_extension = (
+            (age >= age_limit.non_student)
+            & (age < age_limit.student)
+            & person("is_in_secondary_school", year)
+            & ~person("is_full_time_student", year)
+            & ~person("is_pregnant", year)
+        )
+        demographic_eligible = spm_unit.any(
+            person("is_person_demographic_tanf_eligible", period)
+            & ~part_time_extension
+        )
+        # Only included members can supply citizenship or qualified
+        # noncitizen status (OAC 340:10-15-1(a)).
+        immigration_eligible = spm_unit.any(
+            member & person("is_citizen_or_legal_immigrant", year)
         )
         income_eligible = spm_unit("ok_tanf_income_eligible", period)
         resources_eligible = spm_unit("ok_tanf_resources_eligible", period)
