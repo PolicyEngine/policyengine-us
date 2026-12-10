@@ -221,3 +221,22 @@
     snap_min_allotment:
       2026-09: 41
       2026-10: 40
+
+- name: Hawaii ongoing allotments immediately around the FY2026 floor
+  period: 2026-01
+  input:
+    state_code: [HI, HI, HI]
+    snap_unit_size: [1, 1, 1]
+    snap_net_income: [1546, 1550, 1551]
+  output:
+    # USDA FY2026 Maximum Allotments and Deductions, p. 1: $506 maximum.
+    # https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy26maximumAllotments-deductions.pdf#page=1
+    # USDA FY2026 Minimum Allotments, p. 1: $41 ongoing minimum.
+    # https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy26MinimumAllotments.pdf#page=1
+    # 7 CFR 273.10(e)(2)(ii)(A), (C), PDF pp. 7-8: use the permitted
+    # contribution-round-up option, then apply the ongoing minimum.
+    # https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=7
+    # 30% x [$1546, $1550, $1551] = [$463.80, $465, $465.30],
+    # rounded up to [$464, $465, $466]. Subtracting from $506 gives
+    # [$42, $41, $40]; applying the $41 floor gives [$42, $41, $41].
+    snap_allotment_before_eligibility: [42, 41, 41]
