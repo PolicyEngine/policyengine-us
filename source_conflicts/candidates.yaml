@@ -3817,6 +3817,211 @@ candidates:
   note: Employers already covered before May 1 use the 2.7% rate assigned in January. The statute sets 2.64% for
     employers first covered on or after May 1. When the first coverage month is unknown, PE-US uses January's rate.
     The readings differ by at most 0.06% of the $9,500 base, $5.70 a worker.
+- id: us-ga:ui-duration-at-ten-percent
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Georgia claim filed when the state's average unemployment rate is exactly 10.0 percent receive at
+    most 25 or 26 times the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(d)(1)(B)(i), 2025 Supplement, printed page 64 (PDF page 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, Maximum Unemployment Benefits table
+      (PDF page 32)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=32
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, maximum number of weeks chart
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  readings:
+    statute: Maximum benefits are fourteen times the weekly benefit amount at a rate "at or below 4.5 percent," with one
+      more weekly amount "for each 0.5 percent increment" above 4.5 percent, "up to a maximum of 26 times the weekly
+      benefit amount if this state's average unemployment rate exceeds 10 percent." A rate of exactly 10.0 percent does
+      not exceed 10 percent, so it falls in the 25-week band.
+    other: The claimant handbook and the FAQ chart both list 10.0 percent in two rows, "Greater than 9.5% up to 10.0%"
+      at 25 weeks and "10.0% or above" at 26 weeks.
+  example: A claimant with $10,000 in each of four base-period quarters has a $365 weekly benefit amount (the computed
+    $476 capped) and a $10,000 wage cap. At exactly 10.0 percent the statute allows 25 x $365 = $9,125; the charts'
+    26-week row allows $9,490, $365 more.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ga/dol/unemployment_insurance/duration/weeks.yaml
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_max_weeks.py
+    prs: []
+  state: ruled
+  note: The scale's 0.10 threshold starts the 26-week bracket, and ga_ui_max_weeks moves the rate down one
+    representable step so each statutory upper endpoint stays in the lower band. Georgia's rates for 2026 are 3.4 and
+    3.5 percent, so the choice changes no 2026 result. The ga_ui_max_weeks.yaml tests "Rate at the 25-week ceiling"
+    and "Rate just above the 25-week ceiling" pin the statute reading.
+- id: us-ga:ui-duration-calendar-half-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Which half-year unemployment rate sets the maximum weeks for a Georgia claim filed in the first days of July
+    or January, when the claim's effective date, the Sunday before filing, falls in the previous half-year?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(d)(1)(B) and (d)(3), 2025 Supplement, printed pages 64 and 66 (PDF pages 68 and 70)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=70
+  - kind: statute
+    citation: Ga. L. 2020, HB 1090, as signed, amending O.C.G.A. § 34-8-193(d)
+    url: https://gov.georgia.gov/document/2020-signed-legislation/hb-1090/download#page=4
+  - kind: guidance
+    citation: Georgia Department of Labor, Get Unemployment Assistance, maximum number of weeks
+    url: https://dol.georgia.gov/get-unemployment-assistance
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, claim effective date and maximum
+      number of weeks
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  readings:
+    statute: Subsection (d)(1)(B) sets the 14-to-26-week schedule "For claims filed on or after June 14, 2020."
+      Subsection (d)(3) makes the April average "effective on and after July 1 of each year" through December 31 and
+      the October average "effective on and after January 1 of each year" through June 30. Both are calendar dates.
+    other: GDOL's assistance page applies the April rate to claims "filed with an effective date the first Sunday in
+      July through the last Sunday in December," and the October rate from "the first Sunday in January through the
+      last Saturday in June." The FAQ says a claim "is effective the Sunday prior to the claim filing date," while its
+      duration answer uses claims "filed from July 1 through December 31" for the April rate.
+  example: A claim filed on Wednesday, July 1, 2026 is effective Sunday, June 28. The statute's July 1 date applies the
+    April 2026 rate, 3.5 percent; GDOL's Sunday rule applies the first-half rate, 3.4 percent in the model. Both fall
+    in the 14-week band, so the readings differ only when the two half-year rates fall in different bands.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_max_weeks.py
+    prs: []
+  state: ruled
+  note: The model takes only the claim filing month. It applies the April rate to claims filed in July through December
+    and the October rate to claims filed in January through June, and an omitted month defaults to the first half. The
+    FAQ also dates the 14-to-26-week schedule "Effective March 27, 2022," while HB 1090 and the Code apply it to claims
+    filed on or after June 14, 2020. weeks.yaml starts on June 14, 2020, and the model computes benefits only from
+    2026, so that date changes no result. The ga_ui_max_weeks.yaml tests "June claim uses the first-half substitute
+    rate" and "July claim uses the April rate" pin the calendar reading.
+- id: us-ga:ui-minimum-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Georgia claimant with the minimum qualifying wages receive five full weekly payments, as the
+    statute's one-fourth wage cap gives, or the six-week minimum that GDOL publishes?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(a), (b) and (d)(1), 2025 Supplement, printed pages 63 and 64 (PDF pages 67 and 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, maximum and minimum number of weeks
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  - kind: guidance
+    citation: Georgia Department of Labor, Get Unemployment Assistance, maximum number of weeks
+    url: https://dol.georgia.gov/get-unemployment-assistance
+  - kind: guidance
+    citation: Georgia Department of Labor, Employer Handbook, Monetary Determinations, Maximum Number of Weeks (PDF page
+      107)
+    url: https://dol.georgia.gov/document/unemployment-tax/employer-handbook/download#page=107
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, wage requirements (PDF page 14)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+  readings:
+    statute: The weekly amount is the two highest quarters divided by 42, with any fraction of a dollar disregarded, and a
+      computed amount "more than $26.00 but less than $55.00" becomes $55. Maximum benefits are the lesser of the
+      scheduled weeks times the weekly amount and "One-fourth of the base period wages," adjusted "to the nearest
+      multiple of the weekly benefit amount." The statute sets no minimum number of weeks. At the $1,134 minimum,
+      one-fourth is $283.50, which is 5.15 times $55, so the cap is five payments.
+    other: The FAQ says "The minimum number of weeks payable is 6." The assistance page says an individual with
+      sufficient wages "can have monetary eligibility from a minimum of 6" weeks, and the employer handbook says the
+      number of weeks "ranges from a minimum of six (6) weeks."
+  example: Base-period wages of $600 and $534 give floor($1,134 / 42) = $27, raised to $55. The statute caps benefits at
+    $1,134 / 4 = $283.50, rounded to 5 x $55 = $275; a six-week minimum would pay $330.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_maximum_benefit_amount.py
+    prs: []
+  state: ruled
+  note: The claimant handbook lists the $1,134 two-quarter minimum and the $55 weekly minimum. The six-week figure
+    matches the $44 minimum weekly amount for benefit years from July 1, 2007 to June 30, 2019, when $283.50 / $44 =
+    6.44 rounds to six payments. That origin is an inference; GDOL gives no derivation. The
+    ga_ui_maximum_benefit_amount.yaml test "Statutory wage cap yields five weeks at minimum qualifying wages" pins the
+    statute reading.
+- id: us-ga:ui-employer-handbook-weekly-minimum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Is Georgia's minimum weekly benefit amount $55, as the statute sets for benefit years from July 1, 2019, or
+    $45, as the GDOL employer handbook states?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(b), 2025 Supplement, printed pages 63 and 64 (PDF pages 67 and 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+  - kind: guidance
+    citation: Georgia Department of Labor, Employer Handbook, Monetary Determinations, Weekly Benefit Amount (PDF page 107)
+    url: https://dol.georgia.gov/document/unemployment-tax/employer-handbook/download#page=107
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, weekly benefit amount (PDF page 14)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, minimum and maximum weekly benefits
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  readings:
+    statute: For benefit years beginning on or after July 1, 2019, a weekly amount computed at "more than $26.00 but less
+      than $55.00" becomes $55.00, "and no weekly benefit amount shall be established for less than $55.00."
+    other: The employer handbook says "Currently, the minimum WBA is $45 and the maximum WBA is $365." The claimant
+      handbook and the FAQ give a $55 minimum and a $365 maximum.
+  example: A claimant whose two highest quarters total $1,134 has a computed amount of $27 and receives $55 a week under
+    the statute, or $45 under the employer handbook, $10 a week less.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ga/dol/unemployment_insurance/wba/min_amount.yaml
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_weekly_benefit_amount.py
+    prs: []
+  state: ruled
+  note: Subsection (b) sets $42 for benefit years from July 1, 2005, $44 from July 1, 2007 and $55 from July 1, 2019; it
+    never sets $45. GDOL's claimant materials agree with the statute, so the employer handbook PDF (created December
+    2024) appears out of date. The ga_ui_weekly_benefit_amount.yaml test "Minimum weekly benefit" pins the $55 floor.
+- id: us-ga:ui-alternate-forty-times-inclusive
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Under Georgia's alternate weekly benefit computation, does a claimant whose base-period wages exactly equal
+    40 times the weekly benefit amount qualify?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(a) and (c)(4), 2025 Supplement, printed pages 63 and 64 (PDF pages 67 and 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=67
+  - kind: guidance
+    citation: Georgia Department of Labor, Employer Handbook, Monetary Determinations, Weekly Benefit Amount (PDF page 107)
+    url: https://dol.georgia.gov/document/unemployment-tax/employer-handbook/download#page=107
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, weekly benefit amount calculation (PDF
+      page 14)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+  readings:
+    statute: When a claim fails the 150 percent test, the weekly amount is the highest quarter divided by 21, and "total
+      base period wages must equal or exceed 40 times the weekly benefit amount." Subsection (c) caps "Weekly benefit
+      amount entitlement as computed in this Code section" at $365 for claims filed on or after July 1, 2019.
+    other: The employer handbook divides the high quarter by 21 "to establish the potential WBA up to the established
+      maximum," multiplies it by 40, and allows a valid claim "If the total base period wages are greater than the WBA
+      multiplied by 40." The claimant handbook says only that the alternate calculation "must also meet wage and
+      quarter requirements."
+  example: High-quarter wages of $10,000 and base-period wages of $14,600 fail the 150 percent test ($15,000).
+    floor($10,000 / 21) = $476, capped at $365, and 40 x $365 = $14,600. The statute's inclusive test establishes a
+    $365 weekly amount and a $3,650 maximum benefit; the employer handbook's strict test establishes no claim.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_weekly_benefit_amount.py
+    prs: []
+  state: ruled
+  note: The model applies the 40-times test to the weekly amount after the $365 cap, as the employer handbook
+    describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
+    that yields more than $26, so no claim that fails the 150 percent test could pass. The ga_ui_weekly_benefit_amount.yaml
+    test "Highest-quarter alternate calculation" pins the inclusive reading at exactly $14,600.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
