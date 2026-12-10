@@ -17,3 +17,14 @@
   period: 2026
   input: {or_ui_base_period_wages: 100_000, state_code: OR}
   output: {or_ui_weekly_benefit_amount: 872}
+# OED 2024-25 bounds ($196 and $836, claims from 2024-06-30) apply at 2025-01-01.
+- name: Minimum WBA applies in 2025
+  period: 2025
+  input: {or_ui_base_period_wages: 1_000, state_code: OR}
+  # floor($1,000 * .0125) = $12, raised to the $196 minimum.
+  output: {or_ui_weekly_benefit_amount: 196}
+- name: Maximum WBA applies in 2025
+  period: 2025
+  input: {or_ui_base_period_wages: 100_000, state_code: OR}
+  # floor($100,000 * .0125) = $1,250, capped at the $836 maximum.
+  output: {or_ui_weekly_benefit_amount: 836}

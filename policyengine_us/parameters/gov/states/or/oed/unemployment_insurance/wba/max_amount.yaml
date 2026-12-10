@@ -1,6 +1,7 @@
 description: Oregon limits the maximum weekly benefit amount to this amount under the Unemployment Insurance program.
 
 values:
+  2024-06-30: 836
   2025-06-29: 872
   2026-06-28: 902
 
@@ -11,5 +12,7 @@ metadata:
   reference:
     - title: ORS 657.150(4)
       href: https://www.oregonlegislature.gov/bills_laws/ors/ors657.html
+    - title: OED press release, June 13, 2024
+      href: https://www.oregon.gov/employ/NewsAndMedia/Documents/2024-06-13-Rates-Update-Press-Release.pdf#page=1
     - title: OED Employer News, June 11, 2026
       href: https://www.oregon.gov/employ/Businesses/Documents/Employer%20News%20Archived%20issues/Employer%20News%2006.11.2026.pdf#page=1

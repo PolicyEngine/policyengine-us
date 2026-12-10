@@ -1,6 +1,7 @@
 description: Oregon uses this Portland metropolitan minimum hourly wage to determine the weekly earnings disregard under the Unemployment Insurance program.
 
 values:
+  2024-07-01: 15.95
   2025-07-01: 16.30
   2026-07-01: 16.80
 

@@ -13,3 +13,9 @@
   period: 2026
   input: {or_ui_base_period_wages: 24_000, or_ui_gross_weekly_earnings: 300, state_code: OR}
   output: {or_ui_weekly_payable: 0}
+# In 2025-01-01, disregard=max(10*$15.95=$159.50, WBA/3).
+- name: Earnings above 2025 disregard reduce dollar for dollar
+  period: 2025
+  input: {or_ui_base_period_wages: 24_000, or_ui_gross_weekly_earnings: 160, state_code: OR}
+  # WBA=$300; disregard=max($159.50,$100)=$159.50; $300-($160-$159.50)=$299.50, floored to $299.
+  output: {or_ui_weekly_payable: 299}
