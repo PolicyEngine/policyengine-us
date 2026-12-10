@@ -1,0 +1,200 @@
+# MCL 421.27(b)(1), (4)-(6): $19.33 per qualifying dependent in
+# 2026, capped at five, using household dependency proxies.
+
+# No eligible dependents: 0 * $19.33 = $0.
+- name: No dependents
+  period: 2026
+  input:
+    state_code: MI
+    age: 35
+  output:
+    mi_ui_dependent_allowance: 0
+
+# One child under 18 plus an unemployed spouse: 2 * $19.33 = $38.66.
+- name: Dependent spouse and child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_dependent: false
+      spouse:
+        age: 39
+        employment_income: 0
+        is_tax_unit_dependent: false
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [claimant, spouse, child]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [claimant, spouse, child]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_dependent_allowance: 38.66
+      spouse:
+        mi_ui_dependent_allowance: 0
+      child:
+        mi_ui_dependent_allowance: 0
+
+# Six dependent children, but only five count: 5 * $19.33 = $96.65.
+- name: Five dependent cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+      child1:
+        age: 17
+        is_tax_unit_dependent: true
+      child2:
+        age: 15
+        is_tax_unit_dependent: true
+      child3:
+        age: 12
+        is_tax_unit_dependent: true
+      child4:
+        age: 10
+        is_tax_unit_dependent: true
+      child5:
+        age: 6
+        is_tax_unit_dependent: true
+      child6:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [claimant, child1, child2, child3, child4, child5, child6]
+    households:
+      household:
+        members: [claimant, child1, child2, child3, child4, child5, child6]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_dependent_allowance: 96.65
+
+# Two eligible dependents (17 years old and full-time student aged 21);
+# nonstudents of age 18 and students aged 22 do not qualify.
+# 2 * $19.33 = $38.66.
+- name: Child and student age boundaries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+      minor:
+        age: 17
+        is_tax_unit_dependent: true
+      adult:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+      student:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+      older_student:
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      unit:
+        members: [claimant, minor, adult, student, older_student]
+    households:
+      household:
+        members: [claimant, minor, adult, student, older_student]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_dependent_allowance: 38.66
+
+# Two eligible dependents: permanently disabled adult child and parent
+# aged 66. Parent aged 65 is not older than 65. 2 * $19.33 = $38.66.
+- name: Adult dependent disability and parent age boundaries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_tax_unit_dependent: false
+      child:
+        age: 23
+        is_permanently_and_totally_disabled: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 66
+        is_parent_of_filer_or_spouse: true
+        is_tax_unit_dependent: true
+      younger_parent:
+        age: 65
+        is_parent_of_filer_or_spouse: true
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [claimant, child, parent, younger_parent]
+    households:
+      household:
+        members: [claimant, child, parent, younger_parent]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_dependent_allowance: 38.66
+
+# The spouse alone meets monetary eligibility ($8,000 high quarter,
+# $16,000 base period across two quarters). The employed partner does
+# not qualify as a dependent, so one child counts: 1 * $19.33 = $19.33.
+- name: Qualifying spouse receives allowance for child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_dependent: false
+      claimant:
+        age: 39
+        is_tax_unit_dependent: false
+        mi_ui_high_quarter_wages: 8_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [head, claimant]
+      child_unit:
+        members: [child]
+    tax_units:
+      unit:
+        members: [head, claimant, child]
+    households:
+      household:
+        members: [head, claimant, child]
+        state_code: MI
+  output:
+    people:
+      head:
+        mi_ui_dependent_allowance: 0
+      claimant:
+        mi_ui_dependent_allowance: 19.33
+      child:
+        mi_ui_dependent_allowance: 0

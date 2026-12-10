@@ -1,0 +1,12 @@
+description: Michigan multiplies the highest quarter of base period wages by this rate when calculating the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2000-10-01: 0.041
+metadata:
+  unit: /1
+  period: year
+  label: Michigan UI high quarter wages rate
+  reference:
+    - title: MCL 421.27(b)(1)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-27
+    - title: Michigan Unemployed Workers Handbook
+      href: https://www.michigan.gov/-/media/Project/Websites/leo/Documents/UIA/Claimant-Forms/UIA-1901.pdf?rev=e112a0920d5447f38668bcbf19429f04#page=12
