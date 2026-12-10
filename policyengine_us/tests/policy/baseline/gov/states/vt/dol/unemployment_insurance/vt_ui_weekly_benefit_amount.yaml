@@ -1,5 +1,6 @@
 # § 1338(e), § 1301(22): floor((HQW + second HQW) / 45 + add-on), capped at the maximum.
-# On 2026-01-01 the add-on is $0 and the cap $757; from July 5, 2026 (2027 periods) they are $25 and $751.
+# On 2026-01-01 the add-on is $0 and the cap $757; from July 5, 2026 (2027 periods) they are $25 and $757,
+# because § 1338(f)(2)(B) bars a decrease below $757.
 - name: Formula and payment rounding down
   period: 2026
   input:
@@ -58,5 +59,6 @@
     vt_ui_second_high_quarter_wages: 20_000
     state_code: VT
   output:
-    # floor($40,000 / 45 + $25) = $913, capped at $751.
-    vt_ui_weekly_benefit_amount: 751
+    # floor($40,000 / 45 + $25) = $913, capped at $757: § 1338(f)(2)(B) holds the
+    # maximum at $757 although $25 plus 57% of the State average weekly wage gives $751.
+    vt_ui_weekly_benefit_amount: 757

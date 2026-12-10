@@ -16780,10 +16780,12 @@ candidates:
   program: unemployment-insurance
   years:
     from: 2026
-    type: calendar
+    type: program
+    note: Vermont adjusts the maximum weekly benefit on the first day of the first calendar week in July; 2026 is the
+      year that begins with the benefit week of July 5, 2026.
   question: When Act 183 Sec. 52d or 52e replaced the $60 addition to Vermont's maximum weekly benefit with a $25
-    addition in July 2026, did 21 V.S.A. 1338(f)(2)(B) hold the maximum at $757, or did it fall to the $751 that the
-    Department of Labor applies?
+    addition in July 2026, did 21 V.S.A. § 1338(f)(2)(B) hold the maximum at $757, or did it fall to the $751 that
+    the Department of Labor applies?
   sources:
   - kind: statute
     citation: 21 V.S.A. § 1338(f)(1)-(2)
@@ -16799,29 +16801,33 @@ candidates:
       2026, Vermont row
     url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=5
   readings:
-    statute: 'Section 1338(f)(2)(B) provides, notwithstanding subdivision (f)(1), that "The maximum weekly benefit
-      amount shall not decrease." Read alone, it holds the maximum at the $757 set for July 2025, above the $751 that
-      $25 plus 57% of the State average weekly wage gives for July 2026.'
+    statute: 'Section 1338(f)(2) opens "Notwithstanding any provision of subdivision (1) of this subsection to the
+      contrary" and provides in (B) that "The maximum weekly benefit amount shall not decrease." Secs. 52d and 52e
+      amend only subsection (e) and subdivision (f)(1), so the bar applies to the amount they enact and holds the
+      maximum at the $757 set for July 2025, above the $751 that $25 plus 57% of the State average weekly wage gives
+      for July 2026.'
     other: 'Act 183 Sec. 52(5) describes the $60 maximum increase as one "that will later be replaced by a temporary
       $25.00 increase in the weekly unemployment insurance benefit amount", and Secs. 52d and 52e lower the addition
-      in (f)(1) from $60 to $25. The department states "The current maximum weekly benefit amount is $751," and the
-      July 2026 summary lists a $751 maximum.'
-  example: A claimant with $20,000 in each of the two highest quarters whose benefit year begins after July 5, 2026
-    receives $751 a week under the department's maximum and $757 if the bar on decreases applies.
+      in (f)(1) from $60 to $25. The department''s page reads "The current maximum weekly benefit amount is $751."
+      The July 2026 summary lists a $751 maximum.'
+  example: A claimant with $20,000 in each of the two highest quarters whose benefit year begins on or after July 5,
+    2026 receives $757 a week if the bar on decreases applies and $751 under the department's maximum.
   pe_us:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/vt/dol/unemployment_insurance/wba/maximum.yaml
-  state: unreviewed
-  note: PE-US uses $751 from the benefit week beginning July 5, 2026. It reads Secs. 52d and 52e, which lower the
-    addition, as the specific provision over the general bar in (f)(2)(B), and follows the department where the text
-    leaves a tie. The department's 2026 maximum determination was not found; $751 implies a 2025 State average weekly
-    wage of $1,274 or $1,275.
+  state: ruled
+  note: PE-US holds the maximum at $757 from the benefit week beginning July 5, 2026, so annual periods carry it
+    from 2027. The statute-first rule decides it, because the "notwithstanding" clause in (f)(2) reaches every
+    version of (f)(1), including the one Secs. 52d and 52e enact. The department's 2026 maximum determination was
+    not found; $751 implies a 2025 State average weekly wage of $1,274 or $1,275.
 - id: us-vt:ui-weekly-benefit-25-dollar-addition
   program: unemployment-insurance
   years:
     from: 2026
-    type: calendar
+    type: program
+    note: Vermont's annual benefit determinations take effect in the first calendar week of July; 2026 is the year
+      that begins with the benefit week of July 5, 2026.
   question: For benefit weeks beginning after July 1, 2026, is Vermont's weekly benefit amount the two highest
     quarters' wages divided by 45 plus $25, as Act 183 Secs. 52d and 52e provide, or the quotient alone, as the
     Department of Labor's calculation page and the U.S. Department of Labor's July 2026 summary state?
@@ -16841,24 +16847,24 @@ candidates:
     url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=5
   readings:
     statute: 'Sec. 52d (if the Sec. 52c repeal of the $60 maximum rider has not taken effect) or Sec. 52e (if it has)
-      amends 21 V.S.A. 1338(e) to divide the two high quarters'' wages "by 45 and adding $25.00 to the resulting
+      amends 21 V.S.A. § 1338(e) to divide the two high quarters'' wages "by 45 and adding $25.00 to the resulting
       quotient". Act 40 Sec. 21a moved both effective dates to July 1, 2026, for benefit weeks beginning after that
       date, so one of the two takes effect in every case.'
     other: 'The department''s page says the weekly benefit amount "is computed by dividing the total wages paid in
-      the two highest quarters in the worker''s base period by 45." The July 2026 summary gives "Wages in the 2
+      the two highest quarters in the worker’s base period by 45." The July 2026 summary gives "Wages in the 2
       highest qtrs divided by 45" and a $96 minimum that does not include the $25.'
-  example: A claimant with $9,000 in each of the two highest quarters whose benefit year begins after July 5, 2026
-    receives $425 a week under Secs. 52d and 52e and $400 under the department's formula.
+  example: A claimant with $9,000 in each of the two highest quarters whose benefit year begins on or after July 5,
+    2026 receives $425 a week under Secs. 52d and 52e and $400 under the department's formula.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/vt/dol/unemployment_insurance/vt_ui_weekly_benefit_amount.py
     - policyengine_us/parameters/gov/states/vt/dol/unemployment_insurance/wba/additional_amount.yaml
-  state: unreviewed
-  note: PE-US adds $25 from the benefit week beginning July 5, 2026, so annual periods carry it from 2027. The
-    department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d and 52e also enact, and its May 2026
-    trust fund report says the $60 rider "will be replaced by a $25 increase to all weekly benefit amounts in the new
-    system".
+  state: ruled
+  note: PE-US adds $25 from the benefit week beginning July 5, 2026, so annual periods carry it from 2027; the
+    statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
+    and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
+    by a $25 increase to all weekly benefit amounts in the new system".
 - id: us-wa:liheap-minimum-benefit-cost-cap
   program: liheap
   years:
