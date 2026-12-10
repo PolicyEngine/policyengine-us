@@ -7,7 +7,10 @@ class nd_ui_monetarily_eligible(Variable):
     label = "Monetarily eligible for North Dakota Unemployment Insurance"
     definition_period = YEAR
     defined_for = StateCode.ND
-    reference = ("https://ndlegis.gov/cencode/t52c06.pdf#page=7",)
+    reference = (
+        # PDF pages 7-8
+        "https://ndlegis.gov/cencode/t52c06.pdf#page=7",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nd.jsnd.unemployment_insurance

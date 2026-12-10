@@ -1,5 +1,6 @@
 description: North Dakota limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  2024-07-07: 786
   2025-07-06: 815
   2026-07-05: 800
 metadata:
@@ -9,7 +10,9 @@ metadata:
   reference:
     - title: North Dakota Century Code § 52-06-04(1)(b)
       href: https://ndlegis.gov/cencode/t52c06.pdf#page=7
+    - title: "1996-2025 North Dakota Unemployment Insurance Data Book #page 25,39"
+      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/1996-2025%20UI%20Data%20Book.pdf#page=25
     - title: Job Service North Dakota Unemployment Benefit Chart, Benefit Schedule 7/6/2025 - 7/4/2026
-      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/uiwbabenefitchart.pdf#page=1
+      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/uiwbabenefitchart.pdf#page=4
     - title: Job Service North Dakota Unemployment Benefit Chart, Benefit Schedule 7/5/2026 - 7/3/2027
-      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/2026%20WBA%20Benefit%20Chart.pdf#page=1
+      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/2026%20WBA%20Benefit%20Chart.pdf#page=4

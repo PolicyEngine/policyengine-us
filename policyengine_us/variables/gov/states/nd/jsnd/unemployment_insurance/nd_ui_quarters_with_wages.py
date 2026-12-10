@@ -12,4 +12,4 @@ class nd_ui_quarters_with_wages(Variable):
     definition_period = YEAR
     default_value = 0
     defined_for = StateCode.ND
-    reference = ("https://ndlegis.gov/cencode/t52c06.pdf#page=7",)
+    reference = ("https://ndlegis.gov/cencode/t52c06.pdf#page=8",)
