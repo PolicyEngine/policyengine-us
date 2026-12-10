@@ -16405,16 +16405,19 @@ candidates:
   question: Does a filer whose federal AGI equals the threshold qualify for the pension and annuity modification?
   sources:
   - kind: statute
-    citation: R.I. Gen. Laws § 44-30-12(c), income test for the taxable retirement income modification
+    citation: R.I. Gen. Laws § 44-30-12(c)(9)(i)(A) and (B)
     url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm
   - kind: worksheet
-    citation: RI-1040 instructions, line 1t worksheet
+    citation: 2025 RI-1040 instructions, line 1t worksheet
     url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf#page=10
+  - kind: instructions
+    citation: Draft 2026 RI-1040 instructions, line 1r, question 2
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/2026%201040R%20Instructions_112026_b.pdf#page=10
   readings:
     statute: Federal AGI must be less than the threshold; AGI equal to it does not qualify.
-    other: The worksheet allows AGI less than or equal to the threshold.
-  example: A 2025 single filer born in 1950 with AGI of exactly $107,000 gets no modification under the statute and
-    qualifies under the worksheet.
+    other: The 2025 and draft 2026 RI-1040 instructions allow AGI less than or equal to the threshold.
+  example: A 2026 single filer born in 1959 with AGI of exactly $110,500 fails the statutory income test and
+    passes the draft instructions' income test.
   pe_us:
     follows: statute
     code:
@@ -16422,8 +16425,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10398
   state: ruled
-  note: The code already uses a strict comparison and the eligibility tests pin AGI equal to the threshold as
-    ineligible. Verify the statute's and the worksheet's wording before registering.
+  note: The eligibility tests cover AGI equal to the threshold in 2025 and 2026. The 2026 instructions'
+    question 2 is captured in source_conflicts/sources/us-ri/ri-1040-instructions-2026-p10.txt.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:

@@ -109,6 +109,48 @@
   output:
     ri_retirement_income_subtraction_eligible: false
 
+# ADV 2026-24 publishes these limits. R.I. Gen. Laws § 44-30-12(c)(9)
+# requires federal AGI strictly below the applicable limit.
+- name: 2026 - Single filer just below the pension modification AGI limit
+  period: 2026
+  input:
+    state_code: RI
+    adjusted_gross_income: 110_499
+    filing_status: SINGLE
+    older_spouse_birth_year: 1959
+  output:
+    ri_retirement_income_subtraction_eligible: true
+
+- name: 2026 - Single filer at the pension modification AGI limit
+  period: 2026
+  input:
+    state_code: RI
+    adjusted_gross_income: 110_500
+    filing_status: SINGLE
+    older_spouse_birth_year: 1959
+  output:
+    ri_retirement_income_subtraction_eligible: false
+
+- name: 2026 - Joint filers just below the pension modification AGI limit
+  period: 2026
+  input:
+    state_code: RI
+    adjusted_gross_income: 138_099
+    filing_status: JOINT
+    older_spouse_birth_year: 1959
+  output:
+    ri_retirement_income_subtraction_eligible: true
+
+- name: 2026 - Joint filers at the pension modification AGI limit
+  period: 2026
+  input:
+    state_code: RI
+    adjusted_gross_income: 138_100
+    filing_status: JOINT
+    older_spouse_birth_year: 1959
+  output:
+    ri_retirement_income_subtraction_eligible: false
+
 - name: 2027 - Age still required for taxable retirement income modification
   period: 2027
   input:
