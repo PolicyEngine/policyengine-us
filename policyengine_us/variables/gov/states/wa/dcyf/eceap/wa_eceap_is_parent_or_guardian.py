@@ -19,10 +19,9 @@ class wa_eceap_is_parent_or_guardian(Variable):
         "for the application. The default uses parent IDs where available and "
         "the tax unit head and spouse for children without parent IDs. A "
         "separately filing co-resident parent in the same SPM unit also counts "
-        "if their parenthood evidence is not accounted for by linked children "
-        "or other presumed dependents in their own tax unit. This fallback "
-        "cannot identify all relationships; supply parent IDs or this input "
-        "directly for ambiguous families."
+        "when their household child count exceeds the sum of their linked "
+        "children and the presumed child dependents they claim. "
+        "Supply parent IDs or this input directly for ambiguous families."
     )
     reference = (
         # PDF pages 48-49
@@ -37,7 +36,8 @@ class wa_eceap_is_parent_or_guardian(Variable):
         unit = person.spm_unit.reference_entity.members_entity_id
         linked_parent = np.zeros(person.count, dtype=bool)
         linked_children = np.zeros(person.count, dtype=int)
-        for parent in co_resident_parent_indices(person, period):
+        first_parent, second_parent = co_resident_parent_indices(person, period)
+        for parent in (first_parent, second_parent):
             in_family = applicant_age & (parent >= 0) & (unit[parent] == unit)
             linked_parent[parent[in_family]] = True
             linked_children += np.bincount(parent[parent >= 0], minlength=person.count)
@@ -49,14 +49,16 @@ class wa_eceap_is_parent_or_guardian(Variable):
             ~applicant_age & head_or_spouse & person.tax_unit.any(applicant_without_ids)
         )
 
-        # PAO-44/45 apply to the applicant's parents, not just tax filers
-        # claiming the child. Own-child counts can indicate a co-resident
-        # parent in another tax unit, but do not identify which child is theirs.
+        # PAO-44/45 apply to the applicant's parents or guardians. A resident
+        # child count can indicate a parent in another tax unit.
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         other_applicant = np.zeros(person.count, dtype=bool)
-        other_dependents = np.zeros(person.count, dtype=int)
-        unlinked_dependent = (
-            ~applicant_age & without_ids & person("is_tax_unit_dependent", period)
+        other_child_dependents = np.zeros(person.count, dtype=int)
+        unlinked_child_dependent = (
+            person("is_child", period)
+            & ~applicant_age
+            & without_ids
+            & person("is_tax_unit_dependent", period)
         )
         for member in household_member_indices(person):
             co_resident = member >= 0
@@ -67,20 +69,20 @@ class wa_eceap_is_parent_or_guardian(Variable):
                 & ~same_tax_unit
                 & applicant_without_ids[member]
             )
-            other_dependents += co_resident & same_tax_unit & unlinked_dependent[member]
+            is_own_parent = (member == first_parent) | (member == second_parent)
+            other_child_dependents += (
+                co_resident
+                & same_tax_unit
+                & unlinked_child_dependent[member]
+                & ~is_own_parent
+            )
 
-        # Do not infer the relationship if the parent has no unlinked children,
-        # or if other unlinked dependents they claim explain their child count.
-        # As in the shared unlinked_parent helper, a known is_parent input with
-        # no linked children can stand in for a missing own-child count.
-        unassigned_children = max_(
-            person("own_children_in_household", period) - linked_children,
-            linked_children == 0,
-        )
+        resident_children = person("own_children_in_household", period)
+        unassigned_children = resident_children - linked_children
         separate_filer = (
             ~applicant_age
             & person("is_parent", period)
             & other_applicant
-            & (unassigned_children > where(head_or_spouse, other_dependents, 0))
+            & (unassigned_children > where(head_or_spouse, other_child_dependents, 0))
         )
         return linked_parent | claimant | separate_filer

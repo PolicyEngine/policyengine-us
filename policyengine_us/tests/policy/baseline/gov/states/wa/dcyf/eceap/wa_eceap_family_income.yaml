@@ -591,3 +591,88 @@
     # Social Security and support paid by the two other parents contribute $0.
     wa_eceap_is_parent_or_guardian: [true, true, false, false, false, false, false]
     wa_eceap_family_income: 36_000
+
+- name: A separately filing sibling with no resident child cannot deduct support.
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 40
+        employment_income: 50_000
+      applicant:
+        age: 4
+      sibling:
+        age: 21
+        is_parent: true
+        own_children_in_household: 0
+        wa_eceap_child_support_paid: 10_000
+    tax_units:
+      first:
+        members: [mother, applicant]
+      second:
+        members: [sibling]
+    spm_units:
+      family:
+        members: [mother, applicant, sibling]
+        tanf: 0
+    households:
+      home:
+        members: [mother, applicant, sibling]
+        state_code: WA
+  output:
+    # Only the mother is the applicant's parent. PAO-45 excludes the
+    # sibling's $10,000 payment from the deduction, so $50,000 - $0 = $50,000.
+    # $50,000 exceeds the January standard limit of $139,313 × 0.84 × 0.36
+    # = $42,128.25 for three people.
+    wa_eceap_is_parent_or_guardian: [true, false, false]
+    wa_eceap_family_income: 50_000
+    wa_eceap_income_eligible: [false, false, false]
+
+- name: A separately filing father's dependent mother leaves his resident child count available.
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 30
+        person_id: 101
+        employment_income: 30_000
+        own_children_in_household: 1
+      father:
+        age: 29
+        person_id: 102
+        parent_1_id: 104
+        tax_unit_role_input: HEAD
+        social_security: 45_000
+        own_children_in_household: 1
+      applicant:
+        age: 4
+        person_id: 103
+      grandmother:
+        age: 70
+        person_id: 104
+        tax_unit_role_input: DEPENDENT
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      first:
+        members: [mother, applicant]
+      second:
+        members: [father, grandmother]
+    spm_units:
+      family:
+        members: [mother, father, applicant, grandmother]
+        tanf: 0
+    households:
+      home:
+        members: [mother, father, applicant, grandmother]
+        state_code: WA
+  output:
+    # PAO-44/45 count both parents. $30,000 mother's wages + $45,000 father's
+    # Social Security + $0 SSI - $0 support paid = $75,000.
+    # For four people, $139,313 × 0.36 = $50,152.68 (standard) and
+    # $139,313 × 0.50 = $69,656.50 (risk). $75,000 exceeds both limits.
+    # With neither income pathway nor categorical eligibility, the slot is $0.
+    wa_eceap_is_parent_or_guardian: [true, true, false, false]
+    wa_eceap_family_income: 75_000
+    wa_eceap_income_eligible: [false, false, false, false]
+    wa_eceap_eligible: [false, false, false, false]
+    wa_eceap: [0, 0, 0, 0]
