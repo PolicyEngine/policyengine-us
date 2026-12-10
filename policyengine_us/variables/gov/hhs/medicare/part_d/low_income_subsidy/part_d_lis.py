@@ -31,7 +31,9 @@ class part_d_lis(Variable):
     def formula_2006(person, period, parameters):
         p = parameters(period).calibration.gov.hhs.medicare.part_d
         annual_value = p.low_income_subsidy_per_recipient
-        application_month = np.clip(person("part_d_lis_application_month", period), 1, 12)
+        application_month = np.clip(
+            person("part_d_lis_application_month", period), 1, 12
+        )
         if not (application_month > 1).any():
             return person.filled_array(annual_value)
 
