@@ -25058,3 +25058,94 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-va:ui-two-quarter-wage-minimum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Virginia require $3,000 of wages in the two highest base-period quarters combined, or $3,000 in each of two quarters?
+  sources:
+  - kind: statute
+    citation: Code of Virginia § 60.2-612(A)(1)
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-612/
+  - kind: statute
+    citation: 2026 Va. Acts ch. 774, § 60.2-602(D) benefit table, PDF page 60
+    url: https://lis.blob.core.windows.net/files/1222686.PDF#page=60
+  - kind: guidance
+    citation: VEC, presentation to the Commission on Unemployment Compensation, July 9, 2026, Unemployment Insurance at a Glance, PDF page 4
+    url: https://lis.blob.core.windows.net/files/1228473.PDF#page=4
+  readings:
+    statute: Subdivision (A)(1) requires wages "in the highest two quarters of earnings within his base period" of "not less than the lowest amount appearing in Column A" of the § 60.2-602 table, which is 3,000.00 in both 2026 tables, and adds "Such wages shall be earned in not less than two quarters."
+    other: The presentation lists monetary eligibility as "$3,000 in each of two quarters" in the base period.
+  example: A claimant with $2,000 and $1,000 in the two highest base-period quarters has $3,000 combined and qualifies under the statute for $160 a week on a claim effective in July 2026; under the presentation's test the $1,000 quarter fails.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/va/vec/unemployment_insurance/eligibility/min_two_quarter_wages.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12103
+  state: ruled
+  note: VEC's Benefits Information page ("at least $3,000 in your two highest paying quarters combined"), its benefit-computation FAQ ("at least a total of $3,000 in two quarters in the base period") and DOL's Significant Provisions, July 2026 ("$3,000 in highest 2 qtrs of BP") all read the requirement as the statute does.
+- id: us-va:ui-partial-earnings-limit
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Virginia claimant in a week of less than full-time work receive a reduced benefit while gross wages are below the weekly benefit amount plus the $100 disregard, or only while they are below the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: Code of Virginia § 60.2-226(A)
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-226/
+  - kind: statute
+    citation: Code of Virginia § 60.2-603(A)
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-603/
+  - kind: regulation
+    citation: 16VAC5-10-10, definition of partially unemployed individual
+    url: https://law.lis.virginia.gov/admincode/title16/agency5/chapter10/section10/
+  - kind: guidance
+    citation: VEC, Benefits Information, How much can I earn and still receive benefits?
+    url: https://vec.virginia.gov/unemployed/benefits-information
+  readings:
+    statute: A week of less than full-time work is a week of unemployment "if the wages payable to him with respect to such week are less than the total of his weekly benefit amount and the income disregard amount specified in § 60.2-603", and § 60.2-603(A) pays the weekly benefit "less any part of the wages payable to him for such week that is in excess of $100".
+    other: VEC says "If your gross weekly wages are equal to or more than your weekly benefit amount, you will not be paid benefits for that week." 16VAC5-10-10 defines a partially unemployed individual as one who "had earnings, but less than the individual's weekly benefit amounts".
+  example: With a $300 weekly benefit and $300 of part-time wages, the statute pays $100 ($300 - ($300 - $100)) and VEC's rule pays nothing. Wages from $300 up to $399 pay $100 down to $1 under the statute and nothing under VEC's rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_weekly_payable.py
+    - policyengine_us/parameters/gov/states/va/vec/unemployment_insurance/partial/disregard.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12103
+  state: ruled
+  note: Both readings pay the same below the weekly benefit amount, as in VEC's own example on the same page, where $200 of wages against a $300 weekly benefit leaves $200. Chapter 515 of the 2025 Acts amended both sections and raised the disregard from $50 to $100.
+- id: us-va:ui-january-2026-duration-misprint
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For a claim effective January 1 through June 30, 2026 with a $390 weekly benefit, does the 25-week duration start at base-period wages of $23,593.01, as the printed cell reads, or at $32,593.01, as the row's progression and the same Column A line in the act's other tables give?
+  sources:
+  - kind: statute
+    citation: 2026 Va. Acts ch. 774, § 60.2-602(C) benefit table, PDF page 56
+    url: https://lis.blob.core.windows.net/files/1222686.PDF#page=56
+  - kind: statute
+    citation: 2026 Va. Acts ch. 774, § 60.2-602(D) benefit table, PDF page 75
+    url: https://lis.blob.core.windows.net/files/1222686.PDF#page=75
+  - kind: guidance
+    citation: VEC, Benefit Table, as archived on February 10, 2026, page 16
+    url: https://web.archive.org/web/20260210103116/https://vec.virginia.gov/sites/default/files/bentable.pdf#page=16
+  readings:
+    statute: Read with the rest of the act, the 25-week cell starts at 32,593.01. Every other row starts each longer duration at a higher wage; the 16,900.01 Column A line prints 32,593.01 for 25 weeks in the act's tables on PDF pages 17, 37 and 75; and the printed 23,593.01 would leave the row's 24-week cell running from 31,386.01 to 23,593.00, which no wage amount fits.
+    other: VEC's January table reprints 23,593.01 as the start of the 25-week cell. Read literally, base-period wages from $31,386.01 to $32,593.00 fall only in that cell, and any wages from $23,593.01 meet its minimum.
+  example: A January 2026 claimant with $8,500 and $8,425 in the two highest quarters gets $390 a week. With $32,000 of base-period wages, PolicyEngine's reading gives 24 weeks ($9,360) and the printed cell gives 25 ($9,750). With $23,593.01, PolicyEngine gives 17 weeks ($6,630), while taking the longest duration whose printed minimum the wages meet gives 25 ($9,750).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_max_weeks.py
+    - policyengine_us/parameters/gov/states/va/vec/unemployment_insurance/duration/printed_thresholds.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12103
+  state: ruled
+  note: The code departs from the printed digits of this one cell. It keeps as printed the January table's four other cells that depart from the row progression (the $384 row at 22 weeks, the $390 row at 21 weeks, the $392 row at 23 weeks and the $397 row at 19 weeks), since each leaves its row's durations in order.
