@@ -672,3 +672,19 @@
     wa_pte_combined_disposable_income: 32_500
     wa_pte_tier: 1
     wa_senior_disabled_property_tax_exemption: 5_340
+
+- name: Case 24, a 2025 caller using the original inputs keeps the legacy bill estimate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 62
+    real_estate_taxes: 2_000
+    assessed_property_value: 200_000
+    wa_pte_combined_disposable_income: 60_000
+  output:
+    wa_pte_tier: 1
+    # The existing approximation exempts 30% of the bill, plus 60% of
+    # the 70% regular share. It uses the original input fields.
+    wa_senior_disabled_property_tax_exemption: 1_440
