@@ -39,9 +39,10 @@ class nd_renters_refund_income(Variable):
         "including family coverage regardless of whom it covers. Under "
         "NDCC 57-02-08.1(5)(c), the formula restores the applicant's "
         "dependents' payments to a derived subtotal or a supplied subtotal "
-        "identified by itemized_medical_expenses_is_schedule_a or a positive "
-        "applied exclusion. A supplied subtotal defaults to gross paid costs. The "
-        "itemized_medical_expenses_filer_only input restores dependent-paid "
+        "identified by itemized_medical_expenses_is_schedule_a. A positive "
+        "applied exclusion alone does not establish that dependent payments "
+        "are omitted. A supplied subtotal defaults to including those payments. "
+        "The itemized_medical_expenses_filer_only input restores dependent-paid "
         "health premiums when a supplied subtotal excludes those premiums."
     )
 
@@ -137,10 +138,12 @@ class nd_renters_refund_income(Variable):
         if has_input_for_period(
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
-            # A reported positive exclusion also identifies a net subtotal.
+            # A reported exclusion does not establish whether dependent
+            # payments were omitted. Only the actual Schedule A marker
+            # identifies a supplied subtotal that omits all such payments.
             schedule_a = tax_unit(
                 "itemized_medical_expenses_is_schedule_a", period
-            ) | (applied_exclusion > 0)
+            )
             filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
             dependent_premiums = where(
                 schedule_a | filer_only, dependent_premiums, 0

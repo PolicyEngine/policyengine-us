@@ -1100,7 +1100,7 @@
     # 30,000 - (500 + the student's 1,200) = 28,300.
     nd_renters_refund_income: 28_300
 
-- name: North Dakota restores dependent premiums with a reported Schedule A exclusion
+- name: North Dakota restores the exclusion and dependent premiums on actual Schedule A
   # https://ndlegis.gov/cencode/t57c02.pdf#page=16
   # The applicant paid $10,000 + $6,400 excluded federal premiums. The
   # dependent paid $1,200. Refund income is $30,000 - $17,600 = $12,400.
@@ -1118,10 +1118,62 @@
         members: [parent, student]
         itemized_medical_expenses: 10_000
         itemized_medical_expenses_applied_exclusion: 6_400
+        itemized_medical_expenses_is_schedule_a: true
     households:
       home: {members: [parent, student], state_code: ND}
   output:
     nd_renters_refund_income: 12_400
+
+- name: North Dakota restores only the exclusion on a legacy subtotal
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 30_000}
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 1_200
+    tax_units:
+      unit:
+        members: [parent, student]
+        # Includes the student's $1,200. Omits the filer's $6,400.
+        itemized_medical_expenses: 10_000
+        itemized_medical_expenses_applied_exclusion: 6_400
+    households:
+      home: {members: [parent, student], state_code: ND}
+  output:
+    # NDCC 57-02-08.1(5)(c): $30,000 - ($10,000 + $6,400) = $13,600.
+    nd_renters_refund_income: 13_600
+
+- name: North Dakota restores only omitted premiums on a legacy filer-only subtotal
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 30_000
+        other_medical_expenses: 200
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 1_200
+        other_medical_expenses: 300
+    tax_units:
+      unit:
+        members: [parent, student]
+        tax_unit_dependent_paid_other_medical_expenses: 300
+        # Includes both the parent's $200 and the student's $300 other bills.
+        # Omits the student's $1,200 premiums and $1,000 excluded premiums.
+        itemized_medical_expenses: 500
+        itemized_medical_expenses_applied_exclusion: 1_000
+        itemized_medical_expenses_filer_only: true
+    households:
+      home: {members: [parent, student], state_code: ND}
+  output:
+    # NDCC 57-02-08.1(5)(c): $30,000 - ($500 + $1,000 + $1,200) = $27,300.
+    nd_renters_refund_income: 27_300
 
 - name: North Dakota counts dependent premiums once in a supplied gross subtotal
   period: 2025
