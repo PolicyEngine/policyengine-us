@@ -316,6 +316,9 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        # Tennessee has SNAP BBCE from April 2026. Without SNAP receipt, the
+        # tier follows countable income alone.
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [parent, child]
@@ -554,6 +557,9 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        # Tennessee has SNAP BBCE from April 2026. Without SNAP receipt, the
+        # tier follows countable income alone.
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [parent, child]
@@ -622,6 +628,9 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        # Tennessee has SNAP BBCE from April 2026. Without SNAP receipt, the
+        # tier follows countable income alone.
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [parent, child]
@@ -656,6 +665,9 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        # Tennessee has SNAP BBCE from April 2026. Without SNAP receipt, the
+        # tier follows countable income alone.
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [parent, child]
@@ -690,6 +702,9 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        # Tennessee has SNAP BBCE from April 2026. Without SNAP receipt, the
+        # tier follows countable income alone.
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [parent, child]
@@ -758,6 +773,9 @@
     spm_units:
       spm_unit:
         members: [parent, child]
+        # Tennessee has SNAP BBCE from April 2026. Without SNAP receipt, the
+        # tier follows countable income alone.
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [parent, child]

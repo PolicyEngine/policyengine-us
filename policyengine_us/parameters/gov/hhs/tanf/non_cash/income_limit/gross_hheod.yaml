@@ -126,6 +126,9 @@ SD:
   2015-10-01: -.inf
 TN:
   2015-10-01: -.inf
+  # Tenn. Comp. R. & Regs. 1240-01-14-.15(2)(a) sets one 200% standard for
+  # every household under expanded categorical eligibility.
+  2026-04-15: 2
 TX:
   2015-10-01: 1.65
 UT:
@@ -151,6 +154,8 @@ metadata:
   period: year
   label: SNAP BBCE elderly or disabled household gross income limit
   reference:
+    - title: Tenn. Comp. R. & Regs. 1240-01-14-.15(2), Expanded Categorical Eligibility (effective April 15, 2026)
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-14.20260415.pdf#page=12
     - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
