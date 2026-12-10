@@ -19,8 +19,9 @@ values:
   # the $18 increases CT DOL announced in 2020 and 2022.
   # Each value carries its true effective date. A YEAR run reads the value in
   # force on January 1, so a claim effective on or after an October increase
-  # gets the prior maximum until the next calendar year. The model has no
-  # maximum before October 4, 2020, so its YEAR runs start in 2021.
+  # gets the prior maximum in that year's run and the new maximum applies
+  # from the next year's run. The series starts on October 4, 2020, so 2021
+  # is the first complete annual run it supports.
   2020-10-04: 667
   2021-10-03: 685
   2022-10-02: 703

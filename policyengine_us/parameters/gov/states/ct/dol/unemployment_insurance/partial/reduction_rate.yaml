@@ -6,8 +6,8 @@ values:
   # to the nearest whole dollar". The value is two-thirds (2/3) at double
   # precision. Two-thirds with rounding up since P.A. 83-547. July 1, 1994,
   # the effective date of the section's latest amendment (P.A. 94-116) and of
-  # the two-quarter benefit rate formula, is the model's coverage start, not
-  # the date of the rule.
+  # the two-quarter benefit rate formula, starts this parameter series; it is
+  # not the date of the rule.
   1994-07-01: 0.6666666666666666
 
 metadata:

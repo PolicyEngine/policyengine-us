@@ -12,13 +12,16 @@ class ct_ui_weekly_benefit_amount(Variable):
     "weekly benefit amount" equal to this rate plus that allowance.
 
     The minimum and maximum are those in force on January 1 of the period.
-    The minimum changes on January 1 ($45 from 2027). The maximum rises on
-    the first Sunday in October (§ 31-231a(b)(4)) and wba/max_amount.yaml
-    keeps those true dates, so a claim effective on or after an October
-    increase gets the prior maximum until the next calendar year: a claimant
-    whose uncapped rate is $730 and whose claim is effective on October 1,
-    2023 has a $721 rate under CT DOL's notice ("new claims effective on or
-    after October 1, 2023"), but a 2023 run gives $703 and a 2024 run $721.
+    CT DOL changes the minimum on January 1 ($45 from 2027). Under
+    § 31-231a(b)(4)(A), any increase in the maximum takes effect on the first
+    Sunday in October, and the maximum does not increase for benefit years
+    beginning from the first Sunday in October 2024 until the first Sunday in
+    October 2028. wba/max_amount.yaml keeps the true October dates, so the
+    model applies an increase from the next calendar year's run: CT DOL gives
+    a claimant whose uncapped rate is $730 and whose claim is effective on
+    October 1, 2023 a $721 rate ("new claims effective on or after October 1,
+    2023"), while the model gives $703 in a 2023 run and $721 in a separate
+    2024 run.
     § 31-228 pays the rate "for the benefit year during which such week of
     unemployment occurs", so the rate does not change within a benefit year.
     """

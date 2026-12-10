@@ -2802,13 +2802,13 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12139
   state: open
-  note: PE-US applies CT DOL's calendar-year reading, $40 for every 2024 period (min_amount.yaml, dated January 1,
-    2024; tests ct_ui_weekly_benefit_amount.yaml Case 12 and ct_ui_monetarily_eligible.yaml Cases 9 and 10). CT DOL's
-    reform notice lists the change among the UI benefit changes "effective January 1, 2024". The model has no
-    benefit-year start date and treats each period as a benefit year that begins on January 1 (ct_ui.py). The canon
-    that reads timing rules so they can operate, and the agency's reading where the text leaves a tie, favor the
-    calendar-year reading. If the literal reading held, the prior-year rate that subdivision (b)(3) adjusts for 2025
-    could also start from $15 rather than $40. PolicyEngine has not ruled.
+  note: PE-US applies CT DOL's calendar-year reading, $40 for every 2024 period (min_amount.yaml, dated January 1, 2024;
+    tests ct_ui_weekly_benefit_amount.yaml Case 12 and ct_ui_monetarily_eligible.yaml Cases 9 and 10). CT DOL's reform
+    notice lists the change among the UI benefit changes "effective January 1, 2024". The model has no claim start date
+    and looks up rates on January 1 of each period (ct_ui.py). The canon that reads timing rules so they can operate,
+    and the agency's reading where the text leaves a tie, favor the calendar-year reading. If the literal reading held,
+    the prior-year rate that subdivision (b)(3) adjusts for 2025 could also start from $15 rather than $40. PolicyEngine
+    has not ruled.
 - id: us-ct:ui-nonworking-spouse-unemployed
   program: unemployment-insurance
   years:
@@ -2878,10 +2878,12 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12139
   state: unreviewed
-  note: When the dependent has parent ids, PE-US counts the dependent only if an id names the tax-unit head or spouse
-    (ct_ui_dependent_allowance.yaml Case 15). A dependent without parent ids counts when younger than the older filer
-    and not marked as a filer's parent or grandparent, which includes a child in the claimant's guardianship, so without
-    parent ids the model follows the guide's reading.
+  note: PE-US counts a dependent whose parent ids name the tax-unit head or spouse and, following the statute, does not
+    count one whose two ids name other parents (ct_ui_dependent_allowance.yaml Case 17, the niece in the example) or
+    who carries a filer's parent id (Case 15). A dependent with one id or none falls back to a test of age and
+    relationship and counts when younger than the older filer and not marked as a filer's parent or grandparent
+    (Case 16). That fallback can count the niece in the example and other younger tax dependents without verifying
+    guardianship, acting in place of a parent, or actual support.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:

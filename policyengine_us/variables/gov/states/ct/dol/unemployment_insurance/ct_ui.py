@@ -12,13 +12,20 @@ class ct_ui(Variable):
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, with constant weekly earnings, starting from the
     full maximum benefit amount. weeks_unemployed counts only weeks of
-    unemployment as chapter 567 defines them: weeks of total unemployment, in
-    which the claimant performs no paid services (§ 31-228), and weeks of
-    partial unemployment, which § 31-229 limits to "any week of less than
-    full-time work" with remuneration below one and one-half times the rate.
-    A week of full-time work is not a week of unemployment whatever it pays,
-    so it does not belong in weeks_unemployed, and ct_ui_gross_weekly_earnings
-    describes a representative week of less than full-time work.
+    unemployment as chapter 567 defines them. In a week of total
+    unemployment the claimant performs no services for which remuneration is
+    payable, except service for a town, city or other political subdivision
+    in lieu of a delinquent tax "and for which no other remuneration is
+    payable", and engages in no self-employment (§ 31-228). A week of partial
+    unemployment is "any week of less than full-time work" in which
+    remuneration is less than one and one-half times the rate "rounded to the
+    next highest dollar" (§ 31-229). A week of full-time work is not a week
+    of unemployment whatever it pays, so it does not belong in
+    weeks_unemployed, and ct_ui_gross_weekly_earnings describes a
+    representative week of less than full-time work. Counted weeks remain
+    subject to the partial-benefit reduction and to the maximum benefit
+    amount, so a counted partial week can pay $0 and no benefit is paid once
+    the maximum is used up.
 
     Weekly benefits are paid for every week in weeks_unemployed up to the 52
     weeks of a benefit year: § 31-230(a) runs the benefit year from the week
@@ -39,15 +46,16 @@ class ct_ui(Variable):
     $18,278 to $20,228, twenty-six times the maximum rate without and with
     the $75 allowance.
 
-    Rates and limits come from the parameters in force on January 1 of the
-    period. The maximum rate rises on the first Sunday in October
-    (§ 31-231a(b)(4)) and wba/max_amount.yaml keeps those true dates, so a
-    claim effective on or after an October increase gets the prior maximum
-    until the next calendar year. For example, a claimant whose uncapped rate
-    is $730 and whose claim is effective on October 1, 2023 has a $721 rate
-    under CT DOL's notice ("new claims effective on or after October 1,
-    2023"), but a 2023 run gives $703, the maximum in force on January 1,
-    2023; a 2024 run gives $721.
+    Rates and limits are the parameters in force on January 1 of the period.
+    Under § 31-231a(b)(4)(A), any increase in the maximum rate takes effect
+    on the first Sunday in October, and the maximum does not increase for
+    benefit years beginning from the first Sunday in October 2024 until the
+    first Sunday in October 2028. wba/max_amount.yaml keeps the true October
+    dates, so the model applies an increase from the next calendar year's
+    run. For example, CT DOL gives a claimant whose uncapped rate is $730 and
+    whose claim is effective on October 1, 2023 a $721 rate ("new claims
+    effective on or after October 1, 2023"); the model's maximum is $703 in
+    a 2023 run and $721 in a separate 2024 run.
 
     Not modeled: a claim whose benefit year spans two calendar years (no
     balance or prior payments carry across January 1, and each period uses

@@ -9,8 +9,7 @@ values:
   # note, which gives no effective date for that act; the model does not
   # carry the 75% limit, so its maximum benefit amount matches the law only
   # after P.A. 77-426. The 1970 act, P.A. 81-17 and P.A. 16-169 changed only
-  # cross-references. The model's formulas start with the two-quarter rate on
-  # July 1, 1994 (wba/divisor.yaml).
+  # cross-references.
   1967-10-01: 26
 
 metadata:

@@ -2,8 +2,11 @@
 # Conn. Gen. Stat. § 31-234: $15 a week for a nonworking spouse and for each
 # child or stepchild under 18, under 21 and a full-time student, or disabled;
 # at most five dependents; total no more than 100% of the rate. A child is a
-# tax-unit dependent whose parent ids name the head or spouse or, without
-# ids, a dependent younger than the older filer. Nonworking spouse per Regs.,
+# tax-unit dependent whose parent ids name the head or spouse. A dependent
+# whose two ids name other parents, or who carries a filer's parent id, is
+# not; any other dependent, with one id or none, is a child when younger
+# than the older filer and not marked as a filer's parent or grandparent.
+# A parent id of 0 means unknown. Nonworking spouse per Regs.,
 # Conn. State Agencies § 31-222-15 (not employed in the prior three months,
 # disabled, or pregnant). If both spouses receive benefits, neither counts the
 # other and only one counts the children. A spouse receives benefits when
@@ -561,7 +564,76 @@
   output:
     people:
       person1:
-        # The sibling's id names their absent parent (101), not the claimant,
-        # so the sibling does not count; the child's id names the claimant.
-        # 1 child x $15 = $15.
+        # The sibling's only id names their absent parent (101), which is
+        # also the claimant's parent_1_id, so the sibling shares a parent
+        # with the claimant and does not count, though the second id is
+        # unknown. The child's id names the claimant. 1 child x $15 = $15.
         ct_ui_dependent_allowance: 15
+
+- name: Case 16, a single mother's child whose only parent id names the absent father counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 8
+        person_id: 2
+        parent_1_id: 201
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The child's only id names the absent father (201); the second id
+        # is 0, unknown. No id names the mother, but the links are
+        # incomplete and share no parent id with her (she has none), so the
+        # fallback applies: 8 < 32 and not marked as her parent or
+        # grandparent -> a child under 18. 1 x $15 = $15, below the $500
+        # rate.
+        ct_ui_dependent_allowance: 15
+
+- name: Case 17, a niece whose two parent ids name other parents does not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 10
+        person_id: 2
+        parent_1_id: 201
+        parent_2_id: 202
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Both ids name absent parents (201 and 202), neither the claimant,
+        # so the niece is not a child or stepchild under § 31-234 -> $0.
+        # Without ids the fallback would count her ($15).
+        ct_ui_dependent_allowance: 0

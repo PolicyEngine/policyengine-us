@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    has_parent_ids,
+    group_member_indices,
     tax_unit_parent_indices,
 )
 
@@ -19,30 +19,37 @@ class ct_ui_dependent_allowance(Variable):
     claimant's tax unit, is the child or stepchild of the tax-unit head or
     spouse, and is under 18, under 21 and a full-time student
     (is_full_time_student), or disabled. parent_1_id and parent_2_id name
-    natural, adoptive and step parents alike, so a dependent whose ids name
-    the head or spouse is a child or stepchild of the couple, and a dependent
-    whose ids name anyone else, such as the claimant's disabled sibling,
-    does not count. A dependent without parent ids counts when younger than
-    the older of the head and spouse and not marked as a parent or
-    grandparent of either (is_parent_of_filer_or_spouse,
-    is_grandparent_of_filer_or_spouse), which excludes a disabled parent or
-    grandparent; without ids, a younger dependent sibling, grandchild, niece
-    or nephew still counts, so supply parent ids to exclude them. CT DOL's
-    benefits guide also accepts a child for whom the claimant acts as legal
-    guardian or in place of a parent; with parent ids the model follows
-    § 31-234's "children or stepchildren" and does not count such a child.
+    natural, adoptive and step parents alike, and 0 means unknown. A
+    dependent is a child or stepchild when either id names the head or
+    spouse. It is not when its two ids name two other parents, or when it
+    carries a parent id of the head or spouse, which makes it a filer's
+    sibling or half-sibling. Any other dependent, with one id or none, is
+    treated as a child when younger than the older of the head and spouse
+    and not marked as a parent or grandparent of either
+    (is_parent_of_filer_or_spouse, is_grandparent_of_filer_or_spouse). So a
+    single mother's child whose only id names the absent father counts. The
+    fallback also counts a younger dependent who is not a child, such as a
+    grandchild, niece or nephew, when its ids are incomplete and share no
+    parent id with a filer; supply both parent ids to exclude such a
+    dependent. CT DOL's benefits guide also accepts a child for whom the
+    claimant acts "as a legal guardian" or "in the place of a mother or
+    father"; when both ids name other parents, the model follows § 31-234's
+    "children or stepchildren" and does not count such a child.
 
-    A nonworking spouse, defined in Regs., Conn. State Agencies § 31-222-15,
-    is the other head or spouse of a married tax unit who is pregnant, is
-    disabled, or had no employment income. The regulation lists the three
-    conditions as alternatives, so a working spouse who is pregnant or
-    disabled counts. CT DOL's benefits guide also requires the spouse to be
-    unemployed at the start of the benefit year ("your spouse is unemployed,
-    lives in the same household with you and either has not worked during
-    the past three months or is pregnant or has a mental or physical
-    disability"); the model follows the regulation, which § 31-234
-    incorporates ("nonworking spouse, as defined by regulation"), and does
-    not apply that extra condition.
+    Nonworking spouse. § 31-234 pays the allowance for a "nonworking spouse,
+    as defined by regulation". Regs., Conn. State Agencies § 31-222-15
+    defines one as "a lawful husband or wife who, at the beginning of the
+    individual's benefit year, was living in the same household as the
+    individual and who has not been gainfully employed for hire at any time
+    during the three-month period preceding the beginning of the benefit
+    year, or who has a mental or physical disability that is expected to
+    continue for a long or indefinite time or who is pregnant." The model
+    uses proxies: the other head or spouse of a married tax unit for the
+    lawful spouse living in the same household, zero annual employment
+    income for the three-month employment test, and is_disabled for the
+    long-term disability. CT DOL's benefits guide also requires the spouse
+    to be "unemployed"; the regulation does not, and the model does not
+    apply that condition.
 
     A person receives benefits when monetarily eligible, unemployed for at
     least one week (weeks_unemployed) and owed a payable weekly benefit
@@ -61,12 +68,9 @@ class ct_ui_dependent_allowance(Variable):
     in different weeks, and gives the children to the head rather than to
     the spouse who is their main support (CT DOL's claimant FAQ: "The
     dependent allowance is awarded to the spouse who is the main, or only,
-    support"); zero annual employment income stands in for "not been
-    gainfully employed for hire at any time during the three-month period
-    preceding the beginning of the benefit year"; and is_disabled stands in
-    for § 31-222-15's disability "expected to continue for a long or
-    indefinite time" and for § 31-234's handicapped child. Household facts
-    are read for the period, not at the start of the benefit year.
+    support"); and is_disabled stands in for § 31-234's handicapped child.
+    Household facts are read for the period, not at the start of the benefit
+    year.
     """
 
     value_type = float
@@ -93,18 +97,39 @@ class ct_ui_dependent_allowance(Variable):
         age = person("age", period)
 
         # § 31-234 counts the claimant's "children or stepchildren". Parent
-        # ids name natural, adoptive and step parents, so ids that name the
-        # head or spouse mark a child or stepchild of the couple.
+        # ids name natural, adoptive and step parents, and 0 means unknown,
+        # so an id that names the head or spouse marks a child or stepchild
+        # of the couple.
         # Candidate: us-ct:ui-dependency-allowance-child-in-parents-place
         first, second = tax_unit_parent_indices(person, period)
         names_filer = np.where(first >= 0, head_or_spouse[first], False) | np.where(
             second >= 0, head_or_spouse[second], False
         )
-        # Without ids, a dependent younger than the older filer and not marked
-        # as a filer's parent or grandparent stands in for a child.
+        # Two different ids that name neither filer identify both parents. A
+        # second id that repeats the first names no second parent.
+        parent_1 = person("parent_1_id", period)
+        parent_2 = person("parent_2_id", period)
+        both_parents_known = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+        # A dependent who carries a parent id of the head or spouse shares
+        # that parent, wherever the parent lives, so is a filer's sibling or
+        # half-sibling.
+        shares_filer_parent = np.zeros(person.count, dtype=bool)
+        for member in group_member_indices(tax_unit):
+            safe = np.maximum(member, 0)
+            filer = (member >= 0) & head_or_spouse[safe]
+            for own_id in (parent_1, parent_2):
+                shares_filer_parent |= (
+                    filer
+                    & (own_id != 0)
+                    & ((own_id == parent_1[safe]) | (own_id == parent_2[safe]))
+                )
+        # With one id or none, and no parent shared with a filer, a dependent
+        # younger than the older filer and not marked as a filer's parent or
+        # grandparent stands in for a child.
         filer_age = tax_unit.max(where(head_or_spouse, age, 0))
         unlinked_child = (
-            ~has_parent_ids(person, period)
+            ~both_parents_known
+            & ~shares_filer_parent
             & (age < filer_age)
             & ~person("is_parent_of_filer_or_spouse", period)
             & ~person("is_grandparent_of_filer_or_spouse", period)

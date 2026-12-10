@@ -5,8 +5,8 @@ values:
   # than one and one-half times his benefit rate for total unemployment rounded
   # to the next highest dollar". One and one-half times since the 1967 act.
   # July 1, 1994, the effective date of the section's latest amendment
-  # (P.A. 94-116) and of the two-quarter benefit rate formula, is the model's
-  # coverage start, not the date of the rule.
+  # (P.A. 94-116) and of the two-quarter benefit rate formula, starts this
+  # parameter series; it is not the date of the rule.
   1994-07-01: 1.5
 
 metadata:

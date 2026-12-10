@@ -4,9 +4,9 @@ values:
   # Sec. 31-231a(b)(1) sets a $15 floor for benefit years commencing after
   # September 30, 1967. Its history note lists no amendment to that floor, and
   # U.S. DOL's Significant Provisions tables list a $15 minimum in January 2000
-  # and January 2021. July 1, 1994 is the model's coverage start, not the date
-  # of the rule: the $15 is dated from when P.A. 93-243's two-quarter formula
-  # took effect, to match the divisor.
+  # and January 2021. July 1, 1994 starts this parameter series; it is not
+  # the date of the rule: the $15 is dated from when P.A. 93-243's
+  # two-quarter formula took effect, to match the divisor.
   # P.A. 21-200 (effective January 1, 2022) added Sec. 31-231a(b)(2), a $40
   # floor for "the individual's benefit year commencing on January 1, 2024",
   # and Sec. 31-231a(b)(3), which from January 1, 2025 raises the prior year's

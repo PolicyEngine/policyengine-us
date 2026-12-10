@@ -9,8 +9,8 @@ values:
   # quarter after the quarter it began in can add a 53rd week; CT DOL's
   # employer guide says "the benefit year may be increased to 53 weeks". The
   # model does not apply that extension. July 1, 1994, when the two-quarter
-  # benefit rate formula took effect, is the model's coverage start, not the
-  # date of the rule.
+  # benefit rate formula took effect, starts this parameter series; it is not
+  # the date of the rule.
   1994-07-01: 52
 
 metadata:

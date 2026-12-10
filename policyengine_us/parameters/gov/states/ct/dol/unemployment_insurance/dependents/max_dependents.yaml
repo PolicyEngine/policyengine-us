@@ -3,8 +3,8 @@ description: Connecticut pays the dependency allowance for at most this many dep
 values:
   # Sec. 31-234: allowances shall not "be paid with respect to more than five
   # dependents" (limit added by P.A. 80-373). October 3, 1999, the effective
-  # date of the current allowance amount, is the model's coverage start, not
-  # the date of the rule.
+  # date of the current allowance amount, starts this parameter series; it is
+  # not the date of the rule.
   1999-10-03: 5
 
 metadata:
