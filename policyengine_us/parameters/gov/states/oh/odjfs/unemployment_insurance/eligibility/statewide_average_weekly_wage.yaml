@@ -6,11 +6,6 @@ values:
   # $1,280.61, rounded down per ORC 4141.01(R)(3). ODJFS publishes
   # the 2026 minimum average weekly wage of $352 (27.5% of $1,280).
   2025-12-28: 1_280
-  # Derived, not published; replace with the ODJFS 2027 table.
-  # BWC's published 2027 statewide AWW ($1,331) is the next higher
-  # whole dollar of the same ODJFS-calculated wage under ORC 4123.62(C).
-  # The UI rounded-down amount is $1,330.
-  2026-12-27: 1_330
 
 metadata:
   unit: currency-USD

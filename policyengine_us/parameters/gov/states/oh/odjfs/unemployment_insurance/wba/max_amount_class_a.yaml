@@ -6,11 +6,6 @@ values:
   # 2026: floor(600 * 1280 / 1230) = 624, below the statutory 50% ceiling.
   # ODJFS publishes $624 for 2026.
   2025-12-28: 624
-  # Derived, not published; replace with the ODJFS 2027 table.
-  # From the BWC 2027 statewide wage and the same formula:
-  # floor(624 * 1330 / 1280) = 648, below the statutory ceiling.
-  # Uprating by the unrounded wages gives the same amount.
-  2026-12-27: 648
 
 metadata:
   unit: currency-USD
