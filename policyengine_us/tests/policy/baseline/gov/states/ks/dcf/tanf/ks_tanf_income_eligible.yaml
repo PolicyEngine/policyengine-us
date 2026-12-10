@@ -57,3 +57,37 @@
     ks_tanf_maximum_benefit: 454
   output:
     ks_tanf_income_eligible: true
+
+- name: Johnson County shared-living unit of eight passes the net-income test at $713
+  period: 2026-02
+  input:
+    people:
+      adult:
+        age: {2026: 35}
+      child1:
+        age: {2026: 10}
+      child2:
+        age: {2026: 9}
+      child3:
+        age: {2026: 8}
+      child4:
+        age: {2026: 7}
+      child5:
+        age: {2026: 6}
+      child6:
+        age: {2026: 5}
+      child7:
+        age: {2026: 4}
+    households:
+      household:
+        members: &johnson_family [adult, child1, child2, child3, child4, child5, child6, child7]
+        state_code: {2026: KS}
+        county: {2026: JOHNSON_COUNTY_KS}
+        is_shared_living: {2026: true}
+    spm_units:
+      spm_unit:
+        members: *johnson_family
+        ks_tanf_countable_income: {2026-02: 713}
+  output:
+    # $713 is below the $714 Table II standard for eight people in Group V.
+    ks_tanf_income_eligible: true
