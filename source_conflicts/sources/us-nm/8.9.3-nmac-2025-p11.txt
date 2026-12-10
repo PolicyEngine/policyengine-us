@@ -1,0 +1,6 @@
+Source: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=11
+Retrieved: 2026-11-30
+Source PDF SHA-256: fb956e956f03ecf10b23cd21220f387917733572f273fb1214d44e5f69263480
+Page 11, Section 8.9.3.11(H)(2), extracted with pdftotext -raw. Line wrapping removed.
+
+(2) Clients who are receiving TANF are required to submit verification of the TANF approved activity unless they are exempt by TANF.
