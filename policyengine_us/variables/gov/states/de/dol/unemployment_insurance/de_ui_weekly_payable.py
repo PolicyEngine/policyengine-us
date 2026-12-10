@@ -9,8 +9,10 @@ class de_ui_weekly_payable(Variable):
     amount plus that allowance is not unemployed for the week; the formula
     gives zero there too. Section 3302(26) also excludes any full-time week;
     the formula does not test hours because weeks_unemployed counts only
-    weeks of unemployment, so the earnings it sees come from a week of less
-    than full-time work.
+    weeks of unemployment, so the earnings it sees must come from a
+    qualifying week of less than full-time work (for a claimant who stays
+    with the same employer, a reduction from regular full-time hours for lack
+    of work, 19 DE Admin. Code 1202 § 22.1).
     """
 
     value_type = float
@@ -25,6 +27,8 @@ class de_ui_weekly_payable(Variable):
         # 19 Del. C. § 3302(26)
         "https://delcode.delaware.gov/title19/c033/sc01/index.html",
         "https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17",
+        # 19 DE Admin. Code 1202 § 22.1, partially unemployed individual
+        "https://regulations.delaware.gov/api/AdminCode/title19/1202/d27f654d-b58c-4057-95cc-ff7e8c264e59#page=10",
     )
 
     def formula(person, period, parameters):

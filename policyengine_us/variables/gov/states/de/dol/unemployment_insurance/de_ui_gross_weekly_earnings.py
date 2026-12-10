@@ -9,7 +9,11 @@ class de_ui_gross_weekly_earnings(Variable):
     plus the greater of $10 or 50% of it, and weeks_unemployed counts only
     weeks of unemployment. This input therefore describes the wages of a
     representative week of less than full-time work; a full-time week is not
-    a week of unemployment and belongs in neither input. Wages count when
+    a week of unemployment and belongs in neither input. For a claimant who
+    stays with the same employer, the week must fall short of the claimant's
+    regular full-time hours for lack of work (19 DE Admin. Code 1202
+    § 22.1); a week of an as-needed job worked on its usual terms does not
+    qualify on those facts alone. Wages count when
     payable, whether or not paid. Stored at the annual definition period but
     holds a single WEEKLY figure, assumed the same for every week claimed.
     PolicyEngine has no per-week earnings concept, so this is a direct input;
@@ -29,4 +33,6 @@ class de_ui_gross_weekly_earnings(Variable):
         "https://delcode.delaware.gov/title19/c033/sc02/index.html",
         # 19 Del. C. § 3302(26), unemployment and partial unemployment
         "https://delcode.delaware.gov/title19/c033/sc01/index.html",
+        # 19 DE Admin. Code 1202 § 22.1, partially unemployed individual
+        "https://regulations.delaware.gov/api/AdminCode/title19/1202/d27f654d-b58c-4057-95cc-ff7e8c264e59#page=10",
     )

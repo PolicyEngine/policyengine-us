@@ -23,7 +23,13 @@ class de_ui(Variable):
     benefit amount plus the greater of $10 or 50% of it. A full-time week is
     not a week of unemployment and belongs in neither weeks_unemployed nor
     de_ui_gross_weekly_earnings, which describes the wages of a
-    representative claimed week.
+    representative claimed week. For a claimant who stays with the same
+    employer, 19 DE Admin. Code 1202 § 22.1 defines a partially unemployed
+    individual as one who "worked less than his or her regular full-time
+    hours because of the lack of full-time work". A reduced week counts only
+    if it falls short of the claimant's regular hours for lack of work; a
+    week of an as-needed job worked on its usual terms does not qualify on
+    those facts alone and belongs in neither input.
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, starting from the full maximum benefit amount.
@@ -46,7 +52,9 @@ class de_ui(Variable):
     seasonal employment limits; the § 3315(7) between-terms rules for
     educational employees; Extended Benefits and any other additional weeks
     during high unemployment, training extensions, and short-time
-    compensation (work sharing); emergency (COVID-era) waivers; the § 3302(5)
+    compensation (work sharing); emergency (COVID-era) waivers; special
+    worker coverage rules, including American-vessel crews under
+    § 3302(14)(F); the § 3302(5)
     benefit-year extension of up to 6 days and the seven-day week of 19 DE
     Admin. Code 1202 § 10.1.2; combined-wage and interstate claims; and a
     claim whose benefit year crosses January 1. The model carries no
