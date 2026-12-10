@@ -1,0 +1,14 @@
+description: South Carolina applies more than one paid tier up to this family size under the Child Development Fee Scale.
+values:
+  2024-10-01: 14
+metadata:
+  unit: person
+  period: year
+  label: South Carolina CCAP copay maximum family size with multiple paid tiers
+  reference:
+    - title: SC Child Care Scholarship Program Policy Manual, Vol. 38, Appendix 2
+      href: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=182
+    - title: SC Child Care Scholarship Program Child Development Fee Scale, 2025-2026
+      href: https://www.scchildcare.org/media/ih2mrjw5/fee-scale-2025-2026.pdf#page=1
+    - title: SC Child Care Scholarship Program Policy Manual, Vol. 40, Appendix 2
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=203
