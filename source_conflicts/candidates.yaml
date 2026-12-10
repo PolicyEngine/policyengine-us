@@ -26336,6 +26336,79 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US excludes both valid earned and unearned QIT deposits in Nevada under 42 U.S.C. section 1396p(d)(4)(B)(i) and CMS State Medicaid Manual section 3259.7(C), overriding Nevada MAM F-520.6(a)(2)'s unearned-only manual wording.
+- id: us-nv:ui-high-quarter-minimum
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Must a Nevada claimant have at least $400 of high-quarter wages to be monetarily eligible for unemployment insurance, as DETR's claimant handbook says for the three-quarter test and DOL's Significant Provisions say for both tests, when NRS 612.375(1)(d) names no dollar amount and NRS 612.340(1) pays at least $16 a week?
+  sources:
+  - kind: statute
+    citation: NRS 612.375(1)(d)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375
+  - kind: statute
+    citation: NRS 612.340(1)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340
+  - kind: manual
+    citation: DETR, Unemployment Insurance Claimant Handbook (updated May 2025), section 7.2, PDF page 7
+    url: https://web.archive.org/web/20250815135603id_/https://detr.nv.gov/content/media/DETR_250032_001_Claimant_Handbook_EN_v2_F.pdf#page=7
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2026, Nevada row, PDF page 4
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=4
+  readings:
+    statute: Under NRS 612.375(1)(d), a person qualifies with base-period wages, paragraph (1), "Equal to or exceeding 1 1/2 times the person's total wages for employment by employers during the quarter of the person's base period in which the person's total wages were highest", or, paragraph (2), "In each of at least three of the four quarters in the person's base period". Neither test names a dollar amount. NRS 612.340(1) sets the weekly benefit amount at one twenty-fifth of high-quarter wages, "but not less than $16 per week".
+    other: Handbook section 7.2 says "You must have wages in at least three of the four quarters in the base period, with at least $400 earned in the highest quarter." and sets no dollar amount for the 1.5 multiple test. DOL's July 2026 table lists "1½ x HQW in BP and $400 in HQ; or wages in 3 of 4 qtrs in BP and $400 in HQ".
+  example: A claimant with $300 of high-quarter wages and $400 of base-period wages, paid in three quarters, fails the 1.5 multiple ($400 < $450) and qualifies through three quarters under NRS 612.375(1)(d)(2). The statute gives a $16 weekly benefit ($300 / 25 = $12, raised to the floor) and a $133 maximum benefit amount (the lesser of 26 × $16 = $416 and $400 / 3 = $133.33, rounded down). The handbook and DOL make that claimant ineligible and pay $0. With $700 of base-period wages the claimant also passes the 1.5 multiple ($700 ≥ $450), which the handbook accepts and DOL's table does not.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/nv/detr/unemployment_insurance/wba/min_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12125
+  state: open
+  note: The code follows the statute until PolicyEngine rules. PE-US applies no high-quarter dollar minimum (nv_ui_monetarily_eligible.py), so claimants with valid high-quarter wages under $400 who pass either monetary test receive a $16 weekly benefit amount under NRS 612.340(1) (wba/min_amount.yaml). One twenty-fifth of $400 is $16, so a $400 minimum would leave the floor with no effect. NAC 612 has no high-quarter dollar minimum either; the other readings come from DETR's handbook and DOL's table. The reading changes results only for claimants with high-quarter wages under $400. The YAML tests nv_ui_monetarily_eligible.yaml Cases 6 and 8, nv_ui_weekly_benefit_amount.yaml Case 3 and nv_ui_maximum_benefit_amount.yaml Case 6 pin it. The earliest stored maximum weekly benefit amount takes effect July 1, 2024, so 2025 is the first period the model computes.
+- id: us-nv:ui-partial-earnings-limit
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Is a Nevada claimant in a week of less than full-time work unemployed when the remuneration payable for the week is less than 1 1/2 times the weekly benefit amount, as NRS 612.185(1) has said since 2020 Senate Bill 3, or only when it is less than the weekly benefit amount, as NAC 612.090(1)(b), last amended in 2006, says for a person separated from work?
+  sources:
+  - kind: statute
+    citation: NRS 612.185(1)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec185
+  - kind: statute
+    citation: 2020 Nevada Senate Bill 3, 32nd Special Session (enrolled), digest and section 4, PDF pages 1 and 5
+    url: https://archive.leg.state.nv.us/Session/32nd2020Special/Bills/SB/SB3_EN.pdf#page=1
+  - kind: statute
+    citation: 2020 Nevada Senate Bill 3, 32nd Special Session (enrolled), section 18(2)(a)-(b), PDF page 22
+    url: https://archive.leg.state.nv.us/Session/32nd2020Special/Bills/SB/SB3_EN.pdf#page=22
+  - kind: statute
+    citation: 2021 Nevada Senate Bill 75 (enrolled), section 20(2)(b), PDF page 27, which made the 66 2/3 percent reduction of section 4 effective January 1, 2022
+    url: https://www.leg.state.nv.us/Session/81st2021/Bills/SB/SB75_EN.pdf#page=27
+  - kind: agency-practice
+    citation: DETR Chief Economist testimony on 2021 Senate Bill 75, Assembly Committee on Commerce and Labor minutes, May 12, 2021, PDF page 25
+    url: https://www.leg.state.nv.us/Session/81st2021/Minutes/Assembly/CL/Final/1211.pdf#page=25
+  - kind: regulation
+    citation: NAC 612.090(1)(b) and (1)(c)(3)-(4), as amended by R199-05 (February 23, 2006)
+    url: https://www.leg.state.nv.us/NAC/NAC-612.html#NAC612Sec090
+  - kind: manual
+    citation: DETR, Unemployment Insurance Claimant Handbook (updated May 2025), section 1.6, PDF page 3
+    url: https://web.archive.org/web/20250815135603id_/https://detr.nv.gov/content/media/DETR_250032_001_Claimant_Handbook_EN_v2_F.pdf#page=3
+  readings:
+    statute: NRS 612.185(1) deems a person unemployed "in any week of less than full-time work if the remuneration payable to the person with respect to such week is less than one and one-half times the person's weekly benefit amount". The SB 3 digest says section 4 "expands the eligibility for a person who performs less than full-time work to be deemed to be unemployed to include persons who are paid remuneration that is less than one and one-half times the amount the person would otherwise receive in unemployment benefits." Section 18(2) made section 4 effective "Sixty days after passage and approval of this act" or on the date the Administrator notified the Governor and the Director of the Legislative Counsel Bureau that the Division had the resources to carry it out, whichever occurred first; SB 3 was approved August 6, 2020, so section 4 took effect by October 5, 2020. On May 12, 2021, DETR's Chief Economist told the Assembly Committee on Commerce and Labor that SB 3 "raised that to if you earn less than one and one-half times your weekly benefit amount, then you could still be eligible for benefit payments", and that cutting the reduction to 66 2/3 percent brings benefits to zero at that 1.5 limit.
+    other: Under NAC 612.090(1)(b), a person is part-totally unemployed in a week of less than full-time work "if the remuneration payable to him or her with respect to that week is less than the person's weekly benefit amount". Paragraph (1)(c) treats a person as partially unemployed in a week in which the person has "(1) Performed services for his or her regular employer; (2) Not been separated from employment with his or her regular employer; (3) Earned less than his or her weekly benefit amount; or (4) Worked less than his or her customary full-time hours for his or her regular employer because of lack of full-time work." Its reduced-hours provision in (1)(c)(4) can reach a worker still attached to a regular employer whatever the earnings, so the earnings limit in (1)(b) differs most clearly from the statute for a separated worker. Handbook section 1.6 says "If you're working full-time or earning more than your weekly benefit amount, you can stop filing."
+  example: A claimant separated from their regular employer, with a $400 weekly benefit amount, earns $450 in a week of part-time work for a new employer. $450 is less than 1.5 × $400 = $600, so NRS 612.185(1) and NRS 612.350(1) pay $400 − 2/3 × $450 = $100. The claimant has been separated, so the week falls under NAC 612.090(1)(b), and $450 is not less than the $400 weekly benefit amount, so the regulation treats the week as one without unemployment and pays $0. Earnings equal to the $400 weekly benefit amount pay $133 under the statute ($400 − $266.67 = $133.33, rounded down) and $0 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nv/detr/unemployment_insurance/partial/earnings_limit_multiple.yaml
+    - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12125
+  state: open
+  note: The code follows the statute until PolicyEngine rules on the regulation. PE-US pays a reduced benefit for earnings below 1.5 times the weekly benefit amount (partial/earnings_limit_multiple.yaml, nv_ui_weekly_payable.py). NAC 612.090 predates the 2020 amendment to NRS 612.185(1), and CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. With the 66 2/3 percent reduction in force since January 1, 2022, 1.5 times the weekly benefit amount is also where the unrounded reduced benefit reaches $0; flooring to a whole dollar can reach $0 sooner (on a $400 weekly benefit amount, $599 of earnings leaves $0.67 before flooring and pays $0). The regulation's limit would end payments of up to one third of the weekly benefit amount. The YAML tests nv_ui_weekly_payable.yaml Cases 6 to 8 pin the statute reading. The parameter starts the 1.5 multiple on 2021-01-01, a model coverage date, and the earliest stored maximum weekly benefit amount takes effect July 1, 2024, so 2025 is the first period the model computes.
 - id: us-ia:medicaid-ltss-flat-rate-ltci-actual-use-exclusion
   program: medicaid-ltss
   years:
