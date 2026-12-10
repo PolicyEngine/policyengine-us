@@ -155,3 +155,186 @@
     spm_unit_fpg: 1919.166667
     il_ccap_income_eligible: false
     il_ccap_eligible: false
+
+- name: The asset limit is inclusive, with a waiver for designated protective care.
+  period: 2026
+  input:
+    people:
+      parent_above: &working_parent
+        age: 30
+        employment_income: 24_000
+        is_tax_unit_head_or_spouse: true
+      parent_at: *working_parent
+      parent_waiver: *working_parent
+      parent_default: *working_parent
+      parent_protective: *working_parent
+      child_above: &infant
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      child_at: *infant
+      child_waiver: *infant
+      child_default: *infant
+      child_protective:
+        <<: *infant
+        receives_or_needs_protective_services: true
+    spm_units:
+      above_limit:
+        members: &above_members [parent_above, child_above]
+        spm_unit_assets: 1_000_001
+      at_limit:
+        members: &at_members [parent_at, child_at]
+        spm_unit_assets: 1_000_000
+      asset_waiver:
+        members: &waiver_members [parent_waiver, child_waiver]
+        spm_unit_assets: 1_000_001
+        il_ccap_protective_care_override: true
+      default_assets:
+        members: &default_members [parent_default, child_default]
+      protective_services:
+        members: &protective_members [parent_protective, child_protective]
+        spm_unit_assets: 1_000_001
+    tax_units:
+      above_limit: {members: *above_members}
+      at_limit: {members: *at_members}
+      asset_waiver: {members: *waiver_members}
+      default_assets: {members: *default_members}
+      protective_services: {members: *protective_members}
+    households:
+      above_limit:
+        <<: &cook_county {state_code: IL, county_str: COOK_COUNTY_IL}
+        members: *above_members
+      at_limit: {<<: *cook_county, members: *at_members}
+      asset_waiver: {<<: *cook_county, members: *waiver_members}
+      default_assets: {<<: *cook_county, members: *default_members}
+      protective_services: {<<: *cook_county, members: *protective_members}
+  output:
+    spm_units:
+      above_limit:
+        # $1,000,001 exceeds $1,000,000, so all monthly payments are $0.
+        il_ccap_eligible:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+        il_ccap: 0
+      at_limit:
+        # $1,000,000 is within the limit. The $2,000 monthly bill is capped
+        # at $67 x 20 = $1,340. Copays are $39 through June and $40 from July.
+        il_ccap_eligible: {2026-01: true, 2026-07: true}
+        il_ccap: 15_606  # 6 x ($1,340 - $39) + 6 x ($1,340 - $40).
+      asset_waiver:
+        # The waiver allows $1,000,001 in assets. The copay is $0.
+        il_ccap_eligible: {2026-07: true}
+        il_ccap_copay: {2026-07: 0}
+        il_ccap: 16_080  # 12 x ($1,340 - $0).
+      default_assets:
+        # With default assets of $0, the ordinary calculation is the same.
+        il_ccap_eligible: {2026-07: true}
+        il_ccap: 15_606
+      protective_services:
+        # The protective services flag alone leaves $1,000,001 over the limit.
+        il_ccap_eligible: {2026-07: false}
+        il_ccap: 0
+
+- name: Homelessness satisfies the activity requirement while other eligibility tests apply.
+  period: 2026
+  input:
+    people:
+      parent_homeless: &parent_without_activity
+        age: 30
+        employment_income: 0
+        is_full_time_student: false
+        is_tax_unit_head_or_spouse: true
+      parent_housed: *parent_without_activity
+      parent_over_assets: *parent_without_activity
+      parent_over_income: {<<: *parent_without_activity, employment_income: 50_000}
+      parent_no_eligible_child: *parent_without_activity
+      parent_protective: *parent_without_activity
+      parent_waiver: *parent_without_activity
+      child_homeless: *infant
+      child_housed: *infant
+      child_over_assets: *infant
+      child_over_income: *infant
+      child_ineligible: {<<: *infant, age: 13}
+      child_protective: {<<: *infant, receives_or_needs_protective_services: true}
+      child_waiver: *infant
+    spm_units:
+      homeless:
+        members: &homeless_members [parent_homeless, child_homeless]
+      housed:
+        members: &housed_members [parent_housed, child_housed]
+      over_assets:
+        members: &over_assets_members [parent_over_assets, child_over_assets]
+        spm_unit_assets: 1_000_001
+      over_income:
+        members: &over_income_members [parent_over_income, child_over_income]
+      no_eligible_child:
+        members: &ineligible_members [parent_no_eligible_child, child_ineligible]
+      protective_services:
+        members: &ps_members [parent_protective, child_protective]
+      asset_waiver:
+        members: &waiver_no_activity_members [parent_waiver, child_waiver]
+        il_ccap_protective_care_override: true
+    tax_units:
+      homeless: {members: *homeless_members}
+      housed: {members: *housed_members}
+      over_assets: {members: *over_assets_members}
+      over_income: {members: *over_income_members}
+      no_eligible_child: {members: *ineligible_members}
+      protective_services: {members: *ps_members}
+      asset_waiver: {members: *waiver_no_activity_members}
+    households:
+      homeless:
+        <<: &homeless_cook_county {<<: *cook_county, is_homeless: true}
+        members: *homeless_members
+      housed: {<<: *cook_county, members: *housed_members}
+      over_assets: {<<: *homeless_cook_county, members: *over_assets_members}
+      over_income: {<<: *homeless_cook_county, members: *over_income_members}
+      no_eligible_child: {<<: *homeless_cook_county, members: *ineligible_members}
+      protective_services: {<<: *cook_county, members: *ps_members}
+      asset_waiver: {<<: *cook_county, members: *waiver_no_activity_members}
+  output:
+    spm_units:
+      homeless:
+        # With $0 income and assets, the family can qualify before an activity.
+        il_ccap_parent_meets_working_requirements: {2026-07: false}
+        il_ccap_eligible: {2026-07: true}
+        il_ccap_copay: {2026-07: 0}
+        il_ccap: {2026-07: 1_340}  # $67 x 20 days, less the $0 copay.
+      housed:
+        # With no activity or homelessness, the payment is $0.
+        il_ccap_eligible: {2026-07: false}
+        il_ccap: {2026-07: 0}
+      over_assets:
+        # $1,000,001 exceeds the $1,000,000 limit, so the payment is $0.
+        il_ccap_eligible: {2026-07: false}
+        il_ccap: {2026-07: 0}
+      over_income:
+        # $50,000 / 12 = $4,166.67, above the $4,058 new-applicant limit.
+        il_ccap_income_eligible: {2026-07: false}
+        il_ccap_eligible: {2026-07: false}
+        il_ccap: {2026-07: 0}
+      no_eligible_child:
+        # Age 13 is above the ordinary age range, so the payment is $0.
+        il_ccap_eligible: {2026-07: false}
+        il_ccap: {2026-07: 0}
+      protective_services:
+        # The protective services flag alone does not satisfy the activity test.
+        il_ccap_eligible: {2026-07: false}
+        il_ccap: {2026-07: 0}
+      asset_waiver:
+        # The asset waiver alone does not satisfy the activity test.
+        il_ccap_eligible: {2026-07: false}
+        il_ccap: {2026-07: 0}
