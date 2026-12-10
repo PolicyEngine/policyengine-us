@@ -1,0 +1,24 @@
+- name: Minimum weekly benefit amount
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_base_period_wages: 2_000
+  output:
+    # max(round(2,000 * 0.011923), 39) = 39.
+    ky_ui_weekly_benefit_amount: 39
+- name: Formula rounds to nearest dollar
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_base_period_wages: 20_000
+  output:
+    # round(20,000 * 0.011923) = round(238.46) = 238.
+    ky_ui_weekly_benefit_amount: 238
+- name: Maximum weekly benefit amount before July 5
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_base_period_wages: 100_000
+  output:
+    # min(round(100,000 * 0.011923), 720) = 720.
+    ky_ui_weekly_benefit_amount: 720
