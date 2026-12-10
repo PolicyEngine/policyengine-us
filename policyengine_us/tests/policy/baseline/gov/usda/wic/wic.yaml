@@ -439,3 +439,75 @@
       - 86.29 # V: (39.12 - 11) * 337.511 / 247.867 + 48
       - 76.96 # VI: (32.27 - 11) * 337.511 / 247.867 + 48
       - 104.63 # VII: (48.92 - 11) * 337.511 / 247.867 + 53
+
+- name: WIC value for a partially breastfed three-month-old.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_breastfeeding: {2026: true}
+      infant:
+        age: {2026: 0.25}
+        wic_infant_feeding_category: PARTIALLY_BREASTFED
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+    families:
+      family:
+        members: [parent, infant]
+    marital_units:
+      parent:
+        members: [parent]
+      infant:
+        members: [infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: TX}
+  output:
+    people:
+      infant:
+        # USDA Tables 4.2, A.3 and B.3 give a weighted 2018 cost of $115.79.
+        # With CPI-U, 115.79 * 337.511 / 247.867 = 157.67.
+        wic: 157.67
+
+- name: WIC value for a partially breastfed infant aged four and a half months.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_breastfeeding: {2026: true}
+      infant:
+        age: {2026: 0.375}
+        wic_infant_feeding_category: PARTIALLY_BREASTFED
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+    families:
+      family:
+        members: [parent, infant]
+    marital_units:
+      parent:
+        members: [parent]
+      infant:
+        members: [infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: TX}
+  output:
+    people:
+      infant:
+        # USDA Tables 4.2 and B.3 give a 2018 cost of $142.96 for I-BF/FF-C.
+        # With CPI-U, 142.96 * 337.511 / 247.867 = 194.66.
+        wic: 194.66
