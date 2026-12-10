@@ -11,8 +11,10 @@ def _cent_range(amount):
     amount entered directly, the range holds exactly that amount below
     $131,072. Above $131,072 float32 cannot always tell adjacent cents apart:
     it stores both $150,000.23 and $150,000.24 as $150,000.234375, and the
-    range holds both. An amount that is not a whole cent, such as imputed
-    microdata or a total summed in float32, is read as its nearest cent.
+    range holds both. The model rounds the stored value to the nearest cent
+    only when float32 stores no whole cent as that value (an amount that is
+    not a whole cent, such as imputed microdata, below $131,072); otherwise
+    it uses the compatible whole-cent range.
     """
     stored = np.asarray(amount, dtype=np.float32)
     below = np.nextafter(stored, np.float32(-np.inf)).astype(np.float64)
@@ -68,12 +70,14 @@ class nv_ui_monetarily_eligible(Variable):
 
     Wages are compared in whole cents. Enter each wage total directly in
     dollars and cents: a total summed in float32 before it is entered can be
-    a cent off, which the model cannot detect, and an amount that is not a
-    whole cent is read as its nearest cent. Above $131,072, float32 storage
-    cannot always tell adjacent cents apart, so each wage stands for the range
-    of cents float32 stores as its value, and the test passes when a
-    compatible pair of cent amounts meets the 1 1/2 times line. A claimant
-    within a cent or two of the line at those wage levels can therefore pass.
+    a cent off, which the model cannot detect. The model rounds a stored
+    value to the nearest cent only when float32 stores no whole cent as that
+    value; otherwise it uses the compatible whole-cent range. Above
+    $131,072, float32 storage cannot always tell adjacent cents apart, so
+    each wage stands for the range of cents float32 stores as its value, and
+    the test passes when a compatible pair of cent amounts meets the 1 1/2
+    times line. A claimant within a cent or two of the line at those wage
+    levels can therefore pass.
 
     The model computes this only for people in Nevada households. A claim
     filed from another state against Nevada wages (an interstate claim with
