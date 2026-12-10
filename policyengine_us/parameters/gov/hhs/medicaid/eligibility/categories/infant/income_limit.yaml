@@ -23,8 +23,20 @@ metadata:
       href: https://data.medicaid.gov/dataset/d7e4cccb-1c56-5b5d-acce-5e7744c6d3b4
     - title: Medicaid and CHIP Eligibility Levels | CMS Data.Medicaid.gov CSV download (April 1, 2018)
       href: https://download.medicaid.gov/data/medicaid-and-chip-eligibility-levels.xy8t-auhk.csv
-    - title: Iowa SF 2251 Fiscal Note, Pregnancy and Postpartum Medicaid Coverage
-      href: https://www.legis.iowa.gov/docs/publications/FN/1449063.pdf
+    - title: 42 U.S.C. § 1396a(gg), maintenance of effort for children
+      href: https://uscode.house.gov/us/usc/t42/s1396a/
+    - title: Iowa Code § 514I.8(1)(c), infant medical assistance
+      href: https://www.legis.iowa.gov/docs/code/2025/514I.8.pdf#page=1
+    - title: 'CMS Iowa SPA IA-25-0018, January 2025 infant income standard #page 2,10'
+      href: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0018.pdf#page=2
+    - title: 'CMS Iowa SPA IA-25-0019, April 2025 infant income standard #page 2,10'
+      href: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0019.pdf#page=2
+    - title: 42 CFR § 435.603(d)(4), five-point MAGI disregard
+      href: https://www.govinfo.gov/app/details/CFR-2025-title42-vol4/CFR-2025-title42-vol4-sec435-603
+    - title: TennCare Families and Children Manual 015.015, Child 0–1 MAGI
+      href: https://comptroller.aem.extglb.tn.gov/content/dam/tn/tenncare/documents/HCFAEligibilityPolicyConsolidated.pdf#page=190
+    - title: TennCare Families and Children Manual 010.030, five-point MAGI disregard
+      href: https://www.tn.gov/content/dam/tn/tenncare/documents/The5PercentFederalPovertyLevelDisregardForMAGI.pdf#page=1
 AK:
   2018-01-01: 2.08
 AL:
@@ -51,7 +63,10 @@ HI:
   2018-01-01: 3.13
 IA:
   2018-01-01: 3.80
-  2025-01-01: 2.20
+  # Candidate: us-ia:medicaid-infant-income-standard
+  # CMS IA-25-0018 retains 375% through March. IA-25-0019 sets 300%
+  # from April 1. The ratios include the five-point MAGI disregard.
+  2025-04-01: 3.05
 ID:
   2018-01-01: 1.47
 IL:
@@ -120,6 +135,8 @@ SD:
   2018-01-01: 1.87
 TN:
   2018-01-01: 2.16
+  # TennCare Child 0–1 MAGI (015.015): 195% plus the five-point disregard.
+  2025-01-01: 2.00
 TX:
   2018-01-01: 2.03
 UT:
