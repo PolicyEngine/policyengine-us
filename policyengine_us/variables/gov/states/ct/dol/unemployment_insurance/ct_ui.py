@@ -30,10 +30,10 @@ class ct_ui(Variable):
     The model counts up to 52 weeks in a standard benefit year. Chapter 567
     contains no waiting-period provision, and U.S. DOL's Comparison of State
     UI Laws (Table 3-7) lists no waiting period for Connecticut, so no week
-    is deducted. § 31-231b separately limits the
-    dollar total of benefits, not the number of weeks paid, so a partial
-    claimant keeps drawing reduced benefits beyond 26 weeks until twenty-six
-    times the rate is used up or the benefit year ends; CT DOL's benefits
+    is deducted. § 31-231b separately limits the dollar total of benefits,
+    not the number of weeks paid, so a partial claimant keeps drawing reduced
+    benefits beyond 26 weeks until twenty-six times the rate is used up or
+    the benefit year ends; CT DOL's benefits
     guide says a partial claimant "may receive benefits for more than 26 weeks
     but is still limited to the same maximum benefits". The dependency
     allowance is paid "in addition to the unemployment benefits otherwise
