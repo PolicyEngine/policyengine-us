@@ -1,0 +1,25 @@
+- name: Below the $1872 high-quarter floor
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 1871
+    id_ui_base_period_wages: 4000
+  output:
+    id_ui_monetarily_eligible: false
+- name: At both wage thresholds
+  # $1872 * 1.25 = $2340.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 1872
+    id_ui_base_period_wages: 2340
+  output:
+    id_ui_monetarily_eligible: true
+- name: One dollar below the base-period threshold
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 1872
+    id_ui_base_period_wages: 2339
+  output:
+    id_ui_monetarily_eligible: false

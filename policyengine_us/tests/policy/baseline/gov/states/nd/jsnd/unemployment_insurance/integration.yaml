@@ -1,0 +1,31 @@
+- name: Official example full-benefit household
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 4_250, nd_ui_second_high_quarter_wages: 4_150, nd_ui_third_high_quarter_wages: 3_750, nd_ui_base_period_wages: 15_900, nd_ui_quarters_with_wages: 4, weeks_unemployed: 27}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant: {nd_ui_monetarily_eligible: true, nd_ui_weekly_benefit_amount: 158, nd_ui_max_weeks: 26, nd_ui: 4_108}
+- name: Partial claimant can claim beyond duration weeks until dollar cap
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 2_600, nd_ui_second_high_quarter_wages: 2_600, nd_ui_base_period_wages: 5_200, nd_ui_quarters_with_wages: 2, nd_ui_gross_weekly_earnings: 70, weeks_unemployed: 25}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # WBA $80, payable $58; 24 weeks after waiting week = $1,392, capped by $960 MBA.
+        nd_ui: 960
+- name: Ineligible household receives zero
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 1_000, nd_ui_second_high_quarter_wages: 500, nd_ui_base_period_wages: 1_499, nd_ui_quarters_with_wages: 2, weeks_unemployed: 20}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people: {claimant: {nd_ui_monetarily_eligible: false, nd_ui: 0}}

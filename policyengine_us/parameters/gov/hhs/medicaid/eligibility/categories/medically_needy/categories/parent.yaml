@@ -11,6 +11,8 @@ metadata:
       href: https://medicaid.alabama.gov/documents/9.0_Resources/9.8_State_Plan/9.8_A2.2-A_Groups_Covered_and_Agencies_Responsible_for_Eligibility_Determination.pdf#page=52
     - title: Arkansas Medicaid state plan amendment AR-26-0009, Medically Needy Options for Coverage
       href: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=41
+    - title: Arkansas DHS Medical Services Policy Manual, O-410 Medically Needy - AFDC Categorical Relatedness (AFDC-MN and UP-MN)
+      href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
     - title: Arizona Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
       href: https://www.azahcccs.gov/Resources/Downloads/StatePlans/Section2/SP_2.2-A.pdf#page=49
     - title: California DHCS All County Welfare Directors Letter 14-28, linkage for the Aid to Families with Dependent Children-Medically Needy program
@@ -125,7 +127,9 @@ AK:
 AL:
   2015-01-01: false
 AR:
-  # State plan AR-26-0009 covers medically needy parents and other caretaker relatives.
+  # Medical Services Policy Manual O-410 (paragraph dated 01/27/16) certifies AFDC Medically Needy
+  # families and includes parents in the need standard. State plan AR-26-0009 covers medically
+  # needy parents and other caretaker relatives from 2026-08-01.
   2015-01-01: true
 AZ:
   # Arizona's state plan does not include the medically needy (Attachment 2.2-A, section C).
