@@ -8,9 +8,10 @@ class itemized_medical_expenses(Variable):
     unit = USD
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/213",
-        "https://www.law.cornell.edu/uscode/text/26/162#l_3",
-        "https://www.irs.gov/instructions/i1040sca",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVII-sec213.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec162.htm",
+        # PDF pages 1-2.
+        "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=1",
         # CPS ASEC wording of the premium and medical care questions, PDF
         # pages 2-3.
         "https://www.census.gov/content/dam/Census/library/working-papers/2015/demo/Medical-Out-of-pocket-Expenses-CPSASEC-2013-2014.pdf#page=2",
@@ -30,10 +31,11 @@ class itemized_medical_expenses(Variable):
         "of whom it covers. A parent-paid dependent policy belongs on the parent. "
         "So only the head's and spouse's premiums count; a dependent's own "
         "premium payments are not the filers' expenses. Other medical expenses "
-        "are recorded on the person cared for, including amounts other "
-        "household members paid on that person's behalf, so every member's "
-        "count. Premiums deducted through the filer's self-employed health "
-        "insurance deduction are excluded under IRC Section 162(l)(3) before "
+        "are recorded on the person cared for. The estimate treats those "
+        "costs as filer-paid except for the portion reported in "
+        "tax_unit_dependent_paid_other_medical_expenses. Premiums deducted "
+        "through the filer's self-employed health insurance deduction are "
+        "excluded under IRC Section 162(l)(3) before "
         "the medical expense floor is applied. "
         "The exclusion is bounded to filer-paid premiums; beneficiary-attributed "
         "inputs with an ALD exceeding that pool are inconsistent with this contract "
@@ -48,7 +50,9 @@ class itemized_medical_expenses(Variable):
         "from the head's and spouse's medical insurance premiums first, as this "
         "formula does. Report any long-term care premiums still inside the "
         "supplied value, by that same split, in "
-        "itemized_medical_expenses_long_term_care_premiums."
+        "itemized_medical_expenses_long_term_care_premiums. For North Dakota "
+        "renter refunds, set itemized_medical_expenses_is_schedule_a when the "
+        "supplied value is a Schedule A subtotal that omits dependent payments."
     )
 
     def formula(tax_unit, period, parameters):
@@ -65,8 +69,11 @@ class itemized_medical_expenses(Variable):
         excluded_premiums = tax_unit(
             "itemized_medical_expenses_excluded_premiums", period
         )
-        # Other medical expenses sit on the person cared for, including
-        # amounts household members paid on a dependent's behalf, so count
-        # every member's.
+        # Patient totals include bills paid by other household members.
+        # Remove payments identified as coming from tax-unit dependents.
         other_expenses = add(tax_unit, period, ["other_medical_expenses"])
-        return premiums - excluded_premiums + other_expenses
+        dependent_paid_expenses = tax_unit(
+            "tax_unit_dependent_paid_other_medical_expenses", period
+        )
+        filer_paid_other_expenses = other_expenses - dependent_paid_expenses
+        return premiums - excluded_premiums + filer_paid_other_expenses

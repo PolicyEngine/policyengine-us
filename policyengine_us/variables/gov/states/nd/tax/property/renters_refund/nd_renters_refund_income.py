@@ -22,11 +22,12 @@ class nd_renters_refund_income(Variable):
         "inferred, even when components are supplied. Premium inputs use payer "
         "attribution: each person reports premiums that person paid, including "
         "family coverage regardless of whom it covers. The federal subtotal "
-        "counts only the head's and spouse's premiums, while NDCC "
-        "57-02-08.1(5)(c) also takes out medical expenses paid by the "
-        "applicant's dependents, so their own premium payments are added "
-        "back, to a supplied subtotal as well, since a Schedule A amount never "
-        "includes them."
+        "excludes medical expenses paid by dependents. NDCC 57-02-08.1(5)(c) "
+        "also takes out the applicant's dependents' payments, so the formula "
+        "restores them when the subtotal is calculated or when the caller marks "
+        "a supplied subtotal with itemized_medical_expenses_is_schedule_a. "
+        "A supplied subtotal defaults to gross paid costs including medical "
+        "expenses the applicant's dependents paid."
     )
 
     def formula(tax_unit, period, parameters):
@@ -39,7 +40,7 @@ class nd_renters_refund_income(Variable):
         excluded_premiums = add(tax_unit, period, ["pre_tax_health_insurance_premiums"])
         # Restore premiums excluded from the federal subtotal (computed, or
         # supplied with a caller's subtotal).
-        filer_medical_expenses = add(
+        medical_expenses = add(
             tax_unit,
             period,
             [
@@ -49,14 +50,23 @@ class nd_renters_refund_income(Variable):
         )
         # NDCC 57-02-08.1(5)(c) takes out medical expenses "paid during the
         # year by the applicant or the applicant's dependent". The federal
-        # subtotal leaves out the dependents' own premium payments, so add
-        # them back.
+        # subtotal leaves out the dependents' payments. A supplied gross
+        # subtotal already includes them.
         person = tax_unit.members
         dependent_premiums = tax_unit.sum(
             person("medical_expense_health_insurance_premiums", period)
             * person("is_tax_unit_dependent", period)
         )
-        medical_expenses = filer_medical_expenses + dependent_premiums
+        dependent_expenses = dependent_premiums + tax_unit(
+            "tax_unit_dependent_paid_other_medical_expenses", period
+        )
+        if has_input_for_period(
+            tax_unit.simulation, "itemized_medical_expenses", period
+        ):
+            dependent_expenses = dependent_expenses * tax_unit(
+                "itemized_medical_expenses_is_schedule_a", period
+            )
+        medical_expenses = medical_expenses + dependent_expenses
         return max_(
             add(tax_unit, period, p.income_sources)
             - excluded_premiums

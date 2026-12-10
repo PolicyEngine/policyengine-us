@@ -17,5 +17,7 @@ class other_medical_expenses(Variable):
         "glasses and contacts, and medical supplies. Unlike premium inputs, "
         "which sit on the person who paid, these sit on the person cared for "
         "and include amounts other household members paid on that person's "
-        "behalf, as the CPS ASEC question asks."
+        "behalf, as the CPS ASEC question asks. If any part was paid by "
+        "tax-unit dependents, also report that portion in "
+        "tax_unit_dependent_paid_other_medical_expenses for tax calculations."
     )
