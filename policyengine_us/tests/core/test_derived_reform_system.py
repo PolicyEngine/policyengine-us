@@ -26,6 +26,7 @@ from policyengine_us.spm import SHARED_TREE_MARK
 from policyengine_us.system import CountryTaxBenefitSystem, system
 from policyengine_us.tools.per_capita_uprating import (
     DERIVED_FROM,
+    NATIONAL_TOTAL_MARKER,
     detached_copy,
     remove_per_capita_series,
     restore_child_order,
@@ -506,6 +507,67 @@ def test_changed_nodes_holding_per_capita_series_are_rebuilt(monkeypatch):
         assert not system.can_derive_reform_systems()
         monkeypatch.undo()
         assert system.can_derive_reform_systems()
+
+
+@pytest.mark.parametrize("reform", [{}, COMBINED_REFORM], ids=["empty", "combined"])
+@pytest.mark.parametrize("series", [AGI_PER_CAPITA, RENTAL_INCOME_PER_CAPITA])
+def test_a_marker_written_onto_a_built_per_capita_series_stops_derivation(
+    series, reform, monkeypatch
+):
+    """Derivation restores the earlier version of a series the build
+    refreshed (``AGI_PER_CAPITA``) and removes one it added
+    (``RENTAL_INCOME_PER_CAPITA``) before the per-capita step checks it, so a
+    ``national_total: false`` marker written onto either would not reach the
+    derived system. A metadata edit marks nothing modified, so the system
+    still counts as unchanged; derivation raises instead, before it copies
+    anything, whatever the reform."""
+    sibling = system.parameters.get_child(series)
+    monkeypatch.setattr(
+        sibling, "metadata", {**sibling.metadata, NATIONAL_TOTAL_MARKER: False}
+    )
+    assert system.can_derive_reform_systems()
+    with pytest.raises(ValueError, match=re.escape(f"{series}: a per-capita series")):
+        system.derive_reform_system(reform)
+    assert system.parameters.get_child(series) is sibling
+
+
+SOI = RENTAL_INCOME_TOTAL.rpartition(".")[0]
+
+
+@pytest.mark.parametrize(
+    "marked, reform, raises",
+    [
+        (RENTAL_INCOME_TOTAL, {}, True),
+        (RENTAL_INCOME_TOTAL, COMBINED_REFORM, False),
+        (SOI, {}, True),
+    ],
+    ids=["total, user kept", "total, user moved to CPI-U", "node above, user kept"],
+)
+def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
+    marked, reform, raises, monkeypatch
+):
+    """A marker on a per-capita series' total, or on a node above it, stays
+    in the tree derivation copies, so the per-capita step judges it against
+    what the reformed system uprates by. While ``rental_income`` uprates by
+    its total, derivation raises there. ``COMBINED_REFORM`` moves the total's
+    only user to CPI-U, so derivation goes ahead and builds no rental-income
+    series."""
+    node = system.parameters.get_child(marked)
+    monkeypatch.setattr(
+        node, "metadata", {**(node.metadata or {}), NATIONAL_TOTAL_MARKER: False}
+    )
+    assert system.can_derive_reform_systems()
+    if raises:
+        with pytest.raises(
+            ValueError,
+            match=re.escape(f"Variable rental_income uprates by {RENTAL_INCOME_TOTAL}"),
+        ):
+            system.derive_reform_system(reform)
+    else:
+        derived = system.derive_reform_system(reform)
+        assert not has_parameter(derived, RENTAL_INCOME_PER_CAPITA)
+        assert derived.variables["rental_income"].uprating == CPI_U
+    assert system.can_derive_reform_systems()
 
 
 def test_a_derived_tree_puts_back_the_recorded_order_of_refreshed_siblings(
