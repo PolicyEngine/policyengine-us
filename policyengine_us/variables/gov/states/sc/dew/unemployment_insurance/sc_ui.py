@@ -12,10 +12,9 @@ class sc_ui(Variable):
     offsets (pensions, severance, workers' compensation and other deductions),
     Extended Benefits and training extensions, or work sharing. One benefit
     year and constant weekly earnings are assumed; claim dates, cross-year
-    balances, multiple claims and partial-benefit spells extending beyond
-    20 weeks are not modeled. The maximum weekly benefit is parameterized
-    at the DEW-published dollar amount rather than deriving its statutory
-    statewide-average-wage ceiling.
+    balances and multiple claims are not modeled. The maximum weekly benefit
+    is parameterized at the DEW-published dollar amount rather than deriving
+    its statutory statewide-average-wage ceiling.
 
     Microsimulation limitation: the wage inputs default to 0 and are not
     imputed in the national dataset, so the program is inert in dataset runs
@@ -38,7 +37,8 @@ class sc_ui(Variable):
         weekly_payable = person("sc_ui_weekly_payable", period)
         maximum_benefit_amount = person("sc_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        # § 41-35-110(4): the waiting week is unpaid. As an annual
-        # approximation, use the 20-full-benefit-week limit from § 41-35-50.
-        weeks_paid = clip(weeks_unemployed - p.waiting_weeks, 0, p.mba.max_weeks)
+        # § 41-35-110(4): the waiting week is unpaid. § 41-35-50 limits
+        # total benefits in dollars (the MBA), not the number of weeks, so
+        # partial-benefit weeks continue until the MBA is paid.
+        weeks_paid = max_(weeks_unemployed - p.waiting_weeks, 0)
         return min_(weekly_payable * weeks_paid, maximum_benefit_amount)

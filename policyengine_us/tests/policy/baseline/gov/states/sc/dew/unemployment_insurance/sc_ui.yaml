@@ -48,8 +48,8 @@
     sc_ui: 2_600
 
 # WBA = $200; MBA = min(20 * $200, floor($16,000 / 3)) = $4,000.
-# 26 - 1 = 25 weeks after the waiting week; capped at 20 full benefit weeks.
-- name: Full benefits capped at twenty weeks
+# 26 - 1 = 25 payable weeks; 25 * $200 = $5,000, capped at the $4,000 MBA.
+- name: Full benefits capped at the maximum benefit amount
   period: 2026
   input:
     state_code: SC
@@ -60,9 +60,9 @@
     sc_ui: 4_000
 
 # WBA = $200; payable = $200 - ($150 - $50) = $100.
-# The annual model caps payable weeks at 20 even for partial benefit spells.
-# min(20 * $100, $4,000) = $2,000 under this modeling approximation.
-- name: Partial benefits use the annual twenty week approximation
+# § 41-35-50 caps total dollars, not weeks: 26 - 1 = 25 payable weeks.
+# min(25 * $100, $4,000) = $2,500, under the MBA.
+- name: Partial benefits continue past twenty weeks until the MBA is paid
   period: 2026
   input:
     state_code: SC
@@ -71,4 +71,4 @@
     sc_ui_gross_weekly_earnings: 150
     weeks_unemployed: 26
   output:
-    sc_ui: 2_000
+    sc_ui: 2_500
