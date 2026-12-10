@@ -1,0 +1,6 @@
+Source: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_10/im44_10.html
+Retrieved: 2026-12-01
+SHA-256 of retrieved HTML: d1ea1b587dd0974883a90fa3f5870d090a2f08b3d4f4701a844f5e1b8ef5c427
+Text excerpt from Supplemental Aid to the Blind and Blind Pension Adjustments, with HTML removed and whitespace normalized.
+
+The maximum cash grant for Supplemental Aid to the Blind and Blind Pension is increased to $686.00 for actions effective July 2010 and later.

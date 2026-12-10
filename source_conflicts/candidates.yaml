@@ -10657,6 +10657,45 @@ candidates:
     tax_exempt_retirement_distributions (tax-exempt IRA, 401(k), SEP and 403(b) distributions) in full too. Under the
     instructions' reading the contribution basis of a Roth distribution, or the nondeductible basis of a traditional
     IRA distribution, would be left out. No input separates basis from earnings.
+- id: us-mo:sab-historical-maximum
+  program: supplemental-aid-to-the-blind
+  years:
+    from: 2011
+    to: 2017
+    type: calendar
+  question: Which published figures set the Missouri SAB maximum in January 2011, state fiscal year 2016, and July 2017?
+  sources:
+  - kind: guidance
+    citation: SSA State Assistance Programs for SSI Recipients, January 2011, Missouri, Table 1 note b
+    url: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
+  - kind: instructions
+    citation: Missouri DSS IM-44 (2010), Supplemental Aid to the Blind and Blind Pension Adjustments
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_10/im44_10.html
+  - kind: instructions
+    citation: Missouri DSS IM-61 (2015), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_15/im061_15.html
+  - kind: instructions
+    citation: Missouri DSS IM-37 (2016), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_16/im037_16.html
+  - kind: instructions
+    citation: Missouri DSS IM-68 (2017), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_17/im068_17.html
+  - kind: guidance
+    citation: Missouri DSS FY 2018 Family Support Division Governor's Recommendations, PDF page 213
+    url: https://oa.mo.gov/sites/default/files/FY_2018_DSS_Family_Support_Division_Budget_Gov_Rec.pdf#page=213
+  readings:
+    other: SSA Table 1 reports a combined $510 maximum in January 2011. IM-37 names $711 as the prior rate.
+      The FY 2018 rate increase request describes $610 as the requested SAB maximum.
+    dss: Missouri DSS case instructions use $686 from July 2010, $718 for state fiscal year 2016, and $738 from July 2017.
+  example: For a July 2017 blind RCF I resident with no income and a $1,000 base charge, the $738 SAB maximum exceeds
+    the $156 SNC grant. Adding the $50 personal needs allowance gives $788.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mo/dss/ssp/sab/maximum_payment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11538
+  state: unreviewed
 - id: us-mo:property-tax-credit-rounding
   program: property-tax-credit
   years:
