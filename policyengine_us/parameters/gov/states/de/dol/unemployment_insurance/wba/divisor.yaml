@@ -2,8 +2,9 @@ description: Delaware divides the wages paid in the two highest base period quar
 
 values:
   # 19 Del. C. § 3313(k), (s) and (t) each set 1/46 of the two highest
-  # quarters' wages, for benefit years beginning January 1, 2004, July 1, 2019
-  # and April 2, 2023 and later.
+  # quarters' wages, for benefit years beginning January 1, 2004, June 30,
+  # 2019 (82 Del. Laws c. 80, § 2 as enacted; the codified § 3313(s) reads
+  # July 1, 2019) and April 2, 2023 and later.
   2004-01-01: 46
 
 metadata:
@@ -15,6 +16,8 @@ metadata:
       href: https://delcode.delaware.gov/title19/c033/sc02/index.html
     - title: 74 Del. Laws c. 143, § 2
       href: https://legis.delaware.gov/SessionLaws/Chapter?id=18713
+    - title: 82 Del. Laws c. 80, § 2
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=14942
     - title: Delaware Division of Unemployment Insurance, Claimant FAQs
       href: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
     - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook

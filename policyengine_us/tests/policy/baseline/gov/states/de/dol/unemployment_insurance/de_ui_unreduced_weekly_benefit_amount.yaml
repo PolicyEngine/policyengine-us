@@ -1,10 +1,17 @@
 # Delaware UI weekly benefit amount before any § 3315(6)a. shortfall reduction.
 # 19 Del. C. § 3313(t): 1/46 of the wages paid in the 2 highest base-period
 # quarters, rounded down to the next whole dollar, not less than $20 nor more
-# than $450 (benefit years beginning April 2, 2023 and later).
+# than $450 (benefit years beginning April 2, 2023 and later). Earlier
+# maximums: $330 from January 1, 2004 (§ 3313(k)) and $400 from June 30, 2019
+# (82 Del. Laws c. 80 as enacted; the codified § 3313(s) reads July 1, 2019).
+# A YEAR run reads the maximum on January 1 and applies each mid-year change
+# to the whole year in which it covers most days: $400 from 2019 and $450
+# from 2023.
 # Wage chart rows: Delaware Division of Unemployment Insurance, UI Claimant
-# Handbook, Weekly Benefit Chart (file pages 28-29); its rows at or below $450
-# still apply, and its $400 top row is superseded by the $450 maximum.
+# Handbook (April 2020), Weekly Benefit Chart (file pages 28-31). Every row,
+# from $20 through $400 (two-quarter wages up to $18,445.99), still matches
+# § 3313(t). The chart stops at the former $400 maximum; § 3313(t) raised it
+# to $450, which two-quarter wages of $20,700 or more reach.
 
 - name: Case 1, handbook chart row $9,200.00 to $9,245.99 pays $200, top of row.
   period: 2026
@@ -111,6 +118,45 @@
     de_ui_high_quarter_wages: 10_350
     de_ui_second_high_quarter_wages: 10_350
   output:
-    # floor(20,700 / 46) = 450; min(450, 400) = 400 (benefit years beginning
-    # July 1, 2019 through April 1, 2023).
+    # floor(20,700 / 46) = 450; min(450, 400) = 400. The $400 maximum covers
+    # benefit years beginning June 30, 2019 through April 1, 2023; the model
+    # applies it to 2019 through 2022.
     de_ui_unreduced_weekly_benefit_amount: 400
+
+- name: Case 11, 2018 uses the $330 maximum of § 3313(k).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 10_350
+    de_ui_second_high_quarter_wages: 10_350
+  output:
+    # floor(20,700 / 46) = 450; min(450, 330) = 330. The $400 maximum starts
+    # with 2019 benefit years, so it does not reach 2018.
+    de_ui_unreduced_weekly_benefit_amount: 330
+
+- name: Case 12, 2019 uses the $400 maximum for the whole year.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 10_350
+    de_ui_second_high_quarter_wages: 10_350
+  output:
+    # The $400 maximum covers benefit years beginning June 30, 2019, 185 of
+    # 2019's 365 days, so the model dates it January 1, 2019.
+    # floor(20,700 / 46) = 450; min(450, 400) = 400.
+    de_ui_unreduced_weekly_benefit_amount: 400
+
+- name: Case 13, 2023 uses the $450 maximum for the whole year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 10_350
+    de_ui_second_high_quarter_wages: 10_350
+  output:
+    # The $450 maximum covers benefit years beginning April 2, 2023, 274 of
+    # 2023's 365 days, so the model dates it January 1, 2023.
+    # floor(20,700 / 46) = 450; min(450, 450) = 450.
+    de_ui_unreduced_weekly_benefit_amount: 450

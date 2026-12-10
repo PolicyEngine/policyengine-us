@@ -16,6 +16,24 @@ class de_ui(Variable):
     amount times the weeks claimed (less any waiting week), capped by the
     maximum benefit amount, with no separate cap on weeks.
 
+    weeks_unemployed counts only weeks of unemployment as 19 Del. C.
+    § 3302(26) defines them: a week in which the claimant "performs no
+    services and with respect to which no wages are payable", or a "week of
+    less than full-time work" in which wages payable are less than the weekly
+    benefit amount plus the greater of $10 or 50% of it. A full-time week is
+    not a week of unemployment and belongs in neither weeks_unemployed nor
+    de_ui_gross_weekly_earnings, which describes the wages of a
+    representative claimed week.
+
+    Each set of inputs describes one claim whose benefit year the simulated
+    calendar year covers, starting from the full maximum benefit amount.
+    Variables read parameters on January 1 of the year, so a YEAR run applies
+    a mid-year change to the whole calendar year in which it covers most
+    days: the $400 weekly maximum for benefit years beginning June 30, 2019
+    applies to all of 2019, and the $450 maximum for benefit years beginning
+    April 2, 2023 applies to all of 2023. No other parameter has changed
+    mid-year since the model's 2004 start.
+
     Not modeled: the § 3302(3) alternate base period (the 4 most recent
     completed quarters) for claimants with insufficient wages in the regular
     base period; the § 3315(6)b. rule requiring new work and wages of 10 times
@@ -28,11 +46,15 @@ class de_ui(Variable):
     seasonal employment limits; the § 3315(7) between-terms rules for
     educational employees; Extended Benefits and any other additional weeks
     during high unemployment, training extensions, and short-time
-    compensation (work sharing); the § 3302(5) benefit-year extension of up
-    to 6 days and the seven-day week of 19 DE Admin. Code 1202 § 10.1.2;
-    combined-wage and interstate claims. The model treats the benefit year as
-    the calendar year and assumes the same weekly earnings in every week
-    claimed.
+    compensation (work sharing); emergency (COVID-era) waivers; the § 3302(5)
+    benefit-year extension of up to 6 days and the seven-day week of 19 DE
+    Admin. Code 1202 § 10.1.2; combined-wage and interstate claims; and a
+    claim whose benefit year crosses January 1. The model carries no
+    remaining balance, prior payments or served waiting week from one
+    calendar year into the next, so simulating such a claim year by year
+    starts each year from the full maximum benefit amount and can pay more
+    than § 3313(o) allows for the one benefit year. The model also assumes
+    the same weekly earnings in every week claimed.
 
     Microsimulation limitation: the wage inputs (high quarter, second high
     quarter and base-period wages, and gross weekly earnings) and
@@ -50,6 +72,8 @@ class de_ui(Variable):
     reference = (
         # 19 Del. C. §§ 3313(m), (o), (t), 3315(5), (6)a.
         "https://delcode.delaware.gov/title19/c033/sc02/index.html",
+        # 19 Del. C. § 3302(5), (26), benefit year and unemployment
+        "https://delcode.delaware.gov/title19/c033/sc01/index.html",
         "https://legis.delaware.gov/SessionLaws/Chapter?id=16195",
         "https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/",
     )

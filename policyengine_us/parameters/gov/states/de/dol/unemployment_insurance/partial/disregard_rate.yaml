@@ -1,9 +1,13 @@
 description: Delaware disregards weekly earnings up to this share of the weekly benefit amount, if that exceeds the minimum disregard, before reducing the partial weekly benefit under the Unemployment Insurance program.
 
 values:
-  # 19 Del. C. § 3313(m) states no effective date. 74 Del. Laws c. 143 (2003)
-  # only relettered it, and no later act in the section's history notes
-  # amends it, so it is dated from the start of the § 3313(k) formula.
+  # 57 Del. Laws c. 521, §§ 1, 3 and 5 set the rate at 30%, with a $10
+  # minimum, effective July 1, 1970. 71 Del. Laws c. 147 raised it to 50% in
+  # the unemployment definition (§ 1, then § 3302(17)) and the partial
+  # payment rule (§ 2, then § 3313(j)), effective July 1, 1997 (§ 9(a)).
+  # 19 Del. C. § 3313(m) and § 3302(26) carry 50% today. The rule predates
+  # the model, which starts with the § 3313(k) weekly benefit formula in 2004
+  # and dates the value from then.
   2004-01-01: 0.5
 
 metadata:
@@ -15,5 +19,9 @@ metadata:
       href: https://delcode.delaware.gov/title19/c033/sc02/index.html
     - title: 19 Del. C. § 3302(26)
       href: https://delcode.delaware.gov/title19/c033/sc01/index.html
+    - title: 57 Del. Laws c. 521, §§ 1, 3, 5
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=28042
+    - title: 71 Del. Laws c. 147, §§ 1, 2, 9
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=20000
     - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook
       href: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17

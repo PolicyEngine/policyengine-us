@@ -7,7 +7,10 @@ class de_ui_weekly_payable(Variable):
     of $10 or 50% of the weekly benefit amount, rounded down to the next whole
     dollar. Under § 3302(26) a claimant whose wages reach the weekly benefit
     amount plus that allowance is not unemployed for the week; the formula
-    gives zero there too.
+    gives zero there too. Section 3302(26) also excludes any full-time week;
+    the formula does not test hours because weeks_unemployed counts only
+    weeks of unemployment, so the earnings it sees come from a week of less
+    than full-time work.
     """
 
     value_type = float
