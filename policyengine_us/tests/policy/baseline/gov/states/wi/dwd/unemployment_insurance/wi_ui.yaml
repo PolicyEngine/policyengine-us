@@ -1,0 +1,52 @@
+# DWD's waiting-week example describes John filing the Monday he was laid off.
+# https://dwd.wisconsin.gov/ui/claimant/handbook/payments
+# Illustrative qualifying wages give him a $200 rate and MBA of $5,200.
+# After 1 claimed week, max(1 - 1, 0) = 0 payable weeks, so $0 is paid.
+- name: First eligible week is unpaid in DWD's waiting-week example
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui_high_quarter_wages: 5_000
+    wi_ui_base_period_wages: 20_000
+    weeks_unemployed: 1
+  output:
+    wi_ui: 0
+
+# The same handbook example pays the next week if John remains eligible.
+# With 2 claimed weeks, min($200 * (2 - 1), $5,200) = $200.
+- name: First payment is for the second eligible week
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui_high_quarter_wages: 5_000
+    wi_ui_base_period_wages: 20_000
+    weeks_unemployed: 2
+  output:
+    wi_ui: 200
+
+# WBR = .04 * $1,350 = $54; MBA = floor(.40 * $1,923) = $769.
+# At $40 of earnings, weekly payment = floor($54 - .67 * $10) = $47.
+# For 18 claimed weeks, min(17 * $47, $769) = $769; final payment is $17.
+- name: A reduced last payment exhausts the benefit-year balance
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui_high_quarter_wages: 1_350
+    wi_ui_base_period_wages: 1_923
+    wi_ui_gross_weekly_earnings: 40
+    weeks_unemployed: 18
+  output:
+    wi_ui: 769
+
+# WBR = $200 and weekly payment = floor($200 - .67 * $220) = $52.
+# Standard benefit year allows 52 - 1 = 51 paid weeks: 51 * $52 = $2,652.
+- name: Standard benefit-year limit with a balance remaining
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui_high_quarter_wages: 5_000
+    wi_ui_base_period_wages: 20_000
+    wi_ui_gross_weekly_earnings: 250
+    weeks_unemployed: 53
+  output:
+    wi_ui: 2_652
