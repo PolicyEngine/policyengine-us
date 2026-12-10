@@ -1,3 +1,18 @@
+## [2.209.0] - 2026-12-10
+
+### Added
+
+- Add Idaho unemployment insurance benefits.
+- Add Indiana unemployment insurance benefits.
+- Add Kentucky unemployment insurance benefits.
+- Add Maine unemployment insurance benefits.
+- Add Nebraska unemployment insurance benefits.
+- Add New Hampshire unemployment insurance benefits.
+- Add New Mexico unemployment insurance benefits.
+- Add Rhode Island unemployment insurance benefits.
+- Add Vermont unemployment insurance benefits.
+
+
 ## [2.208.0] - 2026-12-10
 
 ### Added
