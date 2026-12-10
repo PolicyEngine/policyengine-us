@@ -458,3 +458,136 @@
   output:
     # $39,000 guardian wages - $8,000 qualifying support paid = $31,000.
     wa_eceap_family_income: 31_000
+
+- name: Both co-resident parents count despite separate tax units.
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 30
+        employment_income: 30_000
+        own_children_in_household: 1
+      father:
+        age: 29
+        social_security: 30_000
+        own_children_in_household: 1
+      applicant:
+        age: 4
+    tax_units:
+      first:
+        members: [mother, applicant]
+      second:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, father, applicant]
+        tanf: 0
+    households:
+      home:
+        members: [mother, father, applicant]
+        state_code: WA
+  output:
+    # $30,000 mother's wages + $30,000 father's Social Security = $60,000.
+    # $60,000 > $139,313 × 0.84 × 0.50 = $58,511.46 (risk-pathway ceiling),
+    # hence it also exceeds the standard threshold of $42,128.25.
+    wa_eceap_is_parent_or_guardian: [true, true, false]
+    wa_eceap_family_income: 60_000
+    wa_eceap_income_eligible: [false, false, false]
+    wa_eceap_eligible: [false, false, false]
+    wa_eceap: [0, 0, 0]
+
+- name: A separately filing co-resident parent's support qualifies.
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 30
+        employment_income: 50_000
+        own_children_in_household: 1
+      father:
+        age: 29
+        own_children_in_household: 1
+        child_support_expense: 10_000
+        wa_eceap_child_support_paid: 10_000
+      applicant:
+        age: 4
+    tax_units:
+      first:
+        members: [mother, applicant]
+      second:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, father, applicant]
+        tanf: 0
+    households:
+      home:
+        members: [mother, father, applicant]
+        state_code: WA
+  output:
+    # $50,000 mother's wages - $10,000 father's qualifying payments = $40,000.
+    # $40,000 < $139,313 × 0.84 × 0.36 = $42,128.25 for standard eligibility.
+    wa_eceap_is_parent_or_guardian: [true, true, false]
+    wa_eceap_family_income: 40_000
+    wa_eceap_income_eligible: [true, true, true]
+
+- name: Other parents in the SPM unit are not presumed parents of the applicant.
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 30
+        person_id: 101
+        employment_income: 30_000
+        own_children_in_household: 1
+      father:
+        age: 29
+        person_id: 102
+        social_security: 6_000
+        own_children_in_household: 1
+      applicant:
+        age: 4
+        person_id: 103
+      linked_parent:
+        age: 35
+        person_id: 104
+        own_children_in_household: 1
+        social_security: 10_000
+        child_support_expense: 2_000
+        wa_eceap_child_support_paid: 2_000
+      linked_older_child:
+        age: 10
+        person_id: 105
+        parent_1_id: 104
+      unlinked_parent:
+        age: 37
+        person_id: 106
+        own_children_in_household: 1
+        social_security: 5_000
+        child_support_expense: 2_000
+        wa_eceap_child_support_paid: 2_000
+      unlinked_older_child:
+        age: 12
+        person_id: 107
+    tax_units:
+      first:
+        members: [mother, applicant]
+      second:
+        members: [father]
+      third:
+        members: [linked_parent, linked_older_child]
+      fourth:
+        members: [unlinked_parent, unlinked_older_child]
+    spm_units:
+      family:
+        members: [mother, father, applicant, linked_parent, linked_older_child, unlinked_parent, unlinked_older_child]
+        tanf: 0
+    households:
+      home:
+        members: [mother, father, applicant, linked_parent, linked_older_child, unlinked_parent, unlinked_older_child]
+        state_code: WA
+  output:
+    # $30,000 wages + $6,000 applicant's father Social Security = $36,000.
+    # Social Security and support paid by the two other parents contribute $0.
+    wa_eceap_is_parent_or_guardian: [true, true, false, false, false, false, false]
+    wa_eceap_family_income: 36_000
