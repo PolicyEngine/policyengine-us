@@ -423,12 +423,19 @@
     # HAR 17-798.3-10(b) counts strike benefits: 12,000 / 12 = 1,000 per month.
     hi_ccap_countable_income: 1_000
 
-- name: Case 18, rebuilt NJ UI does not count as UC before its 2026 start year.
-  period: 2023
+- name: Case 18, modeled NJ UI computes but does not count as UC before its 2026 start year.
+  period: 2025
   absolute_error_margin: 0.01
   input:
     age: 35
     state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 5_660
+    weeks_unemployed: 26
   output:
+    # Case 2 inputs under 2025 parameters ($875 maximum, $15,200 alternative
+    # amount): 169 weekly; min(169 x 26 = 4,394, 20 x 169 = 3,380) = 3,380.
+    nj_ui: 3_380
+    # NJ enters the modeled list in 2026.
     modeled_state_unemployment_compensation: 0
     total_unemployment_compensation: 0

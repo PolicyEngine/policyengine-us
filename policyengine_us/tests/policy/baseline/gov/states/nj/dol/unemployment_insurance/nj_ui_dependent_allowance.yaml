@@ -1,3 +1,24 @@
+# N.J.S.A. 43:21-3(c)(2)(A): the § 43:21-3(c)(1) rate increased by 7% for
+# the first dependent and 4% each for the next two (at most three), computed
+# to the next lower dollar, with the increased rate at most $905 in 2026.
+
+- name: No dependents add nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_dependent_allowance: 0
+
 - name: First dependent adds seven percent.
   period: 2026
   absolute_error_margin: 0.01
@@ -5,7 +26,7 @@
     people:
       claimant:
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 10000
+        nj_ui_base_period_wages: 10_000
         nj_ui_dependent_count: 1
     households:
       household:
@@ -14,7 +35,28 @@
   output:
     people:
       claimant:
+        # Basic 10,000 / 20 x 0.6 = 300; floor(300 x 1.07) = 321; 321 - 300 = 21.
         nj_ui_dependent_allowance: 21
+
+- name: Two dependents add eleven percent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        nj_ui_dependent_count: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # floor(300 x 1.11) = 333; 333 - 300 = 33.
+        nj_ui_dependent_allowance: 33
+
 - name: Three dependents add fifteen percent.
   period: 2026
   absolute_error_margin: 0.01
@@ -22,7 +64,7 @@
     people:
       claimant:
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 10000
+        nj_ui_base_period_wages: 10_000
         nj_ui_dependent_count: 3
     households:
       household:
@@ -31,15 +73,36 @@
   output:
     people:
       claimant:
+        # floor(300 x 1.15) = 345; 345 - 300 = 45.
         nj_ui_dependent_allowance: 45
-- name: Allowance cannot exceed weekly maximum.
+
+- name: Only three dependents count.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 30000
+        nj_ui_base_period_wages: 10_000
+        nj_ui_dependent_count: 5
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # min(5, 3) = 3 dependents: floor(300 x 1.15) = 345; 345 - 300 = 45.
+        nj_ui_dependent_allowance: 45
+
+- name: Three dependents on a $400 rate add exactly sixty dollars.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 30
+        nj_ui_base_period_wages: 20_000
         nj_ui_dependent_count: 3
     households:
       household:
@@ -48,4 +111,47 @@
   output:
     people:
       claimant:
+        # Basic 20,000 x 0.6 / 30 = 400; 400 x 1.15 = 460 exactly, so
+        # floor gives 460; 460 - 400 = 60.
+        nj_ui_dependent_allowance: 60
+        nj_ui_weekly_benefit_amount: 460
+
+- name: The allowance stops at the weekly maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 30_000
+        nj_ui_dependent_count: 3
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # Basic 30,000 / 20 x 0.6 = 900; floor(900 x 1.15) = 1,035 ->
+        # min(1,035, 905) = 905; 905 - 900 = 5.
         nj_ui_dependent_allowance: 5
+        nj_ui_weekly_benefit_amount: 905
+
+- name: A claimant at the maximum gets no allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 40_000
+        nj_ui_dependent_count: 3
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # Basic min(1,200, 905) = 905; min(floor(905 x 1.15), 905) = 905.
+        nj_ui_dependent_allowance: 0

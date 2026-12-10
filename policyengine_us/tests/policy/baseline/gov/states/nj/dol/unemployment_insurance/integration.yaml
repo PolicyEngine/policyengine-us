@@ -1,28 +1,19 @@
-- name: No waiting week is deducted.
+# Integration tests for New Jersey Unemployment Insurance (nj_ui), 2026.
+# N.J.S.A. 43:21-4(e)(4) (20 base weeks or $15,500), 43:21-19(u) (average
+# weekly wage), 43:21-3(c) (60%, rounded down, $905 maximum; dependents 7%
+# and 4% each for two more), 43:21-3(b) (partial benefit; disregard the
+# greater of floor(20%) or $5), 43:21-3(d) (base weeks x rate, at most
+# 26 x rate), 43:21-4(d) (no waiting week).
+
+- name: Total unemployment through the maximum benefit amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
+        age: 40
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 10000
-        weeks_unemployed: 1
-    households:
-      household:
-        members: [claimant]
-        state_code: NJ
-  output:
-    people:
-      claimant:
-        nj_ui: 300
-- name: Annual payment is capped by maximum dollar total.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      claimant:
-        nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 10000
+        nj_ui_base_period_wages: 10_000
         weeks_unemployed: 26
     households:
       household:
@@ -31,15 +22,44 @@
   output:
     people:
       claimant:
-        nj_ui: 6000
+        nj_ui_monetarily_eligible: true
+        # 10,000 / 20 = 500; 0.6 x 500 = 300.
+        nj_ui_weekly_benefit_amount: 300
+        nj_ui_weekly_payable: 300
+        # 20 x 300 = 6,000.
+        nj_ui_maximum_benefit_amount: 6_000
+        # min(300 x 26 = 7,800, 6,000) = 6,000.
+        nj_ui: 6_000
+
+- name: One claimed week is paid with no waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 300 x 1 = 300; no week is deducted.
+        nj_ui: 300
+
 - name: Partial claimant can claim more than twenty six weeks.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
+        age: 40
         nj_ui_base_weeks: 52
-        nj_ui_base_period_wages: 26000
+        nj_ui_base_period_wages: 26_000
         nj_ui_gross_weekly_earnings: 100
         weeks_unemployed: 39
     households:
@@ -49,15 +69,25 @@
   output:
     people:
       claimant:
-        nj_ui: 7800
-- name: Official partial benefit example pays four hundred.
+        # 26,000 / 52 = 500; 0.6 x 500 = 300.
+        nj_ui_weekly_benefit_amount: 300
+        # Disregard 60; 300 - (100 - 60) = 260.
+        nj_ui_weekly_payable: 260
+        # min(52, 26) x 300 = 7,800.
+        nj_ui_maximum_benefit_amount: 7_800
+        # min(260 x 39 = 10,140, 7,800) = 7,800, reached after 30 weeks of
+        # 260 = 7,800.
+        nj_ui: 7_800
+
+- name: Agency partial example pays $400 a week.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
+        age: 40
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 16666.67
+        nj_ui_base_period_wages: 16_666.67
         nj_ui_gross_weekly_earnings: 200
         weeks_unemployed: 10
     households:
@@ -67,15 +97,85 @@
   output:
     people:
       claimant:
-        nj_ui: 4000
-- name: Alternative earnings claimant is eligible.
+        # NJDOL calculator page: $500 rate, $200 earnings, $400 payment.
+        # 16,666.67 / 20 = 833.3335; 0.6 x 833.3335 = 500.0001 -> 500.
+        nj_ui_weekly_benefit_amount: 500
+        # 500 - (200 - 100) = 400.
+        nj_ui_weekly_payable: 400
+        # 20 x 500 = 10,000.
+        nj_ui_maximum_benefit_amount: 10_000
+        # min(400 x 10 = 4,000, 10,000) = 4,000.
+        nj_ui: 4_000
+
+- name: Partial claimant with one dependent is paid under the statutory disregard.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
-        nj_ui_base_weeks: 0
-        nj_ui_base_period_wages: 15500
+        age: 40
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 9_480
+        nj_ui_dependent_count: 1
+        nj_ui_gross_weekly_earnings: 100.50
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 9,480 / 20 = 474; 0.6 x 474 = 284.4 -> 284;
+        # floor(284 x 1.07 = 303.88) = 303; 303 - 284 = 19.
+        nj_ui_dependent_allowance: 19
+        nj_ui_weekly_benefit_amount: 303
+        # Disregard max(floor(0.2 x 303 = 60.6), 5) = 60;
+        # floor(303 - (100.50 - 60)) = floor(262.5) = 262. N.J.A.C.
+        # 12:17-7.1(c) would pay floor(1.2 x 303 - 100.50 = 263.1) = 263
+        # (candidate us-nj:ui-partial-benefit-regulation-formula).
+        nj_ui_weekly_payable: 262
+        # 20 x 303 = 6,060.
+        nj_ui_maximum_benefit_amount: 6_060
+        # min(262 x 20 = 5,240, 6,060) = 5,240.
+        nj_ui: 5_240
+
+- name: Claimant at the maximum rate with three dependents reaches $23,530.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        nj_ui_base_weeks: 52
+        nj_ui_base_period_wages: 100_000
+        nj_ui_dependent_count: 3
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 100,000 / 52 = 1,923.08; 0.6 x 1,923.08 = 1,153.85 -> 905 maximum;
+        # min(floor(905 x 1.15), 905) = 905, so no allowance.
+        nj_ui_dependent_allowance: 0
+        nj_ui_weekly_benefit_amount: 905
+        # 26 x 905 = 23,530.
+        nj_ui_maximum_benefit_amount: 23_530
+        # min(905 x 30 = 27,150, 23,530) = 23,530.
+        nj_ui: 23_530
+
+- name: Alternative earnings claimant with fifteen base weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        nj_ui_base_weeks: 15
+        nj_ui_base_period_wages: 15_500
         weeks_unemployed: 10
     households:
       household:
@@ -84,18 +184,52 @@
   output:
     people:
       claimant:
+        # 15 < 20, but 15,500 >= 15,500.
+        nj_ui_monetarily_eligible: true
+        # 15,500 / 15 = 1,033.33; 0.6 x 1,033.33 = 620.
+        nj_ui_weekly_benefit_amount: 620
+        # 15 x 620 = 9,300.
+        nj_ui_maximum_benefit_amount: 9_300
+        # min(620 x 10 = 6,200, 9,300) = 6,200.
+        nj_ui: 6_200
+
+- name: Alternative earnings claimant with no base weeks has no benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        nj_ui_base_weeks: 0
+        nj_ui_base_period_wages: 15_500
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_monetarily_eligible: true
+        # No base weeks: no average weekly wage (§ 43:21-19(u)), rate 0.
+        nj_ui_weekly_benefit_amount: 0
+        # § 43:21-3(d)(1)(B)(i): 0 base weeks x rate = 0.
+        nj_ui_maximum_benefit_amount: 0
         nj_ui: 0
+
 - name: Both spouses claim but only the elected spouse receives the dependency award.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       spouse1:
+        age: 40
         nj_ui_base_weeks: 20
         nj_ui_base_period_wages: 10_000
         nj_ui_dependent_count: 1
         weeks_unemployed: 20
       spouse2:
+        age: 40
         nj_ui_base_weeks: 20
         nj_ui_base_period_wages: 10_000
         # N.J.S.A. 43:21-3(c)(2)(B) permits only one spouse the award.
@@ -111,8 +245,34 @@
   output:
     people:
       spouse1:
-        # floor($300 * 1.07) = $321; $321 * 20 = $6,420.
+        # floor(300 x 1.07) = 321; MBA 20 x 321 = 6,420; 321 x 20 = 6,420.
+        nj_ui_weekly_benefit_amount: 321
         nj_ui: 6_420
       spouse2:
-        # No second dependency award: $300 * 20 = $6,000.
+        # No second dependency award: 300 x 20 = 6,000.
+        nj_ui_weekly_benefit_amount: 300
         nj_ui: 6_000
+
+- name: High earner with an odd number of base weeks keeps the exact rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        nj_ui_base_weeks: 51
+        nj_ui_base_period_wages: 49_895
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 49,895 / 51 = 978.333...; 0.6 x 978.333... = 587 exactly.
+        nj_ui_weekly_benefit_amount: 587
+        # min(51, 26) x 587 = 15,262.
+        nj_ui_maximum_benefit_amount: 15_262
+        # min(587 x 26 = 15,262, 15,262) = 15,262.
+        nj_ui: 15_262

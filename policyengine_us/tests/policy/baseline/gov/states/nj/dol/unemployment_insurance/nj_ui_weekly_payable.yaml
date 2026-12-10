@@ -1,12 +1,19 @@
-- name: Earnings at disregard preserve full benefit.
+# N.J.S.A. 43:21-3(b): the weekly benefit rate less remuneration above the
+# greater of 20% of the rate (fractional dollar omitted) or $5, computed to
+# the next lower dollar. § 43:21-19(m)(1)(A): earnings at or above the rate
+# plus that disregard make the week not one of unemployment, paying $0.
+# Unless noted, 20 base weeks and $10,000 give a $300 rate and a $60
+# disregard (0.2 x 300 = 60), so the cutoff is 300 + 60 = $360.
+
+- name: No earnings pay the full rate.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 10000
-        nj_ui_gross_weekly_earnings: 60
+        nj_ui_base_period_wages: 10_000
+        nj_ui_gross_weekly_earnings: 0
     households:
       household:
         members: [claimant]
@@ -15,14 +22,53 @@
     people:
       claimant:
         nj_ui_weekly_payable: 300
-- name: Cents follow statutory disregard and final floors.
+
+- name: Earnings at the disregard pay the full rate.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 10000
+        nj_ui_base_period_wages: 10_000
+        nj_ui_gross_weekly_earnings: 60
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 300 - max(60 - 60, 0) = 300.
+        nj_ui_weekly_payable: 300
+
+- name: A cent above the disregard costs a dollar after rounding down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        nj_ui_gross_weekly_earnings: 60.01
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # floor(300 - 0.01) = floor(299.99) = 299.
+        nj_ui_weekly_payable: 299
+
+- name: Cents stay in the earnings and only the payment rounds down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
         nj_ui_gross_weekly_earnings: 100.75
     households:
       household:
@@ -31,15 +77,56 @@
   output:
     people:
       claimant:
+        # floor(300 - (100.75 - 60)) = floor(259.25) = 259.
         nj_ui_weekly_payable: 259
-- name: Earnings reaching the statutory WBA-plus-disregard limit pay zero.
+
+- name: Earnings a dollar below the cutoff pay one dollar.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
         nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 10000
+        nj_ui_base_period_wages: 10_000
+        nj_ui_gross_weekly_earnings: 359
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 359 < 360; floor(300 - (359 - 60)) = 1.
+        nj_ui_weekly_payable: 1
+
+- name: Earnings a cent below the cutoff round down to nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        nj_ui_gross_weekly_earnings: 359.99
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 359.99 < 360, still a week of unemployment; floor(300 - 299.99) =
+        # floor(0.01) = 0.
+        nj_ui_weekly_payable: 0
+
+- name: Earnings at the rate plus the disregard pay nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
         nj_ui_gross_weekly_earnings: 360
     households:
       household:
@@ -48,4 +135,108 @@
   output:
     people:
       claimant:
+        # 360 - 60 = 300, not less than the 300 rate: not unemployed.
+        nj_ui_weekly_payable: 0
+
+- name: Agency example, $200 of earnings on a $500 rate pay $400.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 16_666.67
+        nj_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 16,666.67 / 20 = 833.3335; 0.6 x 833.3335 = 500.0001 -> 500;
+        # disregard 0.2 x 500 = 100; 500 - (200 - 100) = 400.
+        nj_ui_weekly_benefit_amount: 500
+        nj_ui_weekly_payable: 400
+
+- name: Agency example, $50 of earnings on a $500 rate pay the full $500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 16_666.67
+        nj_ui_gross_weekly_earnings: 50
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 50 < 100 disregard: 500 - 0 = 500.
+        nj_ui_weekly_payable: 500
+
+- name: The fractional dollar comes off twenty percent of the rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 9_480
+        nj_ui_dependent_count: 1
+        nj_ui_gross_weekly_earnings: 100.50
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # Rate floor(284 x 1.07) = 303 (see nj_ui_maximum_benefit_amount);
+        # disregard floor(0.2 x 303 = 60.6) = 60;
+        # floor(303 - (100.50 - 60)) = floor(262.5) = 262.
+        nj_ui_weekly_benefit_amount: 303
+        nj_ui_weekly_payable: 262
+
+- name: The five dollar floor applies when twenty percent is smaller.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        # Wages below the base-week amount, chosen only to test the floor.
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 700
+        nj_ui_gross_weekly_earnings: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 700 / 20 = 35; 0.6 x 35 = 21; disregard max(floor(4.2), 5) = 5;
+        # 21 - (10 - 5) = 16.
+        nj_ui_weekly_benefit_amount: 21
+        nj_ui_weekly_payable: 16
+
+- name: An ineligible claimant has no weekly payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 5_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 19 < 20 and 5,000 < 15,500: not monetarily eligible.
         nj_ui_weekly_payable: 0

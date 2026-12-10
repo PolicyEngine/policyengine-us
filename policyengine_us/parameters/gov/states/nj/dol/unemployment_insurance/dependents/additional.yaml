@@ -1,6 +1,11 @@
-description: New Jersey increases the Unemployment Insurance weekly benefit rate by this share for each of the second and third dependents.
+description: New Jersey increases the weekly benefit rate by this share for each of the second and third dependents under the Unemployment Insurance program.
+
 values:
+  # N.J.S.A. 43:21-3(c)(2)(A): for benefit years commencing after September 30,
+  # 1984, "4% each for the next two dependents (up to a maximum of three
+  # dependents)".
   1984-10-01: 0.04
+
 metadata:
   unit: /1
   period: year
@@ -8,3 +13,5 @@ metadata:
   reference:
     - title: N.J.S.A. 43:21-3(c)(2)(A)
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJDOL Division of Unemployment Insurance, Dependency Benefits
+      href: https://www.nj.gov/labor/myunemployment/before/about/howtoapply/dependencybenefits.shtml

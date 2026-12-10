@@ -422,8 +422,8 @@
     social_security: 0
     ssi: 0
     # Average weekly wage = 10,000 / 20 = 500; weekly benefit rate =
-    # floor(0.6 * 500) = 300; weeks = min(26 claimed, 20 base weeks) = 20;
-    # nj_ui = 300 * 20 = 6,000.
+    # floor(0.6 * 500) = 300; maximum benefit amount = 20 base weeks * 300 =
+    # 6,000; nj_ui = min(300 * 26 claimed weeks = 7,800, 6,000) = 6,000.
     nj_ui_base_weeks: 20
     nj_ui_base_period_wages: 10_000
     weeks_unemployed: 26
