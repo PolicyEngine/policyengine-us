@@ -12,7 +12,6 @@ from policyengine_us.tools.parameters import (
 from pathlib import Path
 from policyengine_us.typing import *
 import warnings
-from policyengine_us.tools.cloning import get_stored_variables
 
 warnings.filterwarnings("ignore")
 
