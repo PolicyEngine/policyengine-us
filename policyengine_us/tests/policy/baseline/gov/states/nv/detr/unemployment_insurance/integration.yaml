@@ -1,0 +1,212 @@
+# Integration tests for Nevada Unemployment Insurance (NV UI).
+# End-to-end households checking nv_ui together with intermediate variables.
+# References: NRS 612.185, 612.200, 612.340, 612.350, 612.355, 612.375;
+# DETR maximum weekly benefit memos of June 1, 2025 ($631) and June 1, 2026 ($657).
+
+- name: Case 1, single claimant with mid-range wages and 20 weeks of total unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 40_000
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $40,000 >= 1.5 x $12,000 = $18,000 -> eligible.
+        nv_ui_monetarily_eligible: true
+        # WBA = $12,000 / 25 = $480; within [$16, $631].
+        nv_ui_weekly_benefit_amount: 480
+        # MBA = min(26 x $480 = $12,480, $40,000 / 3 = $13,333.33) = $12,480.
+        nv_ui_maximum_benefit_amount: 12_480
+        nv_ui_weekly_payable: 480
+        # $480 x 20 = $9,600 < $12,480 -> $9,600.
+        nv_ui: 9_600
+
+- name: Case 2, high earner at the maximum weekly benefit amount for 26 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 48
+        employment_income: 95_000
+        nv_ui_high_quarter_wages: 25_000
+        nv_ui_base_period_wages: 90_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $90,000 >= 1.5 x $25,000 = $37,500 -> eligible.
+        nv_ui_monetarily_eligible: true
+        # $25,000 / 25 = $1,000 > $631 maximum (benefit years beginning
+        # July 1, 2025 to June 30, 2026) -> $631.
+        nv_ui_weekly_benefit_amount: 631
+        # MBA = min(26 x $631 = $16,406, $90,000 / 3 = $30,000) = $16,406.
+        nv_ui_maximum_benefit_amount: 16_406
+        nv_ui_weekly_payable: 631
+        # $631 x 26 = $16,406 -> $16,406.
+        nv_ui: 16_406
+
+- name: Case 3, same high earner with a benefit year beginning in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 48
+        employment_income: 95_000
+        nv_ui_high_quarter_wages: 25_000
+        nv_ui_base_period_wages: 90_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        nv_ui_monetarily_eligible: true
+        # $1,000 > $657 maximum (effective July 1, 2026) -> $657.
+        nv_ui_weekly_benefit_amount: 657
+        # MBA = min(26 x $657 = $17,082, $30,000) = $17,082.
+        nv_ui_maximum_benefit_amount: 17_082
+        nv_ui_weekly_payable: 657
+        # $657 x 26 = $17,082.
+        nv_ui: 17_082
+
+- name: Case 4, part-time worker qualifying on three quarters, capped by one-third of base period wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 27
+        employment_income: 12_000
+        nv_ui_high_quarter_wages: 6_000
+        nv_ui_base_period_wages: 8_000
+        nv_ui_quarters_with_wages: 3
+        nv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $8,000 < 1.5 x $6,000 = $9,000 -> multiple test fails;
+        # 3 quarters >= 3 -> eligible.
+        nv_ui_monetarily_eligible: true
+        # WBA = $6,000 / 25 = $240.
+        nv_ui_weekly_benefit_amount: 240
+        # MBA = min(26 x $240 = $6,240, $8,000 / 3 = $2,666.67) -> $2,666.
+        nv_ui_maximum_benefit_amount: 2_666
+        # $150 < 1.5 x $240 = $360 -> unemployed.
+        # $240 - 2/3 x $150 = $240 - $100 = $140.
+        nv_ui_weekly_payable: 140
+        # $140 x 30 = $4,200 > $2,666 -> $2,666.
+        nv_ui: 2_666
+
+- name: Case 5, married couple with children where only one spouse qualifies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        nv_ui_high_quarter_wages: 13_000
+        nv_ui_base_period_wages: 50_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 15
+      person2:
+        age: 38
+        employment_income: 9_000
+        nv_ui_high_quarter_wages: 6_000
+        nv_ui_base_period_wages: 8_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      person3:
+        age: 10
+      person4:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    families:
+      family:
+        members: [person1, person2, person3, person4]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $50,000 >= 1.5 x $13,000 = $19,500 -> eligible.
+        nv_ui_monetarily_eligible: true
+        # WBA = $13,000 / 25 = $520. Nevada pays no dependents' allowance.
+        nv_ui_weekly_benefit_amount: 520
+        # MBA = min(26 x $520 = $13,520, $50,000 / 3 = $16,666.67) = $13,520.
+        nv_ui_maximum_benefit_amount: 13_520
+        # $250 < 1.5 x $520 = $780 -> unemployed.
+        # 2/3 x $250 = $166.67; $520 - $166.67 = $353.33 -> $353.
+        nv_ui_weekly_payable: 353
+        # $353 x 15 = $5,295 < $13,520 -> $5,295.
+        nv_ui: 5_295
+      person2:
+        # $8,000 < 1.5 x $6,000 = $9,000 and 2 quarters < 3 -> ineligible.
+        nv_ui_monetarily_eligible: false
+        nv_ui: 0
+      person3:
+        nv_ui: 0
+      person4:
+        nv_ui: 0
+
+- name: Case 6, out-of-state household receives no Nevada benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        # state_code AZ -> defined_for StateCode.NV gate -> ineligible -> $0.
+        nv_ui_monetarily_eligible: false
+        nv_ui: 0

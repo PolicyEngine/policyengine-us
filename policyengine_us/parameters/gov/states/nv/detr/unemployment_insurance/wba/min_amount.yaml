@@ -1,0 +1,14 @@
+description: Nevada sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  # NRS 612.340(1): "but not less than $16 per week". The section history line
+  # shows no amendment after 1983, so this text was in force by 2000-01-01.
+  2000-01-01: 16
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Nevada UI minimum weekly benefit amount
+  reference:
+    - title: NRS 612.340(1)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340

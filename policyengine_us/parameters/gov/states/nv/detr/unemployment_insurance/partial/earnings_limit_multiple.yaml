@@ -1,0 +1,19 @@
+description: Nevada treats a person in a week of less than full-time work as unemployed only if the remuneration payable for the week is less than this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # NRS 612.185(1): "less than one and one-half times the person's weekly
+  # benefit amount". 2020 SB 3 (32nd Special Session), section 4, set the 1.5
+  # multiple; section 18(2) made it effective 60 days after approval or on the
+  # Administrator's notice, whichever came first, so it was in force by
+  # 2021-01-01.
+  2021-01-01: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Nevada UI partial unemployment earnings limit multiple
+  reference:
+    - title: NRS 612.185(1)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec185
+    - title: "2020 Nevada Senate Bill 3, 32nd Special Session (enrolled), sections 4 and 18 #page 5,21-22"
+      href: https://archive.leg.state.nv.us/Session/32nd2020Special/Bills/SB/SB3_EN.pdf#page=5

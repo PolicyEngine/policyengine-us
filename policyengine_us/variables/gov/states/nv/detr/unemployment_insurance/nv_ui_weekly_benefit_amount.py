@@ -1,0 +1,34 @@
+from policyengine_us.model_api import *
+
+
+class nv_ui_weekly_benefit_amount(Variable):
+    """Nevada UI weekly benefit amount: one twenty-fifth of high quarter
+    wages, not less than $16 and not more than the maximum weekly benefit
+    amount (NRS 612.340(1)). NRS 612.200 defines the weekly benefit amount as
+    the benefit for one week of total unemployment, and NRS 612.350(2)
+    computes that benefit to the next lower multiple of $1, so the amount is
+    rounded down to a whole dollar.
+
+    NRS 612.340(2) applies each maximum to benefit years beginning July 1
+    through the following June 30. The formula reads the maximum in force on
+    the first day of the period, which is the one for benefit years beginning
+    January 1 through June 30 of that year.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Nevada UI weekly benefit amount"
+    unit = USD
+    definition_period = YEAR
+    defined_for = "nv_ui_monetarily_eligible"
+    reference = (
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec200",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec350",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.nv.detr.unemployment_insurance.wba
+        high_quarter_wages = max_(person("nv_ui_high_quarter_wages", period), 0)
+        unrounded_amount = high_quarter_wages / p.divisor
+        return min_(max_(np.floor(unrounded_amount), p.min_amount), p.max_amount)

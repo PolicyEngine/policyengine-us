@@ -1,0 +1,232 @@
+# Tests for the Nevada UI weekly payable amount.
+# NRS 612.350: weekly benefit amount less 66 2/3 percent of the remuneration
+# payable for the week, computed to the next lower multiple of $1.
+# NRS 612.185(1): a week of less than full-time work counts as unemployment
+# only if remuneration is less than 1 1/2 times the weekly benefit amount.
+# Cases 1-10: high quarter wages $10,000 -> WBA = $10,000 / 25 = $400;
+# earnings limit = 1.5 x $400 = $600.
+
+- name: Case 1, no earnings pays the full weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $400 - 2/3 x $0 = $400.
+        nv_ui_weekly_payable: 400
+
+- name: Case 2, one dollar of earnings reduces the benefit with no flat disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 1
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $400 - 2/3 x $1 = $400 - $0.67 = $399.33 -> rounded down = $399.
+        nv_ui_weekly_payable: 399
+
+- name: Case 3, earnings of $100.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $400 - 2/3 x $100 = $400 - $66.67 = $333.33 -> rounded down = $333.
+        nv_ui_weekly_payable: 333
+
+- name: Case 4, earnings with a fractional-cent reduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 150.01
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # 2/3 x $150.01 = $100.0067; $400 - $100.0067 = $299.9933
+        # -> rounded down = $299.
+        nv_ui_weekly_payable: 299
+
+- name: Case 5, earnings of $300.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 300
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $400 - 2/3 x $300 = $400 - $200 = $200.
+        nv_ui_weekly_payable: 200
+
+- name: Case 6, earnings equal to the weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 400
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $400 < $600 limit -> unemployed under NRS 612.185(1).
+        # $400 - 2/3 x $400 = $400 - $266.67 = $133.33 -> rounded down = $133.
+        nv_ui_weekly_payable: 133
+
+- name: Case 7, earnings above the weekly benefit amount but below the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 450
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $450 < $600 limit -> unemployed under NRS 612.185(1).
+        # $400 - 2/3 x $450 = $400 - $300 = $100.
+        nv_ui_weekly_payable: 100
+
+- name: Case 8, earnings just below the limit leave a small benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 590
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $590 < $600 limit. $400 - 2/3 x $590 = $400 - $393.33 = $6.67
+        # -> rounded down = $6.
+        nv_ui_weekly_payable: 6
+
+- name: Case 9, earnings at the limit end partial unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 600
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $600 is not less than 1.5 x $400 = $600 -> not unemployed -> $0.
+        nv_ui_weekly_payable: 0
+
+- name: Case 10, earnings well above the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $1,000 >= $600 -> not unemployed -> $0.
+        nv_ui_weekly_payable: 0
+
+- name: Case 11, partial week at the maximum weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 20_000
+        nv_ui_base_period_wages: 60_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # WBA = min($20,000 / 25 = $800, $631) = $631; limit = 1.5 x $631 = $946.50.
+        # $631 - 2/3 x $200 = $631 - $133.33 = $497.67 -> rounded down = $497.
+        nv_ui_weekly_payable: 497

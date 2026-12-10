@@ -1,0 +1,36 @@
+from policyengine_us.model_api import *
+
+
+class nv_ui_weekly_payable(Variable):
+    """Nevada UI benefit payable for each week claimed. NRS 612.350 pays the
+    weekly benefit amount less 66 2/3 percent of the remuneration payable for
+    the week, computed to the next lower multiple of $1. NRS 612.185(1) deems
+    a person in a week of less than full-time work unemployed only if that
+    remuneration is less than 1 1/2 times the weekly benefit amount, so no
+    benefit is payable at or above that level.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Nevada UI weekly payable amount"
+    unit = USD
+    definition_period = YEAR
+    defined_for = "nv_ui_monetarily_eligible"
+    reference = (
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec185",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec350",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.nv.detr.unemployment_insurance.partial
+        weekly_benefit_amount = person("nv_ui_weekly_benefit_amount", period)
+        weekly_earnings = max_(person("nv_ui_gross_weekly_earnings", period), 0)
+        # The 66 2/3 percent rate is stored to seven decimal places; rounding
+        # the reduction to the cent recovers the exact amount for earnings
+        # stated in whole cents before the benefit is rounded down.
+        earnings_reduction = np.round(weekly_earnings * p.reduction_rate, 2)
+        benefit = np.floor(max_(weekly_benefit_amount - earnings_reduction, 0))
+        is_unemployed = (
+            weekly_earnings < p.earnings_limit_multiple * weekly_benefit_amount
+        )
+        return where(is_unemployed, benefit, 0)

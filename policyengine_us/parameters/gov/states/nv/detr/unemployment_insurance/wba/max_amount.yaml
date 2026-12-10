@@ -1,0 +1,25 @@
+description: Nevada sets the maximum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  # NRS 612.340(1) sets the maximum at 50 percent of the prior calendar year's
+  # average weekly wage, rounded down to a whole dollar, and NRS 612.340(2)
+  # pays it to benefit years beginning July 1 through the following June 30.
+  # DETR's Research & Analysis Bureau memo of June 1, 2025 sets $631 effective
+  # July 1, 2025 ($1,262.94 x 0.5 = $631.47); the memo of June 1, 2026 sets
+  # $657 effective July 1, 2026 ($1,314.50 x 0.5 = $657.25). A YEAR-period
+  # calculation reads the value on January 1, so period 2026 uses $631
+  # (benefit years beginning January-June 2026) and period 2027 uses $657.
+  2025-07-01: 631
+  2026-07-01: 657
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Nevada UI maximum weekly benefit amount
+  reference:
+    - title: NRS 612.340
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340
+    - title: DETR Research & Analysis Bureau, MWBA & Taxable Wage Base memorandum (June 1, 2025)
+      href: https://nevadaworkforce.com/_docs/EDS_Wage-Benefit/MWB-2024.PDF#page=1
+    - title: DETR Research & Analysis Bureau, MWBA & Taxable Wage Base memorandum (June 1, 2026)
+      href: https://nevadaworkforce.com/_docs/EDS_Wage-Benefit/MWB-Statewide-2026.pdf#page=1
