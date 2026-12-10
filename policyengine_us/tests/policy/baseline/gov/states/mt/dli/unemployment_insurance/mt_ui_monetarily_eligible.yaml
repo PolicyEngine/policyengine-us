@@ -1,7 +1,8 @@
 # Tests for Montana UI monetary eligibility (MCA 39-51-2105).
 # Eligible if the wage record is consistent (0 < HQW <= BPW <= 4 x HQW; when
-# second HQW is supplied, 0 <= second HQW <= HQW and HQW + second HQW <= BPW
-# <= HQW + 3 x second HQW) and base period wages (BPW) are
+# second HQW is positive, 0 <= second HQW <= HQW and HQW + second HQW <= BPW
+# <= HQW + 3 x second HQW; each within the float32 reading bound) and base
+# period wages (BPW) are
 #   (1) at least 1.5 x high quarter wages (HQW) AND at least 7% of the
 #       average annual wage (AAW), or
 #   (2) at least 50% of the AAW.
@@ -292,8 +293,7 @@
 
 # The sub-cent BPW $4,137.464 is read as its nearest cent, $4,137.46.
 # $4,137.46 < 7% x $59,106.64 = $4,137.4648, and it is also below
-# 50% x $59,106.64 = $29,553.32 -> ineligible. A neighboring-cent fallback
-# must not raise the record to $4,137.47 and create eligibility.
+# 50% x $59,106.64 = $29,553.32 -> ineligible.
 - name: Case 18, a sub-cent input below the statutory floor stays ineligible.
   period: 2026
   input:
@@ -396,3 +396,29 @@
         state_code: MT
   output:
     mt_ui_monetarily_eligible: false
+
+# The consistency test is chosen per person. Person 1 gives only HQW $2,000
+# and BPW $8,000 (second HQW defaults to $0): $8,000 <= 4 x $2,000, and
+# $8,000 >= 1.5 x $2,000 and >= $4,137.4648 -> eligible; ratio 4.00 -> 24
+# weeks. Person 2 gives all three: $4,000 + $3,000 <= $10,000 <=
+# $4,000 + 3 x $3,000 = $13,000, and $10,000 >= 1.5 x $4,000 -> eligible;
+# ratio 2.50 -> 20 weeks. Person 2's second quarter does not move person 1
+# onto the three-input test, which $8,000 > $2,000 + 3 x $0 would fail.
+- name: Case 24, one person's second quarter leaves another's two-input test alone.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 8_000
+      person2:
+        mt_ui_high_quarter_wages: 4_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: [true, true]
+    mt_ui_max_weeks: [24, 20]

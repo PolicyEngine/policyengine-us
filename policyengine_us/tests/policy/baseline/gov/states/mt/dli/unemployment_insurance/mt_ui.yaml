@@ -268,8 +268,8 @@
     mt_ui: 8_360
 
 # One quarter of $31,000.004, an amount between two cents: HQW = BPW =
-# $31,000.004, second HQW $0. The model reads each wage as $31,000.00 or
-# $31,000.01. The ratio test fails ($31,000.004 < 1.5 x $31,000.004); the 50%
+# $31,000.004, second HQW $0. The model reads each wage at its nearest cent,
+# $31,000.00. The ratio test fails ($31,000.004 < 1.5 x $31,000.004); the 50%
 # test passes ($31,000.004 >= 50% x $59,106.64 = $29,553.32). WBA max(1% x
 # $31,000.004 = $310.00004, 1.9% x $31,000.004 = $589.000076) -> $589. Ratio
 # 1.00 -> 8 weeks; MBA $589 x 8 = $4,712. 9 - 1 = 8 paid weeks x $589 =

@@ -49,11 +49,11 @@ class mt_ui(Variable):
     and $1,000) plus $500 documented as unpaid in a fourth qualifies for
     nothing here; counting the unpaid wages under the model's other rules gives
     $4,104 (18 weeks at $228). PolicyEngine stores wages as float32, which
-    cannot always distinguish adjacent cents above $131,072; the model resolves
-    such ties in the claimant's favor, but only among whole-cent base-period,
-    high-quarter and second-quarter amounts that can all describe the same
-    four quarters. A stored sub-cent input below that threshold is read at its
-    nearest cent (see _exact.py).
+    cannot always distinguish adjacent cents above $131,072. The model reads
+    each stored wage once, as its nearest whole cent, so above that amount an
+    entered cent can be read as a neighbouring cent and a result on a
+    duration-table line or a wage floor can move either way; an amount with a
+    fraction of a cent is read at its nearest cent. _exact.py gives the bounds.
 
     Residence stands in for Montana employment. The model computes Montana UI
     only for people in Montana households. Section 39-51-203 primarily looks to

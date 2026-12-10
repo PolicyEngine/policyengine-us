@@ -27,6 +27,53 @@ def rounding_bound_cents(amount):
     return 0.5 + 50 * np.abs(np.spacing(stored).astype(np.float64))
 
 
+def wage_record_checks(base_period_wages, high_quarter_wages, second_wages):
+    """Check each person's nearest-cent wages against a four-quarter record.
+
+    Returns two masks. all_three requires H > 0, 0 <= S <= H, H + S <= B and
+    B <= H + 3S. base_and_high requires H > 0, H <= B and B <= 4H. Each
+    inequality L <= R passes when L - R is at most the floor of the sum of
+    |coefficient| x rounding_bound_cents over the inputs it reads.
+    """
+    base = nearest_cents(base_period_wages)
+    high = nearest_cents(high_quarter_wages)
+    second = nearest_cents(second_wages)
+    base_error = rounding_bound_cents(base_period_wages)
+    high_error = rounding_bound_cents(high_quarter_wages)
+    second_error = rounding_bound_cents(second_wages)
+    all_three = (
+        (high >= 1)
+        & (second >= 0)
+        & (second - high <= np.floor(second_error + high_error))
+        & (high + second - base <= np.floor(high_error + second_error + base_error))
+        & (
+            base - high - 3 * second
+            <= np.floor(base_error + high_error + 3 * second_error)
+        )
+    )
+    base_and_high = (
+        (high >= 1)
+        & (high - base <= np.floor(high_error + base_error))
+        & (base - 4 * high <= np.floor(base_error + 4 * high_error))
+    )
+    return all_three, base_and_high
+
+
+def wage_record_fits(base_period_wages, high_quarter_wages, second_wages):
+    """The consistency test for eligibility and duration, chosen per person.
+
+    A person whose second quarter reads as a positive amount is checked on all
+    three inputs. A person whose second quarter reads as zero, its default, is
+    checked on base-period and high-quarter wages alone, so a caller who
+    supplies only those two gets the same result whatever other people in the
+    simulation supply.
+    """
+    all_three, base_and_high = wage_record_checks(
+        base_period_wages, high_quarter_wages, second_wages
+    )
+    return np.where(nearest_cents(second_wages) > 0, all_three, base_and_high)
+
+
 def decimal_fraction(value):
     """Return a parameter decimal as an exact fraction."""
     return Fraction(str(float(value)))

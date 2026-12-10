@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     decimal_fraction,
     nearest_cents,
-    rounding_bound_cents,
+    wage_record_checks,
 )
 
 
@@ -39,24 +39,13 @@ class mt_ui_weekly_benefit_amount(Variable):
         high_quarter_wages = person("mt_ui_high_quarter_wages", period)
         second_high_quarter_wages = person("mt_ui_second_high_quarter_wages", period)
         # Read one tuple of nearest whole cents and apply the consistency gate.
+        # The amount needs both top quarters, so the gate reads all three
+        # inputs even when the second quarter is zero.
         base_cents = nearest_cents(base_period_wages)
         high_cents = nearest_cents(high_quarter_wages)
         second_cents = nearest_cents(second_high_quarter_wages)
-        base_error = rounding_bound_cents(base_period_wages)
-        high_error = rounding_bound_cents(high_quarter_wages)
-        second_error = rounding_bound_cents(second_high_quarter_wages)
-        consistent_quarters = (
-            (second_cents >= 0)
-            & (second_cents - high_cents <= np.floor(second_error + high_error))
-            & (
-                high_cents + second_cents - base_cents
-                <= np.floor(high_error + second_error + base_error)
-            )
-            & (
-                base_cents - high_cents - 3 * second_cents
-                <= np.floor(base_error + high_error + 3 * second_error)
-            )
-            & (high_cents >= 1)
+        consistent_quarters, _ = wage_record_checks(
+            base_period_wages, high_quarter_wages, second_high_quarter_wages
         )
         bpw_rate = decimal_fraction(p.bpw_rate)
         two_high_quarters_rate = decimal_fraction(p.two_high_quarters_rate)
