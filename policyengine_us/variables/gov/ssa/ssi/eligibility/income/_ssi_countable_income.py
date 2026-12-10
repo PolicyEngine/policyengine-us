@@ -16,8 +16,26 @@ def ssi_countable_income(
     """
     # Apply the student exclusion to the individual's earned income.
     pre_reduction_earned_income = person("ssi_marital_earned_income", period)
-    blind_disabled_working_student_income = person(
+    own_student_exclusion = person(
         "ssi_blind_or_disabled_working_student_exclusion", period
+    )
+    # An eligible couple's income is counted together (20 CFR 416.1802(b)(1)),
+    # and the student exclusion comes before the $20, $65 and one-half
+    # exclusions (416.1112(c)(3)). POMS SI 00820.510 E.2: "The SEIE applies
+    # only once to the combined earnings of the couple, even if both members
+    # of the couple are students and are working." So both spouses' halves
+    # take the couple's exclusion: each student's own exclusion, together
+    # capped at one person's monthly amount and yearly limit.
+    both_eligible = person("ssi_couple_computation_applies", period)
+    p = parameters(
+        period
+    ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
+    couple_student_exclusion = min_(
+        person.marital_unit.sum(own_student_exclusion * both_eligible),
+        min_(p.amount, p.cap / MONTHS_IN_YEAR),
+    )
+    blind_disabled_working_student_income = where(
+        both_eligible, couple_student_exclusion, own_student_exclusion
     )
     earned_income = max_(
         pre_reduction_earned_income - blind_disabled_working_student_income,
@@ -46,7 +64,6 @@ def ssi_countable_income(
     )
 
     # Each eligible spouse takes half the couple's countable income.
-    both_eligible = person("ssi_couple_computation_applies", period)
 
     # Add deemed spouse income after excluding the individual's own income.
     spousal_deemed = person("ssi_income_deemed_from_ineligible_spouse_monthly", period)
