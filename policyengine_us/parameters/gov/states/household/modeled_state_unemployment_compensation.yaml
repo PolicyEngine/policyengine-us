@@ -21,6 +21,7 @@ values:
     - pa_uc
     - ut_ui
   2026-01-01:
+    - ak_ui
     - al_ui
     - ar_ui
     - az_ui

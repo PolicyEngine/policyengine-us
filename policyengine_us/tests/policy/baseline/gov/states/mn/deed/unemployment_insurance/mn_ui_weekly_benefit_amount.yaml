@@ -118,9 +118,9 @@
 # A June 1, 2025 account still pays in 2026 and uses the caps in force from
 # Oct. 27, 2024: $589 (high quarter) and $914 (base period). The test sets
 # monetary eligibility directly, so it checks only the caps. First:
-# $52,000 / 104 = $500 and $20,000 / 26 =
-# $769.23, capped at $589. Second: $110,000 / 104 = $1,057.69, capped at
-# $914, beats $30,000 / 26 = $1,153.85, capped at $589.
+# $52,000 / 104 = $500 and $20,000 / 26 = $769.23, capped at $589.
+# Second: $110,000 / 104 = $1,057.69, capped at $914, beats
+# $30,000 / 26 = $1,153.85, capped at $589.
 - name: An account effective before Oct. 26, 2025 uses the earlier caps
   period: 2026
   absolute_error_margin: 0.01

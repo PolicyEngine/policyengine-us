@@ -2,9 +2,10 @@ description: Minnesota requires this amount of qualifying wages to establish a b
 
 values:
   # Subd. 2 requires 5.3% of the state average annual wage, rounded down to $100.
-  # DEED reported a $71,292 wage and 5.3% of $3,778 for accounts effective
-  # from Oct. 27, 2024, which gives $3,700. The same wage gives the $914 and
-  # $589 weekly caps.
+  # DEED's February 2025 deck gives a $71,292 average annual wage, 5.3% of
+  # which is $3,778. Rounded down to $100 under subd. 2 that is $3,700, which
+  # applies from Oct. 27, 2024 under § 268.035, subd. 23(d). The same wage
+  # gives the $914 and $589 weekly caps.
   2024-10-27: 3_700
   # The 2025 DEED wage of $73,989 gives $3,900.
   2025-10-26: 3_900

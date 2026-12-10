@@ -2792,6 +2792,17 @@ programs:
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
 
+  - id: ak_ui
+    name: Alaska Unemployment Insurance
+    full_name: Alaska Unemployment Insurance
+    category: Benefits
+    agency: Alaska Department of Labor and Workforce Development
+    status: complete
+    coverage: AK
+    variable: ak_ui
+    parameter_prefix: gov.states.ak.dol.unemployment_insurance
+    verified_years: "2026"
+
   - id: az_ui
     name: Arizona Unemployment Insurance
     full_name: Arizona Unemployment Insurance
