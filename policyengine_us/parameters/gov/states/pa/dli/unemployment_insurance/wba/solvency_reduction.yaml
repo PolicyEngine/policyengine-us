@@ -1,0 +1,12 @@
+description: Pennsylvania reduces weekly Unemployment Insurance compensation by this rate.
+values:
+  2026-01-01: 0.032
+metadata:
+  unit: /1
+  period: year
+  label: Pennsylvania UI solvency reduction
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law, Section 404
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=132
+    - title: Pennsylvania Bulletin 2026 benefit table
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html

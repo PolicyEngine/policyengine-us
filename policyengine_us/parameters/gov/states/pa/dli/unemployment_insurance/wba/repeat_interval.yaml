@@ -1,0 +1,12 @@
+description: Pennsylvania repeats a weekly benefit rate at this interval in its Unemployment Insurance table.
+values:
+  2026-01-01: 50
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pennsylvania UI repeated-rate interval
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law, Section 404
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=132
+    - title: Pennsylvania Bulletin 2026 benefit table
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html

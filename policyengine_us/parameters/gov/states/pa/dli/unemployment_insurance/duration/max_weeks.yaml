@@ -1,0 +1,12 @@
+description: Pennsylvania limits regular Unemployment Insurance entitlement to this many credit weeks.
+values:
+  2026-01-01: 26
+metadata:
+  unit: week
+  period: year
+  label: Pennsylvania UI maximum weeks
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law, Section 404
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=132
+    - title: Pennsylvania Bulletin 2026 benefit table
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
