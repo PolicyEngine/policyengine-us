@@ -34,7 +34,7 @@ jobs:
         run: uv sync --locked --extra dev
       # A release run on main has every shard's JUnit and GNU time reports
       # when each of its Rest shard jobs succeeded and the download returns
-      # one report artifact per shard plus the variables YAML's. A later job
+      # each of those shards' report artifact plus the variables YAML's. A later job
       # such as Publish can fail without touching them, so the run's own
       # conclusion does not decide. A run short of any report is skipped,
       # since a missing report would skew the estimates. Without any, the
@@ -53,19 +53,27 @@ jobs:
           tried=0
           for run in $runs; do
             [ "$tried" -lt 3 ] || break
-            # The run's Rest shard count, or 0 unless every shard succeeded.
+            # The run's Rest shard numbers, or nothing unless every shard
+            # in its latest attempt succeeded.
             shards=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" \
-              --jq '[.jobs[] | select(.name | test("Full Suite - Rest \\(Python shard"))
-                | .conclusion] | if length > 0 and all(. == "success") then length else 0 end') || shards=0
-            [ "$shards" -gt 0 ] 2>/dev/null || continue
+              --jq '[.jobs[] | select(.name | test("Full Suite - Rest \\(Python shard"))]
+                | if length > 0 and all(.conclusion == "success")
+                  then [.[].name | capture("shard (?<n>[0-9]+)\\)").n] | join(" ")
+                  else "" end') || shards=""
+            [ -n "$shards" ] || continue
             tried=$((tried + 1))
             if gh run download "$run" --repo "$GITHUB_REPOSITORY" \
               --dir "rest-timings/$run" \
               --pattern 'rest-python-test-timings-*' \
               --pattern rest-variables-test-timings; then
-              found=$(find "rest-timings/$run" -mindepth 1 -maxdepth 1 -type d \
-                -name 'rest-python-test-timings-shard-*' | wc -l | tr -d ' ')
-              if [ "$found" -eq "$shards" ] && [ -d "rest-timings/$run/rest-variables-test-timings" ]; then
+              # Each of those shards' own report, and the variables YAML's.
+              # Reports an earlier attempt left behind may sit beside them.
+              complete=yes
+              for shard in $shards; do
+                [ -d "rest-timings/$run/rest-python-test-timings-shard-$shard" ] || complete=no
+              done
+              [ -d "rest-timings/$run/rest-variables-test-timings" ] || complete=no
+              if [ "$complete" = yes ]; then
                 echo "source=release run $run" >> "$GITHUB_OUTPUT"
                 exit 0
               fi

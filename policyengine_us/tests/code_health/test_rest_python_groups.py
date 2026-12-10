@@ -929,9 +929,10 @@ def test_ci_plans_from_recent_reports_then_runs_and_uploads_each_shard(workflow)
         assert "needs" not in plan_job
 
 
-# The stub serves each run's job list through the step's own jq filter
-# (with the jq binary, as `gh --jq` does with its built-in one) and writes
-# the artifacts a download returns.
+# The stub lists only the runs the step's status and limit would return,
+# serves each run's job list through the step's own jq filter (with the jq
+# binary, as `gh --jq` does with its built-in one) and writes the artifacts
+# a download returns, by shard number.
 STUB_GH = r"""#!/bin/sh
 echo "$*" >> "$STUB_CALLS"
 lookup() {
@@ -943,16 +944,25 @@ lookup() {
 case "$1 $2" in
   "run list")
     [ "$STUB_LIST" = fail ] && exit 1
-    printf '%s\n' $STUB_RUNS
+    limit=20
+    status=""
+    previous=""
+    for arg in "$@"; do
+      case "$previous" in
+        --limit) limit=$arg ;;
+        --status) status=$arg ;;
+      esac
+      previous=$arg
+    done
+    # Every listed run failed at Publish, so none is a success.
+    [ "$status" = completed ] || exit 0
+    printf '%s\n' $STUB_RUNS | head -n "$limit"
     ;;
   "run download")
     for good in $STUB_GOOD; do
       if [ "$3" = "$good" ]; then
-        n=$(lookup "$3" "$STUB_ARTIFACTS" 2)
-        i=0
-        while [ "$i" -lt "$n" ]; do
-          i=$((i + 1))
-          mkdir -p "rest-timings/$3/rest-python-test-timings-shard-$i"
+        for shard in $(lookup "$3" "$STUB_ARTIFACTS" 1,2 | tr , ' '); do
+          mkdir -p "rest-timings/$3/rest-python-test-timings-shard-$shard"
         done
         case " $STUB_NO_VARIABLES " in
           *" $3 "*) ;;
@@ -1018,7 +1028,8 @@ esac
             "",
         ),
         # A download short of a shard's or the variables YAML's reports is
-        # dropped for the next run.
+        # dropped for the next run, even when an earlier attempt's report
+        # takes the missing one's place.
         (
             "101 102",
             "101 102",
@@ -1029,7 +1040,19 @@ esac
             "101=1",
             "",
         ),
+        (
+            "101 102",
+            "101 102",
+            "ok",
+            "release run 102",
+            ["101", "102"],
+            "",
+            "101=1,3",
+            "",
+        ),
         ("101 102", "101 102", "ok", "release run 102", ["101", "102"], "", "", "101"),
+        # An earlier attempt's report beside a complete set does no harm.
+        ("101 102", "101 102", "ok", "release run 101", ["101"], "", "101=1,2,5", ""),
         # Three shards need three shard artifacts.
         (
             "101 102",
@@ -1038,7 +1061,7 @@ esac
             "release run 101",
             ["101"],
             "101=success,success,success",
-            "101=3",
+            "101=1,2,3",
             "",
         ),
         (
@@ -1048,6 +1071,18 @@ esac
             "release run 102",
             ["101", "102"],
             "101=success,success,success",
+            "",
+            "",
+        ),
+        # Completed runs count, so a release past the 40th push run still
+        # plans the shards when every later one has a failed Rest shard.
+        (
+            " ".join(str(run) for run in range(1, 61)),
+            "55",
+            "ok",
+            "release run 55",
+            ["55"],
+            " ".join(f"{run}=success,failure" for run in range(1, 55)),
             "",
             "",
         ),
