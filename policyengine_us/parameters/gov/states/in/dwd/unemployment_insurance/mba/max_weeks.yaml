@@ -1,16 +1,14 @@
-description: Indiana uses this number of weeks to limit regular benefits under the Unemployment Insurance program.
+description: Indiana multiplies the weekly benefit amount by this factor to limit the maximum benefit amount under the Unemployment Insurance program.
 
 values:
   1991-07-07: 26
 
 metadata:
-  unit: week
+  unit: /1
   period: year
-  label: Indiana UI maximum regular benefit weeks
+  label: Indiana UI maximum benefit amount weekly benefit multiplier
   reference:
     - title: Indiana Code § 22-4-12-4(a), 2026 compilation
       href: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_12.pdf#page=3
     - title: Indiana DWD Unemployment Insurance Claimant Handbook
       href: https://www.in.gov/dwd/files/Claimant_Handbook%20early%20July%202026.pdf#page=18
-    - title: Indiana DWD Unemployment Insurance Employer Handbook
-      href: https://www.in.gov/dwd/files/Employer_Handbook.pdf#page=7

@@ -25,9 +25,11 @@
     in_ui: 37
 
 # floor($22,200 / 52 × 47%) = $200. Partial weekly benefits equal
-# $200 - ($130 - $100) = $170. The 39 weeks after waiting are
-# clipped to 26, so 26 × $170 = $4,420, below 26 × $200 = $5,200.
-- name: Partial benefits stop at the maximum duration
+# $200 - ($130 - $100) = $170. MBA = min(26 × $200, 28% × $22,200)
+# = min($5,200, $6,216) = $5,200. IC 22-4-12-4(a) caps the dollar total,
+# not the weeks, so the 39 weeks after waiting pay
+# min(39 × $170, $5,200) = min($6,630, $5,200) = $5,200.
+- name: Partial benefits stop at the maximum benefit amount
   period: 2026
   input:
     state_code: IN
@@ -37,7 +39,20 @@
     in_ui_gross_weekly_earnings: 130
     weeks_unemployed: 40
   output:
-    in_ui: 4_420
+    in_ui: 5_200
+
+# Partial benefits continue past 26 weeks while the MBA has room.
+# (31 - 1) × $170 = $5,100, below the $5,200 MBA.
+- name: Partial benefits continue past 26 weeks below the maximum benefit amount
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_payable: 170
+    in_ui_maximum_benefit_amount: 5_200
+    weeks_unemployed: 31
+  output:
+    in_ui: 5_100
 
 # Isolate the annual cap using an overridden MBA. Partial benefits
 # of $170 × (13 - 1) = $2,040 are limited to the $1,800 MBA.

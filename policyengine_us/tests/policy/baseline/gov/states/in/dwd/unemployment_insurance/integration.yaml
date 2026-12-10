@@ -1,7 +1,8 @@
 # $30,000 >= $4,200 and 1.5 × $9,000 = $13,500. Last-two-quarter
 # wages of $15,000 >= $2,500. WBA = floor($30,000 / 52 × 47%) = $271.
 # MBA = min(26 × $271, 28% × $30,000) = min($7,046, $8,400) = $7,046.
-# The 29 weeks after waiting are clipped to 26, yielding 26 × $271 = $7,046.
+# The 29 weeks after waiting would pay 29 × $271 = $7,859, so the MBA
+# binds at $7,046.
 - name: Indiana claimant receives the maximum regular benefit for their wages
   period: 2026
   input:

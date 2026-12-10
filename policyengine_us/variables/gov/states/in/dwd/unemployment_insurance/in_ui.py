@@ -34,5 +34,5 @@ class in_ui(Variable):
         weekly_payable = person("in_ui_weekly_payable", period)
         maximum_benefit_amount = person("in_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        weeks_paid = clip(weeks_unemployed - p.waiting_weeks, 0, p.mba.max_weeks)
+        weeks_paid = max_(weeks_unemployed - p.waiting_weeks, 0)
         return min_(weeks_paid * weekly_payable, maximum_benefit_amount)
