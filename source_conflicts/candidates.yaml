@@ -20196,6 +20196,124 @@ candidates:
     wv_dependent_exemption_reform.py). The repeal reform gives it to every claimable filer, since it repeals the
     dependent exemptions (repeal_state_dependent_exemptions.py). 16(d) applies to taxable years beginning after December
     31, 1986. Returns whose dependents add exemptions are a separate item (us-wv:claimable-filer-exemption-with-dependents).'
+- id: us-wv:ui-part-time-employment-earnings-reduction
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does West Virginia reduce a claimant's weekly benefit by wages over $60 from part-time employment the claimant accepts while receiving benefits, when those wages are less than the weekly benefit rate?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1d(g), Enrolled Committee Substitute for SB 841 (2024), PDF page 9; effective July 1, 2024 under §21A-6-1d(k), PDF page 10
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9
+  - kind: statute
+    citation: W. Va. Code §21A-6-11
+    url: https://code.wvlegislature.gov/21A-6-11/
+  - kind: guidance
+    citation: WorkForce West Virginia, Claimant Frequently Asked Questions, How does working affect my benefits?
+    url: https://workforcewv.org/unemployment-insurance-benefits/unemployment-resources/frequently-asked-questions/
+  readings:
+    statute: Section 21A-6-1d(g) says individuals receiving benefits who "accept part-time employment for which the wages are less than his or her weekly benefit rate, shall continue to receive unemployment benefits without reduction for those wages for the duration of his or her benefits period." Section 21A-6-11 reduces the weekly benefit rate by the part of wages from any source that is "in excess of $60".
+    other: The FAQ says "Earnings over $60 are deducted dollar for dollar from your weekly benefit amount." Its answer on part-time jobs asks only that claimants report gross earnings each week and gives no exception for accepted part-time work.
+  example: A claimant with $30,000 of base-period wages in four quarters has a $317 weekly benefit. If the claimant accepts a part-time job paying $300 a week, the statute pays $317 and the FAQ's rule pays $317 - ($300 - $60) = $77, a difference of $240 a week.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_accepted_part_time_wages.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_accepted_part_time_bonus_paid.py
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/partial/part_time_exception_in_effect.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: ruled
+  note: The claimant's source of earnings is not in PolicyEngine's data, so two direct inputs, defaulting to zero, describe the accepted part-time job; wv_ui_accepted_part_time_wages holds its wages other than bonuses payable for the week, and wv_ui_accepted_part_time_bonus_paid holds the bonuses it pays in the week. By default the model applies the §21A-6-11 reduction to all weekly earnings, as the FAQ describes. Since §21A-1A-28(a) counts bonuses as wages, the model compares the rate with the sum of the two inputs, the amounts it would deduct from the job under §21A-6-11, counting each bonus once, in the week it is paid. Below the rate it leaves both undeducted and still deducts wages and bonuses from other sources above $60, since §21A-6-1d(g) waives the reduction only "for those wages". The sources do not say which week a bonus belongs to for the §21A-6-1d(g) test, so the result stays unsettled where assigning a bonus to the week it is payable for, instead of the week it is paid, would change whether the job qualifies, as a one-time bonus for earlier weeks can. With constant weekly amounts, a recurring weekly bonus paid in arrears gives the job the same weekly wages under either timing. part_time_exception_in_effect dates the exception from July 1, 2024 under §21A-6-1d(k); a YEAR run reads it on January 1, so it applies from 2025. DOL's Significant Provisions, July 2026, reads the statute the same way in footnote 9 to West Virginia's $60 earnings disregard ("For part-time employment there is no deduction if wages earned are less than the WBA."). Cases 8, 9, 16, 17, 20 and 22 in wv_ui_weekly_payable.yaml and integration case 3 test the statute's reading; case 24 records the model's treatment of a one-time bonus for earlier weeks.
+- id: us-wv:ui-rate-table-class-1-upper-bound
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Do West Virginia base period wages of $2,350.00 to $2,359.99 fall in wage class 1, with a $24 weekly benefit rate, or in wage class 2, with $25?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 benefit table, classes 1 and 2, Enrolled Committee Substitute for SB 841 (2024), PDF page 10
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  - kind: guidance
+    citation: WV Bureau of Employment Programs, Benefit Table (WorkForce West Virginia, Rev. 5.23)
+    url: https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
+  readings:
+    statute: The enrolled table prints class 1 as "$2,200.00 - 2,359.99" at $24.00 and class 2 as "2,350.00 - 2,499.99" at $25.00, so wages of $2,350.00 to $2,359.99 fall within both rows.
+    other: Both agency tables print class 1 as "$2,200.00 - 2,349.99", so wages from $2,350.00 are in class 2.
+  example: Base period wages of $2,355 get $25 a week and a $650 maximum benefit under the agency tables; read as class 1 under the statute's print, they get $24 and $624.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/wba/rate_table.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: unreviewed
+  note: Apart from class 1, class 226 (us-wv:ui-rate-table-class-226-upper-bound), the "and above" class 254 row (us-wv:ui-rate-table-duplicate-class-254) and the open-ended class 404, each class in the enrolled table spans $150 and starts $150 above the start of the class before it; the agency's reading makes class 1 fit that pattern. The rate table follows the agency tables, with class 2 starting at $2,350.
+- id: us-wv:ui-rate-table-class-226-upper-bound
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Do West Virginia base period wages of $36,100.00 to $36,999.99 fall in wage class 226, with a $381 weekly benefit rate, or in the class among 227 to 232 whose $150 range holds them?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 benefit table, classes 226 to 233, Enrolled Committee Substitute for SB 841 (2024), PDF pages 19-20
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=19
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  - kind: guidance
+    citation: WV Bureau of Employment Programs, Benefit Table (WorkForce West Virginia, Rev. 5.23)
+    url: https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
+  readings:
+    statute: The enrolled table prints class 226 as "35,950.00 - 36,999.99" at $381.00, while classes 227 to 232 cover $36,100.00 to $36,999.99 in $150 steps and class 233 starts at $37,000.00.
+    other: Both agency tables print class 226 as "$35,950.00 - 36,099.99", so wages from $36,100.00 are in class 227 or above.
+  example: Base period wages of $36,500 get $385 a week under the agency tables (class 229, "36,400.00 - 36,549.99"); read as class 226 under the statute's print, they get $381.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/wba/rate_table.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: unreviewed
+  note: The rate table follows the agency tables, ending class 226 at $36,099.99.
+- id: us-wv:ui-rate-table-duplicate-class-254
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Do West Virginia base period wages from $40,150.00 to $40,299.99 get the $425 weekly benefit rate, and do higher wages move up the table, when the enrolled benefit table also prints a class 254 row of $424 for $40,150.00 "and above"?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 benefit table, class 254, Enrolled Committee Substitute for SB 841 (2024), PDF page 20
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=20
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 post-table (a), Enrolled Committee Substitute for SB 841 (2024), PDF page 27
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=27
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  - kind: guidance
+    citation: WV Bureau of Employment Programs, Benefit Table (WorkForce West Virginia, Rev. 5.23)
+    url: https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
+  readings:
+    statute: The enrolled table prints two class 254 rows, "40,150.00 - and above" at $424.00 with an $11,024.00 maximum and "40,150.00 - 40,299.99" at $425.00 with an $11,050.00 maximum, followed by classes 255 to 404; post-table (a) gives $662 for base period wages of $62,650 or more.
+    other: Both agency tables print one class 254 row, "$40,150.00 - 40,299.99" at $425.00 with an $11,050.00 maximum.
+  example: Base period wages of $40,200 get $425 a week under the agency tables and the second class 254 row, and $424 under the "and above" row; read literally, that row would also hold wages of $62,650 at $424 against the $662 of post-table (a).
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/wba/rate_table.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: unreviewed
+  note: The "and above" row is the top row of the §21A-6-10 table as SB 246 (2009) enacted it ("40,150.00 - and above 424.00 11,024.00"), which SB 841 extended to class 404. The rate table keeps the $425 row, which fits classes 255 to 404, post-table (a) and both agency tables.
 - id: us-wy:ccap-continuing-eligibility-employment-condition
   program: child-care-assistance
   years:
