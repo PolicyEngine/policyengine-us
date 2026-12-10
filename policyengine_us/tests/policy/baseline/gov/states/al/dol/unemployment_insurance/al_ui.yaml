@@ -193,7 +193,7 @@
     people:
       person1:
         al_ui_high_quarter_wages: 5_200
-        al_ui_second_high_quarter_wages: 2_600
+        al_ui_second_high_quarter_wages: 2_599
         al_ui_base_period_wages: 7_799
         weeks_unemployed: 20
     households:
@@ -201,7 +201,8 @@
         members: [person1]
         state_code: AL
   output:
-    # 7,799 < 1.5 x 5,200 = 7,800 -> 0.
+    # The quarters can be 5,200, 2,599, 0, and 0, but 7,799 < 1.5 x 5,200
+    # = 7,800 -> 0.
     al_ui_monetarily_eligible: false
     al_ui: 0
 

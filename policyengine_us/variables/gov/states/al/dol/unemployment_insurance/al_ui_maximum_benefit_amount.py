@@ -7,8 +7,8 @@ class al_ui_maximum_benefit_amount(Variable):
     (al_ui_max_weeks) "and one fourth of the wages paid to him or her for
     insured work during his or her base period", computed to the nearest
     dollar. Amounts are computed in whole cents, and an exact 50 cents rounds
-    up because the section names no tie rule (base-period wages of $9,002
-    give $2,250.50, which rounds to $2,251). al_ui caps the year's payments at
+    up because the section names no tie rule (base-period wages of $10,402
+    give $2,600.50, which rounds to $2,601). al_ui caps the year's payments at
     this dollar amount.
     """
 

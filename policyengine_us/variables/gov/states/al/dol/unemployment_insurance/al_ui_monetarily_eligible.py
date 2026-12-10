@@ -12,6 +12,14 @@ class al_ui_monetarily_eligible(Variable):
     base-period quarters; the statute's test gives the same result, since
     base-period wages of at least 1.5 times a positive high quarter leave
     wages outside that quarter. Wages are compared in whole cents.
+
+    The direct wage inputs must also be capable of describing a real
+    four-quarter base period. This is an input-consistency check, not an
+    additional statutory eligibility test. In cents, the high quarter H
+    must be positive; the second-high quarter S must satisfy 0 <= S <= H;
+    H + S <= B because base-period wages B include both quarters; and
+    B <= H + 3 * S because each of the other two quarters is no greater
+    than the second-highest quarter.
     """
 
     value_type = bool
@@ -32,9 +40,21 @@ class al_ui_monetarily_eligible(Variable):
         high_quarter_cents = np.round(
             person("al_ui_high_quarter_wages", period).astype(np.float64) * 100
         )
+        second_high_quarter_cents = np.round(
+            person("al_ui_second_high_quarter_wages", period).astype(np.float64) * 100
+        )
+        wage_record_is_consistent = (
+            (high_quarter_cents > 0)
+            & (second_high_quarter_cents >= 0)
+            & (second_high_quarter_cents <= high_quarter_cents)
+            & (high_quarter_cents + second_high_quarter_cents <= base_period_cents)
+            & (base_period_cents <= high_quarter_cents + 3 * second_high_quarter_cents)
+        )
         meets_wage_multiple = (
             base_period_cents
             >= p.base_period_high_quarter_multiple * high_quarter_cents
         )
         has_weekly_benefit_amount = person("al_ui_weekly_benefit_amount", period) > 0
-        return meets_wage_multiple & has_weekly_benefit_amount
+        return (
+            wage_record_is_consistent & meets_wage_multiple & has_weekly_benefit_amount
+        )
