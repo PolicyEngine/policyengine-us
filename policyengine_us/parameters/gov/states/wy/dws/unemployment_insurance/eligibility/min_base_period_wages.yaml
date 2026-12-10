@@ -6,6 +6,11 @@ description: Wyoming requires base period wages of at least this amount, eight p
 # average annual wage (SAAW), so SAAW is 52 times SWW before rounding to the
 # cent. The maximum weekly benefit amount is 55% of SWW rounded down to a
 # dollar, which pins SWW to a range of under $2.
+# W.S. 27-3-306(d)(i) has no timing words of its own. DWS dates each new
+# amount from the first Sunday in July, the day the weekly benefit limits
+# change ("As of July 2, the minimum amount is $4,500", July 2023 overview),
+# so each amount is dated that Sunday and applies to the benefit year that
+# begins on or after it.
 values:
   # $595 maximum (DOL, January 2024): 8% of SAAW is $4,500.4 to $4,507.9,
   # matching the $4,500 that DWS publishes.

@@ -84,3 +84,31 @@
   output:
     # $5,050 equals the minimum and $5,050 >= 1.4 * $3,000 = $4,200.
     wy_ui_monetarily_eligible: true
+
+# A benefit year beginning Sunday, June 28, 2026 (day 179) keeps the $4,900
+# minimum; one beginning Sunday, July 5, 2026 (day 186) needs $5,050, which is
+# derived from the $671 maximum, not published.
+- name: Minimum base wages for benefit years beginning June 28 and July 5, 2026
+  period: 2026
+  input:
+    people:
+      june_claimant:
+        wy_ui_base_period_wages: 5_000
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 179
+      july_claimant:
+        wy_ui_base_period_wages: 5_000
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [june_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      june_claimant:
+        # $5,000 >= $4,900 and $5,000 >= 1.4 * $3,000 = $4,200.
+        wy_ui_monetarily_eligible: true
+      july_claimant:
+        # $5,000 < $5,050.
+        wy_ui_monetarily_eligible: false

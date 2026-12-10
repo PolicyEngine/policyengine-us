@@ -44,3 +44,53 @@
   output:
     # floor(0.04 * $26,572) = $1,062, capped at $595 (DOL, January 2024).
     wy_ui_weekly_benefit_amount: 595
+
+# W.S. 27-3-303(a): the limits apply "only to the benefit year beginning on or
+# after July 1". A benefit year begins on the Sunday of the claim week, so the
+# first one in 2026 begins Sunday, July 5 (day 186). One that begins Sunday,
+# June 28 (day 179) keeps the amounts in force from July 6, 2025.
+- name: Maximum WBA for benefit years beginning June 28 and July 5, 2026
+  period: 2026
+  input:
+    people:
+      june_claimant:
+        wy_ui_high_quarter_wages: 26_572
+        unemployment_insurance_benefit_year_start_day: 179
+      july_claimant:
+        wy_ui_high_quarter_wages: 26_572
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [june_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      june_claimant:
+        # floor(0.04 * $26,572) = $1,062, capped at $651 (from July 6, 2025).
+        wy_ui_weekly_benefit_amount: 651
+      july_claimant:
+        # floor(0.04 * $26,572) = $1,062, capped at $671 (DWS FAQ, from July 5, 2026).
+        wy_ui_weekly_benefit_amount: 671
+
+- name: Minimum WBA for benefit years beginning June 28 and July 5, 2026
+  period: 2026
+  input:
+    people:
+      june_claimant:
+        wy_ui_high_quarter_wages: 1_000
+        unemployment_insurance_benefit_year_start_day: 179
+      july_claimant:
+        wy_ui_high_quarter_wages: 1_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [june_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      june_claimant:
+        # floor(0.04 * $1,000) = $40, raised to $47 (from July 6, 2025).
+        wy_ui_weekly_benefit_amount: 47
+      july_claimant:
+        # floor(0.04 * $1,000) = $40, raised to $48 (DWS FAQ, from July 5, 2026).
+        wy_ui_weekly_benefit_amount: 48

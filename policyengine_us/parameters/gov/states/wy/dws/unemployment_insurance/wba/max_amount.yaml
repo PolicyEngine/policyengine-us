@@ -1,5 +1,9 @@
 description: Wyoming limits the maximum weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  # W.S. 27-3-303(a): each amount applies to benefit years beginning on or
+  # after July 1. A benefit year begins with the week the claim is filed and a
+  # week begins on Sunday (W.S. 27-3-102(a)(iii), (xix)), so each amount is
+  # dated the first Sunday in July.
   2023-07-02: 595
   2024-07-07: 624
   2025-07-06: 651

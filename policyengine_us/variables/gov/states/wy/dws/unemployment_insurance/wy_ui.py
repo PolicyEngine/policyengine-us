@@ -8,14 +8,21 @@ class wy_ui(Variable):
     benefits under W.S. 27-3-303(a), (c), and the benefit-year dollar cap under
     W.S. 27-3-304. W.S. 27-3-306(c) is repealed, so no waiting week is deducted.
 
+    The minimum and maximum weekly benefit and the minimum base period wages
+    change for benefit years beginning on or after July 1 (W.S. 27-3-303(a)).
+    They are read on the day of the year that
+    unemployment_insurance_benefit_year_start_day gives. Left at zero, that day
+    is January 1, so a benefit year that began from the first Sunday of July
+    onward reads the earlier amounts unless the input is set (day 186 for a
+    benefit year beginning Sunday, July 5, 2026). A benefit year that began in
+    an earlier calendar year also reads the amounts in force on January 1.
+
     Not modeled: alternate and extended base periods, the workers' compensation
     base period, non-monetary eligibility, disqualifications, pension, severance,
     workers' compensation and self-employment offsets, Extended Benefits,
     training extensions, work sharing, the 35-hour full-time rule, combined-wage
-    claims, the July change in the minimum and maximum weekly benefit and the
-    minimum base period wages (annual periods use the amounts in force on
-    January 1), and the contingent fund-solvency reduction because no
-    published certification for 2026 was found.
+    claims, and the contingent fund-solvency reduction because no published
+    certification for 2026 was found.
 
     Microsimulation limitation: the claim-level wage, prior-claim,
     weekly-earnings, and weeks-unemployed inputs default to zero and are not
