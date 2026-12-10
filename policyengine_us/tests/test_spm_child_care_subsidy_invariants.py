@@ -86,7 +86,7 @@ from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
 from policyengine_us import Simulation
 from policyengine_us.system import CountryTaxBenefitSystem, system
-from test_aggregate_list_integrity import PACKAGE, members_of
+from test_aggregate_list_integrity import PACKAGE, blocks_of, members_of
 
 hypothesis = pytest.importorskip("hypothesis")
 st = pytest.importorskip("hypothesis.strategies")
@@ -238,6 +238,15 @@ def test_no_subsidy_is_a_spm_resource(monkeypatch):
         "wa_child_care_subsidies",
         "wv_child_care_subsidies",
     ]
+    # Check every future dated block, not just the years calculated below.
+    # Census SPM technical documentation, section 4.3.1 (PDF pp. 11-14):
+    # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=11
+    blocks = dict(blocks_of("gov/household/spm_unit_benefits.yaml"))
+    assert "2024-01-01" in blocks
+    for start, members in blocks.items():
+        if start >= "2024-01-01":
+            listed_subsidies = sorted(subsidy_variables & set(members))
+            assert not listed_subsidies, (start, listed_subsidies)
     benefits = system.parameters.gov.household.spm_unit_benefits
     variable = system.variables["spm_unit_benefits"]
     for year in (2023, 2024, YEAR):
@@ -254,6 +263,17 @@ def test_no_subsidy_is_a_spm_resource(monkeypatch):
             name for name in members if name in subsidy_variables
         )
         assert subsidies_in_resources == expected
+
+
+def test_spm_resource_guard_rejects_a_future_subsidy_block(monkeypatch):
+    # The former guard sampled 2023, 2024 and 2026, missing this mutation.
+    blocks = dict(blocks_of("gov/household/spm_unit_benefits.yaml"))
+    blocks["2027-01-01"] = blocks["2024-01-01"] + ["co_ccap_subsidy"]
+    # Inject the mutated list into the guard's file reader without modifying
+    # the repository file or the shared model's parameters.
+    monkeypatch.setitem(globals(), "blocks_of", lambda path: sorted(blocks.items()))
+    with pytest.raises(AssertionError, match="2027-01-01.*co_ccap_subsidy"):
+        test_no_subsidy_is_a_spm_resource(monkeypatch)
 
 
 def test_household_measure_counts_each_subsidy_once():
