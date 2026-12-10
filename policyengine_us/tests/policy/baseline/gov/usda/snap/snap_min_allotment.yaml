@@ -181,7 +181,9 @@
   input:
     state_code: AK
     snap_region_str: AK_RURAL_1
-    snap_unit_size: 2
+    snap_unit_size:
+      2025-09: 2
+      2025-10: 2
   output:
     # USDA's FY2025 and FY2026 minimum tables, p. 1, both publish $39.
     # FY2025: round(0.08 x $481) = round($38.48) = $38; add $1.
@@ -194,7 +196,9 @@
   period: 2025
   input:
     state_code: GU
-    snap_unit_size: 1
+    snap_unit_size:
+      2025-09: 1
+      2025-10: 1
   output:
     # USDA's FY2025 and FY2026 minimum tables, p. 1, both publish $35.
     # FY2025: round(0.08 x $431) = round($34.48) = $34; add $1.
@@ -207,7 +211,9 @@
   period: 2026
   input:
     state_code: HI
-    snap_unit_size: 2
+    snap_unit_size:
+      2026-09: 2
+      2026-10: 2
   output:
     # USDA's FY2026 and FY2027 minimum tables, p. 1, publish $41 and $40.
     # FY2026: round(0.08 x $506) = round($40.48) = $40; add $1.
