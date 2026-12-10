@@ -415,3 +415,23 @@
         state_code: MT
   output:
     mt_ui_weekly_benefit_amount: 316
+
+# Reformed 1% rate of 1.004%: 1.004% x $30,000 = $301.20; 1.9% x $15,000 =
+# $285 -> $301. The rate is used as its exact decimal, 251/25,000; a rate
+# rounded to whole basis points (1%) would give $300.
+- name: Case 23, a reformed rate finer than a basis point is used exactly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.mt.dli.unemployment_insurance.wba.bpw_rate: 0.01004
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 7_500
+        mt_ui_second_high_quarter_wages: 7_500
+        mt_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 301

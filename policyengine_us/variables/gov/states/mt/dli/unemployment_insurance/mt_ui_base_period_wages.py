@@ -14,8 +14,8 @@ class mt_ui_base_period_wages(Variable):
     mt_ui_second_high_quarter_wages.
 
     Count wages paid: 39-51-2105 requires that the individual "must have been
-    paid" the qualifying wages. ARM 24.40.809(3) lets DLI consider documented
-    unpaid wages; the model does not (see mt_ui). Used in the qualifying-wage
+    paid" the qualifying wages. ARM 24.40.809(3) lets DLI consider unpaid wages
+    in some cases; the model does not (see mt_ui). Used in the qualifying-wage
     tests (39-51-2105), the 1% weekly benefit computation (39-51-2201(1)) and
     the weeks-of-benefits ratio (39-51-2204). PolicyEngine cannot derive
     quarterly wages from annual data, so this is a direct input rather than a

@@ -231,3 +231,22 @@
         state_code: MT
   output:
     mt_ui_max_weeks: 22
+
+# Above $131,072 float32 cannot distinguish adjacent cents: it stores both
+# $150,000.23 and $150,000.24 as $150,000.234375. $150,000.23 / $50,000.08 =
+# 2.9999998 would give 22 weeks, but the model reads the stored amount as
+# $150,000.23 or $150,000.24 and resolves the tie for the claimant: 3.00 ->
+# 24 weeks.
+- name: Case 16, a float32 tie above $131,072 resolves for the claimant.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 50_000.08
+        mt_ui_base_period_wages: 150_000.23
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 24

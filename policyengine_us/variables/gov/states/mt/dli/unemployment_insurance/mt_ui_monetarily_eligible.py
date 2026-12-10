@@ -1,12 +1,8 @@
 from policyengine_us.model_api import *
-
-
-def _whole_units(value, scale):
-    # Rescale to whole units (cents, basis points) in float64 and round, so
-    # float32 inputs such as 4,500.03 recover their exact cents. Rates are
-    # held in basis points, so a rate finer than 0.01% would be rounded; every
-    # baseline rate is exact.
-    return np.round(np.asarray(value, dtype=np.float64) * scale).astype(np.int64)
+from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
+    cent_range,
+    decimal_fraction,
+)
 
 
 class mt_ui_monetarily_eligible(Variable):
@@ -33,31 +29,40 @@ class mt_ui_monetarily_eligible(Variable):
         # The base period wages input holds wages paid, as 39-51-2105 reads.
         base_period_wages = person("mt_ui_base_period_wages", period)
         high_quarter_wages = person("mt_ui_high_quarter_wages", period)
-        # Compare whole cents against basis-point shares so each test is an
-        # exact integer cross-product; a float32 product can miss a boundary
-        # by a fraction of a cent ($4,500.03 against 1.5 x $3,000.02).
-        base_cents = _whole_units(base_period_wages, 100)
-        high_cents = _whole_units(high_quarter_wages, 100)
-        aaw_cents = _whole_units(p.average_annual_wage, 100)
-        multiplier_bp = _whole_units(p.eligibility.bpw_to_hqw_multiplier, 10_000)
-        min_share_bp = _whole_units(p.eligibility.min_bpw_aaw_share, 10_000)
-        alternative_share_bp = _whole_units(
-            p.eligibility.alternative_bpw_aaw_share, 10_000
+        # Compare whole cents against exact decimal fractions, so each test is
+        # an exact integer cross-product; a float32 product can miss a boundary
+        # by a fraction of a cent ($4,500.03 against 1.5 x $3,000.02). Each
+        # wage is the range of cents float32 cannot tell apart (see _exact).
+        base_low, base_high = cent_range(base_period_wages)
+        high_low, high_high = cent_range(high_quarter_wages)
+        multiplier = decimal_fraction(p.eligibility.bpw_to_hqw_multiplier)
+        # The 7% and 50% floors in cents.
+        aaw_cents = decimal_fraction(p.average_annual_wage) * 100
+        minimum_floor = decimal_fraction(p.eligibility.min_bpw_aaw_share) * aaw_cents
+        alternative_floor = (
+            decimal_fraction(p.eligibility.alternative_bpw_aaw_share) * aaw_cents
         )
         # The high quarter is one of the base period's four quarters, so a
         # consistent wage record has 0 < high quarter <= base period <= 4 x
-        # high quarter. Both tests require it.
+        # high quarter. Both tests require it. A record fails only when no
+        # cents within the float32 ranges satisfy a condition.
         valid_wages = (
-            (high_cents > 0)
-            & (high_cents <= base_cents)
-            & (base_cents <= 4 * high_cents)
+            (high_high > 0) & (high_low <= base_high) & (base_low <= 4 * high_high)
         )
-        # 1 1/2 times: 2 x base cents >= 3 x high cents, scaled to basis points.
-        meets_high_quarter_test = base_cents * 10_000 >= multiplier_bp * high_cents
+        # Within the float32 ranges, each test takes the amounts that favor
+        # the claimant: the most base period wages and the least high quarter
+        # wages.
+        meets_high_quarter_test = (
+            base_high * multiplier.denominator >= multiplier.numerator * high_low
+        )
         # Candidate: us-mt:ui-qualifying-wage-threshold-rounding
         # The 7% and 50% floors are exact, with no rounding to whole dollars.
-        meets_minimum_wages = base_cents * 10_000 >= min_share_bp * aaw_cents
-        meets_alternative_test = base_cents * 10_000 >= alternative_share_bp * aaw_cents
+        meets_minimum_wages = (
+            base_high * minimum_floor.denominator >= minimum_floor.numerator
+        )
+        meets_alternative_test = (
+            base_high * alternative_floor.denominator >= alternative_floor.numerator
+        )
         return valid_wages & (
             (meets_high_quarter_test & meets_minimum_wages) | meets_alternative_test
         )

@@ -33,30 +33,34 @@ class mt_ui(Variable):
     the countable earnings of one representative claimed week and applies to
     every paid week; with uneven earnings an average can misstate the total.
     At a $400 weekly benefit amount, two paid weeks with $0 and $300 of
-    earnings pay $700, while $150 in each pays $750. Countable earnings leave
-    out jury duty pay and National Guard weekend drill pay, which DLI says do
-    not have to be reported, and the expense reimbursements and allowances
-    that 39-51-201(25)(b)(ii) excludes from wages; the model does not
-    allocate one-off payments such as bonuses to weeks (see
-    mt_ui_gross_weekly_earnings).
+    earnings pay $700, while $150 in each pays $750. See
+    mt_ui_gross_weekly_earnings for which pay counts and in which week.
 
     Wages. The wage inputs describe the claim's applicable base period: the
-    standard base period or, when its wages do not qualify, the alternate
-    base period of the 4 most recently completed quarters (39-51-201(2)(a)
-    and (b)). The caller supplies the applicable period; the model does not
-    choose. Base period wages are wages paid, as 39-51-2105 requires. ARM
-    24.40.809(3) lets DLI consider unpaid wages documented by a notarized
-    affidavit; the model does not. In a 2026 run, $4,000 paid over three
-    quarters ($2,000, $1,000 and $1,000) plus $500 documented as unpaid in a
-    fourth qualifies for nothing here and for $4,104 (18 weeks at $228) if DLI
-    counts the unpaid wages.
+    standard base period or, when its wages do not qualify, the alternate base
+    period of the 4 most recently completed quarters (39-51-201(2)(a) and (b)).
+    The caller supplies the applicable period; the model does not choose. Base
+    period wages are wages paid, as 39-51-2105 requires. Under ARM
+    24.40.809(3), "If a claimant's wage records have not been received, and the
+    claimant was employed by an insured employer", DLI may consider unpaid
+    wages if the claimant completes "a signed, dated, and notarized affidavit"
+    and provides at least one of the listed supporting documents; the model
+    does not. In a 2026 run, $4,000 paid over three quarters ($2,000, $1,000
+    and $1,000) plus $500 documented as unpaid in a fourth qualifies for
+    nothing here; counting the unpaid wages under the model's other rules gives
+    $4,104 (18 weeks at $228). PolicyEngine stores wages as float32, which
+    cannot always distinguish adjacent cents above $131,072; the model resolves
+    such ties in the claimant's favor (see _exact.py).
 
-    Residence stands in for the liable state. The model computes Montana UI
-    only for people in Montana households, while Montana's liability follows
-    covered work in Montana (39-51-203), not residence. A claimant who moves
-    out of Montana after covered Montana work gets nothing here although
-    Montana would pay an interstate claim, and a Montana resident whose
-    wages were earned in another state gets Montana's formula here.
+    Residence stands in for Montana employment. The model computes Montana UI
+    only for people in Montana households. Section 39-51-203 primarily looks to
+    whether service is localized in Montana and uses a worker's residence only
+    in specified cases of service not localized in any state and of service
+    outside the state under an approved employer election. The model always
+    uses residence as a proxy. An otherwise eligible claimant who moves out of
+    Montana after covered Montana work gets nothing here although Montana would
+    pay an interstate claim, and a Montana resident whose wages were earned in
+    another state gets Montana's formula here.
 
     July timing. The minimum and maximum weekly benefit amounts and the
     average annual wage change each July 1 for benefit years commencing on or
@@ -128,8 +132,8 @@ class mt_ui(Variable):
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html",
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0040/0390-0510-0210-0040.html",
         "https://uid.dli.mt.gov/claimants/partial-benefit-calculator",
+        # PDF pages 7, 16
         "https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=7",
-        "https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=16",
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html",
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0020/section_0030/0390-0510-0020-0030.html",
         "https://news.dli.mt.gov/News/2020/03/241",

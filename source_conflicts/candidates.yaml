@@ -10471,12 +10471,14 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: ruled
-  note: PE-US rounds the greater computation down to a whole dollar before applying the minimum and maximum;
-    weekly benefit amount test Case 3 pins the $456. The readings differ by $1 a week whenever the 1% computation
-    has 50 cents or more and the 1.9% computation is below the next whole dollar above it. That includes weeks
-    where the 1.9% computation wins by cents and floors below the rounded 1% amount, since the estimator
-    truncates the 1.9% amount and rounds the 1% amount before comparing them; with $399.60 and $399.80 the
-    statute pays $399 and the estimator $400.
+  note: PE-US rounds the greater computation down to a whole dollar before applying the minimum and maximum; weekly
+    benefit amount test Case 3 pins the $456. Before the minimum and maximum apply, the readings differ by $1 a week
+    whenever the 1% computation has 50 cents or more and the 1.9% computation is below the next whole dollar above
+    it. That includes weeks where the 1.9% computation wins by cents and floors below the rounded 1% amount, since
+    the estimator truncates the 1.9% amount and rounds the 1% amount before comparing them; with $399.60 and $399.80
+    the statute pays $399 and the estimator $400. The limits can absorb the difference, as with four $20,012.50
+    quarters, which give $800 under the statute and $801 under the estimator; both cap at $767 under the July 2025
+    schedule.
 - id: us-mt:ui-weekly-benefit-limits-rounding
   program: unemployment-insurance
   years:
@@ -10511,13 +10513,13 @@ candidates:
     url: https://lmi.mt.gov/qcewWkWage
   readings:
     statute: Under Schedule I, "the maximum weekly benefit amount is 67.5% of the average weekly wage" and "The
-      minimum weekly benefit amount must be 20% of the average weekly wage" (39-51-2201(3)(b)). Subsection (1)
-      rounds the weekly benefit amount down to a whole dollar, "However, the amount may not be less than the minimum
-      or more than the maximum weekly benefit amount." A whole-dollar amount within those bounds runs from the
-      lowest whole dollar at or above 20% to the highest at or below 67.5%, $228 to $767 from July 2025 ($227.334
-      and $767.25) and $239 to $804 from July 2026 ($238.412 and $804.6405). Until 2009 subsections (3)(a)(iii) and
-      (3)(b)(iii) computed the minimum "to the nearest lower full dollar amount"; Sec. 17, Ch. 25, L. 2009 struck
-      both.
+      minimum weekly benefit amount must be 20% of the average weekly wage" (39-51-2201(3)(b)). Subsection (1) rounds
+      the weekly benefit amount down to a whole dollar, "However, the amount may not be less than the minimum or more
+      than the maximum weekly benefit amount." A whole-dollar amount within those bounds runs from the lowest whole
+      dollar at or above 20% to the highest at or below 67.5%, $228 to $767 from July 2025 (unrounded percentage
+      limits of $227.334 and $767.25225) and $239 to $804 from July 2026 ($238.412 and $804.6405). Until 2009
+      subsections (3)(a)(iii) and (3)(b)(iii) computed the minimum "to the nearest lower full dollar amount"; Sec.
+      17, Ch. 25, L. 2009 struck both.
     other: DLI's estimator uses a $227 minimum and $767 maximum for July 2025 and a $238 minimum and $805 maximum for
       July 2026, each percentage rounded to the nearest dollar. For earlier years, where that rounding stays inside
       the bounds, DLI's Quick Facts print $207 and $698 for July 2023 and the Department of Labor prints $217 and
@@ -10536,8 +10538,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: open
   note: PE-US uses the lowest whole dollar at or above the minimum and the highest at or below the maximum; weekly
-    benefit amount test Cases 4 to 10 and 13 to 16 pin the limits. Limits in exact cents ($227.334) would also
-    respect the bounds but give a weekly benefit amount that is not a whole dollar. PolicyEngine has not ruled
+    benefit amount test Cases 4 to 10 and 13 to 16 pin the limits. An unrounded percentage limit ($227.334) would
+    also respect the bounds but give a weekly benefit amount that is not a whole dollar. PolicyEngine has not ruled
     whether the statutory bounds or DLI's published amounts govern. The readings first differ in Montana's state
     fiscal year 2026, which began July 1, 2025.
 - id: us-nc:lieap-gross-versus-net-income

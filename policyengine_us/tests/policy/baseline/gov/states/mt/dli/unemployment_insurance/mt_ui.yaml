@@ -169,8 +169,8 @@
     mt_ui: 0
 
 # Same wages as case 1 in an Oklahoma household: the model computes Montana
-# UI only for people in Montana households, using residence in place of the
-# liable state; interstate claims are not modeled -> $0.
+# UI only for people in Montana households, using residence as a proxy for
+# Montana employment; interstate claims are not modeled -> $0.
 - name: Case 9, the model computes Montana UI only for people in Montana households.
   period: 2026
   absolute_error_margin: 0.01
@@ -187,3 +187,84 @@
         state_code: OK
   output:
     mt_ui: 0
+
+# Four quarters of $35,000.10: BPW $140,000.40, HQW and second HQW $35,000.10.
+# Float32 stores $140,000.40 as $140,000.40625, which rounds to $140,000.41,
+# one cent above 4 x $35,000.10; the model reads it as $140,000.40 or
+# $140,000.41 and keeps the record. Eligible ($140,000.40 >= $52,500.15 and
+# >= $4,137.4648). WBA max(1% x $140,000.40 = $1,400.004, 1.9% x $70,000.20 =
+# $1,330.0038) -> $767 maximum. Ratio 4.00 -> 24 weeks; MBA $767 x 24 =
+# $18,408. 25 - 1 = 24 paid weeks x $767 = $18,408.
+- name: Case 10, four equal quarters above $131,072 in total keep the full award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 35_000.10
+        mt_ui_second_high_quarter_wages: 35_000.10
+        mt_ui_base_period_wages: 140_000.40
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 18_408
+    mt_ui: 18_408
+
+# Three quarters of $50,000.08 and one of $0: BPW $150,000.24, ratio
+# $150,000.24 / $50,000.08 = 3.00 exactly. Float32 stores $150,000.24 as
+# $150,000.234375, which rounds to $150,000.23; the model reads it as
+# $150,000.23 or $150,000.24 and takes the claimant's ratio of 3.00 -> 24
+# weeks. WBA max($1,500.0024, 1.9% x $100,000.16 = $1,900.00304) -> $767
+# maximum; MBA $18,408. 24 paid weeks x $767 = $18,408.
+- name: Case 11, ratio of exactly 3.00 above $131,072 keeps 24 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 50_000.08
+        mt_ui_second_high_quarter_wages: 50_000.08
+        mt_ui_base_period_wages: 150_000.24
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 18_408
+    mt_ui: 18_408
+
+# Wages below $131,072, which float32 holds to the cent: BPW $30,000.08 is
+# one cent below 3 x $10,000.03 = $30,000.09, ratio 2.999999 -> 22 weeks.
+# WBA max(1% x $30,000.08 = $300.0008, 1.9% x $20,000.06 = $380.00114) ->
+# $380; MBA $380 x 22 = $8,360. 24 paid weeks x $380 = $9,120 -> capped at
+# $8,360.
+- name: Case 12, ratio one cent below 3.00 with cents gives 22 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000.03
+        mt_ui_second_high_quarter_wages: 10_000.03
+        mt_ui_base_period_wages: 30_000.08
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 380
+    mt_ui_max_weeks: 22
+    mt_ui_maximum_benefit_amount: 8_360
+    mt_ui: 8_360
