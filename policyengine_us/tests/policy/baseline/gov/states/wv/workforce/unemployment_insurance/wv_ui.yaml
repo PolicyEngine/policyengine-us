@@ -1,0 +1,193 @@
+# Tests for the annual West Virginia UI benefit.
+# weeks_paid = max(weeks_unemployed - 1 waiting week, 0) (§21A-6-1(4), §21A-6-2)
+# wv_ui = min(weekly_payable x weeks_paid, 26 x rate) (§21A-6-10(b), §21A-6-13)
+# Paid weeks are not capped at 26: §21A-6-10 lets a partial claimant keep
+# receiving payments "until the maximum benefit balance is exhausted".
+# References: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
+# https://code.wvlegislature.gov/21A-6-2/
+# Cases 1-8 use base period wages of $30,000 in 4 quarters: rate $317,
+# maximum benefit 317 x 26 = $8,242.
+
+# 1 week claimed - 1 waiting week = 0 paid weeks -> $0.
+- name: Case 1, only the waiting week claimed - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 0
+
+# 2 weeks - 1 waiting week = 1 paid week -> 317 x 1 = $317.
+- name: Case 2, one week after the waiting week - $317.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 317
+
+# 10 weeks - 1 = 9 paid weeks -> 317 x 9 = $2,853 < $8,242.
+- name: Case 3, ten weeks of total unemployment - $2,853.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 2_853
+
+# 27 weeks - 1 = 26 paid weeks -> 317 x 26 = $8,242 = maximum benefit.
+- name: Case 4, 26 paid weeks reach the maximum benefit - $8,242.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 8_242
+
+# 40 weeks - 1 = 39 paid weeks -> 317 x 39 = $12,363 -> capped at $8,242.
+- name: Case 5, total unemployment beyond 26 weeks - capped at $8,242.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 40
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 8_242
+
+# No weeks claimed -> max(0 - 1, 0) = 0 paid weeks -> $0.
+- name: Case 6, no weeks of unemployment - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 0
+
+# Partial claimant, weekly earnings $177: payable 317 - (177 - 60) = $200.
+# 40 weeks - 1 = 39 paid weeks (more than 26) -> 200 x 39 = $7,800 < $8,242,
+# so all 39 weeks are paid.
+- name: Case 7, partial claimant paid for more than 26 weeks - $7,800.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 177
+        weeks_unemployed: 40
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 200
+    wv_ui: 7_800
+
+# Partial claimant, payable $200: 52 weeks - 1 = 51 paid weeks ->
+# 200 x 51 = $10,200 -> capped at $8,242.
+- name: Case 8, partial claimant exhausts the maximum benefit - $8,242.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 177
+        weeks_unemployed: 52
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 8_242
+
+# Base period wages $2,200 in 2 quarters: rate $24, maximum 24 x 26 = $624.
+# 27 weeks - 1 = 26 paid weeks -> 24 x 26 = $624.
+- name: Case 9, minimum rate for a full duration - $624.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 624
+
+# Base period wages $80,000: rate $662, maximum 662 x 26 = $17,212.
+# 30 weeks - 1 = 29 paid weeks -> 662 x 29 = $19,198 -> capped at $17,212.
+- name: Case 10, maximum rate capped at the maximum benefit - $17,212.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 80_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 17_212
+
+# Base period wages $2,199.99 < $2,200 -> ineligible -> $0.
+- name: Case 11, base period wages below $2,200 - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_199.99
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui: 0

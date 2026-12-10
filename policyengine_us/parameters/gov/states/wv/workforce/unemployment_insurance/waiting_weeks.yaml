@@ -1,0 +1,24 @@
+description: West Virginia excludes this many initial weeks of unemployment from payment under the Unemployment Insurance program.
+
+values:
+  # §21A-6-1(4) requires a one-week waiting period before the week claimed;
+  # §21A-6-2 and the agency make it unpaid, with no later payment. Dated from
+  # SB 246 (2009), in effect from passage on April 11, 2009; SB 841 (2024)
+  # reenacted it.
+  2009-04-11: 1
+
+metadata:
+  unit: week
+  period: year
+  label: West Virginia UI waiting weeks
+  reference:
+    - title: W. Va. Code §21A-6-1(4), Enrolled Committee Substitute for SB 841 (2024)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
+    - title: W. Va. Code §21A-6-2
+      href: https://code.wvlegislature.gov/21A-6-2/
+    - title: W. Va. Code §21A-6-1(4), Enrolled Committee Substitute for SB 246 (2009)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2009_SESSIONS/RS/Bills/SB246%20SUB1%20enr.htm
+    - title: "WorkForce West Virginia Claimant Handbook (July 2024) #page 7,11"
+      href: https://workforcewv.org/wp-content/uploads/2024/05/WFWV-Claimant-Handbook-08.23-2.pdf#page=7
+    - title: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025)
+      href: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1

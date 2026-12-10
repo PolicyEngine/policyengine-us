@@ -1,0 +1,193 @@
+# Tests for the West Virginia UI weekly payable amount.
+# §21A-6-11: payable = weekly benefit rate - (weekly wages in excess of $60),
+# computed to the next lowest multiple of $1, and not below $0.
+# §21A-6-1d(g): a claimant who accepts part-time employment paying less than
+# the weekly benefit rate is paid the full rate.
+# References: https://code.wvlegislature.gov/21A-6-11/
+# https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9
+# Cases 1-9 use base period wages of $30,000 in 4 quarters: class 186, rate $317.
+
+# Earnings $0 -> reduction max(0 - 60, 0) = 0 -> $317.
+- name: Case 1, no earnings - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Earnings $60 -> reduction max(60 - 60, 0) = 0 -> $317.
+- name: Case 2, earnings at the $60 disregard - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 60
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Earnings $61 -> reduction 61 - 60 = 1 -> 317 - 1 = $316.
+- name: Case 3, earnings one dollar above the disregard - $316.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 61
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 316
+
+# Earnings $123.45 -> reduction 63.45 -> 317 - 63.45 = 253.55 -> next lowest
+# multiple of $1 = $253.
+- name: Case 4, fractional earnings - rounded down to $253.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 123.45
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 253
+
+# Earnings $376 -> reduction 316 -> 317 - 316 = $1.
+- name: Case 5, earnings one dollar below rate plus $60 - $1.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 376
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 1
+
+# Earnings $377 = rate + $60 -> not partially unemployed (§21A-1A-27(2));
+# reduction 317 -> 317 - 317 = $0.
+- name: Case 6, earnings equal to rate plus $60 - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 377
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# Earnings $500 -> reduction 440 -> 317 - 440 = -123 -> $0.
+- name: Case 7, earnings well above rate plus $60 - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 500
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# §21A-6-1d(g): accepted part-time employment paying $300 < $317 rate ->
+# no reduction -> $317 (§21A-6-11 alone would give 317 - 240 = $77).
+- name: Case 8, accepted part-time job paying less than the rate - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 300
+        wv_ui_accepted_part_time_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Accepted part-time employment paying $317, not less than the $317 rate ->
+# §21A-6-1d(g) does not apply; §21A-6-11: 317 - (317 - 60) = $60.
+- name: Case 9, accepted part-time job paying the full rate - reduced to $60.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 317
+        wv_ui_accepted_part_time_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 60
+
+# WorkForce WV Claimant Handbook (July 2024), p. 13, example: "if you worked
+# 30 hours in a week at $20 per hour, you would report $600 in gross earnings".
+# Base period wages $62,650 -> class 404, rate $662.
+# Reduction 600 - 60 = 540 -> 662 - 540 = $122.
+- name: Case 10, handbook gross earnings example at the maximum rate - $122.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 600
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 122
+
+# Wages in 1 quarter -> not monetarily eligible -> defined_for gives $0.
+- name: Case 11, monetarily ineligible claimant - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 1
+        wv_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0

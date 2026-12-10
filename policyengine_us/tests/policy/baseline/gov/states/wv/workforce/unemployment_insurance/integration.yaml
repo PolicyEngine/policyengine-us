@@ -1,0 +1,195 @@
+# Integration tests for West Virginia Unemployment Insurance.
+# End-to-end households running through wv_ui and its intermediate variables.
+# Rule chain: eligibility §21A-6-1(5); rate from the §21A-6-10 benefit table;
+# maximum benefit 26 x rate (§21A-6-10(b), §21A-6-13); partial reduction of
+# wages over $60 rounded down to $1 (§21A-6-11); part-time employment rule
+# (§21A-6-1d(g)); one unpaid waiting week (§21A-6-1(4), §21A-6-2).
+# References: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
+# https://code.wvlegislature.gov/21A-6-11/
+
+- name: Case 1, single claimant fully unemployed for 26 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        wv_ui_base_period_wages: 18_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 26
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    people:
+      person1:
+        # $18,000 >= $2,200 and 4 quarters >= 2 -> eligible.
+        wv_ui_monetarily_eligible: true
+        # (18,000 - 2,200) / 150 = 105.33 -> class 106,
+        # "17,950.00 - 18,099.99 190.00" -> $190.
+        wv_ui_weekly_benefit_amount: 190
+        # 190 x 26 = $4,940.
+        wv_ui_maximum_benefit_amount: 4_940
+        # No earnings -> $190.
+        wv_ui_weekly_payable: 190
+        # 26 weeks - 1 waiting week = 25 paid weeks -> 190 x 25 = $4,750.
+        wv_ui: 4_750
+
+- name: Case 2, couple with a child, one partial claimant and one ineligible spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        wv_ui_base_period_wages: 12_000
+        wv_ui_quarters_with_wages: 3
+        wv_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 15
+        is_tax_unit_dependent: false
+      person2:
+        age: 38
+        wv_ui_base_period_wages: 5_000
+        wv_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        is_tax_unit_dependent: false
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: WV
+  output:
+    people:
+      person1:
+        # $12,000 >= $2,200 and 3 quarters >= 2 -> eligible.
+        wv_ui_monetarily_eligible: true
+        # (12,000 - 2,200) / 150 = 65.33 -> class 66,
+        # "11,950.00 - 12,099.99 127.00" -> $127.
+        wv_ui_weekly_benefit_amount: 127
+        # 127 x 26 = $3,302.
+        wv_ui_maximum_benefit_amount: 3_302
+        # 127 - (100 - 60) = $87.
+        wv_ui_weekly_payable: 87
+        # 15 weeks - 1 waiting week = 14 paid weeks -> 87 x 14 = $1,218.
+        wv_ui: 1_218
+      person2:
+        # Wages in 1 quarter are not "more than one quarter" -> ineligible.
+        wv_ui_monetarily_eligible: false
+        wv_ui: 0
+      person3:
+        wv_ui_monetarily_eligible: false
+        wv_ui: 0
+
+- name: Case 3, claimant at the maximum rate in an accepted part-time job.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 52
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 400
+        wv_ui_accepted_part_time_employment: true
+        weeks_unemployed: 30
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    people:
+      person1:
+        wv_ui_monetarily_eligible: true
+        # $62,650 or more -> class 404, $662.
+        wv_ui_weekly_benefit_amount: 662
+        # 662 x 26 = $17,212.
+        wv_ui_maximum_benefit_amount: 17_212
+        # §21A-6-1d(g): part-time wages $400 < $662 -> no reduction -> $662.
+        wv_ui_weekly_payable: 662
+        # 30 weeks - 1 = 29 paid weeks -> 662 x 29 = $19,198 -> capped at
+        # $17,212.
+        wv_ui: 17_212
+
+- name: Case 4, couple where both spouses claim.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        wv_ui_base_period_wages: 45_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+        is_tax_unit_dependent: false
+      person2:
+        age: 49
+        wv_ui_base_period_wages: 20_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        is_tax_unit_dependent: false
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WV
+  output:
+    people:
+      person1:
+        # (45,000 - 2,200) / 150 = 285.33 -> class 286,
+        # "44,950.00 - 45,099.99 476.00" -> $476; maximum 476 x 26 = $12,376.
+        wv_ui_weekly_benefit_amount: 476
+        wv_ui_maximum_benefit_amount: 12_376
+        # 20 - 1 = 19 paid weeks -> 476 x 19 = $9,044.
+        wv_ui: 9_044
+      person2:
+        # (20,000 - 2,200) / 150 = 118.67 -> class 119,
+        # "19,900.00 - 20,049.99 211.00" -> $211; maximum 211 x 26 = $5,486.
+        wv_ui_weekly_benefit_amount: 211
+        wv_ui_maximum_benefit_amount: 5_486
+        # 8 - 1 = 7 paid weeks -> 211 x 7 = $1,477.
+        wv_ui: 1_477
+
+- name: Case 5, out-of-state household - state gate yields zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        wv_ui_base_period_wages: 18_000
+        wv_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    people:
+      person1:
+        # state_code PA -> defined_for StateCode.WV -> not eligible, $0.
+        wv_ui_monetarily_eligible: false
+        wv_ui: 0

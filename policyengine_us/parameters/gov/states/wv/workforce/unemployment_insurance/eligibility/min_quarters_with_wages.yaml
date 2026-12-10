@@ -1,0 +1,17 @@
+description: West Virginia requires wages in at least this number of base period quarters for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # The statute requires wages "in more than one quarter" of the base period,
+  # that is, in at least two quarters. Dated from SB 246 (2009), in effect
+  # from passage on April 11, 2009; SB 841 (2024) reenacted it unchanged.
+  2009-04-11: 2
+
+metadata:
+  unit: int
+  period: year
+  label: West Virginia UI minimum base period quarters with wages
+  reference:
+    - title: W. Va. Code §21A-6-1(5), Enrolled Committee Substitute for SB 841 (2024)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
+    - title: W. Va. Code §21A-6-1(5), Enrolled Committee Substitute for SB 246 (2009)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2009_SESSIONS/RS/Bills/SB246%20SUB1%20enr.htm

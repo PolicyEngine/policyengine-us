@@ -1,0 +1,82 @@
+# Tests for West Virginia UI monetary eligibility (W. Va. Code §21A-6-1(5)).
+# Rule: base period wages >= $2,200 and wages in more than one quarter of the
+# base period (at least 2 quarters).
+# Reference: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6
+
+# $2,199.99 < $2,200 -> fails the wage test, though wages fall in 2 quarters.
+- name: Case 1, base period wages just below $2,200 - ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wv_ui_base_period_wages: 2_199.99
+        wv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_monetarily_eligible: false
+
+# $2,200 >= $2,200 and 2 quarters >= 2 -> eligible.
+- name: Case 2, base period wages exactly $2,200 in two quarters - eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_monetarily_eligible: true
+
+# $30,000 >= $2,200, but wages in 1 quarter are not "more than one quarter".
+- name: Case 3, wages in only one quarter - ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_monetarily_eligible: false
+
+# $50,000 >= $2,200 and 4 quarters >= 2 -> eligible.
+- name: Case 4, wages in all four quarters - eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wv_ui_base_period_wages: 50_000
+        wv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_monetarily_eligible: true
+
+# No base period wages -> $0 < $2,200 and 0 quarters < 2.
+- name: Case 5, no base period wages - ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_monetarily_eligible: false
