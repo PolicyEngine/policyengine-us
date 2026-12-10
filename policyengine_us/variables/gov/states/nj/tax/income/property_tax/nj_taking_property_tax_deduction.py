@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.tax.income.nj_main_income_tax import (
+    nj_income_tax_by_status,
+)
 
 
 class nj_taking_property_tax_deduction(Variable):
@@ -24,42 +27,16 @@ class nj_taking_property_tax_deduction(Variable):
         taxable_income_before_deduction = tax_unit(
             "nj_taxable_income_before_property_tax_deduction", period
         )
-        taxes_without_deduction = select(
-            [
-                filing_status == status.SINGLE,
-                filing_status == status.JOINT,
-                filing_status == status.HEAD_OF_HOUSEHOLD,
-                filing_status == status.SURVIVING_SPOUSE,
-                filing_status == status.SEPARATE,
-            ],
-            [
-                p.single.calc(taxable_income_before_deduction),
-                p.joint.calc(taxable_income_before_deduction),
-                p.head_of_household.calc(taxable_income_before_deduction),
-                p.surviving_spouse.calc(taxable_income_before_deduction),
-                p.separate.calc(taxable_income_before_deduction),
-            ],
+        taxes_without_deduction = nj_income_tax_by_status(
+            taxable_income_before_deduction, filing_status, p
         )
 
         # calculate taxes with deduction
         taxable_income_after_deduction = max_(
             0, taxable_income_before_deduction - deduction
         )
-        taxes_with_deduction = select(
-            [
-                filing_status == status.SINGLE,
-                filing_status == status.JOINT,
-                filing_status == status.HEAD_OF_HOUSEHOLD,
-                filing_status == status.SURVIVING_SPOUSE,
-                filing_status == status.SEPARATE,
-            ],
-            [
-                p.single.calc(taxable_income_after_deduction),
-                p.joint.calc(taxable_income_after_deduction),
-                p.head_of_household.calc(taxable_income_after_deduction),
-                p.surviving_spouse.calc(taxable_income_after_deduction),
-                p.separate.calc(taxable_income_after_deduction),
-            ],
+        taxes_with_deduction = nj_income_tax_by_status(
+            taxable_income_after_deduction, filing_status, p
         )
 
         # calculate credit amount

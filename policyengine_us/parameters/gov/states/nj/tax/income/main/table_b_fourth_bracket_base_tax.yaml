@@ -1,0 +1,15 @@
+description: New Jersey adds this base tax to the tax on income above the lower threshold of the fourth bracket for joint, head of household, and surviving spouse filers.
+values:
+  1991-01-01: 1_850
+  1994-01-01: 1_757.50
+  1995-01-01: 1_572.50
+  1996-01-01: 1_295.50
+metadata:
+  label: New Jersey Table B fourth bracket base tax
+  unit: currency-USD
+  period: year
+  reference:
+    - title: N.J.S.A. 54A:2-1(a), P.L. 2020, c. 94, section 1
+      href: https://pub.njleg.state.nj.us/Bills/2020/PL20/94_.HTM
+    - title: New Jersey Division of Taxation rate schedules, Table B
+      href: https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf
