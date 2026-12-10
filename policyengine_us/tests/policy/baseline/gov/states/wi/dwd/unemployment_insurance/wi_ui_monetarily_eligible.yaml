@@ -1,0 +1,187 @@
+# Wis. Stat. §§ 108.04(4) and 108.05(1)(r).
+# https://docs.legis.wisconsin.gov/statutes/statutes/108.pdf#page=14
+
+# Floor(4% × $1,349.99) = $53, below the $54 minimum.
+- name: High-quarter wages one cent below the minimum
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 1_349.99
+        wi_ui_base_period_wages: 1_900
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: false
+
+# 4% × $1,350 = $54. Total $1,900 ≥ 35 × $54 = $1,890 and
+# outside wages $1,900 − $1,350 = $550 ≥ 4 × $54 = $216. No prior UI.
+- name: High-quarter wages exactly at the minimum on a first claim
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 1_350
+        wi_ui_base_period_wages: 1_900
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: true
+
+# 4% × $1,350 = $54. Total $1,889.99 < 35 × $54 = $1,890, though
+# outside wages $1,889.99 − $1,350 = $539.99 exceed $216.
+- name: Total base-period wages one cent below 35 times the weekly rate
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 1_350
+        wi_ui_base_period_wages: 1_889.99
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: false
+
+# 4% × $1,350 = $54. Total $1,890 = 35 × $54 and outside
+# wages $1,890 − $1,350 = $540 ≥ 4 × $54 = $216.
+- name: Total base-period wages exactly 35 times the weekly rate
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 1_350
+        wi_ui_base_period_wages: 1_890
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: true
+
+# 4% × $11,470.01 exceeds the $370 cap. Total $12,950 = 35 × $370,
+# but outside wages $12,950 − $11,470.01 = $1,479.99 < 4 × $370.
+- name: Wages outside the high quarter one cent below four times the weekly rate
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 11_470.01
+        wi_ui_base_period_wages: 12_950
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: false
+
+# 4% × $11,470 exceeds the $370 cap. Total $12,950 = 35 × $370 and
+# outside wages $12,950 − $11,470 = $1,480 = 4 × $370.
+- name: Wages outside the high quarter exactly four times the weekly rate
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 11_470
+        wi_ui_base_period_wages: 12_950
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: true
+
+# 4% × $12,950 exceeds the $370 cap. Total $12,950 = 35 × $370,
+# but outside wages $12,950 − $12,950 = $0 < 4 × $370 = $1,480.
+- name: Total wages meet the threshold but were earned in only one quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 12_950
+        wi_ui_base_period_wages: 12_950
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: false
+
+# The $370 cap applies. $16,384.03 − $14,904.03 = $1,480 = 4 × $370.
+# Total wages are above 35 × $370 = $12,950.
+- name: Fractional wage inputs still meet the exact outside-quarter threshold
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui_high_quarter_wages: 14_904.03
+    wi_ui_base_period_wages: 16_384.03
+  output:
+    wi_ui_monetarily_eligible: true
+
+# This year's rate is 4% × $1,350 = $54, total $1,890 = 35 × $54,
+# and outside wages $540 exceed $216. New wages $1,279.99 < 8 × $160 = $1,280.
+- name: New covered wages one cent below eight times the prior weekly rate
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 1_350
+        wi_ui_base_period_wages: 1_890
+        wi_ui_prior_weekly_benefit_amount: 160
+        wi_ui_wages_since_prior_benefit_year_began: 1_279.99
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: false
+
+# This year's rate is 4% × $1,350 = $54, total $1,890 = 35 × $54,
+# and outside wages $540 exceed $216. New wages $1,280 = 8 × $160.
+- name: New covered wages exactly eight times the prior weekly rate
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        wi_ui_high_quarter_wages: 1_350
+        wi_ui_base_period_wages: 1_890
+        wi_ui_prior_weekly_benefit_amount: 160
+        wi_ui_wages_since_prior_benefit_year_began: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    people:
+      person1:
+        wi_ui_monetarily_eligible: true

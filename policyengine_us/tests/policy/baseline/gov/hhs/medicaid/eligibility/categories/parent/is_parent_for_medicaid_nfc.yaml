@@ -842,3 +842,29 @@
   output:
     is_parent_for_medicaid_nfc: [true, false]
     medicaid_category: [PARENT, OLDER_CHILD]
+
+# Minnesota's limit is "under the age of 19" (Minn. Stat. 256B.055,
+# subd. 3a), so a 19-year-old is not a dependent child. The student
+# option covers 18-year-olds only, so full-time study does not change
+# that. Same parent and wages as Case 13.
+- name: Case 15, a Minnesota parent whose only child is a 19-year-old full-time student does not meet the parent criteria.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 23_732.8
+      student:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: MN
+  output:
+    is_parent_for_medicaid_nfc: [false, false]
