@@ -1,0 +1,10 @@
+description: The Administration for Children and Families requires Head Start Preschool participants to be at least this age or reach it by the local public school eligibility cutoff.
+values:
+  2021-09-01: 3
+metadata:
+  unit: year
+  period: year
+  label: Head Start Preschool minimum age
+  reference:
+    - title: 45 CFR 1302.12(b)(2)(i)
+      href: https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(b)(2)(i)
