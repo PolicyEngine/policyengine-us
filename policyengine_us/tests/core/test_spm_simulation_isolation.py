@@ -222,9 +222,9 @@ def test_clone_method_aliases_calculate_on_the_clone():
     """``calc`` is documented as ``calculate``; core copies it as a bound method.
 
     Core keeps ``self.calc = self.calculate`` and
-    ``self.df = self.calculate_dataframe`` in the instance dictionary and its
-    ``clone`` copies that dictionary verbatim, so every alias on the clone
-    still called the original simulation, under the original's policy.
+    ``self.df = self.calculate_dataframe`` in the instance dictionary. A clone
+    that kept them as they were would calculate on the original simulation,
+    under the original's policy; core's ``clone`` binds each to the clone.
     """
     original = Simulation(situation=earner_situation())
     assert original.calculate("income_tax", 2024)[0] == BASELINE_INCOME_TAX
@@ -303,8 +303,10 @@ def test_traced_simulations_record_their_own_parameter_accesses(period):
     ``test_system_parameter_lookup_does_not_cache_tracer`` assert that case;
     both fail against this mechanism and are not carried, because passing them
     means rebinding the memo at lookup, which is #9448's mechanism rather than
-    this one. The only bare tracer write left in this package is
-    ``tools/branched_simulation.py``, which nothing constructs.
+    this one. Package code does write a tracer in place: the
+    ``medicaid_slcsp_relative_cost_index`` formula gives the baseline
+    simulation a new tracer for one calculation and then restores the old
+    one, without setting the root up again for either.
     """
     # Untraced requests normally fill the shared root's at-instant cache before
     # a traced one arrives, so a private root must not reuse those entries.

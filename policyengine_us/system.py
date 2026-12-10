@@ -3,7 +3,9 @@ from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache, wraps
+from inspect import signature
 from pathlib import Path
+from policyengine_core.reforms import Reform as CoreReform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
@@ -14,6 +16,7 @@ from policyengine_core.simulations import (
     Microsimulation as CoreMicrosimulation,
     IndividualSim as CoreIndividualSim,
 )
+from policyengine_core.errors.read_only_simulation_error import refuse_on_read_only
 from policyengine_us.variables.household.demographic.geographic.state.in_state import (
     create_50_state_variables,
 )
@@ -47,8 +50,8 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
-from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
+    SOCIAL_SECURITY_COMPONENTS,
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
@@ -67,15 +70,30 @@ from .tools.ltss_mn_inputs import (
     preprocess_ltss_mn_situation,
 )
 from .tools.per_capita_uprating import (
+    NATIONAL_TOTAL_MARKER,
+    DerivedSeriesWriteError,
+    ScoringOnlyUpratingError,
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
+    carries_marker_itself,
+    check_no_scoring_only_uprating,
     derived_per_capita_series,
+    derived_series_path,
     detached_copy,
     is_national_total_path,
+    newly_marked_per_capita_series,
     per_capita_nodes_unchanged,
+    per_capita_series_state,
+    refresh_existing_per_capita_series,
+    refuse_direct_writes,
+    refuse_series_keys,
     remove_per_capita_series,
     restore_child_order,
     restore_per_capita_series,
+    series_read_but_missing,
+    stale_per_capita_series,
+    total_uprated_inputs,
+    written_per_capita_series,
 )
 from policyengine_us.data.dataset_schema import (
     _DEFAULT_TIME_PERIOD,
@@ -88,11 +106,21 @@ from typing import Annotated
 from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
+    ForeignParameterTreeError,
+    SharedParameterPolicy,
     SPMSimulationMixin,
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    mark_tree_shared,
+    holds_own_tree,
+    own_installed_tree,
+    parameters_without_detaching as _tree_without_detaching,
+    refuse_tree_after_failure,
+    refuse_unowned_tree,
     plain_policy_copy,
+    tree_is_shared,
+    watch_modifier,
 )
 
 install_social_security_input_compatibility()
@@ -190,9 +218,15 @@ def _resolve_param_node(parameters, param_path):
     return node
 
 
-def _core_uprating_factor(parameters, uprating_path, src_start, dst_start):
+def _core_uprating_factor(
+    parameters, uprating_path, src_start, dst_start, user="A variable"
+):
     if not uprating_path or parameters is None:
         return 1.0
+    # Outside the try below, which turns any failure into no uprating. Core
+    # sets ``uprating`` as a string; anything else fails in the try, as before.
+    if isinstance(uprating_path, str):
+        check_no_scoring_only_uprating(parameters, {user: uprating_path})
     try:
         from policyengine_core.simulations import simulation as _pe_sim_mod
 
@@ -1311,6 +1345,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     _social_security_input_compatibility = True
     _ltss_home_share_sync = True
     _ltss_input_sync = True
+    # ``modify_parameters`` below refuses a tree its modifier returns other
+    # than the one it was handed or one this system put in place itself
+    # (``own_installed_tree``); ``SharedParameterPolicy`` leaves that to it.
+    owns_installed_tree = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -2486,6 +2524,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         ltci_v.uprating,
                                         win_p.start,
                                         tm.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                             if win_p is None and ltci_can_carry:
                                 carry_cands = [
@@ -3141,7 +3180,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         total_uprated_variables = {
             name: variable.clone()
             for name, variable in variables_before_reforms.items()
-            if is_national_total_path(variable.uprating)
+            if is_national_total_path(variable.uprating, self.parameters)
         }
         series_before = derived_per_capita_series(self.parameters)
         series_copies = {
@@ -3182,41 +3221,56 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         These are the steps of construction that depend on the reform, so
         ``derive_reform_system`` runs them on a copy of an unreformed system.
         """
-        if reform:
-            # Applied after the parameter processing pipeline so that values
-            # a reform inserts at future dates cannot act as defined values
-            # during uprating/interpolation, which would freeze the years
-            # between the last legislated value and the reform start at the
-            # last legislated nominal value (issue #9075) — and before
-            # structural-reform detection, which reads reformed parameter
-            # values.
-            self.apply_reform_set(reform)
-            # Backdates parameters the reform added or replaced, as before.
-            # Those it only updated already have a value dated by the start of
-            # FIRST_MODELED_YEAR, and ``Parameter.update`` never removes
-            # values dated before the period it sets, so they keep it.
-            self.parameters = backdate_parameters(
-                self.parameters, first_instant=f"{FIRST_MODELED_YEAR}-01-01"
-            )
-
-        structural_reform = create_structural_reforms_from_parameters(
-            self.parameters, start_instant
-        )
-        if reform is None:
-            reform = ()
-        reform = (reform, structural_reform)
-
-        for parameter in self.parameters.get_descendants():
-            parameter.modified = False
-
         if reform is not None:
+            # Core applies the reform once more after a simulation loads its
+            # data, and rebuilds the per-capita series after each reform it
+            # applies. Rebuild the series that exist after each reform here
+            # too (``apply_reform_set``), so every application reads the same
+            # series and this system, which ages a dataset, holds what that
+            # last application gives.
+            # Keyed to this system: a copy taken during construction carries
+            # the instance dictionary but is not being constructed.
+            self.__dict__["_refreshing_series_in_construction"] = id(self)
+        try:
+            if reform:
+                # Applied after the parameter processing pipeline so that
+                # values a reform inserts at future dates cannot act as defined
+                # values during uprating/interpolation, which would freeze the
+                # years between the last legislated value and the reform start
+                # at the last legislated nominal value (issue #9075) — and
+                # before structural-reform detection, which reads reformed
+                # parameter values. ``apply_reform_set`` refuses a write to a
+                # derived series in this first application: the second, below,
+                # follows a reset of every ``modified`` flag, and a reform may
+                # find nothing left to write.
+                self.apply_reform_set(reform)
+                # Backdates parameters the reform added or replaced, as before.
+                # Those it only updated already have a value dated by the start
+                # of FIRST_MODELED_YEAR, and ``Parameter.update`` never removes
+                # values dated before the period it sets, so they keep it.
+                self.parameters = backdate_parameters(
+                    self.parameters, first_instant=f"{FIRST_MODELED_YEAR}-01-01"
+                )
+
+            structural_reform = create_structural_reforms_from_parameters(
+                self.parameters, start_instant
+            )
+            if reform is None:
+                reform = ()
+            reform = (reform, structural_reform)
+
+            for parameter in self.parameters.get_descendants():
+                parameter.modified = False
+
             self.apply_reform_set(reform)
+        finally:
+            self.__dict__.pop("_refreshing_series_in_construction", None)
 
         self.add_variables(*create_50_state_variables())
 
         # Last, so reforms to a national total or to the population series
         # reach the per-capita series the variables uprate by.
-        add_per_capita_uprating(self)
+        add_per_capita_uprating(self, keep_unchanged=False)
         self._per_capita_uprating_built = True
 
     def can_derive_reform_systems(self) -> bool:
@@ -3310,13 +3364,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         Edits written directly into this system's objects, bypassing the
         methods that mark parameters modified, carry over into the derived
-        system (see ``can_derive_reform_systems``).
+        system (see ``can_derive_reform_systems``). The exception is a
+        per-capita series the build added or refreshed: derivation removes or
+        restores it, so a ``national_total: false`` marker written onto it
+        would not reach the derived system. Such a system raises instead of
+        deriving, whatever the reform, since what the reform uprates by is
+        not known before it is applied. A marker on the series' total, or on
+        a node above, stays in the copied tree, where the per-capita step
+        judges it against what the reformed system uprates by.
         """
         if not self.can_derive_reform_systems():
             raise ValueError(
                 "Only a system built without a reform, and unchanged since, "
                 "can derive reform systems; build CountryTaxBenefitSystem("
                 "reform=...) instead."
+            )
+        build = self._unreformed_build
+        # Derivation removes or restores these series below, before
+        # ``add_per_capita_uprating`` checks them, so check a marker on the
+        # series themselves here. One on a total or a node above stays in the
+        # copy, for the per-capita step to check.
+        current = _tree_without_detaching(self)
+        marked = sorted(
+            path
+            for path in build.per_capita_series_added
+            | build.per_capita_series_replaced.keys()
+            if carries_marker_itself(current, path)
+        )
+        if marked:
+            raise ScoringOnlyUpratingError(
+                f"{', '.join(marked)}: a per-capita series this system built "
+                f"now carries '{NATIONAL_TOTAL_MARKER}: false'. Nothing may "
+                "uprate by a series so marked, and deriving a reform system "
+                "would remove or replace the series before the per-capita step "
+                "checks it. Mark its total instead."
             )
         derived = plain_policy_copy(self)
         derived._unreformed_build = None
@@ -3327,7 +3408,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # that another system reads this tree and any tracer a traced request
         # wrote there. A tree loaded from files has no mark (which reads as
         # unshared) and no tracer.
-        build = self._unreformed_build
         parameters = self.parameters.clone()
         parameters.__dict__.pop(SHARED_TREE_MARK, None)
         parameters.trace = False
@@ -3365,18 +3445,592 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return derived
 
     def modify_parameters(self, modifier_function):
-        result = super().modify_parameters(modifier_function)
-        # Reforms applied after init (core's Simulation applies the reform
-        # once more) must reach the derived per-capita series too.
-        if getattr(self, "_per_capita_uprating_built", False):
-            add_per_capita_uprating(self)
+        """Apply a modifier on an owned tree and rebuild derived per-capita
+        series, deferring the rebuild to the enclosing reform if any.
+
+        A modifier the per-capita step rejects (``ScoringOnlyUpratingError``)
+        has already changed the tree. As with other refused reforms, the
+        rejected policy is neither the policy before the reform nor the
+        reform: build a new simulation. A simulation that borrowed the
+        shared default tree gets a private copy as the reform first writes,
+        so the shared tree is not changed, and fresh calculations still check
+        their variable's uprating (``ScoringOnlyUpratingCheck``).
+        """
+        tree = _tree_without_detaching(self)
+        # Core installs whatever tree the modifier returns. Unless that is
+        # the tree core handed it, refuse it before any series is rebuilt on
+        # it: it can be a tree other systems read (``own_installed_tree``).
+        watched, handed = watch_modifier(modifier_function)
+        if not getattr(self, "_per_capita_uprating_built", False):
+            # During construction ``apply_reform_set`` checks the reform this
+            # modifier belongs to, and the series are built afterwards.
+            result = super().modify_parameters(watched)
+            own_installed_tree(self, tree, handed)
+            return result
+        modify = super().modify_parameters
+
+        def modify_on_own_tree():
+            result = modify(watched)
+            own_installed_tree(self, tree, handed)
+            return result
+
+        # Part of a reform being applied (a series check is open): whatever
+        # applies that reform (``apply_reform_set``, ``PerCapitaReformMixin``)
+        # rebuilds the series once all of it has applied. Rebuilding here
+        # would make a total or population the reform sets afterwards look
+        # like a write to the series, and would replace a write the reform
+        # made before this call before the check around the reform could see
+        # it. ``apply_reform_set`` defers in the same way.
+        within_reform = _open_series_checks(self) > 0
+        # Core's ``modify_parameters`` also takes a reform dictionary, which
+        # can be refused by key before it writes anything.
+        result = apply_refusing_series_writes(
+            self,
+            modifier_function if isinstance(modifier_function, dict) else None,
+            modify_on_own_tree,
+        )
+        if not within_reform:
+            # Reforms applied after init (core's Simulation applies the
+            # reform once more) must reach the derived per-capita series too.
+            _own_retargeted_variables(self)
+            # A tree other than the one in place before gets back the series
+            # that one held (``refresh_per_capita_series_after_reform``);
+            # ``own_installed_tree`` admits one only if core handed it to the
+            # modifier.
+            replaced = tree if _tree_without_detaching(self) is not tree else None
+            add_per_capita_uprating(self, add_missing=False, replaced=replaced)
         return result
+
+    def apply_reform_set(self, reform):
+        tree = _tree_without_detaching(self)
+        if isinstance(reform, tuple):
+            # Refuse a reform dictionary in any member by key before any
+            # member applies. Then apply each member through this method, as
+            # core does, but open no check around the tuple: a member applied
+            # outside any reform is then a whole reform, checked on its own
+            # and followed by a rebuild, so a later member reads the series an
+            # earlier one moved.
+            refuse_series_keys(tree, reform)
+            for member in reform:
+                self.apply_reform_set(member)
+            return None
+        # Called from inside another reform's ``apply`` (a series check is
+        # open): leave the series to whatever applies that reform, which
+        # rebuilds them once all of it has applied, for the reasons given in
+        # ``modify_parameters``.
+        within_reform = _open_series_checks(self) > 0
+        apply = super().apply_reform_set
+
+        def apply_on_own_tree():
+            result = apply(reform)
+            # A tree the reform put in place itself (``self.parameters =
+            # tree``) may be another system's: refuse it, in construction or
+            # after, before any series is rebuilt on it.
+            refuse_unowned_tree(self, tree)
+            return result
+
+        result = apply_refusing_series_writes(self, reform, apply_on_own_tree)
+        if within_reform:
+            return result
+        if self.__dict__.get("_refreshing_series_in_construction") == id(self):
+            # Construction: rebuild the series that exist, as core's
+            # application after construction does, and leave the variables
+            # to the per-capita step that ends construction.
+            if refresh_existing_per_capita_series(_tree_without_detaching(self)):
+                self._parameters_at_instant_cache = {}
+        else:
+            # Core applies a dict reform with ``Parameter.update`` rather than
+            # through ``modify_parameters``, so rebuild the per-capita series
+            # here too: a simulation built with ``tax_benefit_system=`` and
+            # ``reform=`` gets its reform this way, after construction.
+            refresh_per_capita_series_after_reform(self, tree)
+        return result
+
+    def load_variable(self, variable_class, update=False):
+        """Register a variable, rejecting scoring-only uprating paths and
+        retargeting a new input to its existing per-capita series.
+
+        Every registration passes through here, including a variable-only
+        reform on a built system that requires no rebuild of a shared tree.
+        Read the tree without taking a private copy. A rejected variable
+        leaves the registry as it was.
+        """
+        name = variable_class.__name__
+        replaced = self.variables.get(name)
+        variable = super().load_variable(variable_class, update=update)
+        if not variable.uprating:
+            return variable
+        parameters = _tree_without_detaching(self)
+        if parameters is None:
+            # Variables load before parameters during construction;
+            # ``add_per_capita_uprating`` checks them at the end of the build.
+            return variable
+        try:
+            check_no_scoring_only_uprating(
+                parameters, {f"Variable {name}": variable.uprating}
+            )
+            if getattr(self, "_per_capita_uprating_built", False):
+                _retarget_declared_input(self, variable)
+        except ValueError:
+            if replaced is None:
+                del self.variables[name]
+            else:
+                self.variables[name] = replaced
+            raise
+        return variable
 
     def clone(self):
         return clone_spm_system(self)
 
 
+def _own_retargeted_variables(policy) -> None:
+    """Give ``policy`` its own copy of each input variable that
+    ``add_per_capita_uprating`` will point at a per-capita series.
+
+    It retargets those variables in place, and a system that borrows another
+    system's policy shares that system's variable objects.
+    """
+    for name in total_uprated_inputs(policy.variables, _tree_without_detaching(policy)):
+        policy.variables[name] = policy.variables[name].clone()
+
+
+def _retarget_declared_input(policy, variable) -> None:
+    """Point ``variable``, just loaded on a built system, at the per-capita
+    series of the national total it uprates by, if it is an input and the
+    tree holds that series.
+
+    It writes only ``variable``, which ``load_variable`` has just constructed,
+    and reads a borrowed tree without taking a private copy. An input whose
+    total has no derived series keeps the total: building one would mean
+    copying a tree that branches may share, and a branch follows its parent
+    onto a copy only while the parent applies a reform.
+    """
+    total = variable.uprating
+    tree = _tree_without_detaching(policy)
+    if not is_national_total_path(total, tree) or not variable.is_input_variable():
+        return
+    series = derived_series_path(tree, total)
+    if series is not None:
+        variable.uprating = series
+
+
+def _retarget_inputs_in_place(policy, inputs) -> dict[str, str]:
+    """Point each of ``inputs`` (name to the national total it uprates by) at
+    the total's derived per-capita series in ``policy``'s tree, on a copy of
+    the variable, writing nothing to the tree. Returns the inputs whose total
+    has no derived series, which keep the total.
+
+    A branch shares the registry but can hold another tree, so this relies on
+    that tree holding the same series: it starts as this tree, and a tree a
+    reform puts in place of another keeps that tree's series
+    (``refresh_per_capita_series_after_reform``).
+    """
+    tree = _tree_without_detaching(policy)
+    left = {}
+    for name, total in inputs.items():
+        series = derived_series_path(tree, total)
+        if series is None:
+            left[name] = total
+            continue
+        variable = policy.variables[name].clone()
+        variable.uprating = series
+        policy.variables[name] = variable
+    return left
+
+
+def _written_series(policy, tree, before) -> dict[str, str]:
+    """The derived series the reform just applied to ``policy`` wrote.
+
+    ``tree`` is the tree ``policy`` held before the reform; ``before`` a copy
+    of its series, or None when ``tree`` is shared and the reform reaches it
+    through a copy-on-write clone. A reform that reads the clone and then
+    puts ``tree`` back writes to ``tree`` unseen: it is not compared here
+    (``refuse_unowned_tree``). Series are compared by value, which catches
+    writes that mark nothing (an assignment to ``values_list``, a modifier
+    that returns another tree) as well as ``Parameter.update``. A path that held a series
+    and now holds a node without its ``derived_from`` mark, whether the reform
+    removed the mark or put another node there, counts as written
+    (``displaced_per_capita_series``). Nothing rebuilds a series
+    while the reform applies (``_open_series_checks``), so a write is still
+    in place when this compares. On a built system a series the reform marked
+    with ``Parameter.update`` is a write too, even at the value it had, as
+    for a supplied system (``refuse_direct_writes``); during construction,
+    processing and backdating mark parameters too, so only values count
+    there.
+    """
+    after = _tree_without_detaching(policy)
+    if before is None and after is tree:
+        # A shared tree is reached through a copy. One a reform put back
+        # after that copy is not compared (``refuse_unowned_tree``).
+        return {}
+    earlier = before if before is not None else derived_per_capita_series(tree)
+    copied_from = []
+    if after is not tree:
+        # Core's ``Reform.modify_parameters`` puts a copy of the reform's
+        # baseline tree in place of the reform's own.
+        baseline = _tree_without_detaching(policy.__dict__.get("baseline"))
+        if baseline is not None:
+            copied_from.append(derived_per_capita_series(baseline))
+    written = written_per_capita_series(after, earlier, *copied_from)
+    if getattr(policy, "_per_capita_uprating_built", False):
+        written.update(newly_marked_per_capita_series(after, earlier))
+    return written
+
+
+def apply_refusing_series_writes(policy, reform, apply):
+    """Apply a reform to ``policy`` by calling ``apply``, refusing a write to a
+    derived per-capita series; return what ``apply`` returns.
+
+    The series are rebuilt from their totals after every reform, so a value a
+    reform set on one would be replaced without notice. A reform dictionary in
+    ``reform`` that names one is refused before ``apply`` runs
+    (``refuse_series_keys``), so none of that reform applies. Any other write
+    is found once the reform has applied, by comparing the series with their
+    state before (``_written_series``), and raises ``DerivedSeriesWriteError``.
+    Core applies each member of a tuple through the same hook, so a tuple is
+    checked here by key only, and each member as it applies.
+
+    Nothing a reform applied is undone, refused or not: ``policy`` keeps it,
+    and should be discarded after a refusal. A policy that borrows a shared
+    tree (``SharedParameterPolicy``) writes to a private copy taken when the
+    reform first reads its parameters, and a simulation hands that copy to
+    its branches only after a reform applies, so the lender and the
+    simulations sharing the tree keep their tree and its values.
+
+    While a check is open, a ``modify_parameters`` inside the reform leaves
+    the series to the rebuild that follows the whole reform
+    (``_open_series_checks``), so every series this check compares is one the
+    reform found or wrote. When a check inside the reform refuses one series,
+    this check names every series the reform wrote. The caller rebuilds after
+    a reform that applies. When the reform fails, refused or not, the
+    outermost check drops ``policy``'s cached parameter views
+    (``_drop_parameter_views``) and, on a built system, rebuilds the series
+    from the totals and population the tree keeps
+    (``refresh_per_capita_series_after_reform``), so ``policy`` reads its
+    parameters as after a reform that applies. If the reform left a foreign
+    tree in place, the ownership check raises ``ForeignParameterTreeError``
+    from the reform's own error before rebuilding (``refuse_tree_after_failure``).
+    An existing foreign-tree refusal is passed through without a rebuild.
+    Construction builds series last, so a failure during construction
+    propagates the reform's own error. A policy whose series were never built
+    also skips the refresh here. ``PerCapitaReformMixin.apply_reform`` checks
+    such a policy's tree after a failure itself.
+    """
+    tree = _tree_without_detaching(policy)
+    refuse_series_keys(tree, reform)
+    copy_on_write = (
+        isinstance(policy, SharedParameterPolicy)
+        and policy.detaching_shared_parameters
+        and tree_is_shared(tree)
+    )
+    checks = not isinstance(reform, tuple)
+    before = per_capita_series_state(tree) if checks and not copy_on_write else None
+    open_checks = _open_series_checks(policy)
+    policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks + 1)
+    try:
+        try:
+            result = apply()
+        except DerivedSeriesWriteError as inner:
+            # A check inside the reform (a ``modify_parameters`` or
+            # ``apply_reform_set`` in its ``apply``) names only what it saw.
+            written = _written_series(policy, tree, before) if checks else {}
+            if written.keys() - inner.written.keys():
+                raise DerivedSeriesWriteError({**written, **inner.written}) from inner
+            raise
+        if checks:
+            written = _written_series(policy, tree, before)
+            if written:
+                raise DerivedSeriesWriteError(written)
+    except Exception as error:
+        if open_checks == 0:
+            _drop_parameter_views(policy, tree)
+            # A tree in place that this system did not put there is refused
+            # before any rebuild, so nothing is rebuilt on it. A reform that
+            # failed for its own reason is refused for the tree too, with its
+            # own error as the cause, so the caller learns to discard this
+            # system.
+            refuse_tree_after_failure(
+                error, refresh_per_capita_series_after_reform, policy, tree
+            )
+        raise
+    finally:
+        policy.__dict__[OPEN_SERIES_CHECKS] = (id(policy), open_checks)
+    return result
+
+
+def _drop_parameter_views(policy, tree) -> None:
+    """Empty the parameter views ``policy`` has cached, after a reform that
+    failed.
+
+    A view keeps a child's value once it has read it, so a view read before
+    the reform wrote in place would still give the old value. A policy that
+    borrowed a shared tree (``tree``) reached it through a private copy, so
+    its views of ``tree`` still hold, and they can be its lender's own
+    (``share_spm_policy`` and a branch share the cache with the tree). If it
+    still holds ``tree``, they are kept. A reform that read the copy and then
+    put ``tree`` back can have written to ``tree`` itself; its views, and the
+    lender's, are kept then too (a known limit: ``refuse_unowned_tree``). If the
+    reform put another tree in place, the policy already caches views in a
+    cache of its own: taking the copy, setting ``parameters`` to another
+    tree and core's ``modify_parameters`` each give it an empty one, so the
+    lender's holds no view of that tree. The policy gets another empty cache
+    here, and the lender's is left as it is.
+    """
+    if isinstance(policy, SharedParameterPolicy) and tree_is_shared(tree):
+        if _tree_without_detaching(policy) is not tree:
+            policy._parameters_at_instant_cache = {}
+        return
+    cache = getattr(policy, "_parameters_at_instant_cache", None)
+    if cache:
+        cache.clear()
+
+
+OPEN_SERIES_CHECKS = "_open_series_checks"
+
+
+def _open_series_checks(policy) -> int:
+    """How many ``apply_refusing_series_writes`` calls are applying a reform to
+    ``policy`` right now.
+
+    The count is stored with ``policy``'s identity: core's ``clone`` and
+    ``copy`` copy a system's instance dictionary, and a copy taken while a
+    check is open must not inherit it.
+    """
+    owner, count = policy.__dict__.get(OPEN_SERIES_CHECKS, (None, 0))
+    return count if owner == id(policy) else 0
+
+
+def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
+    """Rebuild a built system's derived per-capita series after a reform.
+
+    Construction builds the series last, and ``modify_parameters`` rebuilds
+    them. Two other routes change parameters without either:
+    ``Reform.from_dict`` writes each value with ``Parameter.update``, and
+    ``Simulation.apply_reform`` calls a reform's ``apply`` on the system
+    directly. Both end here, after ``apply_refusing_series_writes`` has
+    checked the reform. Returns whether any series changed.
+
+    A system that borrows another system's tree (``SharedParameterPolicy``)
+    takes a private copy the first time a reform reads its parameters. One
+    that still holds the shared tree it held before the reform
+    (``tree_before``) read none, so changed none, and is left alone: reading
+    the tree to check would take the copy, which every structural reform a
+    simulation re-applies would then pay for. (A reform that read the copy
+    and then put ``tree_before`` back also holds it again, and its writes to
+    it after that are not seen here: ``refuse_unowned_tree``.) A tree put in
+    place of ``tree_before`` that this system did not put in place itself (a
+    copy-on-write clone, or a tree a ``modify_parameters`` call vetted) was
+    assigned by the reform, and may be another system's: it is refused before
+    any series is rebuilt (``refuse_unowned_tree``). The routes that apply a
+    reform refuse it as the reform returns; this is the last check before a
+    rebuild.
+
+    A tree put in place of ``tree_before`` also gets back every series
+    ``tree_before`` held that it lacks, whether or not an input reads it now.
+    A branch shares its parent's variable registry but can hold another tree,
+    so a series dropped from the branch's tree could later be read through an
+    input the parent points at it on the parent's tree.
+    """
+    if not getattr(policy, "_per_capita_uprating_built", False):
+        return False
+    tree = _tree_without_detaching(policy)
+    if (
+        isinstance(policy, SharedParameterPolicy)
+        and policy.shares_parameters
+        and (tree_before is None or tree is tree_before)
+    ):
+        if not isinstance(policy, CountryTaxBenefitSystem):
+            # A core ``Reform`` instance's class has no ``load_variable``
+            # hook, so point the inputs its reforms declare here.
+            _retarget_inputs_in_place(
+                policy, total_uprated_inputs(policy.variables, tree)
+            )
+        # A policyengine-us system's inputs were pointed at the per-capita
+        # series as they loaded (``load_variable``).
+        return False
+    if tree_before is not None and tree is not tree_before:
+        refuse_unowned_tree(policy, tree_before)
+    _own_retargeted_variables(policy)
+    # After construction, refresh only the series the tree holds, any an
+    # input already reads and, on a tree a reform put in place, any the
+    # replaced tree held: branches share this system's variables but not
+    # always its tree.
+    replaced = (
+        tree_before if tree_before is not None and tree is not tree_before else None
+    )
+    changed = add_per_capita_uprating(policy, add_missing=False, replaced=replaced)
+    if changed:
+        # Branches that adopt this tree hold this same cache, so empty it
+        # rather than replace it.
+        policy._parameters_at_instant_cache.clear()
+    return changed
+
+
+def refuse_supplied_instance_writes(policy) -> None:
+    """Raise if a supplied core ``Reform`` instance's own ``apply``, or that
+    of an instance it was built on, wrote a derived series: an assignment, a
+    removed ``derived_from`` mark or an unmarked node at a series' path
+    (``written_per_capita_series``).
+
+    Core builds such an instance before policyengine-us sees it, but each
+    instance keeps the system it was built from (its ``baseline``). So each
+    link of the chain is compared with its baseline's series as they are
+    now: a series that went stale because the instance reformed a total or
+    the population still equals its baseline's, and one rebuilt on an
+    earlier link is that link's starting point for the next. A series that
+    changed on a baseline after the instance was built (a reform applied to
+    it, or a rebuild) equals neither, so that instance is refused even if it
+    set no series; build it again on the baseline as it is now. A
+    simulation calls this on its copy of the supplied system before
+    anything rebuilds a series or applies its own reform;
+    ``refuse_direct_writes`` finds what ``Parameter.update`` marked.
+    """
+    node = policy
+    while True:
+        baseline = node.__dict__.get("baseline")
+        if baseline is None:
+            return
+        tree = _tree_without_detaching(node)
+        baseline_tree = _tree_without_detaching(baseline)
+        if tree is not None and baseline_tree is not None and tree is not baseline_tree:
+            written = written_per_capita_series(
+                tree, derived_per_capita_series(baseline_tree)
+            )
+            if written:
+                raise DerivedSeriesWriteError(written)
+        node = baseline
+
+
+def refresh_stale_per_capita_series(policy) -> bool:
+    """Rebuild a supplied system's derived series if they are out of date.
+
+    Core builds a ``Reform`` instance (``Reform.from_dict(...)(system)``) by
+    writing to a cloned tree without running any policyengine-us code, so the
+    series in that tree keep the values derived before the reform. A shared
+    tree is copied first, so the caller's system is never rewritten. Returns
+    whether the series were rebuilt.
+    """
+    if not getattr(policy, "_per_capita_uprating_built", False):
+        return False
+    refuse_direct_writes(_tree_without_detaching(policy))
+    if not stale_per_capita_series(policy.parameters):
+        # A supplied system can hold inputs on a national total that no
+        # ``load_variable`` hook saw (a core ``Reform`` instance's), or that
+        # loaded before the tree had the total's series.
+        left = _retarget_inputs_in_place(
+            policy,
+            total_uprated_inputs(policy.variables, _tree_without_detaching(policy)),
+        )
+        # It can also hold an input already pointed at a series its tree
+        # lacks: core applies a ``reform=`` passed with a core ``Reform``
+        # instance after this check first ran, and core's
+        # ``Reform.modify_parameters`` installs a copy of the instance's
+        # baseline tree.
+        missing = series_read_but_missing(
+            (variable.uprating for variable in policy.variables.values()),
+            _tree_without_detaching(policy),
+        )
+        if not left and not missing:
+            return False
+        # One whose total has no series yet gets it on a private copy. Only
+        # construction reaches here, before any branch shares this system.
+    if isinstance(policy, SharedParameterPolicy):
+        policy.detach_parameters()
+    _own_retargeted_variables(policy)
+    add_per_capita_uprating(policy)
+    policy._parameters_at_instant_cache.clear()
+    return True
+
+
+def _supplies_system(args, kwargs) -> bool:
+    """Whether a simulation's caller passed a ``tax_benefit_system`` of its own,
+    by keyword or in its first positional place."""
+    try:
+        bound = signature(CoreSimulation.__init__).bind_partial(None, *args, **kwargs)
+    except TypeError:
+        # Core rejects the arguments itself; this check need not.
+        return kwargs.get("tax_benefit_system") is not None
+    return bound.arguments.get("tax_benefit_system") is not None
+
+
+def dataset_extension_system(policy, reform, system_supplied, start_instant):
+    """The system that ages a single-year dataset to the years it stores.
+
+    It is the system the simulation runs on, with its reform, as core uses
+    for every later year (issue #10789). With no reform, that is the
+    simulation's own policy. With a reform and no supplied system,
+    ``_prepare_spm_system`` built the policy with the reform applied. With
+    both, it hands core a clone of the caller's system, and core applies the
+    reform only after it loads the dataset; so age the dataset on another
+    clone carrying the reform and the structural reforms its parameters turn
+    on, which the simulation applies after core.
+    """
+    if reform is None or not system_supplied:
+        return policy
+    extension = clone_spm_system(policy, copy_receipts=False)
+    # Core binds the simulation's own system only after it loads the data.
+    # Drop any binding the caller's system carries, as
+    # ``derive_reform_system`` does, so the reform reads no simulation here,
+    # as while ``CountryTaxBenefitSystem(reform=...)`` builds.
+    extension.__dict__.pop("simulation", None)
+    if isinstance(extension, CountryTaxBenefitSystem):
+        # Refuses keys, checks each member and rebuilds the series after each
+        # top-level member, as the simulation's own system does.
+        extension.apply_reform_set(reform)
+    else:
+        # A clone of a core ``Reform`` instance keeps that instance's class,
+        # whose ``apply_reform_set`` is core's and checks no series, member or
+        # whole, so check the reform's keys, then compare the series around
+        # all of it.
+        tree = _tree_without_detaching(extension)
+        refuse_series_keys(tree, reform)
+
+        def apply_on_own_tree():
+            extension.apply_reform_set(reform)
+            # Nor does core refuse a tree the reform put in place itself, so
+            # refuse it here, before the rebuild below.
+            refuse_unowned_tree(extension, tree)
+
+        apply_refusing_series_writes(extension, None, apply_on_own_tree)
+    structural = create_structural_reforms_from_parameters(
+        extension.parameters, start_instant
+    )
+    if structural is not None:
+        extension.apply_reform_set(structural)
+    # A clone of a core ``Reform`` instance keeps that instance's class, whose
+    # ``apply_reform_set`` is core's and rebuilds no series.
+    refresh_stale_per_capita_series(extension)
+    return extension
+
+
 system = CountryTaxBenefitSystem()
+# Every simulation without a system of its own borrows this tree
+# (``share_spm_policy`` marks it then); mark it now, so code that runs before
+# the first such simulation treats it as shared too.
+mark_tree_shared(system.parameters)
+
+
+_STATE_CODE_BACKFILL = ("state_code_str", "state_code")
+
+
+def _constructor_input_sources(columns):
+    """Dataset columns that supply an input through a constructor move.
+
+    Pre-response moves always run. Social Security uses a public component
+    as the reported source in the absence of its reported twin. Geography
+    backfills from strings only when no state code was supplied. The base
+    year keeps every supplied column, so the state code wins if present.
+    """
+    sources = set(PRE_RESPONSE_INPUTS)
+    sources.update(
+        component
+        for component in SOCIAL_SECURITY_COMPONENTS
+        if f"{component}_reported" not in columns
+    )
+    state_source, state_target = _STATE_CODE_BACKFILL
+    if state_target not in columns:
+        sources.add(state_source)
+    return sources
 
 
 def _move_inputs_to_pre_response_variables(simulation):
@@ -3386,7 +4040,7 @@ def _move_inputs_to_pre_response_variables(simulation):
         for known_period in holder.get_known_periods():
             array = holder.get_array(known_period)
             simulation.set_input(pre_response, known_period, array)
-            delete_input_values(holder, known_period)
+            holder.delete_arrays(known_period)
 
 
 def _sync_input_variables(simulation):
@@ -3402,8 +4056,7 @@ def _sync_input_variables(simulation):
     moved = (
         *PRE_RESPONSE_INPUTS,
         *PRE_RESPONSE_INPUTS.values(),
-        "state_code_str",
-        "state_code",
+        *_STATE_CODE_BACKFILL,
     )
 
     def holds_input(variable):
@@ -3446,8 +4099,12 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and remove inputs that exist only in the reform.
+    # restore those bindings and drop holders and inputs the baseline policy
+    # cannot use, as core does for the baseline it builds.
     rebuilt._rebind_holders()
+    # As core's own baseline, this one runs under another system than the
+    # simulation whose list of input variables it copied, so it keeps its own.
+    rebuilt.input_variables = list(rebuilt.input_variables)
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt
     # The rebuilt arm keeps that branch's policy and so its SPM provider.
@@ -3474,17 +4131,17 @@ def _backfill_state_code_from_str(simulation):
     does, encode the strings into ``state_code`` and drop the
     ``state_code_str`` arrays so derivation is canonical (``state_code_str``
     re-derives from ``state_code``). An explicitly set ``state_code`` always
-    wins, and datasets are unaffected because they carry ``state_fips`` rather
-    than ``state_code_str``.
+    wins. The same backfill runs for dataset and situation inputs.
     """
-    state_code = simulation.get_holder("state_code")
+    source, target = _STATE_CODE_BACKFILL
+    state_code = simulation.get_holder(target)
     if state_code.get_known_periods():
         # An explicit state_code (e.g. from a dataset or situation) wins.
         return
-    state_code_str = simulation.get_holder("state_code_str")
+    state_code_str = simulation.get_holder(source)
     for known_period in state_code_str.get_known_periods():
         array = state_code_str.get_array(known_period)
-        simulation.set_input("state_code", known_period, StateCode.encode(array))
+        simulation.set_input(target, known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)
 
 
@@ -4039,7 +4696,217 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
-class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
+def _check_calculated_uprating(policy, variable_name):
+    """Raise if ``variable_name`` uprates by a scoring-only series.
+
+    Reads the tree without the copy-on-write barrier, so it clones nothing.
+    Core sets ``uprating`` as a string; anything else is left to core.
+    """
+    uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+    if isinstance(uprating, str) and uprating:
+        check_no_scoring_only_uprating(
+            _tree_without_detaching(policy),
+            {f"Variable {variable_name}": uprating},
+        )
+
+
+def _check_ltci_uprating_before_writing(simulation, variable_name):
+    """Raise before ``set_input`` writes long-term care insurance income if
+    the variable uprates by a scoring-only series. The sync after the write
+    uprates later months by that path outside ``_calculate``, in a handler
+    that swallows every error, so the check runs first, leaving the input as
+    it was."""
+    if variable_name == "medicaid_ltss_long_term_care_insurance_income":
+        _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
+
+
+class ScoringOnlyUpratingCheck:
+    """Check a variable's ``uprating`` each time core's ``_calculate`` runs
+    for it.
+
+    Core reads ``uprating`` only in ``_calculate``, so this check holds
+    whatever registered the variable or set its ``uprating``. Registration
+    through ``CountryTaxBenefitSystem.load_variable`` is checked already, but
+    a core ``Reform`` instance, such as the one ``apply_reform`` returns for a
+    reform's import path, registers variables through core's own loader, and
+    a simulation accepts that system. The check runs as ``_calculate``
+    starts, so a holder or macro-cache read inside it is checked; a result
+    core's fast cache already holds is returned by ``calculate`` before
+    ``_calculate`` runs, unchecked, as for any change to a variable after
+    calculation.
+    Core's own simulation classes get the same check from
+    ``_install_scoring_only_uprating_check``.
+    """
+
+    def _calculate(self, variable_name, *args, **kwargs):
+        _check_calculated_uprating(self.tax_benefit_system, variable_name)
+        return super()._calculate(variable_name, *args, **kwargs)
+
+
+def _primes_tracing(simulation, policy, tree_before, error) -> bool:
+    """Whether a traced simulation should prime the tree a failed reform
+    left on ``policy`` in place of ``tree_before``.
+
+    Only a new tree needs a traced root of its own, and priming writes the
+    tracer onto the root of a tree ``policy`` holds alone
+    (``isolate_parameter_tracing``). So a new tree is primed only if
+    ``policy`` put it in place itself (``holds_own_tree``) or it is marked
+    shared, which priming copies first; a tree the reform put there may be
+    another system's, and is left alone. Wait for the outermost reform's
+    ownership check. Skip priming on a foreign-tree refusal so the tracing
+    lookup cannot replace it.
+    """
+    if (
+        not getattr(simulation, "trace", False)
+        or isinstance(error, ForeignParameterTreeError)
+        or _open_series_checks(policy)
+    ):
+        return False
+    tree = _tree_without_detaching(policy)
+    return tree is not tree_before and (
+        holds_own_tree(policy, tree) or tree_is_shared(tree)
+    )
+
+
+class PerCapitaReformMixin:
+    """Check and rebuild the derived per-capita series around each reform a
+    simulation applies.
+
+    A simulation's bases list it after ``SPMSimulationMixin``, so it runs
+    inside the window in which a reform reaches a shared tree only through a
+    private copy, and before ``SPMSimulationMixin`` hands that copy to the
+    branches sharing the tree (``_adopt_detached_parameters``): a refused
+    reform reaches no branch's tree. Its changes to variables reach every
+    simulation sharing the variable registry, as any reform's do. Core applies each member of a tuple through
+    ``apply_reform`` again, so each member is checked, and the series rebuilt,
+    as it applies.
+
+    Core binds the holders to the system and clears cached results only after
+    a reform's ``apply`` returns, and ``SPMSimulationMixin`` primes a traced
+    simulation's new parameter root and rebinds the holders after that. A
+    reform that fails once it has begun, refused or for another reason, skips
+    some or all of these, though it keeps what it applied
+    (``apply_refusing_series_writes``). So it is followed by the same steps,
+    and the simulation calculates under the policy it keeps rather than
+    return results computed before the reform. That is no reason to keep
+    using it, and a simulation refused for a tree its system did not build
+    (``ForeignParameterTreeError``) still holds that tree: discard it. A
+    reform that put such a tree in place and then failed for its own reason
+    is refused for it too, with its own error as the cause, whether or not
+    the system's series are built.
+    """
+
+    def apply_reform(self, reform):
+        # Core refuses a read-only simulation before it changes anything;
+        # refuse it before the failure steps below could change it.
+        refuse_on_read_only(self, "apply_reform")
+        policy = self.tax_benefit_system
+        tree = _tree_without_detaching(policy)
+        if isinstance(reform, tuple):
+            # Refuse a reform dictionary in any member by key before any
+            # member applies. Core then applies each member through this
+            # method, which checks it and rebuilds the series after it, so a
+            # later member reads the series an earlier one moved.
+            refuse_series_keys(tree, reform)
+            try:
+                return super().apply_reform(reform)
+            except Exception as error:
+                # A failed member primes tracing only for a tree it put in
+                # place itself; an earlier member can have put one there.
+                isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
+                if isolate_tracing is not None and _primes_tracing(
+                    self, policy, tree, error
+                ):
+                    isolate_tracing()
+                raise
+        # Called from inside another reform's ``apply``: leave the series to
+        # whatever applies that reform, as ``apply_reform_set`` does.
+        within_reform = _open_series_checks(policy) > 0
+        apply = super().apply_reform
+        applied = []
+
+        def apply_once():
+            applied.append(True)
+            result = apply(reform)
+            # A tree the reform put in place itself may be another system's:
+            # refuse it before any series is rebuilt on it, inside the check
+            # so the failure steps below run.
+            refuse_unowned_tree(policy, tree)
+            return result
+
+        try:
+            apply_refusing_series_writes(policy, reform, apply_once)
+        except Exception as error:
+            if applied:
+                self._bind_to_tax_benefit_system()
+                self._invalidate_all_caches()
+                try:
+                    if not within_reform and not getattr(
+                        policy, "_per_capita_uprating_built", False
+                    ):
+                        # The failure refresh checks ownership on a built
+                        # policy. Check other policies before tracing can
+                        # read a marked tree and detach its own copy.
+                        refuse_tree_after_failure(
+                            error, refuse_unowned_tree, policy, tree
+                        )
+                    isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
+                    if isolate_tracing is not None and _primes_tracing(
+                        self, policy, tree, error
+                    ):
+                        isolate_tracing()
+                finally:
+                    rebind_holders = getattr(self, "_rebind_holders", None)
+                    if rebind_holders is not None:
+                        rebind_holders()
+            raise
+        if not within_reform:
+            # Core calls the reform's ``apply`` on this simulation's system
+            # directly, so a dict reform never reaches ``modify_parameters``.
+            refresh_per_capita_series_after_reform(policy, tree)
+
+
+def _series_before_core_replay(policy, reform, system_supplied):
+    """The tree of a supplied system, and a copy of its series, before core's
+    ``Simulation`` applies ``reform`` to it, if that system's
+    ``apply_reform_set`` is core's (a core ``Reform`` instance) and so checks
+    nothing; else None.
+
+    A reform dictionary anywhere in ``reform`` that names a derived series is
+    refused here, before any of ``reform`` applies. ``policy`` is the copy
+    ``_prepare_spm_system`` made of the caller's system, so the refusal
+    changes nothing the caller holds."""
+    if (
+        not system_supplied
+        or reform is None
+        or isinstance(policy, CountryTaxBenefitSystem)
+    ):
+        return None
+    tree = _tree_without_detaching(policy)
+    refuse_series_keys(tree, reform)
+    return tree, per_capita_series_state(tree)
+
+
+def _refuse_series_written_in_core_replay(policy, before) -> None:
+    """Raise if core's application of a reform to a supplied core ``Reform``
+    instance wrote a derived series (``_series_before_core_replay``). A tree
+    the reform put in place itself is refused as it applies
+    (``SharedParameterPolicy.apply_reform_set``)."""
+    if before is None:
+        return
+    tree, state = before
+    written = _written_series(policy, tree, state)
+    if written:
+        raise DerivedSeriesWriteError(written)
+
+
+class Simulation(
+    ScoringOnlyUpratingCheck,
+    TobCalculationMixin,
+    SPMSimulationMixin,
+    PerCapitaReformMixin,
+    CoreSimulation,
+):
     """
     A simulation of the tax-benefit system for the United States,
     defined against the base simulation class in the -core package.
@@ -4067,20 +4934,37 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
-        args, kwargs = self._prepare_spm_system(
-            args, kwargs, kwargs.pop("spm", None), start_instant
-        )
+        spm = kwargs.pop("spm", None)
+        system_supplied = _supplies_system(args, kwargs)
+        args, kwargs = self._prepare_spm_system(args, kwargs, spm, start_instant)
+        if system_supplied:
+            refuse_supplied_instance_writes(kwargs["tax_benefit_system"])
         validate_section_911_batch_inputs(
             kwargs.get("situation"),
             kwargs.get("default_input_period") or self.default_input_period,
         )
+        if system_supplied and kwargs.get("reform") is not None:
+            # Core applies the reform to this copy of the caller's system
+            # below, and the reform may read a per-capita series, so rebuild
+            # any stale series first, as ``Microsimulation`` does. Core builds
+            # a ``Reform`` instance without updating them.
+            refresh_stale_per_capita_series(kwargs["tax_benefit_system"])
+        replay_before = _series_before_core_replay(
+            kwargs["tax_benefit_system"], kwargs.get("reform"), system_supplied
+        )
         super().__init__(*args, **kwargs)
+        _refuse_series_written_in_core_replay(self.tax_benefit_system, replay_before)
 
         reform = create_structural_reforms_from_parameters(
             self.tax_benefit_system.parameters, start_instant
         )
         if reform is not None:
             self.apply_reform(reform)
+        if system_supplied:
+            # A supplied core ``Reform`` instance was built, and has any reform
+            # passed with it applied, by core code that rebuilds no series, so
+            # check them here: years with no stored input uprate on them.
+            refresh_stale_per_capita_series(self.tax_benefit_system)
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
@@ -4095,6 +4979,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -4294,12 +5179,9 @@ def _ltci_set_input_per_person(
 
     bn = simulation.branch_name
 
-    try:
-        from policyengine_core.holders.helpers import (
-            get_stored_input as _core_get_stored_input,
-        )
-    except ImportError:
-        _core_get_stored_input = None
+    from policyengine_core.holders.helpers import (
+        get_stored_input as _core_get_stored_input,
+    )
 
     def _own_branch_input_periods(holder_obj, b_name):
         refresh_only = getattr(holder_obj, "_ltss_formula_refresh_only", ())
@@ -4321,9 +5203,8 @@ def _ltci_set_input_per_person(
                         and (b_name, sp) not in refresh_only
                         and not (callable(is_der) and is_der(sp, b_name))
                     ):
-                        if _core_get_stored_input is not None:
-                            if _core_get_stored_input(holder_obj, sp, b_name) is None:
-                                continue
+                        if _core_get_stored_input(holder_obj, sp, b_name) is None:
+                            continue
                         out_ps.add(sp)
         if not used_storage:
             if b_name == "default":
@@ -4336,21 +5217,7 @@ def _ltci_set_input_per_person(
         return out_ps
 
     def _own_branch_input_array(holder_obj, p_in, b_name):
-        if _core_get_stored_input is not None:
-            return _core_get_stored_input(holder_obj, p_in, b_name)
-        for storage in (
-            getattr(holder_obj, "_memory_storage", None),
-            getattr(holder_obj, "_disk_storage", None),
-        ):
-            if storage is None:
-                continue
-            is_der = getattr(storage, "is_derived", None)
-            if callable(is_der) and is_der(p_in, b_name):
-                continue
-            arr = storage.get(p_in, b_name)
-            if arr is not None:
-                return arr
-        return None
+        return _core_get_stored_input(holder_obj, p_in, b_name)
 
     after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
     sub_months = []
@@ -4690,6 +5557,9 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     # set_input, matching Core's natural carry-forward and uprating on isolated rows.
     ltci_key = "medicaid_ltss_long_term_care_insurance_income"
     if variable_name == ltci_key:
+        # The sync below uprates by the variable's ``uprating`` and swallows
+        # every error; ``set_input`` checked that path before writing
+        # (``_check_ltci_uprating_before_writing``).
         try:
             import numpy as np
 
@@ -4822,6 +5692,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                         ltci_v.uprating,
                                         src_p.start,
                                         lp.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                                     if (
                                         can_upr
@@ -5294,6 +6165,7 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
                         ltci_v.uprating,
                         kp.start,
                         period.start,
+                        user=f"Variable {ltci_v.name}",
                     )
                     out = np.where(
                         take, np.asarray(kp_vals, dtype=np.float64) * fac, out
@@ -6051,7 +6923,13 @@ def _is_hdfstore_format(file_path):
         return False
 
 
-class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulation):
+class Microsimulation(
+    ScoringOnlyUpratingCheck,
+    TobCalculationMixin,
+    SPMSimulationMixin,
+    PerCapitaReformMixin,
+    CoreMicrosimulation,
+):
     """
     A microsimulation of the tax-benefit system for the United States,
     defined against the base microsimulation class in the -core package.
@@ -6067,19 +6945,30 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         set it when a reform's parameter turns on outside those dates.
         dataset_end_year(int | None): Optional; The final year to create when
         automatically extending an entity-level single-year dataset. Defaults
-        to the latest supported economic-assumption year. This option applies
-        only to the default dataset, entity-level HDFStore paths, and
-        USSingleYearDataset instances.
+        to the last year of the shipped ``gov.bls.cpi.cpi_u`` file. If a
+        reform makes an uprating index zero in that year and nonzero later,
+        storage can continue through recovery, at most ten years on, so
+        later years uprate from a nonzero year. The extension checks each
+        added year for more recoveries within the same ten-year limit.
+        An undefined index or a finite zero that cannot recover within the
+        limit stops added storage only for the columns aged on that index.
+        Added years store population identifiers, memberships and roles with
+        their base-year values. They age inputs and constructor sources as
+        requested years do, including pre-response aggregates, legacy Social
+        Security components without a reported twin, and ``state_code_str``
+        when a state code was not supplied. Other formula columns, such as
+        ``rent``, are left to their formulas. This option applies only to the
+        default dataset, entity-level HDFStore paths, and USSingleYearDataset
+        instances.
     """
 
     default_tax_benefit_system = CountryTaxBenefitSystem
     default_tax_benefit_system_instance = system
     default_dataset = DEFAULT_DATASET
-    # Microdata stays in its base year: core labels a dataset without its own
-    # year with the default input period, and values are not uprated for it.
-    default_dataset_year = _DEFAULT_TIME_PERIOD
     default_role = "member"
     default_calculation_period = _DEFAULT_TIME_PERIOD
+    # Microdata stays in its base year: core labels a dataset without its own
+    # year with the default input period, and values are not uprated for it.
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
@@ -6089,9 +6978,30 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             "start_instant", DEFAULT_START_DATE
         )
         dataset_end_year: int | None = kwargs.pop("dataset_end_year", None)
-        args, kwargs = self._prepare_spm_system(
-            args, kwargs, kwargs.pop("spm", None), start_instant
-        )
+        spm = kwargs.pop("spm", None)
+        system_supplied = _supplies_system(args, kwargs)
+        args, kwargs = self._prepare_spm_system(args, kwargs, spm, start_instant)
+        if system_supplied:
+            refuse_supplied_instance_writes(kwargs["tax_benefit_system"])
+        if system_supplied:
+            refresh_stale_per_capita_series(kwargs["tax_benefit_system"])
+
+        def extend(single):
+            """Age ``single`` on the system this simulation runs on."""
+            from policyengine_us.data.economic_assumptions import (
+                extend_single_year_dataset,
+            )
+
+            return extend_single_year_dataset(
+                single,
+                end_year=dataset_end_year,
+                system=dataset_extension_system(
+                    kwargs["tax_benefit_system"],
+                    kwargs.get("reform"),
+                    system_supplied,
+                    start_instant,
+                ),
+            )
 
         dataset = kwargs.get("dataset")
         # Only the build this model version chose for itself is content-checked
@@ -6104,8 +7014,6 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             # variable-centric loader.
             dataset = self.default_dataset
             kwargs["dataset"] = dataset
-        if dataset is not None and isinstance(dataset, str) and "cps_2023" in dataset:
-            self.default_input_period = 2023
 
         # Dataset interception for entity-level HDFStore format.
         #
@@ -6121,25 +7029,14 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
                 # shipped default is certified by DEFAULT_DATASET_SHA256.
                 _verify_default_dataset(local_path)
             if _is_hdfstore_format(local_path):
-                from policyengine_us.data.economic_assumptions import (
-                    extend_single_year_dataset,
-                )
-
-                single = USSingleYearDataset(file_path=local_path)
-                multi = extend_single_year_dataset(single, end_year=dataset_end_year)
-                kwargs["dataset"] = multi
+                kwargs["dataset"] = extend(USSingleYearDataset(file_path=local_path))
             elif dataset_end_year is not None:
                 raise ValueError(
                     "dataset_end_year applies only to entity-level "
                     "single-year datasets."
                 )
         elif isinstance(dataset, USSingleYearDataset):
-            from policyengine_us.data.economic_assumptions import (
-                extend_single_year_dataset,
-            )
-
-            multi = extend_single_year_dataset(dataset, end_year=dataset_end_year)
-            kwargs["dataset"] = multi
+            kwargs["dataset"] = extend(dataset)
         elif dataset_end_year is not None:
             raise ValueError(
                 "dataset_end_year applies only to entity-level single-year datasets."
@@ -6147,19 +7044,26 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         # USMultiYearDataset instances are already extended and pass
         # through to core unchanged.
 
+        replay_before = _series_before_core_replay(
+            kwargs["tax_benefit_system"], kwargs.get("reform"), system_supplied
+        )
         super().__init__(*args, **kwargs)
+        _refuse_series_written_in_core_replay(self.tax_benefit_system, replay_before)
 
         reform = create_structural_reforms_from_parameters(
             self.tax_benefit_system.parameters, start_instant
         )
         if reform is not None:
             self.apply_reform(reform)
+        if system_supplied:
+            # A supplied core ``Reform`` instance was built, and has any reform
+            # passed with it applied, by core code that rebuilds no series, so
+            # check them here: years with no stored input uprate on them.
+            refresh_stale_per_capita_series(self.tax_benefit_system)
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
-        # Datasets carry state_fips, so this only fires for situations that
-        # explicitly supply state_code_str.
+        # Geography backfill for datasets or situations with state_code_str.
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
@@ -6170,6 +7074,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -6398,6 +7303,45 @@ def _install_ltss_core_delete_hook():
 
 
 _install_ltss_core_delete_hook()
+
+
+def _is_us_system(system):
+    """Whether ``system`` is this package's system or a core ``Reform`` of one."""
+    while isinstance(system, CoreReform):
+        system = system.baseline
+    return isinstance(system, CountryTaxBenefitSystem)
+
+
+def _install_scoring_only_uprating_check():
+    """Check ``uprating`` on core's own simulation classes too.
+
+    Core's ``SimulationBuilder`` (which the YAML test runner uses), its
+    ``Simulation`` and ``Microsimulation`` and ``IndividualSim`` calculate a
+    US system, or a core ``Reform`` of one, without
+    ``ScoringOnlyUpratingCheck``. This runs the same check for them, and
+    skips this package's classes, which run it already. Installed after the
+    package's other ``_calculate`` patches, so it runs before them.
+    """
+    original = CoreSimulation._calculate
+    if getattr(original, "_checks_scoring_only_uprating", False):
+        return
+
+    @wraps(original)
+    def _calculate(self, variable_name, *args, **kwargs):
+        if not isinstance(self, ScoringOnlyUpratingCheck):
+            policy = self.tax_benefit_system
+            uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+            # Most variables have no uprating: test the system only for one
+            # that does, since this runs on every fresh calculation.
+            if isinstance(uprating, str) and uprating and _is_us_system(policy):
+                _check_calculated_uprating(policy, variable_name)
+        return original(self, variable_name, *args, **kwargs)
+
+    _calculate._checks_scoring_only_uprating = True
+    CoreSimulation._calculate = _calculate
+
+
+_install_scoring_only_uprating_check()
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated
