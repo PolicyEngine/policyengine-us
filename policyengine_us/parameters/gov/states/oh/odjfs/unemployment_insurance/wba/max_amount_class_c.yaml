@@ -1,0 +1,22 @@
+description: Ohio limits the weekly benefit amount for dependency class C to this amount under the Unemployment Insurance program.
+
+values:
+  # 2025 amount published in the LSC Greenbook. ORC 4141.30(B)(3)
+  # uprates it by the statewide average weekly wage growth, rounded down.
+  # 2026: floor(810 * 1280 / 1230) = 842, below the statutory 66 2/3% ceiling.
+  2025-12-28: 842
+  # 2027 derived from the published BWC statewide wage and the same formula:
+  # floor(842 * 1330 / 1280) = 874, below the statutory ceiling.
+  2026-12-27: 874
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Ohio UI class C maximum weekly benefit
+  reference:
+    - title: Ohio Revised Code 4141.30(B)(3), (5) and (E)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: Ohio BWC Compensation Rates, revised November 18, 2026
+      href: https://dam.assets.ohio.gov/image/upload/info.bwc.ohio.gov/forms/comprates.pdf#page=1
+    - title: Ohio Legislative Service Commission FY 2026-27 ODJFS Greenbook, as enacted
+      href: https://www.lsc.ohio.gov/assets/legislation/136/hb96/en0/files/hb96-jfs-greenbook-as-enacted-136th-general-assembly.pdf#page=26

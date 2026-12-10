@@ -1,0 +1,77 @@
+# Ohio Revised Code 4141.29(B) and 4141.30(D).
+# $30,000/30 * 0.5 = $500 WBA; maximum benefit is 26 * $500 = $13,000.
+
+# No weeks claimed -> zero, not negative.
+- name: No claimed weeks
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    weeks_unemployed: 0
+  output:
+    oh_ui: 0
+
+# First week is unpaid: max(1 - 1, 0) * 500 = $0.
+- name: Waiting week
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    weeks_unemployed: 1
+  output:
+    oh_ui: 0
+
+# Two claims less one waiting week -> 1 * $500 = $500.
+- name: First paid week
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    weeks_unemployed: 2
+  output:
+    oh_ui: 500
+
+# 27 claims less one waiting week = 26; 26 * $500 = $13,000.
+- name: Exactly maximum benefit
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    weeks_unemployed: 27
+  output:
+    oh_ui: 13_000
+
+# min(26, 28 - 1) * $500 = $13,000.
+- name: Above maximum benefit
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    weeks_unemployed: 28
+  output:
+    oh_ui: 13_000
+
+# No wages supplied: zero, even with claimed weeks.
+- name: Default wage inputs are inert
+  period: 2026
+  input:
+    state_code: OH
+    weeks_unemployed: 10
+  output:
+    oh_ui: 0
+
+# Non-OH state -> state eligibility gate -> zero.
+- name: Out-of-state claimant
+  period: 2026
+  input:
+    state_code: IN
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    weeks_unemployed: 28
+  output:
+    oh_ui: 0

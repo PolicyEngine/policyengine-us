@@ -1,0 +1,63 @@
+from policyengine_us.model_api import *
+
+
+class oh_ui_dependents_count(Variable):
+    value_type = int
+    entity = Person
+    label = "Ohio unemployment insurance dependents count"
+    unit = "dependent"
+    definition_period = YEAR
+    reference = (
+        "https://codes.ohio.gov/ohio-revised-code/section-4141.30",
+        "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Dependency_Status_Final.pdf#page=2",
+    )
+    defined_for = StateCode.OH
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.oh.odjfs.unemployment_insurance
+        tax_unit = person.tax_unit
+        # § 4141.30(E)(1): use tax-unit dependent status to approximate
+        # children receiving majority support at the start of a claim.
+        # Include adults with permanent and total disabilities.
+        dependent_child = tax_unit.members("is_tax_unit_dependent", period) & (
+            (tax_unit.members("age", period) < p.dependents.child_age_limit)
+            | tax_unit.members("is_permanently_and_totally_disabled", period)
+        )
+        is_parent = person("is_tax_unit_head", period) | person(
+            "is_tax_unit_spouse", period
+        )
+        dependent_children = where(is_parent, tax_unit.sum(dependent_child), 0)
+
+        # § 4141.30(E)(2): cohabiting spouse with weekly income no greater
+        # than one-fourth of claimant AWW. Annual market income / 52
+        # approximates the spouse's income in the prior 90 days and
+        # low income proxies majority support by the claimant.
+        marital_unit = person.marital_unit
+        annual_income = person("market_income", period)
+        spouse_weekly_income = (marital_unit.sum(annual_income) - annual_income) / 52
+        average_weekly_wage = person("oh_ui_average_weekly_wage", period)
+        dependent_spouse = (marital_unit.nb_persons() == 2) & (
+            spouse_weekly_income
+            <= average_weekly_wage * p.dependents.spouse_income_share
+        )
+        dependents = dependent_children + dependent_spouse
+
+        # § 4141.30(E)(3): only one spouse may qualify above class A if
+        # benefit years overlap. Treat two eligible claimants with positive
+        # weeks unemployed in the same model year as overlapping. Allocate
+        # the dependency preference to the claimant with greater AWW
+        # (member order breaks ties) among those genuinely benefiting.
+        claims_with_preference = (
+            person("oh_ui_monetarily_eligible", period)
+            & (person("weeks_unemployed", period) > 0)
+            & (dependents > 0)
+            & (
+                np.floor(average_weekly_wage * p.wba.replacement_rate)
+                > p.wba.max_amount_class_a
+            )
+        )
+        preferred = (
+            person.get_rank(marital_unit, -average_weekly_wage, claims_with_preference)
+            == 0
+        )
+        return where(claims_with_preference & ~preferred, 0, dependents)
