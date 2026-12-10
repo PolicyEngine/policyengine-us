@@ -271,3 +271,91 @@
         al_ui_partial_weekly_benefit: 275
         # payable_weeks = 10. Annual = 275 * 10 = 2,750.
         al_ui: 2_750
+
+- name: 2026 Alabama UI excludes weeks failing non-monetary eligibility
+  # Ala. Code §§ 25-4-77(a)(3), (5) and 25-4-78.
+  # https://labor.alabama.gov/docs/guides/uc_brr.pdf#page=10
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unavailable:
+        age: 30
+        al_ui_high_quarter_wages: 10_000
+        al_ui_second_high_quarter_wages: 10_000
+        al_ui_base_period_wages: 40_000
+        al_ui_quarters_with_wages: 4
+        al_ui_weekly_earnings: 0
+        weeks_unemployed: 15
+        # Unable to work throughout the claim, with no applicable exception.
+        al_ui_non_monetarily_eligible_weeks: 0
+      temporarily_unavailable:
+        age: 30
+        al_ui_high_quarter_wages: 10_000
+        al_ui_second_high_quarter_wages: 10_000
+        al_ui_base_period_wages: 40_000
+        al_ui_quarters_with_wages: 4
+        al_ui_weekly_earnings: 0
+        weeks_unemployed: 15
+        # Cannot work during five weeks; meets all conditions in ten weeks.
+        al_ui_non_monetarily_eligible_weeks: 10
+      unspecified_eligibility:
+        age: 30
+        al_ui_high_quarter_wages: 10_000
+        al_ui_second_high_quarter_wages: 10_000
+        al_ui_base_period_wages: 40_000
+        al_ui_quarters_with_wages: 4
+        al_ui_weekly_earnings: 0
+        weeks_unemployed: 15
+        # An omitted input retains the existing eligibility assumption.
+    households:
+      household:
+        members: [unavailable, temporarily_unavailable, unspecified_eligibility]
+        state_code: AL
+  output:
+    people:
+      unavailable:
+        al_ui_monetarily_eligible: true
+        al_ui_weekly_benefit_amount: 275
+        al_ui: 0
+      temporarily_unavailable:
+        al_ui_monetarily_eligible: true
+        al_ui_weekly_benefit_amount: 275
+        # Ten eligible weeks less the waiting week: 9 * $275 = $2,475.
+        al_ui: 2_475
+      unspecified_eligibility:
+        al_ui_monetarily_eligible: true
+        al_ui_weekly_benefit_amount: 275
+        # Fifteen assumed eligible weeks less the waiting week: 14 * $275.
+        al_ui: 3_850
+
+- name: 2026 Alabama UI includes qualifying weeks in approved training
+  # Ala. Code § 25-4-77(a)(3)(a) excepts approved training from the
+  # availability requirement, so eligible claim weeks need not be job-search weeks.
+  # https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2022RS/PrintFiles/SB224-Enr.pdf#page=3
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        al_ui_high_quarter_wages: 10_000
+        al_ui_second_high_quarter_wages: 10_000
+        al_ui_base_period_wages: 40_000
+        al_ui_quarters_with_wages: 4
+        al_ui_weekly_earnings: 0
+        weeks_unemployed: 0
+        # Claimant has an approved training/work-search waiver and meets the
+        # other eligibility conditions for five weeks.
+        al_ui_non_monetarily_eligible_weeks: 5
+    households:
+      household:
+        members: [claimant]
+        state_code: AL
+  output:
+    people:
+      claimant:
+        al_ui_monetarily_eligible: true
+        al_ui_weekly_benefit_amount: 275
+        # (5 qualifying weeks - 1 waiting week) * $275 = $1,100.
+        al_ui: 1_100
