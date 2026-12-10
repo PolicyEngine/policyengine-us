@@ -1,0 +1,20 @@
+description: Georgia disregards this amount of weekly gross earnings when calculating partial benefits under the Unemployment Insurance program.
+
+values:
+  2023-07-08: 50
+
+metadata:
+  label: Georgia UI weekly earnings disregard
+  unit: currency-USD
+  period: week
+  reference:
+    - title: "O.C.G.A. § 34-8-193(e)"
+      href: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=70
+    - title: Georgia Department of Labor Unemployment Insurance Claimant Handbook
+      href: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=20
+    - title: "Georgia Department of Labor Individuals FAQs — Unemployment Insurance"
+      href: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+    - title: "Georgia Rule 300-2-1-.01"
+      href: https://rules.sos.ga.gov/gac/300-2-1
+    - title: "Georgia June 2023 Monthly Bulletin"
+      href: https://rules.sos.ga.gov/Download_pdf.aspx?dept=Bulletins&pdf=2023-06+Georgia+Monthly+Bulletin+for+June+2023&st=GASOS#page=58
