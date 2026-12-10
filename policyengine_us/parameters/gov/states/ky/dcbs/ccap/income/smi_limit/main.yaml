@@ -2,24 +2,31 @@ description: Kentucky limits gross monthly income to this amount, by family size
 2:
   2023-10-01: 4_217
   2025-10-01: 4_862
+  2026-10-01: 5_016
 3:
   2023-10-01: 5_210
   2025-10-01: 6_005
+  2026-10-01: 6_196
 4:
   2023-10-01: 6_202
   2025-10-01: 7_149
+  2026-10-01: 7_376
 5:
   2023-10-01: 7_194
   2025-10-01: 8_293
+  2026-10-01: 8_556
 6:
   2023-10-01: 8_186
   2025-10-01: 9_437
+  2026-10-01: 9_736
 7:
   2023-10-01: 8_372
   2025-10-01: 9_651
+  2026-10-01: 9_958
 8:
   2023-10-01: 8_559
   2025-10-01: 9_866
+  2026-10-01: 10_179
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
@@ -36,3 +43,9 @@ metadata:
       href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2
     - title: 922 KAR 2:160 Section 9(5) — 85% of Kentucky SMI (42 U.S.C. 9858c(c)(2)(N))
       href: https://apps.legislature.ky.gov/services/karmaservice/documents/10239/ToPDF?markup=false#page=10
+    - title: 922 KAR 2:160 Section 8(1) — 85% of Kentucky SMI (p. 7)
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7
+    - title: HHS FY 2027 State Median Income, Attachment 4 (pp. 2–4)
+      href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=2
+    - title: Kentucky Operations Manual, Volume 8, MS 2505, Child Care Income Limits (effective October 1, 2026)
+      href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=33
