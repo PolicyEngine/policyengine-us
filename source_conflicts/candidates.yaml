@@ -17724,6 +17724,35 @@ candidates:
     wv_dependent_exemption_reform.py). The repeal reform gives it to every claimable filer, since it repeals the
     dependent exemptions (repeal_state_dependent_exemptions.py). 16(d) applies to taxable years beginning after December
     31, 1986. Returns whose dependents add exemptions are a separate item (us-wv:claimable-filer-exemption-with-dependents).'
+- id: us-wv:ui-part-time-employment-earnings-reduction
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does West Virginia reduce a claimant's weekly benefit by wages over $60 from part-time employment the claimant accepts while receiving benefits, when those wages are less than the weekly benefit rate?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1d(g), Enrolled Committee Substitute for SB 841 (2024), PDF page 9; effective July 1, 2024 under §21A-6-1d(k), PDF page 10
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9
+  - kind: statute
+    citation: W. Va. Code §21A-6-11
+    url: https://code.wvlegislature.gov/21A-6-11/
+  - kind: guidance
+    citation: WorkForce West Virginia, Claimant Frequently Asked Questions, How does working affect my benefits?
+    url: https://workforcewv.org/unemployment-insurance-benefits/unemployment-resources/frequently-asked-questions/
+  readings:
+    statute: Section 21A-6-1d(g) says individuals receiving benefits who "accept part-time employment for which the wages are less than his or her weekly benefit rate, shall continue to receive unemployment benefits without reduction for those wages for the duration of his or her benefits period." Section 21A-6-11 reduces the weekly benefit rate by the part of wages from any source that is "in excess of $60".
+    other: The FAQ says "Earnings over $60 are deducted dollar for dollar from your weekly benefit amount." Its answer on part-time jobs asks only that claimants report gross earnings each week and gives no exception for accepted part-time work.
+  example: A claimant with $30,000 of base-period wages in four quarters has a $317 weekly benefit. If the claimant accepts a part-time job paying $300 a week, the statute pays $317 and the FAQ's rule pays $317 - ($300 - $60) = $77, a difference of $240 a week.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_accepted_part_time_employment.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: ruled
+  note: The claimant's source of earnings is not in PolicyEngine's data, so wv_ui_accepted_part_time_employment is a direct input that defaults to false. By default the model applies the §21A-6-11 reduction to all weekly earnings, as the FAQ describes, and it applies §21A-6-1d(g) when a user sets the input. The input has no date gate, so the code would apply §21A-6-1d(g) before July 1, 2024 if a user set it for an earlier period. DOL's Significant Provisions, July 2026, reads the statute the same way in footnote 9 to West Virginia's $60 earnings disregard ("For part-time employment there is no deduction if wages earned are less than the WBA."). Cases 8 and 9 in wv_ui_weekly_payable.yaml and integration case 3 test the statute's reading.
 - id: us-wy:ccap-continuing-eligibility-employment-condition
   program: child-care-assistance
   years:
