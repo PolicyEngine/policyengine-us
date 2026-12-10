@@ -19,9 +19,10 @@ the cap test lifts the maximum benefit amount.
    zeroes every quarter-wage input, and base-period hours where HOURS_ROUTES
    names an hours route that needs no high-quarter wages; it keeps base-period
    wages, quarter counts and other hours as the fixture sets them. A second
-   case raises base-period wages; inputs of taxable wages keep the fixture's
-   values, since taxable wages cannot exceed the taxable wage base, while total
-   wages rise. The test checks for zero payment, not ineligibility: the
+   case raises total base-period wages while holding supplied taxable wages at
+   the fixture's values. A base period can span two calendar years, so its
+   aggregate taxable wages can exceed one year's taxable wage base. The test
+   checks for zero payment, not ineligibility: the
    Missouri and Utah models can stay eligible but pay nothing.
    KNOWN_HIGH_QUARTER_DEFECTS lists the cases that still pay, with the reason.
    Those cases raise KnownPositivePayment and are strict expected failures, so
@@ -32,19 +33,25 @@ the cap test lifts the maximum benefit amount.
    non-finite, or rises as weekly earnings rise. Earnings run in steps of 1%
    of the weekly benefit amount up to three times it, a cent either side of
    it, five times it, and fixed amounts with fractional cents. Zero earnings
-   must pay, the highest earnings must pay nothing, and some earnings must pay
-   strictly between nothing and the zero-earnings payment, unless
-   HOURS_BASED_REDUCTIONS names the program. The weekly amount is checked
-   because a claim that reaches its dollar cap keeps the annual benefit flat
-   while the weekly amount moves. The invariant needs no dependents: the
-   Maine and Massachusetts models pay a dependency allowance for each week
-   paid until the regular balance runs out, so with dependents a reduced
-   weekly payment can stretch the balance over more weeks and raise the
-   annual total.
+   must pay, both amounts must be zero at the highest earnings, and some
+   earnings must pay strictly between nothing and the zero-earnings payment.
+   That last check uses the weekly amount where the program has one, because
+   a claim that reaches its dollar cap keeps the annual benefit flat while
+   the weekly amount moves. New York's weekly payable amount must also equal
+   its weekly benefit rate less earnings above the partial benefit credit,
+   and never less than zero; the credit is the greater of half that rate and
+   $100, rounded up to a whole dollar (Labor Law §§ 525 and 590(5)(c)). The
+   model still applies hours tiers, so New York raises
+   KnownNewYorkEarningsDefect, a strict expected failure until the model is
+   rebuilt. The invariant needs no dependents: the Maine and Massachusetts
+   models pay a dependency allowance for each week paid until the regular
+   balance runs out, so with dependents a reduced weekly payment can stretch
+   the balance over more weeks and raise the annual total.
 5. Hours worked. Where a program has a weekly-hours input, the weekly payable
    amount is never negative or non-finite, never rises with hours, is
-   positive at zero hours and zero at 168 hours. A program that
-   HOURS_BASED_REDUCTIONS names must pay a reduced amount at some hours.
+   positive at zero hours and zero at 168 hours. New York is left out:
+   NYSDOL no longer bases partial benefits on hours worked, so the test does
+   not treat its model's hours tiers as correct.
 6. Dollar cap. With zero weekly earnings, no dependents and 52 weeks claimed,
    the claimant is eligible, the maximum benefit amount is positive, the annual
    benefit with that amount lifted exceeds it, and the annual benefit equals it
@@ -126,8 +133,8 @@ BASE_PERIOD_SUFFIXES = (
     "_base_period_total_wages",
     "_base_period_taxable_wages",
 )
-# Base-period inputs of taxable wages, which cannot exceed the taxable wage
-# base, so the high-wage case keeps the fixture's values.
+# Base-period inputs of taxable wages. The high-wage mutation raises total wages
+# while holding these supplied values fixed.
 TAXABLE_MARKER = "_taxable_"
 BASE_PERIOD_HOURS_SUFFIXES = ("_base_period_hours",)
 WEEKLY_EARNINGS_SUFFIXES = (
@@ -550,16 +557,6 @@ PARTIAL_BENEFIT_INPUTS = {
         "nj_unemployment_insurance_working_less_than_full_time": True,
     },
 }
-# Programs that reduce a partial week's payment by hours worked, not by
-# earnings, with the reason. The hours test requires a reduced payment
-# instead of the earnings test.
-HOURS_BASED_REDUCTIONS = {
-    "ny_ui": (
-        "ny_ui_weekly_payable pays an hours-tier share of the weekly benefit "
-        "rate; earnings above the maximum benefit rate only disqualify the "
-        "week, so earnings move the payment from full to zero."
-    ),
-}
 # Claims that replace a fixture's wages in the dollar-cap test, because the
 # fixture's claim reaches its duration limit before its dollar cap. In each,
 # the wage-based ceiling binds below the duration-limited amount.
@@ -588,7 +585,22 @@ DURATION_DEFINED_CAPS = {
 }
 HIGH_BASE_PERIOD_WAGES = 100_000
 # Fixed weekly earnings, with fractional cents, beside the WBA-relative grid.
-FIXED_WEEKLY_EARNINGS = [25, 59.99, 60.99, 100.5, 150.005, 250, 400, 700, 1_500]
+# 154, 300 and 461 are the New York fixture's partial benefit credit, a point
+# inside its earnings taper and the first earnings that pay nothing.
+FIXED_WEEKLY_EARNINGS = [
+    25,
+    59.99,
+    60.99,
+    100.5,
+    150.005,
+    154,
+    250,
+    300,
+    400,
+    461,
+    700,
+    1_500,
+]
 WEEKLY_HOURS = [hours / 2 for hours in range(121)] + [168]
 FULL_YEAR_WEEKS = 52
 # Lifts the maximum benefit amount far above any annual benefit.
@@ -605,6 +617,10 @@ CAP_ROUNDING = {
 
 class KnownPositivePayment(Exception):
     """A KNOWN_HIGH_QUARTER_DEFECTS case paid, as listed."""
+
+
+class KnownNewYorkEarningsDefect(Exception):
+    """New York did not apply the statutory partial-benefit earnings rule."""
 
 
 def programs_with(role):
@@ -634,6 +650,28 @@ def contradictory_input_cases():
                     program, scenario, id=f"{program['id']}-{scenario}", marks=marks
                 )
             )
+    return params
+
+
+def earnings_cases():
+    params = []
+    for program in PROGRAMS:
+        if not (program["benefit"] and program["weekly_earnings"]):
+            continue
+        marks = []
+        if program["id"] == "ny_ui":
+            marks.append(
+                pytest.mark.xfail(
+                    raises=KnownNewYorkEarningsDefect,
+                    strict=True,
+                    reason=(
+                        "The model applies hours tiers while NYSDOL now applies "
+                        "Labor Law 590(5)(c) and 525; rebuilding the New York "
+                        "model will remove this marker."
+                    ),
+                )
+            )
+        params.append(pytest.param(program, id=program["id"], marks=marks))
     return params
 
 
@@ -763,7 +801,6 @@ def test_every_program_input_is_recognized():
     for table, role in (
         (KNOWN_HIGH_QUARTER_DEFECTS, "high_quarter"),
         (HOURS_ROUTES, "base_period_hours"),
-        (HOURS_BASED_REDUCTIONS, "weekly_hours"),
         (CAP_CLAIMS, "maximum"),
         (DURATION_DEFINED_CAPS, "maximum"),
         (CAP_ROUNDING, "maximum"),
@@ -910,7 +947,7 @@ def test_contradictory_wage_inputs_pay_nothing(program, scenario, tax_benefit_sy
         pytest.fail(message)
 
 
-@pytest.mark.parametrize("program", programs_with("weekly_earnings"))
+@pytest.mark.parametrize("program", earnings_cases())
 def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_system):
     require_fixture(program)
     earnings = program["weekly_earnings"]
@@ -947,11 +984,11 @@ def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_
         for name, positions in nonfinite(values).items()
     }
     allowances = {
-        name: [p for p, value in zip(points, values[name]) if value > TOLERANCE]
+        name: [p for p, value in zip(points, values[name]) if abs(value) > TOLERANCE]
         for name in program["allowances"]
     }
     assert not any(allowances.values()), (
-        f"Dependency allowances are positive without dependents: {allowances}"
+        f"Dependency allowances are nonzero without dependents: {allowances}"
     )
     problems = {}
     for name in names:
@@ -965,31 +1002,44 @@ def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_
         if negative or rises:
             problems[name] = dict(negative_at=negative, rises_between=rises)
     assert not problems, f"By {earnings}: {problems}"
+    for name in names:
+        assert values[name][-1] == pytest.approx(0, abs=TOLERANCE), (
+            f"{name} still pays {values[name][-1]} at {earnings} of {points[-1]}."
+        )
     # The weekly payable amount where the program has one, else the benefit.
     series = values[names[-1]]
-    full, last = series[0], series[-1]
+    full = series[0]
     assert values[program["benefit"]][0] > TOLERANCE and full > TOLERANCE, (
         f"{names} pay nothing at zero {earnings}."
     )
-    assert last == pytest.approx(0, abs=TOLERANCE), (
-        f"{names[-1]} still pays {last} at {earnings} of {points[-1]}."
-    )
+    if program["id"] == "ny_ui":
+        # Labor Law §§ 525 and 590(5)(c): this fixture's $307 WBA gives a
+        # ceil(max(50% * $307, $100)) = $154 credit. Thus $154 earnings pay
+        # $307, $300 pay $307 - ($300 - $154) = $161, and $461 pay $0.
+        credit = math.ceil(max(weekly * 0.5, 100))
+        expected = [max(weekly - max(point - credit, 0), 0) for point in points]
+        mismatches = [
+            (point, actual, statutory)
+            for point, actual, statutory in zip(points, series, expected)
+            if actual != pytest.approx(statutory, abs=TOLERANCE)
+        ]
+        if mismatches:
+            raise KnownNewYorkEarningsDefect(
+                f"ny_ui_weekly_payable differs from statute: {mismatches[:5]}"
+            )
     reduced = [
         p for p, value in zip(points, series) if TOLERANCE < value < full - TOLERANCE
     ]
-    if program["id"] in HOURS_BASED_REDUCTIONS:
-        assert not reduced, (
-            f"{names[-1]} now reduces payments by earnings at {reduced[:5]}; "
-            "remove it from HOURS_BASED_REDUCTIONS."
-        )
-    else:
-        assert reduced, (
-            f"No {earnings} pays {names[-1]} between 0 and {full}: "
-            f"{dict(zip(points, series))}"
-        )
+    assert reduced, (
+        f"No {earnings} pays {names[-1]} between 0 and {full}: "
+        f"{dict(zip(points, series))}"
+    )
 
 
-@pytest.mark.parametrize("program", programs_with("weekly_hours"))
+@pytest.mark.parametrize(
+    "program",
+    [p for p in programs_with("weekly_hours") if p.values[0]["id"] != "ny_ui"],
+)
 def test_weekly_hours_never_raise_the_payment(program, tax_benefit_system):
     require_fixture(program)
     payable = program["weekly_payable"]
@@ -1015,11 +1065,6 @@ def test_weekly_hours_never_raise_the_payment(program, tax_benefit_system):
     assert series[-1] == pytest.approx(0, abs=TOLERANCE), (
         f"{payable} still pays {series[-1]} at {WEEKLY_HOURS[-1]} hours."
     )
-    if program["id"] in HOURS_BASED_REDUCTIONS:
-        assert any(TOLERANCE < value < full - TOLERANCE for value in series), (
-            f"No hours pay {payable} between 0 and {full}: "
-            f"{dict(zip(WEEKLY_HOURS, series))}"
-        )
 
 
 @pytest.mark.parametrize("program", programs_with("maximum"))
