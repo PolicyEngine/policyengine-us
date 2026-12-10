@@ -14,16 +14,20 @@ class mn_ccap(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # The subsidy pays the lower of the family's actual child care expenses
-        # or the sum of each eligible child's maximum rate (including any
-        # quality differential), less the family copayment, floored at zero.
-        # Capping at actual expenses also caps the quality differential at the
-        # provider's charge.
-        total_max_rate = add(spm_unit, period, ["mn_ccap_max_rate"])
-        pre_subsidy_childcare_expenses = spm_unit(
-            "spm_unit_pre_subsidy_childcare_expenses", period
+        person = spm_unit.members
+        max_rate = person("mn_ccap_max_rate", period)
+        charge = person("mn_ccap_childcare_charge", period)
+        has_charge = charge >= 0
+        capped_charges = spm_unit.sum(where(has_charge, min_(charge, max_rate), 0))
+
+        # Apply any unassigned family expenses only against the caps of
+        # children whose charges were not reported separately.
+        family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        unassigned_expenses = max_(
+            family_expenses - spm_unit.sum(where(has_charge, charge, 0)), 0
         )
-        capped_expenses = min_(pre_subsidy_childcare_expenses, total_max_rate)
+        unassigned_caps = spm_unit.sum(where(has_charge, 0, max_rate))
+        capped_expenses = capped_charges + min_(unassigned_expenses, unassigned_caps)
         copay = spm_unit("mn_ccap_copay", period)
         subsidy = max_(capped_expenses - copay, 0)
         # The program also pays the provider's registration fee on the family's

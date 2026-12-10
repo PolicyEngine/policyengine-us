@@ -548,3 +548,148 @@
     mn_ccap_copay: 4.33
     # Subsidy = min(1,000, 888.33) - 4.33 = 884.00.
     mn_ccap: 884
+
+- name: A Becker infant in four-star family care qualifies for the weekly rate at 30 hours.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: true
+        childcare_hours_per_day: {2026: 10}
+        childcare_attending_days_per_month: {2026: 13}
+        mn_ccap_provider_type: {2026-11: FAMILY_CHILD_CARE}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_600}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MN}
+        county: {2026: BECKER_COUNTY_MN}
+  output:
+    # DHS-6441F p. 6 and Minn. Stat. 142E.17, subd. 5: $205 * 52 / 12 * 1.20 = $1,066.
+    mn_ccap_max_rate: [0, 1_066]
+    # DHS-6413O p. 6: $18,000 income for a family of two gives a $2 biweekly copay.
+    # min($15,600 / 12, $1,066) - $2 * 26 / 12 = $1,061.67.
+    mn_ccap: 1_061.67
+
+- name: A Becker infant keeps the subsidy when an enrolled parent works 15 hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 15
+      infant:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    spm_units:
+      family:
+        members: [parent, infant]
+        mn_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MN
+        county: BECKER_COUNTY_MN
+  output:
+    # DHS-6441F p. 6 and DHS-6413N p. 6:
+    # min($14,400 / 12, $205 * 52 / 12) - $2 * 26 / 12 = $884.
+    mn_ccap: 884
+
+- name: Four-star Becker care billed daily uses the daily cap at 30 hours.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        childcare_attending_days_per_month: {2026: 13}
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: false
+    households:
+      home: {members: [infant], state_code: {2026: MN}, county: {2026: BECKER_COUNTY_MN}}
+  output:
+    # DHS-6441F p. 6: min($45 * 13, $205 * 52 / 12) * 1.20 = $702.
+    mn_ccap_rate_unit: FULL_DAY
+    mn_ccap_max_rate: 702
+
+- name: Cap each Becker infant's charge before summing the family's benefit.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 30}}
+      weekly:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: true
+        mn_ccap_childcare_charge: 750
+      daily:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        childcare_attending_days_per_month: {2026: 13}
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: 1_200
+    spm_units:
+      family:
+        members: [parent, weekly, daily]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 23_400}
+    households:
+      home: {members: [parent, weekly, daily], state_code: {2026: MN}, county: {2026: BECKER_COUNTY_MN}}
+  output:
+    # DHS-6441F p. 6: weekly $205 * 52 / 12 * 1.20 = $1,066; daily $45 * 13 = $585.
+    # DHS-6413O p. 6: size-three copay at $18,000 is $0. Benefit =
+    # min($750, $1,066) + min($1,200, $585) - $0 = $1,335.
+    mn_ccap_max_rate: [0, 1_066, 585]
+    mn_ccap_copay: 0
+    mn_ccap: 1_335
+
+- name: Use only unassigned family expenses for a child without a reported charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: 900
+      sibling:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    spm_units:
+      family:
+        members: [parent, infant, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, infant, sibling], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # DHS-6441F p. 6 and DHS-6413N p. 6: each cap is $205 * 52 / 12 = $888.33.
+    # $12,000 / 12 - $900 = $100 unassigned. $888.33 + $100 - $0 = $988.33.
+    mn_ccap: 988.33

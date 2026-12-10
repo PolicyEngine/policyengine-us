@@ -126,3 +126,170 @@
         state_code: MN
   output:
     mn_ccap_rate_unit: FULL_DAY
+
+- name: Weekly rates start at 30 hours for qualifying high-quality care before kindergarten.
+  period: 2026-11
+  input:
+    people:
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: true
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: {2026-11: FAMILY_CHILD_CARE}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      preschooler:
+        age: {2026: 5}
+        is_in_k12_school: {2026: false}
+        childcare_hours_per_week: {2026: 30}
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: true
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: {2026-11: CHILD_CARE_CENTER}
+        mn_ccap_quality_rating: {2026-11: ACCREDITED_OR_3STAR}
+      kindergartner:
+        age: {2026: 5}
+        is_in_k12_school: {2026: true}
+        childcare_hours_per_week: {2026: 30}
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: true
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      older_child:
+        age: {2026: 6}
+        is_in_k12_school: {2026: false}
+        childcare_hours_per_week: {2026: 30}
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: true
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      below_threshold:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 29}
+        mn_ccap_qualifying_hours_per_week: 29
+        mn_ccap_weekly_schedule: true
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+      nonlicensed_care:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 30}
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_weekly_schedule: true
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: {2026-11: LEGAL_NON_LICENSED}
+        mn_ccap_quality_rating: {2026-11: STAR_4}
+    households:
+      household:
+        members: [infant, preschooler, kindergartner, older_child, below_threshold, nonlicensed_care]
+        state_code: {2026: MN}
+  output:
+    # 30 >= 30 for children through age five who have not started kindergarten.
+    # Otherwise, 29 or 30 <= 35 and 10 > 5 selects full day, or hourly for LNL.
+    mn_ccap_rate_unit: [WEEKLY, WEEKLY, FULL_DAY, FULL_DAY, FULL_DAY, LNL_HOURLY]
+
+- name: A child retains a weekly authorization after the provider loses its quality rating.
+  period: 2026-11
+  input:
+    people:
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_type: {2026-10: FAMILY_CHILD_CARE, 2026-11: FAMILY_CHILD_CARE, 2026-12: FAMILY_CHILD_CARE}
+        mn_ccap_quality_rating: {2026-10: STAR_4, 2026-11: NONE, 2026-12: NONE}
+        mn_ccap_weekly_schedule: {2026-10: true, 2026-11: true, 2026-12: true}
+        mn_ccap_qualifying_hours_per_week: {2026-10: 30}
+        mn_ccap_has_weekly_authorization: {2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [infant]
+        mn_ccap_enrolled: {2026-10: true, 2026-11: true, 2026-12: true}
+        mn_ccap_at_redetermination: {2026-12: true}
+    households:
+      home: {members: [infant], state_code: {2026: MN}}
+  output:
+    # October qualifies at 30 >= 30. November keeps that authorization.
+    # At December redetermination, 30 <= 35 and 10 > 5 selects full day.
+    mn_ccap_rate_unit: {2026-10: WEEKLY, 2026-11: WEEKLY, 2026-12: FULL_DAY}
+
+- name: A child who turns six retains a weekly authorization before kindergarten.
+  period: 2026-01
+  input:
+    people:
+      child:
+        age: {2025: 5, 2026: 6}
+        is_in_k12_school: {2025: false, 2026: false}
+        childcare_hours_per_week: {2025: 30, 2026: 30}
+        childcare_hours_per_day: {2025: 10, 2026: 10}
+        mn_ccap_quality_rating: {2025-12: STAR_4, 2026-01: STAR_4}
+        mn_ccap_weekly_schedule: {2025-12: true, 2026-01: true}
+        mn_ccap_qualifying_hours_per_week: {2025-12: 30, 2026-01: 30}
+        mn_ccap_has_weekly_authorization: {2026-01: true}
+    spm_units:
+      family: {members: [child], mn_ccap_enrolled: {2025-12: true, 2026-01: true}}
+    households:
+      home: {members: [child], state_code: {2025: MN, 2026: MN}}
+  output:
+    # Age 5 < 6 and 30 >= 30 in December. Turning 6 leaves the existing
+    # authorization in place in January.
+    mn_ccap_rate_unit: {2025-12: WEEKLY, 2026-01: WEEKLY}
+
+- name: Expedited eligibility qualifies a homeless child for a weekly schedule at 20 scheduled hours.
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 20}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_weekly_schedule: true
+    spm_units:
+      family: {members: [child], mn_ccap_expedited_homeless_eligible: true}
+    households:
+      home: {members: [child], state_code: {2026: MN}, is_homeless: {2026: true}}
+  output:
+    # Expedited eligibility meets the 30-hour requirement even though 20 < 30.
+    mn_ccap_rate_unit: WEEKLY
+
+- name: Apply each weekly hours threshold to care with the modeled provider.
+  period: 2026-11
+  input:
+    people:
+      quality:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_hours_per_week: 15
+        mn_ccap_qualifying_hours_per_week: 15
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_weekly_schedule: true
+      ordinary:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 40}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_provider_hours_per_week: 20
+    households:
+      home: {members: [quality, ordinary], state_code: {2026: MN}}
+  output:
+    # 30 = 15 + 15, but 15 < 30 with the high-quality provider.
+    # 40 = 20 + 20, but 20 <= 35 with the ordinary provider. Both have 10 > 5.
+    mn_ccap_rate_unit: [FULL_DAY, FULL_DAY]
+
+- name: Negative age falls outside the birth-through-five weekly authorization range.
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: -0.5}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        mn_ccap_qualifying_hours_per_week: 30
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_weekly_schedule: true
+    households:
+      home: {members: [child], state_code: {2026: MN}}
+  output:
+    # -0.5 < 0. The ordinary rule selects full day since 30 <= 35 and 10 > 5.
+    mn_ccap_rate_unit: FULL_DAY

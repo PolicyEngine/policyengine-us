@@ -22,7 +22,6 @@ class mn_ccap_max_rate(Variable):
         quality_rating = person("mn_ccap_quality_rating", period)
         # Higher-quality providers receive a 15% or 20% differential above the
         # standard maximum rate. The differential is capped at the provider's
-        # actual charge downstream, where the benefit is capped at the family's
-        # pre-subsidy child care expenses.
+        # actual charge downstream when calculating the family benefit.
         differential = p.quality_differential[quality_rating]
         return provider_rate * (1 + differential)
