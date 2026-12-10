@@ -10644,7 +10644,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/ne/dol/unemployment_insurance/ne_ui_weekly_benefit_amount.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12134
   state: ruled
   note: The statute's words allow either reading, and the canons do not settle which amount "rounded down" modifies,
     so the model follows the administering agency's reading. The case "Minimum eligible high-quarter wages produce
@@ -10678,7 +10679,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ne/dol/unemployment_insurance/ne_ui.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12134
   state: ruled
   note: Statute first. The model caps total benefits at the maximum benefit amount and sets no week limit; the case
     "Partial claimant beyond 26 weeks is capped only by dollar MBA" in ne_ui.yaml pins it. NDOL's benefit amount page
