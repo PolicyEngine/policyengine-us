@@ -1,0 +1,14 @@
+description: Utah limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 806
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Utah UI maximum weekly benefit amount
+  reference:
+    - title: Utah Code § 35A-4-401(2)(b)(ii)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026
+      href: https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1

@@ -28002,3 +28002,29 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ut:ui-2026-maximum-wba
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: program
+    note: Benefit years beginning during calendar year 2026.
+  question: Is Utah's maximum weekly benefit amount for claims effective in 2026 $806 or $801?
+  sources:
+  - kind: form
+    citation: Utah DWS Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126
+    url: https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+  - kind: guidance
+    citation: Utah DWS Unemployment Insurance FAQ, question 12
+    url: https://jobs.utah.gov/ui/FAQ.html
+  readings:
+    statute: Utah Code § 35A-4-401(2)(b)(ii) supplies the formula but the source pack does not include the insured average fiscal year weekly wage needed to compute it.
+    other: The dated benefit schedule publishes $806, while the FAQ publishes $801 for claims effective on or after January 1, 2026.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ut/dws/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs: []
+  state: open
+  note: PolicyEngine follows the dated, form-numbered January 2026 schedule; the July 2026 US DOL compilation independently reports $806.

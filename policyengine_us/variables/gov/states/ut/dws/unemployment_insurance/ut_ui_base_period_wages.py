@@ -2,19 +2,21 @@ from policyengine_us.model_api import *
 
 
 class ut_ui_base_period_wages(Variable):
+    """Direct input of total wages for insured work actually paid during the standard base period, the first four of the last five completed calendar quarters.
+
+    PolicyEngine cannot derive this claim-specific figure from annual data. It
+    defaults to zero, so Utah UI remains inert in dataset runs unless supplied.
+    """
+
     value_type = float
     entity = Person
     label = "Utah UI base period wages"
     unit = USD
     definition_period = YEAR
     default_value = 0
-    reference = "https://le.utah.gov/xcode/Title35A/Chapter4/35A-4-S201.html"
-    # Per Utah Code § 35A-4-201(1)(a), the base period is the first four of the
-    # last five completed calendar quarters preceding the first day of the
-    # benefit year. Per § 35A-4-201(1)(b), claims effective on or after
-    # 2011-01-02 may use the alternate base period (last four completed
-    # quarters) when the standard base period fails monetary eligibility.
-    # Caller should supply the more favorable of standard or alternate base
-    # period wages.
-    # Defaults to 0, so in microsimulation (where this input is not populated)
-    # claimants are treated as having no base-period wages and are ineligible.
+    defined_for = StateCode.UT
+    reference = (
+        "https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S201_1800010118000101.html",
+        "https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1",
+        "https://jobs.utah.gov/ui/FAQ.html",
+    )

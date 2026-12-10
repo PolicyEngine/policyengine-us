@@ -1,0 +1,14 @@
+description: Utah requires base period wages to equal at least this multiple of high quarter wages for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  2013-05-14: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Utah UI base period to high quarter wage multiple
+  reference:
+    - title: Utah Code § 35A-4-403(1)(f)(i)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026
+      href: https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1

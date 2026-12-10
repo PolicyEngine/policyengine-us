@@ -12,8 +12,13 @@ values:
     - al_ui
     - nj_unemployment_insurance
     - ok_ui
-    - ut_ui
   2025-01-01:
+    - al_ui
+    - nj_unemployment_insurance
+    - ny_ui
+    - ok_ui
+    - pa_uc
+  2026-01-01:
     - al_ui
     - nj_unemployment_insurance
     - ny_ui

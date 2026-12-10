@@ -1,0 +1,11 @@
+- name: Waiting week and dollar cap
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [5_200, 5_200, 5_200]
+    ut_ui_base_period_wages: [12_000, 12_000, 12_000]
+    ut_ui_quarters_with_wages: [2, 2, 2]
+    weeks_unemployed: [1, 2, 30]
+  output:
+    # WBA $195, MBA $3,120: zero, one payment, then capped at MBA.
+    ut_ui: [0, 195, 3_120]

@@ -1,0 +1,11 @@
+- name: Partial earnings at disregard above disregard and at WBA
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [7_930, 7_930, 7_930]
+    ut_ui_base_period_wages: [12_000, 12_000, 12_000]
+    ut_ui_quarters_with_wages: [2, 2, 2]
+    ut_ui_gross_weekly_earnings: [90, 100, 300]
+  output:
+    # WBA = $300; disregard = $90; payable = $300, floor($290), and $0.
+    ut_ui_weekly_payable: [300, 290, 0]

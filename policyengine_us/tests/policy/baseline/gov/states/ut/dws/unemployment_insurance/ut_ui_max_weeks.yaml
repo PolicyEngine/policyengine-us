@@ -1,0 +1,10 @@
+- name: Potential duration minimum interior and maximum
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [5_200, 5_200, 5_200]
+    ut_ui_base_period_wages: [7_800, 12_000, 25_000]
+    ut_ui_quarters_with_wages: [2, 2, 2]
+  output:
+    # WBA $195. floor(.27*BPW)/195 gives 10, 16, 34, bounded to 10, 16, 26.
+    ut_ui_max_weeks: [10, 16, 26]

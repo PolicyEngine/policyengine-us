@@ -1,0 +1,14 @@
+description: Utah disregards this percentage of the weekly benefit amount in weekly earnings before reducing benefits under the Unemployment Insurance program.
+
+values:
+  2013-05-14: 30
+
+metadata:
+  unit: percent
+  period: year
+  label: Utah UI partial benefit earnings disregard rate
+  reference:
+    - title: Utah Code § 35A-4-401(3)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+    - title: Utah Admin. Code R994-401-301
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R994-401-301

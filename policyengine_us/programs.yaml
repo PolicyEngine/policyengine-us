@@ -2785,12 +2785,12 @@ programs:
     name: Utah UI
     full_name: Utah Unemployment Insurance
     category: Benefits
-    agency: State
-    status: complete
+    agency: Utah Department of Workforce Services
+    status: partial
     coverage: UT
-    verified_years: "2024-2026"
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
+    verified_years: "2026"
 
   - id: tx_fpp_benefit
     name: Texas FPP
