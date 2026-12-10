@@ -39,6 +39,10 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
         "reforms/states/ny/wftc/ny_working_families_tax_credit.py",
         "variables/gov/states/ny/tax/income/credits/ny_eitc.py",
     },
+    "ny_geothermal_energy_system_credit": {
+        # Section 606(g-4)(9) refunds the credit amount unused against tax.
+        "variables/gov/states/ny/tax/income/credits/ny_geothermal_energy_system_refund.py",
+    },
     "oh_eitc": {
         "reforms/states/oh/eitc/oh_refundable_eitc_reform.py",
     },
