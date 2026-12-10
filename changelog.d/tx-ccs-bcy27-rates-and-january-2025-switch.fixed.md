@@ -1,0 +1,1 @@
+Updated Texas Child Care Services payment rates for October 2026 and corrected provider payments for partially itemized expenses, blended care with separate daily charges, school-age Texas School Ready care, and negative day counts.

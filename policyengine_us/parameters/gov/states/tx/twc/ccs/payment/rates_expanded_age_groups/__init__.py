@@ -1,6 +1,7 @@
 # Sources:
 # BCY25: https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy25-board-max-provider-payment-rates-8-age-groups-twc.pdf
 # BCY26: https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy26-board-max-provider-payment-rates-twc.pdf
+# BCY27: https://www.childcare.texas.gov/sites/default/files/providers/documents/bcy27-provider-payment-rates-wd-16-26-att1-twc.pdf
 #
 # TWC's BCY25 table prints full-time and part-time rates for LCCC, LCCH and RCCH.
 # bcy2025.csv holds those cells as printed and adds two sets, which gives January
@@ -13,9 +14,11 @@
 #   on January 12, 2025:
 #   https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/19-24-ch1-twc.pdf#page=3
 #   TWC's BCY26 table prints the same relative rates in 447 of 448 cells.
-# - The *_bt columns hold TWC's blended rate, (175 x part-time + 30 x full-time) / 205,
-#   rounded half up to the cent, for the ages BCY26 prints:
-#   https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/02-20-twc.pdf#page=2
+# - The BCY25 *_bt columns use the school-year blend for the ages BCY26 prints.
+#   (175 x part-time + 30 x full-time) / 205, rounded half up to the cent,
+#   reproduces the blends printed in the four-age BCY25 and BCY26 tables.
+#   40 TAC §809.21(c) describes the weighted school-year blend.
+#   https://www.sos.state.tx.us/texreg/archive/September182026/Adopted%20Rules/40.SOCIAL%20SERVICES%20AND%20ASSISTANCE.html
 
 import pandas as pd
 from functools import lru_cache
