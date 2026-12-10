@@ -22,15 +22,13 @@ class fl_tca_countable_earned_income_person(Variable):
         # remaining earned income following the standard earned income
         # deduction". Both disregards are applied to each earner.
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("fl_tca_gross_earned_income", period)
 
         # 2620.0111.01 Step 2: subtract the $90 standard disregard (always).
         after_standard = max_(gross_earned - p.standard_disregard, 0)
 
-        # 2620.0111.01 Step 3: subtract the remainder of the $200 and 1/2
-        # disregard "if eligible" (2420.0314-.0315). Eligibility is tested for
-        # the unit.
-        eligible = person.spm_unit("fl_tca_200_and_half_disregard_eligible", period)
+        # Apply the remainder only to an eligible earner (DCF 2420.0314-.0315).
+        eligible = person("fl_tca_200_and_half_disregard_eligible_person", period)
         # Per 2420.0315, the $90 standard disregard "is included in the first
         # $200 earned income disregard", so only the remaining $110 is
         # subtracted here, "for a total of $200".
