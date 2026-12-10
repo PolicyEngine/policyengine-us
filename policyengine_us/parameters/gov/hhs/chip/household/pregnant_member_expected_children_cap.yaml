@@ -66,6 +66,8 @@ metadata:
       href: https://www.medicaid.gov/CHIP/Downloads/MS/MS-13-0009.pdf#page=8
     - title: 23 Miss. Code R. 105-1.1(B), Budgeting Rules for FCC Programs
       href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-105-1-1
+    - title: 23 Miss. Code R. 104-11.1(A), Income Rules
+      href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-104-11-1
     - title: Montana CHIP State Plan Amendment MT-13-0010-MC1, CS15 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/CHIP/Downloads/MT/MT-13-0010-MC1.pdf#page=12
     - title: North Carolina CHIP State Plan Amendment NC-13-008-MC1, CS15 MAGI-Based Income Methodologies
@@ -206,10 +208,16 @@ MO:
   # CS15 (MO-14-0018-MC1): just herself.
   2014-01-01: 0
 MS:
-  # CS15 (MS-13-0009): just herself.
+  # CS15 (MS-13-0009): just herself. The count is a state option under 42 CFR
+  # 435.603(b), and CS15 is the approved plan page that records Mississippi's
+  # CHIP election.
   # The Medicaid page S10 marks herself plus her expected children, and 23
-  # Miss. Code R. 105-1.1(B) reads the same way for its family and children's
-  # programs.
+  # Miss. Code R. 105-1.1(B), "Budgeting Rules for FCC Programs", reads the same
+  # way: "the pregnant woman is counted as herself plus the number of children
+  # she is expected to deliver." That rule's scope includes CHIP: 23 Miss. Code
+  # R. 104-11.1(A) says "MAGI methodology and rules are required in determining
+  # eligibility for Medicaid or CHIP", and 105-1.1(F) sets a CHIP rule. So the
+  # conflict is between the CHIP plan page and CHIP's own regulation.
   # Candidate: us-ms:chip-pregnant-member-family-size until registered.
   2014-01-01: 0
 MT:

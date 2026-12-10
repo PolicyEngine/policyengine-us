@@ -625,3 +625,47 @@
     # 1.5 <= 2.05, Massachusetts's limit for pregnant people.
     is_medicaid_eligible: true
     is_chip_fcep_eligible_person: false
+
+# 42 CFR 457.315(a): the CHIP income test uses the household size under the
+# state's CHIP election for a pregnant household member (plan page CS15). Texas
+# CHIP counts a pregnant member as just herself in every other member's
+# household and Texas Medicaid counts her expected children, so each of two
+# pregnant members has a CHIP household of 3 and a Medicaid household of 4. An
+# undocumented pregnant mother, listed first, earns $29 an hour for 2,080
+# hours and lives with her pregnant 17-year-old citizen daughter. The 2025
+# guideline is $26,650 for 3 people and $32,150 for 4. FCEP limit at 3:
+# 26,650 x 2.07 / 12 = 4,597.125 -> $4,598 a month ($55,176 a year). At 4 it
+# would be 32,150 x 2.07 / 12 = 5,545.875 -> $5,546 a month ($66,552 a year).
+- name: Case 23, an undocumented pregnant Texas mother beside a pregnant daughter is over the FCEP limit at a CHIP household of 3.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 38
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 60_320
+      person2:
+        age: 17
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    medicaid_household_size: [4, 4]
+    chip_household_size: [3, 3]
+    # Medicaid: 60,320 / 32,150 = 1.876, within the 2.03 pregnancy limit. The
+    # mother fails the Medicaid immigration test; the daughter gets Medicaid,
+    # so the unborn-child route does not apply to her.
+    is_medicaid_eligible: [false, true]
+    # Mother, CHIP: 60,320 / 26,650 = 2.263, above 2.07. At the Medicaid
+    # household of 4 the level would be 1.876, within 2.07.
+    is_chip_fcep_eligible_person: [false, false]

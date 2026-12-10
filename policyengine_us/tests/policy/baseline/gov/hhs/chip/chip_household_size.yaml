@@ -204,3 +204,34 @@
   output:
     medicaid_household_size: [5, 5, 5]
     chip_household_size: [4, 4, 3]
+
+- name: Case 10, each of two pregnant West Virginia members counts the other's expected child in CHIP.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 38
+        # $16 an hour for 2,080 hours.
+        employment_income_before_lsr: 33_280
+        current_pregnancies: 1
+      person2:
+        age: 17
+        is_tax_unit_dependent: true
+        current_pregnancies: 1
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: WV
+  output:
+    # Medicaid (just herself): 3 members plus her own expected child for each
+    # pregnant member, and 3 members for the 8-year-old.
+    # CHIP (her expected children): 3 members plus both expected children for
+    # every member.
+    medicaid_household_size: [4, 4, 3]
+    chip_household_size: [5, 5, 5]

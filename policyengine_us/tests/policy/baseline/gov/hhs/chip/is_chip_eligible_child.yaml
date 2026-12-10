@@ -1330,3 +1330,52 @@
     # 40,000 / 21,150 = 1.891, within the 2.06 limit.
     chip_household_size: [2, 2]
     is_chip_eligible_child: [false, true]
+
+# Threshold edge: household income exactly at the whole-dollar monthly CHIP
+# limit qualifies (42 CFR 457.310(b)(1), "at or below") when the CHIP and
+# Medicaid household sizes differ. A married Pennsylvania couple has two
+# children, and the mother, listed first, expects one child. CS15 counts her
+# as just herself for the other members (CHIP household of 4), and
+# Pennsylvania Medicaid counts her expected child (Medicaid household of 5).
+# The 2025 guideline is $32,150 for 4 people and $37,650 for 5. CHIP limit at
+# 4: 32,150 x 3.19 / 12 = 8,546.54 -> $8,547 a month. The father's wages are
+# set to exactly that limit: 8,547 x 12 = $102,564 a year.
+- name: Case 47, Pennsylvania children beside a pregnant mother qualify at the exact monthly CHIP limit for a household of 4.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        current_pregnancies: 1
+      person2:
+        age: 32
+        employment_income_before_lsr: 102_564
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 7
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: PA
+  output:
+    medicaid_household_size: [5, 5, 5, 5]
+    chip_household_size: [5, 4, 4, 4]
+    # Medicaid: 102,564 / 37,650 = 2.724, above the 1.38 limit for older
+    # children and adults.
+    is_medicaid_eligible: [false, false, false, false]
+    # Children, CHIP: 102,564 / 32,150 = 3.19017, equal to the effective limit
+    # 8,547 x 12 / 32,150.
+    is_chip_eligible_child: [false, false, true, true]

@@ -24935,6 +24935,9 @@ candidates:
   - kind: regulation
     citation: 23 Miss. Code R. 105-1.1(B), Budgeting Rules for FCC Programs
     url: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-105-1-1
+  - kind: regulation
+    citation: 23 Miss. Code R. 104-11.1(A), Income Rules
+    url: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-104-11-1
   - kind: guidance
     citation: Mississippi Division of Medicaid hospital presumptive eligibility training, Handout 1, filed with state
       plan amendment MS-13-0024-MM7
@@ -24948,8 +24951,13 @@ candidates:
       in her budget group for Medicaid (not CHIP) purposes."
     other: 23 Miss. Code R. 105-1.1(B) says "Household or family size is the number of persons counted as members of an
       individual's household. If one of the household members is pregnant, the pregnant woman is counted as herself plus
-      the number of children she is expected to deliver." Paragraph (F) of the same rule deals with CHIP eligibility. Mississippi's
-      Medicaid state plan page S10 (MS-13-0021-MM3) marks the same option for Medicaid.
+      the number of children she is expected to deliver." The rule's scope includes CHIP, so the conflict is between the
+      CHIP plan page and CHIP's own regulation. The rule is titled "Budgeting Rules for FCC Programs", and 23 Miss. Code
+      R. 104-11.1(A) says "MAGI methodology and rules are required in determining eligibility for Medicaid or CHIP or an
+      1115 demonstration that involve FCC covered populations of children, pregnant women and parents and needy caretaker
+      relatives." Paragraph (F) of 105-1.1 sets a CHIP rule, under which children who lose Medicaid eligibility "during
+      the conversion to MAGI" through the loss of income disregards "will be granted a twelve (12) month protected period
+      of CHIP eligibility." Mississippi's Medicaid state plan page S10 (MS-13-0021-MM3) marks the same option for Medicaid.
   example: In 2025 a single pregnant Mississippi mother who expects one child earns $52,000 and has a 10-year-old son. His
     CHIP household is 2 under CS15 (246% of the poverty guideline, above the 214% limit) and 3 under the regulation (195%,
     eligible).
