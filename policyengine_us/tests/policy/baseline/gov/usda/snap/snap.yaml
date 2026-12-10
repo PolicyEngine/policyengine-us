@@ -21,23 +21,32 @@
 - name: Hawaii two-person household at the published FY2027 BBCE gross cutoff
   period: 2026-10
   input:
+    # Yearly inputs are keyed by calendar year so October 2026 reads them.
     people:
       adult_one:
-        age: 35
-        employment_income: 24_900
-        weekly_hours_worked_before_lsr: 40
+        age:
+          2026: 35
+        employment_income:
+          2026: 24_900
+        weekly_hours_worked_before_lsr:
+          2026: 40
       adult_two:
-        age: 35
-        employment_income: 24_900
-        weekly_hours_worked_before_lsr: 40
+        age:
+          2026: 35
+        employment_income:
+          2026: 24_900
+        weekly_hours_worked_before_lsr:
+          2026: 40
     spm_units:
       unit:
         members: [adult_one, adult_two]
-        housing_cost: 0
+        housing_cost:
+          2026: 0
     households:
       household:
         members: [adult_one, adult_two]
-        state_code: HI
+        state_code:
+          2026: HI
   output:
     # ($24,900 + $24,900) / 12 = $4,150. Hawaii's BBCE chart uses
     # 2 x ceil($24,890 / 12) = $4,150 and waives the net test.
