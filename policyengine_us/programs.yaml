@@ -1206,6 +1206,7 @@ programs:
         full_name: Georgia Childcare and Parent Services
         variable: ga_caps
         parameter_prefix: gov.states.ga.decal.caps
+        notes: Models the priority groups required of new applicants from August 2016 and the dated income limits since 2016. Not modeled - application dates and DECAL's discretionary waivers.
       - state: ND
         status: partial
         name: North Dakota CCAP
