@@ -770,3 +770,23 @@
     # care payment = approved charge 1,500 - 745.50 = 754.50.
     sd_ssp_care: [754.5, 754.5, 0]
     sd_ssp: [754.5, 754.5, 0]
+
+- name: Case 38, interest that SSI excludes still disqualifies.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: SD
+    age:
+      2026: 65
+    # $1,500 in savings, under the $2,000 SSI resource limit, earning the FDIC
+    # national savings rate of 0.37% (September 2026): $1,500 * 0.0037 = $5.55.
+    bank_account_assets:
+      2026: 1_500
+    taxable_interest_income:
+      2026: 5.55
+  output:
+    # SSI excludes the interest (20 CFR 416.1124(c)(22)): 994 - 0 = 994.
+    ssi: 994
+    # $5.55 / 12 = $0.4625 a month is other cash income, as in Case 2.
+    sd_ssp: 0

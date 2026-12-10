@@ -1,0 +1,114 @@
+- name: Earnings at disregard
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 17.5
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # 50% of $35 = $17.50 disregarded; payable $35.
+        la_ui_weekly_payable: 35
+
+- name: Earnings above disregard
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $35 - ($20 - $17.50) = $32.50, rounded down to $32.
+        la_ui_weekly_payable: 32
+
+- name: Earnings at WBA
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 35
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # Earnings equal WBA, so no benefit under R.S. 23:1472(19).
+        la_ui_weekly_payable: 0
+
+- name: Fractional payment off the half-dollar rounds down
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 20.25
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $35 - ($20.25 - $17.50) = $32.25, rounded down to $32.
+        la_ui_weekly_payable: 32
+
+- name: 2025 disregard capped at $50
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 8000
+        la_ui_base_period_wages: 20000
+        la_ui_gross_weekly_earnings: 80
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # WBA floor($20,000 / 100) = $200; disregard min(50% * $200, $50) = $50.
+        # $200 - ($80 - $50) = $170.
+        la_ui_weekly_payable: 170
+
+- name: 2026 disregard after Act 184 has no $50 cap
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 8000
+        la_ui_base_period_wages: 20000
+        la_ui_gross_weekly_earnings: 80
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # WBA $200; disregard 50% * $200 = $100 covers the $80 earned, so $200.
+        la_ui_weekly_payable: 200

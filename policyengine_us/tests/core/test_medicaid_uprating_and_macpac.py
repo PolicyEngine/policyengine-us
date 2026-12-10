@@ -478,8 +478,12 @@ def test_single_household_medicaid_cost_grows_at_bridged_nhe_rate(year):
         }
     )
     cost = float(sim.calculate("medicaid_cost_if_enrolled", year)[0])
-    nj_2024 = 23_426_076_809 / 2_030_400
-    expected = nj_2024 * _independent_bridged_factor(year)
+    # Lone 40-year-old childless NJ adult (ADULT_OTHER) is anchored to MACPAC
+    # FY 2023 Exhibit 22 NJ New Adult Full-Benefit ($7,248.30), bridged 2023->2024
+    # via NHE per capita (15,474 / 14,580) and 2024->year via the identical
+    # unwinding-bridged CMS NHE factor.
+    nj_adult_2024 = 7_248.30 * (15_474.0 / 14_580.0)
+    expected = nj_adult_2024 * _independent_bridged_factor(year)
     assert cost == pytest.approx(expected, rel=1e-6)
 
 
@@ -502,6 +506,7 @@ def test_dataset_mode_medicaid_cost_matches_single_household_growth_when_composi
         situation={
             "people": {
                 f"p{i}": {
+                    "age": {year: 40 for year in (2024, 2025, 2026, 2034)},
                     "medicaid_slcsp_cost_index": {
                         year: idx for year in (2024, 2025, 2026, 2034)
                     },
@@ -534,8 +539,13 @@ def test_dataset_mode_medicaid_cost_matches_single_household_growth_when_composi
             weights, np.array(base_weights) * expected_pop_scale, rtol=1e-5
         )
         costs = sim.calculate("medicaid_cost_if_enrolled", year)
-        expected_total = MEDICAID.totals.spending.TX(f"{year}-01-01")
-        assert np.sum(weights * costs) == pytest.approx(expected_total, rel=1e-5)
+        p_pe = MEDICAID.per_enrollee
+        expected_tx_adult = p_pe.national.new_adult(f"{year}-01-01") * (
+            p_pe.total.TX(f"{year}-01-01") / p_pe.national.total(f"{year}-01-01")
+        )
+        assert np.sum(weights * costs) / np.sum(weights) == pytest.approx(
+            expected_tx_adult, rel=1e-5
+        )
         per_enrollee_by_year[year] = costs
 
     for year in (2025, 2026, 2034):
@@ -547,18 +557,21 @@ def test_dataset_mode_medicaid_cost_matches_single_household_growth_when_composi
         )
 
 
-def test_dataset_mode_allocates_projected_state_total_when_enrollment_changes():
-    # When baseline enrollment changes between years (e.g. one of two equal-weight,
-    # equal-index enrollees exits in 2025), dataset mode still conserves projected
-    # state spending, so the remaining enrollee's cost grows by 2 x bridged factor.
+def test_dataset_mode_preserves_per_enrollee_growth_when_enrollment_changes():
+    # Under per-enrollee group anchors, when one of two identical enrollees
+    # exits in 2025, the departing enrollee's cost drops to zero while the
+    # remaining enrollee stays at 1.0 x the bridged medical-cost growth factor
+    # (never doubling to conserve an exogenous state spending total).
     sim = Simulation(
         situation={
             "people": {
                 "p0": {
+                    "age": {2024: 40, 2025: 40},
                     "medicaid_slcsp_cost_index": {2024: 100.0, 2025: 100.0},
                     "medicaid_enrolled": {2024: True, 2025: True},
                 },
                 "p1": {
+                    "age": {2024: 40, 2025: 40},
                     "medicaid_slcsp_cost_index": {2024: 100.0, 2025: 100.0},
                     "medicaid_enrolled": {2024: True, 2025: False},
                 },
@@ -584,35 +597,24 @@ def test_dataset_mode_allocates_projected_state_total_when_enrollment_changes():
 
     cost_2024 = sim.calculate("medicaid_cost", 2024)
     cost_2025 = sim.calculate("medicaid_cost", 2025)
-    weights_2024 = sim.calculate("person_weight", 2024)
-    weights_2025 = sim.calculate("person_weight", 2025)
 
-    # Realized state spending matches projected TX totals in both years, the
-    # departing enrollee's cost drops to zero, and the remaining enrollee's
-    # cost grows by 2 x bridged factor.
-    assert np.sum(weights_2024 * cost_2024) == pytest.approx(
-        MEDICAID.totals.spending.TX("2024-01-01"), rel=1e-5
-    )
-    assert np.sum(weights_2025 * cost_2025) == pytest.approx(
-        MEDICAID.totals.spending.TX("2025-01-01"), rel=1e-5
-    )
     assert float(cost_2025[1]) == 0.0
     assert float(cost_2025[0]) / float(cost_2024[0]) == pytest.approx(
-        2.0 * _independent_bridged_factor(2025), rel=1e-5
+        _independent_bridged_factor(2025), rel=1e-5
     )
 
 
 # --- 5. Reform-override isolation & atomic validation guards ---
 
 
-def test_reform_override_of_totals_spending_isolated_from_baseline():
-    baseline_nj_2026 = MEDICAID.totals.spending.NJ("2026-01-01")
-    custom_spending = 30_000_000_000.0
+def test_reform_override_of_per_enrollee_anchor_isolated_from_baseline():
+    baseline_nj_2026 = MEDICAID.per_enrollee.new_adult.NJ("2026-01-01")
+    custom_per_enrollee = 11_500.0
 
     reform = Reform.from_dict(
         {
-            "calibration.gov.hhs.medicaid.totals.spending.NJ": {
-                "2026-01-01.2026-12-31": custom_spending
+            "calibration.gov.hhs.medicaid.per_enrollee.new_adult.NJ": {
+                "2026-01-01.2026-12-31": custom_per_enrollee
             }
         },
         country_id="us",
@@ -632,11 +634,10 @@ def test_reform_override_of_totals_spending_isolated_from_baseline():
         },
         reform=reform,
     )
-    expected = custom_spending / MEDICAID.totals.enrollment.NJ("2026-01-01")
     assert sim.calculate("medicaid_cost_if_enrolled", 2026)[0] == pytest.approx(
-        expected, rel=1e-6
+        custom_per_enrollee, rel=1e-6
     )
-    assert MEDICAID.totals.spending.NJ("2026-01-01") == baseline_nj_2026
+    assert MEDICAID.per_enrollee.new_adult.NJ("2026-01-01") == baseline_nj_2026
 
 
 def _minimal_medicaid_tree(
