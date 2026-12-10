@@ -82,3 +82,75 @@
     state_code: OK
   output:
     ok_tanf_payment_standard: 650
+
+- name: July 2023 Schedule IX-B begins for two children
+  period: 2023-07
+  input:
+    people:
+      child1: {age: 10}
+      child2: {age: 8}
+      caregiver: {age: 60}
+    spm_units:
+      family: {members: [child1, child2], is_tanf_enrolled: false}
+      nonapplicant: {members: [caregiver]}
+    households:
+      home: {members: [child1, child2, caregiver], state_code: OK}
+  output:
+    spm_units:
+      family:
+        # June uses the $225 two-person IX-A standard. The July 1 appendix
+        # supplies $205 for two children in IX-B. Each grant is the standard
+        # minus $0 countable income.
+        ok_tanf_payment_standard: {"2023-06": 225, "2023-07": 205}
+        ok_tanf: {"2023-06": 225, "2023-07": 205}
+
+- name: Full-time secondary student at 18 uses Schedule IX-B
+  period: 2026-01
+  input:
+    people:
+      older: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      younger: {age: 8}
+    spm_units: &school_units
+      family: {members: [older, younger]}
+    households: &school_home
+      home: {members: [older, younger], state_code: OK}
+  output:
+    # Two children use the $205 payment standard in Schedule IX-B.
+    ok_tanf_payment_standard: 205
+
+- name: Part-time secondary student at 18 uses Schedule IX-A
+  period: 2026-01
+  input:
+    people:
+      older: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      younger: {age: 8}
+    spm_units: *school_units
+    households: *school_home
+  output:
+    # An adult and a child use the $225 two-person standard in Schedule IX-A.
+    ok_tanf_payment_standard: 225
+
+- name: Nonstudent at 18 uses Schedule IX-A
+  period: 2026-01
+  input:
+    people:
+      older: {age: 18, is_in_secondary_school: false, is_full_time_student: false}
+      younger: {age: 8}
+    spm_units: *school_units
+    households: *school_home
+  output:
+    # An adult and a child use the $225 two-person standard in Schedule IX-A.
+    ok_tanf_payment_standard: 225
+
+- name: Full-time secondary student at 19 uses Schedule IX-A
+  period: 2026-01
+  input:
+    people:
+      older: {age: 19, is_in_secondary_school: true, is_full_time_student: true}
+      younger: {age: 8}
+    spm_units: *school_units
+    households: *school_home
+  output:
+    # The age input places the older member outside the 18-year-old student
+    # exception. An adult and a child use the $225 standard in Schedule IX-A.
+    ok_tanf_payment_standard: 225

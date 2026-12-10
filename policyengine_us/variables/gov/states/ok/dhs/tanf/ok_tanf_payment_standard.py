@@ -12,24 +12,13 @@ class ok_tanf_payment_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ok.dhs.tanf.benefit
-        unit_size = spm_unit("spm_unit_size", period)
-        return p.payment_standard.calc(unit_size)
-
-    def formula_2023_12_01(spm_unit, period, parameters):
-        p = parameters(period).gov
-        benefit = p.states.ok.dhs.tanf.benefit
-        person = spm_unit.members
-        member = person("ok_tanf_is_assistance_unit_member", period)
+        member = spm_unit.members("ok_tanf_is_assistance_unit_member", period)
         unit_size = spm_unit("spm_unit_size", period) - spm_unit.sum(~member)
-
-        age_limit = p.hhs.tanf.cash.eligibility.age_limit
-        is_student = person("is_in_secondary_school", period)
-        is_adult = person("age", period.this_year) >= where(
-            is_student, age_limit.student, age_limit.non_student
-        )
-        has_adult = spm_unit.any(member & is_adult)
+        standard = p.payment_standard.calc(unit_size)
+        if not p.child_only_payment_standard.thresholds:
+            return standard
         return where(
-            has_adult,
-            benefit.payment_standard.calc(unit_size),
-            benefit.child_only_payment_standard.calc(unit_size),
+            spm_unit("ok_tanf_has_adult", period),
+            standard,
+            p.child_only_payment_standard.calc(unit_size),
         )
