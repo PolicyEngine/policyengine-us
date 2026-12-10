@@ -1,0 +1,27 @@
+# For the current 12-week tier, 12 × $350 = $4,200.
+- name: Maximum 2026 entitlement at the weekly cap
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 350
+    nc_ui_max_weeks: 12
+  output:
+    nc_ui_maximum_benefit_amount: 4_200
+
+# At the 20-week statutory tier, 20 × $350 = $7,000.
+- name: Entitlement at the highest duration tier
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_weekly_benefit_amount: 350
+    nc_ui_max_weeks: 20
+  output:
+    nc_ui_maximum_benefit_amount: 7_000
+
+# 12 × $0 = $0.
+- name: No entitlement without a weekly benefit amount
+  period: 2026
+  input:
+    state_code: NC
+  output:
+    nc_ui_maximum_benefit_amount: 0

@@ -1904,6 +1904,65 @@ candidates:
   note: 'PE-US follows the statute: the 2026 allowance is $1,153.31, from a $3,252.14 couple standard, twice the
     $1,626.07 individual rate (allowance/out_of_home_care.yaml), and the file''s comment lists the sources on each
     side. Verify the per-recipient calculation and document the inconsistent 2026 summary tables.'
+- id: us-ca:ui-partial-earnings-test
+  program: unemployment-insurance
+  years:
+    from: 2003
+    type: calendar
+  question: Is a partially employed claimant paid the weekly benefit less earnings above the greater of $25 or 25 percent of earnings, or ineligible once earnings exceed 25 percent of the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1252(a)(2)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1252.
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1279(a)-(b)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1279.
+  - kind: guidance
+    citation: EDD, California Employer's Guide (DE 44 Rev. 52 (4-26)), page 83 (PDF page 91)
+    url: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de44.pdf#page=91
+  - kind: manual
+    citation: EDD, For Your Benefit (DE 2320), PDF page 9, Examples 1 and 2
+    url: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=9
+  - kind: manual
+    citation: EDD, Benefit Determination Guide, Total and Partial Unemployment TPU 5
+    url: https://edd.ca.gov/en/UIBDG/Total_and_Partial_Unemployment_TPU_5
+  readings:
+    statute: A week of less than full-time work is a week of unemployment if the wages, "when reduced by twenty-five dollars ($25) or 25 percent of the wages payable, whichever is greater, do not equal or exceed his or her weekly benefit amount", and § 1279 pays the weekly benefit less those reduced wages, rounded up to the next dollar.
+    other: EDD's employer guide says a claimant "may be ineligible for UI benefits" if the claimant is "working full-time or earning wages totaling more than 25 percent of their weekly UI benefit amount".
+  example: With a $50 weekly benefit and $30 in earnings, the statute pays $45, the $50 benefit less the $5 above the $25 disregard, as EDD's claimant handbook shows. Under the employer guide the claimant is ineligible and gets nothing, since $30 exceeds 25 percent of $50, or $12.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12090
+  state: ruled
+  note: EDD's claimant handbook and Benefit Determination Guide apply the statute's test, and the code's weekly payable tests include both handbook examples.
+- id: us-ca:ui-alternative-wage-test-equal-to
+  program: unemployment-insurance
+  years:
+    from: 1992
+    type: calendar
+  question: Does California's alternative wage test require base-period wages of at least 1.25 times high-quarter wages, or exactly that multiple, as § 1281(a)(2) literally reads?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1281(a)(2)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1281.
+  - kind: guidance
+    citation: EDD, California Employer's Guide (DE 44 Rev. 52 (4-26)), page 84 (PDF page 92)
+    url: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de44.pdf#page=92
+  readings:
+    statute: Subdivision (a)(2) requires base-period wages "equal to 1.25 times the amount he or she was paid in this same quarter"; read literally, base-period wages above that multiple fail the test.
+    other: EDD requires that the claimant "earned at least 1.25 times the high quarter earnings during the entire base period".
+  example: High-quarter wages of $1,200 and base-period wages of $1,501 qualify under EDD's reading, for a $50 weekly benefit and a $751 maximum benefit, and fail the literal reading, which only base-period wages of exactly $1,500 meet.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12090
+  state: ruled
+  note: The statute doesn't say whether base-period wages above the multiple qualify. The code treats the multiple as a floor, as EDD does, matching the "not less than" amounts beside it in subdivision (a); a literal reading would turn a claimant away for earning more.
 - id: us-co:abd-spouse-income-ssi-defined-group
   program: medicaid
   years:
@@ -2480,6 +2539,66 @@ candidates:
   note: Both readings rest on statutory text. PE-US applies the "less than" test in (3)(b), which the Department of
     Revenue's booklets repeat, so income equal to the limit is ineligible (co_ptc_rebate_eligible.yaml Cases 2 and 7,
     co_ptc_rebate.yaml Case 4). The definition in (5)(c) points the other way. PolicyEngine has not ruled.
+- id: us-co:quarterly-wage-credit-cap
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: When Colorado computes a claimant's maximum benefit amount, does it cap each base-period quarter's wage credits at 26 times the current maximum weekly benefit, or take one-third of total base-period wages with no quarterly cap?
+  sources:
+  - kind: statute
+    citation: C.R.S. § 8-73-104(1), Colorado Revised Statutes 2026, title 8, PDF page 1325
+    url: https://olls.info/crs/crs2026-title-08.pdf#page=1325
+  - kind: guidance
+    citation: CDLE, Colorado Unemployment Insurance Benefits Estimator, Important Notes
+    url: https://uibestimator.coworkforce.com/
+  - kind: guidance
+    citation: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, July 2026, page 1, Colorado row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=1
+  readings:
+    statute: The division credits each quarter with its insured wages "or twenty-six times the current maximum benefit amount, whichever is the lesser", and the benefit-year total is "twenty-six times his weekly benefit amount or one-third of his wage credits for insured work paid during his base period, whichever is the lesser".
+    other: The estimator says the maximum benefit amount "is equal to the lesser of 26 times the weekly benefit amount, or the sum of one third of the total wages in each quarter for the 12 months of the base period", with no quarterly cap. DOL lists the lesser of one-third of base-period wages or 26 times the weekly benefit.
+  example: A claimant with $40,000 of base-period wages, all in one quarter, who establishes a claim in June 2026 gets a $767 weekly benefit. With that quarter's credits capped at 26 x $844 = $21,944, the maximum benefit amount is $21,944 / 3 = $7,314.67. With no cap, it is the lesser of 26 x $767 = $19,942 and $40,000 / 3 = $13,333.33, so $13,333.33.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12101
+  state: ruled
+  note: PE-US caps each quarter at 26 times the alternative (55%) maximum weekly benefit, which is $809 for benefit years from July 1, 2024, $844 from July 1, 2025 and $884 from July 1, 2026. CDLE's 2025 trust fund report (https://spl.cde.state.co.us/artemis/lbeserials/lbe515014internet/lbe5150142025internet.pdf#page=1) calls $844 "The maximum weekly benefit entitlement for regular state UI claimants". With the standard (50%) maximum instead, the cap in the example would be 26 x $767 = $19,942 and the maximum benefit amount $6,647.33. The code caps only the two highest quarters, which the user supplies; if a third quarter exceeded the cap, 26 times the weekly benefit would bind anyway.
+- id: us-co:partial-earnings-disregard
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Colorado reduce a partially unemployed claimant's weekly benefit by earnings above 25% or above 50% of the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: C.R.S. § 8-73-102(4)(a), Colorado Revised Statutes 2026, title 8, PDF page 1320
+    url: https://olls.info/crs/crs2026-title-08.pdf#page=1320
+  - kind: statute
+    citation: C.R.S. § 8-73-103(1), as amended by S.B. 22-234, Colorado Revised Statutes 2026, title 8, PDF page 1325
+    url: https://olls.info/crs/crs2026-title-08.pdf#page=1325
+  - kind: guidance
+    citation: CDLE, Working and Collecting, earnings example
+    url: https://cdle.colorado.gov/ui/claimants/weekly-payment-requests/working-and-collecting
+  - kind: guidance
+    citation: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, July 2026, page 1, Colorado row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=1
+  readings:
+    statute: Section 8-73-102(4)(a) deducts from the weekly benefit amount wages for a week "in excess of twenty-five percent of the weekly benefit amount". Section 8-73-103(1), amended by S.B. 22-234 effective May 25, 2022, pays a partial benefit equal to the weekly benefit amount "minus that part of wages payable to the individual with respect to the week that is in excess of fifty percent of the individual's weekly benefit amount".
+    other: CDLE's example starts from "50% of $100 = $50" and pays $90 to a claimant with a $100 weekly benefit who earns $60. DOL lists half the weekly benefit as Colorado's earnings disregard.
+  example: With a $100 weekly benefit and $60 of earnings, a 50% disregard pays $100 - ($60 - $50) = $90 and a 25% disregard pays $100 - ($60 - $25) = $65.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/co/cdle/unemployment_insurance/partial/disregard_rate.yaml
+    - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12101
+  state: ruled
+  note: PE-US applies 50% under section 8-73-103(1), the partial-benefit provision, which S.B. 22-234 raised from 25% to 50% while section 8-73-102(4)(a) kept 25%. CDLE and DOL use 50%. The parameter takes 50% from May 25, 2022; the model computes Colorado benefits for benefit years from July 1, 2024, and for every claim month from 2025.
 - id: us-dc:eitc-joint-dependent-worksheet-omission
   program: income-tax
   years:
@@ -3817,6 +3936,216 @@ candidates:
   note: Employers already covered before May 1 use the 2.7% rate assigned in January. The statute sets 2.64% for
     employers first covered on or after May 1. When the first coverage month is unknown, PE-US uses January's rate.
     The readings differ by at most 0.06% of the $9,500 base, $5.70 a worker.
+- id: us-ga:ui-duration-at-ten-percent
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Georgia claim filed when the state's average unemployment rate is exactly 10.0 percent receive at
+    most 25 or 26 times the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(d)(1)(B)(i), 2025 Supplement, printed page 64 (PDF page 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, Maximum Unemployment Benefits table
+      (PDF page 32)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=32
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, maximum number of weeks chart
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  readings:
+    statute: Maximum benefits are fourteen times the weekly benefit amount at a rate "at or below 4.5 percent," with one
+      more weekly amount "for each 0.5 percent increment" above 4.5 percent, "up to a maximum of 26 times the weekly
+      benefit amount if this state's average unemployment rate exceeds 10 percent." A rate of exactly 10.0 percent does
+      not exceed 10 percent, so it falls in the 25-week band.
+    other: The claimant handbook and the FAQ chart both list 10.0 percent in two rows, "Greater than 9.5% up to 10.0%"
+      at 25 weeks and "10.0% or above" at 26 weeks.
+  example: A claimant with $10,000 in each of four base-period quarters has a $365 weekly benefit amount (the computed
+    $476 capped) and a $10,000 wage cap. At exactly 10.0 percent the statute allows 25 x $365 = $9,125; the charts'
+    26-week row allows $9,490, $365 more.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ga/dol/unemployment_insurance/duration/weeks.yaml
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
+  state: ruled
+  note: The scale's 0.10 threshold starts the 26-week bracket, and ga_ui_max_weeks moves the rate down one
+    representable step so each statutory upper endpoint stays in the lower band. Georgia's rates for 2026 are 3.4 and
+    3.5 percent, so the choice changes no 2026 result. The ga_ui_max_weeks.yaml tests "Rate at the 25-week ceiling"
+    and "Rate just above the 25-week ceiling" pin the statute reading.
+- id: us-ga:ui-duration-calendar-half-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Which half-year unemployment rate sets the maximum weeks for a Georgia claim filed in the first days of July
+    or January, when the claim's effective date, the Sunday before filing, falls in the previous half-year?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(d)(1)(B) and (d)(3), 2025 Supplement, printed pages 64 and 66 (PDF pages 68 and 70)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=70
+  - kind: statute
+    citation: Ga. L. 2020, HB 1090, as signed, amending O.C.G.A. § 34-8-193(d)
+    url: https://gov.georgia.gov/document/2020-signed-legislation/hb-1090/download#page=4
+  - kind: guidance
+    citation: Georgia Department of Labor, Get Unemployment Assistance, maximum number of weeks
+    url: https://dol.georgia.gov/get-unemployment-assistance
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, claim effective date and maximum
+      number of weeks
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  readings:
+    statute: Subsection (d)(1)(B) sets the 14-to-26-week schedule "For claims filed on or after June 14, 2020."
+      Subsection (d)(3) makes the April average "effective on and after July 1 of each year" through December 31 and
+      the October average "effective on and after January 1 of each year" through June 30. Both are calendar dates.
+    other: GDOL's assistance page applies the April rate to claims "filed with an effective date the first Sunday in
+      July through the last Sunday in December," and the October rate from "the first Sunday in January through the
+      last Saturday in June." The FAQ says a claim "is effective the Sunday prior to the claim filing date," while its
+      duration answer uses claims "filed from July 1 through December 31" for the April rate.
+  example: A claim filed on Wednesday, July 1, 2026 is effective Sunday, June 28. The statute's July 1 date applies the
+    April 2026 rate, 3.5 percent; GDOL's Sunday rule applies the first-half rate, 3.4 percent in the model. Both fall
+    in the 14-week band, so the readings differ only when the two half-year rates fall in different bands.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
+  state: ruled
+  note: The model takes only the claim filing month. It applies the April rate to claims filed in July through December
+    and the October rate to claims filed in January through June, and an omitted month defaults to the first half. The
+    FAQ also dates the 14-to-26-week schedule "Effective March 27, 2022," while HB 1090 and the Code apply it to claims
+    filed on or after June 14, 2020. weeks.yaml starts on June 14, 2020, and the model computes benefits only from
+    2026, so that date changes no result. The ga_ui_max_weeks.yaml tests "June claim uses the first-half substitute
+    rate" and "July claim uses the April rate" pin the calendar reading.
+- id: us-ga:ui-minimum-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Georgia claimant with the minimum qualifying wages receive five full weekly payments, as the
+    statute's one-fourth wage cap gives, or the six-week minimum that GDOL publishes?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(a), (b) and (d)(1), 2025 Supplement, printed pages 63 and 64 (PDF pages 67 and 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, maximum and minimum number of weeks
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  - kind: guidance
+    citation: Georgia Department of Labor, Get Unemployment Assistance, maximum number of weeks
+    url: https://dol.georgia.gov/get-unemployment-assistance
+  - kind: guidance
+    citation: Georgia Department of Labor, Employer Handbook, Monetary Determinations, Maximum Number of Weeks (PDF page
+      107)
+    url: https://dol.georgia.gov/document/unemployment-tax/employer-handbook/download#page=107
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, wage requirements (PDF page 14)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+  readings:
+    statute: The weekly amount is the two highest quarters divided by 42, with any fraction of a dollar disregarded, and a
+      computed amount "more than $26.00 but less than $55.00" becomes $55. Maximum benefits are the lesser of the
+      scheduled weeks times the weekly amount and "One-fourth of the base period wages," adjusted "to the nearest
+      multiple of the weekly benefit amount." The statute sets no minimum number of weeks. At the $1,134 minimum,
+      one-fourth is $283.50, which is 5.15 times $55, so the cap is five payments.
+    other: The FAQ says "The minimum number of weeks payable is 6." The assistance page says an individual with
+      sufficient wages "can have monetary eligibility from a minimum of 6" weeks, and the employer handbook says the
+      number of weeks "ranges from a minimum of six (6) weeks."
+  example: Base-period wages of $600 and $534 give floor($1,134 / 42) = $27, raised to $55. The statute caps benefits at
+    $1,134 / 4 = $283.50, rounded to 5 x $55 = $275; a six-week minimum would pay $330.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
+  state: ruled
+  note: The claimant handbook lists the $1,134 two-quarter minimum and the $55 weekly minimum. The six-week figure
+    matches the $44 minimum weekly amount for benefit years from July 1, 2007 to June 30, 2019, when $283.50 / $44 =
+    6.44 rounds to six payments. That origin is an inference; GDOL gives no derivation. The
+    ga_ui_maximum_benefit_amount.yaml test "Statutory wage cap yields five weeks at minimum qualifying wages" pins the
+    statute reading.
+- id: us-ga:ui-employer-handbook-weekly-minimum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Is Georgia's minimum weekly benefit amount $55, as the statute sets for benefit years from July 1, 2019, or
+    $45, as the GDOL employer handbook states?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(b), 2025 Supplement, printed pages 63 and 64 (PDF pages 67 and 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+  - kind: guidance
+    citation: Georgia Department of Labor, Employer Handbook, Monetary Determinations, Weekly Benefit Amount (PDF page 107)
+    url: https://dol.georgia.gov/document/unemployment-tax/employer-handbook/download#page=107
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, weekly benefit amount (PDF page 14)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+  - kind: guidance
+    citation: Georgia Department of Labor, Individuals FAQs, Unemployment Insurance, minimum and maximum weekly benefits
+    url: https://dol.georgia.gov/faqs-individuals/individuals-faqs-unemployment-insurance
+  readings:
+    statute: For benefit years beginning on or after July 1, 2019, a weekly amount computed at "more than $26.00 but less
+      than $55.00" becomes $55.00, "and no weekly benefit amount shall be established for less than $55.00."
+    other: The employer handbook says "Currently, the minimum WBA is $45 and the maximum WBA is $365." The claimant
+      handbook and the FAQ give a $55 minimum and a $365 maximum.
+  example: A claimant whose two highest quarters total $1,134 has a computed amount of $27 and receives $55 a week under
+    the statute, or $45 under the employer handbook, $10 a week less.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ga/dol/unemployment_insurance/wba/min_amount.yaml
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
+  state: ruled
+  note: Subsection (b) sets $42 for benefit years from July 1, 2005, $44 from July 1, 2007 and $55 from July 1, 2019; it
+    never sets $45. GDOL's claimant materials agree with the statute, so the employer handbook PDF (created December
+    2024) appears out of date. The ga_ui_weekly_benefit_amount.yaml test "Minimum weekly benefit" pins the $55 floor.
+- id: us-ga:ui-alternate-forty-times-inclusive
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Under Georgia's alternate weekly benefit computation, does a claimant whose base-period wages exactly equal
+    40 times the weekly benefit amount qualify?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(a) and (c)(4), 2025 Supplement, printed pages 63 and 64 (PDF pages 67 and 68)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=67
+  - kind: guidance
+    citation: Georgia Department of Labor, Employer Handbook, Monetary Determinations, Weekly Benefit Amount (PDF page 107)
+    url: https://dol.georgia.gov/document/unemployment-tax/employer-handbook/download#page=107
+  - kind: guidance
+    citation: Georgia Department of Labor, Unemployment Insurance Claimant Handbook, weekly benefit amount calculation (PDF
+      page 14)
+    url: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+  readings:
+    statute: When a claim fails the 150 percent test, the weekly amount is the highest quarter divided by 21, and "total
+      base period wages must equal or exceed 40 times the weekly benefit amount." Subsection (c) caps "Weekly benefit
+      amount entitlement as computed in this Code section" at $365 for claims filed on or after July 1, 2019.
+    other: The employer handbook divides the high quarter by 21 "to establish the potential WBA up to the established
+      maximum," multiplies it by 40, and allows a valid claim "If the total base period wages are greater than the WBA
+      multiplied by 40." The claimant handbook says only that the alternate calculation "must also meet wage and
+      quarter requirements."
+  example: High-quarter wages of $10,000 and base-period wages of $14,600 fail the 150 percent test ($15,000).
+    floor($10,000 / 21) = $476, capped at $365, and 40 x $365 = $14,600. The statute's inclusive test establishes a
+    $365 weekly amount and a $3,650 maximum benefit; the employer handbook's strict test establishes no claim.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
+  state: ruled
+  note: The model applies the 40-times test to the weekly amount after the $365 cap, as the employer handbook
+    describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
+    that yields more than $26, so no claim that fails the 150 percent test could pass. The ga_ui_weekly_benefit_amount.yaml
+    test "Highest-quarter alternate calculation" pins the inclusive reading at exactly $14,600.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -6271,92 +6600,6 @@ candidates:
   state: unreviewed
   note: PE-US follows the workbooks for heating and cooling; verify actual agency payments and reconcile the
     FY2025-FY2026 ordering with the regulation.
-- id: us-ky:ui-minimum-wages-cpi-adjustment
-  program: unemployment-insurance
-  years:
-    from: 2026
-    type: calendar
-  question: Are Kentucky's unemployment insurance minimums of $1,500 in the high quarter and $1,500 outside it
-    adjusted by the CPI-U every even-numbered year from 2020, as KRS 341.350(6) directs, or still $1,500, as the
-    agency publishes?
-  sources:
-  - kind: statute
-    citation: KRS 341.350(6)
-    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=2
-  - kind: manual
-    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Base Period (PDF page 15)
-    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=15
-  - kind: calculator
-    citation: Kentucky Career Center, Unemployment Insurance Benefits Calculator script (UICalculator.js)
-    url: https://kcc.ky.gov/Style%20Library/UICalculator.js
-  - kind: agency-practice
-    citation: U.S. Department of Labor, Significant Provisions of State UI Laws, effective July 2026, Kentucky row
-    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=2
-  readings:
-    statute: Subsection (6) requires high-quarter wages of at least $1,500 and "a minimum of one thousand five hundred
-      dollars ($1,500) earned outside the high quarter", then provides that "Beginning on January 1, 2020, and
-      continuing on January 1 in even-numbered years thereafter, the secretary shall adjust the minimum base-period
-      wages at a rate that is directly proportional to the average percentage change in the Consumer Price Index for
-      All Urban Consumers (CPI-U) for the two (2) previous calendar years".
-    other: The guide edition that lists the $746 maximum from July 5, 2026 says "You must have wages of at least
-      $1,500 in at least one quarter" and "Total wages outside of the highest quarter must be at least $1,500" (page
-      15). The calculator script tests both minimums against 1500, and the Department of Labor's July 2026 summary
-      lists "at least $1,500 outside HQ". None of the three adjusts $1,500 for the CPI-U.
-  example: A 2026 claimant with base-period quarters of $500, $500, $500 and $1,500 has $3,000 in base-period wages,
-    $1,500 outside the high quarter and $2,000 in the last two quarters. Under the guide's minimums the weekly benefit
-    amount is $39 (3,000 x 0.011923 = $35.77, raised to the $39 minimum) and the maximum benefit amount is $624 (16 x
-    $39). The CPI-U annual average rose in every year from 2018 through 2025 (BLS series CUUR0000SA0), so any
-    statutory adjustment lifts the minimum base-period wages above $1,500, and this claimant, at exactly $1,500 in the
-    high quarter and outside it, is not monetarily eligible under the statute.
-  pe_us:
-    follows: conflicting-source
-    code:
-    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/high_quarter_minimum.yaml
-    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/outside_high_quarter_minimum.yaml
-    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_monetarily_eligible.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12133
-  state: unreviewed
-  note: PE-US uses the unadjusted $1,500 for both minimums, as the guide, calculator and Department of Labor summary
-    do, and ky_ui.py records the statute's biennial CPI-U adjustment as not modeled. None of these sources publishes
-    an adjusted amount, and the statute does not say how to round one.
-- id: us-ky:ui-waiting-week-paid-at-exhaustion
-  program: unemployment-insurance
-  years:
-    from: 2026
-    type: calendar
-  question: Does Kentucky pay the unemployment insurance waiting week once the remaining balance on the claim is no
-    more than that week's amount, or never?
-  sources:
-  - kind: statute
-    citation: KRS 341.350(2)
-    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=1
-  - kind: manual
-    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Waiting Week (PDF page 22) and
-      glossary (PDF page 49)
-    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=22
-  readings:
-    statute: For an initial claim made on or after January 1, 2012, the claimant serves a one-week waiting period
-      "during which he or she has not received benefits", and "The waiting week shall become compensable once the
-      remaining balance on the claim is equal to or less than the compensable amount for the waiting week".
-    other: The guide says "benefits are not paid for the first week that you are eligible" (page 22) and, in its
-      glossary, "By statute, Unemployment Insurance benefits are not paid for the waiting week" (page 49), with no
-      payment when the claim is exhausted.
-  example: A 2026 claimant with a $358 weekly benefit amount and a $5,728 maximum benefit amount who claims 16 weeks
-    receives $5,728 under the statute (15 paid weeks leave a $358 balance, so the waiting week is paid) and $5,370
-    (15 x $358) under the guide. A claimant who claims 10 weeks receives $3,222 (9 x $358) under both readings.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12133
-  state: ruled
-  note: PE-US withholds the waiting week unless the weekly payable amount times weeks claimed reaches the maximum
-    benefit amount, and then pays the maximum. The guide read is the edition that lists the $746 maximum weekly
-    benefit amount from July 5, 2026. The test case "Waiting week paid when claim exhausted" in
-    policyengine_us/tests/policy/baseline/gov/states/ky/elc/unemployment_insurance/ky_ui.yaml pins the statute's
-    reading.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -7004,6 +7247,37 @@ candidates:
     remain the defaults for 2018, 2019 and 2022 until the fund reserve percentages for their computation dates are
     established. Both readings use schedule E for 2020.
 
+- id: us-ma:ui-weekly-benefit-rounding
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When half of a claimant's average weekly wage ends in 50 cents, does Massachusetts round the weekly benefit down to the next lower dollar, as § 29(a) says, or up, as a 2026 Board of Review decision did?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 29(a)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section29
+  - kind: statute
+    citation: M.G.L. c. 151A, § 1(w)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+  - kind: agency-practice
+    citation: Board of Review, decision in Issue ID 352-N42M-L6F5 (January 21, 2026), page 4
+    url: https://www.mass.gov/doc/board-of-review-decision-352-n42m-l6f5/download#page=4
+  - kind: guidance
+    citation: DUA, Unemployed? Unemployment benefits and free services to help you find a new job (P2594, rev. 05-20-25), page 5
+    url: https://www.mass.gov/doc/unemployment-benefits-and-free-services-to-help-you-find-a-new-job-p2594-english/download#page=5
+  readings:
+    statute: Section 1(w) raises a fractional average weekly wage "to the next highest dollar", and § 29(a) pays "fifty percent of his average weekly wage in the base period, rounded to the next lower full dollar amount".
+    other: The Board of Review raised the average weekly wage to $1,247 and set "a weekly benefit amount of $624.00", rounding the $623.50 half up.
+  example: Two highest quarters of $17,550 and $14,850 total $32,400, and $32,400 ÷ 26 = $1,246.15 raises to a $1,247 average weekly wage. The statute pays $623 ($623.50 rounded down) and the Board set $624. The benefit-rate multiple in § 30(a) is then 30 × $623 = $18,690 under the statute and $18,720 under the Board's rate.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12105
+  state: ruled
+  note: If applied to every claim, the Board's arithmetic pays $1 a week more than the statute whenever the rounded average weekly wage is an odd number of dollars; the sources checked don't show whether DUA's monetary determinations round the same way. DUA's claimant guide halves the unrounded average weekly wage and says to "round that amount to the nearest dollar", which matches the statute except when the unrounded average weekly wage is an exact odd number of dollars. The code's test of the Board's wages expects $623.
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance
   years:
@@ -10086,6 +10360,38 @@ candidates:
   state: unreviewed
   note: PE-US follows state rules from October 1, 2017; obtain historical versions because the supplied manual is
     a 2026 revision.
+- id: us-nc:ui-regular-duration-above-12-weeks
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a North Carolina claimant get more than 12 weeks of regular benefits when the average statewide unemployment
+    rate exceeds 5.5%, as the G.S. 96-14.3(a) schedule provides, although the DES FAQ says only federal Extended Benefits
+    can raise the 12-week maximum?
+  sources:
+  - kind: statute
+    citation: N.C. Gen. Stat. § 96-14.3(a), duration schedule
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.3.html
+  - kind: guidance
+    citation: North Carolina DES, Unemployment Benefits FAQs, answer on exhausted benefits
+    url: https://www.des.nc.gov/need-help/faqs/ui
+  readings:
+    statute: The number of weeks "depends on the seasonal adjusted statewide unemployment rate". The schedule gives 12 weeks
+      at "Less than or equal to 5.5%", one more week for each half-point band above that, and 20 weeks at "Greater than 9%".
+    other: The FAQ says "In North Carolina, the maximum number of weeks you can get benefits is 12 weeks. This number can increase
+      only if the unemployment rate is high enough to activate the federal Extended Benefits program."
+  example: At a 6.2% average rate, a claimant with a $350 weekly benefit gets 14 weeks and $4,900 under the statute, or 12
+    weeks and $4,200 under the FAQ.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nc/des/unemployment_insurance/duration/weeks.yaml
+    - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12111
+  state: ruled
+  note: PE-US applies the statutory schedule. The rates in the code for claims filed from January 2026, July 2026 and January
+    2027 (3.7%, 3.7667% and 3.5%) all give 12 weeks, so the readings agree until the average rate exceeds 5.5%.
 - id: us-nd:liheap-child-earnings-exclusion
   program: liheap
   years:
@@ -15106,6 +15412,85 @@ candidates:
     through gov.states.tn.tax.property.elderly_property_tax_relief.nontaxable_income.sources. PolicyEngine has
     recorded no ruling. The rule text was read on Cornell LII; the Secretary of State''s copy refused automated
     access.'
+- id: us-tn:ui-base-period-forty-times-equality
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Tennessee claimant whose base-period wages equal exactly 40 times the weekly benefit amount meet the base-period wage test?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-301(d)(3)(B) (2025 code bill, volume 2, page 292)
+    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Do I Qualify?
+    url: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
+  readings:
+    statute: The test bars benefits only when base-period earnings "are less than forty (40) times the claimant’s weekly benefit amount", so earnings equal to 40 times the weekly benefit pass it.
+    other: TDLWD's page says total base-period wages "must be more than forty (40) times the weekly benefit amount", which excludes equality.
+  example: A claimant with two highest quarters of $800 and $780 averages $790, which gives a $55 weekly benefit. With $2,200 of base-period wages (40 × $55), the statute makes the claimant eligible for a $660 maximum benefit (12 × $55), while the TDLWD wording makes the claimant ineligible.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/tn/dlwd/unemployment_insurance/eligibility/base_period_wba_multiplier.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+  state: ruled
+  note: The same TDLWD page states the outside-quarter test as "greater than or equal to", which matches the statute's "less than" wording in § 50-7-301(d)(3)(C).
+- id: us-tn:ui-duration-weeks-table
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: How many weeks of regular benefits does Tennessee allow at each state average unemployment rate, and what is the most it allows?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-301(d)(2) (2025 code bill, volume 2, page 292)
+    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Do I Qualify?, duration of benefits table
+    url: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Apply for Benefits
+    url: https://www.tn.gov/workforce/unemployment/apply-for-benefits.html
+  readings:
+    statute: A claimant receives "Twelve (12) weeks, if the state average unemployment rate is at or below five and five-tenths percent (5.5%)", one more week "for each five-tenths percent (0.5%) increment in the state’s average unemployment rate above five and five-tenths percent (5.5%)", and "Up to a maximum of twenty (20) weeks if the state’s average unemployment rate exceeds nine percent (9%)."
+    other: The Do I Qualify table gives 12 weeks at a rate of 4.5% or below, 13 at 5%, 14 at 5.5%, and one more week for each further half point, reaching 21 at 9% and 24 at 10.5%. The Apply for Benefits page instead says claimants are "only eligible for a maximum of 12 weeks of unemployment insurance in a year if the state average unemployment rate is at or below 5.5%", as the statute does.
+  example: At a 5.5% rate, a claimant with a $325 weekly benefit receives 12 weeks and a $3,900 maximum benefit under the statute, and 14 weeks and $4,550 under the Do I Qualify table. At 2026's 3.6% rate both give 12 weeks.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/tn/dlwd/unemployment_insurance/duration/weeks_by_unemployment_rate.yaml
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+  state: ruled
+  note: The statute doesn't say whether part of a 0.5-point increment adds a week. The code counts any part, so 5.6% gives 13 weeks and 9.1% gives 20; the table's at-or-below rate bins also count a partial increment. The 2026 rate values are proxies (3.6% for September 2025 and for May 2026), because § 50-7-301(d)(4) sets no reference months or effective dates for the department's biannual determination.
+- id: us-tn:ui-partial-earnings-equal-to-benefit
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Tennessee pay a partial benefit for a week in which the claimant's earnings equal exactly the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-211(a), quoted in a 2014 state audit finding on TDLWD, PDF page 46
+    url: https://www.capitol.tn.gov/Archives/Joint/committees/gov-opps/com/Pages%20from%202014%20findings%20for%20LWD.pdf#page=46
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Certify Weekly
+    url: https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html
+  readings:
+    statute: An individual is unemployed in a week of less than full-time work only "if the wages payable to the individual with respect to the week are less than the individual’s weekly benefit amount", so earnings equal to the weekly benefit end eligibility for that week.
+    other: TDLWD tells claimants "If you earn more than your weekly benefit amount, your benefits will stop." The page names no other point where benefits stop, so taking that sentence as the cutoff, a week with earnings equal to the weekly benefit still draws a partial payment.
+  example: A claimant with a $325 weekly benefit earns $325 in a week. The statute pays $0. Under the TDLWD wording the week is paid as partial unemployment, $325 minus earnings above the $81.25 disregard ($243.75), or $81.25 rounded down to $81.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+  state: ruled
 - id: us-tx:ccs-board-psoc-before-tx3c
   program: child-care-assistance
   years:
@@ -17448,6 +17833,50 @@ candidates:
   state: open
   note: The credit uses source-qualified net property taxes supplied as an input. Disputed acreage allocations remain
     unavailable.
+- id: us-wi:ui-partial-reduction-cent-rounding
+  program: unemployment-insurance
+  years:
+    from: 2018
+    type: calendar
+  question: 'When Wisconsin reduces a partial unemployment benefit by 67% of weekly earnings above $30, does it subtract
+    the exact product, as Wis. Stat. 108.05(3)(a) and (9) provide, or the product rounded to the nearest cent, as the
+    Department of Workforce Development''s handbook and maximum weekly earnings chart do?'
+  sources:
+  - kind: statute
+    citation: Wis. Stat. 108.05(3)(a) and (9)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/108.pdf#page=23
+  - kind: guidance
+    citation: DWD UCB-201-P Employer Handbook (R. 03/16/2026), part 6, section C, partial wage formula (PDF page 16)
+    url: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=16
+  - kind: guidance
+    citation: DWD UCB-10-3-P Maximum Weekly Earnings Chart (June 2018)
+    url: https://www.dwd.wi.gov/uiben/handbook/pdf/mwechart.pdf
+  readings:
+    statute: 'Paragraph (3)(a) disregards "the first $30 of the wages", reduces the weekly benefit payment "by 67 percent
+      of the remaining amount" and pays nothing if the payment "would be less than $5". Subsection (9) rounds the
+      payment "down to the next lowest dollar". No provision rounds the product itself.'
+    other: 'The handbook says to "Subtract the product (including cents) from the claimant''s weekly benefit rate" and
+      then round down to a whole dollar. The chart''s maximum earnings match the product rounded half up to the nearest
+      cent in 265 of its 266 rows; exact arithmetic matches 70. The $250 row lists $395.17, where both readings give
+      $395.67.'
+  example: 'At a $54 weekly rate and $103.14 of earnings, 67% of $73.14 is $49.0038. The statute leaves $4.9962, which
+    rounds down to $4 and pays nothing under the $5 minimum; the Department subtracts $49.00 and pays $5. At $103.15
+    both readings pay nothing. Across weekly rates of $54 to $370 and cent-valued earnings of $30.01 to $500, the
+    readings differ in 0.49% of the cases where either pays, and the Department''s reading never pays less.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dwd/unemployment_insurance/wi_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12100
+  state: ruled
+  note: 'PE-US subtracts the exact product under the statute-first rule in CONTRIBUTING.md#source-conflicts: paragraph
+    (3)(a) sets the reduction at 67 percent of the remaining amount, and subsection (9) rounds only the resulting
+    payment. The case "A calculated amount less than five dollars is unpaid" in
+    policyengine_us/tests/policy/baseline/gov/states/wi/dwd/unemployment_insurance/wi_ui_weekly_payable.yaml pins this
+    reading. The Department also posts the chart at
+    https://dwd.wisconsin.gov/sites/default/files/2026-07/mwechart.pdf, which answers scripted requests with a bot
+    check; the June 2018 copy cited above lists the same $54 ($103.14) and $250 ($395.17) amounts recorded from it.'
 - id: us-wv:claim-of-right-subtraction-authority
   program: income-tax
   years:
@@ -22611,6 +23040,92 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. Initial resource eligibility follows 42 U.S.C. section 1396r-5(c)(2); post-eligibility awaiting-transfer protection in continuing months is gated via medicaid_ltss_csra_resources_awaiting_transfer.
+- id: us-ky:ui-minimum-wages-cpi-adjustment
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Are Kentucky's unemployment insurance minimums of $1,500 in the high quarter and $1,500 outside it
+    adjusted by the CPI-U every even-numbered year from 2020, as KRS 341.350(6) directs, or still $1,500, as the
+    agency publishes?
+  sources:
+  - kind: statute
+    citation: KRS 341.350(6)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=2
+  - kind: manual
+    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Base Period (PDF page 15)
+    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=15
+  - kind: calculator
+    citation: Kentucky Career Center, Unemployment Insurance Benefits Calculator script (UICalculator.js)
+    url: https://kcc.ky.gov/Style%20Library/UICalculator.js
+  - kind: agency-practice
+    citation: U.S. Department of Labor, Significant Provisions of State UI Laws, effective July 2026, Kentucky row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=2
+  readings:
+    statute: Subsection (6) requires high-quarter wages of at least $1,500 and "a minimum of one thousand five hundred
+      dollars ($1,500) earned outside the high quarter", then provides that "Beginning on January 1, 2020, and
+      continuing on January 1 in even-numbered years thereafter, the secretary shall adjust the minimum base-period
+      wages at a rate that is directly proportional to the average percentage change in the Consumer Price Index for
+      All Urban Consumers (CPI-U) for the two (2) previous calendar years".
+    other: The guide edition that lists the $746 maximum from July 5, 2026 says "You must have wages of at least
+      $1,500 in at least one quarter" and "Total wages outside of the highest quarter must be at least $1,500" (page
+      15). The calculator script tests both minimums against 1500, and the Department of Labor's July 2026 summary
+      lists "at least $1,500 outside HQ". None of the three adjusts $1,500 for the CPI-U.
+  example: A 2026 claimant with base-period quarters of $500, $500, $500 and $1,500 has $3,000 in base-period wages,
+    $1,500 outside the high quarter and $2,000 in the last two quarters. Under the guide's minimums the weekly benefit
+    amount is $39 (3,000 x 0.011923 = $35.77, raised to the $39 minimum) and the maximum benefit amount is $624 (16 x
+    $39). The CPI-U annual average rose in every year from 2018 through 2025 (BLS series CUUR0000SA0), so any
+    statutory adjustment lifts the minimum base-period wages above $1,500, and this claimant, at exactly $1,500 in the
+    high quarter and outside it, is not monetarily eligible under the statute.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/high_quarter_minimum.yaml
+    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/outside_high_quarter_minimum.yaml
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12133
+  state: unreviewed
+  note: PE-US uses the unadjusted $1,500 for both minimums, as the guide, calculator and Department of Labor summary
+    do, and ky_ui.py records the statute's biennial CPI-U adjustment as not modeled. None of these sources publishes
+    an adjusted amount, and the statute does not say how to round one.
+- id: us-ky:ui-waiting-week-paid-at-exhaustion
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Kentucky pay the unemployment insurance waiting week once the remaining balance on the claim is no
+    more than that week's amount, or never?
+  sources:
+  - kind: statute
+    citation: KRS 341.350(2)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=1
+  - kind: manual
+    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Waiting Week (PDF page 22) and
+      glossary (PDF page 49)
+    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=22
+  readings:
+    statute: For an initial claim made on or after January 1, 2012, the claimant serves a one-week waiting period
+      "during which he or she has not received benefits", and "The waiting week shall become compensable once the
+      remaining balance on the claim is equal to or less than the compensable amount for the waiting week".
+    other: The guide says "benefits are not paid for the first week that you are eligible" (page 22) and, in its
+      glossary, "By statute, Unemployment Insurance benefits are not paid for the waiting week" (page 49), with no
+      payment when the claim is exhausted.
+  example: A 2026 claimant with a $358 weekly benefit amount and a $5,728 maximum benefit amount who claims 16 weeks
+    receives $5,728 under the statute (15 paid weeks leave a $358 balance, so the waiting week is paid) and $5,370
+    (15 x $358) under the guide. A claimant who claims 10 weeks receives $3,222 (9 x $358) under both readings.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12133
+  state: ruled
+  note: PE-US withholds the waiting week unless the weekly payable amount times weeks claimed reaches the maximum
+    benefit amount, and then pays the maximum. The guide read is the edition that lists the $746 maximum weekly
+    benefit amount from July 5, 2026. The test case "Waiting week paid when claim exhausted" in
+    policyengine_us/tests/policy/baseline/gov/states/ky/elc/unemployment_insurance/ky_ui.yaml pins the statute's
+    reading.
 - id: us-ar:medicaid-ltss-pre-2006-home-equity-approval-vs-application
   program: medicaid-ltss
   years:
@@ -25144,3 +25659,56 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-tx:ui-benefit-rounding
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Texas round a claimant's fractional weekly benefit, partial benefit and maximum benefit amount up to the next dollar, or to the nearest dollar?
+  sources:
+  - kind: statute
+    citation: Tex. Labor Code § 207.006
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.006
+  - kind: manual
+    citation: TWC, Unemployment Benefits Handbook, page 11
+    url: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11
+  - kind: calculator
+    citation: TWC public benefit estimate calculator script
+    url: https://efte.twc.texas.gov/cbtax.js
+  readings:
+    statute: A benefit rate or benefit payable that is not a multiple of $1 "is increased to the next multiple of $1."
+    other: The handbook tells claimants to divide high-quarter wages by 25 and round to the nearest dollar, and the calculator rounds the weekly and partial benefit estimates to the nearest dollar.
+  example: High-quarter wages of $2,505 give $100.20, which the statute raises to a $101 weekly benefit and the handbook rounds to $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
+  state: ruled
+- id: us-tx:ui-partial-earnings-reported-in-dollars
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Texas subtract a partially unemployed claimant's earnings with cents, or the earnings rounded down to whole dollars?
+  sources:
+  - kind: statute
+    citation: Tex. Labor Code § 207.003(b)(2)
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.003
+  - kind: instructions
+    citation: TWC, How to Calculate and Report Earnings, page 6
+    url: https://www.twc.texas.gov/files/jobseekers/calculate-report-earnings-twc.pdf#page=6
+  readings:
+    statute: Subtract "the amount of the wages earned by the individual during the benefit period", cents included.
+    other: Claimants report gross earnings in whole dollars, rounded down.
+  example: With a $75 weekly benefit and $93.80 in earnings, the statute leaves nothing payable, while $93 reported earnings leave a $1 payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
+  state: ruled
