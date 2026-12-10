@@ -656,6 +656,23 @@ def build(case, switched_system):
             dataset_end_year=2026,
             **switched,
         )
+    if case == "amount_carried_from_before_its_data_year":
+        # The 2024 file reports 20,000 for data year 2024. The 2026 file
+        # gives data year 2025 and no amount, and there is no 2025 file, so
+        # core carries the 2024 amount into 2026 as the 2025 amount.
+        return Microsimulation(
+            dataset=USMultiYearDataset(
+                datasets=[
+                    single_year(2024, DATA_YEAR_COLUMNS, reweighted=False),
+                    single_year(
+                        2026,
+                        {"social_security_retirement_data_year": [2025] * len(AGES)},
+                        reweighted=True,
+                    ),
+                ]
+            ),
+            **switched,
+        )
     if case == "amount_column_first_stored_after_the_scoring_year":
         # The data year is stored from 2026, the amount only from 2027. Core
         # does not carry a later input back, so 2026 would read a zero amount
@@ -833,6 +850,11 @@ def build(case, switched_system):
             "amount_column_first_stored_after_the_scoring_year",
             2026,
             NO_AMOUNT_BY_2026,
+        ),
+        (
+            "amount_carried_from_before_its_data_year",
+            2026,
+            "which core carries forward",
         ),
         ("data_year_age_differs_between_held_years", 2026, HELD_YEARS_DIFFER),
         ("data_year_amount_differs_between_held_years", 2027, HELD_YEARS_DIFFER),

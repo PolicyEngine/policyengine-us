@@ -1039,6 +1039,20 @@ MULTI_YEAR_MESSAGE = "multi-year social_security_retirement amount"
             True,
             "year:2023:2",
         ),
+        # An exact multi-year benefit base skips the base formula too.
+        (
+            {"social_security_retirement_base": {MULTI_YEAR: 52_000}},
+            True,
+            MULTI_YEAR,
+        ),
+        (
+            {
+                "social_security_retirement_base": {MULTI_YEAR: 52_000},
+                **DATA_YEAR_ONLY,
+            },
+            False,
+            MULTI_YEAR,
+        ),
     ],
     ids=[
         "public_total_switch_on",
@@ -1046,15 +1060,18 @@ MULTI_YEAR_MESSAGE = "multi-year social_security_retirement amount"
         "total_beside_data_year_inputs",
         "zero_total_beside_data_year_inputs",
         "total_reaching_a_switched_year",
+        "base_total_switch_on",
+        "base_total_beside_data_year_inputs",
     ],
 )
 def test_a_multi_year_retirement_total_cannot_skip_the_data_year_checks(
     inputs, switch, period, switched_system
 ):
-    """Core answers a multi-year request from an exact multi-year total times
-    the annual levers, without the retirement base formula that projects
-    records and checks their data-year inputs. Such a total is refused in any
-    year it touches with the switch on, and beside data-year inputs."""
+    """Core answers a multi-year request from an exact multi-year total, or
+    an exact multi-year base, times the annual levers, without the retirement
+    base formula that projects records and checks their data-year inputs.
+    Such a total is refused in any year it touches with the switch on, and
+    beside data-year inputs."""
     from policyengine_us import Simulation
 
     if switch:
@@ -1164,3 +1181,162 @@ def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     extra = ("social_security_retirement_projected_from_data_year",) if switch else ()
     assert person.reads == _lever_reads("retirement", extra)
     assert list(benefit) == ([16.0, 32.0] if switch else [32.0, 32.0])
+
+
+def _household(people, switch, switched_system):
+    from policyengine_us import Simulation
+
+    if switch:
+        return Simulation(
+            situation=situation(people), tax_benefit_system=switched_system
+        )
+    return Simulation(situation=situation(people))
+
+
+STORED_AS_ZERO = "stored as zero for 2029"
+OVERRIDES = {
+    "base": {"social_security_retirement_base": {2029: 100}},
+    # A public amount beside its reported twin stays visible: a final
+    # override.
+    "public_amount": {
+        "social_security_retirement": {2029: 26_000},
+        "social_security_retirement_reported": {2029: 26_000},
+    },
+}
+
+
+@pytest.mark.parametrize("switch", [False, True])
+@pytest.mark.parametrize("override", OVERRIDES)
+def test_an_override_another_person_stores_cannot_zero_a_data_year_amount(
+    override, switch, switched_system
+):
+    """Core fills an omitted entry with zero when another person stores the
+    input, and pays a stored override without the projection. That zero
+    cannot be told from no input, so a record with a data-year amount raises
+    rather than paying it, whatever the switch, and with the switch on the
+    projection's outputs raise too."""
+    people = {"override": OVERRIDES[override], "data_year_only": DATA_YEAR_ONLY}
+    simulation = _household(people, switch, switched_system)
+    with pytest.raises(ValueError, match=STORED_AS_ZERO):
+        simulation.calculate("social_security_retirement", 2029)
+    if switch:
+        simulation = _household(people, switch, switched_system)
+        with pytest.raises(ValueError, match=STORED_AS_ZERO):
+            simulation.calculate(
+                "social_security_retirement_projected_from_data_year", 2029
+            )
+
+
+@pytest.mark.parametrize("switch", [False, True])
+def test_a_base_stored_for_each_record_pays_as_stored(switch, switched_system):
+    """A base stored for each record, a record with a data-year amount
+    included, pays as stored with the other levers at one, and nothing is
+    projected."""
+    people = {
+        "override": {"social_security_retirement_base": {2029: 100}},
+        "data_year": {**DATA_YEAR_ONLY, "social_security_retirement_base": {2029: 150}},
+    }
+    simulation = _household(people, switch, switched_system)
+    assert simulation.calculate("social_security_retirement", 2029).tolist() == (
+        pytest.approx([100, 150])
+    )
+    assert not simulation.calculate(
+        "social_security_retirement_projected_from_data_year", 2029
+    ).any()
+
+
+@pytest.mark.parametrize(
+    "parent, stored_on_branch",
+    [
+        (
+            {
+                "social_security_retirement_data_year": {2029: 2024},
+                "social_security_retirement_data_year_reported": {2029: 0},
+            },
+            {"social_security_retirement_data_year_reported": [0, 20_000]},
+        ),
+        (
+            {},
+            {
+                "social_security_retirement_data_year": [0, 2024],
+                "social_security_retirement_data_year_reported": [0, 20_000],
+            },
+        ),
+    ],
+    ids=["amount_stored_on_the_branch", "first_data_year_inputs_on_the_branch"],
+)
+def test_a_branch_rechecks_a_household_override_after_storing_data_year_inputs(
+    parent, stored_on_branch
+):
+    """A base stored for one person pays beside another person with no
+    data-year amount. A branch that then gives that person a data-year amount
+    drops that result and raises for the base stored as zero."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(
+        situation=situation(
+            {
+                "override": {"social_security_retirement_base": {2029: 100}},
+                "other": parent,
+            }
+        )
+    )
+    assert simulation.calculate("social_security_retirement", 2029).tolist() == (
+        pytest.approx([100, 0])
+    )
+    branch = simulation.get_branch("household_override")
+    for name, values in stored_on_branch.items():
+        branch.set_input(name, 2029, np.array(values, dtype=float))
+    with pytest.raises(ValueError, match=STORED_AS_ZERO):
+        branch.calculate("social_security_retirement", 2029)
+
+
+CARRIED = "which core carries forward"
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {
+            "social_security_retirement_data_year": {2024: 2024, 2029: 2025},
+            "social_security_retirement_data_year_reported": {2024: 20_000},
+        },
+        {
+            "social_security_retirement_data_year": {2026: 2024, 2029: 2025},
+            "social_security_retirement_data_year_reported": {2026: 20_000},
+        },
+        {
+            "social_security_retirement_data_year": {2029: 2025},
+            "social_security_retirement_data_year_reported": {2029: 20_000},
+            "social_security_retirement_data_year_age": {2024: 66},
+        },
+    ],
+    ids=[
+        "amount_from_before_the_data_year",
+        "amount_from_a_year_with_another_data_year",
+        "age_from_before_the_data_year",
+    ],
+)
+def test_a_carried_data_year_input_belongs_to_its_own_years_report(
+    inputs, switched_system
+):
+    """Core carries the latest earlier input of the data-year amount or age
+    into the scoring year. That input describes the report its own year
+    gives, so it cannot predate the data year, and a data year that its own
+    year gives the record must be the scoring year's."""
+    simulation = _household({"p": inputs}, True, switched_system)
+    with pytest.raises(ValueError, match=CARRIED):
+        simulation.calculate("social_security_retirement", 2029)
+
+
+def test_a_data_year_amount_stored_for_its_data_year_is_carried(switched_system):
+    """The control: an amount and data year stored for the data year itself
+    are carried into the scoring year and projected."""
+    inputs = {
+        "social_security_retirement_data_year": {2024: 2024},
+        "social_security_retirement_data_year_reported": {2024: 20_000},
+    }
+    simulation = _household({"p": inputs}, True, switched_system)
+    assert simulation.calculate(
+        "social_security_retirement_projected_from_data_year", 2029
+    ).tolist() == [True]

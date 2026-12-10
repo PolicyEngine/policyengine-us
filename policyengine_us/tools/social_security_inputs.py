@@ -102,24 +102,41 @@ _REWEIGHTED_MARKER = "projected_year_reweighted"
 _STORED_AT_USE = None
 
 
+# The final overrides checked as they are calculated in a household
+# situation (``check_household_override``).
+_HOUSEHOLD_CHECKED = ("social_security_retirement", "social_security_retirement_base")
+
+
 def _check_stored_at_use(simulation, name, period):
     """Run the data-year projection's check on a dataset's stored input as
-    ``name`` is calculated (``check_stored_at_use``)."""
+    ``name`` is calculated (``check_stored_at_use``), and in a household
+    situation its check on a stored final override of the retirement amount
+    (``check_household_override``)."""
     global _STORED_AT_USE
-    if not getattr(simulation, "is_over_dataset", False):
+    over_dataset = getattr(simulation, "is_over_dataset", False)
+    if not over_dataset and name not in _HOUSEHOLD_CHECKED:
         return
     if _DATA_YEAR_INPUT not in simulation.tax_benefit_system.variables:
+        return
+    if not over_dataset and _initial_social_security_writes.get() is not None:
         return
     stored = _STORED_AT_USE
     if stored is None:
         from policyengine_us.tools.social_security.data_year_projection import (
             CHECKED_AT_USE,
+            check_household_override,
             check_stored_at_use,
         )
 
-        stored = _STORED_AT_USE = (CHECKED_AT_USE, check_stored_at_use)
-    names, check = stored
-    if name in names:
+        stored = _STORED_AT_USE = (
+            CHECKED_AT_USE,
+            check_stored_at_use,
+            check_household_override,
+        )
+    names, check, household = stored
+    if not over_dataset:
+        household(simulation, name, period)
+    elif name in names:
         check(simulation, name, period)
 
 
