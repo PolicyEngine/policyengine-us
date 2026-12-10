@@ -1,3 +1,6 @@
+from policyengine_core.data_storage.store_history import next_sequence_number
+from policyengine_core.holders.helpers import get_stored_input
+
 from policyengine_us.model_api import MONTH, np
 from policyengine_us.tools.msp_inputs import MSP_PAYMENT_ALLOCATION
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
@@ -58,6 +61,24 @@ def full_benefit_medicaid_enrolled(person, period):
     return enrolled & (~state_only_route | title_xix)
 
 
+def _msp_payment_allocation(person, month):
+    simulation = person.simulation
+    marker = simulation.get_holder(MSP_PAYMENT_ALLOCATION)
+    # Track this read even when no marker exists. An explicit payment can change
+    # the marker without changing the dollar amount.
+    marker._record_store(month, next_sequence_number())
+    abolished = simulation.tax_benefit_system.parameters(month).gov.abolitions
+    if marker.variable.is_neutralized or abolished[MSP_PAYMENT_ALLOCATION]:
+        return None
+
+    payment_holder = simulation.get_holder("msp")
+    payment_branch = payment_holder._branch_storing(month, simulation.branch_name)
+    if payment_branch is None:
+        return None
+    # The marker describes only the payment stored on the same branch.
+    return get_stored_input(marker, month, payment_branch)
+
+
 def reported_msp_participation(person, period, *, require_monthly_report=False):
     """Find reported MSP payments, using dated evidence where timing matters."""
     participates = person.filled_array(False)
@@ -66,7 +87,7 @@ def reported_msp_participation(person, period, *, require_monthly_report=False):
         if payment is not None:
             received_payment = payment > 0
             if require_monthly_report and received_payment.any():
-                allocated = monthly_input(person, month, MSP_PAYMENT_ALLOCATION)
+                allocated = _msp_payment_allocation(person, month)
                 if allocated is not None:
                     received_payment &= ~allocated
             participates |= received_payment

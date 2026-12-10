@@ -916,3 +916,83 @@ def test_countable_income_matches_msp_countable_income():
     adults = np.array([not name.split("_")[-1].startswith("d") for name in names])
     assert medicare_eligible[adults].all()
     np.testing.assert_allclose(lis[adults], 12 * msp[adults], atol=0.01)
+
+
+@pytest.fixture
+def msp_carryover_simulation():
+    return Simulation(
+        tax_benefit_system=system,
+        situation={
+            "people": {
+                "person": {
+                    "age": {2025: 70, 2026: 71},
+                    "medicare_enrolled": {2025: True, 2026: True},
+                    "medicare_part_d_enrolled": {2026: True},
+                    "medicaid_enrolled": {2025: False, 2026: False},
+                    "ssi": {2025: 0, 2026: 0},
+                    "msp_eligible": {2025: False, 2026: False},
+                    # Seed both MSP holders before creating branches.
+                    "msp": {2024: 185, 2026: 0},
+                    "bank_account_assets": {2026: 50_000},
+                    "takes_up_part_d_lis_if_eligible": {2026: False},
+                },
+            },
+            "households": {
+                "household": {
+                    "members": ["person"],
+                    "state_code": {2025: "TX", 2026: "TX"},
+                },
+            },
+            "marital_units": {"marital_unit": {"members": ["person"]}},
+            "tax_units": {"tax_unit": {"members": ["person"]}},
+            "spm_units": {"spm_unit": {"members": ["person"]}},
+        },
+    )
+
+
+def _carryover_eligibility_and_payment(simulation):
+    return (
+        simulation.calculate("part_d_lis_deemed_in_second_half", 2025).item(),
+        simulation.calculate("part_d_lis_eligible", 2026).item(),
+        simulation.calculate("part_d_lis", 2026).item(),
+    )
+
+
+def test_dated_child_msp_survives_later_annual_write_to_named_ancestor(
+    msp_carryover_simulation,
+):
+    original = msp_carryover_simulation
+    middle = original.get_branch("middle")
+    dated = middle.get_branch("dated")
+    dated.set_input("msp", "2025-07", [185])
+    dated.get_holder("msp").set_input("2025", [185], branch_name=middle.branch_name)
+
+    # The annual write contributes $185 / 12 to August. July is the child's
+    # dated $185 payment. Under 42 CFR 423.773(c)(2)(ii), July receipt carries
+    # through December 2026, giving 12 / 12 × $1,254 (Trustees Table IV.B9).
+    assert dated.calculate("msp", "2025-08").item() == pytest.approx(185 / 12)
+    assert dated.calculate("msp", "2025-07").item() == 185
+    assert _carryover_eligibility_and_payment(dated) == (True, True, 1_254)
+    # The original has no 2025 report. $50,000 > $16,590 + $1,500 = $18,090,
+    # so without carryover the original receives 0 × $1,254.
+    assert _carryover_eligibility_and_payment(original) == (False, False, 0)
+
+
+def test_dated_msp_replaces_cached_annual_allocation_of_same_amount(
+    msp_carryover_simulation,
+):
+    original = msp_carryover_simulation
+    original.set_input("msp", "2025", [2_220])
+    dated = original.get_branch("dated")
+
+    # $2,220 / 12 = $185 per month, with unknown payment dates. Warm the
+    # carryover and payment caches before supplying the same amount for July.
+    assert dated.calculate("msp", "2025-07").item() == 185
+    assert _carryover_eligibility_and_payment(dated) == (False, False, 0)
+    dated.set_input("msp", "2025-07", [185])
+
+    # The amount stays $185, but the dated payment establishes 12 months of
+    # carryover at the 2026 average, $1,254 × 12 / 12 = $1,254.
+    assert dated.calculate("msp", "2025-07").item() == 185
+    assert _carryover_eligibility_and_payment(dated) == (True, True, 1_254)
+    assert _carryover_eligibility_and_payment(original) == (False, False, 0)
