@@ -18682,6 +18682,29 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:ccfap-dependent-earnings-age
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Which earnings of CCFAP household members who are not primary caretakers does Vermont exclude, and does the exclusion depend on age or tax dependency?
+  sources:
+  - kind: regulation
+    citation: Vermont Child Care Financial Assistance Program Regulations, section II B 2(7), PDF page 10
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=10
+  - kind: manual
+    citation: Vermont CDD.1110 Income Eligibility and Household Size, sections A.1(e) and B.3(g), PDF pages 3-4
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3
+  readings:
+    statute: The regulation excludes wages, salary and other earned income of non-caretakers under age 18 regardless of tax dependency.
+    other: From February 2, 2026, the manual applies its exclusion to wages and salary of non-caretaker dependents. The household definition allows tax dependents under age 19 and some older dependents.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_countable_income.py
+    prs: []
+  state: unreviewed
+  note: The model uses the regulation's under-18 cutoff and its broader earned-income rule, including self-employment. The official excerpts are in source_conflicts/sources/us-vt/ccfap-regulations-2009-earnings.txt and source_conflicts/sources/us-vt/cdd-1110-2026-earnings.txt.
 - id: us-va:ui-new-employer-rate-2018-pool-charge
   program: unemployment-insurance
   years:

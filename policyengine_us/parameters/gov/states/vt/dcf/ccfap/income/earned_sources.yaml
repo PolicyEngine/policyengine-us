@@ -1,0 +1,13 @@
+description: Vermont excludes these earned income sources for household members below the age limit who are not primary caretakers under the Child Care Financial Assistance Program.
+values:
+  2009-02-09:
+    - employment_income
+    - self_employment_income
+    - sstb_self_employment_income
+metadata:
+  unit: list
+  period: year
+  label: Vermont CCFAP earned income sources for the minor earnings exclusion
+  reference:
+    - title: Vermont Child Care Financial Assistance Program Regulations, Section II B 2(7)
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=10
