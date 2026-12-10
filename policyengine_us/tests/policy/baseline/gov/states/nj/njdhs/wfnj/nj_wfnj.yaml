@@ -177,3 +177,99 @@
     # Maximum benefit for 8 people: $961
     nj_wfnj_payment_levels: 961
     nj_wfnj: 961
+
+- name: An immigration-ineligible parent applies for an eligible child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status_str: UNDOCUMENTED
+      child:
+        age: 5
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_wfnj_eligible: true
+    # With one eligible child, Schedule II gives $214 - $0 = $214.
+    nj_wfnj_payment_levels: 214
+    nj_wfnj: 214
+
+- name: Enrolled family receives the higher payment starting in July 2019.
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 30
+      child1:
+        age: 5
+      child2:
+        age: 7
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled:
+          2019-06: true
+          2019-07: true
+          2019-08: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: NJ
+  output:
+    # The three-person maximum rises by $559 - $466 = $93 in July.
+    nj_wfnj_payment_levels:
+      2019-06: 466
+      2019-07: 559
+      2019-08: 559
+    # With zero countable income, the family receives the maximum each month.
+    nj_wfnj:
+      2019-06: 466
+      2019-07: 559
+      2019-08: 559
+
+- name: Deem an ineligible parent's pension after outside child support
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status_str: UNDOCUMENTED, pension_income: 3600, child_support_expense: 1200}
+      child: {age: 5}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # ($3,600 - $1,200) / 12 = $200 deemed. $214 - $200 = $14.
+    nj_wfnj_payment_levels: 214
+    nj_wfnj_gross_income: 200
+    nj_wfnj_countable_unearned_income: 200
+    nj_wfnj_countable_income: 200
+    nj_wfnj_income_eligible: true
+    nj_wfnj: 14
+
+- name: Treat the ineligible parent's deemed earnings as unearned
+  period: 2026-08
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status_str: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 1920}
+        pension_income: {2026: 1440}
+        child_support_expense: {2026: 420}
+        alimony_expense: {2026: 300}
+      child: {age: {2026: 5}}
+    households:
+      home: {members: [parent, child], state_code: {2026: NJ}}
+  output:
+    # ($1,920 x 50% + $1,440 - $420 - $300) / 12 = $140.
+    # Count it once as unearned income. $214 - $140 = $74.
+    nj_wfnj_gross_income: 140
+    nj_wfnj_countable_unearned_income: 140
+    nj_wfnj_countable_income: 140
+    nj_wfnj: 74
