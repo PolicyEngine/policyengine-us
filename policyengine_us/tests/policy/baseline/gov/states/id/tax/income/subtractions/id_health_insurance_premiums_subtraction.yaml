@@ -509,6 +509,30 @@
     id_itemizes: true
     id_health_insurance_premiums_subtraction: 2_000
 
+- name: Idaho honors zero exclusion on a supplied actual Schedule A subtotal
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # Line 6: $6,000 - 7.5% x $40,000 = $3,000. The actual Schedule A
+  # premium component is $2,500 - $0 = $2,500, so line 8 is
+  # min($2,500, $3,000) = $2,500. Idaho itemizes because $20,000 exceeds
+  # $15,750 + $2,500. The subtraction is $2,500 - $2,500 = $0.
+  period: 2025
+  input:
+    state_code: ID
+    adjusted_gross_income: 40_000
+    total_self_employment_income: 10_000
+    self_employed_health_insurance_premiums: 1_500
+    health_insurance_premiums: 2_500
+    itemized_medical_expenses: 6_000
+    itemized_medical_expenses_is_schedule_a: true
+    id_qualified_health_insurance_premiums: 2_500
+    standard_deduction: 15_750
+    id_itemized_deductions: 20_000
+  output:
+    itemized_medical_expenses_applied_exclusion: 0
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_health_insurance_premiums_itemized_overlap: 2_500
+    id_health_insurance_premiums_subtraction: 0
+
 - name: Derived claimant medical overlap uses premiums excluding pretax payroll payments
   # Pretax payroll premiums are separate; remove only the Schedule 1 amount.
   # Qualified premiums: $6,000 - $1,000 = $5,000; floor: $30,000 * 7.5% = $2,250.
@@ -659,6 +683,7 @@
     self_employed_health_insurance_ald: 1_000
     adjusted_gross_income: 30_000
     itemized_medical_expenses: 5_500
+    itemized_medical_expenses_applied_exclusion: 1_000
     standard_deduction: 15_750
     id_itemized_deductions: 20_000
   output:

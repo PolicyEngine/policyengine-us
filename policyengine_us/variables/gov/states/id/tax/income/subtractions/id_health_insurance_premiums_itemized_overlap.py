@@ -18,16 +18,23 @@ class id_health_insurance_premiums_itemized_overlap(Variable):
             "medical_expense_health_insurance_premiums", tax_unit, period
         )
         simulation = tax_unit.simulation
-        # A supplied Schedule A subtotal and its reported exclusion describe
-        # the actual claim. Otherwise use the exclusion that the model derives.
-        if has_input_for_period(
+        supplied_subtotal = has_input_for_period(
             simulation, "itemized_medical_expenses", period
-        ) and has_input_for_period(
+        )
+        if supplied_subtotal and has_input_for_period(
             simulation, "itemized_medical_expenses_applied_exclusion", period
         ):
             excluded = tax_unit("itemized_medical_expenses_applied_exclusion", period)
         else:
             excluded = tax_unit("itemized_medical_expenses_excluded_premiums", period)
+            if supplied_subtotal:
+                # A marked actual subtotal uses the applied exclusion, which
+                # defaults to zero when the caller omits it.
+                excluded = where(
+                    tax_unit("itemized_medical_expenses_is_schedule_a", period),
+                    tax_unit("itemized_medical_expenses_applied_exclusion", period),
+                    excluded,
+                )
         schedule_a_premiums = max_(0, filer_premiums - max_(0, excluded))
         medical_deduction = tax_unit(
             "id_health_insurance_premiums_medical_deduction", period
