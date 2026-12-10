@@ -1,3 +1,14 @@
+## [2.215.0] - 2026-12-10
+
+### Added
+
+- Add Connecticut unemployment insurance benefits.
+
+### Changed
+
+- Date Ohio's 2026 unemployment insurance references and cite the Vermont act that bars a lower maximum weekly benefit.
+
+
 ## [2.214.1] - 2026-12-10
 
 ### Fixed
