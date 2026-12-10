@@ -1,0 +1,17 @@
+description: Montana grants monetary eligibility to claimants whose base period wages are at least this share of the state average annual wage under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2105(2): "equal to or greater than 50% of the average annual
+  # wage described in 39-51-2201". The 1999 MCA prints the same text; dated
+  # from October 1, 1999.
+  1999-10-01: 0.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Montana UI alternative base period wages share of average annual wage
+  reference:
+    - title: MCA 39-51-2105(2)
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+    - title: MCA 1999, 39-51-2105
+      href: https://mca.legmt.gov/bills/1999/mca/39/51/39-51-2105.htm

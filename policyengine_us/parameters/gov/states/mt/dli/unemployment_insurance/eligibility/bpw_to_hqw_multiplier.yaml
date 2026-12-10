@@ -1,0 +1,18 @@
+description: Montana requires base period wages of at least this multiple of high quarter wages for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2105(1): "not less than 1 1/2 times the wages earned in the
+  # calendar quarter in which wages were the highest during the base period".
+  # The 1999 MCA prints the same text (last amended Sec. 1, Ch. 485, L. 1991);
+  # dated from October 1, 1999, the earliest date checked.
+  1999-10-01: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Montana UI base period to high quarter wages multiplier
+  reference:
+    - title: MCA 39-51-2105(1)
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+    - title: MCA 1999, 39-51-2105
+      href: https://mca.legmt.gov/bills/1999/mca/39/51/39-51-2105.htm

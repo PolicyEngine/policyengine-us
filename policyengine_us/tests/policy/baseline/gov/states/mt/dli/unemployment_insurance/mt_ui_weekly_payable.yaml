@@ -1,0 +1,216 @@
+# Tests for the Montana UI weekly payable amount (MCA 39-51-2202,
+# 39-51-2101(1)(b)(ii)).
+# Payable = WBA - 50% x max(floor(earnings) - floor(WBA / 4), 0), and $0 when
+# earnings are at least 2 x WBA (the week is not a week of unemployment).
+# The statute rounds the wages and the one-fourth WBA down to whole dollars
+# and does not round the payment, so half dollars are kept.
+# References:
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0020/0390-0510-0220-0020.html
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0010/0390-0510-0210-0010.html
+#   https://uid.dli.mt.gov/claimants/partial-benefit-calculator
+# Cases 1-7 use WBA $400 (1% x $40,000; 1.9% x $20,000 = $380):
+#   one-fourth WBA = $100; earnings limit = 2 x $400 = $800.
+
+# No earnings -> full WBA $400.
+- name: Case 1, no earnings pays the full weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 400
+
+# Earnings $100 = one-fourth WBA -> excess $0 -> $400.
+- name: Case 2, earnings exactly at the one-fourth disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 400
+
+# Earnings $100.99 -> rounded down to $100 -> excess $0 -> $400.
+- name: Case 3, cents above the disregard are dropped by rounding wages down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 100.99
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 400
+
+# Earnings $101 -> excess $1 -> reduction 50% x $1 = $0.50 -> $399.50.
+- name: Case 4, one dollar above the disregard reduces the payment by 50 cents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 101
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 399.5
+
+# Earnings $300 -> excess $300 - $100 = $200 -> reduction $100 -> $300.
+- name: Case 5, earnings well above the disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 300
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 300
+
+# Earnings $799.99 < $800 limit -> rounded to $799 -> excess $699 ->
+# reduction $349.50 -> $400 - $349.50 = $50.50.
+- name: Case 6, earnings one cent below twice the weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 799.99
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 50.5
+
+# Earnings $800 = 2 x $400 -> not "less than two times" WBA -> $0.
+- name: Case 7, earnings at twice the weekly benefit amount pay nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 800
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 0
+
+# Cases 8-10 use the $227 minimum WBA (BPW $5,000; HQW $2,000; second $1,500):
+#   one-fourth WBA = $56.75 -> rounded down to $56.
+# DLI's partial benefit calculator example ($106 WBA, $150.80 earnings ->
+# $44: $150 - $26 = $124; 50% = $62; $106 - $62 = $44) uses a WBA below the
+# current $227 minimum, so case 8 applies its $150.80 earnings to $227.
+# Earnings $150.80 -> $150; excess $150 - $56 = $94 -> reduction $47 -> $180.
+- name: Case 8, DLI example earnings applied to the minimum weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_500
+        mt_ui_base_period_wages: 5_000
+        mt_ui_gross_weekly_earnings: 150.80
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 227
+    mt_ui_weekly_payable: 180
+
+# Earnings $56.99 -> $56; excess $56 - $56 = $0 -> $227.
+- name: Case 9, earnings at the rounded-down one-fourth of a minimum benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_500
+        mt_ui_base_period_wages: 5_000
+        mt_ui_gross_weekly_earnings: 56.99
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 227
+
+# Earnings $57 -> excess $57 - $56 = $1 -> reduction $0.50 -> $226.50.
+- name: Case 10, one dollar above the rounded-down one-fourth of a minimum benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_500
+        mt_ui_base_period_wages: 5_000
+        mt_ui_gross_weekly_earnings: 57
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 226.5
+
+# Ineligible ($14,999 < $15,000 and < $29,553.32) -> $0.
+- name: Case 11, monetarily ineligible claimant has no weekly payable amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 14_999
+        mt_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 0

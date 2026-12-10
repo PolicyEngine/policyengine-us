@@ -1,0 +1,188 @@
+# Tests for the annual Montana UI benefit.
+# mt_ui = min(weekly payable x max(weeks_unemployed - 1 waiting week, 0), MBA)
+# - MCA 39-51-2104(1)(c): one unpaid waiting week.
+# - MCA 39-51-2204 caps the benefit-year total ("a total amount of benefits
+#   equal to" WBA x weeks), not the count of weeks paid; DLI: partial
+#   benefits work "like a checking account" until the MBA is used.
+# References:
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0040/0390-0510-0210-0040.html
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html
+#   https://uid.dli.mt.gov/claimants/partial-benefit-calculator
+# Cases 1-5: WBA $400, ratio 4.00 -> 24 weeks, MBA $9,600, no earnings.
+
+# 30 - 1 = 29 paid weeks x $400 = $11,600 -> capped at MBA $9,600.
+- name: Case 1, long spell capped at the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 9_600
+
+# 25 - 1 = 24 paid weeks x $400 = $9,600 = MBA.
+- name: Case 2, spell that exactly exhausts the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 9_600
+
+# 10 - 1 = 9 paid weeks x $400 = $3,600 < $9,600.
+- name: Case 3, short spell loses the waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 3_600
+
+# 1 - 1 = 0 paid weeks -> $0.
+- name: Case 4, one week of unemployment is the unpaid waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 0
+
+# max(0 - 1, 0) = 0 paid weeks -> $0.
+- name: Case 5, no weeks of unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 0
+
+# Partial claimant: BPW $15,000 = 1.5 x $10,000 -> eligible.
+# WBA: 1% x $15,000 = $150 vs 1.9% x $15,000 = $285 -> $285.
+# Ratio 1.50 -> 12 weeks; MBA = $285 x 12 = $3,420.
+# Earnings $200; one-fourth WBA $71.25 -> $71; excess $129; reduction $64.50;
+# payable $285 - $64.50 = $220.50.
+# 15 - 1 = 14 paid weeks (more than the 12-week entitlement) x $220.50 =
+# $3,087 < $3,420 -> $3,087.
+- name: Case 6, partial claimant draws more weeks than the table's 12 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 5_000
+        mt_ui_base_period_wages: 15_000
+        mt_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 15
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 285
+    mt_ui_max_weeks: 12
+    mt_ui_maximum_benefit_amount: 3_420
+    mt_ui_weekly_payable: 220.5
+    mt_ui: 3_087
+
+# Same claimant, 20 - 1 = 19 paid weeks x $220.50 = $4,189.50 -> capped at
+# MBA $3,420.
+- name: Case 7, partial claimant capped at the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 5_000
+        mt_ui_base_period_wages: 15_000
+        mt_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 3_420
+
+# Ineligible ($14,999 < $15,000 and < $29,553.32) -> $0.
+- name: Case 8, monetarily ineligible claimant receives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 4_999
+        mt_ui_base_period_wages: 14_999
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+    mt_ui: 0
+
+# Same wages as case 1 but living in Oklahoma: Montana UI is defined only for
+# Montana residents -> $0.
+- name: Case 9, non-Montana resident receives no Montana benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    mt_ui: 0

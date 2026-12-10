@@ -1,0 +1,19 @@
+description: Montana sets the weekly benefit amount at this share of wages in the two highest base period quarters, if greater than the base period wages computation, under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2201(1): "or equal to 1.9% of the total wages paid in the 2
+  # calendar quarters in which wages were the highest during the base
+  # period". Effective date as for the 1% rate (Ch. 25, L. 2009).
+  2009-07-01: 0.019
+
+metadata:
+  unit: /1
+  period: year
+  label: Montana UI weekly benefit share of two high quarters wages
+  reference:
+    - title: MCA 39-51-2201(1)
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+    - title: "Montana Legislative Review 2009 #page 107,153"
+      href: https://archive.legmt.gov/content/Publications/sales/2009-legislative-review.pdf#page=107
+    - title: Montana DLI, Benefits Estimator calculator script
+      href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js

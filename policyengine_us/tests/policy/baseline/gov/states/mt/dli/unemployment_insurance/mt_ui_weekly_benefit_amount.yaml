@@ -1,0 +1,200 @@
+# Tests for the Montana UI weekly benefit amount (MCA 39-51-2201).
+# WBA = floor(max(1% x BPW, 1.9% x (HQW + second HQW))), held between the
+# minimum and maximum. DLI's benefits estimator takes the greater of the two
+# computations; the statute rounds down to a whole dollar.
+# Minimum / maximum in force on 2026-01-01: $227 / $767.
+# Minimum / maximum in force on 2027-01-01 (from 2026-07-01): $238 / $805.
+# References:
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+#   https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+
+# 1% x $40,000 = $400; 1.9% x ($10,000 + $10,000) = $380 -> greater is $400.
+- name: Case 1, one percent of base period wages governs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 400
+
+# 1% x $30,000 = $300; 1.9% x ($12,000 + $9,010) = 1.9% x $21,010 = $399.19
+# -> greater is $399.19 -> rounded down to $399.
+- name: Case 2, two high quarters computation governs and rounds down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 12_000
+        mt_ui_second_high_quarter_wages: 9_010
+        mt_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 399
+
+# 1% x $45,678 = $456.78; 1.9% x $23,000 = $437 -> $456.78 -> rounded down to $456.
+- name: Case 3, one percent computation rounds down to a whole dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 11_500
+        mt_ui_second_high_quarter_wages: 11_500
+        mt_ui_base_period_wages: 45_678
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 456
+
+# 1% x $22,800 = $228; 1.9% x $12,000 = $228 -> $228, one dollar above the
+# $227 minimum.
+- name: Case 4, computed amount one dollar above the minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 6_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 22_800
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 228
+
+# 1% x $22,600 = $226; 1.9% x $11,000 = $209 -> $226 < $227 minimum -> $227.
+- name: Case 5, computed amount one dollar below the minimum is raised to it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 6_000
+        mt_ui_second_high_quarter_wages: 5_000
+        mt_ui_base_period_wages: 22_600
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 227
+
+# Eligible: $5,000 >= 1.5 x $2,000 = $3,000 and >= $4,137.4648.
+# 1% x $5,000 = $50; 1.9% x $3,500 = $66.50 -> $66 -> raised to the $227 minimum.
+- name: Case 6, low earner receives the minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_500
+        mt_ui_base_period_wages: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 227
+
+# 1% x $76,700 = $767; 1.9% x $38,350 = $728.65 -> $767, exactly the maximum.
+- name: Case 7, computed amount exactly at the maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 19_175
+        mt_ui_second_high_quarter_wages: 19_175
+        mt_ui_base_period_wages: 76_700
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 767
+
+# 1% x $120,000 = $1,200; 1.9% x $60,000 = $1,140 -> $1,200 -> capped at $767.
+- name: Case 8, high earner capped at the maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 30_000
+        mt_ui_second_high_quarter_wages: 30_000
+        mt_ui_base_period_wages: 120_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 767
+
+# 2027 uses the maximum in force from 2026-07-01: $1,200 -> capped at $805.
+- name: Case 9, 2027 maximum from the July 2026 update.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 30_000
+        mt_ui_second_high_quarter_wages: 30_000
+        mt_ui_base_period_wages: 120_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 805
+
+# 2027: eligible ($5,000 >= $4,339.0984 and >= $3,000); $66 -> raised to the
+# $238 minimum in force from 2026-07-01.
+- name: Case 10, 2027 minimum from the July 2026 update.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_500
+        mt_ui_base_period_wages: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 238
+
+# Ineligible ($14,999 < 1.5 x $10,000 and < $29,553.32) -> $0.
+- name: Case 11, monetarily ineligible claimant has no weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 4_999
+        mt_ui_base_period_wages: 14_999
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 0

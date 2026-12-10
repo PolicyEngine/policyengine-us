@@ -1,0 +1,34 @@
+description: Montana sets the state average annual wage at this amount for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2201(2): by May 31 each year the department divides the prior
+  # calendar year's total covered wages by average monthly employment; the
+  # result is the average annual wage, and that wage divided by 52 is the
+  # average weekly wage. MCA 39-51-2105 sets the qualifying-wage floors as
+  # shares of this wage. The statute does not date its use for qualifying
+  # wages; DLI updates it together with the minimum and maximum weekly benefit
+  # amounts, which apply to benefit years beginning on or after July 1
+  # (39-51-2201(3)), so each value is dated July 1.
+  # 2025-07-01: the 2024 average annual wage, $59,106.64 (DLI 2026 rate
+  # explanation; estimator "2025 UPDATES"). $59,106.64 / 52 = $1,136.67, the
+  # LMI average weekly wage for state fiscal year 2026.
+  2025-07-01: 59_106.64
+  # 2026-07-01: estimator "2026 UPDATES" constant. $61,987.12 / 52 =
+  # $1,192.06, the LMI average weekly wage for state fiscal year 2027.
+  2026-07-01: 61_987.12
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Montana UI state average annual wage
+  reference:
+    - title: MCA 39-51-2201(2)
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+    - title: MCA 39-51-2105
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+    - title: Montana DLI, Unemployment Insurance Contribution Taxable Wage Base & Rates for 2026
+      href: https://uid.dli.mt.gov/_docs/contributions-bureau/Rate-Explanation.pdf#page=1
+    - title: Montana DLI, Benefits Estimator calculator script
+      href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+    - title: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance Benefits
+      href: https://lmi.mt.gov/qcewWkWage

@@ -1,0 +1,24 @@
+description: Montana disregards weekly earnings up to this share of the weekly benefit amount when computing partial benefits under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2202: the weekly benefit amount "less 50% of wages for
+  # employment earned in excess of one-fourth of the claimant's weekly
+  # benefit amount"; the one-fourth amount is rounded down to a whole dollar.
+  # The 1999 MCA prints the same rule in both its temporary and July 1, 2001
+  # versions (last amended Sec. 2, Ch. 400, L. 1999); dated from October 1,
+  # 1999, the earliest date checked.
+  1999-10-01: 0.25
+
+metadata:
+  unit: /1
+  period: year
+  label: Montana UI partial benefit earnings disregard share of weekly benefit amount
+  reference:
+    - title: MCA 39-51-2202
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0020/0390-0510-0220-0020.html
+    - title: MCA 1999, 39-51-2202
+      href: https://mca.legmt.gov/bills/1999/mca/39/51/39-51-2202.htm
+    - title: Montana DLI, Partial Benefit Calculator
+      href: https://uid.dli.mt.gov/claimants/partial-benefit-calculator
+    - title: "Montana DLI, Claimant Handbook #page 16-17"
+      href: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=16
