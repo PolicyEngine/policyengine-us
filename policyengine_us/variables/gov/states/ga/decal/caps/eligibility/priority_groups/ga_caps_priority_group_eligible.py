@@ -76,8 +76,18 @@ class ga_caps_priority_group_eligible(Variable):
             spm_unit.household("is_homeless", period.this_year) & p.homeless_in_effect
         )
         domestic_violence = (
-            spm_unit("ga_caps_domestic_violence", period)
+            spm_unit.any(person("is_experiencing_domestic_violence", period.this_year))
             & p.domestic_violence_in_effect
+        )
+        # 7.10 covers a declared natural disaster in the previous 24 months, and
+        # 7.13 covers families in the DFCS Grandparents Raising Grandchildren
+        # program. The general inputs stand in for both; the model can't date the
+        # disaster or tell program enrollment apart.
+        natural_disaster = spm_unit.household(
+            "is_affected_by_natural_disaster", period.this_year
+        )
+        grandparents_raising_grandchildren = spm_unit.any(
+            person("is_grandparent_raising_grandchild", period.this_year)
         )
         # is_tanf_enrolled stands in for families in TANF employment services
         # (7.9); the group excludes payees outside those services, and the model
@@ -89,6 +99,6 @@ class ga_caps_priority_group_eligible(Variable):
             | spm_unit("is_tanf_enrolled", period)
             | homeless
             | domestic_violence
-            | spm_unit("ga_caps_natural_disaster", period)
-            | spm_unit("ga_caps_grandparents_raising_grandchildren", period)
+            | natural_disaster
+            | grandparents_raising_grandchildren
         )

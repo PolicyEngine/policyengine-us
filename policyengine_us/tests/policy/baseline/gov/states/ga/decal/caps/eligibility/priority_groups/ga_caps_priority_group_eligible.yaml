@@ -377,6 +377,7 @@
   input:
     people:
       person1:
+        is_experiencing_domestic_violence: true
         age: 30
       person2:
         age: 5
@@ -386,7 +387,6 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 3_000
-        ga_caps_domestic_violence: true
     households:
       household:
         members: [person1, person2, person3]
@@ -409,10 +409,10 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 3_000
-        ga_caps_natural_disaster: true
     households:
       household:
         members: [person1, person2, person3]
+        is_affected_by_natural_disaster: true
         state_code: GA
   output:
     # CAPS/00-7, 7.10.
@@ -423,6 +423,7 @@
   input:
     people:
       person1:
+        is_grandparent_raising_grandchild: true
         age: 30
       person2:
         age: 5
@@ -432,7 +433,6 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 3_000
-        ga_caps_grandparents_raising_grandchildren: true
     households:
       household:
         members: [person1, person2, person3]
@@ -509,10 +509,11 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 2_000
-        ga_caps_natural_disaster: true
     households:
       household:
         members: [person1, person2, person3]
+        is_affected_by_natural_disaster:
+          2016: true
         state_code:
           2016: GA
   output:
@@ -579,6 +580,8 @@
   input:
     people:
       person1:
+        is_experiencing_domestic_violence:
+          2016: true
         age:
           2016: 30
       person2:
@@ -591,7 +594,6 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 2_000
-        ga_caps_domestic_violence: true
     households:
       household:
         members: [person1, person2, person3]
@@ -606,6 +608,8 @@
   input:
     people:
       person1:
+        is_experiencing_domestic_violence:
+          2016: true
         age:
           2016: 30
       person2:
@@ -618,7 +622,6 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 2_000
-        ga_caps_domestic_violence: true
     households:
       household:
         members: [person1, person2, person3]

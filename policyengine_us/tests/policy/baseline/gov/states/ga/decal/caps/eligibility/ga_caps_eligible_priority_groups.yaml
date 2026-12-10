@@ -206,6 +206,7 @@
   input:
     people:
       person1:
+        is_grandparent_raising_grandchild: true
         age: 30
         weekly_hours_worked_before_lsr: 0
         immigration_status: CITIZEN
@@ -219,7 +220,6 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 2_000
-        ga_caps_grandparents_raising_grandchildren: true
     households:
       household:
         members: [person1, person2, person3]
@@ -234,6 +234,7 @@
   input:
     people:
       person1:
+        is_grandparent_raising_grandchild: true
         age: 30
         weekly_hours_worked_before_lsr: 0
         immigration_status: CITIZEN
@@ -247,7 +248,6 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 5_000
-        ga_caps_grandparents_raising_grandchildren: true
     households:
       household:
         members: [person1, person2, person3]
