@@ -1904,6 +1904,65 @@ candidates:
   note: 'PE-US follows the statute: the 2026 allowance is $1,153.31, from a $3,252.14 couple standard, twice the
     $1,626.07 individual rate (allowance/out_of_home_care.yaml), and the file''s comment lists the sources on each
     side. Verify the per-recipient calculation and document the inconsistent 2026 summary tables.'
+- id: us-ca:ui-partial-earnings-test
+  program: unemployment-insurance
+  years:
+    from: 2003
+    type: calendar
+  question: Is a partially employed claimant paid the weekly benefit less earnings above the greater of $25 or 25 percent of earnings, or ineligible once earnings exceed 25 percent of the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1252(a)(2)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1252.
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1279(a)-(b)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1279.
+  - kind: guidance
+    citation: EDD, California Employer's Guide (DE 44 Rev. 52 (4-26)), page 83 (PDF page 91)
+    url: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de44.pdf#page=91
+  - kind: manual
+    citation: EDD, For Your Benefit (DE 2320), PDF page 9, Examples 1 and 2
+    url: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=9
+  - kind: manual
+    citation: EDD, Benefit Determination Guide, Total and Partial Unemployment TPU 5
+    url: https://edd.ca.gov/en/UIBDG/Total_and_Partial_Unemployment_TPU_5
+  readings:
+    statute: A week of less than full-time work is a week of unemployment if the wages, "when reduced by twenty-five dollars ($25) or 25 percent of the wages payable, whichever is greater, do not equal or exceed his or her weekly benefit amount", and § 1279 pays the weekly benefit less those reduced wages, rounded up to the next dollar.
+    other: EDD's employer guide says a claimant "may be ineligible for UI benefits" if the claimant is "working full-time or earning wages totaling more than 25 percent of their weekly UI benefit amount".
+  example: With a $50 weekly benefit and $30 in earnings, the statute pays $45, the $50 benefit less the $5 above the $25 disregard, as EDD's claimant handbook shows. Under the employer guide the claimant is ineligible and gets nothing, since $30 exceeds 25 percent of $50, or $12.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12090
+  state: ruled
+  note: EDD's claimant handbook and Benefit Determination Guide apply the statute's test, and the code's weekly payable tests include both handbook examples.
+- id: us-ca:ui-alternative-wage-test-equal-to
+  program: unemployment-insurance
+  years:
+    from: 1992
+    type: calendar
+  question: Does California's alternative wage test require base-period wages of at least 1.25 times high-quarter wages, or exactly that multiple, as § 1281(a)(2) literally reads?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1281(a)(2)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1281.
+  - kind: guidance
+    citation: EDD, California Employer's Guide (DE 44 Rev. 52 (4-26)), page 84 (PDF page 92)
+    url: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de44.pdf#page=92
+  readings:
+    statute: Subdivision (a)(2) requires base-period wages "equal to 1.25 times the amount he or she was paid in this same quarter"; read literally, base-period wages above that multiple fail the test.
+    other: EDD requires that the claimant "earned at least 1.25 times the high quarter earnings during the entire base period".
+  example: High-quarter wages of $1,200 and base-period wages of $1,501 qualify under EDD's reading, for a $50 weekly benefit and a $751 maximum benefit, and fail the literal reading, which only base-period wages of exactly $1,500 meet.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12090
+  state: ruled
+  note: The statute doesn't say whether base-period wages above the multiple qualify. The code treats the multiple as a floor, as EDD does, matching the "not less than" amounts beside it in subdivision (a); a literal reading would turn a claimant away for earning more.
 - id: us-co:abd-spouse-income-ssi-defined-group
   program: medicaid
   years:
@@ -17362,6 +17421,50 @@ candidates:
   state: open
   note: The credit uses source-qualified net property taxes supplied as an input. Disputed acreage allocations remain
     unavailable.
+- id: us-wi:ui-partial-reduction-cent-rounding
+  program: unemployment-insurance
+  years:
+    from: 2018
+    type: calendar
+  question: 'When Wisconsin reduces a partial unemployment benefit by 67% of weekly earnings above $30, does it subtract
+    the exact product, as Wis. Stat. 108.05(3)(a) and (9) provide, or the product rounded to the nearest cent, as the
+    Department of Workforce Development''s handbook and maximum weekly earnings chart do?'
+  sources:
+  - kind: statute
+    citation: Wis. Stat. 108.05(3)(a) and (9)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/108.pdf#page=23
+  - kind: guidance
+    citation: DWD UCB-201-P Employer Handbook (R. 03/16/2026), part 6, section C, partial wage formula (PDF page 16)
+    url: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=16
+  - kind: guidance
+    citation: DWD UCB-10-3-P Maximum Weekly Earnings Chart (June 2018)
+    url: https://www.dwd.wi.gov/uiben/handbook/pdf/mwechart.pdf
+  readings:
+    statute: 'Paragraph (3)(a) disregards "the first $30 of the wages", reduces the weekly benefit payment "by 67 percent
+      of the remaining amount" and pays nothing if the payment "would be less than $5". Subsection (9) rounds the
+      payment "down to the next lowest dollar". No provision rounds the product itself.'
+    other: 'The handbook says to "Subtract the product (including cents) from the claimant''s weekly benefit rate" and
+      then round down to a whole dollar. The chart''s maximum earnings match the product rounded half up to the nearest
+      cent in 265 of its 266 rows; exact arithmetic matches 70. The $250 row lists $395.17, where both readings give
+      $395.67.'
+  example: 'At a $54 weekly rate and $103.14 of earnings, 67% of $73.14 is $49.0038. The statute leaves $4.9962, which
+    rounds down to $4 and pays nothing under the $5 minimum; the Department subtracts $49.00 and pays $5. At $103.15
+    both readings pay nothing. Across weekly rates of $54 to $370 and cent-valued earnings of $30.01 to $500, the
+    readings differ in 0.49% of the cases where either pays, and the Department''s reading never pays less.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dwd/unemployment_insurance/wi_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12100
+  state: ruled
+  note: 'PE-US subtracts the exact product under the statute-first rule in CONTRIBUTING.md#source-conflicts: paragraph
+    (3)(a) sets the reduction at 67 percent of the remaining amount, and subsection (9) rounds only the resulting
+    payment. The case "A calculated amount less than five dollars is unpaid" in
+    policyengine_us/tests/policy/baseline/gov/states/wi/dwd/unemployment_insurance/wi_ui_weekly_payable.yaml pins this
+    reading. The Department also posts the chart at
+    https://dwd.wisconsin.gov/sites/default/files/2026-07/mwechart.pdf, which answers scripted requests with a bot
+    check; the June 2018 copy cited above lists the same $54 ($103.14) and $250 ($395.17) amounts recorded from it.'
 - id: us-wv:claim-of-right-subtraction-authority
   program: income-tax
   years:
@@ -25058,3 +25161,56 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-tx:ui-benefit-rounding
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Texas round a claimant's fractional weekly benefit, partial benefit and maximum benefit amount up to the next dollar, or to the nearest dollar?
+  sources:
+  - kind: statute
+    citation: Tex. Labor Code § 207.006
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.006
+  - kind: manual
+    citation: TWC, Unemployment Benefits Handbook, page 11
+    url: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11
+  - kind: calculator
+    citation: TWC public benefit estimate calculator script
+    url: https://efte.twc.texas.gov/cbtax.js
+  readings:
+    statute: A benefit rate or benefit payable that is not a multiple of $1 "is increased to the next multiple of $1."
+    other: The handbook tells claimants to divide high-quarter wages by 25 and round to the nearest dollar, and the calculator rounds the weekly and partial benefit estimates to the nearest dollar.
+  example: High-quarter wages of $2,505 give $100.20, which the statute raises to a $101 weekly benefit and the handbook rounds to $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
+  state: ruled
+- id: us-tx:ui-partial-earnings-reported-in-dollars
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Texas subtract a partially unemployed claimant's earnings with cents, or the earnings rounded down to whole dollars?
+  sources:
+  - kind: statute
+    citation: Tex. Labor Code § 207.003(b)(2)
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.003
+  - kind: instructions
+    citation: TWC, How to Calculate and Report Earnings, page 6
+    url: https://www.twc.texas.gov/files/jobseekers/calculate-report-earnings-twc.pdf#page=6
+  readings:
+    statute: Subtract "the amount of the wages earned by the individual during the benefit period", cents included.
+    other: Claimants report gross earnings in whole dollars, rounded down.
+  example: With a $75 weekly benefit and $93.80 in earnings, the statute leaves nothing payable, while $93 reported earnings leave a $1 payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
+  state: ruled
