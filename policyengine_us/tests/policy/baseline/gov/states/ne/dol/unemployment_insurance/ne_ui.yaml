@@ -1,14 +1,14 @@
 # Waiting week under § 48-627(4); dollar-total cap under § 48-626(3).
 - name: Waiting week is unpaid
   period: 2026
-  input: {people: {person: {ne_ui_base_period_wages: 12000, ne_ui_high_quarter_wages: 6000, ne_ui_second_high_quarter_wages: 2000, ne_ui_quarters_with_wages: 2, weeks_unemployed: 1}}, households: {household: {members: [person], state_code: NE}}}
+  input: {people: {person: {ne_ui_base_period_wages: 12000, ne_ui_high_quarter_wages: 6000, ne_ui_second_high_quarter_wages: 2000, weeks_unemployed: 1}}, households: {household: {members: [person], state_code: NE}}}
   output: {ne_ui: 0}
 - name: Second claimed week pays one week
   period: 2026
-  input: {people: {person: {ne_ui_base_period_wages: 12000, ne_ui_high_quarter_wages: 6000, ne_ui_second_high_quarter_wages: 2000, ne_ui_quarters_with_wages: 2, weeks_unemployed: 2}}, households: {household: {members: [person], state_code: NE}}}
+  input: {people: {person: {ne_ui_base_period_wages: 12000, ne_ui_high_quarter_wages: 6000, ne_ui_second_high_quarter_wages: 2000, weeks_unemployed: 2}}, households: {household: {members: [person], state_code: NE}}}
   output: {ne_ui: 230}
 - name: Partial claimant beyond 26 weeks is capped only by dollar MBA
   period: 2026
-  input: {people: {person: {ne_ui_base_period_wages: 30000, ne_ui_high_quarter_wages: 5200, ne_ui_second_high_quarter_wages: 2000, ne_ui_quarters_with_wages: 2, ne_ui_gross_weekly_earnings: 150, weeks_unemployed: 40}}, households: {household: {members: [person], state_code: NE}}}
+  input: {people: {person: {ne_ui_base_period_wages: 30000, ne_ui_high_quarter_wages: 5200, ne_ui_second_high_quarter_wages: 2000, ne_ui_gross_weekly_earnings: 150, weeks_unemployed: 40}}, households: {household: {members: [person], state_code: NE}}}
   output: {ne_ui: 3900}
   # WBA=$200, disregard=$50, payable=$100; (40-1)*$100=$3,900, below $5,200 MBA.
