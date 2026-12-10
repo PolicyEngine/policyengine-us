@@ -7,9 +7,7 @@ class ar_tea(Variable):
     label = "Arkansas Transitional Employment Assistance"
     unit = USD
     definition_period = MONTH
-    reference = (
-        "https://www.law.cornell.edu/regulations/arkansas/208-00-13-Ark-Code-R-SS-001"
-    )
+    reference = "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52682&subChapterID=230&subPartID=7993&titleID=20"
     defined_for = "ar_tea_eligible"
 
     def formula(spm_unit, period, parameters):
@@ -39,8 +37,14 @@ class ar_tea(Variable):
         reduced_payment = maximum_benefit * (
             1 - p.payment_standard.trigger.reduction_rate
         )
+        # Round reduced grants to the nearest dollar with half dollars rounded up.
+        rounded_reduced_payment = where(
+            p.payment_standard.trigger.round_to_dollar,
+            np.floor(reduced_payment + 0.5),
+            reduced_payment,
+        )
         return where(
             above_trigger,
-            reduced_payment,
+            rounded_reduced_payment,
             maximum_benefit,
         )
