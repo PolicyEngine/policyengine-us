@@ -4285,6 +4285,63 @@ candidates:
     disability rules, the unemployment insurance rules (HAR 12-5) or the employer handbook. A published agency reading
     would reopen this under the agency-breaks-ties principle if the text leaves the question open. Short excerpts are
     in source_conflicts/sources/us-hi/.
+- id: us-hi:ui-qualifying-wages-unrounded-wba
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: Does Hawaii's qualifying-wage test compare base-period wages with 26 times the weekly benefit amount as HRS § 383-22(b) determines it, raised to the next whole dollar, or with 26 times one twenty-first of high-quarter wages before rounding, as HAR § 12-5-1 directs?
+  sources:
+  - kind: statute
+    citation: HRS § 383-29(a)(5)
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+  - kind: statute
+    citation: HRS § 383-22(b)
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0022.htm
+  - kind: regulation
+    citation: HAR § 12-5-1, definition of weekly benefit amount
+    url: https://labor.hawaii.gov/ui/files/2013/01/AdminRuleCh5-Title12.pdf#page=7
+  - kind: guidance
+    citation: US DOL, Comparison of State Unemployment Insurance Laws 2021, Table 3-2, Hawaii
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=5
+  readings:
+    statute: 'Base-period wages must be "not less than twenty-six times the individual''s weekly benefit amount, as determined under section 383-22(b)", and § 383-22(b) says "The weekly benefit amount, if not a multiple of $1, shall be computed to the next higher multiple of $1." That amount also carries the $5 minimum and the annual maximum.'
+    other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Read literally, it also drops the $5 minimum and the annual maximum from the test.'
+  example: With $10,000 of high-quarter wages, one twenty-first is $476.19. The statute's $477 weekly benefit needs $12,402 of base-period wages, while the regulation's unrounded amount needs $12,380.95, so $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation needs $24,761.90, while the $868 maximum needs $22,568.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12123
+  state: open
+  note: The code follows HAR § 12-5-1's unrounded amount and keeps the § 383-22(b) $5 minimum and annual maximum, reading the regulation as changing only the rounding. The statute's cross-reference supports the maximum, and DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which supports the minimum. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead; PolicyEngine has recorded no ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the unrounded amount, Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum.
+- id: us-hi:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: Does Hawaii end a claimant's regular benefits after 26 paid weeks, or only when payments reach the maximum benefit amount of 26 times the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: HRS § 383-24
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0024.htm
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs, How long does my claim last?
+    url: https://labor.hawaii.gov/ui/faq/
+  readings:
+    statute: '"The maximum potential benefits of an eligible individual in a benefit year shall be twenty-six times the eligible individual''s weekly benefit amount." The section caps the dollar total and sets no number of paid weeks, so reduced partial payments continue until they reach the cap or the benefit year ends.'
+    other: 'The FAQ says "During this time, you can receive benefits for up to 26 weeks." Read as a limit on paid weeks, it ends payments after 26 paid weeks even when partial payments leave part of the maximum benefit amount unpaid.'
+  example: High-quarter wages of $10,500 give a $500 weekly benefit and a $13,000 maximum benefit amount. With $300 in weekly earnings, each paid week pays $500 − ($300 − $150) = $350. Over 38 claimed weeks, 37 after the waiting week, the statute pays 37 × $350 = $12,950, while a 26-week limit stops payments at 26 × $350 = $9,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui.py
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12123
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose 26 full payments reach the cap. The same FAQ also says "you can be paid for only 26 weeks of total unemployment during the one-year period that your claim is effective", which fits the dollar cap, and DLIR's claimant handbook (Rev. 1.26), page 24, defines the maximum benefit amount as "The highest total benefit you can receive in a benefit year." hi_ui.yaml Case 6 and integration.yaml Case 3 pay a partial claimant for more than 26 weeks.
 - id: us-ia:alternate-tax-claimed-spouse
   program: income-tax
   years:
