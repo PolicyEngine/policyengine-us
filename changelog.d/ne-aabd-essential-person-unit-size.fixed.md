@@ -1,0 +1,1 @@
+Include approved essential persons in Nebraska's independent AABD budgets using the applicable monthly rates, including the published increment beyond ten people. Use shelter paid by the budget, subtract available non-spouse essential-person income from the SSI supplement, and apply the combined resource limit.
