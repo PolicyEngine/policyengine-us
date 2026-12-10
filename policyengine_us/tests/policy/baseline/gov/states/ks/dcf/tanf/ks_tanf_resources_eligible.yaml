@@ -1,5 +1,5 @@
 # Kansas TANF resources eligibility test
-# Resource limit: $3,000 (KEESM 5110)
+# Resource limits by month (KEESM 5110).
 
 - name: Case 1, resources below limit.
   period: 2025-01
@@ -40,3 +40,66 @@
     spm_unit_cash_assets: 10_000
   output:
     ks_tanf_resources_eligible: false
+
+# $2,750 equals the September 2024 limit.
+- name: September 2024 resources at the limit
+  period: 2024
+  input: {state_code: KS, spm_unit_cash_assets: 2_750}
+  output:
+    ks_tanf_resources_eligible: {2024-09: true}
+
+# $2,750 < $2,750.01 <= $3,000.
+- name: A cent above the September 2024 limit qualifies in October
+  period: 2024
+  input: {state_code: KS, spm_unit_cash_assets: 2_750.01}
+  output:
+    ks_tanf_resources_eligible: {2024-09: false, 2024-10: true}
+
+# $3,000.01 is $0.01 above the October 2024 limit.
+- name: October 2024 resources a cent above the limit
+  period: 2024
+  input: {state_code: KS, spm_unit_cash_assets: 3_000.01}
+  output:
+    ks_tanf_resources_eligible: {2024-10: false}
+
+# $548.28 + $2,187.62 + $14.10 = $2,750.00, at the September limit.
+# The Group I two-person grant is $309 - $0 countable income = $309.
+- name: September 2024 savings, stocks and bonds sum to the cap
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 30
+        bank_account_assets: 548.28
+        stock_assets: 2_187.62
+      child:
+        age: 8
+        bond_assets: 14.10
+        is_tax_unit_dependent: true
+    spm_units:
+      family: {members: [adult, child]}
+    tax_units:
+      family: {members: [adult, child]}
+    households:
+      home:
+        members: [adult, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_resources_eligible: {2024-09: true}
+    ks_tanf_eligible: {2024-09: true}
+    ks_tanf: {2024-09: 309}
+
+# $0 is below $2,750.
+- name: September 2024 zero resources
+  period: 2024
+  input: {state_code: KS, spm_unit_cash_assets: 0}
+  output:
+    ks_tanf_resources_eligible: {2024-09: true}
+
+# A directly entered -$1 is below both $2,750 and $3,000.
+- name: Negative cash input does not exceed the cap
+  period: 2024
+  input: {state_code: KS, spm_unit_cash_assets: -1}
+  output:
+    ks_tanf_resources_eligible: {2024-09: true, 2024-10: true}
