@@ -1,12 +1,29 @@
-description: Pennsylvania repeats a weekly benefit rate at this interval in its Unemployment Insurance table.
+description: Pennsylvania's benefit table keeps the weekly benefit rate unchanged on one extra line once in every this many lines under the Unemployment Insurance program.
+
 values:
+  # The table raises Part B by $1 a line from the $68 first line, except that
+  # each rate that is a multiple of $49 from $98 to $588 appears on two lines.
+  # The weekly benefit amount formula reproduces this as rate = raw - repeats,
+  # where raw = $68 + line index and repeats = floor((raw - $49) / $50), so the
+  # repeats fall on lines 31, 81, ..., 531 (zero-based), one in every 50 lines.
+  # The section 404(e)(1) table repeats $98, $147, $196, $245, $294, $343, $392,
+  # $441, $490 and $539 up to its "$14,263 or more | $561" last line, and the
+  # 2026 table extends the pattern with "$14,938—$14,962 | $588" and
+  # "$14,963—$14,987 | $588". All 548 lines and the "$15,388 or more | $605"
+  # line of the 2026 table match. Section 404(e)(2)(i)(B)(III) extends Part B
+  # "in increments of one dollar ($1)".
+  # Candidate: us-pa:ui-benefit-table-repeated-588-rate
+  # The 2026 table applies to benefit years beginning on or after January 1,
+  # 2026.
   2026-01-01: 50
+
 metadata:
   unit: currency-USD
-  period: year
-  label: Pennsylvania UI repeated-rate interval
+  label: Pennsylvania UI benefit table repeated-rate interval
   reference:
-    - title: Pennsylvania Unemployment Compensation Law, Section 404
-      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=132
-    - title: Pennsylvania Bulletin 2026 benefit table
+    - title: "Pennsylvania Unemployment Compensation Law § 404(e)(1)-(2), 43 P.S. § 804(e)(1)-(2) (L&I 2022 reprint, not an official copy) #page 136-153"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=136
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
       href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+    - title: PA L&I, Am I Eligible for UC?, Financial Charts
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html

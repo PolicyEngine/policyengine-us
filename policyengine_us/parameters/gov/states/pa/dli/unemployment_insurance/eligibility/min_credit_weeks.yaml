@@ -1,12 +1,20 @@
-description: Pennsylvania requires this many credit weeks for Unemployment Insurance.
+description: Pennsylvania requires at least this many base-year credit weeks for monetary eligibility under the Unemployment Insurance program.
+
 values:
+  # Section 404(c): "any employe with less than eighteen (18) credit weeks
+  # during the employe's base year shall be ineligible to receive any amount of
+  # compensation." Section 4(g.1)(2) sets a credit week at "Sixteen (16) times
+  # the minimum hourly wage" ($116 at $7.25), which L&I applies. Subsection (c)
+  # was last amended by Act 60 of 2012. January 1, 2026 starts the model's
+  # coverage.
   2026-01-01: 18
+
 metadata:
   unit: week
   period: year
   label: Pennsylvania UI minimum credit weeks
   reference:
-    - title: Pennsylvania Unemployment Compensation Law, Section 404
-      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=132
-    - title: Pennsylvania Bulletin 2026 benefit table
-      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+    - title: "Pennsylvania Unemployment Compensation Law §§ 4(g.1) and 404(c), 43 P.S. §§ 753(g.1) and 804(c) (L&I 2022 reprint, not an official copy) #page 16-17,133"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=16
+    - title: PA L&I, Am I Eligible for UC?, Credit Weeks
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html

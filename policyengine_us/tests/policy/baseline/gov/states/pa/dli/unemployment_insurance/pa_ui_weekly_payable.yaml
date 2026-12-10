@@ -1,13 +1,18 @@
-- name: Agency $7,500 example, waiting week and full benefits
+# Pennsylvania UI weekly payable amount (§ 404(e)(4)(ii)-(iii)): (weekly
+# compensation + dependents' allowance) x (1 - 3.2%), rounded down to a whole
+# dollar. A claimant whose rate is at least $302, one-half of the $605 maximum
+# rounded down, is not reduced below $302 in a week without an earnings
+# deduction. Single claimants here have no allowance.
+
+# $295 x 0.968 = $285.56 -> $285.
+- name: Full week at the L&I example rate
   period: 2026
   input:
     people:
       claimant:
-        age: 40
         pa_ui_high_quarter_wages: 7_500
         pa_ui_base_period_wages: 12_000
         pa_ui_credit_weeks: 26
-        weeks_unemployed: 27
     households:
       household:
         members: [claimant]
@@ -15,24 +20,179 @@
   output:
     people:
       claimant:
-        # Table WBA $295; 3.2% reduction floors $285.56 to $285; 26 paid weeks.
-        pa_ui_weekly_benefit_amount: 295
-        pa_ui_monetarily_eligible: true
-        pa_ui_maximum_benefit_amount: 7_670
         pa_ui_weekly_payable: 285
-        pa_ui: 7_410
 
-- name: Partial claimant can claim more than maximum weeks
+# L&I Weekly Benefit Rate FAQs: "a person earning the maximum weekly benefit
+# amount would receive a $585 payment". $605 x 0.968 = $585.64 -> $585.
+- name: Full week at the maximum rate
   period: 2026
   input:
     people:
       claimant:
-        age: 40
+        pa_ui_high_quarter_wages: 20_000
+        pa_ui_base_period_wages: 40_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_payable: 585
+
+# $68 x 0.968 = $65.82 -> $65.
+- name: Full week at the minimum rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 2_718
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_payable: 65
+
+# Line "$7,638—$7,662 | $301 | $12,162". $301 is the rate just below $302,
+# so no floor: $301 x 0.968 = $291.37 -> $291.
+- name: Rate just below the reduction floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_638
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 301
+        pa_ui_weekly_payable: 291
+
+# Line "$7,663—$7,687 | $302 | $12,202". $302 x 0.968 = $292.34 -> $292, but
+# § 404(e)(4)(ii) keeps the reduction from going below $302.
+- name: Rate at the reduction floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_663
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 302
+        pa_ui_weekly_payable: 302
+
+# Line "$7,738—$7,762 | $305 | $12,321". $305 x 0.968 = $295.24 -> $295,
+# raised to the $302 floor.
+- name: Rate above the floor whose reduced amount falls below it
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_738
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 305
+        pa_ui_weekly_payable: 302
+
+# Line "$7,963—$7,987 | $314 | $12,678". $314 x 0.968 = $303.95 -> $303,
+# above the floor.
+- name: Rate whose reduced amount clears the floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_963
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 314
+        pa_ui_weekly_payable: 303
+
+# Rate $305: PBC = 30% x $305 = $91.50 -> $92. Earnings of $92 leave no
+# § 404(d) deduction, so compensation is $305 and the $302 floor applies.
+- name: Earnings within the credit keep the floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_738
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 92
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 305
+        pa_ui_weekly_payable: 302
+
+# Earnings $100: $305 - ($100 - $92) = $297. The deduction and the reduction
+# combine, so no floor: $297 x 0.968 = $287.496 -> $287.
+- name: Earnings deduction removes the floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_738
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_compensation: 297
+        pa_ui_weekly_payable: 287
+
+# § 404(e)(4)(ii) reduces compensation "as determined by applications of
+# subsections (a) through (e)", after the earnings deduction:
+# $295 - ($200 - $89) = $184; $184 x 0.968 = $178.11 -> $178.
+- name: Reduction applies after the earnings deduction
+  period: 2026
+  input:
+    people:
+      claimant:
         pa_ui_high_quarter_wages: 7_500
         pa_ui_base_period_wages: 12_000
         pa_ui_credit_weeks: 26
         pa_ui_gross_weekly_earnings: 200
-        weeks_unemployed: 31
     households:
       household:
         members: [claimant]
@@ -40,19 +200,19 @@
   output:
     people:
       claimant:
-        # PBC ceil(30% x $295)=$89; weekly $285-($200-$89)=$174; 30 weeks=$5,220.
-        pa_ui_weekly_payable: 174
-        pa_ui: 5_220
+        pa_ui_weekly_compensation: 184
+        pa_ui_weekly_payable: 178
 
-- name: Ineligible claimant below 18 credit weeks
+# Compensation $1: $1 x 0.968 = $0.97 -> $0.
+- name: Compensation of one dollar rounds to zero
   period: 2026
   input:
     people:
       claimant:
         pa_ui_high_quarter_wages: 7_500
         pa_ui_base_period_wages: 12_000
-        pa_ui_credit_weeks: 17
-        weeks_unemployed: 27
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 383
     households:
       household:
         members: [claimant]
@@ -60,5 +220,5 @@
   output:
     people:
       claimant:
-        pa_ui_monetarily_eligible: false
-        pa_ui: 0
+        pa_ui_weekly_compensation: 1
+        pa_ui_weekly_payable: 0

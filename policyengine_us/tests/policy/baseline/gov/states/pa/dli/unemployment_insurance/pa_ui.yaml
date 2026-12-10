@@ -1,9 +1,56 @@
-- name: Agency $7,500 example, waiting week and full benefits
+# Annual Pennsylvania UI. Paid weeks = weeks_unemployed - 1 unpaid waiting
+# week (§ 401(e)(1)). Each paid week charges the account (rate x credit weeks,
+# up to 26, § 404(c)) its compensation before the 3.2% reduction
+# (§ 404(e)(4)(ii)); payments stop when the account is used up. Unless noted:
+# highest quarterly wages $7,500 and base-year wages $12,000 give the $295 rate,
+# 26 credit weeks give a $295 x 26 = $7,670 account, and a full week pays
+# $295 x 0.968 = $285.56 -> $285.
+
+# One week claimed is the unpaid waiting week: 0 paid weeks.
+- name: Waiting week only
   period: 2026
   input:
     people:
       claimant:
-        age: 40
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui: 0
+
+# Two weeks claimed: 2 - 1 waiting week = 1 paid week x $285 = $285.
+- name: One week after the waiting week
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui: 285
+
+# 27 - 1 = 26 paid weeks x $285 = $7,410. The account is charged 26 x $295 =
+# $7,670, its full amount.
+- name: L&I example rate over a full benefit year
+  period: 2026
+  input:
+    people:
+      claimant:
         pa_ui_high_quarter_wages: 7_500
         pa_ui_base_period_wages: 12_000
         pa_ui_credit_weeks: 26
@@ -15,19 +62,61 @@
   output:
     people:
       claimant:
-        # Table WBA $295; 3.2% reduction floors $285.56 to $285; 26 paid weeks.
-        pa_ui_weekly_benefit_amount: 295
-        pa_ui_monetarily_eligible: true
         pa_ui_maximum_benefit_amount: 7_670
         pa_ui_weekly_payable: 285
         pa_ui: 7_410
 
-- name: Partial claimant can claim more than maximum weeks
+# 30 - 1 = 29 weeks claimed, but the $7,670 account covers only $7,670 / $295 =
+# 26 full weeks: 26 x $285 = $7,410. Reduced payments do not stretch the
+# account, which is charged "without regard to the reduction".
+- name: Full weeks claimed beyond the account
   period: 2026
   input:
     people:
       claimant:
-        age: 40
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui: 7_410
+
+# 18 credit weeks: account $295 x 18 = $5,310 = 18 full weeks; 29 claimed, 18
+# paid: 18 x $285 = $5,130.
+- name: Eighteen credit weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 18
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_maximum_benefit_amount: 5_310
+        pa_ui: 5_130
+
+# Partial weeks: PBC = $88.50 -> $89; compensation $295 - ($200 - $89) = $184;
+# payable $184 x 0.968 = $178.11 -> $178. 31 - 1 = 30 paid weeks, more than the
+# 26 maximum weeks; the account is charged 30 x $184 = $5,520 <= $7,670.
+# 30 x $178 = $5,340.
+- name: Partial claimant paid for more weeks than the maximum weeks
+  period: 2026
+  input:
+    people:
+      claimant:
         pa_ui_high_quarter_wages: 7_500
         pa_ui_base_period_wages: 12_000
         pa_ui_credit_weeks: 26
@@ -40,11 +129,97 @@
   output:
     people:
       claimant:
-        # PBC ceil(30% x $295)=$89; weekly $285-($200-$89)=$174; 30 weeks=$5,220.
-        pa_ui_weekly_payable: 174
-        pa_ui: 5_220
+        pa_ui_weekly_payable: 178
+        pa_ui: 5_340
 
-- name: Ineligible claimant below 18 credit weeks
+# Same partial weeks over 52 - 1 = 51 claimed weeks. The account covers
+# floor($7,670 / $184) = 41 weeks ($7,544) and leaves $126. Weeks 1-41 pay
+# $178 each = $7,298; week 42 pays the $126 balance: $126 x 0.968 = $121.97 ->
+# $121; nothing after. $7,298 + $121 = $7,419.
+- name: Partial claimant who exhausts the account
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 52
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui: 7_419
+
+# Maximum rate: $605 x 0.968 = $585.64 -> $585; 27 - 1 = 26 weeks x $585 =
+# $15,210.
+- name: Maximum weekly benefit rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 20_000
+        pa_ui_base_period_wages: 40_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_payable: 585
+        pa_ui: 15_210
+
+# Rate $302 ("$7,663—$7,687 | $302 | $12,202"): the § 404(e)(4)(ii) floor pays
+# $302 instead of $292; 26 x $302 = $7,852, the whole $302 x 26 account.
+- name: Weekly payments at the reduction floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_663
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_payable: 302
+        pa_ui: 7_852
+
+# § 404(a)(3) rate $294 (base-year wages $11,900 < $11,924):
+# $294 x 0.968 = $284.59 -> $284; 26 x $284 = $7,384.
+- name: Rate lowered under section 404(a)(3)
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 11_900
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 294
+        pa_ui: 7_384
+
+# 17 credit weeks: ineligible.
+- name: Ineligible claimant
   period: 2026
   input:
     people:
@@ -60,5 +235,4 @@
   output:
     people:
       claimant:
-        pa_ui_monetarily_eligible: false
         pa_ui: 0

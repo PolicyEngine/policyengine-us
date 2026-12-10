@@ -1,6 +1,6 @@
 # 26 U.S.C. 219(g)(3)(A)(ii) figures IRA MAGI without regard to section 85(c),
 # so all unemployment compensation counts, reported or modeled. The PA inputs
-# below give pa_ui = 9,500 (see the PA UC integration tests).
+# below give pa_ui = 9,500 (see the PA UI integration tests).
 
 - name: Case 1, modeled state unemployment compensation counts in IRA MAGI.
   period: 2026
@@ -15,7 +15,7 @@
     weeks_unemployed: 26
     pa_ui_gross_weekly_earnings: 0
   output:
-    # No reported UC, so total UC falls back to the modeled PA UC.
+    # No reported UC, so total UC falls back to the modeled PA UI.
     total_unemployment_compensation: 9_500
     # 80,000 + 9,500 = 89,500.
     ira_219g_magi: 89_500

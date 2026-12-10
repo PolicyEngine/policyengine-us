@@ -1,13 +1,17 @@
-- name: Agency $7,500 example, waiting week and full benefits
+# Pennsylvania UI monetary eligibility: a weekly benefit rate of at least $68
+# that base-year wages qualify for (§§ 404(a)(1), 404(c)), and at least 18
+# credit weeks (§ 404(c)). Unless noted, highest quarterly wages of $7,500 and
+# base-year wages of $12,000 give the $295 rate ($11,924 qualifying wages).
+
+# § 404(c): 18 credit weeks meet the minimum.
+- name: Exactly 18 credit weeks
   period: 2026
   input:
     people:
       claimant:
-        age: 40
         pa_ui_high_quarter_wages: 7_500
         pa_ui_base_period_wages: 12_000
-        pa_ui_credit_weeks: 26
-        weeks_unemployed: 27
+        pa_ui_credit_weeks: 18
     households:
       household:
         members: [claimant]
@@ -15,36 +19,12 @@
   output:
     people:
       claimant:
-        # Table WBA $295; 3.2% reduction floors $285.56 to $285; 26 paid weeks.
-        pa_ui_weekly_benefit_amount: 295
         pa_ui_monetarily_eligible: true
-        pa_ui_maximum_benefit_amount: 7_670
-        pa_ui_weekly_payable: 285
-        pa_ui: 7_410
 
-- name: Partial claimant can claim more than maximum weeks
-  period: 2026
-  input:
-    people:
-      claimant:
-        age: 40
-        pa_ui_high_quarter_wages: 7_500
-        pa_ui_base_period_wages: 12_000
-        pa_ui_credit_weeks: 26
-        pa_ui_gross_weekly_earnings: 200
-        weeks_unemployed: 31
-    households:
-      household:
-        members: [claimant]
-        state_code: PA
-  output:
-    people:
-      claimant:
-        # PBC ceil(30% x $295)=$89; weekly $285-($200-$89)=$174; 30 weeks=$5,220.
-        pa_ui_weekly_payable: 174
-        pa_ui: 5_220
-
-- name: Ineligible claimant below 18 credit weeks
+# § 404(c): "any employe with less than eighteen (18) credit weeks ... shall
+# be ineligible to receive any amount of compensation." The rate itself is
+# still $295.
+- name: Seventeen credit weeks
   period: 2026
   input:
     people:
@@ -52,7 +32,157 @@
         pa_ui_high_quarter_wages: 7_500
         pa_ui_base_period_wages: 12_000
         pa_ui_credit_weeks: 17
-        weeks_unemployed: 27
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 295
+        pa_ui_monetarily_eligible: false
+
+# Line "$3,063—$3,087 | $122 | $4,900": (3,063 + 24) x 100 / 63 = 4,900
+# exactly, so $4,900 qualifies. At the line's last entry the 37% test is also
+# exact: 4,900 - 3,087 = 1,813 = 0.37 x 4,900.
+- name: Qualifying wages and the 37 percent test both met exactly
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 3_087
+        pa_ui_base_period_wages: 4_900
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 122
+        pa_ui_monetarily_eligible: true
+
+# $4,899 < $4,900 misses $122, but § 404(a)(3) lowers the rate to $121
+# ("$3,038—$3,062 | $121 | $4,861"), which $4,899 meets.
+- name: One dollar short of the qualifying wages, eligible at the next lower rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 3_063
+        pa_ui_base_period_wages: 4_899
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 121
+        pa_ui_monetarily_eligible: true
+
+# $4,821 meets $120 ("$3,013—$3,037 | $120 | $4,821"), two rates below $122.
+- name: Eligible two rates lower
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 3_063
+        pa_ui_base_period_wages: 4_821
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 120
+        pa_ui_monetarily_eligible: true
+
+# $4,820 is below $121's $4,861 and $120's $4,821: no rate qualifies.
+- name: Below the qualifying wages of the two lower rates
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 3_063
+        pa_ui_base_period_wages: 4_820
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 0
+        pa_ui_monetarily_eligible: false
+
+# Highest quarterly wages of $1,687 are below the table's first line.
+- name: Highest quarterly wages below the table
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_687
+        pa_ui_base_period_wages: 5_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_monetarily_eligible: false
+
+# Top line: 24,425 - 15,388 = 9,037 < 0.37 x 24,425 = 9,037.25 (§ 401(a)(2)).
+- name: Top line failing the 37 percent test
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 15_388
+        pa_ui_base_period_wages: 24_425
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_monetarily_eligible: false
+
+# 50% x $120 = $60 < $68 (§ 404(a)(1)).
+- name: Weekly benefit rate below $68
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_000
+        pa_ui_base_period_wages: 3_000
+        pa_ui_full_time_weekly_wage: 120
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_monetarily_eligible: false
+
+# No inputs: every wage input defaults to zero.
+- name: No claim inputs
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
     households:
       household:
         members: [claimant]

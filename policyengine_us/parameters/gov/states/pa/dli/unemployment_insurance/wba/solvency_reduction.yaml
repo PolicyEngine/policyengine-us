@@ -1,12 +1,31 @@
-description: Pennsylvania reduces weekly Unemployment Insurance compensation by this rate.
+description: Pennsylvania reduces weekly compensation by this rate while the trust fund solvency trigger is on under the Unemployment Insurance program.
+
 values:
+  # Section 404(e)(4)(ii): each claimant's "weekly compensation, as determined
+  # by applications of subsections (a) through (e)", is reduced "by the per
+  # centum redetermined under section 301.8, if and when applicable", rounded
+  # "to the next lower multiple of one dollar ($1)". Section 301.8(b)(1) applies
+  # the redetermined rates when "the trigger percentage as of July 1 of the
+  # preceding calendar year is less than two hundred fifty per centum (250%)";
+  # 301.8(a) keeps them "in effect for five years". L&I lists the rates "in
+  # effect for calendar years 2023 through 2027", with no outstanding UC debt:
+  # "Benefit reduction | $72,000,000 | 3.2%", the section 301.8(b)(3) target.
+  # The reduction began "with the week ending January 7, 2023". 56 Pa.B. 448:
+  # "The trigger percentage calculated by the Secretary on July 1, 2025, was not
+  # at least 250%", so the reduction applies in 2026. The account is charged
+  # "without regard to the reduction" and section 404(e)(4)(ii) limits it for
+  # higher rates (solvency_reduction_floor_share.yaml).
   2026-01-01: 0.032
+
 metadata:
   unit: /1
-  period: year
-  label: Pennsylvania UI solvency reduction
+  label: Pennsylvania UI solvency benefit reduction rate
   reference:
-    - title: Pennsylvania Unemployment Compensation Law, Section 404
-      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=132
-    - title: Pennsylvania Bulletin 2026 benefit table
+    - title: "Pennsylvania Unemployment Compensation Law §§ 301.7, 301.8 and 404(e)(4), 43 P.S. §§ 781.7, 781.8 and 804(e)(4) (L&I 2022 reprint, not an official copy) #page 89-90,92-94,160-161"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=89
+    - title: PA L&I, UC Tax, Computation of Rates, Solvency Measures and the Trigger Mechanism
+      href: https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/computation-of-rates.html
+    - title: PA L&I, Weekly Benefit Rate FAQs
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/weekly-benefit-rate-faqs.html
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
       href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html

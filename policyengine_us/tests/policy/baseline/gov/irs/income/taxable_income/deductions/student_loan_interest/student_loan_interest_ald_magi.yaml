@@ -261,7 +261,7 @@
         employment_income: 85_000
         student_loan_interest: 2_500
         student_loan_interest_ald_eligible: true
-        # PA UC integration inputs: pa_ui = 9,500.
+        # PA UI integration inputs: pa_ui = 9,500.
         pa_ui_high_quarter_wages: 10_000
         pa_ui_base_period_wages: 28_000
         pa_ui_credit_weeks: 26
@@ -276,12 +276,12 @@
         members: [person1]
         state_code: PA
   output:
-    # No reported UC, so total UC falls back to the modeled PA UC.
+    # No reported UC, so total UC falls back to the modeled PA UI.
     total_unemployment_compensation: 9_500
     # 85,000 + 9,500 = 94,500.
     student_loan_interest_ald_magi: 94_500
-    # 2025 single phase-out from 85,000 over 15,000:
-    # 2,500 - 2,500 * (94,500 - 85,000) / 15,000 = 2,500 - 1,703 = 797.
+    # 2026 single phase-out from 85,000 over 15,000:
+    # 2,500 - 2,500 * (94,500 - 85,000) / 15,000 = 2,500 - 1,583.33 = 916.67.
     student_loan_interest_ald: 916.6667
 
 - name: Reported unemployment compensation counts in full, as the control for modeled UC

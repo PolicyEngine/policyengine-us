@@ -1,12 +1,21 @@
-description: Pennsylvania limits the minimum weekly benefit rate to this amount under Unemployment Insurance.
+description: Pennsylvania denies all compensation when the weekly benefit rate is below this amount under the Unemployment Insurance program.
+
 values:
+  # Section 404(a)(1): "if an employe's weekly benefit rate, as calculated
+  # under this paragraph, is less than sixty-eight dollars ($68), he shall be
+  # ineligible to receive any amount of compensation." $68 is also the Part B
+  # rate on the first line of the 2026 table ("$1,688—$1,712 | $68"), and the
+  # weekly benefit amount formula uses this value for both. Subsection (a) was
+  # last amended by Act 144 of 2016. January 1, 2026 starts the model's
+  # coverage.
   2026-01-01: 68
+
 metadata:
   unit: currency-USD
-  period: year
+  period: week
   label: Pennsylvania UI minimum weekly benefit rate
   reference:
-    - title: Pennsylvania Unemployment Compensation Law, Section 404
+    - title: "Pennsylvania Unemployment Compensation Law § 404(a) and (e)(1), 43 P.S. § 804(a) and (e)(1) (L&I 2022 reprint, not an official copy) #page 132,136"
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=132
-    - title: Pennsylvania Bulletin 2026 benefit table
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
       href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html

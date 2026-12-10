@@ -1,10 +1,11 @@
 # total_unemployment_compensation uses reported unemployment_compensation when it
 # is nonzero and otherwise falls back to the modeled state UI programs. These
 # cases follow modeled UI into means tests (SNAP) and the remaining direct
-# consumers. PA inputs below give pa_ui = 9,500 per year (see the PA UC
-# integration tests); a MONTH test period reports YEAR amounts divided by 12.
+# consumers. PA inputs below give a single claimant pa_ui = 9,500 per year (see
+# the PA UI integration tests); a MONTH test period reports YEAR amounts
+# divided by 12.
 
-- name: Case 1, modeled PA UC counts as SNAP unearned income for a low-income adult.
+- name: Case 1, modeled PA UI counts as SNAP unearned income for a low-income adult.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -24,19 +25,21 @@
         members: [person1]
         state_code: PA
   output:
-    # No reported UC, so total UC falls back to modeled pa_ui:
-    # 9,500 / 12 = 791.66670 per month.
+    # No reported UC, so total UC falls back to modeled pa_ui: rate $393
+    # ($9,988-$10,012 line), $393 x 0.968 = $380.42 -> $380 a week, 26 weeks
+    # - 1 waiting week = 25 paid: 25 x 380 = 9,500; 9,500 / 12 = 791.67.
     pa_ui: 791.6667
     total_unemployment_compensation: 791.6667
     # 7 CFR 273.9(b)(2)(ii): unemployment compensation is unearned income.
     snap_unearned_income_person: 791.6667
     snap_gross_income: 791.6667
-    # 791.66670 - 204 standard deduction = 647.50; shelter = 758 SUA
-    # - 647.50 / 2 = 434.25; net = 647.50 - 434.25 = 213.25 -> 213.
+    # 791.67 - 209 standard deduction = 582.67 -> 583. No shelter deduction:
+    # from July 2025 (P.L. 119-21 section 10103) PA's deemed SUA needs an
+    # elderly or disabled member, and this adult has no housing costs.
     snap_net_income: 583
     is_snap_work_registration_exempt_non_age: true
-    # 292 maximum allotment - ceil(0.3 * 213 = 63.90) = 292 - 64 = 228.
-    # Before modeled UI reached the SNAP income list, SNAP paid the full 292.
+    # 298 maximum allotment - ceil(0.3 * 583 = 174.90) = 298 - 175 = 123.
+    # Before modeled UI reached the SNAP income list, SNAP paid the full 298.
     snap: 123
 
 - name: Case 2, modeled NJ UI flows into federal unemployment compensation.
@@ -92,7 +95,7 @@
     # 291 maximum allotment - ceil(0.3 * 84 = 25.20) = 291 - 26 = 265.
     snap: 265
 
-- name: Case 4, asymmetric couple with reported UC for one spouse and modeled PA UC for the other.
+- name: Case 4, asymmetric couple with reported UC for one spouse and modeled PA UI for the other.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -121,6 +124,8 @@
         members: [person1, person2]
         state_code: PA
   output:
+    # person1 has no PA UI wages, so counts as person2's dependent spouse:
+    # ($393 + $5) x 0.968 = $385.26 -> $385 a week; 25 x 385 = 9,625.
     pa_ui: [0, 9_625]
     # Each person resolves separately: person1 keeps reported 6,000,
     # person2 falls back to modeled 9,625.
@@ -159,7 +164,7 @@
         members: [person1, person2]
         state_code: PA
   output:
-    # 6,000 / 12 = 500 and 9,500 / 12 = 791.66670.
+    # 6,000 / 12 = 500 and 9,625 / 12 = 802.08 (Case 4's pa_ui).
     snap_unearned_income_person: [500, 802.0833]
     # 7 CFR 273.7(b)(1)(v) exempts only months of UC receipt. person1 has
     # reported UC and no weeks unemployed, so receives in all 12 months.
@@ -172,15 +177,14 @@
     # 7 CFR 273.11(c)(2)(ii) counts the eligible share of person2's income:
     # 1 SNAP unit member / 2 household members = 0.5.
     snap_income_counted_share: [1, 0.5]
-    # 500 + 0.5 * 791.66670 = 925.75.
+    # 500 + 0.5 * 802.08 = 901.04.
     snap_unearned_income: 901.0417
-    # 925.75 - 204 = 721.75; shelter = 758 - 721.75 / 2 = 397.125;
-    # net = 721.75 - 397.125 = 324.625 -> 325.
+    # 901.04 - 209 = 692.04 -> 692; no shelter deduction (see Case 1).
     snap_net_income: 692
-    # 1-person maximum allotment 292 - ceil(0.3 * 325 = 97.50) = 292 - 98 = 194.
+    # 1-person maximum allotment 298 - ceil(0.3 * 692 = 207.60) = 298 - 208 = 90.
     snap: 90
 
-- name: Case 6, explicitly reported zero UC still falls back to modeled PA UC.
+- name: Case 6, explicitly reported zero UC still falls back to modeled PA UI.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -309,7 +313,7 @@
     ca_cc_general_assistance_eligible_person: false
 
 - name: Case 12, modeled NY UI counts as SSI unearned income and in federal and NY AGI.
-  period: 2026
+  period: 2025
   absolute_error_margin: 0.01
   input:
     age: 35
@@ -346,7 +350,7 @@
     total_unemployment_compensation: 665.17
     tanf_gross_unearned_income: 665.17
 
-- name: Case 14, modeled PA UC counts in Social Security MAGI.
+- name: Case 14, modeled PA UI counts in Social Security MAGI.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -362,11 +366,11 @@
     pa_ui: 9_500
     # 26 U.S.C. 86(b)(2): MAGI = AGI before taxable SS = 9,500 of total UC.
     taxable_ss_magi: 9_500
-    # Provisional income = 9,500 + 20,000 / 2 = 20,218, below the 25,000
+    # Provisional income = 9,500 + 20,000 / 2 = 19,500, below the 25,000
     # single base amount, so no benefits are taxable.
     taxable_social_security: 0
 
-- name: Case 15, a negative reported UC amount passes through instead of modeled PA UC.
+- name: Case 15, a negative reported UC amount passes through instead of modeled PA UI.
   period: 2026
   absolute_error_margin: 0.01
   input:
