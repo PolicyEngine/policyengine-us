@@ -33,3 +33,37 @@
     is_ca_cvrp_increased_rebate_eligible: false
   output:
     ca_cvrp: 2_000
+
+# CARB lists a $2,000 standard BEV rebate for eligible purchases before closure.
+# https://ww2.arb.ca.gov/our-work/programs/clean-vehicle-rebate-project/about
+- name: Eligible BEV applicant before CVRP closed in 2023
+  period: 2023
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 100_000
+    ca_cvrp_vehicle_rebate_amount: 2_000
+  output:
+    ca_cvrp: 2_000
+
+# CARB closed the program to new applications on November 8, 2023.
+# https://ww2.arb.ca.gov/our-work/programs/clean-vehicle-rebate-project
+- name: No standard CVRP rebate in the first full year after closure
+  period: 2024
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 100_000
+    ca_cvrp_vehicle_rebate_amount: 2_000
+  output:
+    ca_cvrp: 0
+
+- name: No increased CVRP rebate for a vehicle purchased in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 50_000
+    ca_cvrp_vehicle_rebate_amount: 4_500
+  output:
+    ca_cvrp: 0

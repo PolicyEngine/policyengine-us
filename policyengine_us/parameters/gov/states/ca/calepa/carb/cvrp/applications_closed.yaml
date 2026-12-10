@@ -1,0 +1,10 @@
+description: Whether California's Clean Vehicle Rebate Project has closed to new applications.
+values:
+  0000-01-01: false
+  2023-11-08: true
+metadata:
+  unit: bool
+  label: California CVRP closed to new applications
+  reference:
+    - title: California Air Resources Board Clean Vehicle Rebate Project
+      href: https://ww2.arb.ca.gov/our-work/programs/clean-vehicle-rebate-project
