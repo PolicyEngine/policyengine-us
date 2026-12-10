@@ -1,0 +1,17 @@
+description: Denver sets this base rebate amount under the Property Tax Relief Program.
+values:
+  # D.R.M.C. 53-497(a) set $372 for applications approved on or after
+  # May 1, 2019. From May 1, 2026, the program guidelines set it. The other
+  # Denver Property Tax Relief parameters start in 2023.
+  2023-01-01: 372
+metadata:
+  unit: currency-USD
+  period: year
+  label: Denver property tax relief program base amount
+  reference:
+    - title: Denver property tax relief program year 2021 rules, Rule 1, Section 1(f)
+      href: https://web.archive.org/web/20240804043816/https://denvergov.org/files/content/public/v/37/government/agencies-departments-offices/agencies-departments-offices-directory/denver-human-services/be-supported/additional-assistance/property-tax-relief/denver-property-tax-relief-program-year-2021-rules.pdf#page=2
+    - title: "Denver Council Bill 26-0096 (signed), D.R.M.C. 53-497(a) before its May 1, 2026 amendment #page 6-7"
+      href: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=6
+    - title: Denver Department of Housing Stability, Property Tax Relief Program Guidelines (effective May 2026), Definitions, Base Rebate Amount
+      href: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=4

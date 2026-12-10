@@ -696,3 +696,69 @@
       - OPTIONAL_TARGETED_CHILD
       - NONE
     is_chip_eligible_child: [false, false, false, false, false]
+
+# Vermont's Immigrant Health Insurance Plan. A citizen parent earns $30,000 and
+# has an undocumented 8-year-old. The child is in the Medicaid older-child
+# group, whose Vermont limit is 317% of the poverty guideline, and the parent is
+# above the adult limit of 138%. The plan covers only residents "who are
+# otherwise uninsured" (33 V.S.A. 2092(b)).
+- name: Case 43, Vermont undocumented child with no other coverage receives Medicaid in 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: CITIZEN
+        employment_income: 30_000
+      person2:
+        age: 8
+        immigration_status: UNDOCUMENTED
+    marital_units:
+      marital_unit:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # $30,000 / $21,150 (2025 guideline for 2) = 1.418.
+    medicaid_household_size: [2, 2]
+    is_older_child_for_medicaid: [false, true]
+    is_medicaid_immigration_status_eligible: [true, true]
+    is_medicaid_eligible: [false, true]
+
+- name: Case 44, Vermont undocumented child with employer-sponsored insurance does not receive Medicaid in 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: CITIZEN
+        employment_income: 30_000
+      person2:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        has_esi: true
+    marital_units:
+      marital_unit:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # The child is insured, so the state-funded route is closed.
+    medicaid_household_size: [2, 2]
+    is_older_child_for_medicaid: [false, true]
+    is_medicaid_immigration_status_eligible: [true, false]
+    is_medicaid_eligible: [false, false]

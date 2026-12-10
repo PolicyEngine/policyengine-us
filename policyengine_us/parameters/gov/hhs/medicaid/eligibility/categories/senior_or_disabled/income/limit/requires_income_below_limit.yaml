@@ -46,6 +46,10 @@ metadata:
       href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/24/24.1.htm
     - title: N.J.A.C. 10:72-4.1(d) - Income eligibility limits (income "equal to or less than the income limit")
       href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-72-4-1
+    - title: OAC 317:35-7-40(1) - Eligibility as Qualified Medicare Beneficiary Plus (countable income "must be equal to or less than the QMBP standards")
+      href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/eligibility-as-qualified-medicare-beneficiary-plus.html
+    - title: OAC 317:35-7-38(b) - Financial eligibility of categorically needy individuals related to ABD (income "less than the standards on OKDHS Appendix C-1, Schedule VI")
+      href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/financial-eligibility-of-categorically-needy-individuals-related.html
 
 AK:
   2018-01-01: false
@@ -119,6 +123,11 @@ NY:
   2018-01-01: false
 OH:
   2018-01-01: false
+# Oklahoma: OAC 317:35-7-40(1) and the heading of OKDHS Appendix C-1, Schedule VI
+# cover countable income "equal to or less than" the standard, in line with 42
+# U.S.C. 1396a(m)(1)(B) ("does not exceed"); the value keeps that reading. OAC
+# 317:35-7-38(b) reads income "less than the standards on OKDHS Appendix C-1,
+# Schedule VI". The two readings differ only when income equals the standard.
 OK:
   2018-01-01: false
 OR:

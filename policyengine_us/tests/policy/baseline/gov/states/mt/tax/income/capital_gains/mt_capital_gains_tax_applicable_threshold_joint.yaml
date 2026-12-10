@@ -1,3 +1,30 @@
+- name: 2026 single filer with gains in both brackets
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    long_term_capital_gains: 10_000
+    mt_taxable_income_joint: 50_000
+    filing_status: SINGLE
+    state_code: MT
+  output:
+    # HB 337 sec. 1(2)(c) leaves $47,500 - $40,000 at 3%.
+    mt_capital_gains_tax_applicable_threshold_joint: 7_500
+    # $7,500 at 3% plus $2,500 at 4.1%.
+    mt_capital_gains_tax_joint: 327.50
+
+- name: 2027 single filer with all gains in the lower bracket
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    long_term_capital_gains: 10_000
+    mt_taxable_income_joint: 50_000
+    filing_status: SINGLE
+    state_code: MT
+  output:
+    # HB 337 sec. 2(2)(c) leaves $65,000 - $40,000 at 3%.
+    mt_capital_gains_tax_applicable_threshold_joint: 25_000
+    mt_capital_gains_tax_joint: 300
+
 - name: Reduced single threshold
   period: 2024
   input:
