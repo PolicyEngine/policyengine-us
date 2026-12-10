@@ -7247,6 +7247,37 @@ candidates:
     remain the defaults for 2018, 2019 and 2022 until the fund reserve percentages for their computation dates are
     established. Both readings use schedule E for 2020.
 
+- id: us-ma:ui-weekly-benefit-rounding
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When half of a claimant's average weekly wage ends in 50 cents, does Massachusetts round the weekly benefit down to the next lower dollar, as § 29(a) says, or up, as a 2026 Board of Review decision did?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 29(a)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section29
+  - kind: statute
+    citation: M.G.L. c. 151A, § 1(w)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+  - kind: agency-practice
+    citation: Board of Review, decision in Issue ID 352-N42M-L6F5 (January 21, 2026), page 4
+    url: https://www.mass.gov/doc/board-of-review-decision-352-n42m-l6f5/download#page=4
+  - kind: guidance
+    citation: DUA, Unemployed? Unemployment benefits and free services to help you find a new job (P2594, rev. 05-20-25), page 5
+    url: https://www.mass.gov/doc/unemployment-benefits-and-free-services-to-help-you-find-a-new-job-p2594-english/download#page=5
+  readings:
+    statute: Section 1(w) raises a fractional average weekly wage "to the next highest dollar", and § 29(a) pays "fifty percent of his average weekly wage in the base period, rounded to the next lower full dollar amount".
+    other: The Board of Review raised the average weekly wage to $1,247 and set "a weekly benefit amount of $624.00", rounding the $623.50 half up.
+  example: Two highest quarters of $17,550 and $14,850 total $32,400, and $32,400 ÷ 26 = $1,246.15 raises to a $1,247 average weekly wage. The statute pays $623 ($623.50 rounded down) and the Board set $624. The benefit-rate multiple in § 30(a) is then 30 × $623 = $18,690 under the statute and $18,720 under the Board's rate.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12105
+  state: ruled
+  note: If applied to every claim, the Board's arithmetic pays $1 a week more than the statute whenever the rounded average weekly wage is an odd number of dollars; the sources checked don't show whether DUA's monetary determinations round the same way. DUA's claimant guide halves the unrounded average weekly wage and says to "round that amount to the nearest dollar", which matches the statute except when the unrounded average weekly wage is an exact odd number of dollars. The code's test of the Board's wages expects $623.
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance
   years:
