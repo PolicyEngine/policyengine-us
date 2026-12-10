@@ -1,0 +1,10 @@
+description: Alabama uses this monthly gross income limit for non-SSI supplementation for the individual reduced rate.
+values:
+  1995-01-01: 916.02
+metadata:
+  label: Alabama SSP individual reduced gross income limit
+  unit: currency-USD
+  period: month
+  reference:
+    - title: Ala. Admin. Code Attachment 660-2-4-.26a, January 1995 Federal Benefit Rate Chart
+      href: https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=26
