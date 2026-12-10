@@ -1,0 +1,60 @@
+# No unpaid waiting week; 1 * $400 = $400.
+- name: First week is paid in full
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_monetarily_eligible: true
+    mi_ui_weekly_payable: 400
+    mi_ui_max_weeks: 20
+    mi_ui_maximum_benefit_amount: 8000
+    weeks_unemployed: 1
+  output:
+    mi_ui: 400
+
+# min(30, 20.5) * $100 = $2,050.
+- name: Annual benefit stops at the duration cap even with partial benefits
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_monetarily_eligible: true
+    mi_ui_weekly_payable: 100
+    mi_ui_max_weeks: 20.5
+    mi_ui_maximum_benefit_amount: 8200
+    weeks_unemployed: 30
+  output:
+    mi_ui: 2050
+
+# min(20 * $400, $7,000) = $7,000.
+- name: Benefit cannot exceed the maximum benefit amount
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_monetarily_eligible: true
+    mi_ui_weekly_payable: 400
+    mi_ui_max_weeks: 20
+    mi_ui_maximum_benefit_amount: 7000
+    weeks_unemployed: 20
+  output:
+    mi_ui: 7000
+
+# No monetary eligibility, so no benefit.
+- name: No benefit for someone with no monetary entitlement
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_monetarily_eligible: false
+    mi_ui_weekly_payable: 400
+    mi_ui_max_weeks: 20
+    mi_ui_maximum_benefit_amount: 8000
+    weeks_unemployed: 20
+  output:
+    mi_ui: 0
+
+# Zero default wages do not meet monetary eligibility.
+- name: Wage inputs default to zero
+  period: 2026
+  input:
+    state_code: MI
+    weeks_unemployed: 20
+  output:
+    mi_ui: 0

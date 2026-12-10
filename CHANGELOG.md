@@ -1,3 +1,183 @@
+## [2.211.2] - 2026-12-10
+
+### Fixed
+
+- Update Alaska Child Care Assistance Program reimbursement rates for licensed and military centers effective December 1, 2026.
+- Update New York’s 2025 and 2026 couple resource limits for the optional senior or disabled Medicaid pathway and allow countable resources equal to the limit.
+- Correct New York’s 2025 and 2026 individual Medicaid resource limits for seniors and people with disabilities, including eligibility at the limit.
+- Apply the full federal qualified business income deduction in Iowa starting in 2023.
+
+
+## [2.211.1] - 2026-12-10
+
+### Fixed
+
+- Recognize lawful COFA residents, qualifying battered noncitizens and family members, and qualifying T nonimmigrants and applicants in federal immigration eligibility checks.
+- Use the Department of Education’s 2024 income thresholds for Income-Contingent Repayment calculations from July 2024 through June 2025.
+- Start federal Tiered Standard Repayment calculations on July 1, 2026.
+- Correct the infant Medicaid income limits in Iowa and Tennessee.
+- Apply the individual Medicare Part B premium schedule to married separate filers who lived apart from their spouse throughout the tax year used for IRMAA.
+- Correct Minnesota’s marriage credit calculation and its published 2025 and 2026 maximums.
+- Remove federal deduction addbacks from South Carolina income additions beginning in 2026, when the state starts from federal adjusted gross income.
+- Apply Wisconsin's $1,500 capital loss cap to legally married head-of-household filers starting in 2023.
+
+
+## [2.211.0] - 2026-12-10
+
+### Added
+
+- Add Alaska unemployment insurance benefits.
+
+
+## [2.210.2] - 2026-12-10
+
+### Fixed
+
+- Apply the 19-state DACA Marketplace injunction to 2025 ACA premium tax credit immigration eligibility.
+- Pay the Massachusetts TAFDC clothing allowance in September.
+- Allow eligible Maryland senior filers to claim the state income tax credit when their federal adjusted gross income equals the filing-status limit.
+- Correct Michigan homestead property tax credit thresholds using prior-calendar-year CPI-U and statutory rounding.
+- Correct Montana’s standalone long-term capital gains thresholds for all filing statuses in 2026 and 2027.
+- Allow each eligible New Mexico joint filer to claim the $3,000 senior medical expense exemption when they independently meet the expense threshold.
+- Limit New Mexico's three 2021 income tax rebates to tax year 2021.
+- Fix New York's child and dependent care credit for eligible filers with negative New York adjusted gross income before 2026.
+- Apply Oklahoma’s $10,000 529 contribution deduction cap to qualifying surviving spouses.
+- Allow Vermont filers to claim the military retirement and survivor benefit exclusion alongside one eligible nonmilitary retirement exclusion beginning in 2025.
+- Correct Virginia's low-income tax credit eligibility for filers who subtract National Guard pay, basic military pay, or military retirement benefits.
+
+
+## [2.210.1] - 2026-12-10
+
+### Fixed
+
+- Apply Massachusetts’s 12% tax rate to long-term collectible gains after capital loss offsets and the 50% deduction.
+- Apply Michigan’s $5,000 deduction cap for 529 plan contributions to qualifying surviving spouses.
+- Apply Minnesota's $1,500 cap on the 529 contribution subtraction for qualifying surviving spouses.
+
+
+## [2.210.0] - 2026-12-10
+
+### Added
+
+- Add Iowa unemployment insurance benefits.
+
+### Fixed
+
+- Apply Colorado's 2026 inflation-adjusted income thresholds for the child tax credit.
+- Correct Georgia’s 2026 standard deduction for qualifying surviving spouses to $15,000.
+- Recognize qualifying HUD and USDA housing assistance for categorical eligibility under the Illinois Home Weatherization Assistance Program.
+- Start Indiana's blind or disabled, Over 65, and supplemental homestead property tax credits in the 2026 payable year.
+- Include aggregate taxable pension income in Louisiana's age-65 retirement exemption after accounting for separately exempt public pensions.
+- Correct the 2026 Maine property tax fairness credit benefit bases for larger households and filers age 65 or older.
+- Deduct qualifying moving expenses from Michigan total household resources starting in tax year 2025.
+
+
+## [2.209.0] - 2026-12-10
+
+### Added
+
+- Add Idaho unemployment insurance benefits.
+- Add Indiana unemployment insurance benefits.
+- Add Kentucky unemployment insurance benefits.
+- Add Maine unemployment insurance benefits.
+- Add Nebraska unemployment insurance benefits.
+- Add New Hampshire unemployment insurance benefits.
+- Add New Mexico unemployment insurance benefits.
+- Add Rhode Island unemployment insurance benefits.
+- Add Vermont unemployment insurance benefits.
+
+
+## [2.208.0] - 2026-12-10
+
+### Added
+
+- Add Arizona unemployment insurance benefits.
+- Add Florida unemployment insurance benefits.
+- Add Illinois unemployment insurance benefits.
+- Add Missouri unemployment insurance benefits.
+- Add Virginia unemployment insurance benefits.
+- Add Wyoming unemployment insurance benefits.
+
+
+## [2.207.0] - 2026-12-10
+
+### Added
+
+- Add Arkansas unemployment insurance benefits.
+- Add District of Columbia unemployment insurance benefits.
+- Add Kansas unemployment insurance benefits.
+- Add Louisiana unemployment insurance benefits.
+- Add North Dakota unemployment insurance benefits.
+- Add Oregon unemployment insurance benefits.
+- Add South Carolina unemployment insurance benefits.
+- Add South Dakota unemployment insurance benefits.
+- Add Washington unemployment insurance benefits.
+
+
+## [2.206.1] - 2026-12-10
+
+### Fixed
+
+- Correct the Minnesota dependent care credit at income cutoffs and apply the 2026 phaseout to the calculated credit.
+
+
+## [2.206.0] - 2026-12-10
+
+### Added
+
+- Add Colorado unemployment insurance benefits.
+- Add Georgia unemployment insurance benefits.
+- Add Massachusetts unemployment insurance benefits.
+- Add Minnesota unemployment insurance benefits.
+- Add North Carolina unemployment insurance benefits.
+- Add Tennessee unemployment insurance benefits.
+
+
+## [2.205.0] - 2026-12-10
+
+### Added
+
+- Add California unemployment insurance benefits.
+- Add Maryland unemployment insurance benefits.
+- Add Wisconsin unemployment insurance benefits.
+
+
+## [2.204.0] - 2026-12-10
+
+### Added
+
+- Add Michigan unemployment insurance benefits.
+- Add Ohio unemployment insurance benefits.
+
+
+## [2.203.1] - 2026-12-10
+
+### Changed
+
+- Align the agent instructions' source-conflict rule with CONTRIBUTING.md: a regulation is not overridden on statute-first grounds, and one that flatly contradicts its statute goes to the project lead.
+- Restore the note that Alaska's SNAP good-faith exemption window rests on the state FAQ, and what to change if FNS ends it early.
+
+
+## [2.203.0] - 2026-12-10
+
+### Added
+
+- Add Texas unemployment insurance benefits.
+
+### Fixed
+
+- Base Alabama's unemployment insurance duration on the previous July-September average unemployment rate, as Ala. Code § 25-4-74(d) directs, instead of the January rate.
+
+
+## [2.202.1] - 2026-12-10
+
+### Fixed
+
+- Cap New Jersey's unemployment insurance average weekly wage divisor at 52 base weeks.
+- Apply the renewed SNAP ABAWD county waivers in California and Michigan and extend Alaska's good-faith exemption through October 2027.
+- Apply Vermont's single-person ACA premium to each covered child in child-only units, and calculate 2014 family-tier premiums without New York's Age 29 factor.
+
+
 ## [2.202.0] - 2026-12-10
 
 ### Added

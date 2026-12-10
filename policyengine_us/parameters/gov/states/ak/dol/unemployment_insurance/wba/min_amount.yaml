@@ -1,0 +1,17 @@
+description: Alaska limits the weekly benefit amount to at least this amount under the Unemployment Insurance program.
+values:
+  2008-01-01: 44
+  2009-01-01: 56
+metadata:
+  unit: currency-USD
+  label: Alaska UI minimum weekly benefit amount
+  period: week
+  reference:
+    - title: Alaska Statutes § 23.20.350(d)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.350
+    - title: Alaska DOLWD Unemployment Insurance General Information
+      href: https://labor.alaska.gov/unemployment/ui-general-info.htm
+    - title: SLA 2008, ch. 45 (SB 120), effective January 1, 2009, per USDOL Report on State Legislation No. 3 (2008)
+      href: https://web.archive.org/web/20090511175153/http://workforcesecurity.doleta.gov/unemploy/content/strpt08-3.asp
+    - title: Alaska Statutes § 23.20.350(d), text current through December 2007; 2008-01-01 is the earliest verified date, not the enactment date
+      href: https://web.archive.org/web/20231002182142/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section350.htm
