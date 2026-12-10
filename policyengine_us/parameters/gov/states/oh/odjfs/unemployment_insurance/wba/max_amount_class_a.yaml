@@ -4,9 +4,12 @@ values:
   # 2025 amount published in the LSC Greenbook. ORC 4141.30(B)(3)
   # uprates it by the statewide average weekly wage growth, rounded down.
   # 2026: floor(600 * 1280 / 1230) = 624, below the statutory 50% ceiling.
+  # ODJFS publishes $624 for 2026.
   2025-12-28: 624
-  # 2027 derived from the published BWC statewide wage and the same formula:
+  # Derived, not published; replace with the ODJFS 2027 table.
+  # From the BWC 2027 statewide wage and the same formula:
   # floor(624 * 1330 / 1280) = 648, below the statutory ceiling.
+  # Uprating by the unrounded wages gives the same amount.
   2026-12-27: 648
 
 metadata:
@@ -16,6 +19,8 @@ metadata:
   reference:
     - title: Ohio Revised Code 4141.30(B)(3), (5) and (E)
       href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: ODJFS How UI Benefits are Calculated
+      href: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
     - title: Ohio BWC Compensation Rates, revised November 18, 2026
       href: https://dam.assets.ohio.gov/image/upload/info.bwc.ohio.gov/forms/comprates.pdf#page=1
     - title: Ohio Legislative Service Commission FY 2026-27 ODJFS Greenbook, as enacted

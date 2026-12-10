@@ -3,8 +3,10 @@ description: Ohio sets the statewide average weekly wage at this amount to deter
 values:
   # The June 2025 twelve-month covered wage total of $362,303,073,000,
   # divided by 5,440,643.25 average monthly employment and then 52, gives
-  # $1,280.61, rounded down per ORC 4141.01(R)(3).
+  # $1,280.61, rounded down per ORC 4141.01(R)(3). ODJFS publishes
+  # the 2026 minimum average weekly wage of $352 (27.5% of $1,280).
   2025-12-28: 1_280
+  # Derived, not published; replace with the ODJFS 2027 table.
   # BWC's published 2027 statewide AWW ($1,331) is the next higher
   # whole dollar of the same ODJFS-calculated wage under ORC 4123.62(C).
   # The UI rounded-down amount is $1,330.
@@ -19,6 +21,8 @@ metadata:
       href: https://codes.ohio.gov/ohio-revised-code/section-4141.01
     - title: Ohio Revised Code 4141.30(B)(3)
       href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: ODJFS How UI Benefits are Calculated
+      href: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
     - title: Ohio Revised Code 4123.62(C)
       href: https://codes.ohio.gov/ohio-revised-code/section-4123.62
     - title: Ohio BWC Compensation Rates, revised November 18, 2026
