@@ -75,7 +75,7 @@ class is_chip_fcep_eligible_person(Variable):
 
         # Check if family income is below CHIP threshold
         income_eligible = medicaid_income_eligible(
-            person, period, parameters, income_limit
+            person, period, parameters, income_limit, chip=True
         )
 
         # The unborn child is a targeted low-income child, so it must not be

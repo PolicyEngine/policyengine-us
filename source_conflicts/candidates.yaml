@@ -24038,3 +24038,137 @@ candidates:
     From November 20, 2016 the rule matches S10. The earlier text says "An unborn child"; the model counts every child
     she expects for a child in her household, as S10 does and as the 2016 notices describe the rule ("the number of unborn
     children a pregnant individual is expected to deliver").
+- id: us-ms:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Mississippi household includes a pregnant woman, does the Children's Health Insurance Program count
+    her in the other members' households as herself, as the approved CHIP state plan page CS15 marks, or as herself plus
+    the children she expects, as 23 Miss. Code R. 105-1.1(B) reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Mississippi approved CHIP state plan page CS15, MAGI-Based Income Methodologies (MS-13-0009), approved
+      03/14/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/MS/MS-13-0009.pdf#page=8
+  - kind: regulation
+    citation: 23 Miss. Code R. 105-1.1(B), Budgeting Rules for FCC Programs
+    url: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-105-1-1
+  - kind: guidance
+    citation: Mississippi Division of Medicaid hospital presumptive eligibility training, Handout 1, filed with state
+      plan amendment MS-13-0024-MM7
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0024-MM7.pdf#page=14
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, which counts a pregnant woman
+      in the family size of the other individuals in her household "at State option, as either 1 or 2 person(s) or as
+      herself plus the number of children she is expected to deliver", and a state with a separate CHIP marks its choice
+      on CHIP state plan page CS15. Mississippi's CS15 marks "The pregnant woman is counted just as herself." The training
+      handout says "A pregnant HH member (applying) is counted as herself + the number of babies expected for all HH members
+      in her budget group for Medicaid (not CHIP) purposes."
+    other: 23 Miss. Code R. 105-1.1(B) says "Household or family size is the number of persons counted as members of an
+      individual's household. If one of the household members is pregnant, the pregnant woman is counted as herself plus
+      the number of children she is expected to deliver." Paragraph (F) of the same rule deals with CHIP eligibility. Mississippi's
+      Medicaid state plan page S10 (MS-13-0021-MM3) marks the same option for Medicaid.
+  example: In 2025 a single pregnant Mississippi mother who expects one child earns $52,000 and has a 10-year-old son. His
+    CHIP household is 2 under CS15 (246% of the poverty guideline, above the 214% limit) and 3 under the regulation (195%,
+    eligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+  state: open
+  note: 'PolicyEngine follows CS15: Mississippi''s CHIP value is 0 from 2014, and Case 4 of chip_household_size.yaml pins
+    it. The regulation was read on Cornell''s copy, which carries no effective date. The training handout is a scan read
+    through character recognition. Mississippi has no CHIP eligibility amendment after 2014 on the medicaid.gov list.'
+- id: us-tx:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Texas household includes a pregnant woman, does the Children's Health Insurance Program count her
+    in the other members' households as herself, as the approved CHIP state plan page CS15 and 1 Tex. Admin. Code 370.807(h)
+    read, or as herself plus the children she expects, as the Texas Works Handbook reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Texas approved CHIP state plan page CS15, MAGI-Based Income Methodologies (TX-14-0032-MC1), approved 09/25/2015,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/TX/TX-14-0032-MC1.pdf#page=4
+  - kind: regulation
+    citation: 1 Tex. Admin. Code 370.807(h), Determination of Household Composition (amended effective November 20,
+      2016)
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+  - kind: manual
+    citation: Texas Works Handbook A-241.1.5, MAGI household composition (Revision 16-4)
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-240-medical-programs
+  - kind: manual
+    citation: Texas Works Handbook D-321 and D-322, CHIP budget group (Revision 16-4)
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, and a state with a separate
+      CHIP marks its choice on CHIP state plan page CS15. Texas's CS15 marks "The pregnant woman is counted just as herself."
+      1 Tex. Admin. Code 370.807(h) says "The number of unborn children a pregnant individual is expected to deliver is
+      included in the household composition of that pregnant individual or an applicant under § 370.401 of this chapter
+      (relating to Perinates)" and names no other member.
+    other: Handbook D-321 tells CHIP workers to "follow the policy described in A-240, Medical Programs". A-241.1.5 includes
+      the unborn children in the household of "any individual whose MAGI household composition includes a pregnant woman".
+      D-322 takes them out of a non-pregnant child's CHIP household only "when a pregnant child is included in the household".
+      Texas's Medicaid state plan page S10 (TX-14-0003-MM3) counts her expected children for every member.
+  example: In 2025 a single pregnant Texas mother who expects one child earns $50,000 and has a 10-year-old son. His CHIP
+    household is 2 under CS15 and the rule (236% of the poverty guideline, above the 206% limit) and 3 under the handbook
+    (188%, eligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+  state: open
+  note: 'PolicyEngine follows CS15 and the rule: Texas''s CHIP value is 0 from 2014, and Case 1 of chip_household_size.yaml
+    pins it. A later amendment (TX-23-0029, approved 01/17/2024) still names TX-14-0032 as the CS15 in force. Before November
+    20, 2016 the rule counted an unborn child only for a perinate applicant, which gives the same CHIP household for a child.'
+- id: us-ks:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Kansas household includes a pregnant woman, does the Children's Health Insurance Program count her
+    in the other members' households as herself plus the children she expects, as the first CHIP state plan page CS15
+    marked, or as herself, as Kansas's corrected Medicaid page reads and the unposted replacement CS15 may read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Kansas first CHIP state plan page CS15, MAGI-Based Income Methodologies (KS-14-0009), approved 06/25/2014,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/KS/KS-14-0009-MC1.pdf#page=6
+  - kind: plan
+    citation: Kansas CHIP state plan amendment KS-25-0014, superseding pages table naming KS-15-0005 as the CS15 in force
+      from 07/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/KS-25-0014.pdf#page=12
+  - kind: plan
+    citation: 'Kansas approved Medicaid state plan page S10 (KS-15-0003), approved 08/07/2015, effective 04/01/2015, and
+      its CMS approval letter #page 2,4'
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, and a state with a separate
+      CHIP marks its choice on CHIP state plan page CS15. Kansas's CS15 in force from July 1, 2014 is KS-15-0005, which
+      medicaid.gov does not post and which has not been read. Kansas replaced its Medicaid page S10 in 2015 to mark "The
+      pregnant woman is counted just as herself", and the CMS approval letter calls that "a technical amendment to correct
+      an error in marking the original submission".
+    other: The first CS15 (KS-14-0009), in force from January 1 through June 30, 2014, marked "The pregnant woman is counted
+      as herself, plus the number of children she is expected to deliver."
+  example: A Kansas child whose pregnant mother expects one child has a CHIP household one person larger under the first
+    CS15 than under the Medicaid reading.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+  state: open
+  note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
+    correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
+    CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
