@@ -4,6 +4,10 @@ from policyengine_us.model_api import *
 class wa_ui(Variable):
     """Annual Washington regular Unemployment Insurance benefit.
 
+    The maximum benefit amount caps the benefit-year total. RCW 50.20.120(1)
+    sets no separate limit on paid weeks, so reduced partial payments continue
+    past 26 weeks until the balance runs out or the benefit year ends.
+
     Not modeled: alternate and extended base periods, nonmonetary eligibility
     (including work hours and availability during a claimed week),
     disqualifications including the strike-specific duration limit, pension,

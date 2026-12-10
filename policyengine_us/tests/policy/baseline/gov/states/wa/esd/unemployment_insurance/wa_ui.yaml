@@ -80,3 +80,25 @@
     people:
       claimant:
         wa_ui: 10_200
+
+# RCW 50.20.120(1) caps dollars, not weeks. Forty claimed weeks less the wait
+# leave 39 partial payments: min(39 × $300, $10,400) = min($11,700, $10,400)
+# = $10,400. The balance lasts about 35 payments ($10,400 ÷ $300 ≈ 34.7),
+# past 26 weeks; a 26-week limit would have paid only 25 × $300 = $7,500.
+- name: Partial payments past 26 weeks run until the dollar balance is used up
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_payable: 300
+        wa_ui_maximum_benefit_amount: 10_400
+        weeks_unemployed: 40
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui: 10_400
