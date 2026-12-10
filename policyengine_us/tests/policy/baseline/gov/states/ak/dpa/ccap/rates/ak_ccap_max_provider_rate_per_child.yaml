@@ -189,6 +189,62 @@
   output:
     ak_ccap_max_provider_rate_per_child: 800
 
+# Licensed or Military Home, Anchorage. Historical and filed schedules, PDF p. 1.
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
+- name: Anchorage licensed home full-time rates rise in December 2026.
+  period: 2026
+  input:
+    people:
+      monthly_care:
+        age: 2
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+      daily_care:
+        age: 2
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_DAY
+        childcare_attending_days_per_month: 10
+    spm_units:
+      spm_unit:
+        members: [monthly_care, daily_care]
+    households:
+      household:
+        members: [monthly_care, daily_care]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    ak_ccap_max_provider_rate_per_child:
+      2026-11: [800, 480]  # $800 per month and $48 per day
+      2026-12: [950, 580]  # $950 per month and $58 per day
+
+# Licensed or Military Home, Fairbanks North Star. Historical PDF p. 1 and filed PDF p. 2.
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=2
+- name: Fairbanks licensed home preschool part-time rates fall in December 2026.
+  period: 2026
+  input:
+    people:
+      monthly_care:
+        age: 4
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: PT_MONTH
+      daily_care:
+        age: 4
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: PT_DAY
+        childcare_attending_days_per_month: 10
+    spm_units:
+      spm_unit:
+        members: [monthly_care, daily_care]
+    households:
+      household:
+        members: [monthly_care, daily_care]
+        state_code: AK
+        county_str: FAIRBANKS_NORTH_STAR_BOROUGH_AK
+  output:
+    ak_ccap_max_provider_rate_per_child:
+      2026-11: [462, 280]  # $462 per month and $28 per day
+      2026-12: [453, 270]  # $453 per month and $27 per day
+
 - name: Case 6, approved relative Anchorage infant FT month.
   period: 2022-01
   absolute_error_margin: 0.01
