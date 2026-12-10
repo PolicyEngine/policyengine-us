@@ -201,7 +201,8 @@
   absolute_error_margin: 0.01
   # Annual wages exceed each cap in DLIR's trust fund evaluation (PDF p. 29).
   # In 1970, min($100,000, $5,500) = $5,500.
-  # For 2010, min($100,000, 90% of $38,800) = $34,920 if the stored wage input is correct.
+  # For 2010, DLIR testimony on H.B. 2169 H.D. 2 (file p. 5) gives the rounded
+  # average of $38,800, so min($100,000, 90% of $38,800) = $34,920.
   input:
     state_code:
       1970: HI
