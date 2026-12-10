@@ -435,3 +435,60 @@
       # The return-level calculation applies when one older filer omits an amount.
       incomplete_reporting:
         nm_medical_expense_exemption: 3_000
+
+- name: New Mexico complete payer reports determine the exemption with a supplied exclusion
+  period: 2025
+  input:
+    people:
+      a_head:
+        age: 70
+        is_tax_unit_head: true
+        nm_qualifying_medical_expenses_paid: 28_000
+      a_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        nm_qualifying_medical_expenses_paid: 28_000
+      b_head:
+        age: 70
+        is_tax_unit_head: true
+        nm_qualifying_medical_expenses_paid: 30_000
+      b_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        nm_qualifying_medical_expenses_paid: 30_000
+    tax_units:
+      a:
+        members: [a_head, a_spouse]
+        filing_status: JOINT
+        itemized_medical_expenses: 50_000
+        itemized_medical_expenses_applied_exclusion: 6_000
+      b:
+        members: [b_head, b_spouse]
+        filing_status: JOINT
+        itemized_medical_expenses: 50_000
+        itemized_medical_expenses_applied_exclusion: 6_000
+    households:
+      a:
+        members: [a_head, a_spouse]
+        state_code: NM
+      b:
+        members: [b_head, b_spouse]
+        state_code: NM
+  output:
+    tax_units:
+      # NMSA 7-2-5.9(A), Income Tax Act PDF page 41, requires qualifying
+      # expenses strictly above 28,000 per senior payer. Complete payer
+      # reports supersede the aggregate estimate for the exemption.
+      # https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=41
+      # The credit uses the restored 50,000 + 6,000 = 56,000 subtotal,
+      # which is >= 28,000, and is 2,800 / 1 on each joint return
+      # (2025 PIT-RC instructions, PDF page 9, line 23).
+      # https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf#page=9
+      a:
+        # Neither payer exceeds 28,000: 0 x 3,000 = 0.
+        nm_medical_expense_exemption: 0
+        nm_medical_expense_credit: 2_800
+      b:
+        # Both payers report 30,000 > 28,000: 2 x 3,000 = 6,000.
+        nm_medical_expense_exemption: 6_000
+        nm_medical_expense_credit: 2_800

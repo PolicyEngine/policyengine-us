@@ -782,3 +782,44 @@
     # Line 5 is zero for both filers. max(0, 1,000 - 600) = 400;
     # max(0, 0 - 600) = 0.
     nj_medical_expense_deduction: [400, 0]
+
+- name: New Jersey leaves a dependent's unused self-employed premiums off the filer's return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 30_000
+        other_medical_expenses: 1_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_self_employed: true
+        self_employment_income: 10_000
+        health_insurance_premiums: 1_000
+        self_employed_health_insurance_ald_person: 600
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    # The child separately deducted min(1,000, 600) = 600 of their own
+    # premiums. Neither that 600 nor the undeducted 400 is the parent's cost.
+    itemized_medical_expenses_excluded_dependent_premiums: 600
+    # 0 filer premiums + 1,000 other medical expenses.
+    itemized_medical_expenses: 1_000
+    # The parent's $30,000 wages are the only income on this return.
+    nj_agi: 30_000
+    # 2025 NJ-1040 instructions, Worksheet F, PDF page 25:
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    # max(0, 1,000 - 0.02 x 30,000) + 0 filer SE deduction = 400.
+    nj_medical_expense_deduction: 400
