@@ -17332,6 +17332,49 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:ui-partial-reduction-cent-rounding
+  program: unemployment-insurance
+  years:
+    from: 2018
+    type: calendar
+  question: 'When Wisconsin reduces a partial unemployment benefit by 67% of weekly earnings above $30, does it subtract
+    the exact product, as Wis. Stat. 108.05(3)(a) and (9) provide, or the product rounded to the nearest cent, as the
+    Department of Workforce Development''s handbook and maximum weekly earnings chart do?'
+  sources:
+  - kind: statute
+    citation: Wis. Stat. 108.05(3)(a) and (9)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/108.pdf#page=23
+  - kind: guidance
+    citation: DWD UCB-201-P Employer Handbook (R. 03/16/2026), part 6, section C, partial wage formula (PDF page 16)
+    url: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=16
+  - kind: guidance
+    citation: DWD UCB-10-3-P Maximum Weekly Earnings Chart (June 2018)
+    url: https://www.dwd.wi.gov/uiben/handbook/pdf/mwechart.pdf
+  readings:
+    statute: 'Paragraph (3)(a) disregards "the first $30 of the wages", reduces the weekly benefit payment "by 67 percent
+      of the remaining amount" and pays nothing if the payment "would be less than $5". Subsection (9) rounds the
+      payment "down to the next lowest dollar". No provision rounds the product itself.'
+    other: 'The handbook says to "Subtract the product (including cents) from the claimant''s weekly benefit rate" and
+      then round down to a whole dollar. The chart''s maximum earnings match the product rounded half up to the nearest
+      cent in 265 of its 266 rows; exact arithmetic matches 70. The $250 row lists $395.17, where both readings give
+      $395.67.'
+  example: 'At a $54 weekly rate and $103.14 of earnings, 67% of $73.14 is $49.0038. The statute leaves $4.9962, which
+    rounds down to $4 and pays nothing under the $5 minimum; the Department subtracts $49.00 and pays $5. At $103.15
+    both readings pay nothing. Across weekly rates of $54 to $370 and cent-valued earnings of $30.01 to $500, the
+    readings differ in 0.49% of the cases where either pays, and the Department''s reading never pays less.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dwd/unemployment_insurance/wi_ui_weekly_payable.py
+    prs: []
+  state: ruled
+  note: 'PE-US subtracts the exact product under the statute-first rule in CONTRIBUTING.md#source-conflicts: paragraph
+    (3)(a) sets the reduction at 67 percent of the remaining amount, and subsection (9) rounds only the resulting
+    payment. The case "A calculated amount less than five dollars is unpaid" in
+    policyengine_us/tests/policy/baseline/gov/states/wi/dwd/unemployment_insurance/wi_ui_weekly_payable.yaml pins this
+    reading. The Department also posts the chart at
+    https://dwd.wisconsin.gov/sites/default/files/2026-07/mwechart.pdf, which answers scripted requests with a bot
+    check; the June 2018 copy cited above lists the same $54 ($103.14) and $250 ($395.17) amounts recorded from it.'
 - id: us-wi:veterans-property-tax-credit-principal-dwelling-acreage
   program: wi_veterans_property_tax_credit
   years:

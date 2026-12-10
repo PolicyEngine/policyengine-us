@@ -33,9 +33,14 @@
   output:
     wi_ui_weekly_payable: 5
 
-# DWD's earnings chart lists $103.14 at a $54 weekly rate.
+# The statute subtracts the exact product:
+# $54 - 0.67 × ($103.14 - $30) = $54 - $49.0038 = $4.9962, which rounds
+# down to $4, below the $5 minimum, so $0.
+# DWD pays $5 because it rounds the product to cents: $54 - $49.00 = $5.00.
+# Its maximum weekly earnings chart lists $103.14 at a $54 weekly rate.
 # https://dwd.wisconsin.gov/sites/default/files/2026-07/mwechart.pdf#page=1
-# $54 - 0.67 × ($103.14 - $30) = $4.9962. The statute pays $0 below $5.
+# https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=16
+# Candidate: us-wi:ui-partial-reduction-cent-rounding
 - name: A calculated amount less than five dollars is unpaid
   period: 2026
   input:
@@ -48,6 +53,8 @@
 
 # The same chart lists $395.17 at a $250 weekly rate. Under the statute,
 # floor($250 - 0.67 × ($395.67 - $30)) = floor($5.0011) = $5.
+# Rounding the product to cents also pays $5 ($250 - $245.00), so the
+# chart's $395.17 looks like a typo for $395.67.
 - name: Statutory payment above the chart amount at a 250 dollar weekly rate
   period: 2026
   input:

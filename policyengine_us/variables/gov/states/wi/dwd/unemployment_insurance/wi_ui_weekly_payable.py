@@ -17,6 +17,7 @@ class wi_ui_weekly_payable(Variable):
         p = parameters(period).gov.states.wi.dwd.unemployment_insurance.partial
         weekly_rate = person("wi_ui_weekly_benefit_amount", period)
         earnings = person("wi_ui_gross_weekly_earnings", period).astype(np.float64)
+        # Candidate: us-wi:ui-partial-reduction-cent-rounding
         reduction = p.reduction_rate * max_(earnings - p.disregard, 0)
         payment = np.floor(weekly_rate - reduction)
         return where(
