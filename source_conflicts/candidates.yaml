@@ -4964,6 +4964,178 @@ candidates:
   state: ruled
   note: Ruled statute-first in October 2026; verify the incorporated dependency bar and annual questionnaire routing,
     including the 2026 draft.
+- id: us-il:liheap-cash-gifts
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Do cash gifts count as Illinois LIHEAP household income, as the state plan and the DCEO procedures manual
+    say, although 47 Ill. Adm. Code 100.30 lists gifts as not income?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Other Income" and "Non Countable Income" (PDF pages 61, 65)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=61
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 says "Income does not include the following", and the
+      list names "Gifts".
+    other: Plan 1.9 ticks "Cash gifts" in FY2026 and FY2027. The manual lists "Cash gifts" as income (PDF page 61) and
+      lists as not income only "Gifts in the form of non-cash assistance" (PDF page 65).
+  example: A household with $12,000 of wages and $3,000 of cash help from a relative has $12,000 of household income
+    under 47 Ill. Adm. Code 100.30 and $15,000 under the plan and the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: ruled
+  note: Ruled 2026-12-09 by the project lead for the state LIHEAP work, who is the author of PR 12053 - where the rule's exclusion list names an income type, the rule governs. The unearned source list
+    leaves out financial_assistance (cash help from friends or relatives outside the household), because the rule
+    names "Gifts". The plan's tick boxes are not in the PDF text layer; they were read from page images.
+- id: us-il:liheap-child-support-received
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does child support a household member receives count as Illinois LIHEAP household income under the gross
+    income definition of 47 Ill. Adm. Code 100.30, although the state plan and the DCEO procedures manual leave it out?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 7)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=7
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 7)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=7
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Non Countable Income" (PDF page 65)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=65
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 defines household income as "Gross income received by all
+      members of the household who are residing in the household at the time of application" and lists what "Income
+      does not include". Child support is not on that list.
+    other: Plan 1.9 leaves "Child support" empty in FY2026 and FY2027 while it ticks "Alimony". The manual lists as not
+      income "Child Support payments, whether received by the Payee or paid by the Payer, are not considered sources
+      of Income to be added to the payee income or deducted from the payer income".
+  example: A parent with $12,000 of wages and $6,000 of child support has $18,000 of household income under the rule's
+    gross income definition and $12,000 under the plan and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: ruled
+  note: Ruled 2026-12-09 by the project lead for the state LIHEAP work, who is the author of PR 12053 - where the rule's exclusion list names no income type, the plan and the manual decide. The unearned
+    source list leaves out child_support_received. The manual is the 2025 edition, hosted by the Illinois Association
+    of Community Action Agencies; no later edition was found. The plan's tick boxes are not in the PDF text layer; they were read from page images.
+- id: us-il:liheap-one-time-lottery-winnings
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does a one-time lottery prize count as Illinois LIHEAP household income, as the state plan and the DCEO
+    procedures manual say, although 47 Ill. Adm. Code 100.30 lists one-time payments as not income?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Other Income" and "Non Countable Income" (PDF pages 62, 65)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=62
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 says "Income does not include the following", and the
+      list names "One-time payments (e.g., death-related benefits, Circuit Breaker Benefits)".
+    other: Plan 1.9 ticks "One-time lump-sum payments, such as rebates/credits, winnings from lotteries, refund
+      deposits, etc." in FY2026 and FY2027. The manual lists as income "Gambling proceeds" and "Lottery - A one-time
+      lump sum payment of lottery winnings must be divided by 12 months to equal the 30-day income requirement" (PDF
+      page 62), and lists as not income "One-time payments, excluding cash gifts, i.e., Death Benefits, Circuit
+      Breaker Benefits, Jury Duty, retroactive SSI, SSA, UCB" (PDF page 65).
+  example: A household with $12,000 of wages and a one-time $6,000 lottery prize has $12,000 of household income under
+    47 Ill. Adm. Code 100.30 and $18,000 under the plan and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: open
+  note: Not ruled. The ruling of 2026-12-09 on Illinois LIHEAP income was that the rule governs where its exclusion
+    list names an income type and that the plan and the manual decide where it names none; it placed gambling
+    proceeds with the plan and the manual. A one-time lottery prize is both a gambling proceed and a one-time
+    payment, and the ruling did not address it. The unearned source list counts gambling_winnings, and the input
+    does not separate a one-time prize from other winnings, so a one-time prize counts as the plan and the manual
+    have it. Other one-time lump-sum payments have no input. The plan's tick boxes are not in the PDF text layer;
+    they were read from page images.
+- id: us-il:liheap-social-security-medicare-premium
+  program: liheap
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does Illinois LIHEAP count Social Security and Railroad Retirement before the Medicare premium is taken
+    out under the gross income definition of 47 Ill. Adm. Code 100.30, although the state plan and the DCEO
+    procedures manual subtract the premium?
+  sources:
+  - kind: regulation
+    citation: 47 Ill. Adm. Code 100.30, "Household Income"
+    url: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+  - kind: plan
+    citation: FY2026 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+  - kind: plan
+    citation: FY2027 Illinois LIHEAP State Plan 1.9 (PDF page 6)
+    url: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+  - kind: manual
+    citation: DCEO Energy Assistance Program 2025 Procedures Manual, "Income Documentation" and the Household Income application instructions (PDF pages 56, 74-75, 85)
+    url: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=56
+  readings:
+    statute: No statute is supplied; 47 Ill. Adm. Code 100.30 defines household income as "Gross income received by all
+      members of the household who are residing in the household at the time of application", and its "Income does
+      not include" list names no Medicare premium.
+    other: 'Plan 1.9 ticks "Social Security Administration (SSA) benefits" with "Excluding MediCare deduction" in FY2026
+      and FY2027. The manual instructs "When using the award letter as documentation, subtract the monthly Medicare
+      amount from the gross monthly amount (the Hospital, Medical and/or Prescription Drug insurance, Parts A, B, and
+      D should be deducted)" (PDF page 85) and "All Medicare deductions should not be counted as income for Social
+      Security-Exempt Pension Programs (for example: Railroad Retirement, Teachers Retirement, etc.)" (PDF page 75).
+      Part D paid separately is not deducted.'
+  example: A person with $24,000 of Social Security or Railroad Retirement who pays the 2026 standard Part B premium
+    of $202.90 a month has $24,000 of household income under the rule's gross income definition and $21,565.20 under
+    the plan and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dceo/liheap/income/sources/net_of_medicare_premium.yaml
+    - policyengine_us/variables/gov/states/il/dceo/liheap/il_liheap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12053
+  state: ruled
+  note: Ruled 2026-12-09 by the project lead for the state LIHEAP work, who is the author of PR 12053 - where the rule's exclusion list names no income type, the plan and the manual decide. The ruling
+    was given for Social Security; Railroad Retirement follows the same manual instruction. The formula counts
+    social_security and railroad_benefits together, net of medicare_part_b_premium. A teacher or other public
+    pension from work not covered by Social Security cannot be told apart inside pension_income and counts in full.
+    Part A and Part D premiums withheld from the benefit have no input and are not subtracted. The manual is the
+    2025 edition; no later edition was found. The plan's tick boxes are not in the PDF text layer; they were read from page images.
 - id: us-il:msp-exemption-applicant-without-income
   program: medicare-savings-programs
   years:
