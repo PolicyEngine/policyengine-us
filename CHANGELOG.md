@@ -1,3 +1,10 @@
+## [2.211.3] - 2026-12-10
+
+### Fixed
+
+- Plan the Rest Python shards, in pull requests and on main, from the latest release runs whose Rest shard jobs all succeeded and whose timing reports all downloaded, even when a later job such as Publish failed.
+
+
 ## [2.211.2] - 2026-12-10
 
 ### Fixed
