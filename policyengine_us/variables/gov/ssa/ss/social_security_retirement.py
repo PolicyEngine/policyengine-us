@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.stage1_gate import projection_on
 from policyengine_us.tools.social_security_benefit_levers import (
     benefit_with_levers,
 )
@@ -14,9 +15,7 @@ class social_security_retirement(Variable):
 
     def formula(person, period, parameters):
         def adjust_pia_ratio(pia_ratio):
-            if not parameters(
-                period
-            ).gov.simulation.project_reported_social_security_retirement:
+            if not projection_on(parameters(period)):
                 return pia_ratio
             # A projected base already applies the PIA formula path, so a
             # stored factor does not apply to it either.

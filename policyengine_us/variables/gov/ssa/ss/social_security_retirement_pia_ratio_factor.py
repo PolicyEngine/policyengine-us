@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.stage1_gate import projection_on
 from policyengine_us.tools.social_security.population import reported_pia_ratio_output
 
 
@@ -21,9 +22,7 @@ class social_security_retirement_pia_ratio_factor(Variable):
 
     def formula(person, period, parameters):
         rows = None
-        if parameters(
-            period
-        ).gov.simulation.project_reported_social_security_retirement:
+        if projection_on(parameters(period)):
             projected = person(
                 "social_security_retirement_projected_from_data_year", period
             )

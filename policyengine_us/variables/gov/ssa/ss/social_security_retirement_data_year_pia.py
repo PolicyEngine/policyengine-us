@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.stage1_gate import projection_on
 from policyengine_us.tools.social_security.data_year_projection import (
     project_reported_retirement,
 )
@@ -17,8 +18,6 @@ class social_security_retirement_data_year_pia(Variable):
     )
 
     def formula(person, period, parameters):
-        if not parameters(
-            period
-        ).gov.simulation.project_reported_social_security_retirement:
+        if not projection_on(parameters(period)):
             return np.zeros(person.count)
         return project_reported_retirement(person, period, parameters)[1]

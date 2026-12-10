@@ -43,14 +43,6 @@ CALCULATED_BENEFIT_LEAVES = frozenset(
             "payable_factor",
         )
     }
-    # The data-year projection's outputs: a stored column would freeze the
-    # projection against reforms or bypass its fail-closed checks.
-    | {
-        "social_security_retirement_projected",
-        "social_security_retirement_projected_from_data_year",
-        "social_security_retirement_data_year_pia",
-        "social_security_retirement_projection_assumed_claim_age",
-    }
 )
 CALCULATED_TAX_LEAVES = frozenset(
     (

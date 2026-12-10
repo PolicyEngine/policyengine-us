@@ -27,39 +27,31 @@
     gov.simulation.project_reported_social_security_retirement: true
     gov.contrib.ssa.pia.in_effect: true
     gov.contrib.ssa.pia.factors.first: 0.95
+    # On the reported route the PIA-ratio lever reads each record as claimed
+    # at 62.
+    gov.contrib.ssa.benefit_levers.pia_ratio.claiming_scenario: [age_62]
     people:
       age_62:
         age: 62
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
       age_66:
+        # With a matching 2024 reported amount, the PIA-ratio lever would
+        # infer a factor other than 1 for this record on the reported route
+        # (the next case checks both), so the benefit shows the projection
+        # does not apply it on top.
         age: 66
+        social_security_retirement_reported: {2024: 20_000}
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
       age_70:
         age: 70
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
-      claimed_at_62_age_66:
-        # With a claim age and a matching 2024 reported amount, the PIA-ratio
-        # lever would infer a factor other than 1 for this record on the
-        # reported route (the next case checks both), so the benefit shows the
-        # projection does not apply it on top.
-        age: 66
-        social_security_retirement_claim_age_months: 744
-        social_security_retirement_reported: {2024: 20_000}
-        social_security_retirement_data_year: 2024
-        social_security_retirement_data_year_reported: 20_000
-      claimed_at_62_age_70:
-        age: 70
-        social_security_retirement_claim_age_months: 744
-        social_security_retirement_data_year: 2024
-        social_security_retirement_data_year_reported: 20_000
   output:
     # The projection applies the formula itself, so the PIA-ratio lever does
     # not apply it a second time.
-    social_security_retirement:
-      [25_149.78, 23_923.44, 25_426.25, 23_732.68, 23_822.48]
+    social_security_retirement: [25_149.78, 23_923.44, 25_426.25]
 
 - name: The PIA-ratio factor is one where the projection pays and applies on the reported route
   period: 2029
@@ -68,11 +60,13 @@
     gov.simulation.project_reported_social_security_retirement: true
     gov.contrib.ssa.pia.in_effect: true
     gov.contrib.ssa.pia.factors.first: 0.95
+    # On the reported route the PIA-ratio lever reads each record as claimed
+    # at 62.
+    gov.contrib.ssa.benefit_levers.pia_ratio.claiming_scenario: [age_62]
     people:
       projected:
-        # claimed_at_62_age_66 in the case above.
+        # age_66 in the case above.
         age: 66
-        social_security_retirement_claim_age_months: 744
         social_security_retirement_reported: {2024: 20_000}
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
@@ -80,7 +74,6 @@
         # The same record without a data-year amount, which keeps it on the
         # reported route.
         age: 66
-        social_security_retirement_claim_age_months: 744
         social_security_retirement_reported: {2024: 20_000}
         social_security_retirement_data_year: 2024
   output:
@@ -98,20 +91,21 @@
     gov.simulation.project_reported_social_security_retirement: true
     gov.contrib.ssa.pia.in_effect: true
     gov.contrib.ssa.pia.factors.first: 0.95
+    # On the reported route the PIA-ratio lever reads each record as claimed
+    # at 62.
+    gov.contrib.ssa.benefit_levers.pia_ratio.claiming_scenario: [age_62]
     people:
       both_forms:
-        # $1 a year claimed at 62 infers a monthly PIA under a dime
+        # $1 a year read as claimed at 62 infers a monthly PIA under a dime
         # (1 / (12 x 0.7083 x 1.36) = 0.087). For it the lever cannot form a
         # ratio and would raise. The projection pays this record, so the
         # lever does not run for it.
         age: 70
-        social_security_retirement_claim_age_months: 744
         social_security_retirement_reported: 1
         social_security_retirement_data_year: 2029
         social_security_retirement_data_year_reported: 1
       data_year_only:
         age: 70
-        social_security_retirement_claim_age_months: 744
         social_security_retirement_data_year: 2029
         social_security_retirement_data_year_reported: 1
   output:
@@ -126,8 +120,8 @@
   absolute_error_margin: 0.01
   input:
     gov.simulation.project_reported_social_security_retirement: true
-    # 68 for those born in 1960 or later. The assumed claim age stays at the
-    # statutory 67 (or the data-year age if younger).
+    # 68 for those born in 1960 or later. Claims stay at the statutory 67 (or
+    # the data-year age if younger).
     gov.ssa.social_security.full_retirement_age_by_birth_year[12].amount: 816
     people:
       age_62:

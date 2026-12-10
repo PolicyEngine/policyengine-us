@@ -27,6 +27,11 @@ from policyengine_core.data_storage.store_history import (
 from policyengine_core.periods import period as to_period
 from policyengine_core.simulations.simulation import NpEncoder
 
+from policyengine_us.tools.social_security.stage1_gate import (
+    WATCHED as STAGE1_WATCHED,
+    projection_on_at_start,
+)
+
 
 SOCIAL_SECURITY_COMPONENTS = (
     "social_security_retirement",
@@ -73,53 +78,6 @@ def _enabled(simulation):
         "_social_security_input_compatibility",
         False,
     )
-
-
-# A Stage 1 input. A system without it, as in the test fixtures that run these
-# hooks without the country package, has no data-year projection to check.
-_DATA_YEAR_INPUT = "social_security_retirement_data_year"
-
-
-# Stage 1's data-year inputs, which the store hook accepts for calendar years
-# only.
-_DATA_YEAR_INPUTS = (
-    _DATA_YEAR_INPUT,
-    "social_security_retirement_data_year_reported",
-    "social_security_retirement_data_year_age",
-)
-
-
-# Stage 1's household reweighting marker. Core casts a missing boolean input
-# to true, so the store hook checks its raw value.
-_REWEIGHTED_MARKER = "projected_year_reweighted"
-
-
-# The names ``check_stored_at_use`` checks and the check itself, as a
-# ``(names, check)`` pair loaded on first use: the projection module is not
-# needed to build the system, and the test fixtures without the country
-# package never load it. Concurrent first calls each bind an equal immutable
-# pair, so the result does not depend on how they interleave.
-_STORED_AT_USE = None
-
-
-def _check_stored_at_use(simulation, name, period):
-    """Run the data-year projection's check on a stored input as ``name`` is
-    calculated (``check_stored_at_use``), on a dataset or in a household
-    situation."""
-    global _STORED_AT_USE
-    if _DATA_YEAR_INPUT not in simulation.tax_benefit_system.variables:
-        return
-    stored = _STORED_AT_USE
-    if stored is None:
-        from policyengine_us.tools.social_security.data_year_projection import (
-            CHECKED_AT_USE,
-            check_stored_at_use,
-        )
-
-        stored = _STORED_AT_USE = (CHECKED_AT_USE, check_stored_at_use)
-    names, check = stored
-    if name in names:
-        check(simulation, name, period)
 
 
 def _holder(simulation, name):
@@ -989,12 +947,6 @@ def install_social_security_input_compatibility():
 
     @wraps(_PHYSICAL["calculate"])
     def calculate(simulation, name, period=None):
-        if period is not None and _enabled(simulation):
-            # SPMSimulationMixin.set_input checks each dataset store against
-            # the policy of that moment; core's own Simulation never calls it,
-            # and a reform can turn the switch on afterwards. Check a stored
-            # input again before it pays.
-            _check_stored_at_use(simulation, name, period)
         if (
             name not in _REPORTED_COMPONENTS
             or not _enabled(simulation)
@@ -1049,28 +1001,6 @@ def install_social_security_input_compatibility():
         sequence_number=None,
     ):
         simulation, name = holder.simulation, holder.variable.name
-        if name == _REWEIGHTED_MARKER and not derived and _enabled(simulation):
-            # Dataset loaders and set_input store the marker here with the raw
-            # value, for any period (it has no set_input helper): check it
-            # before core casts a missing value to true. A situation's builder
-            # casts each value first; situations do not read the marker.
-            from policyengine_us.tools.social_security.data_year_projection import (
-                check_reweighting_marker_input,
-            )
-
-            check_reweighting_marker_input(value, period)
-        elif name in _DATA_YEAR_INPUTS and not derived and _enabled(simulation):
-            # Every loader stores inputs here. Core carries an input for
-            # another period into later calendar years, where the data-year
-            # checks do not see it, and stores a masked entry whose hidden
-            # value every read returns.
-            from policyengine_us.tools.social_security.data_year_projection import (
-                check_data_year_input_period,
-                check_data_year_input_value,
-            )
-
-            check_data_year_input_period(holder, period)
-            check_data_year_input_value(holder, period, value)
         tracked = (
             not derived
             and name in (*SOCIAL_SECURITY_COMPONENTS, *_REPORTED_COMPONENTS)
@@ -1346,6 +1276,36 @@ def install_social_security_input_compatibility():
     )
 
     install_social_security_period_compatibility()
+    _install_stage1_check(CoreSimulation)
+
+
+def _install_stage1_check(CoreSimulation):
+    """With the data-year projection's switch on, check its input contract as
+    a watched variable is calculated (``check_stage1_contract``). Installed
+    outside the compound-period rule, so a request for several years is
+    checked as requested. With the switch off this is one set-membership
+    test, and for a watched name one read of the switch."""
+    inner = CoreSimulation._calculate
+
+    @wraps(inner)
+    def calculate(simulation, name, period=None):
+        if (
+            name in STAGE1_WATCHED
+            and period is not None
+            and _enabled(simulation)
+            # A loader routes public amounts to their source after storing
+            # them; nothing is checked until they have moved.
+            and _initial_social_security_writes.get() is None
+            and projection_on_at_start(simulation, period)
+        ):
+            from policyengine_us.tools.social_security.data_year_projection import (
+                check_stage1_contract,
+            )
+
+            check_stage1_contract(simulation, period, arrays=False)
+        return inner(simulation, name, period)
+
+    CoreSimulation._calculate = calculate
 
 
 def export_source_inputs(simulation):
