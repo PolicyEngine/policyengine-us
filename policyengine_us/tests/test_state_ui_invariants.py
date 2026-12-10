@@ -454,8 +454,8 @@ PROGRAMS_WITH = {
     "dependents": {"nj_unemployment_insurance"},
     "allowances": set(
         """
-        ak_ui ia_ui il_ui ma_ui md_ui me_ui mi_ui nj_unemployment_insurance
-        nm_ui oh_ui pa_uc ri_ui
+        ak_ui ct_ui ia_ui il_ui ma_ui md_ui me_ui mi_ui
+        nj_unemployment_insurance nm_ui oh_ui pa_uc ri_ui
         """.split()
     ),
 }
@@ -485,6 +485,11 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
     "co_ui": (
         BOTH,
         "The WBA clips zero two-quarter wages up to the minimum, and "
+        "eligibility reads only base-period wages and that WBA.",
+    ),
+    "ct_ui": (
+        BOTH,
+        "The WBA clips zero two-quarter wages up to the $44 minimum, and "
         "eligibility reads only base-period wages and that WBA.",
     ),
     "de_ui": (
