@@ -260,3 +260,14 @@
     ak_permanent_fund_dividend: 1000
     ak_energy_relief: 200
     irs_gross_income: 51200
+
+- name: A 2014 Texas nonrecipient has no taxable Alaska energy relief
+  period: 2014
+  # Alaska DOR release 23-002 describes the 2022 supplemental payment.
+  # https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf
+  # This nonrecipient's $0 payment contributes $0 to gross income.
+  input:
+    state_code: TX
+    ak_energy_relief: 0
+  output:
+    taxable_ak_energy_relief: 0

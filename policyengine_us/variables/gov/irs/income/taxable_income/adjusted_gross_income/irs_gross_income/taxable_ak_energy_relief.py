@@ -7,7 +7,8 @@ class taxable_ak_energy_relief(Variable):
     label = "Alaska energy relief payment in gross income"
     unit = USD
     documentation = (
-        "The part of ak_energy_relief in federal gross income. It holds none "
+        "The part of ak_energy_relief in federal gross income. It is zero "
+        "before the modeled energy relief program began in 2022, and holds none "
         "of a payment from the 2022 program, which the IRS lets recipients "
         "exclude whether they got it in 2022 or in 2023. It holds all of each "
         "payment from 2024 on, which Alaska pays as part of the taxable "
@@ -26,7 +27,9 @@ class taxable_ak_energy_relief(Variable):
         "https://pfd.alaska.gov/payments/tax-information",
     )
 
-    def formula(person, period, parameters):
+    def formula_2022(person, period, parameters):
+        # Before the modeled 2022 program, the variable defaults to zero.
+        # Earlier gross income calculations need not read the relief parameters.
         # No defined_for: ak_energy_relief computes nothing for people who live
         # outside Alaska, and when a dataset or user supplies a payment for
         # someone who has since moved, the payment stays in gross income.
