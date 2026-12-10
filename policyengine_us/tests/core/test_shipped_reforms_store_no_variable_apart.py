@@ -161,6 +161,23 @@ def test_no_shipped_reform_stores_a_variable_apart_from_baseline_policy():
     assert changes_the_scan_cannot_see(reforms) == []
 
 
+def test_dependent_exemption_repeal_wrappers_inherit_baseline_storage():
+    reform = (
+        PACKAGE
+        / "reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py"
+    )
+    inherited_storage = {
+        name for name, attributes, _ in variable_classes(reform) if not attributes
+    }
+    assert {
+        "de_dependent_personal_credit_units",
+        "mi_dependent_exemptions",
+        "ma_part_b_dependent_exemption",
+        "in_additional_exemptions",
+        "in_adoption_exemption",
+    } <= inherited_storage
+
+
 def test_the_scan_flags_reforms_built_to_store_a_variable_apart():
     tests = PACKAGE / "tests" / "core"
     apart, _ = stored_apart(
