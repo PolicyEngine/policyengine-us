@@ -38,6 +38,37 @@
   output:
     wi_ui: 769
 
+# Wis. Stat. § 108.06(1) caps total benefits in dollars, not weeks.
+# WBR = .04 * $5,000 = $200; MBA = min(26 * $200, floor(.40 * $7,000)) = $2,800.
+# At full $200 payments, $2,800 lasts 14 weeks.
+# At $200 of earnings, weekly payment = floor($200 - .67 * $170) = $86.
+# For 30 claimed weeks, min((30 - 1) * $86, $2,800) = min($2,494, $2,800)
+# = $2,494: 29 reduced payments, more than 14 or 26, with $306 left.
+- name: Partial payments continue past twenty six weeks with a balance left
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui_high_quarter_wages: 5_000
+    wi_ui_base_period_wages: 7_000
+    wi_ui_gross_weekly_earnings: 200
+    weeks_unemployed: 30
+  output:
+    wi_ui: 2_494
+
+# Same claimant for 45 claimed weeks: min((45 - 1) * $86, $2,800)
+# = min($3,784, $2,800) = $2,800. The balance runs out in week 33
+# (32 * $86 = $2,752, then a final $48), before the benefit year ends.
+- name: Partial payments stop when the maximum benefit amount is paid
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui_high_quarter_wages: 5_000
+    wi_ui_base_period_wages: 7_000
+    wi_ui_gross_weekly_earnings: 200
+    weeks_unemployed: 45
+  output:
+    wi_ui: 2_800
+
 # WBR = $200 and weekly payment = floor($200 - .67 * $220) = $52.
 # Standard benefit year allows 52 - 1 = 51 paid weeks: 51 * $52 = $2,652.
 - name: Standard benefit-year limit with a balance remaining
