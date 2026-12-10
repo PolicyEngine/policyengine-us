@@ -6,8 +6,14 @@
 # week comes off, and max_weeks does not cap the weeks paid; it only sets the
 # dollar MBA (§ 25-4-74(a)) that caps the annual benefit.
 # References:
-#   Code of Alabama §§ 25-4-72, 25-4-73, 25-4-74, 25-4-77:
-#     https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/
+#   Code of Alabama § 25-4-72(b):
+#     https://alaleg.gov/files/pdf/SearchableInstruments/2021RS/PrintFiles/HB169-Enr.pdf#page=10
+#   § 25-4-73(a) and (c), PDF pages 2-3:
+#     https://alaleg.gov/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=2
+#   § 25-4-74(a):
+#     https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5
+#   § 25-4-77(a)(6):
+#     https://alaleg.gov/files/pdf/SearchableInstruments/2022RS/PrintFiles/SB224-Enr.pdf#page=6
 #   Alabama UC Benefit Rights & Responsibilities (BRR) handbook:
 #     https://labor.alabama.gov/docs/guides/uc_brr.pdf
 #   USDOL Comparison of State UI Laws 2023:
@@ -56,9 +62,10 @@
     people:
       person1:
         age: 28
-        al_ui_high_quarter_wages: 1_200
-        al_ui_second_high_quarter_wages: 1_200
-        al_ui_base_period_wages: 4_000
+        # Two top quarters of 1,158 and 1,157 and 685 in a third quarter.
+        al_ui_high_quarter_wages: 1_158
+        al_ui_second_high_quarter_wages: 1_157
+        al_ui_base_period_wages: 3_000
         al_ui_quarters_with_wages: 3
         al_ui_weekly_earnings: 0
         weeks_unemployed: 14
@@ -69,19 +76,20 @@
   output:
     people:
       person1:
-        # 3 quarters >= 2; BPW 4,000 >= 1.5 * 1,200 = 1,800.
-        # Unrounded WBA = 2,400 / 52 = 46.15 > 44.50.
+        # 3 quarters >= 2; BPW 3,000 >= 1.5 * 1,158 = 1,737.
+        # Unrounded WBA = (1,158 + 1,157) / 52 = 2,315 / 52 = 44.52 > 44.50.
         al_ui_monetarily_eligible: true
-        al_ui_unrounded_wba: 46.15
-        # 46.15 fractional < 0.5 -> rounds DOWN to 46.
-        al_ui_weekly_benefit_amount: 46
+        al_ui_unrounded_wba: 44.52
+        # A fraction above 50 cents rounds up -> 45, the lowest weekly benefit
+        # amount a claimant can have.
+        al_ui_weekly_benefit_amount: 45
         al_ui_max_weeks: 14
-        # MBA = min(14 * 46, 0.25 * 4,000) = min(644, 1,000) = 644.
-        al_ui_maximum_benefit_amount: 644
-        al_ui_partial_weekly_benefit: 46
+        # MBA = min(14 * 45, 0.25 * 3,000) = min(630, 750) = 630.
+        al_ui_maximum_benefit_amount: 630
+        al_ui_partial_weekly_benefit: 45
         # payable_weeks = min(max(0, 14 - 1), 51) = 13.
-        # Annual = min(46 * 13, 644) = min(598, 644) = 598; MBA not binding.
-        al_ui: 598
+        # Annual = min(45 * 13, 630) = min(585, 630) = 585; MBA not binding.
+        al_ui: 585
 
 - name: Case 3, monetarily ineligible - only 1 quarter with wages.
   period: 2024
@@ -179,9 +187,10 @@
         # WBA = 100 (unrounded = 100.50 -> half-down -> 100).
         al_ui_high_quarter_wages: 2_613
         al_ui_second_high_quarter_wages: 2_613
-        # BPW = 5,000 -> 0.25 * 5,000 = 1,250. 14 * 100 = 1,400.
-        # min(1,400, 1,250) = 1,250 -> BPW cap binds.
-        al_ui_base_period_wages: 5_000
+        # BPW 5,300 covers the two top quarters (5,226) plus 74 in the other
+        # two -> 0.25 * 5,300 = 1,325. 14 * 100 = 1,400.
+        # min(1,400, 1,325) = 1,325 -> BPW cap binds.
+        al_ui_base_period_wages: 5_300
         al_ui_quarters_with_wages: 4
         al_ui_weekly_earnings: 0
         weeks_unemployed: 15
@@ -196,12 +205,12 @@
         al_ui_unrounded_wba: 100.50
         al_ui_weekly_benefit_amount: 100
         al_ui_max_weeks: 14
-        # MBA = min(14 * 100, 0.25 * 5,000) = min(1,400, 1,250) = 1,250.
-        al_ui_maximum_benefit_amount: 1_250
+        # MBA = min(14 * 100, 0.25 * 5,300) = min(1,400, 1,325) = 1,325.
+        al_ui_maximum_benefit_amount: 1_325
         al_ui_partial_weekly_benefit: 100
         # payable_weeks = min(max(0, 15 - 1), 51) = 14.
-        # Annual = min(100 * 14, 1,250) = min(1,400, 1,250) = 1,250 (the MBA).
-        al_ui: 1_250
+        # Annual = min(100 * 14, 1,325) = min(1,400, 1,325) = 1,325 (the MBA).
+        al_ui: 1_325
 
 - name: Case 7, short claim - waiting week subtracted, well below MBA cap.
   period: 2024

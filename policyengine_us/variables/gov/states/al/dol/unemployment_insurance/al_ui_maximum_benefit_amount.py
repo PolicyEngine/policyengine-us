@@ -8,8 +8,8 @@ class al_ui_maximum_benefit_amount(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-74/",
-        "https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=26",
+        "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5",
+        "https://workforce.alabama.gov/faqs/can-i-receive-benefits-during-all-of-my-benefit-year/",
     )
     defined_for = StateCode.AL
 
@@ -17,8 +17,9 @@ class al_ui_maximum_benefit_amount(Variable):
     # amount is the lesser of max-weeks x WBA and one-fourth of base-period
     # wages. It is the "total amount of benefits" payable in the benefit year,
     # so al_ui caps the dollar total at this amount rather than capping the
-    # number of weeks paid. The statute governs; the USDOL Comparison of State
-    # UI Laws and the BRR handbook only summarize it.
+    # number of weeks paid. Workforce Alabama's duration FAQ restates it: "The
+    # total amount that you can draw for the year is the maximum benefit
+    # amount".
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance

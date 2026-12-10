@@ -9,7 +9,8 @@ class al_ui_max_weeks(Variable):
     definition_period = YEAR
     reference = (
         "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5",
-        "https://alabamaretail.org/news/unemployment-comp-weeks-weekly-benefits/",
+        "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=6",
+        "https://workforce.alabama.gov/faqs/can-i-receive-benefits-during-all-of-my-benefit-year/",
     )
     defined_for = StateCode.AL
 
@@ -18,6 +19,13 @@ class al_ui_max_weeks(Variable):
     # (al_ui_maximum_benefit_amount). They do not cap the number of weeks
     # paid: a partially unemployed claimant keeps drawing reduced payments
     # until that dollar balance is used up or the benefit year ends.
+    #
+    # The rate is the prior calendar year's July-September average
+    # (al_ui_state_average_unemployment_rate). Section 25-4-74(d) uses the
+    # most recent third quarter "as published": the prior year's for claims
+    # filed before the state publishes September data in mid-October
+    # (October 16 in 2026), and the current year's for claims filed after
+    # that publication. An annual model does not distinguish the two.
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance
