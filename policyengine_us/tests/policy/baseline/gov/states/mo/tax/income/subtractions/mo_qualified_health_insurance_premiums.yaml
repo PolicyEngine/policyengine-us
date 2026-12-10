@@ -243,3 +243,33 @@
     # The remaining qualifying pool is 1,000 - 500 = 500.
     self_employed_health_insurance_ald_person: 1_000
     mo_qualified_health_insurance_premiums: 500
+
+- name: Missouri caps and allocates the subtraction using the filers' premiums
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        health_insurance_premiums: 3_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 20_000
+        tax_unit_itemizes: true
+        taxable_income: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MO
+  output:
+    # Form 5695 line 8 pools the parent's 3,000. Schedule A line 4 is
+    # 3,000 - 0.075 * 20,000 = 1,500, for a line 12 ratio of 50%.
+    # Line 16 is min(3,000 * (1 - 0.5), 2,000) = 1,500, all for the parent.
+    # https://dor.mo.gov/forms/5695.pdf#page=1
+    mo_qualified_health_insurance_premiums: [1_500, 0]
