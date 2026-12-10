@@ -13,7 +13,7 @@ brackets:
         2025-01-01: 11_079
         2026-01-01: 11_456
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.02
   - threshold:
@@ -25,7 +25,7 @@ brackets:
         2025-01-01: 26_264
         2026-01-01: 27_157
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.04
   - threshold:
@@ -37,7 +37,7 @@ brackets:
         2025-01-01: 41_452
         2026-01-01: 42_861
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.06
   - threshold:
@@ -49,7 +49,7 @@ brackets:
         2025-01-01: 57_542
         2026-01-01: 59_498
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.08
   - threshold:
@@ -61,7 +61,7 @@ brackets:
         2025-01-01: 72_724
         2026-01-01: 75_197
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.093
   - threshold:
@@ -73,7 +73,7 @@ brackets:
         2025-01-01: 371_479
         2026-01-01: 384_109
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.103
       # Proposition 3 (November 3, 2026 ballot) would repeal this 2031 reversion here and in
@@ -88,7 +88,7 @@ brackets:
         2025-01-01: 445_771
         2026-01-01: 460_927
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.113
       2031-01-01: 0.093
@@ -101,13 +101,13 @@ brackets:
         2025-01-01: 742_953
         2026-01-01: 768_213
       metadata:
-        uprating: gov.states.ca.cpi
+        ca_indexing_interval: 1
     rate:
       2021-01-01: 0.123
       2031-01-01: 0.093
 
 metadata:
-  threshold_unit: currency_USD
+  threshold_unit: currency-USD
   rate_unit: /1
   threshold_period: year
   type: marginal_rate
