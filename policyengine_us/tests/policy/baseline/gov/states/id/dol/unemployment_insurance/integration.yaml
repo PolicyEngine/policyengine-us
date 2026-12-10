@@ -1,0 +1,45 @@
+- name: Eligible full-benefit claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        id_ui_high_quarter_wages: 5200
+        id_ui_base_period_wages: 10400
+        id_ui_forecasted_unemployment_rate: 0.036
+        weeks_unemployed: 5
+    households:
+      household:
+        members: [claimant]
+        state_code: ID
+  output:
+    id_ui: 800
+- name: Ineligible claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        id_ui_high_quarter_wages: 1871
+        id_ui_base_period_wages: 4000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: ID
+  output:
+    id_ui: 0
+- name: Eligible partial claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        id_ui_high_quarter_wages: 7800
+        id_ui_base_period_wages: 10000
+        id_ui_forecasted_unemployment_rate: 0.02
+        id_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 3
+    households:
+      household:
+        members: [claimant]
+        state_code: ID
+  output:
+    id_ui: 500

@@ -1,0 +1,35 @@
+# ORS 657.150(2): BPW >= $1,000 and >= 1.5 * HQW, or at least 500 hours.
+- name: Wage route just below dollar floor
+  period: 2026
+  input: {or_ui_base_period_wages: 999, or_ui_high_quarter_wages: 600, or_ui_base_period_hours: 499, state_code: OR}
+  output: {or_ui_monetarily_eligible: false}
+- name: Wage route at both boundaries
+  period: 2026
+  input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 666.666666, state_code: OR}
+  output: {or_ui_monetarily_eligible: true}
+- name: Fails 1.5 times high-quarter test
+  period: 2026
+  input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 667, state_code: OR}
+  output: {or_ui_monetarily_eligible: false}
+- name: Hours route just below boundary
+  period: 2026
+  input: {or_ui_base_period_hours: 499, state_code: OR}
+  output: {or_ui_monetarily_eligible: false}
+- name: Hours route at boundary
+  period: 2026
+  input: {or_ui_base_period_hours: 500, state_code: OR}
+  output: {or_ui_monetarily_eligible: true}
+- name: Prior claimant just below six WBA requalification
+  period: 2026
+  input:
+    or_ui_base_period_hours: 500
+    or_ui_base_period_wages: 20_000
+    or_ui_received_preceding_benefit_year_benefits: true
+    # WBA=floor(20,000*.0125)=$250; required wages=6*$250=$1,500.
+    or_ui_post_preceding_benefit_year_wages: 1_499
+    state_code: OR
+  output: {or_ui_monetarily_eligible: false}
+- name: Prior claimant at six WBA requalification
+  period: 2026
+  input: {or_ui_base_period_hours: 500, or_ui_base_period_wages: 20_000, or_ui_received_preceding_benefit_year_benefits: true, or_ui_post_preceding_benefit_year_wages: 1_500, state_code: OR}
+  output: {or_ui_monetarily_eligible: true}

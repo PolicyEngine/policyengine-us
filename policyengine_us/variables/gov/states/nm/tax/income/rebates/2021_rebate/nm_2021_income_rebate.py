@@ -6,11 +6,9 @@ class nm_2021_income_rebate(Variable):
     entity = TaxUnit
     label = "New Mexico 2021 income tax rebate"
     documentation = (
-        "New Mexico rebate enacted in 2022 under NMSA 7-2-7.6 and determined from the "
-        "2021 return. PolicyEngine attributes it to eligibility tax year 2021 through "
-        "nm_refundable_credits. Its standalone formula can calculate an amount in "
-        "later years; inclusion in the dated credit total determines whether it "
-        "affects income tax and household net income."
+        "New Mexico main rebate enacted in 2022 under NMSA 7-2-7.6. "
+        "PolicyEngine calculates the rebate for tax year 2021 only and includes "
+        "it in that year's nm_refundable_credits."
     )
     definition_period = YEAR
     reference = (

@@ -5,7 +5,8 @@
 # it at under 19. Cases 8 and 9 cover the twelve other states whose pages
 # select under 21, on each side of the age. Cases 10 and 11 do the same for
 # New York and Alaska. Cases 12 and 13 cover Hawaii's change from under 21
-# to under 19.
+# to under 19. Cases 14 to 18 cover a child who files their own return and
+# names a parent through the parent ids.
 
 # Issue 10776: a Household API partner reported this household (a parent
 # with $24,000 of employment income and a 10-year-old) in New Jersey for
@@ -805,6 +806,176 @@
       household:
         members: [parent, child]
         state_code: HI
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# The review of PR 11891 raised this household: a Pennsylvania father, 48,
+# with $18,000 of wages, living with his 20-year-old child, who is not his
+# tax dependent and files their own return. The child's parent_1_id names
+# him. $18,000 is 113% of the 2026 poverty guideline for one person
+# ($15,960), under the adult group's 138% limit. Pennsylvania's S32 page
+# (PA-14-0046) selects "Under age 21". 42 CFR 435.4 lists claiming the child
+# as a tax dependent as something that "may, but is not required to"
+# indicate the caretaker, so the requirement reaches the father. The child
+# is eligible for the adult group but not enrolled.
+- name: Case 14, Pennsylvania parent of an uninsured 20-year-old who files their own return fails the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, true]
+
+# The same household, with the child enrolled in Medicaid through the adult
+# group.
+- name: Case 15, Pennsylvania parent whose 20-year-old files their own return and takes up Medicaid meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# At 21 the uninsured child is at Pennsylvania's age limit ("Under age 21"),
+# so the requirement doesn't reach the father.
+- name: Case 16, Pennsylvania parent of an uninsured 21-year-old who files their own return meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 21
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# The uninsured 20-year-old lives in another Pennsylvania household. 42 CFR
+# 435.119(c)(1) reaches a parent "living with" the child, so the requirement
+# doesn't reach the father.
+- name: Case 17, Pennsylvania parent whose uninsured 20-year-old lives elsewhere meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    spm_units:
+      parent_spm_unit:
+        members: [parent]
+      child_spm_unit:
+        members: [child]
+    families:
+      parent_family:
+        members: [parent]
+      child_family:
+        members: [child]
+    households:
+      parent_household:
+        members: [parent]
+        state_code: PA
+      child_household:
+        members: [child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# Case 14's household in Michigan, whose S32 page (MI-14-0170) selects "Under
+# age 19". A child who names a parent counts under the state's own age.
+- name: Case 18, Michigan parent of an uninsured 20-year-old who files their own return meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MI
   output:
     meets_medicaid_adult_group_child_coverage_requirement: [true, true]
     is_adult_for_medicaid: [true, true]
