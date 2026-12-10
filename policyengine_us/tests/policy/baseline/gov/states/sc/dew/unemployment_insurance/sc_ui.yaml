@@ -1,0 +1,74 @@
+# SC Code §§ 41-35-50, 41-35-60, and 41-35-110(4).
+# Annual benefit is subject to the unpaid one-week waiting period and MBA.
+
+# $5,200 / 26 = $200 WBA, MBA = min($4,000, floor($16,000 / 3)).
+# max(0 - 1, 0) = 0 weeks paid, so $0.
+- name: Zero weeks unemployed
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    weeks_unemployed: 0
+  output:
+    sc_ui: 0
+
+# max(1 - 1, 0) = 0 weeks paid, so $0.
+- name: Waiting week only
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    weeks_unemployed: 1
+  output:
+    sc_ui: 0
+
+# $5,200 / 26 = $200; 2 - 1 = 1 paid week, yielding $200.
+- name: First payable week after waiting week
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    weeks_unemployed: 2
+  output:
+    sc_ui: 200
+
+# WBA = $200; MBA = floor(min(20 * $200, $7,801 / 3)) = $2,600.
+# 20 payable weeks * $200 = $4,000, capped at $2,600.
+- name: Benefit limited by base period wage share
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 7_801
+    weeks_unemployed: 21
+  output:
+    sc_ui: 2_600
+
+# WBA = $200; MBA = min(20 * $200, floor($16,000 / 3)) = $4,000.
+# 26 - 1 = 25 weeks after the waiting week; capped at 20 full benefit weeks.
+- name: Full benefits capped at twenty weeks
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    weeks_unemployed: 26
+  output:
+    sc_ui: 4_000
+
+# WBA = $200; payable = $200 - ($150 - $50) = $100.
+# The annual model caps payable weeks at 20 even for partial benefit spells.
+# min(20 * $100, $4,000) = $2,000 under this modeling approximation.
+- name: Partial benefits use the annual twenty week approximation
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    sc_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 26
+  output:
+    sc_ui: 2_000

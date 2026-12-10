@@ -1,0 +1,50 @@
+# SC Code §§ 41-27-140 and 41-35-40(A):
+# WBA = floor(high quarter wages / 26), with $42 minimum and $350 maximum.
+# Maximum published by DEW:
+# https://www.dew.sc.gov/individuals/how-unemployment-insurance-works/weekly-benefit-amount
+
+# floor($1,091 / 26) = $41, lifted to the $42 WBA floor.
+# Tests the WBA computation in isolation, not eligibility.
+- name: Unrounded benefit below minimum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 1_091
+  output:
+    sc_ui_weekly_benefit_amount: 42
+
+# $1,092 / 26 = $42 exactly.
+- name: Weekly benefit at minimum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 1_092
+  output:
+    sc_ui_weekly_benefit_amount: 42
+
+# floor($9,099 / 26) = $349, not rounded up to $350.
+- name: Weekly benefit just below maximum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 9_099
+  output:
+    sc_ui_weekly_benefit_amount: 349
+
+# $9,100 / 26 = $350 exactly.
+- name: Weekly benefit at maximum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 9_100
+  output:
+    sc_ui_weekly_benefit_amount: 350
+
+# $9,126 / 26 = $351, capped at $350.
+- name: Uncapped weekly benefit above maximum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 9_126
+  output:
+    sc_ui_weekly_benefit_amount: 350
