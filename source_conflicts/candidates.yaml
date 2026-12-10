@@ -11587,6 +11587,83 @@ candidates:
     wait, and the NOTE records AAM 305.13''s contrary rule (nh_ssp_eligible.py, immigration/permanent_resident_qualifying_quarters.yaml).
     The quarters come from snap_alien_qualifying_quarters, which defaults to 0. The manual may rest on 8 U.S.C.
     1624, which lets a State restrict general cash public assistance; whether the adult categories are that is unsettled.'
+- id: us-nh:ui-partial-unemployment-earnings-limit
+  program: unemployment-insurance
+  years:
+    from: 2007
+    type: calendar
+  question: Does a New Hampshire claimant in a week of less than full-time work receive a partial benefit when wages
+    equal or exceed the weekly benefit amount but are below the weekly benefit amount plus the 30% earnings disregard?
+  sources:
+  - kind: statute
+    citation: RSA 282-A:14, II and III(a)
+    url: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-14.htm
+  - kind: guidance
+    citation: NHES 0177, Partial Earnings/Qualifying Wages (R 7-11), WBA+30% column
+    url: https://mm.nh.gov/files/uploads/nhes/documents/nhes0177.pdf#page=1
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-8 (PDF page 21)
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=21
+  readings:
+    statute: An individual is "partially unemployed" in a week of less than full-time work only "if the wages computed
+      to the nearest dollar payable to him with respect to such week fail to equal his weekly benefit amount", so
+      wages at or above the WBA leave no partial benefit for that week. DOL Table 3-8 gives New Hampshire's limit as
+      "WBA".
+    other: NHES 0177, headed "PARTIAL EARNINGS/QUALIFYING WAGES", lists a "WBA+30%" amount for each WBA ($143 at a
+      $110 WBA), the earnings at which the III(a) reduction reaches zero. Read as the limit on partial earnings, it
+      pays a reduced benefit for wages from the WBA up to that amount.
+  example: A claimant with a $110 WBA who earns $120 in a week of less than full-time work receives $0 under RSA
+    282-A:14, II, which PE-US follows, and $23 ($110 - ($120 - $33)) if NHES 0177's $143 amount sets the limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nh/nhes/unemployment_insurance/nh_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12135
+  state: unreviewed
+  note: NHES 0177 does not state in words that wages above the WBA still count as partial unemployment; the conflict
+    rests on reading its "PARTIAL EARNINGS" column as an eligibility limit. NHES 0188 (file page 5,
+    https://web.archive.org/web/20260106034212/https://mm.nh.gov/files/uploads/nhes/documents/nhes0188.pdf#page=5)
+    supports the statute reading, telling claimants "If you have returned to work full time or are earning more than
+    your weekly benefit amount, you can simply stop filing weekly claims." NHES claim processing was not checked. The
+    nh_ui_weekly_payable.yaml cases at a $110 WBA with earnings of $109, $110, $109.60 and $120 pin the statute
+    reading.
+- id: us-nh:ui-earnings-disregard-half-dollar
+  program: unemployment-insurance
+  years:
+    from: 2007
+    type: calendar
+  question: When 30 percent of a New Hampshire weekly benefit amount ends in $0.50, does the earnings disregard round
+    up, as rounding half up to the nearest dollar would, or follow NHES 0177, which rounds down at eight such weekly
+    benefit amounts and up at $405?
+  sources:
+  - kind: statute
+    citation: RSA 282-A:14, III(a)
+    url: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-14.htm
+  - kind: guidance
+    citation: NHES 0177, Partial Earnings/Qualifying Wages (R 7-11), WBA+30% column
+    url: https://mm.nh.gov/files/uploads/nhes/documents/nhes0177.pdf#page=1
+  readings:
+    statute: 'Round half up. The WBA "shall be reduced by all wages and earnings in excess of 30 percent, rounded to the
+      nearest dollar, of the individual''s weekly benefit amount"; the statute gives no rule for a $0.50 tie. Rounding
+      half up gives a $11 disregard at a $35 WBA and $122 at a $405 WBA.'
+    other: 'NHES 0177 table. It lists WBA+30% as $45 at a $35 WBA ("3,100 35 45") and $527 at a $405 WBA ("39,500 405
+      527"), so the disregard is $10 and $122. The table rounds the tie down at WBAs of $35, $45, $55, $75, $105, $115,
+      $265 and $275 and up only at $405.'
+  example: A claimant with a $35 WBA who earns $11 in a week receives $34 under the NHES 0177 table, which PE-US
+    follows, and $35 if the $10.50 disregard rounds half up to $11.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nh/nhes/unemployment_insurance/nh_ui_weekly_payable.py
+    - policyengine_us/parameters/gov/states/nh/nhes/unemployment_insurance/partial/half_dollar_round_up_wba.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12135
+  state: unreviewed
+  note: The two readings differ only at the eight weekly benefit amounts where the table rounds down, by up to $1 a
+    week. The $405 row is the table's only tie that rounds up, and the code reproduces it through
+    half_dollar_round_up_wba.yaml. The nh_ui_weekly_payable.yaml cases "Half-dollar disregard rounds down at WBA 35"
+    and "Half-dollar disregard rounds up at WBA 405" pin the table.
 - id: us-nj:childless-eitc-listed-as-dependent
   program: income-tax
   years:
