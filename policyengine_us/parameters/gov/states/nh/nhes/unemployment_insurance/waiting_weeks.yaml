@@ -1,0 +1,12 @@
+description: New Hampshire requires this many unpaid waiting weeks under the Unemployment Insurance program.
+values:
+  2010-01-03: 1
+metadata:
+  unit: week
+  period: year
+  label: New Hampshire UI waiting weeks
+  reference:
+    - title: New Hampshire Revised Statutes Annotated § 282-A:31
+      href: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-31.htm
+    - title: NHES 0188, Unemployment Insurance, A Guide to Collecting Benefits #page 12-15
+      href: https://mm.nh.gov/files/uploads/nhes/documents/nhes0188.pdf#page=12

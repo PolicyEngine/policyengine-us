@@ -1,0 +1,35 @@
+- name: Eligible minimum claimant receives two paid weeks after waiting week
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 2_800
+    nh_ui_high_quarter_wages: 1_400
+    nh_ui_second_high_quarter_wages: 1_400
+    nh_ui_quarters_with_wages: 2
+    weeks_unemployed: 3
+  output:
+    # (3 - 1) * $32 = $64.
+    nh_ui: 64
+- name: Ineligible claimant receives zero
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 2_799
+    nh_ui_high_quarter_wages: 1_400
+    nh_ui_second_high_quarter_wages: 1_399
+    nh_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+  output:
+    nh_ui: 0
+- name: Maximum schedule claimant is capped at MBA
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 50_000
+    nh_ui_high_quarter_wages: 20_000
+    nh_ui_second_high_quarter_wages: 15_000
+    nh_ui_quarters_with_wages: 4
+    weeks_unemployed: 40
+  output:
+    # min((40 - 1) * $427, 26 * $427) = $11,102.
+    nh_ui: 11_102
