@@ -1,0 +1,124 @@
+# N.J.S.A. 54A:5-2 and Schedule NJ-BUS-1 Parts II and III, line 4: partnership
+# income (category k, NJ-1040 line 21) and S corporation income (category p,
+# line 22) are netted and floored at zero separately.
+
+- name: Case 1, a partnership loss does not reduce S corporation income.
+  period: 2026
+  input:
+    partnership_income: -20_000
+    s_corp_income: 30_000
+    state_code: NJ
+  output:
+    # max(-20,000, 0) + max(30,000, 0) = 30,000
+    nj_partnership_s_corp_income: 30_000
+
+- name: Case 2, an S corporation loss does not reduce partnership income.
+  period: 2026
+  input:
+    partnership_income: 12_000
+    s_corp_income: -5_000
+    state_code: NJ
+  output:
+    nj_partnership_s_corp_income: 12_000
+
+- name: Case 3, both categories positive are added.
+  period: 2026
+  input:
+    partnership_income: 12_000
+    s_corp_income: 5_000
+    state_code: NJ
+  output:
+    nj_partnership_s_corp_income: 17_000
+
+- name: Case 4, both categories at a loss give zero.
+  period: 2026
+  input:
+    partnership_income: -12_000
+    s_corp_income: -5_000
+    state_code: NJ
+  output:
+    nj_partnership_s_corp_income: 0
+
+- name: Case 5, a combined amount entered directly is used, floored at zero, when neither part is supplied.
+  period: 2026
+  input:
+    partnership_s_corp_income: 10_000
+    state_code: NJ
+  output:
+    nj_partnership_s_corp_income: 10_000
+
+- name: Case 6, a combined loss entered directly gives zero.
+  period: 2026
+  input:
+    partnership_s_corp_income: -10_000
+    state_code: NJ
+  output:
+    nj_partnership_s_corp_income: 0
+
+- name: Case 7, a supplied part decides even when the other is zero.
+  period: 2026
+  input:
+    partnership_income: -8_000
+    state_code: NJ
+  output:
+    nj_partnership_s_corp_income: 0
+
+- name: Case 8, the same rule applies in 2021.
+  period: 2021
+  input:
+    partnership_income: -20_000
+    s_corp_income: 30_000
+    state_code: NJ
+  output:
+    nj_partnership_s_corp_income: 30_000
+
+- name: Case 9, worked example, a partnership loss with S corporation income for a single filer.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        partnership_income: -20_000
+        s_corp_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # Line 15 wages 50,000 + line 21 (no entry) + line 22 30,000 = 80,000,
+    # not 50,000 + (30,000 - 20,000) = 60,000.
+    nj_partnership_s_corp_income: 30_000
+    nj_gross_income: 80_000
+
+- name: Case 10, partnership and S corporation amounts are floored per person on a joint return.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        partnership_income: -20_000
+        s_corp_income: 30_000
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        partnership_s_corp_income: 6_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # Person 1 supplies the parts: 0 + 30,000. Person 2 supplies only the
+    # combined amount: 6,000.
+    nj_partnership_s_corp_income: [30_000, 6_000]
+    nj_gross_income: [80_000, 6_000]

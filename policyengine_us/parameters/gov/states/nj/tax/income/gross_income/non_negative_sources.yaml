@@ -1,8 +1,8 @@
-description: New Jersey includes these income sources in gross income without loss clamping, as they cannot produce a net loss under N.J.S. 54A:5-1. Under N.J.S.A. 54A:5-1(j) and N.J.A.C. 18:35-1.5, employee contributions to 403(b) plans are not tax-deferred for NJ purposes, so NJ taxable distributions differ from federal amounts due to basis recovery; modeled using federal taxable_403b_distributions as an approximation.
+description: New Jersey includes these income sources in gross income without loss clamping, as they cannot produce a net loss under N.J.S. 54A:5-1; interest and gambling winnings enter net of the early withdrawal penalties and gambling losses New Jersey offsets against them, never below zero (N.J.S.A. 54A:5-2). Under N.J.S.A. 54A:5-1(j) and N.J.A.C. 18:35-1.5, employee contributions to 403(b) plans are not tax-deferred for NJ purposes, so NJ taxable distributions differ from federal amounts due to basis recovery; modeled using federal taxable_403b_distributions as an approximation.
 values:
   2021-01-01:
     - nj_wages  # Line 15: Wages, salaries, tips, net of 401(k) deferrals (Category a)
-    - taxable_interest_income  # Line 16a: Interest (Category e)
+    - nj_interest_income  # Line 16a: Interest less early withdrawal penalties (Category e)
     - dividend_income  # Line 17: Dividends (Category f)
     - taxable_pension_income  # Line 20a: Pensions, annuities (Category j)
     - taxable_ira_distributions  # Line 20a: IRA distributions (Category j)
@@ -11,7 +11,7 @@ values:
     - taxable_403b_distributions  # Line 20a: 403(b) distributions (Category j)
     - taxable_sep_distributions  # Line 20a: SEP distributions (Category j)
     - keogh_distributions  # Line 20a: Keogh distributions (Category j)
-    - gambling_winnings  # Line 24: Gambling winnings (Category g)
+    - nj_net_gambling_winnings  # Line 24: Gambling winnings less gambling losses (Category g)
     - alimony_income  # Line 25: Alimony received (Category n)
     - miscellaneous_income  # Line 26: Other income
 metadata:
@@ -21,6 +21,8 @@ metadata:
   reference:
     - title: N.J.S. 54A:5-1 - New Jersey gross income defined
       href: https://law.justia.com/codes/new-jersey/title-54a/section-54a-5-1/
+    - title: N.J.S.A. 54A:5-2 - Net losses within a category of gross income
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53569/53634
     - title: NJ-1040 Tax Form (Lines 15-27)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040.pdf
     - title: N.J.S.A. 54A:6-21 - Contributions to certain employee trusts (401(k) deferrals)
@@ -29,5 +31,9 @@ metadata:
       href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=11
     - title: 2026 NJ-1040 instructions, line 15 (wages)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=11
+    - title: 2026 NJ-1040 instructions, line 16a (forfeiture penalty for early withdrawal)
+      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=12
+    - title: 2026 NJ-1040 instructions, line 24 (net gambling winnings)
+      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=21
     - title: New Jersey Division of Taxation Technical Bulletin GIT-1 & 2, Retirement Income
       href: https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git1&2.pdf#page=18

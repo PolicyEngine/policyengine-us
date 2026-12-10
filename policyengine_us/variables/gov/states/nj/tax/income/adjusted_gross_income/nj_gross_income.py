@@ -19,13 +19,16 @@ class nj_gross_income(Variable):
         p = parameters(period).gov.states.nj.tax.income.gross_income
         total = add(person, period, p.non_negative_sources)
         # Loss-eligible categories per N.J.S. 54A:5-1: each is
-        # summed within the category then clamped to $0.
+        # summed within the category then clamped to $0 (N.J.S.A. 54A:5-2).
+        # Interest and gambling winnings in non_negative_sources are already
+        # net of early withdrawal penalties and gambling losses.
         cats = p.loss_eligible_categories
         total = total + max_(add(person, period, cats.category_b), 0)
         total = total + max_(add(person, period, cats.category_c), 0)
         total = total + max_(add(person, period, cats.category_d), 0)
         total = total + max_(add(person, period, cats.category_h), 0)
-        total = total + max_(add(person, period, cats.category_k_p), 0)
+        # Partnership (k) and S corporation (p) income are floored separately.
+        total = total + person("nj_partnership_s_corp_income", period)
         # A claim of right repayment offsets income of its own category,
         # not below zero (N.J.S.A. 54A:5-2).
         return total - person("nj_claim_of_right_offset", period)
