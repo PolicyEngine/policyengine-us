@@ -54,9 +54,7 @@ def eceap_income_excluding_unrelated_children(
     for name in sources:
         variable = person.entity.get_variable(name, check_existence=True)
         if variable.entity.is_person:
-            amount = spm_unit.sum(
-                where(unrelated, 0, add(person, income_year, [name]))
-            )
+            amount = spm_unit.sum(where(unrelated, 0, add(person, income_year, [name])))
         else:
             amount = add(spm_unit, income_year, [name])
         income = income + amount
@@ -71,9 +69,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
     # application. With no detected prior-year inputs in the simulation, use
     # the application year's reported annual income as a proxy for the lookback.
     income_year = (
-        prior_year
-        if eceap_has_prior_income(person, prior_year, parameters)
-        else year
+        prior_year if eceap_has_prior_income(person, prior_year, parameters) else year
     )
     reported_cents = spm_unit("wa_eceap_application_family_income_cents", period)
     has_exact_income = reported_cents != UNREPORTED_INCOME
