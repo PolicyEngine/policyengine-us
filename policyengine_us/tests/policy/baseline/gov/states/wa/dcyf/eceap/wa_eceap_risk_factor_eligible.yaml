@@ -193,7 +193,7 @@
     wa_eceap_risk_factor_eligible:
       2025-06: [false, true, false]
 
-- name: 2026, income in 36-50% SMI band with developmental delay, eligible via risk pathway.
+- name: A general developmental-delay flag alone does not establish the SMI risk criterion.
   period: 2026
   input:
     people:
@@ -220,12 +220,12 @@
         members: [parent, child, sibling]
         state_code: WA
   output:
-    # 36% SMI family of 3 in 2026 = $42,128; 50% SMI = $58,511. $50,000 is in band.
-    # Only child has the dev-delay risk factor.
+    # $139,313 × 84% × 36% = $42,128.25 and × 50% = $58,511.46.
+    # $50,000 is in band, but no qualifying diagnosis or referral is supplied.
     wa_eceap_risk_factor_eligible:
-      2026-01: [false, true, false]
+      2026-01: [false, false, false]
 
-- name: 2026, income in 36-50% SMI band with migratory child, eligible via risk pathway.
+- name: A general migratory-child flag alone does not establish the SMI risk criterion.
   period: 2026
   input:
     people:
@@ -252,8 +252,11 @@
         members: [parent, child, sibling]
         state_code: WA
   output:
+    # The $50,000 income is between $139,313 × 84% × 36% = $42,128.25
+    # and $139,313 × 84% × 50% = $58,511.46. The broader migration flag
+    # does not identify the qualifying work or cultural circumstances.
     wa_eceap_risk_factor_eligible:
-      2026-01: [false, true, false]
+      2026-01: [false, false, false]
 
 - name: 2026, income in 36-50% SMI band with no risk factors, not eligible.
   period: 2026
@@ -295,7 +298,7 @@
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
       sibling:
         age: 6
         employment_income: 0
@@ -325,7 +328,7 @@
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
       sibling:
         age: 6
         employment_income: 0
@@ -355,7 +358,7 @@
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
       sibling:
         age: 6
         employment_income: 0
@@ -380,11 +383,11 @@
     people:
       parent:
         age: 30
-        employment_income: 50_000
+        employment_income: 40_000
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -397,6 +400,9 @@
         members: [parent, child]
         state_code: OR
   output:
+    # Oregon residency disqualifies the child who has a risk factor and $40,000
+    # between the Washington limits $139,313 × 68% × 36% = $34,103.82
+    # and $139,313 × 68% × 50% = $47,366.42.
     wa_eceap_risk_factor_eligible:
       2026-01: [false, false]
 
@@ -414,7 +420,7 @@
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
         is_english_proficient: true
         is_single_parent_household: false
       sibling:
@@ -440,7 +446,7 @@
       2030-07: [false, true, false]
       2030-08: [false, false, false]
 
-- name: 2031 post-expiration, income in band with ESL risk factor, not eligible.
+- name: The expired risk pathway excludes a child with a documented language criterion.
   period: 2031
   input:
     people:
@@ -450,6 +456,7 @@
       child:
         age: 4
         employment_income: 0
+        wa_eceap_has_documented_priority_factor: true
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -461,12 +468,11 @@
       household:
         members: [parent, child]
         state_code: WA
-        is_non_english_speaking_home: true
   output:
     # 2031-01-01 risk_factor_pathway.in_effect = False (expired 2030-08-01).
     wa_eceap_risk_factor_eligible: [false, false]
 
-- name: 2026 family in 36-50% SMI band with IEP risk factor (no ESL), eligible.
+- name: An IEP qualifies under the categorical pathway.
   period: 2026
   input:
     people:
@@ -498,12 +504,16 @@
         members: [parent, child, sibling]
         state_code: WA
   output:
-    # 36% SMI family of 3 = $42,128; 50% SMI = $58,511. $50,000 in band.
-    # Only child has IEP risk factor.
+    # $139,313 × 84% × 36% = $42,128.25 and × 50% = $58,511.46.
+    # $50,000 is in band. The four-year-old's IEP qualifies under RCW 43.216.505.
     wa_eceap_risk_factor_eligible:
+      2026-01: [false, false, false]
+    wa_eceap_categorically_eligible:
+      2026-01: [false, true, false]
+    wa_eceap_eligible:
       2026-01: [false, true, false]
 
-- name: 2026 family in 36-50% SMI band with non-English-speaking home, all persons eligible.
+- name: Household language alone does not establish a child's risk criterion.
   period: 2026
   input:
     people:
@@ -535,60 +545,24 @@
         state_code: WA
         is_non_english_speaking_home: true
   output:
-    # ESL risk factor applies at household level: projects to all persons.
-    wa_eceap_risk_factor_eligible:
-      2026-01: [true, true, true]
-
-- name: 2026 family at exactly 36% SMI floor, below risk pathway band, not eligible.
-  period: 2026
-  input:
-    people:
-      parent:
-        age: 30
-        employment_income: 42_128
-        is_english_proficient: true
-        is_single_parent_household: false
-      child:
-        age: 4
-        employment_income: 0
-        has_developmental_delay: true
-        is_english_proficient: true
-        is_single_parent_household: false
-      sibling:
-        age: 6
-        employment_income: 0
-        is_english_proficient: true
-        is_single_parent_household: false
-    spm_units:
-      spm_unit:
-        members: [parent, child, sibling]
-        tanf: 0
-    tax_units:
-      tax_unit:
-        members: [parent, child, sibling]
-    households:
-      household:
-        members: [parent, child, sibling]
-        state_code: WA
-  output:
-    # At exactly 36% SMI floor ($42,128.25), income is not strictly greater than
-    # lower bound, so not in risk-factor band (band is > 36% and <= 50%).
+    # $50,000 falls between $139,313 × 84% × 36% = $42,128.25 and
+    # $139,313 × 84% × 50% = $58,511.46. No documented factor is supplied.
     wa_eceap_risk_factor_eligible:
       2026-01: [false, false, false]
 
-- name: 2026 family just above 36% SMI floor with dev delay, in risk pathway band.
+- name: Family income exactly at the 36% SMI floor qualifies through standard income.
   period: 2026
   input:
     people:
       parent:
         age: 30
-        employment_income: 42_129
+        employment_income: 42_128.25
         is_english_proficient: true
         is_single_parent_household: false
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
         is_english_proficient: true
         is_single_parent_household: false
       sibling:
@@ -608,23 +582,25 @@
         members: [parent, child, sibling]
         state_code: WA
   output:
-    # $42,129 is strictly > 36% SMI ($42,128.25), within risk pathway band.
+    # $42,128.25 equals $139,313 × 84% × 36% rounded to cents, the exclusive floor.
     wa_eceap_risk_factor_eligible:
+      2026-01: [false, false, false]
+    wa_eceap_eligible:
       2026-01: [false, true, false]
 
-- name: 2026 family at exactly 50% SMI upper bound with dev delay, in risk pathway band.
+- name: Family income one cent above the 36% SMI floor with child welfare involvement.
   period: 2026
   input:
     people:
       parent:
         age: 30
-        employment_income: 58_511
+        employment_income: 42_128.26
         is_english_proficient: true
         is_single_parent_household: false
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
         is_english_proficient: true
         is_single_parent_household: false
       sibling:
@@ -644,11 +620,47 @@
         members: [parent, child, sibling]
         state_code: WA
   output:
-    # 50% SMI family of 3 in 2026 ~= $58,511.46. $58,511 <= upper bound.
+    # $42,128.26 is one cent above $139,313 × 84% × 36% = $42,128.25.
     wa_eceap_risk_factor_eligible:
       2026-01: [false, true, false]
 
-- name: 2026 single-parent household in 36-50% SMI band, eligible via single-parent risk factor.
+- name: Family income exactly at the 50% SMI upper bound with child welfare involvement.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 58_511.46
+        is_english_proficient: true
+        is_single_parent_household: false
+      child:
+        age: 4
+        employment_income: 0
+        was_in_foster_care: true
+        is_english_proficient: true
+        is_single_parent_household: false
+      sibling:
+        age: 6
+        employment_income: 0
+        is_english_proficient: true
+        is_single_parent_household: false
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: WA
+  output:
+    # $58,511.46 equals $139,313 × 84% × 50% and passes the inclusive ceiling.
+    wa_eceap_risk_factor_eligible:
+      2026-01: [false, true, false]
+
+- name: Head-of-household filing does not establish a child's single-parent risk criterion.
   period: 2026
   input:
     people:
@@ -656,17 +668,18 @@
         age: 30
         employment_income: 50_000
         is_english_proficient: true
-        is_single_parent_household: true
       child:
         age: 4
         employment_income: 0
         is_english_proficient: true
         is_single_parent_household: false
+        is_tax_unit_dependent: true
       sibling:
         age: 6
         employment_income: 0
         is_english_proficient: true
         is_single_parent_household: false
+        is_tax_unit_dependent: true
     spm_units:
       spm_unit:
         members: [parent, child, sibling]
@@ -674,31 +687,30 @@
     tax_units:
       tax_unit:
         members: [parent, child, sibling]
+        filing_status: HEAD_OF_HOUSEHOLD
     households:
       household:
         members: [parent, child, sibling]
         state_code: WA
   output:
-    # 36% SMI family of 3 = $42,128; 50% SMI = $58,511. $50,000 is in band.
-    # Single-parent flag is True only on the unmarried tax-unit head (parent),
-    # but the risk factor projects to all SPM unit members so the child is
-    # eligible via the single-parent path.
+    # $139,313 × 84% × 36% = $42,128.25 and × 50% = $58,511.46.
+    # $50,000 is in band. Filing status alone supplies no qualifying factor.
     wa_eceap_risk_factor_eligible:
-      2026-01: [true, true, true]
+      2026-01: [false, false, false]
 
-- name: 2026 family just above 50% SMI upper bound with dev delay, above risk pathway.
+- name: Family income one cent above the 50% SMI upper bound with child welfare involvement.
   period: 2026
   input:
     people:
       parent:
         age: 30
-        employment_income: 58_512
+        employment_income: 58_511.47
         is_english_proficient: true
         is_single_parent_household: false
       child:
         age: 4
         employment_income: 0
-        has_developmental_delay: true
+        was_in_foster_care: true
         is_english_proficient: true
         is_single_parent_household: false
       sibling:
@@ -718,6 +730,7 @@
         members: [parent, child, sibling]
         state_code: WA
   output:
+    # $58,511.47 is one cent above $139,313 × 84% × 50% = $58,511.46.
     wa_eceap_risk_factor_eligible:
       2026-01: [false, false, false]
 
@@ -806,6 +819,7 @@
       child:
         age: 4
         has_developmental_delay: true
+        wa_eceap_has_documented_priority_factor: true
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -820,7 +834,50 @@
   output:
     # September's upper bound is $139,313 × 68% × 50% = $47,366.42.
     # October's band is above $35,940.56 and at or below $49,917.44
-    # ($146,816 × 68% × 36% and × 50%). Only the child has a risk factor.
+    # ($146,816 × 68% × 36% and × 50%). The child has a documented referral,
+    # a qualifying factor on the 2026–27 DCYF priority chart (PDF p. 1).
     wa_eceap_risk_factor_eligible:
       2026-09: [false, false]
       2026-10: [false, true]
+
+- name: Child welfare involvement opens expanded enrollment only at preschool age.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 50_000}
+      preschooler: {age: 4, was_in_foster_care: true}
+      sibling: {age: 6, was_in_foster_care: true}
+    spm_units:
+      spm_unit: {members: [parent, preschooler, sibling], tanf: 0}
+    tax_units:
+      tax_unit: {members: [parent, preschooler, sibling], filing_status: JOINT}
+    households:
+      household: {members: [parent, preschooler, sibling], state_code: WA}
+  output:
+    # $50,000 is above $139,313 × 84% × 36% = $42,128.25 and below
+    # $139,313 × 84% × 50% = $58,511.46. Only the four-year-old is preschool-age.
+    wa_eceap_risk_factor_eligible:
+      2026-01: [false, true, false]
+
+- name: A documented language criterion follows the preschooler instead of the household.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 50_000}
+      first_child: {age: 4, wa_eceap_has_documented_priority_factor: true}
+      second_child: {age: 4}
+    spm_units:
+      spm_unit: {members: [parent, first_child, second_child], tanf: 0}
+    tax_units:
+      tax_unit: {members: [parent, first_child, second_child], filing_status: JOINT}
+    households:
+      household:
+        members: [parent, first_child, second_child]
+        state_code: WA
+        is_non_english_speaking_home: true
+  output:
+    # $50,000 falls in the October band: $146,816 × 84% × 36% = $44,397.16
+    # and $146,816 × 84% × 50% = $61,662.72. Only the first child has documented
+    # limited English under the 2026–27 DCYF priority chart (PDF p. 1).
+    wa_eceap_risk_factor_eligible:
+      2026-10: [false, true, false]

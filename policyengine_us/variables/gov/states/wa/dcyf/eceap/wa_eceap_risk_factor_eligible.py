@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_care_arrangement import (
+    WAECEAPCareArrangement,
+)
 from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_income_eligible import (
+    eceap_income_at_or_below,
     eceap_income_and_basis,
 )
 
@@ -13,6 +17,7 @@ class wa_eceap_risk_factor_eligible(Variable):
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.512",
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",
+        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/House/1351-S.SL.pdf#page=7",
     )
 
     def formula(person, period, parameters):
@@ -23,47 +28,50 @@ class wa_eceap_risk_factor_eligible(Variable):
         if not p.income.risk_factor_pathway.in_effect:
             return False
 
-        income, basis = eceap_income_and_basis(person, period, parameters, p)
+        income, basis, has_exact_income = eceap_income_and_basis(
+            person, period, parameters, p.uses_fpg
+        )
         # The risk-factor band starts above the standard income limit.
+        # Candidate: us-wa:eceap-2024-25-income-basis
         if p.uses_fpg:
             lower_rate = p.income.fpg_rate
             upper_rate = p.income.risk_factor_pathway.fpg_rate
         else:
             lower_rate = p.income.smi_rate
             upper_rate = p.income.risk_factor_pathway.smi_rate
-        lower_bound = np.round(basis * lower_rate, 2)
-        upper_bound = np.round(basis * upper_rate, 2)
-        income = np.round(income, 2)
-        in_income_band = (income > lower_bound) & (income <= upper_bound)
-
-        # Modelable risk factors from RCW 43.216.512 and DCYF priority points.
-        # Unmodeled risk factors at the moment: domestic violence, incarcerated
-        # parent of this child, teen parent, parent education level, substance
-        # abuse, premature birth or low birth weight, chronic health condition,
-        # deployed military parent, loss of caregiver, Indian Boarding School
-        # family history, English-language-learner status (we track non-English-
-        # speaking home at the household level, but not per-person English
-        # proficiency reliably).
-        year = period.this_year
-        esl = person.household("is_non_english_speaking_home", year)
-        migrant = person("is_migratory_child", year)
-        developmental_delay = person("has_developmental_delay", year)
-        has_iep = person("has_individualized_education_program", year)
-        child_welfare_involvement = person("is_in_foster_care", period) | person(
-            "was_in_foster_care", year
+        above_lower_bound = ~eceap_income_at_or_below(
+            income, basis * lower_rate, has_exact_income
         )
-        # is_single_parent_household is only True on the unmarried tax-unit
-        # head; project from the parent to the child via the SPM unit.
-        single_parent_in_unit = person.spm_unit.any(
-            person("is_single_parent_household", year)
+        at_or_below_upper_bound = eceap_income_at_or_below(
+            income, basis * upper_rate, has_exact_income
+        )
+
+        age_eligible = person("wa_eceap_age_eligible", period)
+        categorically_eligible = person("wa_eceap_categorically_eligible", period)
+        care = person("wa_eceap_care_arrangement", period)
+        unspecified_care = care == WAECEAPCareArrangement.UNSPECIFIED
+        child_welfare_involvement = (
+            (~unspecified_care & (care != WAECEAPCareArrangement.NONE))
+            | (unspecified_care & person("is_in_foster_care", period))
+            | person("was_in_foster_care", period.this_year)
+        )
+        documented_factor = person("wa_eceap_has_documented_priority_factor", period)
+        # The historical FPG statute expressly includes developmental delay
+        # short of special-education eligibility. In SMI months use the more
+        # specific DCYF screening or diagnosis criterion via the direct input.
+        historical_developmental_delay = p.uses_fpg & person(
+            "has_developmental_delay", period.this_year
         )
         has_risk_factor = (
-            esl
-            | migrant
-            | developmental_delay
-            | has_iep
-            | child_welfare_involvement
-            | single_parent_in_unit
+            child_welfare_involvement
+            | documented_factor
+            | historical_developmental_delay
         )
 
-        return in_income_band & has_risk_factor
+        return (
+            age_eligible
+            & ~categorically_eligible
+            & above_lower_bound
+            & at_or_below_upper_bound
+            & has_risk_factor
+        )

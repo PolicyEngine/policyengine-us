@@ -415,3 +415,62 @@
     wa_birth_to_three_eceap_income_eligible:
       2026-06: [false, false]
       2026-07: [true, true]
+
+- name: June 2025 Birth to Three foster children use the family-of-one income test.
+  period: 2025
+  input:
+    people:
+      caregiver: {age: 30, employment_income: 150_000}
+      preschooler: {age: 4, is_in_foster_care: {2025-06: true}}
+      toddler: {age: 2, is_in_foster_care: {2025-06: true}}
+    spm_units:
+      unit: {members: [caregiver, preschooler, toddler], tanf: 0, is_snap_eligible: false, snap: 0, receives_snap: false}
+    tax_units:
+      unit: {members: [caregiver, preschooler, toddler]}
+    households:
+      home: {members: [caregiver, preschooler, toddler], state_code: WA}
+  output:
+    # Each foster child's applicable grant is $0, below $15,650 × 130% = $20,345.
+    # The caregiver's $150,000 exceeds the one-person limit as well.
+    wa_birth_to_three_eceap_income_eligible:
+      2025-06: [false, true, true]
+    # With no Basic Food, only the age-eligible two-year-old qualifies.
+    wa_birth_to_three_eceap_eligible:
+      2025-06: [false, false, true]
+
+- name: Birth to Three includes the exact October 2026 limit for a family of 22.
+  period: 2026
+  input: &wa_birth_to_three_family_of_22
+    people:
+      caregiver: {age: 30}
+      toddler: {age: 2}
+    spm_units:
+      unit: {members: [caregiver, toddler], spm_unit_size: 22, wa_eceap_family_income: 132_134.40}
+    tax_units:
+      unit: {members: [caregiver, toddler]}
+    households:
+      home: {members: [caregiver, toddler], state_code: WA}
+  output:
+    # $146,816 × (52% + 5 × 16% + 16 × 3%) × 50% = $132,134.40.
+    wa_birth_to_three_eceap_income_eligible:
+      2026-10: [true, true]
+
+- name: Verified Birth to Three income distinguishes adjacent cents at a large-family limit.
+  period: 2026
+  input:
+    <<: *wa_birth_to_three_family_of_22
+    spm_units:
+      unit:
+        members: [caregiver, toddler]
+        spm_unit_size: 22
+        wa_eceap_family_income: 150_000
+        wa_eceap_application_family_income_cents:
+          2026-10: 13_213_440
+          2026-11: 13_213_441
+  output:
+    # The verified lookback supersedes the annual proxy. The October and November
+    # limit is $146,816 × 180% × 50% = $132,134.40, including October's verified
+    # $132,134.40 and excluding November's $132,134.41.
+    wa_birth_to_three_eceap_income_eligible:
+      2026-10: [true, true]
+      2026-11: [false, false]

@@ -58,6 +58,7 @@
 
 - name: A five-year-old is no longer eligible after beginning kindergarten.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     age: 5
     state_code: WA
