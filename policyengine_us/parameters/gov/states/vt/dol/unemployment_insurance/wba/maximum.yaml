@@ -1,6 +1,11 @@
 description: Vermont limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
-  2025-07-01: 757
+  2022-07-03: 668
+  2023-07-02: 705
+  2024-07-07: 729
+  2025-07-06: 757
+  # $25 plus 57% of the 2025 State average weekly wage under Act 183 Secs. 52d-52e.
+  2026-07-05: 751
 metadata:
   unit: currency-USD
   period: year
@@ -8,5 +13,15 @@ metadata:
   reference:
     - title: 21 V.S.A. § 1338(f)
       href: https://legislature.vermont.gov/statutes/section/21/017/01338
+    - title: Vermont DOL Annual Determinations 2022-2023, Maximum Weekly Benefit Amount
+      href: https://labor.vermont.gov/sites/labor/files/doc_library/2022-2023%20Annual%20Determinations%20%28Full%29.pdf#page=3
+    - title: Vermont DOL Annual Determinations 2023, Maximum Weekly Benefit Amount
+      href: https://labor.vermont.gov/sites/labor/files/documents/Annual%20Determinations%20-%202023.pdf#page=3
+    - title: Vermont DOL Annual Determinations July 1, 2024, Maximum Weekly Benefit Amount
+      href: https://labor.vermont.gov/sites/labor/files/documents/Annual%20Determinations%20July%201%2C%202024.pdf#page=4
     - title: Vermont DOL Unemployment Insurance Trust Fund Report
       href: https://legislature.vermont.gov/Documents/2026/Workgroups/House%20Commerce/Unemployment%20Insurance/Department%20of%20Labor/W~Mat%20Barewicz~Trust%20Fund%20Report~5-6-2026.pdf#page=5
+    - title: Vermont DOL Calculating Your UI Benefits
+      href: https://labor.vermont.gov/unemployment-insurance/ui-claimants/calculating-your-ui-benefits
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2026
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=5

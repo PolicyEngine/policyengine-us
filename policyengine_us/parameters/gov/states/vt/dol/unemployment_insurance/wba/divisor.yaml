@@ -1,6 +1,6 @@
 description: Vermont divides wages in the two highest base-period quarters by this amount to determine the weekly benefit amount under the Unemployment Insurance program.
 values:
-  2022-07-01: 45
+  2011-07-01: 45
 metadata:
   unit: /1
   period: year
@@ -8,5 +8,7 @@ metadata:
   reference:
     - title: 21 V.S.A. § 1338(e)
       href: https://legislature.vermont.gov/statutes/section/21/017/01338
+    - title: 2010 Acts and Resolves No. 124, Sec. 3
+      href: https://legislature.vermont.gov/Documents/2010/Docs/ACTS/ACT124/ACT124%20As%20Enacted.pdf#page=4
     - title: Vermont DOL Calculating Your UI Benefits
       href: https://labor.vermont.gov/unemployment-insurance/ui-claimants/calculating-your-ui-benefits

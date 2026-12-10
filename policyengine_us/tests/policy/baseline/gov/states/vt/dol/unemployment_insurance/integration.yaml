@@ -44,3 +44,20 @@
         state_code: VT
   output:
     vt_ui: 0
+- name: Full-benefit claimant after the July 2026 $25 addition
+  period: 2027
+  input:
+    people:
+      claimant:
+        vt_ui_high_quarter_wages: 9_000
+        vt_ui_second_high_quarter_wages: 9_000
+        vt_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: VT
+  output:
+    # WBA floor($18,000 / 45 + $25) = $425; MBA min(26 * $425 = $11,050, 46% * $30,000 = $13,800) = $11,050.
+    # min(10 * $425 = $4,250, $11,050) = $4,250.
+    vt_ui: 4_250

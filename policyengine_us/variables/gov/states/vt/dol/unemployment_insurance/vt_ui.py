@@ -14,10 +14,19 @@ class vt_ui(Variable):
     defined_for = "vt_ui_monetarily_eligible"
 
     # Not modeled: alternate and extended base periods; non-monetary eligibility;
-    # disqualifications and the misconduct MBA; pension, severance, and workers'
-    # compensation offsets; the handbook's 35-hour/full-employment rule (no weekly
-    # hours input); Extended Benefits; training extensions; work sharing; and the
+    # disqualifications and the misconduct MBA; the § 1338(d)(2) exclusion of
+    # wages from an employer that separated the claimant for gross misconduct;
+    # the § 1301(17)(D) bar on reusing base-period wages from a prior valid claim;
+    # the § 1338a(b) holiday-pay rule; nearest-dollar rounding of countable
+    # earnings before July 2025; pension, severance, and workers' compensation
+    # offsets; the handbook's 35-hour/full-employment rule (no weekly hours
+    # input); Extended Benefits; training extensions; work sharing; and the
     # benefit-year expiration. Vermont has no waiting week in present law.
+    #
+    # Coverage: parameters start with the benefit week beginning July 3, 2022.
+    # Annual periods use the values in effect on January 1, so the program runs
+    # from 2023 and the $25 weekly addition under Act 183 Secs. 52d-52e first
+    # applies in 2027.
     #
     # Microsimulation limitation: claim-level wage and unemployment inputs default
     # to 0 and are not imputed, so this program is inert in dataset runs.

@@ -1,6 +1,12 @@
 description: Vermont requires at least this amount of wages in one base-period quarter under the Unemployment Insurance program.
 values:
-  2022-07-01: 1_000
+  2022-07-03: 3_215
+  2023-07-02: 3_434
+  2024-07-07: 3_606
+  # § 1338(h) index: $3,606 x 1.037 (minimum wage $13.18 to $13.67).
+  2025-07-06: 3_739
+  # § 1338(h) index: $3,739 x 1.025 (minimum wage $13.67 to $14.01).
+  2026-07-05: 3_832
 metadata:
   unit: currency-USD
   period: year
@@ -8,3 +14,15 @@ metadata:
   reference:
     - title: 21 V.S.A. § 1338(d)(1)(A), (h)
       href: https://legislature.vermont.gov/statutes/section/21/017/01338
+    - title: Vermont DOL Annual Determinations 2022-2023, Quarterly Qualifying Wage
+      href: https://labor.vermont.gov/sites/labor/files/doc_library/2022-2023%20Annual%20Determinations%20%28Full%29.pdf#page=4
+    - title: Vermont DOL Annual Determinations 2023, Quarterly Qualifying Wage
+      href: https://labor.vermont.gov/sites/labor/files/documents/Annual%20Determinations%20-%202023.pdf#page=7
+    - title: Vermont DOL Annual Determinations July 1, 2024, Quarterly Qualifying Wage
+      href: https://labor.vermont.gov/sites/labor/files/documents/Annual%20Determinations%20July%201%2C%202024.pdf#page=7
+    - title: Vermont DOL Annual Determinations 2025, Minimum Wage Findings
+      href: https://labor.vermont.gov/sites/labor/files/documents/Annual%20Determinations%202025.pdf#page=5
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2026
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2026.pdf#page=5
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2026
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=5
