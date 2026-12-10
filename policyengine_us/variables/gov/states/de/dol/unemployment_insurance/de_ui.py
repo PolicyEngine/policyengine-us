@@ -34,7 +34,9 @@ class de_ui(Variable):
     the employer: a "partially unemployed individual" is "still employed by
     his or her employer but worked less than his or her regular full-time
     hours because of the lack of full-time work". Ordinary fluctuations in an
-    as-needed schedule do not establish eligibility by themselves.
+    as-needed schedule do not establish eligibility by themselves: Sheene v.
+    Unemployment Insurance Appeal Board (Del. Super. Ct. 2023) applied § 22.1
+    to deny a same-employer part-time worker who had no guaranteed hours.
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, starting from the full maximum benefit amount.
@@ -95,6 +97,8 @@ class de_ui(Variable):
         "https://labor.delaware.gov/divisions/unemployment-insurance/employer-faqs/",
         # Annand v. Unemployment Insurance Appeal Board (2011), reduced part-time hours
         "https://courts.delaware.gov/opinions/download.aspx?ID=157380#page=4",
+        # Sheene v. Unemployment Insurance Appeal Board (2023), as-needed hours
+        "https://courts.delaware.gov/Opinions/Download.aspx?id=348980#page=7",
     )
 
     def formula(person, period, parameters):

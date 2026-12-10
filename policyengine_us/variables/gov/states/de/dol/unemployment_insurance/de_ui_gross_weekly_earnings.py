@@ -18,9 +18,11 @@ class de_ui_gross_weekly_earnings(Variable):
     Insurance Appeal Board, Del. Super. Ct. 2011). 19 DE Admin. Code 1202
     § 22.1 supplies the definition for the partial claim procedure of a
     worker still attached to the employer, and ordinary fluctuations in an
-    as-needed schedule do not establish eligibility by themselves. Wages
-    count when payable, whether or not paid. Stored at the annual definition period but
-    holds a single WEEKLY figure, assumed the same for every week claimed.
+    as-needed schedule do not establish eligibility by themselves (Sheene v.
+    Unemployment Insurance Appeal Board, Del. Super. Ct. 2023). Wages count
+    when payable, whether or not paid. Stored at the annual definition
+    period but holds a single WEEKLY figure, assumed the same for every week
+    claimed.
     PolicyEngine has no per-week earnings concept, so this is a direct input;
     populate it via test fixtures or a reform. It defaults to zero (total
     unemployment).
@@ -44,4 +46,6 @@ class de_ui_gross_weekly_earnings(Variable):
         "https://labor.delaware.gov/divisions/unemployment-insurance/employer-faqs/",
         # Annand v. Unemployment Insurance Appeal Board (2011), reduced part-time hours
         "https://courts.delaware.gov/opinions/download.aspx?ID=157380#page=4",
+        # Sheene v. Unemployment Insurance Appeal Board (2023), as-needed hours
+        "https://courts.delaware.gov/Opinions/Download.aspx?id=348980#page=7",
     )

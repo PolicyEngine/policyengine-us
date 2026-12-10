@@ -13,13 +13,15 @@ class de_ui_weekly_payable(Variable):
     otherwise qualifying week of less than full-time work. Such weeks include
     a week after a layoff from a full-time job in which the claimant
     continues unchanged work at a separate part-time job (Delaware DOL
-    employer FAQs) and a week after a cut in established part-time hours
-    (Annand v. Unemployment Insurance Appeal Board, Del. Super. Ct. 2011).
+    employer FAQs), and can include a week after a cut in established
+    part-time hours (Annand v. Unemployment Insurance Appeal Board, Del.
+    Super. Ct. 2011).
     For example, a $100 weekly benefit amount and $60 in payable part-time
     wages give $100 - ($60 - $50) = $90. 19 DE Admin. Code 1202 § 22.1
     supplies the definition for the partial claim procedure of a worker
     still attached to the employer, and ordinary fluctuations in an
-    as-needed schedule do not establish eligibility by themselves.
+    as-needed schedule do not establish eligibility by themselves (Sheene v.
+    Unemployment Insurance Appeal Board, Del. Super. Ct. 2023).
     """
 
     value_type = float
@@ -40,6 +42,8 @@ class de_ui_weekly_payable(Variable):
         "https://labor.delaware.gov/divisions/unemployment-insurance/employer-faqs/",
         # Annand v. Unemployment Insurance Appeal Board (2011), reduced part-time hours
         "https://courts.delaware.gov/opinions/download.aspx?ID=157380#page=4",
+        # Sheene v. Unemployment Insurance Appeal Board (2023), as-needed hours
+        "https://courts.delaware.gov/Opinions/Download.aspx?id=348980#page=7",
     )
 
     def formula(person, period, parameters):
