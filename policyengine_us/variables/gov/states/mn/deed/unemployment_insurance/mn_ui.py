@@ -11,7 +11,9 @@ class mn_ui(Variable):
     subsequent-account filing and timing restrictions;
     offsets (including pensions, severance and workers' compensation); the
     federal disaster assistance exception to the waiting week; Extended
-    Benefits and training extensions; and work sharing.
+    Benefits and training extensions; work sharing; and accounts effective
+    before October 26, 2025, which return $0 because no DEED source gives
+    the qualifying-wage threshold for those accounts.
 
     The maximum benefit amount, not a count of paid weeks, ends regular
     benefits (§ 268.07, subd. 2a(c)). Partial payments draw the balance down
@@ -21,8 +23,9 @@ class mn_ui(Variable):
     A single representative weekly earnings amount applies to all claimed
     weeks. Claimants supply the total weeks on the account, including the
     waiting week. Splitting payments across calendar years is not modeled.
-    The indexed amounts are sourced for accounts effective from October 26,
-    2025, through October 30, 2027.
+    The weekly benefit caps are sourced for accounts effective from October
+    27, 2024, and the qualifying-wage threshold from October 26, 2025. Both
+    run through October 30, 2027.
 
     Microsimulation limitation: the wage inputs default to 0 and are not
     imputed in the national dataset, so the program is inert in dataset runs.

@@ -5,9 +5,12 @@ class mn_ui_benefit_account_effective_date(Variable):
     """Effective date of the benefit account as an integer YYYYMMDD. Supply
     the account's official effective date, including for accounts beginning
     on or after the October rate change. Zero uses the annual period's
-    January rates and the standard benefit year length. The first date with
-    indexed amounts is October 26, 2025. PolicyEngine cannot derive the
-    effective date from annual data, so this is a direct input.
+    January rates and the standard benefit year length. The weekly benefit
+    caps start on October 27, 2024, and the qualifying-wage threshold on
+    October 26, 2025. An account effective before October 26, 2025 has no
+    threshold, so it fails monetary eligibility and receives $0.
+    PolicyEngine cannot derive the effective date from annual data, so this
+    is a direct input.
     """
 
     value_type = int

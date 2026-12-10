@@ -114,3 +114,35 @@
         mn_ui_weekly_benefit_amount: 948
       later:
         mn_ui_weekly_benefit_amount: 983
+
+# A June 1, 2025 account still pays in 2026 and uses the caps in force from
+# Oct. 27, 2024: $589 (high quarter) and $914 (base period). No DEED source
+# gives that year's qualifying-wage threshold, so the test sets monetary
+# eligibility directly. First: $52,000 / 104 = $500 and $20,000 / 26 =
+# $769.23, capped at $589. Second: $110,000 / 104 = $1,057.69, capped at
+# $914, beats $30,000 / 26 = $1,153.85, capped at $589.
+- name: An account effective before Oct. 26, 2025 uses the earlier caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      high_quarter_cap:
+        mn_ui_benefit_account_effective_date: 20250601
+        mn_ui_monetarily_eligible: true
+        mn_ui_base_period_wages: 52_000
+        mn_ui_high_quarter_wages: 20_000
+      overall_cap:
+        mn_ui_benefit_account_effective_date: 20250601
+        mn_ui_monetarily_eligible: true
+        mn_ui_base_period_wages: 110_000
+        mn_ui_high_quarter_wages: 30_000
+    households:
+      household:
+        members: [high_quarter_cap, overall_cap]
+        state_code: MN
+  output:
+    people:
+      high_quarter_cap:
+        mn_ui_weekly_benefit_amount: 589
+      overall_cap:
+        mn_ui_weekly_benefit_amount: 914

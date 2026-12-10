@@ -2,6 +2,8 @@ description: Minnesota limits the weekly benefit amount calculated from base per
 
 values:
   # Two-thirds of the state's average weekly wage, rounded down.
+  2024-10-27: 914
+  # Two-thirds of the $1,422.88 state average weekly wage is $948.59.
   2025-10-26: 948
   2026-10-25: 983
 
@@ -14,7 +16,13 @@ metadata:
       href: https://www.revisor.mn.gov/statutes/2026/cite/268.07#stat.268.07.2a
     - title: Minnesota Statutes § 268.035, subd. 23
       href: https://www.revisor.mn.gov/statutes/2026/cite/268.035#stat.268.035.23
-    - title: "Minnesota DEED Information Handbook (October 2025 edition) #page 1,10"
-      href: https://uimn.org/assets/22c_tcm1068-193111.pdf#page=1
+    - title: "U.S. DOL Significant Provisions of State UI Laws, July 2025 #page 3,6"
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2025.pdf#page=3
+    - title: "Minnesota DEED Information Handbook (October 2024 edition, archived) #page 1,10"
+      href: https://web.archive.org/web/20250831123251/https://mn.gov/uimn/assets/22c_tcm1068-193111.pdf#page=1
+    - title: "U.S. DOL Significant Provisions of State UI Laws, July 2026 #page 3,6"
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=3
+    - title: Minnesota DEED Paid Leave Small Employer Premium Rate Designation
+      href: https://mn.gov/deed/assets/paid-leave-small-employer-premium-rate-designation-acc_tcm1045-716947.pdf#page=2
     - title: "Minnesota DEED Information Handbook (October 2026 edition) #page 1,10"
       href: https://mn.gov/uimn/assets/22c_tcm1068-193111.pdf#page=1
