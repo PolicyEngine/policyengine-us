@@ -1,4 +1,4 @@
-description: Massachusetts limits the Senior Circuit Breaker credit to filers with qualifying income below this value.
+description: Massachusetts limits the Senior Circuit Breaker credit to filers with qualifying income at or below this value.
 SINGLE:
   2001-01-01: 40_000
   2017-01-01: 57_000
@@ -11,6 +11,8 @@ SINGLE:
   2023-01-01: 69_000
   2024-01-01: 72_000
   2025-01-01: 75_000
+  # DOR TIR 26-6, section II, publishes the 2026 income limits.
+  2026-01-01: 77_000
 JOINT:
   2001-01-01: 60_000
   2017-01-01: 86_000
@@ -22,6 +24,7 @@ JOINT:
   2023-01-01: 103_000
   2024-01-01: 109_000
   2025-01-01: 112_000
+  2026-01-01: 115_000
 HEAD_OF_HOUSEHOLD:
   2001-01-01: 50_000
   2017-01-01: 72_000
@@ -33,6 +36,7 @@ HEAD_OF_HOUSEHOLD:
   2023-01-01: 86_000
   2024-01-01: 91_000
   2025-01-01: 94_000
+  2026-01-01: 96_000
 # Married-filing-separately taxpayers cannot claim the credit (Schedule CB);
 # the breakdown requires the key, but the eligibility formula zeroes it out.
 SEPARATE:
@@ -42,6 +46,7 @@ SEPARATE:
   2023-01-01: 69_000
   2024-01-01: 72_000
   2025-01-01: 75_000
+  2026-01-01: 77_000
 metadata:
   unit: currency-USD
   period: year
@@ -71,6 +76,8 @@ metadata:
       href: https://www.mass.gov/doc/2025-form-1-instructions/download#page=3
     - title: 2025 Schedule CB Circuit Breaker Credit
       href: https://www.mass.gov/doc/2025-schedule-cb-circuit-breaker-credit/download
+    - title: Massachusetts DOR TIR 26-6, II. Income thresholds (tax year 2026)
+      href: https://www.mass.gov/technical-information-release/tir-26-6-annual-update-of-real-estate-tax-credit-for-certain-persons-age-65-and-older
     - title: Massachusetts DOR TIR-17-8, II. Income thresholds (tax year 2017)
       href: https://www.mass.gov/technical-information-release/tir-17-8-annual-update-of-real-estate-tax-credit-for-certain-persons-age-65-and-older
     - title: Massachusetts DOR TIR-18-10, II. Income thresholds (tax year 2018)
