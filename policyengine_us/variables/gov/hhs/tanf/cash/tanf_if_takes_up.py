@@ -43,7 +43,7 @@ STATE_TANF_VARIABLES = [
     "ma_tafdc",  # Massachusetts TAFDC
     "md_tca",  # Maryland Temporary Cash Assistance
     "mi_fip",  # Michigan Family Independence Program
-    "mn_mfip",  # Minnesota Family Investment Program
+    "mn_mfip_federal_cash",  # Minnesota Family Investment Program
     "ne_adc",  # Nebraska Aid to Dependent Children
     "nh_fanf",  # New Hampshire FANF
     "nj_wfnj",  # New Jersey WorkFirst New Jersey
