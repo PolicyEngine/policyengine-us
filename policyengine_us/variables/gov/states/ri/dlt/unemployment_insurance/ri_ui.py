@@ -5,9 +5,11 @@ class ri_ui(Variable):
     """Annual Rhode Island regular unemployment insurance benefit.
 
     Dependents' allowance: the model counts the tax unit's dependents under 18
-    and gives them to the tax unit head when the head is monetarily eligible,
-    otherwise to a monetarily eligible spouse, so only one claimant takes the
-    allowance for each dependent (§ 28-44-6(b)(5)).
+    and gives them to the tax unit head when the head is claiming (monetarily
+    eligible, unemployed past the waiting week, and owed a weekly benefit),
+    otherwise to a claiming spouse, so only a person to whom benefits are
+    payable takes the allowance, and only one claimant takes it for each
+    dependent (§ 28-44-6(b)(1), (b)(5)).
 
     Not modeled: alternate and extended base periods; non-monetary eligibility;
     disqualifications; pension, severance, and workers' compensation offsets;

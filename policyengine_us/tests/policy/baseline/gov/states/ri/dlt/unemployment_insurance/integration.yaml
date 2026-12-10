@@ -1,11 +1,12 @@
-# One claimed week minus one waiting week = zero payable weeks.
+# BPW $10,400 covers the two $5,200 high quarters. One claimed week minus one
+# waiting week = zero payable weeks.
 - name: Waiting week
   period: 2026
   input:
     state_code: RI
     ri_ui_high_quarter_wages: 5_200
     ri_ui_second_high_quarter_wages: 5_200
-    ri_ui_base_period_wages: 10_000
+    ri_ui_base_period_wages: 10_400
     weeks_unemployed: 1
   output:
     ri_ui: 0
@@ -24,14 +25,15 @@
     weeks_unemployed: 40
   output:
     ri_ui: 5_200
-# WBA floor(.0385 * $5,200) = $200; 10 - 1 waiting = 9; 9 * $200 = $1,800.
+# WBA floor(.0385 * $5,200) = $200; 10 - 1 waiting = 9; 9 * $200 = $1,800,
+# below MBA min(floor(33% * $10,400) = $3,432, 26 * $200 = $5,200) = $3,432.
 - name: Eligible full-benefit Rhode Island household
   period: 2026
   input:
     state_code: RI
     ri_ui_high_quarter_wages: 5_200
     ri_ui_second_high_quarter_wages: 5_200
-    ri_ui_base_period_wages: 10_000
+    ri_ui_base_period_wages: 10_400
     weeks_unemployed: 10
   output:
     ri_ui: 1_800

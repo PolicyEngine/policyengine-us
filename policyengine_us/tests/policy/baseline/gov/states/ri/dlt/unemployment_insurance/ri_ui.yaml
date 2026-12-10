@@ -1,29 +1,29 @@
-# One claimed week minus one waiting week = zero payable weeks.
-- name: Waiting week
+# HQ $3,199 < 200 * $16 = $3,200 fails the regular test, and BPW $6,398 <
+# 1,200 * $16 = $19,200 fails the alternate test, so ri_ui is $0. Without the
+# eligibility gate, WBA floor(.0385 * $3,199) = $123 would pay 9 * $123 = $1,107.
+- name: Monetarily ineligible claimant receives nothing
   period: 2026
   input:
     state_code: RI
-    ri_ui_high_quarter_wages: 5_200
-    ri_ui_second_high_quarter_wages: 5_200
-    ri_ui_base_period_wages: 10_000
-    weeks_unemployed: 1
+    ri_ui_high_quarter_wages: 3_199
+    ri_ui_second_high_quarter_wages: 3_199
+    ri_ui_base_period_wages: 6_398
+    weeks_unemployed: 10
   output:
     ri_ui: 0
-# 40 claimed - 1 waiting = 39 weeks; WBA $200, disregard floor(50% * $200)
-# = $100, so $150 earnings pays $200 - ($150 - $100) = $150 a week;
-# 39 * $150 = $5,850, capped at MBA min(33% * $20,000 = $6,600,
-# 26 * $200 = $5,200) = $5,200. A 26-week clip would give 26 * $150 = $3,900.
-- name: Partial claimant exceeds maximum weeks but is capped only by dollars
+# WBA floor(.0385 * $5,200) = $200; 27 claimed - 1 waiting = 26 weeks;
+# 26 * $200 = $5,200, capped at MBA floor(min(33% * $10,400 = $3,432,
+# 26 * $200 = $5,200)) = $3,432.
+- name: Base-period wage share caps total benefits
   period: 2026
   input:
     state_code: RI
     ri_ui_high_quarter_wages: 5_200
     ri_ui_second_high_quarter_wages: 5_200
-    ri_ui_base_period_wages: 20_000
-    ri_ui_gross_weekly_earnings: 150
-    weeks_unemployed: 40
+    ri_ui_base_period_wages: 10_400
+    weeks_unemployed: 27
   output:
-    ri_ui: 5_200
+    ri_ui: 3_432
 # WBA $200; allowance 3 * max($15, 5% * $200 = $10) = $45. MBA min(33% *
 # $20,000 = $6,600, 26 * $200 = $5,200) = $5,200 covers $5,200 / $200 = 26
 # weeks. 30 claimed - 1 waiting = 29 weeks, but the allowance is paid only
