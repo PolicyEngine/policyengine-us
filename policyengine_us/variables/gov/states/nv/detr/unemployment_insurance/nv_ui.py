@@ -39,13 +39,15 @@ class nv_ui(Variable):
     the U.S. DOL Comparison of State UI Laws (2023, Table 3-7) lists a one-week
     period that becomes compensable after the later of one week or when issues
     preventing payment are resolved and the initial payment is made. No
-    $400 high quarter wage minimum is applied: DETR's claimant handbook and
-    DOL's Significant Provisions list one, but NRS 612.375 has none, and the
-    $16 weekly floor of NRS 612.340(1) applies instead. NRS 612 has no
-    dependents' allowance for regular benefits. The maximum weekly benefit
-    amount is the one in force on the first day of the period
-    (NRS 612.340(2) keys it to the benefit year's start date), and weekly
-    earnings are assumed the same in every week claimed.
+    $400 high quarter wage minimum is applied: DETR's claimant handbook lists
+    one for the three-quarter route and DOL's Significant Provisions for both
+    routes, but NRS 612.375 has none, and the $16 weekly floor of
+    NRS 612.340(1) applies instead. NRS 612 has no dependents' allowance for
+    regular benefits. The maximum weekly benefit amount is the one in force on
+    the first day of the period (NRS 612.340(2) keys it to the benefit year's
+    start date), and weekly earnings are assumed the same in every week
+    claimed. The earliest maximum stored is the one effective July 1, 2024,
+    so periods before 2025 are unsupported.
 
     Microsim limitation: the wage and quarter inputs feeding this program
     (high quarter wages, base period wages, quarters with wages and weekly

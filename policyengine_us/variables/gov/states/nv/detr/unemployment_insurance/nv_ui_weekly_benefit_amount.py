@@ -12,7 +12,8 @@ class nv_ui_weekly_benefit_amount(Variable):
     NRS 612.340(2) applies each maximum to benefit years beginning July 1
     through the following June 30. The formula reads the maximum in force on
     the first day of the period, which is the one for benefit years beginning
-    January 1 through June 30 of that year.
+    January 1 through June 30 of that year. The earliest maximum stored is the
+    one effective July 1, 2024, so periods before 2025 are unsupported.
     """
 
     value_type = float

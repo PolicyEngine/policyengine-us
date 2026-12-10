@@ -111,7 +111,8 @@
       person1:
         # $700 >= 1.5 x $300 = $450 -> test (1) passes;
         # 3 quarters >= 3 -> test (2) passes too. NRS 612.375 sets no high quarter
-        # dollar minimum, so the $400 figure in DETR's handbook is not applied.
+        # dollar minimum, so the $400 that DOL's Significant Provisions attach to
+        # both tests is not applied.
         nv_ui_monetarily_eligible: true
 
 - name: Case 7, out-of-state claimant is not eligible.
@@ -131,3 +132,24 @@
       person1:
         # defined_for = StateCode.NV -> false outside Nevada.
         nv_ui_monetarily_eligible: false
+
+- name: Case 8, high quarter wages below $400 qualify through three quarters.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 300
+        nv_ui_base_period_wages: 400
+        nv_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $400 < 1.5 x $300 = $450 -> test (1) fails;
+        # 3 quarters >= 3 -> test (2) passes. NRS 612.375(1)(d)(2) sets no high
+        # quarter dollar minimum, so the $400 that DETR's handbook (section 7.2)
+        # attaches to this test is not applied.
+        nv_ui_monetarily_eligible: true

@@ -3,12 +3,22 @@ description: Nevada sets the maximum weekly benefit amount at this amount under 
 values:
   # NRS 612.340(1) sets the maximum at 50 percent of the prior calendar year's
   # average weekly wage, rounded down to a whole dollar, and NRS 612.340(2)
-  # pays it to benefit years beginning July 1 through the following June 30.
-  # DETR's Research & Analysis Bureau memo of June 1, 2025 sets $631 effective
-  # July 1, 2025 ($1,262.94 x 0.5 = $631.47); the memo of June 1, 2026 sets
-  # $657 effective July 1, 2026 ($1,314.50 x 0.5 = $657.25). A YEAR-period
-  # calculation reads the value on January 1, so period 2026 uses $631
-  # (benefit years beginning January-June 2026) and period 2027 uses $657.
+  # pays the maximum "as determined on or before July 1" to benefit years
+  # beginning July 1 through the following June 30.
+  # DETR's Research & Analysis Bureau memo of June 1, 2024 determines $604
+  # effective July 1, 2024, and DOL's July 2024 and January 2025 Significant
+  # Provisions tables list $604. The memo's worked example reuses its taxable
+  # wage base totals, which leave out reimbursement accounts, and ends at $603
+  # ($1,207.42 x 0.5 = $603.71). The model uses the determined $604, which DOL
+  # also lists. DETR has used that memo's file name for more than one year; the
+  # copy read on 2026-12-10 is the June 1, 2024 memo.
+  # The memo of June 1, 2025 sets $631 effective July 1, 2025
+  # ($1,262.94 x 0.5 = $631.47); the memo of June 1, 2026 sets $657 effective
+  # July 1, 2026 ($1,314.50 x 0.5 = $657.25). A YEAR-period calculation reads
+  # the value on January 1, so period 2025 uses $604 (benefit years beginning
+  # January-June 2025), period 2026 uses $631 and period 2027 uses $657. No
+  # earlier maximum is stored, so periods before 2025 are unsupported.
+  2024-07-01: 604
   2025-07-01: 631
   2026-07-01: 657
 
@@ -19,6 +29,10 @@ metadata:
   reference:
     - title: NRS 612.340
       href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340
+    - title: DETR Research & Analysis Bureau, MWBA & Taxable Wage Base memorandum (June 1, 2024)
+      href: https://nevadaworkforce.com/_docs/EDS_Wage-Benefit/MWB-TWB-Admin-Memo-Signed.pdf#page=1
+    - title: U.S. DOL, Significant Provisions of State UI Laws, July 2024, Nevada row
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2024.pdf#page=3
     - title: DETR Research & Analysis Bureau, MWBA & Taxable Wage Base memorandum (June 1, 2025)
       href: https://nevadaworkforce.com/_docs/EDS_Wage-Benefit/MWB-2024.PDF#page=1
     - title: DETR Research & Analysis Bureau, MWBA & Taxable Wage Base memorandum (June 1, 2026)
