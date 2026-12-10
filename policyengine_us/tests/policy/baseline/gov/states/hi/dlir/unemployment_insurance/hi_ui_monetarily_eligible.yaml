@@ -1,11 +1,13 @@
 # Tests for Hawaii UI monetary eligibility, HRS § 383-29(a)(5):
-#   base period wages >= 26 x the weekly benefit amount, and
-#   wages in at least 2 base-period quarters.
-# HAR § 12-5-1 uses HQW / 21 before rounding to a whole dollar for this
-# test; the § 383-22(b) $5 minimum and $868 (2026) maximum still apply.
+#   base period wages >= 26 x the weekly benefit amount as § 383-22(b)
+#   determines it (HQW / 21 raised to the next whole dollar, at least $5
+#   and at most $868 for 2026), and wages in at least 2 base-period quarters.
+# The code follows the statute; HAR § 12-5-1 would use HQW / 21 before
+# rounding (open candidate us-hi:ui-qualifying-wages-unrounded-wba).
+# Cases 3 and 4 pin the rounding, 7 and 8 the maximum, 9 and 10 the minimum.
 # References:
 #   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
-#   https://labor.hawaii.gov/ui/files/2013/01/AdminRuleCh5-Title12.pdf#page=7
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0022.htm
 #   https://labor.hawaii.gov/ui/faq/
 
 # 10,500 / 21 = 500.00; 26 x 500 = 13,000; 13,000 >= 13,000; 2 quarters >= 2 -> eligible.
@@ -48,9 +50,9 @@
       person1:
         hi_ui_monetarily_eligible: false
 
-# 10,000 / 21 = 476.190; 26 x 476.190 = 12,380.95; 12,381 >= 12,380.95 -> eligible.
-# The rounded $477 would need 26 x 477 = 12,402, which 12,381 would fail.
-- name: Case 3, unrounded amount used for the test.
+# 10,000 / 21 = 476.19 -> next higher dollar = $477; 26 x 477 = 12,402;
+# 12,402 >= 12,402; 3 quarters >= 2 -> eligible.
+- name: Case 3, rounded weekly benefit amount used for the test, at the threshold.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -58,7 +60,7 @@
       person1:
         age: 40
         hi_ui_high_quarter_wages: 10_000
-        hi_ui_base_period_wages: 12_381
+        hi_ui_base_period_wages: 12_402
         hi_ui_quarters_with_wages: 3
     households:
       household:
@@ -69,8 +71,9 @@
       person1:
         hi_ui_monetarily_eligible: true
 
-# 26 x 476.190 = 12,380.95; 12,380 < 12,380.95 -> ineligible.
-- name: Case 4, just below the unrounded threshold.
+# 26 x 477 = 12,402; 12,401 < 12,402 -> ineligible.
+# HAR § 12-5-1's unrounded 26 x 476.19 = 12,380.95 would pass 12,401.
+- name: Case 4, rounded weekly benefit amount used for the test, just below.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -78,7 +81,7 @@
       person1:
         age: 40
         hi_ui_high_quarter_wages: 10_000
-        hi_ui_base_period_wages: 12_380
+        hi_ui_base_period_wages: 12_401
         hi_ui_quarters_with_wages: 3
     households:
       household:
@@ -89,7 +92,7 @@
       person1:
         hi_ui_monetarily_eligible: false
 
-# Wage test: min(30,000 / 21 = 1,428.57, 868) = 868; 26 x 868 = 22,568 <= 30,000 passes.
+# Wage test: 30,000 / 21 = 1,428.57 -> $1,429, capped at $868; 26 x 868 = 22,568 <= 30,000 passes.
 # Quarters test: 1 < 2 fails -> ineligible.
 - name: Case 5, wages in only one quarter.
   period: 2026
@@ -110,7 +113,7 @@
       person1:
         hi_ui_monetarily_eligible: false
 
-# 26 x min(1,428.57, 868) = 22,568 <= 31,000; 2 quarters >= 2 -> eligible.
+# WBA = min($1,429, $868) = $868; 26 x 868 = 22,568 <= 31,000; 2 quarters >= 2 -> eligible.
 - name: Case 6, wages in exactly two quarters.
   period: 2026
   absolute_error_margin: 0.01
@@ -130,7 +133,7 @@
       person1:
         hi_ui_monetarily_eligible: true
 
-# 20,000 / 21 = 952.38, above the $868 maximum; 26 x 868 = 22,568; 22,568 >= 22,568 -> eligible.
+# 20,000 / 21 = 952.38 -> $953, capped at the $868 maximum; 26 x 868 = 22,568; 22,568 >= 22,568 -> eligible.
 - name: Case 7, maximum weekly benefit amount applies to the test, at the threshold.
   period: 2026
   absolute_error_margin: 0.01
@@ -170,7 +173,7 @@
       person1:
         hi_ui_monetarily_eligible: false
 
-# 84 / 21 = 4.00, raised to the $5 minimum; 26 x 5 = 130; 130 >= 130 -> eligible.
+# 84 / 21 = 4.00 -> $4, raised to the $5 minimum; 26 x 5 = 130; 130 >= 130 -> eligible.
 - name: Case 9, $5 minimum applies to the test, at the threshold.
   period: 2026
   absolute_error_margin: 0.01
@@ -210,7 +213,7 @@
       person1:
         hi_ui_monetarily_eligible: false
 
-# 26 x 5 = 130 > 0 and 0 quarters < 2 -> ineligible.
+# WBA = $5 minimum; 26 x 5 = 130 > 0 and 0 quarters < 2 -> ineligible.
 - name: Case 11, no wages.
   period: 2026
   absolute_error_margin: 0.01

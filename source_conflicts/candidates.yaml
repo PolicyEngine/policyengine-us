@@ -4309,13 +4309,13 @@ candidates:
     other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Read literally, it also drops the $5 minimum and the annual maximum from the test.'
   example: With $10,000 of high-quarter wages, one twenty-first is $476.19. The statute's $477 weekly benefit needs $12,402 of base-period wages, while the regulation's unrounded amount needs $12,380.95, so $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation needs $24,761.90, while the $868 maximum needs $22,568.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_monetarily_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12123
   state: open
-  note: The code follows HAR § 12-5-1's unrounded amount and keeps the § 383-22(b) $5 minimum and annual maximum, reading the regulation as changing only the rounding. The statute's cross-reference supports the maximum, and DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which supports the minimum. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead; PolicyEngine has recorded no ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the unrounded amount, Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum.
+  note: The code follows the statute until PolicyEngine rules on the regulation. It compares base-period wages with 26 times the § 383-22(b) weekly benefit amount, raised to the next whole dollar, at least $5 and at most the annual maximum, which is the amount hi_ui_weekly_benefit_amount computes. DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which fits the statute's $5 minimum. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the rounded amount ($12,401 passes only under the regulation), Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum.
 - id: us-hi:ui-benefit-duration
   program: unemployment-insurance
   years:

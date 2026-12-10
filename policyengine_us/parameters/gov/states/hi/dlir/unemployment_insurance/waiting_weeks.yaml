@@ -2,9 +2,17 @@ description: Hawaii excludes this many weeks of unemployment from payment as a w
 
 values:
   # HRS §383-29(a)(4) requires one unpaid waiting week in each benefit year.
-  # The earliest compilation cited here is the 1999 HRS; the rule is older
-  # but its enactment date is not sourced here.
-  1999-01-01: 1
+  # 1991 Act 68, section 5, restated it for the statutory regime that began
+  # with benefit years after January 4, 1992, and the value starts with that
+  # regime. The rule predates that date: the act carried the waiting-week
+  # paragraph forward from the earlier text without change.
+  # Not modeled: the 2020-2021 emergency waiver. The Governor's supplementary
+  # proclamation of March 16, 2020 and Executive Order 20-02 of March 29, 2020
+  # waived the waiting week for otherwise eligible claimants on claims
+  # beginning March 1, 2020, and DLIR reinstated it for regular-claim
+  # certifications filed from September 11, 2021. Historical results for
+  # claims under the waiver overstate the waiting week.
+  1992-01-05: 1
 
 metadata:
   unit: week
@@ -13,9 +21,15 @@ metadata:
   reference:
     - title: HRS §383-29(a)(4)
       href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
-    - title: HRS §383-29(a)(4) (1999 compilation)
-      href: https://data.capitol.hawaii.gov/hrsarchive/hrs1999/Vol07/hrs383/HRS_383-29.htm
+    - title: 1991 Hawaii Session Laws, Act 68, section 5, HRS §383-29(a)(4)
+      href: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH1991/SLH1991_Act68.pdf#page=6
     - title: Hawaii DLIR Unemployment Insurance Claimant Handbook (Rev. 1.26)
       href: https://labor.hawaii.gov/ui/files/2026/01/DLIR-UI-Claimant-Handbook-Rev1.26-with-BABEL.pdf#page=11
     - title: Hawaii DLIR Unemployment Insurance FAQs
       href: https://labor.hawaii.gov/ui/faq/
+    - title: Governor of Hawaii, Supplementary Proclamation, COVID-19 (March 16, 2020), waiting-week waiver (not modeled)
+      href: https://dod.hawaii.gov/hiema/supplementary-proclamation-covid-19/
+    - title: Governor of Hawaii, Executive Order 20-02 (March 29, 2020), waiting-week waiver (not modeled)
+      href: https://dod.hawaii.gov/hiema/executive-order-no-20-02/
+    - title: Hawaii DLIR, State Announces End of All Federal Unemployment Insurance and Assistance Programs (August 31, 2021), waiting week reinstated
+      href: https://web.archive.org/web/20260518055104/https://labor.hawaii.gov/state-announces-end-of-all-federal-unemployment-insurance-and-assistance-programs/

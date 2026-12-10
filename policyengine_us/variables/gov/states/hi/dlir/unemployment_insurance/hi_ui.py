@@ -2,16 +2,35 @@ from policyengine_us.model_api import *
 
 
 class hi_ui(Variable):
-    """Annual Hawaii Unemployment Insurance benefit. Implements the monetary
-    eligibility tests (HRS § 383-29(a)(5) and HAR § 12-5-1), the weekly
-    benefit amount (HRS § 383-22(b)), the partial benefit reduction (HRS
-    § 383-23 and the § 383-1 definition of unemployment), the maximum benefit
-    amount (HRS § 383-24), and the unpaid waiting week (HRS § 383-29(a)(4)).
+    """Annual Hawaii regular Unemployment Insurance benefit for one claim.
+    Implements the monetary eligibility tests (HRS § 383-29(a)(5), applied to
+    the § 383-22(b) weekly benefit amount), the weekly benefit amount (HRS
+    § 383-22(b)), the partial benefit reduction (HRS § 383-23 and the § 383-1
+    definition of unemployment), the maximum benefit amount (HRS § 383-24),
+    and the unpaid waiting week (HRS § 383-29(a)(4)).
 
     HRS § 383-24 caps "maximum potential benefits ... in a benefit year" at
     twenty-six times the weekly benefit amount. It limits dollars, not weeks,
     so a partial claimant keeps drawing reduced payments past 26 weeks until
     that amount is used up.
+
+    Each set of inputs describes one claim whose benefit year (52 weeks from
+    the week of a new valid claim, HRS § 383-1) the simulated calendar year
+    covers. The claim starts from the full maximum benefit amount, with the
+    same weekly earnings in every week claimed. weeks_unemployed counts the
+    otherwise eligible weeks of unemployment, as § 383-1 defines it, claimed
+    in that benefit year, waiting week included. A benefit year that crosses
+    January 1 is not carried across years: a remaining balance, benefits
+    already paid or a waiting week already served in the prior year is not
+    modeled, so each simulated year starts a new benefit year with a full
+    maximum benefit amount and an unserved waiting week.
+
+    Parameters are read on January 1 of the simulated year. Those of the
+    statutory regime that 1991 Act 68 began carry its true start date,
+    January 5, 1992 (benefit years beginning after January 4, 1992), so a
+    YEAR run applies them from 1993. The published maximum weekly benefit
+    amount is parameterized from 2020, so 2020 is the first year with
+    complete parameters.
 
     Not modeled: the HRS § 383-1 alternative base period and the § 383-29(a)(5)
     redetermination on it; the § 383-29(a)(5) requalification requirement of
@@ -24,8 +43,16 @@ class hi_ui(Variable):
     calendar year; non-monetary eligibility under § 383-29(a)(1)-(3) and (6)
     and § 383-29(b); disqualifications under § 383-30; offsets for pensions,
     separation pay, workers' compensation and temporary disability benefits;
-    Extended Benefits, training extensions and work sharing; and combined
-    wages from other states.
+    Extended Benefits, training extensions and work sharing; liable interstate
+    claims, which Hawaii pays to claimants who move to another state (the
+    model computes Hawaii UI only for households in Hawaii), and combined
+    wages from other states; and the 2020-2021 emergency waiver of the waiting
+    week. The Governor's supplementary proclamation of March 16, 2020 and
+    Executive Order 20-02 of March 29, 2020 waived it for otherwise eligible
+    claimants on claims beginning March 1, 2020, and DLIR reinstated it for
+    regular-claim certifications filed from September 11, 2021. Historical
+    results for claims under that waiver overstate the waiting week: they
+    withhold one week of benefits that Hawaii paid.
 
     Microsimulation limitation: the wage inputs (high-quarter and base-period
     wages, quarters with wages, and weekly earnings) default to 0 and are not
@@ -43,6 +70,7 @@ class hi_ui(Variable):
     reference = (
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0024.htm",
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm",
+        "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0001.htm",
     )
 
     def formula(person, period, parameters):
@@ -54,4 +82,5 @@ class hi_ui(Variable):
         # an unpaid waiting period.
         weeks_paid = max_(weeks_unemployed - p.waiting_weeks, 0)
         # The same weekly earnings are assumed in every week claimed.
+        # Candidate: us-hi:ui-benefit-duration
         return min_(weekly_payable * weeks_paid, maximum_benefit_amount)

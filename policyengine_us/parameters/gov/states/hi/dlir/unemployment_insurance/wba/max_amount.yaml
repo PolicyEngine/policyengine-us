@@ -4,8 +4,14 @@ values:
   # HRS §383-22(b) sets the maximum at 70 percent of the state average weekly
   # wage for the four quarters ending June 30, determined by November 30 and
   # applied to benefit years beginning on or after January 1 of the next
-  # calendar year. DLIR publishes the resulting amount by calendar year. No
-  # 2027 amount was published when this was written (checked 2026-12-10).
+  # calendar year. The 70 percent rate covers the years listed here and has
+  # applied continuously since January 1, 2013. Earlier, the statute set
+  # 75 percent for benefit years beginning in 2008 through 2011 and from
+  # April 1 through December 31, 2012 (70 percent in 1992 through 2007 and
+  # January through March 2012). DLIR publishes the resulting amount by
+  # calendar year. The listed amounts start in 2020, so complete weekly
+  # benefit amount parameters begin in 2020. No 2027 amount was published
+  # when this was written (checked 2026-12-10).
   2020-01-01: 648
   2021-01-01: 639
   2022-01-01: 695

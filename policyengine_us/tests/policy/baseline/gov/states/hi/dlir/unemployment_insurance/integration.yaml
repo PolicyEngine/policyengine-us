@@ -1,5 +1,5 @@
 # Integration tests for Hawaii Unemployment Insurance (HI UI), 2026.
-# Chain: monetary eligibility (HRS § 383-29(a)(5), HAR § 12-5-1) ->
+# Chain: monetary eligibility (HRS § 383-29(a)(5), 26 x the § 383-22(b) WBA) ->
 # weekly benefit amount (HRS § 383-22(b), $5 minimum, $868 maximum for 2026) ->
 # weekly payable (HRS § 383-23 $150 disregard, HRS § 383-1 earnings < WBA) ->
 # maximum benefit amount (HRS § 383-24, 26 x WBA) ->
@@ -12,9 +12,8 @@
 #   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
 #   https://labor.hawaii.gov/ui/tax-rate-schedule-and-weekly-benefit-amount/
 
-# Eligibility: 12,000 / 21 = 571.43 (unrounded); 26 x 571.43 = 14,857.14 <= 40,000;
-# 4 quarters >= 2 -> eligible.
-# WBA = 571.43 -> next higher dollar = $572 (between $5 and $868).
+# WBA = 12,000 / 21 = 571.43 -> next higher dollar = $572 (between $5 and $868).
+# Eligibility: 26 x 572 = 14,872 <= 40,000; 4 quarters >= 2 -> eligible.
 # Weekly payable: earnings 0 < 572 -> $572.
 # MBA = 26 x 572 = 14,872.
 # Weeks paid = 20 - 1 = 19; 19 x 572 = 10,868 < 14,872 -> 10,868.
@@ -43,9 +42,8 @@
         hi_ui_maximum_benefit_amount: 14_872
         hi_ui: 10_868
 
-# Eligibility: 30,000 / 21 = 1,428.57, limited to the $868 maximum;
-# 26 x 868 = 22,568 <= 100,000; 4 quarters -> eligible.
-# WBA = min(1,429, 868) = $868.
+# WBA = 30,000 / 21 = 1,428.57 -> $1,429, limited to the $868 maximum.
+# Eligibility: 26 x 868 = 22,568 <= 100,000; 4 quarters -> eligible.
 # MBA = 26 x 868 = 22,568.
 # Weeks paid = 52 - 1 = 51; 51 x 868 = 44,268 > 22,568 -> 22,568.
 - name: Case 2, high earner at the maximum weekly benefit unemployed all year.
@@ -143,9 +141,12 @@
         hi_ui_weekly_payable: 0
         hi_ui: 0
 
-# Same inputs as Case 1, but the household lives in California, so the
-# Hawaii variables (defined for Hawaii only) give false and 0.
-- name: Case 5, household outside Hawaii receives no Hawaii UI.
+# Same inputs as Case 1, but the household lives in California. The Hawaii
+# variables are defined only for Hawaii households, so they give false and 0.
+# This is a model restriction, not Hawaii law: a claimant who moves out of
+# state can still draw Hawaii UI as a liable interstate claim, which the model
+# does not cover.
+- name: Case 5, the model computes Hawaii UI only for households in Hawaii.
   period: 2026
   absolute_error_margin: 0.01
   input:

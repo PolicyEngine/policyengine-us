@@ -18,4 +18,5 @@ class hi_ui_maximum_benefit_amount(Variable):
         # individual's weekly benefit amount."
         p = parameters(period).gov.states.hi.dlir.unemployment_insurance.mba
         weekly_benefit_amount = person("hi_ui_weekly_benefit_amount", period)
+        # Candidate: us-hi:ui-benefit-duration
         return weekly_benefit_amount * p.wba_multiple
