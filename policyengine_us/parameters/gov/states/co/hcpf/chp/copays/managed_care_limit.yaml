@@ -1,0 +1,217 @@
+description: Colorado Child Health Plan Plus medical plans limit copayments for covered services to these amounts, according to the member's plan and copay level.
+
+# The statewide schedule remains the ceiling and the fallback for an
+# unknown plan. An infinite limit does not reduce the statewide amount.
+# Denver Health and Kaiser are modeled without copays beginning in the
+# first audited year (2025), based on HCPF's FY 2026-27 historical report.
+# For Rocky Mountain, use the amounts documented in the 2025 provider
+# manual; its ambulance and urgent care amounts are not specified, so
+# retain the state ceiling for those services until the full 2026 member
+# handbook schedule. Earlier plan-specific amounts are not verified.
+UNKNOWN:
+  ambulance:
+    2023-01-01: .inf
+  er_visit:
+    2023-01-01: .inf
+  imaging:
+    2023-01-01: .inf
+  inpatient:
+    2023-01-01: .inf
+  lab:
+    2023-01-01: .inf
+  outpatient:
+    2023-01-01: .inf
+  physician_services:
+    2023-01-01: .inf
+  prescription:
+    2023-01-01: .inf
+  urgent_care:
+    2023-01-01: .inf
+COLORADO_ACCESS:
+  ambulance:
+    2023-01-01: .inf
+  er_visit:
+    2023-01-01: .inf
+  imaging:
+    2023-01-01: .inf
+  inpatient:
+    2023-01-01: .inf
+  lab:
+    2023-01-01: .inf
+  outpatient:
+    2023-01-01: .inf
+  physician_services:
+    2023-01-01: .inf
+  prescription:
+    2023-01-01: .inf
+  urgent_care:
+    2023-01-01: .inf
+DENVER_HEALTH:
+  ambulance:
+    2023-01-01: .inf
+    2025-01-01: 0
+  er_visit:
+    2023-01-01: .inf
+    2025-01-01: 0
+  imaging:
+    2023-01-01: .inf
+    2025-01-01: 0
+  inpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  lab:
+    2023-01-01: .inf
+    2025-01-01: 0
+  outpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  physician_services:
+    2023-01-01: .inf
+    2025-01-01: 0
+  prescription:
+    2023-01-01: .inf
+    2025-01-01: 0
+  urgent_care:
+    2023-01-01: .inf
+    2025-01-01: 0
+KAISER_PERMANENTE:
+  ambulance:
+    2023-01-01: .inf
+    2025-01-01: 0
+  er_visit:
+    2023-01-01: .inf
+    2025-01-01: 0
+  imaging:
+    2023-01-01: .inf
+    2025-01-01: 0
+  inpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  lab:
+    2023-01-01: .inf
+    2025-01-01: 0
+  outpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  physician_services:
+    2023-01-01: .inf
+    2025-01-01: 0
+  prescription:
+    2023-01-01: .inf
+    2025-01-01: 0
+  urgent_care:
+    2023-01-01: .inf
+    2025-01-01: 0
+ROCKY_MOUNTAIN_NO_COPAY:
+  ambulance:
+    2023-01-01: .inf
+    2026-01-01: 0
+  er_visit:
+    2023-01-01: .inf
+    # The 2025 provider table lists a $3 ER copay for this tier.
+    2025-01-01: 3
+    2026-01-01: 0
+  imaging:
+    2023-01-01: .inf
+    2025-01-01: 0
+  inpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  lab:
+    2023-01-01: .inf
+    2025-01-01: 0
+  outpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  physician_services:
+    2023-01-01: .inf
+    2025-01-01: 0
+  prescription:
+    2023-01-01: .inf
+    2025-01-01: 0
+  urgent_care:
+    2023-01-01: .inf
+    2026-01-01: 0
+ROCKY_MOUNTAIN_LOW_COPAY:
+  ambulance:
+    2023-01-01: .inf
+    2026-01-01: 0
+  er_visit:
+    2023-01-01: .inf
+    2025-01-01: 3
+  imaging:
+    2023-01-01: .inf
+    2025-01-01: 0
+  inpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  lab:
+    2023-01-01: .inf
+    2025-01-01: 0
+  outpatient:
+    2023-01-01: .inf
+    2025-01-01: 0
+  physician_services:
+    2023-01-01: .inf
+    2025-01-01: 0
+  prescription:
+    2023-01-01: .inf
+    2025-01-01: 0
+  urgent_care:
+    2023-01-01: .inf
+    2026-01-01: 1
+ROCKY_MOUNTAIN_HIGH_COPAY:
+  ambulance:
+    2023-01-01: .inf
+    2026-01-01: 15
+  er_visit:
+    2023-01-01: .inf
+    2025-01-01: 30
+  imaging:
+    2023-01-01: .inf
+    2025-01-01: 5
+  inpatient:
+    2023-01-01: .inf
+    2025-01-01: 20
+  lab:
+    2023-01-01: .inf
+    2025-01-01: 5
+  outpatient:
+    2023-01-01: .inf
+    2025-01-01: 5
+  physician_services:
+    2023-01-01: .inf
+    2025-01-01: 5
+  prescription:
+    2023-01-01: .inf
+    # Mean of $3 generic and $10 brand, as in the statewide schedule.
+    2025-01-01: 6.5
+  urgent_care:
+    2023-01-01: .inf
+    2026-01-01: 20
+
+metadata:
+  unit: currency-USD
+  label: Colorado CHP+ medical plan copay limits
+  breakdown:
+    - co_chp_copay_schedule
+    - [ambulance, er_visit, imaging, inpatient, lab, outpatient, physician_services, prescription, urgent_care]
+  reference:
+    - title: C.R.S. 25.5-8-107(1)(c)
+      href: https://olls.info/crs/crs2025-title-25.5.pdf#page=456
+    - title: HCPF Responses to Joint Budget Committee Questions for FY 2026-27, Question 103
+      href: https://hcpf.colorado.gov/sites/hcpf/files/FY26_27%20HCPF%20JBC%20Hearing%20Question%20Responses.pdf#page=109
+    - title: Colorado HCPF Denver Health CHP+ Contract 23-176731A5, Exhibit B-4, Section 11.10
+      href: https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=80
+    - title: Rocky Mountain Health Plans 2025 Care Provider Manual, CHP+ Copay Summary
+      href: https://preview-gateway.uhcprovider.com/content/dam/provider/docs/public/admin-guides/comm-plan/CO-RMHP-Care-Provider-Manual.pdf#page=67
+    - title: "Rocky Mountain Health Plans 2026 CHP+ Member Handbook, Copayments #page 21-22"
+      href: https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=21
+    - title: "Colorado Access CHP+ Member Handbook, What You Pay for Services #page 21-22"
+      href: https://www.coaccess.com/wp-content/uploads/securepdfs/50-11-101-1025Z_CHP-Member-Handbook-2026.pdf#page=21
+    - title: Denver Health CHP+ 2026 Member Handbook, Covered Services
+      href: https://www.denverhealthmedicalplan.org/sites/default/files/resources/document/CHP%2B%20Member%20Handbook_2026_ENG_3-23-26_508.pdf#page=40
+    - title: Denver Health CHP+ 2024 Member Handbook, Covered Services
+      href: https://www.denverhealthmedicalplan.org/sites/default/files/resources/document/CHP%2B%20Member%20Handbook_2024_Eng_508.pdf#page=39
+    - title: Kaiser Permanente CHP+ Evidence of Coverage, Costs
+      href: https://healthy.kaiserpermanente.org/content/dam/kporg/final/documents/health-plan-documents/coverage-information/chp-plus-eoc-co-en.pdf#page=16
