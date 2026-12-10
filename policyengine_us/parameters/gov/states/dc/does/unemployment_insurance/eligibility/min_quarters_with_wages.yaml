@@ -1,7 +1,7 @@
 description: District of Columbia requires wages in at least this many base period quarters for monetary eligibility under the Unemployment Insurance program.
 
 values:
-  1935-08-28: 2
+  1955-01-01: 2
 
 metadata:
   unit: /1
@@ -10,5 +10,7 @@ metadata:
   reference:
     - title: D.C. Code § 51-107
       href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: Act of August 31, 1954, 68 Stat. 993, ch. 1139, effective January 1, 1955
+      href: https://www.govinfo.gov/content/pkg/STATUTE-68/pdf/STATUTE-68-Pg988.pdf#page=6
     - title: District of Columbia Department of Employment Services, Information for Claimants
       href: https://unemployment.dc.gov/node/1544711

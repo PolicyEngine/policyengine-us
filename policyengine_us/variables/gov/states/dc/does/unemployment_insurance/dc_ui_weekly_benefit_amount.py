@@ -14,6 +14,7 @@ class dc_ui_weekly_benefit_amount(Variable):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
         high_quarter_wages = person("dc_ui_high_quarter_wages", period)
         base_period_wages = person("dc_ui_base_period_wages", period)
+        # D.C. Code § 51-107(h) rounds the weekly benefit down.
         weekly_benefit = min_(
             np.floor(high_quarter_wages / p.wba.divisor), p.wba.max_amount
         )
@@ -28,6 +29,10 @@ class dc_ui_weekly_benefit_amount(Variable):
         reduction = where(
             shortfall == 0,
             0,
-            where(shortfall <= p.eligibility.small_shortfall_limit, 1, 2),
+            where(
+                shortfall <= p.eligibility.small_shortfall_limit,
+                p.eligibility.small_shortfall_reduction,
+                p.eligibility.large_shortfall_reduction,
+            ),
         )
         return max_(weekly_benefit - reduction, 0)

@@ -1,7 +1,7 @@
 description: District of Columbia divides high quarter wages by this amount to calculate the weekly benefit amount under the Unemployment Insurance program.
 
 values:
-  1935-08-28: 26
+  1993-09-24: 26
 
 metadata:
   unit: /1
@@ -10,3 +10,5 @@ metadata:
   reference:
     - title: D.C. Code § 51-107
       href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: D.C. Law 10-15 § 104(a)(1), effective September 24, 1993
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/10-15.pdf#page=15

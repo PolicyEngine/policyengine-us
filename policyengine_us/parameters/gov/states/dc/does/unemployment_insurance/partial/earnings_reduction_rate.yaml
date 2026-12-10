@@ -1,7 +1,7 @@
 description: District of Columbia subtracts this share of weekly earnings when calculating partial benefits under the Unemployment Insurance program.
 
 values:
-  1935-08-28: 0.66
+  2016-10-01: 0.66
 
 metadata:
   unit: /1
@@ -10,5 +10,7 @@ metadata:
   reference:
     - title: D.C. Code § 51-107
       href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: D.C. Law 21-160 § 2112(b)(4)(B), applicable October 1, 2016
+      href: https://code.dccouncil.gov/us/dc/council/laws/21-160
     - title: District of Columbia UI Claimant's Rights and Responsibilities handbook
       href: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=14
