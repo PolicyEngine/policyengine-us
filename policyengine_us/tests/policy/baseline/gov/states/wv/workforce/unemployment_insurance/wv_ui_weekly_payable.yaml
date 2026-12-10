@@ -408,6 +408,8 @@
 # 100 + 100 = $200 < $317 whether the bonus is assigned to the week it is
 # payable for or the week it is paid, so §21A-6-1d(g) leaves all of it
 # undeducted -> $317.
+# Constant representative weeks enter a recurring bonus paid one week in arrears
+# the same way as one paid in its own week, so these inputs match Case 20's.
 - name: Case 22, accepted part-time job with a recurring weekly bonus paid in arrears below the rate - full rate.
   period: 2026
   input:
