@@ -8,6 +8,11 @@ class nv_ui_weekly_payable(Variable):
     a person in a week of less than full-time work unemployed only if that
     remuneration is less than 1 1/2 times the weekly benefit amount, so no
     benefit is payable at or above that level.
+
+    The reduction rate is stored as an exact ratio (2/3 from January 1, 2022;
+    3/4 before) and the benefit is floored once, after the reduction. The
+    result applies to the representative week that nv_ui_gross_weekly_earnings
+    describes; nv_ui multiplies it by the weeks claimed.
     """
 
     value_type = float
@@ -25,11 +30,11 @@ class nv_ui_weekly_payable(Variable):
         p = parameters(period).gov.states.nv.detr.unemployment_insurance.partial
         weekly_benefit_amount = person("nv_ui_weekly_benefit_amount", period)
         weekly_earnings = max_(person("nv_ui_gross_weekly_earnings", period), 0)
-        # The 66 2/3 percent rate is stored to seven decimal places; rounding
-        # the reduction to the cent recovers the exact amount for earnings
-        # stated in whole cents before the benefit is rounded down.
-        earnings_reduction = np.round(weekly_earnings * p.reduction_rate, 2)
+        earnings_reduction = (
+            weekly_earnings * p.reduction_rate.numerator / p.reduction_rate.denominator
+        )
         benefit = np.floor(max_(weekly_benefit_amount - earnings_reduction, 0))
+        # Candidate: us-nv:ui-partial-earnings-limit
         is_unemployed = (
             weekly_earnings < p.earnings_limit_multiple * weekly_benefit_amount
         )

@@ -10,10 +10,15 @@ class nv_ui_weekly_benefit_amount(Variable):
     rounded down to a whole dollar.
 
     NRS 612.340(2) applies each maximum to benefit years beginning July 1
-    through the following June 30. The formula reads the maximum in force on
-    the first day of the period, which is the one for benefit years beginning
-    January 1 through June 30 of that year. The earliest maximum stored is the
-    one effective July 1, 2024, so periods before 2025 are unsupported.
+    through the following June 30, and the parameter dates each maximum at its
+    true July 1 effective date. This YEAR variable reads the maximum in force
+    on January 1 of the period, which is the one for benefit years beginning
+    January 1 through June 30 of that year; a July change applies from the
+    next year's run. A 2026 run caps the weekly benefit amount at $631 (the
+    maximum effective July 1, 2025), even for a benefit year beginning
+    July 5, 2026, which the law pays up to $657; the July 2026 maximum of $657
+    applies from 2027 runs. The earliest maximum stored is the one effective
+    July 1, 2024, so periods before 2025 are unsupported.
     """
 
     value_type = float

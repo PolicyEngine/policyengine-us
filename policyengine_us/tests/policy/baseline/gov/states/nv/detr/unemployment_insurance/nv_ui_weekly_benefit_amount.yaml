@@ -1,10 +1,12 @@
 # Tests for the Nevada UI weekly benefit amount, NRS 612.340(1):
 # one twenty-fifth of high quarter wages, not less than $16, not more than the
 # maximum weekly benefit amount, rounded down to a whole dollar
-# (NRS 612.200, 612.350(2)). Maximum: $604 for benefit years beginning
-# July 1, 2024 to June 30, 2025 (period 2025); $631 for benefit years
-# beginning July 1, 2025 to June 30, 2026 (period 2026); $657 for benefit
-# years beginning July 1, 2026 to June 30, 2027 (period 2027).
+# (NRS 612.200, 612.350(2)). Each maximum takes effect July 1 for benefit
+# years beginning July 1 through the following June 30 (NRS 612.340(2)). A
+# YEAR run reads the maximum in force on January 1: period 2025 uses $604
+# (effective July 1, 2024), period 2026 uses $631 (effective July 1, 2025)
+# and period 2027 uses $657 (effective July 1, 2026). A benefit year beginning
+# July 5, 2026 gets $657 by law but $631 in a 2026 run.
 
 - name: Case 1, mid-range high quarter wages.
   period: 2026

@@ -1,9 +1,10 @@
 # Tests for the Nevada UI weekly payable amount.
 # NRS 612.350: weekly benefit amount less 66 2/3 percent of the remuneration
-# payable for the week, computed to the next lower multiple of $1.
+# payable for the week, computed to the next lower multiple of $1. The model
+# applies the exact 2/3 ratio and floors once, after the reduction.
 # NRS 612.185(1): a week of less than full-time work counts as unemployment
 # only if remuneration is less than 1 1/2 times the weekly benefit amount.
-# Cases 1-10: high quarter wages $10,000 -> WBA = $10,000 / 25 = $400;
+# Cases 1-10, 12 and 13: high quarter wages $10,000 -> WBA = $10,000 / 25 = $400;
 # earnings limit = 1.5 x $400 = $600.
 
 - name: Case 1, no earnings pays the full weekly benefit amount.
@@ -43,7 +44,7 @@
   output:
     people:
       person1:
-        # $400 - 2/3 x $1 = $400 - $0.67 = $399.33 -> rounded down = $399.
+        # $400 - 2/3 x $1 = $400 - $0.666... = $399.33 -> rounded down = $399.
         nv_ui_weekly_payable: 399
 
 - name: Case 3, earnings of $100.
@@ -63,7 +64,7 @@
   output:
     people:
       person1:
-        # $400 - 2/3 x $100 = $400 - $66.67 = $333.33 -> rounded down = $333.
+        # $400 - 2/3 x $100 = $400 - $66.666... = $333.33 -> rounded down = $333.
         nv_ui_weekly_payable: 333
 
 - name: Case 4, earnings with a fractional-cent reduction.
@@ -125,7 +126,7 @@
     people:
       person1:
         # $400 < $600 limit -> unemployed under NRS 612.185(1).
-        # $400 - 2/3 x $400 = $400 - $266.67 = $133.33 -> rounded down = $133.
+        # $400 - 2/3 x $400 = $400 - $266.666... = $133.33 -> rounded down = $133.
         nv_ui_weekly_payable: 133
 
 - name: Case 7, earnings above the weekly benefit amount but below the limit.
@@ -166,7 +167,7 @@
   output:
     people:
       person1:
-        # $590 < $600 limit. $400 - 2/3 x $590 = $400 - $393.33 = $6.67
+        # $590 < $600 limit. $400 - 2/3 x $590 = $400 - $393.333... = $6.67
         # -> rounded down = $6.
         nv_ui_weekly_payable: 6
 
@@ -228,5 +229,47 @@
     people:
       person1:
         # WBA = min($20,000 / 25 = $800, $631) = $631; limit = 1.5 x $631 = $946.50.
-        # $631 - 2/3 x $200 = $631 - $133.33 = $497.67 -> rounded down = $497.
+        # $631 - 2/3 x $200 = $631 - $133.333... = $497.67 -> rounded down = $497.
         nv_ui_weekly_payable: 497
+
+- name: Case 12, earnings that are a multiple of $1.50 leave a whole-dollar benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 150
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # 2/3 x $150 = $100 exactly; $400 - $100 = $300.
+        nv_ui_weekly_payable: 300
+
+- name: Case 13, sub-cent earnings are reduced at the exact rate before one floor.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 150.005
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # 2/3 x $150.005 = $100.00333; $400 - $100.00333 = $299.99667
+        # -> rounded down = $299. Rounding the reduction to $100.00 first
+        # would pay $300.
+        nv_ui_weekly_payable: 299

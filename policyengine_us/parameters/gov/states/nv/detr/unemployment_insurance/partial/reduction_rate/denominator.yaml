@@ -1,0 +1,21 @@
+description: Nevada reduces the weekly benefit by the remuneration payable for the week times the matching numerator, divided by this denominator, under the Unemployment Insurance program.
+
+values:
+  # NRS 612.350(1): "66 2/3 percent", stored as 2/3 with
+  # reduction_rate/numerator.yaml. 2021 SB 75, section 4, replaced 75
+  # percent (3/4), effective January 1, 2022 under section 20(2)(b).
+  # 2021-01-01 is a model coverage date, not the date 75 percent took effect.
+  2021-01-01: 4
+  2022-01-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Nevada UI partial benefit earnings reduction rate denominator
+  reference:
+    - title: NRS 612.350(1)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec350
+    - title: 2021 Nevada Senate Bill 75 (enrolled), section 4
+      href: https://www.leg.state.nv.us/Session/81st2021/Bills/SB/SB75_EN.pdf#page=8
+    - title: 2021 Nevada Senate Bill 75 (enrolled), section 20(2)(b)
+      href: https://www.leg.state.nv.us/Session/81st2021/Bills/SB/SB75_EN.pdf#page=27

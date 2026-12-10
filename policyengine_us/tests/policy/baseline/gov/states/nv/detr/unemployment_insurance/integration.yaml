@@ -1,7 +1,8 @@
 # Integration tests for Nevada Unemployment Insurance (NV UI).
 # End-to-end households checking nv_ui together with intermediate variables.
-# References: NRS 612.185, 612.200, 612.340, 612.350, 612.355, 612.375;
-# DETR maximum weekly benefit memos of June 1, 2025 ($631) and June 1, 2026 ($657).
+# References: NRS 612.030, 612.185, 612.200, 612.340, 612.350, 612.355,
+# 612.375; DETR maximum weekly benefit memos of June 1, 2025 ($631) and
+# June 1, 2026 ($657). A YEAR run reads the maximum in force on January 1.
 
 - name: Case 1, single claimant with mid-range wages and 20 weeks of total unemployment.
   period: 2026
@@ -55,8 +56,8 @@
       person1:
         # $90,000 >= 1.5 x $25,000 = $37,500 -> eligible.
         nv_ui_monetarily_eligible: true
-        # $25,000 / 25 = $1,000 > $631 maximum (benefit years beginning
-        # July 1, 2025 to June 30, 2026) -> $631.
+        # $25,000 / 25 = $1,000 > $631 maximum (effective July 1, 2025, in
+        # force on 2026-01-01) -> $631.
         nv_ui_weekly_benefit_amount: 631
         # MBA = min(26 x $631 = $16,406, $90,000 / 3 = $30,000) = $16,406.
         nv_ui_maximum_benefit_amount: 16_406
@@ -85,7 +86,8 @@
     people:
       person1:
         nv_ui_monetarily_eligible: true
-        # $1,000 > $657 maximum (effective July 1, 2026) -> $657.
+        # $1,000 > $657 maximum (effective July 1, 2026, in force on
+        # 2027-01-01) -> $657.
         nv_ui_weekly_benefit_amount: 657
         # MBA = min(26 x $657 = $17,082, $30,000) = $17,082.
         nv_ui_maximum_benefit_amount: 17_082
@@ -189,7 +191,7 @@
       person4:
         nv_ui: 0
 
-- name: Case 6, out-of-state household receives no Nevada benefit.
+- name: Case 6, the model computes Nevada UI only for people in Nevada households.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -207,6 +209,8 @@
   output:
     people:
       person1:
-        # state_code AZ -> defined_for StateCode.NV gate -> ineligible -> $0.
+        # state_code AZ -> the model's StateCode.NV restriction -> false and
+        # $0. An interstate claim filed from Arizona with Nevada as the liable
+        # state is not modeled.
         nv_ui_monetarily_eligible: false
         nv_ui: 0

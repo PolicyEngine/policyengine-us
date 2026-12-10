@@ -5,8 +5,19 @@ class nv_ui_monetarily_eligible(Variable):
     """Nevada UI monetary eligibility under NRS 612.375(1)(d): within the base
     period the person has been paid wages (1) equal to or exceeding 1 1/2
     times the high quarter wages, or (2) in each of at least three of the four
-    base period quarters. Either route requires some wages paid. NRS 612.375
-    sets no high quarter dollar minimum, so none is applied here.
+    base period quarters.
+
+    The high quarter is the base period quarter "in which the person's total
+    wages were highest", so a person with base period wages has positive high
+    quarter wages no greater than base period wages. Inputs that break this
+    (high quarter wages of zero, or above base period wages) are treated as
+    incomplete and fail both routes. NRS 612.375 sets no high quarter dollar
+    minimum, so valid high quarter wages below $400 still qualify and get the
+    $16 weekly floor of NRS 612.340(1).
+
+    The model computes this only for people in Nevada households. A claim
+    filed from another state against Nevada wages (an interstate claim with
+    Nevada as the liable state) is not modeled.
     """
 
     value_type = bool
@@ -21,10 +32,14 @@ class nv_ui_monetarily_eligible(Variable):
         high_quarter_wages = person("nv_ui_high_quarter_wages", period)
         base_period_wages = person("nv_ui_base_period_wages", period)
         quarters_with_wages = person("nv_ui_quarters_with_wages", period)
-        # "has within his or her base period been paid wages from employers"
-        has_wages = base_period_wages > 0
+        # "has within his or her base period been paid wages from employers";
+        # the highest quarter is positive and part of the base period total.
+        # Candidate: us-nv:ui-high-quarter-minimum
+        has_valid_wages = (high_quarter_wages > 0) & (
+            high_quarter_wages <= base_period_wages
+        )
         meets_multiple_test = (
             base_period_wages >= p.bpw_to_hqw_multiple * high_quarter_wages
         )
         meets_quarters_test = quarters_with_wages >= p.quarters_with_wages
-        return has_wages & (meets_multiple_test | meets_quarters_test)
+        return has_valid_wages & (meets_multiple_test | meets_quarters_test)

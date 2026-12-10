@@ -3,6 +3,7 @@ description: Nevada sets the minimum weekly benefit amount at this amount under 
 values:
   # NRS 612.340(1): "but not less than $16 per week". The section history line
   # shows no amendment after 1983, so this text was in force by 2000-01-01.
+  # Candidate: us-nv:ui-high-quarter-minimum
   2000-01-01: 16
 
 metadata:
