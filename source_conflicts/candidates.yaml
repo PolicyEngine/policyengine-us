@@ -17287,6 +17287,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/vt/dol/unemployment_insurance/wba/maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12141
   state: ruled
   note: PE-US holds the maximum at $757 from the benefit week beginning July 5, 2026, so annual periods carry it
     from 2027. The statute-first rule decides it, because the "notwithstanding" clause in (f)(2) reaches every
@@ -17331,6 +17333,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/vt/dol/unemployment_insurance/vt_ui_weekly_benefit_amount.py
     - policyengine_us/parameters/gov/states/vt/dol/unemployment_insurance/wba/additional_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12141
   state: ruled
   note: PE-US adds $25 from the benefit week beginning July 5, 2026, so annual periods carry it from 2027; the
     statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
