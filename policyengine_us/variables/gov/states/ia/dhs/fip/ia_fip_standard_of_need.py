@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import fip_standard
 
 
 class ia_fip_standard_of_need(Variable):
@@ -14,10 +15,5 @@ class ia_fip_standard_of_need(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip
-        people = spm_unit("spm_unit_size", period.this_year)
-        capped_people = min_(people, p.max_unit_size).astype(int)
-        additional_people = people - capped_people
-
-        base = p.need_standard.main[capped_people]
-        additional_amount = p.need_standard.additional * additional_people
-        return base + additional_amount
+        people = spm_unit("ia_fip_eligible_group_size", period)
+        return fip_standard(people, p.max_unit_size, p.need_standard)
