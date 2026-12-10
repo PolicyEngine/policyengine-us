@@ -1,0 +1,1 @@
+Honor categorical eligibility for children experiencing homelessness or in foster care in Illinois Preschool for All Expansion. Use parents’ or guardians’ income for the program’s income limit and enrollment priorities.
