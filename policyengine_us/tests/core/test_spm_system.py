@@ -501,6 +501,26 @@ def test_a_reform_simulations_baseline_arm_rejects_the_same_county_input():
         assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
 
 
+def test_a_baseline_arm_built_after_a_county_input_rejects_it_too():
+    """Core builds the baseline arm the first time current-law values are
+    needed, after this simulation's constructor and its ``set_input`` calls
+    have recorded which county inputs were not text, so the arm records them
+    from its own inputs when it is built."""
+    situation = single_person_situation()
+    del situation["households"]["household"]["county_fips"]
+    simulation = Simulation(
+        situation=situation,
+        reform=Reform.from_dict(
+            {"gov.irs.credits.ctc.amount.base[0].amount": {"2024": 0}}
+        ),
+    )
+    simulation.set_input("county_fips", 2024, np.array([36_061]))
+    for arm in (simulation, simulation.baseline):
+        with pytest.raises(SPMInputError) as error:
+            arm.calculate("spm_unit_spm_threshold", 2024)
+        assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+
 def test_a_national_selection_records_no_county_input_types():
     """Nothing will ask that provider for a county, so nothing is scanned."""
     source = small_dataset()

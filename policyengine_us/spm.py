@@ -544,14 +544,15 @@ def bind_private_entities(policy):
 def isolate_parameter_tracing(system, tracer, branch_name):
     """Give ``system`` its own root parameter node, primed for ``tracer``.
 
-    Core marks a traced request by writing that request's tracer, trace flag
-    and branch name onto the root node of the parameter tree, and the root then
-    caches the resulting ``TracingParameterNodeAtInstant`` in its own
-    at-instant cache. On a shared tree the second request reuses the first
-    request's cached tracing node, so its parameter accesses are recorded
-    against the first request's tracer - or, once that request's trace frame
-    has closed, recorded nowhere at all - and the shared tree is left holding a
-    finished request's tracer for every simulation that reads it afterwards.
+    policyengine-core 3.30.2 marked a traced request by writing that request's
+    tracer, trace flag and branch name onto the root node of the parameter
+    tree, and the root then cached the resulting
+    ``TracingParameterNodeAtInstant`` in its own at-instant cache. On a shared
+    tree the second request reused the first request's cached tracing node, so
+    its parameter accesses were recorded against the first request's tracer -
+    or, once that request's trace frame had closed, recorded nowhere at all -
+    and the shared tree was left holding a finished request's tracer for every
+    simulation that read it afterwards.
 
     Only the root carries those fields: children are wrapped on the fly from
     the root's tracing node and cache plain at-instant nodes. A shallow copy of
@@ -560,11 +561,18 @@ def isolate_parameter_tracing(system, tracer, branch_name):
     costs microseconds rather than the seconds a full tree clone takes. The
     children stay shared, so a later reform still detaches the whole tree.
 
-    Prime the copy as traced rather than waiting for core to mark it. Core sets
-    those fields in ``_run_formula``, but ``_calculate`` reads
+    Prime the copy as traced rather than waiting for core to mark it. Core
+    3.30.2 set those fields in ``_run_formula``, but ``_calculate`` read
     ``parameters(period).gov.abolitions`` first, so the at-instant node for
-    each period is built and cached before the tree is ever marked as traced
-    and no parameter access is recorded at all.
+    each period was built and cached before the tree was ever marked as traced
+    and no parameter access was recorded at all.
+
+    Later core releases (3.37.2 among them) no longer mark the tree: they
+    trace a formula's reads through a view that belongs to that call
+    (``TracingParameterNode``), which reads through a root marked here.
+    Releases after 3.37.2 (3.43.0 among them) also read abolition switches
+    without tracing them. The private root still keeps each traced request's
+    at-instant cache apart from other requests'.
     """
     root = system.parameters
     if root is None:
@@ -662,6 +670,10 @@ def clone_spm_system(system, *, copy_receipts=True):
     cloned.spm_forecast_provider = system.spm_forecast_provider.snapshot(
         copy_receipts=copy_receipts
     )
+    # The record a default system keeps to derive reform systems holds its
+    # own variable objects, which the clone has replaced: keeping it would
+    # keep those objects alive for as long as the clone.
+    cloned.__dict__.pop("_unreformed_build", None)
     # A clone owns its tree outright, but it does not keep it to itself: a
     # branch copies the system, and another simulation can be built on it, at
     # which point a reform must clone before it writes. ``plain_policy_copy``
@@ -677,7 +689,10 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Core switches the baseline system after cloning its populations.
+        # Bind this simulation's populations, holders and system to its own
+        # policy. Core 3.43.0 builds no branch while constructing a simulation:
+        # a reform simulation's baseline arm is built on first use
+        # (``_build_current_law_simulation``).
         self._rebind_holders()
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
@@ -812,9 +827,7 @@ class SPMSimulationMixin:
         if supplied is None:
             if reform is not None:
                 chosen = with_parameter_barrier(
-                    self.default_tax_benefit_system(
-                        reform=reform, spm=config, start_instant=start_instant
-                    )
+                    self._reform_system(reform, config, start_instant)
                 )
             else:
                 # No reform and no supplied system: nothing distinguishes this
@@ -838,8 +851,11 @@ class SPMSimulationMixin:
             chosen.spm_forecast_provider = create_spm_provider(config)
         arguments.arguments["tax_benefit_system"] = chosen
 
-        # Core constructs a baseline branch for policy reforms. It must use the
-        # same SPM selection while retaining baseline tax/benefit policy.
+        # Core builds a baseline branch for a policy reform, the first time
+        # current-law values are needed, under this simulation's
+        # ``default_tax_benefit_system_instance``, which is set below. It must
+        # use the same SPM selection while retaining baseline tax/benefit
+        # policy.
         if reform is not None:
             # The baseline branch holds unreformed policy, which is the shared
             # instance's own policy, so it shares rather than rebuilds it.
@@ -850,6 +866,28 @@ class SPMSimulationMixin:
         return (), {
             key: value for key, value in arguments.arguments.items() if key != "self"
         }
+
+    def _reform_system(self, reform, config, start_instant):
+        """The system ``default_tax_benefit_system(reform=...)`` would build.
+
+        Derive it from the shared default system when that system can give
+        the same result (``CountryTaxBenefitSystem.can_derive_reform_systems``),
+        which skips loading and processing every parameter and variable file.
+        Otherwise build it.
+        """
+        default = self.default_tax_benefit_system_instance
+        can_derive = getattr(default, "can_derive_reform_systems", None)
+        if (
+            type(default) is self.default_tax_benefit_system
+            and can_derive is not None
+            and can_derive()
+        ):
+            return default.derive_reform_system(
+                reform, start_instant=start_instant, spm=config
+            )
+        return self.default_tax_benefit_system(
+            reform=reform, spm=config, start_instant=start_instant
+        )
 
     def clone(self, debug=False, trace=False, clone_tax_benefit_system=True):
         """Retain cached-result receipts while isolating future calculations."""
@@ -897,8 +935,13 @@ class SPMSimulationMixin:
         variable that reads the column, so the type has to be captured here,
         where the stored input is still whatever the caller supplied. Record it
         on this simulation's own provider and on its branches', because a
-        reform simulation's baseline arm is handed a separate provider that
-        never sees an input of its own.
+        reform simulation's baseline arm is handed a separate provider. Core
+        builds that arm only when current-law values are first needed, from the
+        inputs this simulation holds then, so the arm records those inputs when
+        it is built (``_build_current_law_simulation``). An input set on this
+        simulation after that does not reach the arm, but the arm's record is
+        replaced for that year, as it was when core built the arm during
+        construction.
         """
         holder = self.get_holder("county_fips")
         periods = (
@@ -918,6 +961,21 @@ class SPMSimulationMixin:
                 )
                 if record is not None:
                     record(year, array)
+
+    def _build_current_law_simulation(self):
+        """Core's current-law copy, given the county input types it holds.
+
+        Core builds a reform simulation's baseline arm the first time
+        current-law values are needed, after this simulation's constructor and
+        ``set_input`` have recorded which county inputs were not text, and
+        gives it the provider ``_prepare_spm_system`` made for it, which has
+        not recorded this simulation's inputs (core also calls this to build
+        the arm again, for ``subsample``). The arm keeps the inputs this
+        simulation holds, so it records them from its own holder.
+        """
+        current_law = super()._build_current_law_simulation()
+        current_law._record_county_input_types()
+        return current_law
 
     def _simulation_family(self):
         """This simulation and every branch that reads the same inputs."""
