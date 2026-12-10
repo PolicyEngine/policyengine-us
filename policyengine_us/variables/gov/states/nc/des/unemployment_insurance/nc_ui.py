@@ -37,5 +37,6 @@ class nc_ui(Variable):
         weeks_unemployed = person("weeks_unemployed", period)
         disaster_related = person("nc_ui_disaster_related_unemployment", period)
         waiting_weeks = where(disaster_related, 0, p.waiting_weeks)
+        # G.S. 96-14.3(a): weeks "allowed to receive unemployment benefits".
         weeks_paid = clip(weeks_unemployed - waiting_weeks, 0, max_weeks)
         return min_(weekly_payable * weeks_paid, maximum_benefit)
