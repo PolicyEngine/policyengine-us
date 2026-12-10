@@ -25095,13 +25095,14 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11817
   state: ruled
   note: Ruled 2026-12-09. The approved plan decides which groups a state elects, so PolicyEngine sets North
     Dakota's medically needy parent flag to true from 2015. The rule has listed no caretaker group in subsection
     3 since its amendment of January 1, 2014; its latest amendment took effect January 1, 2024. The flag names a group only; final medically needy
-    eligibility in the model still requires an aged, blind or disabled person.
+    eligibility in the model still requires an aged, blind or disabled person. Case 6 of is_in_medicaid_medically_needy_category.yaml pins this reading.
 - id: us-ky:medicaid-medically-needy-parents
   program: medicaid
   years:
@@ -25133,6 +25134,7 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11817
   state: ruled
@@ -25141,7 +25143,7 @@ candidates:
     consistent with that. PolicyEngine keeps Kentucky's medically needy parent flag at true. The model has no
     retroactive quarter, so the flag describes the group as covered in every month. The flag
     names a group only; final medically needy eligibility in the model still requires an aged, blind or disabled
-    person.
+    person. Case 27 of is_in_medicaid_medically_needy_category.yaml pins this reading.
 - id: us-ma:medicaid-medically-needy-family-groups
   program: medicaid
   years:
@@ -25170,10 +25172,11 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/child.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/pregnant.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11817
   state: ruled
   note: Ruled 2026-12-09. The approved plan elects the three groups, so PolicyEngine keeps the three
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
-    model still requires an aged, blind or disabled person.
+    model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.

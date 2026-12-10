@@ -399,3 +399,65 @@
     # so neither pregnancy, parenthood nor a child's age puts anyone in a
     # medically needy category.
     is_in_medicaid_medically_needy_category: [false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 27, a single parent and child in Kentucky are in a medically needy category.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KY
+  output:
+    # The parent is neither pregnant, a child, aged, blind nor disabled, so
+    # only Kentucky's medically needy parent flag puts the parent in a
+    # category. State plan amendment KY-25-0001 and DCBS Operation Manual
+    # Volume IVB MS 2700 cover medically needy parents and other caretaker
+    # relatives.
+    is_in_medicaid_medically_needy_category: [true, true]
+
+- name: Case 28, a single parent and child in Massachusetts are in a medically needy category.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    # Only Massachusetts's medically needy parent flag puts the parent in
+    # a category, and only its child flag puts the child in one. State
+    # plan amendment MA-19-0026 marks parents and children as covered
+    # medically needy groups.
+    is_in_medicaid_medically_needy_category: [true, true]
+
+- name: Case 29, a pregnant woman without children in Massachusetts is in a medically needy category.
+  period: 2026
+  input:
+    age: 25
+    is_pregnant: true
+    state_code: MA
+  output:
+    # This person has no child and is neither aged, blind nor disabled,
+    # so only Massachusetts's medically needy pregnancy flag applies.
+    # State plan amendment MA-19-0026 marks pregnant women as a covered
+    # medically needy group.
+    is_in_medicaid_medically_needy_category: true
