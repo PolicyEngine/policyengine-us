@@ -11,6 +11,38 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us-ms:tanf-grants-after-2021-increase
+  program: tanf
+  years:
+    from: 2021
+    to: 2024
+    type: calendar
+  question: How did Mississippi calculate TANF grants from April 2021 through November 2024 while the older need table and higher statutory maximum applied?
+  sources:
+  - kind: statute
+    citation: Signed Senate Bill 2759, sections 1 and 2
+    url: https://billstatus.ls.state.ms.us/documents/2021/html/SB/2700-2799/SB2759SG.htm
+  - kind: manual
+    citation: July 2019 TANF Policy Manual, PDF pages 458–459 and 887–888
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=458
+  - kind: guidance
+    citation: MDHS April 2021 announcement of higher TANF payments
+    url: https://www.mdhs.ms.gov/post/historic-tanf-increase-delivered-to-mississippi-tanf-recipients-beginning-today/
+  - kind: regulation
+    citation: Mississippi Administrative Code, TANF Tables I and II, revised December 1, 2024, PDF pages 969–970
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=969
+  readings:
+    statute: SB 2759 raised the first person's monthly maximum from $110 to $200 and left grant calculation to MDHS rules. The manual sets the ordinary grant at 60% of the deficit, rounded down and capped at the legal maximum.
+    other: MDHS announced $260 in April and May 2021 for a three-person family previously paid $170. That amount exceeds the $220 obtained by applying the deficit rule to the older $368 need standard with no countable income. The announcement gives no partial-payment calculation.
+  example: Two people in April 2021 with $110 net income and $293 need receive $109 under the published deficit rule. Three people with no countable income receive $220 under that rule with the older need table or $260 when paid the new maximum.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ms/dhs/tanf/ms_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11472
+  state: open
+  note: PolicyEngine applies the ordinary rule to partial grants and assumes that cases with zero countable income received the new maximum from April 2021 through November 2024. The announcement substantiates the April and May full payments for three people. The rest of the transition rule is inferred.
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:

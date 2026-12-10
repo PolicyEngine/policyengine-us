@@ -1,0 +1,9 @@
+Source: https://billstatus.ls.state.ms.us/documents/2021/html/SB/2700-2799/SB2759SG.htm
+Retrieved: 2026-12-01
+Source sha256: 8eee6f0bc74eee74ddf5cf694a4aadb1ef67b32dc6882d6b5f51894f10370860
+Extraction: Visible text excerpts from sections 1 and 2, with normalized whitespace.
+
+Two Hundred Dollars ($200.00) per month
+Thirty-six Dollars ($36.00) per month
+Twenty-four Dollars ($24.00) per month
+from and after its passage
