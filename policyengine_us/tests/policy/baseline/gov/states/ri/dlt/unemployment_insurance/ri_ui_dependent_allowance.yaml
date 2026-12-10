@@ -132,3 +132,46 @@
         ri_ui_dependent_allowance: 0
       child2:
         ri_ui_dependent_allowance: 0
+
+# Both spouses have WBA floor(.0385 * $5,200) = $200 and two children give a
+# full allowance of 2 * max($15, 5% * $200) = $30. The head's MBA is
+# floor(min(33% * $10,400 = $3,432, 26 * $200 = $5,200)) = $3,432, exhausted
+# in 18 payable weeks (17 * $200 + $32), so the head receives
+# $3,432 + 18 * $30 = $3,972. The spouse's MBA is min(33% * $20,000 = $6,600,
+# 26 * $200 = $5,200) = $5,200 over 26 weeks. After the 18 overlapping weeks,
+# the spouse receives 8 allowance weeks: $5,200 + 8 * $30 = $5,440.
+- name: Spouse receives the allowance after the head exhausts benefits
+  period: 2026
+  input:
+    people:
+      older_spouse:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 30
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 30
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, claimant, child1, child2]
+    households:
+      household:
+        members: [older_spouse, claimant, child1, child2]
+        state_code: RI
+  output:
+    people:
+      older_spouse:
+        ri_ui_payable_weeks: 18
+        ri_ui_dependent_allowance_weeks: 18
+        ri_ui: 3_972
+      claimant:
+        ri_ui_payable_weeks: 26
+        ri_ui_dependent_allowance_weeks: 8
+        ri_ui: 5_440

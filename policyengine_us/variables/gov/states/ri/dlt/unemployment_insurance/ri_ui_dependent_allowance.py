@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class ri_ui_dependent_allowance(Variable):
     value_type = float
     entity = Person
-    label = "Rhode Island UI weekly dependent allowance"
+    label = "Rhode Island UI full weekly dependents' allowance before rounding"
     unit = USD
     definition_period = YEAR
     reference = (
@@ -27,16 +27,16 @@ class ri_ui_dependent_allowance(Variable):
         # monetarily eligible, unemployed past the waiting week, and earning
         # less than the weekly benefit rate, which a week needs to serve as
         # the waiting week (§ 28-44-14(a)) and which leaves a weekly benefit
-        # payable. Give the count to the head if claiming, otherwise to a
-        # claiming spouse.
+        # payable. Both a claiming head and spouse need the unrounded full
+        # allowance so it can transfer after the head's payable weeks.
         eligible = person("ri_ui_monetarily_eligible", period)
         weeks = person("weeks_unemployed", period)
         earnings = person("ri_ui_gross_weekly_earnings", period)
         claiming = eligible & (weeks > ui.waiting_weeks) & (earnings < wba)
         head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
-        receives = where(tax_unit.any(head & claiming), head, spouse & claiming)
+        receives = (head | spouse) & claiming
         count = where(receives, min_(count_in_unit, p.maximum_dependents), 0)
         per_dependent = max_(p.per_dependent_min, p.per_dependent_rate * wba)
         cap = max_(p.maximum_amount, p.maximum_rate * wba)
-        return np.floor(min_(count * per_dependent, cap))
+        return min_(count * per_dependent, cap)

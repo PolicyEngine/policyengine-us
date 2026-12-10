@@ -170,7 +170,7 @@
 # $98.30 are below it, so the waiting week is served. Disregard floor(49.5) =
 # $49; base $99 - ($98.30 - $49) = $49.70; allowance floor(15 * 49.70 / 99 =
 # 7.53) = $7. MBA floor(min(33% * $7,531 = $2,485.23, 26 * $99 = $2,574)) =
-# $2,485 = 50 * $49.70, so benefits are payable for exactly 50 of the 59
+# $2,485 = 50 * $49.70, so benefits are payable for exactly 50 of the 51
 # weeks after the waiting week: $2,485 + 50 * $7 = $2,835.
 - name: Allowance weeks stop at an exact multiple of a cents-valued weekly base
   period: 2026
@@ -183,7 +183,7 @@
         ri_ui_second_high_quarter_wages: 1_650
         ri_ui_base_period_wages: 7_531
         ri_ui_gross_weekly_earnings: 98.30
-        weeks_unemployed: 60
+        weeks_unemployed: 52
       child: {age: 8, is_tax_unit_dependent: true}
     tax_units:
       tax_unit:
@@ -199,3 +199,39 @@
         ri_ui_maximum_benefit_amount: 2_485
         ri_ui_weekly_base_payable: 49.70
         ri_ui: 2_835
+
+# WBA floor(.0385 * ($8,300 + $8,300) / 2) = $319. BPW $17,394 meets
+# eligibility. The $159 disregard leaves $32 wages, so the partial base is
+# $287. The unrounded allowance is max($15, 5% * $319) = $15.95, and
+# floor($15.95 * $287 / $319) = floor($14.35) = $14. MBA is
+# floor(min(33% * $17,394 = $5,740.02, 26 * $319 = $8,294)) = $5,740 =
+# 20 * $287. Thus 20 payable weeks produce $5,740 + 20 * $14 = $6,020.
+- name: Partial-week allowance is rounded only after proration
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 8_300
+        ri_ui_second_high_quarter_wages: 8_300
+        ri_ui_base_period_wages: 17_394
+        ri_ui_gross_weekly_earnings: 191
+        weeks_unemployed: 22
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 319
+        ri_ui_weekly_base_payable: 287
+        ri_ui_dependent_allowance: 15.95
+        ri_ui_weekly_payable: 301
+        ri_ui: 6_020
+      child:
+        ri_ui: 0
