@@ -9957,7 +9957,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_payable.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: ruled
   note: PE-US follows 39-51-2202 and keeps half dollars; weekly payable test Cases 4, 6 and 10 pin payments of
     $399.50, $50.50 and $226.50. The readings differ by less than $1 a week.
@@ -9992,7 +9993,8 @@ candidates:
     - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/min_bpw_aaw_share.yaml
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/alternative_bpw_aaw_share.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: ruled
   note: PE-US compares base period wages with the unrounded floors; eligibility test Cases 3 to 8 pin them to the
     cent. The readings differ only for base period wages within 50 cents of a floor.
@@ -10026,7 +10028,8 @@ candidates:
     - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_benefit_amount.py
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/bpw_rate.yaml
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/two_high_quarters_rate.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: ruled
   note: PE-US takes the greater computation, following DLI's estimator where the statute does not choose (the
     agency breaks true ties). Weekly benefit amount test Cases 1 to 3 pin it.
@@ -10057,7 +10060,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_benefit_amount.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: ruled
   note: PE-US rounds the greater computation down to a whole dollar before applying the minimum and maximum;
     weekly benefit amount test Case 3 pins the $456. The readings differ by $1 a week, and only when the 1%
@@ -10108,7 +10112,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/min_amount.yaml
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/max_amount.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: open
   note: PE-US uses DLI's published amounts, reading 39-51-2201(3) as setting no rounding rule for the limits.
     Weekly benefit amount test Cases 5 to 10 and 13 to 16 pin them. DLI's amounts sit above the percentage for the
