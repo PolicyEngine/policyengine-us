@@ -41,6 +41,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:ccap-developmental-disability-verification
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective December 1, 2026 under Register 260.
+  question: Which disability and clinical verification satisfy the age exception for new Alaska CCAP determinations for children ages 13 through 17?
+  sources:
+  - kind: statute
+    citation: AS 47.25.095(1) and (5)
+    url: https://www.akleg.gov/basis/statutes.asp#47.25.095
+  - kind: regulation
+    citation: 7 AAC 41.350(a)(1), Register 260
+    url: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=10
+  - kind: manual
+    citation: Alaska Family CCAP Policies and Procedures Manual, section 4210-5(c), December 1, 2026
+    url: https://content.govdelivery.com/attachments/AKDHSS/2026/12/01/file_attachments/3878494/FAMILY%20CCAP%20Policies%20and%20Procedures%20Manual%20eff120126.pdf#page=39
+  readings:
+    statute: The disability must leave the child incapable of self-care, with verification after examination by a physician or a licensed or certified psychologist.
+    other: The manual accepts documentation from a health care or educational professional for a condition that may substantially affect an area of development or daily functioning.
+  example: An otherwise eligible 13-year-old with an educator-documented developmental disability and no qualifying clinical verification fails the statutory age test and passes the manual's age test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ccap/eligibility/ak_ccap_child_age_eligible.py
+    prs: []
+  state: ruled
 - id: us-ak:hap-fort-wainwright-military-base
   program: liheap
   years:
