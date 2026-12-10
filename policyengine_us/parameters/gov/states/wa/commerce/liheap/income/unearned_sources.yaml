@@ -40,7 +40,11 @@ values:
 # The FY2026 plan leaves the "Veterans Administration (VA) benefits" row of
 # section 1.9 empty and the FY2027 plan ticks it, so the VA exclusion ends
 # with FY2026 and veterans_benefits counts from 2026-10-01. The row carries no
-# qualifier, so no deduction is applied.
+# qualifier, so no deduction is applied. Commerce's May 2026 draft of the
+# FY2027 plan worded the row "Veterans Administration (VA) benefits – combat
+# related" (https://deptofcommerce.app.box.com/s/5jgeglnyyzvqd0iikydlxiswsnf57pzh#page=6);
+# the accepted plan's row has no such wording, and veterans_benefits cannot be
+# split, so all of it counts.
 # Both years exclude insurance payments (disability_benefits and
 # life_insurance_benefits), one-time lump sums, refunds and balances. Broad
 # annual inputs cannot identify every exempt subtype.
