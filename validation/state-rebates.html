@@ -408,7 +408,7 @@ nonrefundable totals reduce tax before refundable credits.</p>
 <tr class="row-odd"><td><p>New Mexico rebates: <code class="docutils literal notranslate"><span class="pre">nm_2021_income_rebate</span></code>, <code class="docutils literal notranslate"><span class="pre">nm_additional_2021_income_rebate</span></code>, <code class="docutils literal notranslate"><span class="pre">nm_supplemental_2021_income_rebate</span></code></p></td>
 <td><p>2021 only</p></td>
 <td><p>Enacted in 2022 and 2023 for the 2021 return</p></td>
-<td><p>R: <code class="docutils literal notranslate"><span class="pre">nm_refundable_credits</span></code>, removed from the dated list in 2022. All filing-status amount branches are zero before 2021. The supplemental variable combines two payments.</p></td>
+<td><p>R: <code class="docutils literal notranslate"><span class="pre">nm_refundable_credits</span></code>. All three amounts are zero outside tax year 2021. The supplemental variable combines two payments.</p></td>
 </tr>
 <tr class="row-even"><td><p>Connecticut child rebate: <code class="docutils literal notranslate"><span class="pre">ct_child_tax_rebate</span></code></p></td>
 <td><p>2021 only</p></td>
@@ -467,16 +467,16 @@ that year’s tiers in the DR 0104.</p>
 </section>
 <section id="standalone-amounts-and-comparison-measures">
 <h2>Standalone amounts and comparison measures<a class="headerlink" href="#standalone-amounts-and-comparison-measures" title="Link to this heading">¶</a></h2>
-<p>Illinois’s two rebates, New Mexico’s three rebates, and Hawaii’s Act 115 refund
-can return positive standalone amounts after 2021 because their schedules
-persist. Their historical guards make the amounts zero before 2021, and the
-dated credit totals exclude them after 2021. Arizona and Massachusetts Chapter
-62F also have standalone formulas that can remain positive in other years,
-while their dated credit lists include them only in 2021.</p>
+<p>Illinois’s two rebates and Hawaii’s Act 115 refund can return positive
+standalone amounts after 2021 because their schedules persist. Their historical
+guards make the amounts zero before 2021, and the dated credit totals exclude
+them after 2021. Arizona and Massachusetts Chapter 62F also have standalone
+formulas that can remain positive in other years, while their dated credit
+lists include them only in 2021.</p>
 <p>California, Maine, Montana, South Carolina, Colorado Cash Back, Connecticut,
-Rhode Island, Georgia, New York, and Massachusetts premium pay have amount or
-formula end dates. Eligibility helpers and positive standalone amounts are not
-substitutes for checking the dated aggregation path and applied liability cap.</p>
+Rhode Island, Georgia, New Mexico, New York, and Massachusetts premium pay have
+amount or formula end dates. Check the dated aggregation path and applied
+liability cap when using eligibility flags and standalone amounts.</p>
 <p>The <a class="reference internal" href="taxsim.html#how-agreement-is-measured"><span class="std std-ref">TAXSIM validation comparison</span></a> includes
 a rebate-adjusted metric. Its limitations and each program’s aggregation path
 matter when reconciling that metric with the reported state income tax.</p>
