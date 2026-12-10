@@ -1697,8 +1697,12 @@
 # Texas covers medically needy children under 19 and has no medically needy group for
 # people with disabilities. The teenager's Social Security benefit of $1,200 a month on a
 # deceased parent's record is above SSI's $994 federal rate, and the mother's wages put
-# the household above the children's Medicaid limit. Countable income is
-# 12 x (1,200 - 20) = 14,160. After 15,000 of medical expenses it is within 12 x 104 = 1,248.
+# the household above the children's Medicaid limit. 1 Tex. Admin. Code 366.807(2) and
+# 366.823(b) test household income under the MAGI methodology, so the mother's 70,000 of
+# wages count: with the teenager's 14,400 of benefits, household income is at most 84,400.
+# The teenager's 90,000 of medical expenses exceed that, so the spend-down is met however
+# the benefit is counted. The model budgets the teenager's own income instead,
+# 12 x (1,200 - 20) = 14,160, which the same expenses bring within 12 x 104 = 1,248.
 - name: Case 59, a disabled 18-year-old in Texas spends down as a medically needy child.
   period: 2026
   input:
@@ -1712,7 +1716,7 @@
         is_tax_unit_dependent: true
         meets_ssi_disability_criteria: true
         social_security_survivors: 14_400
-        other_medical_expenses: 15_000
+        other_medical_expenses: 90_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -1745,7 +1749,7 @@
         is_tax_unit_dependent: true
         meets_ssi_disability_criteria: true
         social_security_survivors: 14_400
-        other_medical_expenses: 15_000
+        other_medical_expenses: 90_000
     tax_units:
       tax_unit:
         members: [person1, person2]
