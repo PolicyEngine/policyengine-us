@@ -1,0 +1,28 @@
+description: Florida uses this average seasonally adjusted statewide unemployment rate from the preceding July, August, and September to determine maximum benefit weeks under the Unemployment Insurance program.
+
+values:
+  # Each entry takes effect January 1 of the claim year. Use the historical
+  # publication vintage available before the claim year, not later annual
+  # statistical revisions to the preceding third quarter.
+  2026-01-01: 0.038 # (3.7% + 3.8% + 3.9%) / 3, July-September 2025.
+  2027-01-01: 0.045 # (4.6% + 4.5% + 4.4%) / 3, July-September 2026.
+
+metadata:
+  unit: /1
+  period: year
+  label: Florida UI prior third-quarter average unemployment rate
+  reference:
+    - title: Florida Statutes § 443.111(5)(a), (c)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+    - title: FloridaCommerce August 2025 employment and unemployment release
+      href: https://careersourcencfl.com/wp-content/uploads/floridacommerce_labor_force_statistics_august_2025.pdf#page=5
+    - title: FloridaCommerce September 2025 employment and unemployment release
+      href: https://careersourcebroward.com/assets/uploads/documents/Unemployment-Data/Florida-Unemployment-Release-for-Sept-2025_2025-12-11-201204_hacn.pdf#page=3
+    - title: FloridaCommerce July 2026 pocket card
+      href: https://lmsresources.labormarketinfo.com/library/pubs/pocket/pocket-8.21.26.pdf#page=1
+    - title: FloridaCommerce September 2026 pocket card
+      href: https://lmsresources.labormarketinfo.com/library/pubs/pocket/pocket-10.16.26.pdf#page=1
+    - title: BLS September 2025 State Employment and Unemployment, Table 1
+      href: https://www.bls.gov/news.release/archives/laus_12112025.htm
+    - title: BLS September 2026 State Employment and Unemployment, Table 1
+      href: https://www.bls.gov/news.release/archives/laus_10202026.htm
