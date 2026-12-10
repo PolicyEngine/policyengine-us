@@ -1,3 +1,20 @@
+## [2.210.2] - 2026-12-10
+
+### Fixed
+
+- Apply the 19-state DACA Marketplace injunction to 2025 ACA premium tax credit immigration eligibility.
+- Pay the Massachusetts TAFDC clothing allowance in September.
+- Allow eligible Maryland senior filers to claim the state income tax credit when their federal adjusted gross income equals the filing-status limit.
+- Correct Michigan homestead property tax credit thresholds using prior-calendar-year CPI-U and statutory rounding.
+- Correct Montana’s standalone long-term capital gains thresholds for all filing statuses in 2026 and 2027.
+- Allow each eligible New Mexico joint filer to claim the $3,000 senior medical expense exemption when they independently meet the expense threshold.
+- Limit New Mexico's three 2021 income tax rebates to tax year 2021.
+- Fix New York's child and dependent care credit for eligible filers with negative New York adjusted gross income before 2026.
+- Apply Oklahoma’s $10,000 529 contribution deduction cap to qualifying surviving spouses.
+- Allow Vermont filers to claim the military retirement and survivor benefit exclusion alongside one eligible nonmilitary retirement exclusion beginning in 2025.
+- Correct Virginia's low-income tax credit eligibility for filers who subtract National Guard pay, basic military pay, or military retirement benefits.
+
+
 ## [2.210.1] - 2026-12-10
 
 ### Fixed
