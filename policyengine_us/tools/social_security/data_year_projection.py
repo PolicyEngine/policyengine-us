@@ -64,21 +64,21 @@ The projection fails closed (``check_dataset_input``,
   ``Simulation`` stores and for a switch turned on after loading (a reform
   Core applies after loading, or ``apply_reform``). Stores and requests are
   compared under the key core stores them under, so twelve months from
-  January, or a year from January 15, is the calendar year. Household
-  situations may still supply final overrides for every record: core pays a
-  stored public amount as stored and a stored base times the levers, and
-  runs no formula behind either, so the projection covers no record in that
-  period and its data-year checks do not run
-  (``stored_retirement_override``). Core fills an omitted entry with zero
-  when another person stores the input, so whatever the switch, beside
-  data-year inputs, a record with a positive data-year amount whose override
-  is stored as zero raises, as the override is calculated and as the
-  projection reads it: that zero cannot be told from no input;
+  January, or a year from January 15, is the calendar year. In a household
+  situation, a stored Stage 1 output raises as it is calculated, and so does
+  a final override beside a data-year input stored for any period, whatever
+  the override's value or key (``check_stored_at_use``), and as the
+  projection reads it (``stored_retirement_override``): core pays an
+  override, and an omitted entry that it fills with zero when another
+  person stores one, without the projection or these checks. Without
+  data-year inputs a household's annual override pays as before; one for
+  more than a year raises with the switch on (below);
 - a multi-year retirement amount, which Core answers from a multi-year
-  reported total or a multi-year benefit base without running the
-  projection or these checks, raises in any calendar year it spans with the
-  switch on, and beside any data-year input. With the switch off and no
-  data-year input it pays as before;
+  reported total, or a multi-year public amount or benefit base stored for
+  exactly that period, without running the projection or these checks,
+  raises in any calendar year it spans with the switch on, and beside any
+  data-year input. With the switch off and no data-year input it pays as
+  before;
 - a negative or non-finite data-year amount, a negative, fractional or
   non-finite data year or data-year age (both stored as floats, so that core
   does not truncate such a value to a valid one first; judged as core stores
@@ -549,18 +549,18 @@ def _switched_years(simulation, period):
     return switched
 
 
-def _projection_output(name):
+def _projection_output(name, source="Dataset"):
     return ValueError(
-        f"Dataset supplies {name}, an output of the Social Security "
+        f"{source} supplies {name}, an output of the Social Security "
         "retirement data-year projection. Store "
         "social_security_retirement_data_year and "
         "social_security_retirement_data_year_reported instead."
     )
 
 
-def _final_override(years, reason):
+def _final_override(years, reason, source="Dataset"):
     return ValueError(
-        "Dataset stores a final override of social_security_retirement for "
+        f"{source} stores a final override of social_security_retirement for "
         f"{years} {reason}: social_security_retirement with "
         "social_security_retirement_reported, social_security_retirement set "
         "after loading, or social_security_retirement_base. A final override "
@@ -574,8 +574,11 @@ def check_compound_retirement_source(simulation, period):
 
     Core answers a multi-year request for social_security_retirement from an
     exact multi-year reported total, or an exact multi-year benefit base,
-    times the annual levers (tools/social_security_periods.py). That route never runs the retirement
-    base formula, which projects records and runs the data-year checks.
+    times the annual levers (tools/social_security_periods.py), and from a
+    public amount stored for exactly that period, which
+    ``check_stored_at_use`` brings here in a household situation. That route
+    never runs the retirement base formula, which projects records and runs
+    the data-year checks.
     Refuse it in any calendar year it touches with the projection on, and
     beside any data-year input, which the checks validate whatever the
     switch. With the switch off and no data-year input it returns, so that
@@ -620,9 +623,9 @@ def check_dataset_input(simulation, name, period):
     for two years of a yearly amount under ``year:2023:2`` itself, so a
     public amount and its reported twin for those years form a pair. An
     override counts in every calendar year its period touches, whatever its
-    unit or length. Household situations may still supply final overrides.
-    ``check_stored_at_use`` checks the same inputs again as they are
-    calculated.
+    unit or length. ``check_stored_at_use`` checks the same inputs again as
+    they are calculated, in a household situation too, where Stage 1 outputs
+    and an override beside a data-year input raise the same way.
     """
     if name in PROJECTION_OUTPUTS:
         raise _projection_output(name)
@@ -749,38 +752,62 @@ def check_data_year_input_value(holder, period, value):
         )
 
 
-def check_stored_at_use(simulation, name, period):
-    """Raise as ``name`` is calculated for ``period`` where a dataset's stored
-    input for it would pay without the projection and its checks: a Stage 1
-    output, or a final override of the retirement amount
-    (``social_security_retirement`` or ``social_security_retirement_base``)
-    while a data-year input is stored for any period or the switch is on
-    (``_switched_years``) in a calendar year that the storage key of
-    ``period`` touches.
+def _core_ignores(simulation, name, period):
+    """Whether core returns ``name``'s default for ``period`` before any
+    stored value: the variable is neutralized, or abolished for the period
+    as requested (``Simulation._calculate``)."""
+    if simulation.tax_benefit_system.get_variable(name).is_neutralized:
+        return True
+    try:
+        parameters = _untraced(
+            simulation.tax_benefit_system.parameters(to_period(period))
+        )
+        return bool(parameters.gov.abolitions[name])
+    except Exception:
+        return False
 
-    ``check_dataset_input`` judges each store against the policy and inputs
-    of that moment, and only ``SPMSimulationMixin.set_input`` calls it. This
-    runs at use, so it also covers a switch turned on after the inputs were
-    stored (``apply_reform``, or the reform core applies after loading a
-    dataset into a supplied system) and inputs that core's own ``Simulation``
-    stores. Household situations are exempt. A public amount stored while a
-    dataset is still loading, which may yet move to its source branch, is
-    judged after loading. Input presence is judged under the key core reads
-    the request from (``_storage_key``): twelve months from January, or a
-    year from January 15, read the calendar year's stored input. The switch
-    is judged on that key too, as on January 1 of each year it touches: core
-    returns the key's stored value for such a request, the same as for the
-    calendar year, and cannot calculate a value for a year that starts on a
-    later day (``check_storable``), so a switch turned on after January 1
-    does not change what such a request pays. Abolition and neutralization
-    are judged as core judges them (``Simulation._calculate``), on the period
-    as requested: a year from January 15 is judged on January 15, so an
-    abolition from January 1 to January 9 exempts a request for the calendar
-    year, for which core pays its default, and not one for the year from
-    January 15, for which core pays the stored value.
+
+def check_stored_at_use(simulation, name, period):
+    """Raise as ``name`` is calculated for ``period`` where its stored input
+    would pay without the projection and its checks.
+
+    On a dataset or in a household situation:
+
+    - a stored Stage 1 output raises, whatever the switch;
+    - a final override of the retirement amount
+      (``social_security_retirement`` that the source routing left visible,
+      or ``social_security_retirement_base``) raises while a data-year input
+      is stored for any period, whatever its value and its key.
+
+    On a dataset, such an override also raises while the switch is on
+    (``_switched_years``) in a calendar year that the storage key of
+    ``period`` touches. In a household situation it does so for a key longer
+    than a year (``check_compound_retirement_source``), which pays without
+    the projection in every year it spans; an annual override pays as
+    before.
+
+    ``check_dataset_input`` judges each dataset store against the policy and
+    inputs of that moment, and only ``SPMSimulationMixin.set_input`` calls
+    it. This runs at use, so it also covers a switch turned on after the
+    inputs were stored (``apply_reform``, or the reform core applies after
+    loading a dataset into a supplied system), inputs that core's own
+    ``Simulation`` stores, and household situations. A store made while a
+    dataset or a situation is still loading, when a public amount may yet
+    move to its source branch, is judged after loading. Input presence is
+    judged under the key core reads the request from (``_storage_key``):
+    twelve months from January, or a year from January 15, read the calendar
+    year's stored input. The switch is judged on that key too, as on January
+    1 of each year it touches: core returns the key's stored value for such a
+    request, the same as for the calendar year, and cannot calculate a value
+    for a year that starts on a later day (``check_storable``), so a switch
+    turned on after January 1 does not change what such a request pays.
+    Abolition and neutralization are judged as core judges them
+    (``_core_ignores``), on the period as requested: a year from January 15
+    is judged on January 15, so an abolition from January 1 to January 9
+    exempts a request for the calendar year, for which core pays its
+    default, and not one for the year from January 15, for which core pays
+    the stored value.
     """
-    if not getattr(simulation, "is_over_dataset", False):
-        return
     from policyengine_us.tools.social_security_inputs import (
         _initial_social_security_writes,
     )
@@ -791,27 +818,22 @@ def check_stored_at_use(simulation, name, period):
     key = _storage_key(holder, period)
     if key not in holder.get_input_periods(simulation.branch_name):
         return
-    try:
-        parameters = _untraced(
-            simulation.tax_benefit_system.parameters(to_period(period))
-        )
-        abolished = bool(parameters.gov.abolitions[name])
-    except Exception:
-        abolished = False
-    if holder.variable.is_neutralized or abolished:
-        # Core reads abolitions at the period as requested
-        # (Simulation._calculate) and then returns the default before any
-        # stored value, so a year from January 15 is judged on January 15;
-        # input presence and the switch use the storage key.
+    if _core_ignores(simulation, name, period):
         return
+    over_dataset = getattr(simulation, "is_over_dataset", False)
+    source = "Dataset" if over_dataset else "Household situation"
     if name in PROJECTION_OUTPUTS:
-        raise _projection_output(name)
+        raise _projection_output(name, source)
     # The lookups count as reads, so a branch that later stores a data-year
     # input drops what this check let through.
-    data_year = any(_has_inputs(simulation, other) for other in DATA_YEAR_INPUTS)
-    if not (data_year or _switched_years(simulation, key)):
-        return
-    raise _final_override(str(key), _DATA_YEAR_REASON if data_year else _SWITCH_REASON)
+    data_year = any([_has_inputs(simulation, other) for other in DATA_YEAR_INPUTS])
+    if data_year:
+        raise _final_override(str(key), _DATA_YEAR_REASON, source)
+    if over_dataset:
+        if _switched_years(simulation, key):
+            raise _final_override(str(key), _SWITCH_REASON, source)
+    elif key.unit != YEAR or key.size != 1:
+        check_compound_retirement_source(simulation, key)
 
 
 def _data_year_age(person, period):
@@ -904,10 +926,11 @@ def check_data_year_inputs(person, period):
       that core does not truncate such a value first);
     - a data-year amount or age without a data year, and a dataset with a
       data year but no data-year amount for t or an earlier year;
-    - a positive data-year amount or age that t reads from an earlier
-      year's input, which core carries forward, where that input predates
-      the record's data year, or where that year's own data year for the
-      record is another one: the input describes the report its year gives;
+    - a data-year amount (zero included) on a record with a data year, or a
+      positive data-year age, that t reads from an earlier year's input,
+      which core carries forward, where that input predates the record's
+      data year, or where that year does not give the record the same data
+      year: the input describes the report its year gives;
     - a data-year amount that differs from the record's data-year amount
       stored for its data year, where the dataset holds that year, including
       an amount dropped to zero or raised from it (``_same_amount``);
@@ -974,11 +997,13 @@ def check_data_year_inputs(person, period):
     t = period.start.year
     earlier = tagged & (year < t)
     amount_years = _input_years(simulation, f"{PREFIX}_data_year_reported")
-    # Core carries the latest earlier input into t. It belongs to the report
-    # its own year gives, which cannot predate the data year, and which, where
-    # that year gives the record a data year, must be t's.
+    # Core carries the latest earlier input into t, for every record. It
+    # belongs to the report its own year gives, which cannot predate the data
+    # year and must give the record t's data year: a carried amount on any
+    # record with a data year (a zero keeps the record on the reported route),
+    # and a carried positive age.
     for name, held, years in (
-        (f"{PREFIX}_data_year_reported", stored, amount_years),
+        (f"{PREFIX}_data_year_reported", tagged, amount_years),
         (
             f"{PREFIX}_data_year_age",
             supplied_age > 0,
@@ -989,13 +1014,13 @@ def check_data_year_inputs(person, period):
         if source == t or not np.any(held):
             continue
         year_then = _whole_numbers(person, f"{PREFIX}_data_year", to_period(source))
-        moved = held & ((source < year) | ((year_then > 0) & (year_then != year)))
+        moved = held & ((source < year) | (year_then != year))
         if np.any(moved):
             raise ValueError(
                 f"{int(moved.sum())} records read their {name} for {t} from "
                 f"the input for {source}, which core carries forward, but "
                 f"their social_security_retirement_data_year for {t} is later "
-                f"than {source}, or differs from the one stored for {source}. "
+                f"than {source}, or is not the one {source} gives them. "
                 "Store the data-year amount and age in each year's file with "
                 "its data year."
             )
@@ -1239,79 +1264,47 @@ def _sibling_benefits(person, period, *, stored_only=False):
 
 # Stored for a period, each pays without a formula: core returns it for every
 # record (``stored_retirement_override``).
-_OVERRIDES = (_BASE, PREFIX)
-
-
-def _zero_overrides(simulation, name, period):
-    """Raise where ``name`` is stored for ``period``, under core's storage
-    key, as zero for a record with a positive data-year amount. A key longer
-    than a year is left to ``check_compound_retirement_source``, which
-    refuses such a total beside data-year inputs."""
-    holder = simulation.get_holder(name)
-    key = _storage_key(holder, period)
-    if key.unit != YEAR or key.size != 1:
-        return
-    value = holder.get_array(key, simulation.branch_name)
-    if value is None:
-        return
-    amount = np.asarray(
-        simulation.calculate(f"{PREFIX}_data_year_reported", key), dtype=float
-    )
-    zero = (amount > 0) & (np.asarray(value, dtype=float) == 0)
-    if np.any(zero):
-        raise ValueError(
-            f"{int(zero.sum())} records with a Social Security retirement "
-            f"data-year amount have {name} stored as zero for "
-            f"{to_period(period)}. Core pays a stored {name} without the "
-            "data-year projection, and fills an omitted entry with zero when "
-            "another person in a household situation stores it, so this zero "
-            f"cannot be told from no input. Store {name} for every record "
-            "with a data-year amount, or for none."
-        )
-
-
-def check_household_override(simulation, name, period):
-    """Run ``_zero_overrides`` for ``name`` as it is calculated in a household
-    situation, beside data-year inputs, where ``name`` is stored under the key
-    core reads ``period`` from. Every lookup counts as a read, so a branch
-    that later stores a data-year input drops what this let through. The
-    data-year inputs are looked up first: with none stored, as by default,
-    this records only the reads the base formula's checks record."""
-    present = [_has_inputs(simulation, other) for other in DATA_YEAR_INPUTS]
-    if any(present) and _stored_for(simulation, name, period):
-        _zero_overrides(simulation, name, period)
+_OVERRIDES = (PREFIX, _BASE)
 
 
 def stored_retirement_override(simulation, period):
-    """Whether a final override of the retirement amount is stored under the
-    key core reads ``period`` from (``_stored_for``):
-    ``social_security_retirement_base``, or a public
-    ``social_security_retirement`` that the source routing left visible.
-    Core pays a stored public amount as stored and a stored base times the
-    levers, for every record, and runs no formula behind either, so the
-    projection covers no record in that period (``projection_basis``).
+    """Whether a final override of the retirement amount that core pays is
+    stored under the key core reads ``period`` from (``_stored_for``):
+    ``social_security_retirement`` that the source routing left visible, or
+    ``social_security_retirement_base``, neither neutralized nor abolished
+    for ``period`` (``_core_ignores``). Core pays such an override and runs
+    no formula behind it, so the projection covers no record in that period
+    (``projection_basis``).
 
-    Beside data-year inputs, whatever the switch, raises for a record with a
-    positive data-year amount whose override is stored as zero
-    (``_zero_overrides``). A record without one pays a stored zero, as core
-    pays it without this projection."""
-    stored = [name for name in _OVERRIDES if _stored_for(simulation, name, period)]
+    Beside a data-year input stored for any period, raises, as
+    ``check_stored_at_use`` does when the override is calculated, so the
+    projection's outputs never describe a record that an override pays."""
+    stored = [
+        name
+        for name in _OVERRIDES
+        if _stored_for(simulation, name, period)
+        and not _core_ignores(simulation, name, period)
+    ]
     if stored:
         # Look up every data-year input, each a read (``_has_inputs``).
-        present = [_has_inputs(simulation, name) for name in DATA_YEAR_INPUTS]
-        if any(present):
-            for name in stored:
-                _zero_overrides(simulation, name, period)
+        if any([_has_inputs(simulation, name) for name in DATA_YEAR_INPUTS]):
+            source = (
+                "Dataset"
+                if getattr(simulation, "is_over_dataset", False)
+                else "Household situation"
+            )
+            key = _storage_key(simulation.get_holder(stored[0]), period)
+            raise _final_override(str(key), _DATA_YEAR_REASON, source)
     return bool(stored)
 
 
 def projection_basis(person, period):
     """Which records Stage 1 projects, and their data-year inputs.
 
-    Projects no record where a final override of the retirement amount is
-    stored for the scoring period, which core pays as stored, and then runs
-    no other check (``stored_retirement_override``, which raises for an
-    override stored as zero for a record with a data-year amount).
+    Projects no record where a final override of the retirement amount that
+    core pays is stored for the scoring period, and then runs no other check
+    (``stored_retirement_override``, which raises for such an override beside
+    data-year inputs).
 
     Otherwise runs ``check_data_year_inputs`` first. Then raises, with the switch on,
     for a record that Stage 1 covers in the scoring year and that has a

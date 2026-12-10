@@ -1086,11 +1086,11 @@ TestSocialSecurityInputStateMachine.settings = settings(
 
 
 class TestStoredAtUseFirstLoad(unittest.TestCase):
-    """The hook loads the check at use on the first dataset calculation."""
+    """The hook loads the check at use on the first calculation."""
 
     def test_concurrent_first_calculations_leave_the_check_usable(self):
         """Two first calculations that both find the check unloaded may each
-        load it, but must leave one usable set of checks: a shared
+        load it, but must leave one usable ``(names, check)`` pair: a shared
         list extended by both broke every later dataset calculation, checked
         variable or not. A barrier inside the lookup of the checked names
         holds each first call there until both arrive."""
@@ -1104,7 +1104,6 @@ class TestStoredAtUseFirstLoad(unittest.TestCase):
             check_at_use = backend.hooks["_check_stored_at_use"]
             arrived = threading.Barrier(2)
             checked = []
-            household = []
 
             def lookup(name):
                 if name == "CHECKED_AT_USE":
@@ -1115,10 +1114,6 @@ class TestStoredAtUseFirstLoad(unittest.TestCase):
                     return frozenset({COMPONENTS[0]})
                 if name == "check_stored_at_use":
                     return lambda simulation, name, period: checked.append(
-                        (name, period)
-                    )
-                if name == "check_household_override":
-                    return lambda simulation, name, period: household.append(
                         (name, period)
                     )
                 raise AttributeError(name)
@@ -1161,7 +1156,6 @@ class TestStoredAtUseFirstLoad(unittest.TestCase):
             self.assertEqual(
                 checked, [(COMPONENTS[0], "2026"), (COMPONENTS[0], "2027")]
             )
-            self.assertEqual(household, [])
         finally:
             backend.close()
 

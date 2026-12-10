@@ -21,8 +21,9 @@ class social_security_retirement_projected_from_data_year(Variable):
         "does a record with a data year and no data-year amount. False for "
         "every record where a final override is stored for the period "
         "(social_security_retirement_base, or social_security_retirement "
-        "beside its reported twin), which pays as stored. A dataset may not "
-        "store it."
+        "beside its reported twin), which pays as stored; such an override "
+        "raises beside any data-year input. Neither a dataset nor a "
+        "household situation may store it."
     )
 
     def formula(person, period, parameters):

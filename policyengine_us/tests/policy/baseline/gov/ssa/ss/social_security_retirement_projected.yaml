@@ -159,7 +159,7 @@
     social_security_retirement_projected: [24_613.62, 22_358.09, 21_726.47, 20_000]
     social_security_retirement: [24_613.62, 22_358.09, 21_726.47, 20_000]
 
-- name: A supplied claim age is held and meets the later cohort's full retirement age
+- name: A supplied claim age is held across cohorts
   period: 2029
   absolute_error_margin: 0.01
   input:
@@ -393,49 +393,6 @@
     social_security_retirement_projected: 24_613.62
     social_security_retirement: 24_613.62
 
-- name: A household situation may supply a final override beside data-year inputs
-  period: 2029
-  absolute_error_margin: 0.01
-  input:
-    gov.simulation.project_reported_social_security_retirement: true
-    people:
-      final_override:
-        # The public amount beside its reported twin pays without the
-        # projection or its checks. A dataset may not store this. The 2024
-        # report matches the data-year amount, so without the override the
-        # record would be projected, to 24,613.62 as from_2024 is in the case
-        # for records with different data years; with it, nothing is.
-        age: 70
-        social_security_retirement: 26_000
-        social_security_retirement_reported:
-          2024: 20_000
-          2029: 26_000
-        social_security_retirement_data_year: 2024
-        social_security_retirement_data_year_reported: 20_000
-  output:
-    social_security: 26_000
-    social_security_retirement_projected_from_data_year: false
-    social_security_retirement_projected: 0
-    social_security_retirement_projection_assumed_claim_age: false
-- name: A stored benefit base pays as stored, with its stored PIA-ratio factor
-  period: 2029
-  absolute_error_margin: 0.01
-  input:
-    gov.simulation.project_reported_social_security_retirement: true
-    people:
-      stored_base:
-        # Covered and stored in data-year form, but core pays the stored base
-        # and runs no base formula, so the projection supplies no base and
-        # the stored factor applies: 100 x 1.25 with the other levers at 1.
-        age: 70
-        social_security_retirement_base: 100
-        social_security_retirement_pia_ratio_factor: 1.25
-        social_security_retirement_data_year: 2024
-        social_security_retirement_data_year_reported: 20_000
-  output:
-    social_security_retirement: 125
-    social_security_retirement_projected_from_data_year: false
-    social_security_retirement_projected: 0
 - name: A stored benefit base pays with its factor where a covered public amount has no data year
   period: 2029
   absolute_error_margin: 0.01

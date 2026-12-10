@@ -48,6 +48,7 @@ import pytest
 from policyengine_core.parameters import load_parameter_file
 
 from policyengine_us.tools.social_security.data_year_projection import (
+    PROJECTION_OUTPUTS,
     check_reweighting_marker_input,
     data_year_claiming_factor,
     parameter_claiming_factor,
@@ -1193,91 +1194,165 @@ def _household(people, switch, switched_system):
     return Simulation(situation=situation(people))
 
 
-STORED_AS_ZERO = "stored as zero for 2029"
-OVERRIDES = {
-    "base": {"social_security_retirement_base": {2029: 100}},
-    # A public amount beside its reported twin stays visible: a final
-    # override.
-    "public_amount": {
-        "social_security_retirement": {2029: 26_000},
-        "social_security_retirement_reported": {2029: 26_000},
-    },
-}
+BESIDE_DATA_YEAR = "beside data-year inputs"
+# A stored override for two years, or for twelve months from July, is stored
+# under that key and read only by a request for it.
+OVERRIDE_KEYS = ("2029", "year:2029:2", "year:2029-07")
+
+
+def _override(form, key, value):
+    if form == "public":
+        # Beside its reported twin the public amount stays visible: a final
+        # override.
+        return {
+            "social_security_retirement": {key: value},
+            "social_security_retirement_reported": {key: value},
+        }
+    return {"social_security_retirement_base": {key: value}}
 
 
 @pytest.mark.parametrize("switch", [False, True])
-@pytest.mark.parametrize("override", OVERRIDES)
-def test_an_override_another_person_stores_cannot_zero_a_data_year_amount(
-    override, switch, switched_system
+@pytest.mark.parametrize("where", ["same_person", "other_person"])
+@pytest.mark.parametrize("value", [26_000, -100])
+@pytest.mark.parametrize("key", OVERRIDE_KEYS)
+@pytest.mark.parametrize("form", ["public", "base"])
+def test_a_household_final_override_beside_data_year_inputs_raises(
+    form, key, value, where, switch, switched_system
 ):
-    """Core fills an omitted entry with zero when another person stores the
-    input, and pays a stored override without the projection. That zero
-    cannot be told from no input, so a record with a data-year amount raises
-    rather than paying it, whatever the switch, and with the switch on the
-    projection's outputs raise too."""
-    people = {"override": OVERRIDES[override], "data_year_only": DATA_YEAR_ONLY}
+    """Core pays a stored override, and the zero it fills in for a person
+    who stores none, without the projection or its checks. Beside a
+    data-year input stored for any period, a stored override raises as it
+    is calculated, whatever its value, key or person, and whatever the
+    switch, and so does a direct read of a stored base. With the switch on,
+    the projection's indicator raises too."""
+    override = _override(form, key, value)
+    if where == "same_person":
+        people = {"p": {**override, **DATA_YEAR_ONLY}}
+    else:
+        people = {"p": override, "q": DATA_YEAR_ONLY}
     simulation = _household(people, switch, switched_system)
-    with pytest.raises(ValueError, match=STORED_AS_ZERO):
-        simulation.calculate("social_security_retirement", 2029)
-    if switch:
+    with pytest.raises(ValueError, match=f"{BESIDE_DATA_YEAR}|{MULTI_YEAR_MESSAGE}"):
+        simulation.calculate("social_security_retirement", key)
+    if form == "base":
+        # A direct read of the stored base raises too.
         simulation = _household(people, switch, switched_system)
-        with pytest.raises(ValueError, match=STORED_AS_ZERO):
+        with pytest.raises(ValueError, match=BESIDE_DATA_YEAR):
+            simulation.calculate("social_security_retirement_base", key)
+    if switch and key == "2029":
+        simulation = _household(people, switch, switched_system)
+        with pytest.raises(ValueError, match=BESIDE_DATA_YEAR):
             simulation.calculate(
                 "social_security_retirement_projected_from_data_year", 2029
             )
 
 
 @pytest.mark.parametrize("switch", [False, True])
-def test_a_base_stored_for_each_record_pays_as_stored(switch, switched_system):
-    """A base stored for each record, a record with a data-year amount
-    included, pays as stored with the other levers at one, and nothing is
-    projected."""
-    people = {
-        "override": {"social_security_retirement_base": {2029: 100}},
-        "data_year": {**DATA_YEAR_ONLY, "social_security_retirement_base": {2029: 150}},
-    }
+@pytest.mark.parametrize("key", OVERRIDE_KEYS)
+@pytest.mark.parametrize("form", ["public", "base"])
+def test_a_household_final_override_without_data_year_inputs_pays_as_before(
+    form, key, switch, switched_system
+):
+    """Without data-year inputs a stored override pays as before, the zero
+    core fills in for the other person included. With the switch on, one
+    for two years raises, since it pays without the projection in each year
+    it spans."""
+    people = {"p": _override(form, key, 26_000), "q": {}}
     simulation = _household(people, switch, switched_system)
-    assert simulation.calculate("social_security_retirement", 2029).tolist() == (
-        pytest.approx([100, 150])
+    if switch and key == "year:2029:2":
+        with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
+            simulation.calculate("social_security_retirement", key)
+        return
+    paid = simulation.calculate("social_security_retirement", key)
+    assert paid.tolist() == pytest.approx([26_000, 0])
+
+
+def test_an_abolished_household_override_is_not_checked():
+    """Core pays an abolished variable's default before any stored value
+    (``Simulation._calculate``), so a base abolished for 2029 pays nothing
+    beside data-year inputs and raises nothing, as on main."""
+    from policyengine_core.reforms import Reform
+
+    from policyengine_us import Simulation
+
+    abolish_base = Reform.from_dict(
+        {
+            "gov.abolitions.social_security_retirement_base": {
+                "2029-01-01.2029-12-31": True
+            }
+        },
+        country_id="us",
     )
-    assert not simulation.calculate(
-        "social_security_retirement_projected_from_data_year", 2029
-    ).any()
+    people = {"p": {"social_security_retirement_base": {2029: 100}, **DATA_YEAR_ONLY}}
+    simulation = Simulation(situation=situation(people), reform=abolish_base)
+    assert simulation.calculate("social_security_retirement", 2029).tolist() == [0]
+
+
+PROJECTION_OUTPUT = "an output of the Social Security"
+
+
+@pytest.mark.parametrize("name", sorted(PROJECTION_OUTPUTS))
+def test_a_household_may_not_store_a_projection_output(name, switched_system):
+    """A stored output would replace the formula that projects and checks
+    the record. It raises as it is calculated, whatever the switch."""
+    value = switched_system.variables[name].value_type(1)
+    for switch in (False, True):
+        simulation = _household(
+            {"p": {name: {2029: value}, **DATA_YEAR_ONLY}}, switch, switched_system
+        )
+        with pytest.raises(ValueError, match=PROJECTION_OUTPUT):
+            simulation.calculate(name, 2029)
 
 
 @pytest.mark.parametrize(
-    "parent, stored_on_branch",
+    "people",
     [
-        (
-            {
-                "social_security_retirement_data_year": {2029: 2024},
-                "social_security_retirement_data_year_reported": {2029: 0},
-            },
-            {"social_security_retirement_data_year_reported": [0, 20_000]},
-        ),
-        (
-            {},
-            {
-                "social_security_retirement_data_year": [0, 2024],
-                "social_security_retirement_data_year_reported": [0, 20_000],
-            },
-        ),
+        {"p": {**DATA_YEAR_ONLY, "social_security_retirement_projected": {2029: 0}}},
+        {
+            "p": {
+                "social_security_retirement_projected_from_data_year": {2029: True},
+                "social_security_retirement_base": {2029: 100},
+                "social_security_retirement_pia_ratio_factor": {2029: 1.25},
+            }
+        },
     ],
-    ids=["amount_stored_on_the_branch", "first_data_year_inputs_on_the_branch"],
+    ids=["projected_amount_of_zero", "projected_indicator_beside_a_stored_base"],
+)
+def test_a_stored_projection_output_cannot_change_what_a_household_pays(
+    people, switched_system
+):
+    """A projected amount of zero for a record the projection pays, or a
+    projected indicator that would set a stored base's PIA-ratio factor to
+    one, raises as the benefit reads it."""
+    simulation = _household(people, True, switched_system)
+    with pytest.raises(ValueError, match=PROJECTION_OUTPUT):
+        simulation.calculate("social_security_retirement", 2029)
+
+
+@pytest.mark.parametrize(
+    "stored_on_branch",
+    [
+        {"social_security_retirement_data_year": [0, 2024]},
+        {"social_security_retirement_data_year_reported": [0, 20_000]},
+        {
+            "social_security_retirement_data_year": [0, 2024],
+            "social_security_retirement_data_year_reported": [0, 20_000],
+        },
+    ],
+    ids=["data_year_on_the_branch", "amount_on_the_branch", "both_on_the_branch"],
 )
 def test_a_branch_rechecks_a_household_override_after_storing_data_year_inputs(
-    parent, stored_on_branch
+    stored_on_branch,
 ):
-    """A base stored for one person pays beside another person with no
-    data-year amount. A branch that then gives that person a data-year amount
-    drops that result and raises for the base stored as zero."""
+    """A base stored for one person pays where no data-year input is stored.
+    A branch that then stores a data-year input for another person drops
+    that result and raises for the stored base."""
     from policyengine_us import Simulation
 
     simulation = Simulation(
         situation=situation(
             {
                 "override": {"social_security_retirement_base": {2029: 100}},
-                "other": parent,
+                "other": {},
             }
         )
     )
@@ -1287,7 +1362,7 @@ def test_a_branch_rechecks_a_household_override_after_storing_data_year_inputs(
     branch = simulation.get_branch("household_override")
     for name, values in stored_on_branch.items():
         branch.set_input(name, 2029, np.array(values, dtype=float))
-    with pytest.raises(ValueError, match=STORED_AS_ZERO):
+    with pytest.raises(ValueError, match=BESIDE_DATA_YEAR):
         branch.calculate("social_security_retirement", 2029)
 
 
@@ -1310,11 +1385,29 @@ CARRIED = "which core carries forward"
             "social_security_retirement_data_year_reported": {2029: 20_000},
             "social_security_retirement_data_year_age": {2024: 66},
         },
+        {
+            "social_security_retirement_data_year": {2026: 2024},
+            "social_security_retirement_data_year_reported": {2025: 20_000},
+        },
+        {
+            # A zero keeps the record on the reported route, so it belongs
+            # to its own year's report too.
+            "social_security_retirement_data_year": {2026: 2024, 2029: 2025},
+            "social_security_retirement_data_year_reported": {2026: 0},
+        },
+        {
+            "social_security_retirement_data_year": {2026: 2024},
+            "social_security_retirement_data_year_reported": {2026: 20_000},
+            "social_security_retirement_data_year_age": {2025: 66},
+        },
     ],
     ids=[
         "amount_from_before_the_data_year",
         "amount_from_a_year_with_another_data_year",
         "age_from_before_the_data_year",
+        "amount_from_a_year_without_a_data_year",
+        "zero_amount_from_a_year_with_another_data_year",
+        "age_from_a_year_without_a_data_year",
     ],
 )
 def test_a_carried_data_year_input_belongs_to_its_own_years_report(
@@ -1322,8 +1415,9 @@ def test_a_carried_data_year_input_belongs_to_its_own_years_report(
 ):
     """Core carries the latest earlier input of the data-year amount or age
     into the scoring year. That input describes the report its own year
-    gives, so it cannot predate the data year, and a data year that its own
-    year gives the record must be the scoring year's."""
+    gives, so it cannot predate the data year, and its own year must give
+    the record the scoring year's data year: a year with no data year, or
+    another one, raises, for a zero amount too."""
     simulation = _household({"p": inputs}, True, switched_system)
     with pytest.raises(ValueError, match=CARRIED):
         simulation.calculate("social_security_retirement", 2029)
@@ -1340,3 +1434,26 @@ def test_a_data_year_amount_stored_for_its_data_year_is_carried(switched_system)
     assert simulation.calculate(
         "social_security_retirement_projected_from_data_year", 2029
     ).tolist() == [True]
+
+
+def test_a_filled_in_amount_carried_to_a_person_follows_their_data_year(
+    switched_system,
+):
+    """Core fills a person's entry with zero where another person stores an
+    input. A person whose data year is not stored for 2024 reads the zero
+    filled in for 2024 from a year that gives them no data year, and raises.
+    One whose data year is stored for 2024 too keeps that zero as their
+    data-year amount and stays on the reported route, as with any zero."""
+    reporter = {
+        "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
+        "social_security_retirement_data_year_reported": {2024: 20_000},
+    }
+    later_tag = {"social_security_retirement_data_year": {2029: 2024}}
+    simulation = _household({"p": reporter, "q": later_tag}, True, switched_system)
+    with pytest.raises(ValueError, match=CARRIED):
+        simulation.calculate("social_security_retirement", 2029)
+    both_tags = {"social_security_retirement_data_year": {2024: 2024, 2029: 2024}}
+    simulation = _household({"p": reporter, "q": both_tags}, True, switched_system)
+    assert simulation.calculate(
+        "social_security_retirement_projected_from_data_year", 2029
+    ).tolist() == [True, False]
