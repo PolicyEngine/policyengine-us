@@ -1,0 +1,15 @@
+# In 2026-01-01, disregard=max(10*$16.30=$163, WBA/3).
+- name: Earnings at disregard retain full WBA
+  period: 2026
+  input: {or_ui_base_period_wages: 24_000, or_ui_gross_weekly_earnings: 163, state_code: OR}
+  # WBA=$300; disregard=max($163,$100)=$163; payable=$300.
+  output: {or_ui_weekly_payable: 300}
+- name: Earnings above disregard reduce dollar for dollar
+  period: 2026
+  input: {or_ui_base_period_wages: 24_000, or_ui_gross_weekly_earnings: 164.75, state_code: OR}
+  # $300-($164.75-$163)=$298.25, then ORS 657.152 floors to $298.
+  output: {or_ui_weekly_payable: 298}
+- name: Earnings at WBA are not unemployment
+  period: 2026
+  input: {or_ui_base_period_wages: 24_000, or_ui_gross_weekly_earnings: 300, state_code: OR}
+  output: {or_ui_weekly_payable: 0}

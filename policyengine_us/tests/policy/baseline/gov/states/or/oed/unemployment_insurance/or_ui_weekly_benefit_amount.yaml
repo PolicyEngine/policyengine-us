@@ -1,0 +1,19 @@
+# ORS 657.150(4): floor 1.25% BPW, bounded by $204 and $872 for claims at 2026-01-01.
+- name: Minimum WBA applies
+  period: 2026
+  input: {or_ui_base_period_wages: 1_000, state_code: OR}
+  output: {or_ui_weekly_benefit_amount: 204}
+- name: Formula and cents round down
+  period: 2026
+  input: {or_ui_base_period_wages: 41_650, state_code: OR}
+  # floor($41,650 * .0125) = floor($520.625) = $520.
+  output: {or_ui_weekly_benefit_amount: 520}
+- name: OED worked example
+  period: 2026
+  input: {or_ui_base_period_wages: 41_600, state_code: OR}
+  # OED: $20 * 40 * 52 = $41,600; 1.25% = $520.
+  output: {or_ui_weekly_benefit_amount: 520}
+- name: Maximum WBA applies
+  period: 2026
+  input: {or_ui_base_period_wages: 100_000, state_code: OR}
+  output: {or_ui_weekly_benefit_amount: 872}
