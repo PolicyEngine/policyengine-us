@@ -121,3 +121,28 @@
     # disregard + 500 unearned = 2_300.
     wy_ccap_gross_income: 2_500
     wy_ccap_countable_income: 2_300
+
+- name: Case 6, railroad retirement benefits count as income.
+  # Child care rules, chapter 1, Appendix B, list RR retirement as unearned and nonexempt.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    railroad_benefits: 12_000
+  output:
+    wy_ccap_gross_income: 1_000
+    wy_ccap_countable_income: 1_000
+
+- name: Wyoming CCAP railroad death payment spent on burial
+  # ($255 death payment - $255 for burial) / 12 = $0 in both income totals.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 40
+    railroad_benefits: 255
+    railroad_benefits_nonretroactive_lump_sum: 255
+    wy_ccap_railroad_death_benefits_used_for_expenses: 255
+  output:
+    wy_ccap_gross_income: 0
+    wy_ccap_countable_income: 0

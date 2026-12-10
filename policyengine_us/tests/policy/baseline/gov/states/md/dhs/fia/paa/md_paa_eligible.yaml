@@ -2,8 +2,9 @@
 # Eligibility requires:
 #   - state_code = MD (defined_for filter)
 #   - ssi > 0 OR social_security_disability > 0 OR (oasi > 0 AND aged/blind/
-#     disabled) OR pending §300.5 application (federal cash benefit per
-#     COMAR 07.03.07.03(A)(2))
+#     disabled) OR (railroad_benefits > 0 AND aged/blind/disabled AND
+#     md_paa_receives_qualifying_railroad_annuity) OR pending §300.5
+#     application (federal cash benefit per COMAR 07.03.07.03(A)(2))
 #   - ssi_countable_resources <= $2,000 (parity with federal SSI per
 #     PAA Manual §500)
 #   - md_paa_living_arrangement != NONE (PAA Manual §300.3, §300.4)
@@ -386,3 +387,130 @@
         state_code: MD
   output:
     md_paa_eligible: true
+
+# An annuity paid for age satisfies COMAR 07.03.07.03(A)(2).
+- name: Case 19, aged railroad retirement annuitant is eligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi: 0
+        social_security: 0
+        railroad_benefits: 12_000
+        md_paa_receives_qualifying_railroad_annuity: true
+        ssi_countable_resources: 1_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    md_paa_eligible: true
+
+# The Railroad Retirement Board pays an age-based annuity to this 60-year-old
+# with 30 years of railroad service under 45 U.S.C. 231a(a)(1)(ii).
+# $12,000 / 12 = $1,000 in qualifying monthly federal benefits.
+- name: Case 20, an age-based railroad annuity can qualify before SSI age.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 60
+        is_blind: false
+        meets_ssi_disability_criteria: false
+        ssi: 0
+        social_security: 0
+        railroad_benefits: 12_000
+        md_paa_receives_qualifying_railroad_annuity: true
+        ssi_countable_resources: 500
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    is_ssi_aged_blind_disabled: false
+    md_paa_eligible: true
+
+# The applicant receives an annuity for disability and meets SSI's disability test.
+- name: Case 21, railroad disability annuitant who meets the SSI disability test is eligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 50
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        ssi: 0
+        social_security: 0
+        railroad_benefits: 12_000
+        md_paa_receives_qualifying_railroad_annuity: true
+        ssi_countable_resources: 500
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    md_paa_eligible: true
+
+# The board pays this survivor annuity under 45 U.S.C. 231a(d) for care of the
+# employee's child. The applicant's blindness does not determine the payment.
+- name: Case 22, a blind applicant receives only a child-in-care railroad survivor annuity.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 50
+        is_blind: true
+        ssi: 0
+        social_security: 0
+        railroad_benefits: 12_000
+        ssi_countable_resources: 500
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    md_paa_eligible: false
+
+# COMAR 07.03.07.03(A)(2) includes a federal benefit for blindness.
+- name: Case 23, a blind applicant receives a qualifying railroad annuity.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 50
+        is_blind: true
+        is_ssi_disabled: false
+        ssi: 0
+        social_security: 0
+        railroad_benefits: 12_000
+        md_paa_receives_qualifying_railroad_annuity: true
+        ssi_countable_resources: 500
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    md_paa_eligible: true
+
+- name: Maryland PAA January qualification
+  # $12,000 / 12 = $1,000 each month. Only January's payment qualifies.
+  period: 2026-01
+  input:
+    state_code: MD
+    age: 50
+    is_blind: true
+    receives_ssi: false
+    ssi: {2026-01: 0, 2026-02: 0}
+    social_security: 0
+    railroad_benefits: 12000
+    md_paa_receives_qualifying_railroad_annuity: {2026-01: true}
+    ssi_countable_resources: 500
+    md_paa_living_arrangement: CARE_HOME_LEVEL_B
+  output:
+    md_paa_eligible: {2026-01: true, 2026-02: false}

@@ -1,0 +1,138 @@
+- name: Case 1, railroad retirement benefits count as unearned income.
+  # CCSP Policy Manual 2.5.2 counts "railroad retirement, private pensions, annuities".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 12_000
+  output:
+    dc_ccsp_countable_income: 1_000
+
+- name: Case 2, exclude the disability share of railroad benefits.
+  # CCSP Policy Manual 2.5.3 excludes permanent disability payments.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 12_000
+    railroad_disability_benefits: 6_000
+  output:
+    dc_ccsp_countable_income: 500
+
+- name: A negative railroad disability component does not create DC CCSP income.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 0
+    railroad_disability_benefits: -1_200
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: DC CCSP floors a negative railroad total at zero.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: -1_200
+    railroad_disability_benefits: 0
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: DC CCSP excludes a nonrecurrent railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 12_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 12_000
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: DC CCSP deducts disjoint disability and nonrecurrent railroad payments.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    railroad_benefits: 18_000
+    railroad_disability_benefits: 6_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 6_000
+  output:
+    dc_ccsp_countable_income: 500
+
+- name: A negative nonrecurrent railroad payment adds no DC CCSP income.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 0
+    dc_ccsp_nonrecurrent_railroad_benefits: -1_200
+  output:
+    dc_ccsp_countable_income: 0
+
+- name: DC CCSP deducts a nonrecurrent railroad award only in the year received.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+          2027: 12_000
+        dc_ccsp_nonrecurrent_railroad_benefits:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: DC
+          2027: DC
+  output:
+    dc_ccsp_countable_income:
+      2026-01: 0
+      2027-01: 1_000
+
+- name: DC CCSP does not project a one-time railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+        dc_ccsp_nonrecurrent_railroad_benefits:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: DC
+          2027: DC
+  output:
+    # (12_000 - 12_000) / 12 = 0 in 2026. Uprating zero gives zero in 2027.
+    dc_ccsp_countable_income:
+      2026-01: 0
+      2027-01: 0
+
+- name: DC CCSP prior-year retroactive disability award
+  # The same $12,000 is a disability and retroactive award. $12,000 - $12,000 = $0. Only the $0 countable base can project.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: DC, 2027: DC}
+    railroad_benefits: {2026: 12000}
+    railroad_disability_benefits: {2026: 12000, 2027: 0}
+    railroad_benefits_retroactive_lump_sum: {2026: 12000}
+  output:
+    dc_ccsp_countable_income: {2026-01: 0, 2027-01: 0}
+
+- name: DC CCSP deducts continuing railroad disability from a projected split total once.
+  # ($18,000 - $6,000) / 12 = $1,000. SSA projects this to $1,036.19 in 2027.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: DC, 2027: DC}
+    test_railroad_annuity_part: {2026: 18_000}
+    railroad_disability_benefits: {2026: 6_000}
+  output:
+    dc_ccsp_countable_income: {2026-01: 1_000, 2027-01: 1_036.19}

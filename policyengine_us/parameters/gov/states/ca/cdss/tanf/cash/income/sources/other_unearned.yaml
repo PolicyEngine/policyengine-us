@@ -5,7 +5,7 @@ metadata:
   period: month
   label: California CalWORKs other unearned income breakdown
   reference:
-    - title: 'CDSS Manual of Policies and Procedures, Eligibility and Assistance Standards, Sections 44-101(f)-(g), 44-103.121 and 44-113.217 #page 11-12,17,39'
+    - title: 'CDSS Manual of Policies and Procedures, Eligibility and Assistance Standards, Sections 44-101(f)-(g) and (l), 44-103.121, 44-113.217 and 44-113.31 #page 11-13,17,39,41'
       href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11
     - title: California Welfare and Institutions Code Section 11451.5(b)
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11451.5
@@ -13,6 +13,9 @@ metadata:
 values:
   2017-12-20:
     - social_security_retirement
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums.
+    - railroad_benefits_excluding_retroactive_lump_sum
     - social_security_survivors
     - social_security_dependents
     - interest_income

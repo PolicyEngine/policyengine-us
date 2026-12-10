@@ -163,3 +163,41 @@
     # recipients is counted (State Plan Financial Rules 3 and 4).
     # 1_200 + 600 = 1_800
     nc_tanf_countable_gross_unearned_income: 1_800
+
+- name: Case 9, railroad retirement benefits count as unearned income.
+  # WF-114 lists "Railroad Retirement" as countable unearned income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    railroad_benefits: 12_000
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: North Carolina counts the railroad retirement annuity net of a withheld Medicare premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    railroad_benefits: 13_200
+    railroad_benefits_medicare_premium_withheld: 1_200
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: A negative railroad Medicare withholding amount does not create North Carolina Work First income.
+  period: 2026
+  input:
+    state_code: NC
+    railroad_benefits: 0
+    railroad_benefits_medicare_premium_withheld: -1_200
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: North Carolina Work First floors a negative railroad total at zero.
+  period: 2026
+  input:
+    state_code: NC
+    railroad_benefits: -1_200
+    railroad_benefits_medicare_premium_withheld: 0
+  output:
+    nc_tanf_countable_gross_unearned_income: 0

@@ -1,0 +1,115 @@
+- name: Case 1, railroad retirement benefits count as income.
+  # 40 TAC 809.44(c): "Income that is not listed in subsection (b) of this
+  # section as excluded from income is included as income." Item (b)(17)
+  # excludes "Regular payments from Social Security", which the Railroad
+  # Retirement Board's annuities are not.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 12_000
+  output:
+    tx_ccs_countable_income: 1_000
+
+- name: Case 2, CCS excludes a one-time retroactive railroad payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    tx_ccs_countable_income: 0
+
+- name: Texas CCS deducts a retroactive railroad award only in the year received.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+          2027: 12_000
+        railroad_benefits_retroactive_lump_sum:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: TX
+          2027: TX
+  output:
+    tx_ccs_countable_income:
+      2026-01: 0
+      2027-01: 1_000
+
+- name: Texas CCS excludes a nonretroactive one-time railroad payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 12_000
+    railroad_benefits_nonretroactive_lump_sum: 12_000
+  output:
+    tx_ccs_countable_income: 0
+
+- name: Texas CCS deducts both kinds of railroad lump sums.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 6_000
+    railroad_benefits_nonretroactive_lump_sum: 3_000
+  output:
+    tx_ccs_countable_income: 250
+
+- name: Texas CCS floors railroad income at zero after the one-time deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    railroad_benefits: 0
+    railroad_benefits_nonretroactive_lump_sum: 1_200
+  output:
+    tx_ccs_countable_income: 0
+
+- name: Texas CCS does not project a one-time railroad award.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 62
+        railroad_benefits:
+          2026: 12_000
+        railroad_benefits_retroactive_lump_sum:
+          2026: 12_000
+    households:
+      household:
+        members: [retiree]
+        state_code:
+          2026: TX
+          2027: TX
+  output:
+    # (12_000 - 12_000) / 12 = 0 in 2026. Uprating zero gives zero in 2027.
+    tx_ccs_countable_income:
+      2026-01: 0
+      2027-01: 0
+
+- name: Texas CCS school-attending child survivor payment
+  # ($12,000 parent wages + $0 of the child's survivor annuity) / 12 = $1,000.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12000}
+      child: {age: 16, is_in_k12_school: true, railroad_benefits: 12000}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: TX}
+  output:
+    tx_ccs_countable_income: 1000

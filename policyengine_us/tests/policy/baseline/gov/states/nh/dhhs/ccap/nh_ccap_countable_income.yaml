@@ -1,0 +1,17 @@
+
+- name: New Hampshire scholarship three generations
+  # ($12,000 parent wages + $0 of the grandparent's annuity) / 12 = $1,000.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12000}
+      grandparent: {age: 70, railroad_benefits: 12000, is_parent_of_filer_or_spouse: true}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, grandparent, child]}
+    spm_units:
+      spm_unit: {members: [parent, grandparent, child]}
+    households:
+      household: {members: [parent, grandparent, child], state_code: NH}
+  output:
+    nh_ccap_countable_income: 1000

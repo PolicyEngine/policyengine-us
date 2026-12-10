@@ -8,6 +8,7 @@ values:
     - farm_operations_income
     # Unearned income
     - social_security
+    - co_ccap_countable_railroad_benefits
     - pension_income
     - retirement_distributions
     - military_retirement_income

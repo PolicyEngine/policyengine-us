@@ -164,3 +164,13 @@
     # 17-year-old is a parent (own child in household), so earnings count even
     # under the age-18 threshold: 1,000 + 500 = 1,500
     id_iccp_countable_income: 1_500
+
+- name: Idaho ICCP railroad lump sum
+  # ($12,000 gross - $12,000 retroactive) / 12 = $0 per month.
+  period: 2026-01
+  input:
+    state_code: ID
+    railroad_benefits: 12000
+    railroad_benefits_retroactive_lump_sum: 12000
+  output:
+    id_iccp_countable_income: 0

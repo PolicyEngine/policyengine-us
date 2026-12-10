@@ -8,6 +8,11 @@ values:
     - social_security
     - ssi
     - pension_income
+    # Oregon excludes retroactive awards covering more than one month,
+    # including awards recipients receive in installments.
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums.
+    - railroad_benefits_excluding_retroactive_lump_sum
     - retirement_distributions
     - military_retirement_income
     - total_unemployment_compensation
@@ -31,7 +36,9 @@ metadata:
   period: year
   label: Oregon ERDC countable income sources
   reference:
-    - title: OAR 414-175-0030(1), General Financial Eligibility Provisions
+    - title: OAR 414-175-0030(1) and (6), General Financial Eligibility Provisions
       href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0030
+    - title: OAR 414-175-0002(31), Definitions
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0002
     - title: OAR 414-175-0035, Specific Financial Requirements
       href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0035
