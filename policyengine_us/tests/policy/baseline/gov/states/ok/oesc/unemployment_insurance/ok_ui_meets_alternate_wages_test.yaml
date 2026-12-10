@@ -3,7 +3,7 @@
 #   1. Base-period taxable wages > 0.
 #   2. Total base-period wages >= annual taxable wage base for the claim year.
 # 2025 taxable wage base = $28,200 (gov.states.ok.tax.payroll.unemployment.taxable_wage_base).
-# Reference: 40 O.S. §2-207(B); 40 O.S. §1-223.
+# 40 O.S. § 2-207(B): https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=63
 
 - name: Case 1, both prongs pass with minimal taxable and total at wage base.
   period: 2025
@@ -64,11 +64,13 @@
         # Total $28,199 < $28,200 (2025 wage base) -> fails prong 2.
         ok_ui_meets_alternate_wages_test: false
 
-# --- Item 18(a): 2026 taxable wage base = $24,200, Senate Bill 911's 41.25% share of
-# the $58,765.95 average annual wage in OESC's 2026 notice; Test B step at that boundary.
-# OESC's notice lists $25,000, the earlier 42.5% share; PE-US follows the statute
-# (source conflict us-ok:ui-taxable-wage-base-2026).
-# Test A cannot rescue (total < 1.5 x HQW), isolating the Test B threshold. ---
+# SB 911, §§ 1 and 5, file pp. 1–2 and 25 (effective November 1, 2025):
+# https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB911%20ENR.PDF#page=1
+# For 2026, the statutory factor A share is $58,765.95 × 0.4125 = $24,240.954375,
+# or $24,200 rounded to the nearest $100 under 40 O.S. § 1-201(48).
+# OESC's 2026 notice lists the average wage and a $25,000 base, which equals the
+# old share, $58,765.95 × 0.425 = $24,975.52875, rounded to the nearest $100.
+# https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
 
 - name: Case 4, 2026 total wages exactly at $24,200 wage base - passes Test B.
   period: 2026
@@ -105,7 +107,7 @@
   output:
     people:
       person1:
-        # Total $24,199 < $24,200 (2026 wage base) -> fails prong 2.
+        # Taxable $2,000 > $0, but total $24,200 − $1 < $24,200, so Test B fails.
         ok_ui_meets_alternate_wages_test: false
 
 - name: Case 6, 2026 total wages of $24,999, below OESC's listed $25,000 but above the statutory $24,200 base - passes Test B.
@@ -124,5 +126,23 @@
   output:
     people:
       person1:
-        # Total $24,999 >= $24,200 (2026 wage base under Senate Bill 911) -> passes prong 2.
+        # Taxable $2,000 > $0 and total $24,999 >= $24,200, so Test B passes.
         ok_ui_meets_alternate_wages_test: true
+
+- name: Case 7, 2026 total wages at $24,200 with zero taxable wages - fails Test B.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        ok_ui_base_period_taxable_wages: 0
+        ok_ui_base_period_total_wages: 24_200
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    people:
+      person1:
+        # Total $24,200 >= $24,200, but taxable $0 fails the > $0 requirement.
+        ok_ui_meets_alternate_wages_test: false
