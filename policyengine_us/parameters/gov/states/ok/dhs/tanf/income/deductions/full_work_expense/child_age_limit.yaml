@@ -1,0 +1,9 @@
+description: Oklahoma uses the lower work expense hours threshold for TANF recipients caring for a child younger than this age.
+values:
+  2020-07-01: 6
+metadata:
+  unit: year
+  label: Oklahoma TANF child age limit for the lower work expense hours threshold
+  reference:
+    - title: HHS TANF 13th Report to Congress, Figure 6-C, note 17
+      href: https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=65

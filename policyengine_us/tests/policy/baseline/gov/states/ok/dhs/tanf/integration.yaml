@@ -290,3 +290,202 @@
     ok_tanf_countable_income: 340
     ok_tanf_payment_standard: 422
     ok_tanf: 82
+
+- name: Earnings of a minor attending school are excluded
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 37
+      student:
+        age: 16
+        is_in_k12_school: true
+        employment_income_before_lsr: 4_320
+        weekly_hours_worked_before_lsr: 8
+    spm_units:
+      family:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: OK
+  output:
+    # Exclude all $4,320 / 12 = $360 of the student's wages.
+    # With no countable income, pay the $225 standard for two people.
+    ok_tanf_earned_income_after_work_expense_person: [0, 0]
+    ok_tanf_countable_earned_income: 0
+    ok_tanf_countable_income: 0
+    ok_tanf: 225
+
+- name: Recipient caring for a five-year-old gets the full work expense at 20 hours
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 7_560}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child:
+        age: {2026: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # $7,560 / 12 - $240 = $390 after work expense.
+    # $390 * 50% = $195, so ordinary rules pay $225 - $195 = $30.
+    ok_tanf_work_expense_person: [240, 0]
+    ok_tanf_earned_income_after_work_expense_person: [390, 0]
+    ok_tanf_countable_earned_income: 195
+    ok_tanf_countable_income: 195
+    ok_tanf_eid_eligible: false
+    ok_tanf: 30
+
+- name: Applicant with only a pension cannot receive the temporary disregard
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 60
+        pension_income: 11_076
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    # $11,076 / 12 = $923, the published gross limit for two people.
+    # Countable income of $923 exceeds the $225 payment standard.
+    ok_tanf_income_eligible: true
+    ok_tanf_eid_eligible: false
+    ok_tanf_countable_income: 923
+    ok_tanf: 0
+
+- name: Recipient starting work receives the temporary disregard for three months
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr:
+          2025: 0
+          2026: 10_800
+        weekly_hours_worked_before_lsr: 20
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-12: true
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    # $900 is below the $2,064 cap.
+    # ($10,800 / 12 - $120) * 50% = $390, above the $225 standard.
+    # Exclude the earnings in the first three months and count $390 in month four.
+    ok_tanf_eid_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: false
+    ok_tanf_countable_income:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 390
+    ok_tanf:
+      2026-01: 225
+      2026-02: 225
+      2026-03: 225
+      2026-04: 0
+
+- name: Nine-person family without income receives the full payment standard
+  period: 2026-06
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child1: {age: {2026: 3}}
+      child2: {age: {2026: 4}}
+      child3: {age: {2026: 5}}
+      child4: {age: {2026: 6}}
+      child5: {age: {2026: 7}}
+      child6: {age: {2026: 8}}
+      child7: {age: {2026: 9}}
+      child8: {age: {2026: 10}}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+        state_code: {2026: OK}
+  output:
+    # Appendix C-1, Schedule IX-A sets $650 for nine people. $650 - $0 = $650.
+    ok_tanf_payment_standard: 650
+    ok_tanf_work_expense_person: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ok_tanf_earned_income_after_work_expense_person: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ok_tanf_countable_earned_income: 0
+    ok_tanf_countable_income: 0
+    ok_tanf: 650
+
+- name: Recipient cannot restart the temporary disregard within twelve months
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2025: 35, 2026: 36}
+        weekly_hours_worked_before_lsr: {2025: 20, 2026: 20}
+        tanf_gross_earned_income:
+          2025-11: 0
+          2025-12: 900
+          2026-03: 0
+          2026-04: 900
+          2026-11: 0
+          2026-12: 900
+      child:
+        age: {2025: 8, 2026: 9}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-11: true
+          2025-12: true
+          2026-03: true
+          2026-04: true
+          2026-11: true
+          2026-12: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: OK, 2026: OK}
+  output:
+    # The second job begins four months after the first, so ($900 - $120) * 50% = $390.
+    # The third job begins twelve months after the first, so all $900 is disregarded.
+    ok_tanf_eid_eligible:
+      2025-12: true
+      2026-04: false
+      2026-12: true
+    ok_tanf_countable_income:
+      2025-12: 0
+      2026-04: 390
+      2026-12: 0
+    ok_tanf:
+      2025-12: 225
+      2026-04: 0
+      2026-12: 225
