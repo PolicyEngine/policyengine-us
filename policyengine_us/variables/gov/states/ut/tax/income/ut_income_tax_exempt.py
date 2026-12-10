@@ -25,8 +25,17 @@ class ut_income_tax_exempt(Variable):
     def formula_2026(tax_unit, period, parameters):
         # §59-10-104.1(1)(a) limits the income modifications to §59-10-114.
         # Candidate: us-ut:qualified-exempt-equitable-adjustments
-        taxable_income = tax_unit("ut_taxable_income", period)
+        federal_agi = tax_unit("adjusted_gross_income", period)
+        additions = tax_unit("ut_additions", period)
+        subtractions = tax_unit("ut_subtractions", period)
+        state_tax_refund = tax_unit("ut_state_tax_refund", period)
         equitable_adjustment = tax_unit("ut_equitable_adjustment", period)
-        modified_agi = taxable_income - equitable_adjustment
+        modified_agi = (
+            federal_agi
+            + additions
+            - subtractions
+            - state_tax_refund
+            - equitable_adjustment
+        )
         basic_standard_deduction = tax_unit("basic_standard_deduction", period)
         return modified_agi <= basic_standard_deduction

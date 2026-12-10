@@ -2,6 +2,15 @@
 # https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
 # The basic federal single deduction is $15,750 in 2025 and $16,100 in 2026.
 # https://www.irs.gov/newsroom/working-families-tax-cuts-individuals-and-workers
+- name: supplied taxable income does not bypass statutory modified AGI
+  period: 2026
+  input:
+    state_code: UT
+    adjusted_gross_income: 20_000
+    ut_taxable_income: 0
+  output:
+    ut_income_tax_exempt: false
+
 - name: 2026 Treasury interest subtraction brings income to the exemption limit
   period: 2026
   input:
