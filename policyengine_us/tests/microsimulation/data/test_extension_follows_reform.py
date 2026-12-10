@@ -668,8 +668,11 @@ def test_recovery_preserves_constructor_migrated_state():
         )
         assert sim.dataset.years == [2024, 2025, 2026, 2027]
         assert not sim.tax_benefit_system.auto_carry_over_input_variables
-        state_codes = sim.calculate("state_code", 2027, use_weights=False)
-        return state_codes.decode_to_str().tolist()
+        # Outside a calculation, calculate decodes enums to their names.
+        state_codes = sim.calculate(
+            "state_code", 2027, use_weights=False, decode_enums=True
+        )
+        return state_codes.tolist()
 
     fully_stored = states(2027)
     gc.collect()
