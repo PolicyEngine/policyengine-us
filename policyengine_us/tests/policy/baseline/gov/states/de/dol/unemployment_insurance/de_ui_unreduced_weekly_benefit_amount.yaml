@@ -1,0 +1,116 @@
+# Delaware UI weekly benefit amount before any § 3315(6)a. shortfall reduction.
+# 19 Del. C. § 3313(t): 1/46 of the wages paid in the 2 highest base-period
+# quarters, rounded down to the next whole dollar, not less than $20 nor more
+# than $450 (benefit years beginning April 2, 2023 and later).
+# Wage chart rows: Delaware Division of Unemployment Insurance, UI Claimant
+# Handbook, Weekly Benefit Chart (file pages 28-29); its rows at or below $450
+# still apply, and its $400 top row is superseded by the $450 maximum.
+
+- name: Case 1, handbook chart row $9,200.00 to $9,245.99 pays $200, top of row.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_245.99
+  output:
+    # floor(9,245.99 / 46) = floor(200.9998) = 200; within [20, 450].
+    de_ui_unreduced_weekly_benefit_amount: 200
+
+- name: Case 2, next chart row starts at $9,246.00 and pays $201.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_246
+  output:
+    # floor(9,246 / 46) = floor(201.00) = 201.
+    de_ui_unreduced_weekly_benefit_amount: 201
+
+- name: Case 3, handbook chart first row, two-quarter wages of $965.99 pay $20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 600
+    de_ui_second_high_quarter_wages: 365.99
+  output:
+    # floor(965.99 / 46) = floor(20.9998) = 20; equals the $20 minimum.
+    de_ui_unreduced_weekly_benefit_amount: 20
+
+- name: Case 4, handbook chart second row starts at $966.00 and pays $21.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 600
+    de_ui_second_high_quarter_wages: 366
+  output:
+    # floor(966 / 46) = 21.
+    de_ui_unreduced_weekly_benefit_amount: 21
+
+- name: Case 5, computed amount below $20 is raised to the minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 219
+  output:
+    # floor(719 / 46) = floor(15.63) = 15; max(15, 20) = 20.
+    de_ui_unreduced_weekly_benefit_amount: 20
+
+- name: Case 6, no wages still returns the $20 minimum before eligibility.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+  output:
+    # floor(0 / 46) = 0; max(0, 20) = 20. Monetary eligibility screens this out.
+    de_ui_unreduced_weekly_benefit_amount: 20
+
+- name: Case 7, two-quarter wages of $20,700 reach the $450 maximum exactly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 10_350
+    de_ui_second_high_quarter_wages: 10_350
+  output:
+    # floor(20,700 / 46) = 450; min(450, 450) = 450.
+    de_ui_unreduced_weekly_benefit_amount: 450
+
+- name: Case 8, one dollar below the maximum's wage level pays $449.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 10_350
+    de_ui_second_high_quarter_wages: 10_349
+  output:
+    # floor(20,699 / 46) = floor(449.98) = 449.
+    de_ui_unreduced_weekly_benefit_amount: 449
+
+- name: Case 9, high earner capped at the $450 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 16_000
+    de_ui_second_high_quarter_wages: 15_500
+  output:
+    # floor(31,500 / 46) = floor(684.78) = 684; min(684, 450) = 450.
+    de_ui_unreduced_weekly_benefit_amount: 450
+
+- name: Case 10, 2022 uses the $400 maximum of § 3313(s).
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 10_350
+    de_ui_second_high_quarter_wages: 10_350
+  output:
+    # floor(20,700 / 46) = 450; min(450, 400) = 400 (benefit years beginning
+    # July 1, 2019 through April 1, 2023).
+    de_ui_unreduced_weekly_benefit_amount: 400

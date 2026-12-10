@@ -1,0 +1,30 @@
+description: Delaware limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # Each value applies to claims establishing a benefit year that begins on or
+  # after its date: § 3313(k) from January 1, 2004, § 3313(s) from July 1,
+  # 2019, and § 3313(t) from April 2, 2023 (84 Del. Laws c. 2, § 4).
+  # 82 Del. Laws c. 80, § 2, as enacted, dated the $400 maximum from benefit
+  # years beginning June 30, 2019; the codified § 3313(s) reads July 1, 2019,
+  # which this file uses.
+  2004-01-01: 330
+  2019-07-01: 400
+  2023-04-02: 450
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Delaware UI maximum weekly benefit amount
+  reference:
+    - title: 19 Del. C. § 3313(k), (s), (t)
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 74 Del. Laws c. 143, § 2
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=18713
+    - title: 82 Del. Laws c. 80, § 2
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=14942
+    - title: 84 Del. Laws c. 2, §§ 1, 4
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=41604
+    - title: Delaware Division of Unemployment Insurance, Claimant FAQs
+      href: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+    - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook
+      href: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17

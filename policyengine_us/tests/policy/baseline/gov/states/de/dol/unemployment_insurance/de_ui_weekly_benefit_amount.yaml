@@ -1,0 +1,129 @@
+# Delaware UI weekly benefit amount (WBA) payable to an eligible claimant.
+# 19 Del. C. § 3313(t) amount, less $1 for each $36 or major fraction of $36
+# (a remainder of more than $18) by which base-period wages (BPW) fall short
+# of 36 x the § 3313(t) amount (§ 3315(6)a.). Zero when monetarily ineligible.
+#
+# Cases 4 to 10 enter base-period wages below the two highest quarters' total
+# ($9,200) to isolate the § 3315(6)a. reduction, which real base-period wages
+# above the $20 minimum WBA never trigger.
+
+- name: Case 1, no shortfall pays the full § 3313(t) amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+  output:
+    # floor(9,200 / 46) = 200; 36 x 200 = 7,200 <= 15,000 -> no reduction -> 200.
+    de_ui_weekly_benefit_amount: 200
+
+- name: Case 2, maximum weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 16_000
+    de_ui_second_high_quarter_wages: 15_500
+    de_ui_base_period_wages: 60_000
+  output:
+    # min(floor(31,500 / 46) = 684, 450) = 450; 36 x 450 = 16,200 <= 60,000 -> 450.
+    de_ui_weekly_benefit_amount: 450
+
+- name: Case 3, minimum weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 220
+    de_ui_base_period_wages: 720
+  output:
+    # max(floor(720 / 46) = 15, 20) = 20; 36 x 20 = 720 <= 720 -> no reduction -> 20.
+    de_ui_weekly_benefit_amount: 20
+
+- name: Case 4, shortfall of $18 is not a major fraction of $36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_182
+  output:
+    # Shortfall = 7,200 - 7,182 = 18 = 0 x 36 + 18; 18 is not more than 18
+    # -> 0 increments -> 200 - 0 = 200.
+    de_ui_weekly_benefit_amount: 200
+
+- name: Case 5, shortfall of $19 is a major fraction of $36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_181
+  output:
+    # Shortfall = 19 = 0 x 36 + 19; 19 > 18 -> 1 increment -> 200 - 1 = 199.
+    de_ui_weekly_benefit_amount: 199
+
+- name: Case 6, shortfall of exactly $36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_164
+  output:
+    # Shortfall = 36 = 1 x 36 + 0 -> 1 increment -> 199.
+    de_ui_weekly_benefit_amount: 199
+
+- name: Case 7, shortfall of $54 leaves a remainder of exactly half.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_146
+  output:
+    # Shortfall = 54 = 1 x 36 + 18; 18 is not more than 18 -> 1 increment -> 199.
+    de_ui_weekly_benefit_amount: 199
+
+- name: Case 8, shortfall of $55 rounds up to two increments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_145
+  output:
+    # Shortfall = 55 = 1 x 36 + 19; 19 > 18 -> 2 increments -> 200 - 2 = 198.
+    de_ui_weekly_benefit_amount: 198
+
+- name: Case 9, shortfall at the $180 tolerance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_020
+  output:
+    # Shortfall = 180 = 5 x 36 + 0 -> 5 increments -> 200 - 5 = 195.
+    de_ui_weekly_benefit_amount: 195
+
+- name: Case 10, shortfall over the tolerance leaves the claimant ineligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_019
+  output:
+    # Shortfall = 181 > 180 -> ineligible -> defined_for gives 0.
+    de_ui_weekly_benefit_amount: 0

@@ -1,0 +1,19 @@
+description: Delaware disregards weekly earnings up to this share of the weekly benefit amount, if that exceeds the minimum disregard, before reducing the partial weekly benefit under the Unemployment Insurance program.
+
+values:
+  # 19 Del. C. § 3313(m) states no effective date. 74 Del. Laws c. 143 (2003)
+  # only relettered it, and no later act in the section's history notes
+  # amends it, so it is dated from the start of the § 3313(k) formula.
+  2004-01-01: 0.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Delaware UI partial benefit earnings disregard rate
+  reference:
+    - title: 19 Del. C. § 3313(m)
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 19 Del. C. § 3302(26)
+      href: https://delcode.delaware.gov/title19/c033/sc01/index.html
+    - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook
+      href: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
