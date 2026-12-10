@@ -7,8 +7,9 @@ published unit per rounded figure in the identity, plus, for OASI outlays,
 the range CBO's footnote gives for the omitted parents' row. Anchor cells,
 one or more per series, guard against an edit that moves a row by a year,
 and every average benefit must rise each year, as CBO's do. No Python or
-YAML file in the package outside the tests names their path, which the last
-test checks.
+YAML file in the package outside the tests names their path, except the
+data-year projection, which reads the retired-worker average; the last test
+checks that.
 
 What each step builds:
 
@@ -426,18 +427,29 @@ def test_readme_cites_ssa_december_2025_outturn():
     assert "once published" not in text
 
 
-def test_no_package_file_outside_tests_names_the_oasdi_path():
-    """No .py or .yaml file in the package outside ``tests`` contains
-    ``cbo.oasdi`` or ``cbo/oasdi``. That catches the dotted path, written in
-    full or from ``cbo``, and a file path to the folder. A reader that builds
-    the path some other way, or lives in another repository, would pass."""
+def test_only_the_data_year_projection_names_the_oasdi_path():
+    """Of the .py and .yaml files in the package outside ``tests``, only the
+    data-year projection contains ``cbo.oasdi`` or ``cbo/oasdi``, and it
+    names one series, the retired-worker average it grows uncovered records
+    by. That catches the dotted path, written in full or from ``cbo``, and a
+    file path to the folder. A reader that builds the path some other way,
+    or lives in another repository, would pass."""
     needles = ("cbo.oasdi", "cbo/oasdi")
     tests = PACKAGE / "tests"
-    readers = [
-        path.relative_to(PACKAGE)
+    readers = {
+        path.relative_to(PACKAGE): path.read_text(errors="ignore")
         for suffix in ("*.py", "*.yaml")
         for path in PACKAGE.rglob(suffix)
         if not path.is_relative_to(tests)
         and any(needle in path.read_text(errors="ignore") for needle in needles)
-    ]
-    assert readers == []
+    }
+    projection = Path("tools/social_security/data_year_projection.py")
+    assert list(readers) == [projection]
+    named = {
+        line.strip().strip('",')
+        for line in readers[projection].splitlines()
+        if any(needle in line for needle in needles)
+    }
+    assert named == {
+        "calibration.gov.cbo.oasdi.oasi.average_monthly_benefit.retired_workers"
+    }

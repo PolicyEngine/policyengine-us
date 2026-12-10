@@ -22,9 +22,9 @@ dataset routes. These household-situation tests check what neither can:
   earlier data year whose cohort moves and that carries any calendar-year
   input the Social Security levers read, each checked on its own. YAML cases
   cannot expect an error.
-- No run projects into a period that core does not store as a calendar
-  year, a household situation included, and a survivor base stored for such
-  a period mixes the record there.
+- No run projects or grows a record into a period that core does not store
+  as a calendar year, a household situation included, and a survivor base
+  stored for such a period mixes the record there.
 - A record's result does not depend on another person's inputs. A branch
   that stores, after calculating, a data-year input or an input the checks
   skipped checks it; a root keeps results already calculated, as core does
@@ -38,6 +38,11 @@ dataset routes. These household-situation tests check what neither can:
 - A multi-year retirement total, which Core pays without the retirement base
   formula, is refused in any year it touches with the switch on, and beside
   data-year inputs.
+- A record the projection does not cover grows from its data-year amount by
+  the average retired-worker benefit, reading SSA's December averages before
+  CBO's projected ones and from the parameter tree it is given, and raises
+  for a December neither series gives, though the tree backdates and carries
+  values past them. One mixed in its data year neither projects nor grows.
 """
 
 from fractions import Fraction
@@ -49,9 +54,11 @@ from policyengine_core.parameters import load_parameter_file
 
 from policyengine_us.tools.social_security.data_year_projection import (
     PROJECTION_OUTPUTS,
+    RETIRED_WORKER_AVERAGES,
     check_reweighting_marker_input,
     data_year_claiming_factor,
     parameter_claiming_factor,
+    retired_worker_average,
 )
 
 PARAMETERS = Path(__file__).resolve().parents[2] / "parameters"
@@ -129,6 +136,7 @@ DATA_YEAR_ONLY = {
     "social_security_retirement_data_year_reported": {2029: 20_000},
 }
 DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
+NOT_GROWN = "nor growth by the average retired-worker benefit covers them"
 WHOLE_NUMBERS = "data-year ages must be nonnegative whole numbers"
 NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_reported"
 
@@ -247,23 +255,6 @@ NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_repo
         ),
         ({"p": DATA_YEAR_ONLY}, False, "must be true to pay"),
         (
-            {"p": {**DATA_YEAR_ONLY, "age": {2029: 61}}},
-            True,
-            "the data-year projection does not cover them",
-        ),
-        (
-            # A mixed record stays on the reported route, which has no public
-            # amount to pay.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_survivors_reported": {2029: 5_000},
-                }
-            },
-            True,
-            "the data-year projection does not cover them",
-        ),
-        (
             {
                 "p": {
                     **DATA_YEAR_ONLY,
@@ -271,19 +262,20 @@ NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_repo
                 }
             },
             True,
-            "the data-year projection does not cover them",
+            NOT_GROWN,
         ),
         (
-            # Paid at 66 in 2024, it cannot have claimed at 70.
+            # A survivor amount in the data year mixes the 2024 retirement
+            # amount, which a year file would store without a data-year
+            # amount: it neither projects nor grows.
             {
                 "p": {
                     **DATA_YEAR_ONLY,
-                    "age": {2029: 66},
-                    "social_security_retirement_claim_age_months": {2029: 840},
+                    "social_security_survivors_reported": {2024: 5_000},
                 }
             },
             True,
-            "the data-year projection does not cover them",
+            NOT_GROWN,
         ),
         (
             {"p": {"social_security_retirement_reported": {2024: 20_000}}},
@@ -385,39 +377,6 @@ NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_repo
             },
             True,
             "calendar-year input in 2029",
-        ),
-        (
-            # A final survivor override, with its reported twin at zero.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_survivors": {2029: 5_000},
-                    "social_security_survivors_reported": {2029: 0},
-                }
-            },
-            True,
-            "the data-year projection does not cover them",
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_survivors_source": {2029: "history"},
-                }
-            },
-            True,
-            "the data-year projection does not cover them",
-        ),
-        (
-            # A stored sibling base pays with no reported amount: mixed.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_survivors_base": {2029: 5_000},
-                }
-            },
-            True,
-            "the data-year projection does not cover them",
         ),
         (
             # Zero is the routing sentinel: no tolerance crosses it, either way.
@@ -524,10 +483,8 @@ NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_repo
         "negative_year",
         "negative_data_year_age",
         "switch_off",
-        "not_projected",
-        "mixed_in_data_year_form",
         "data_year_after_scoring_year",
-        "claim_age_after_data_year_age",
+        "mixed_in_the_data_year",
         "covered_without_data_year",
         "birth_year_in_a_projected_year",
         "entitlement_year_in_a_projected_year",
@@ -538,9 +495,6 @@ NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_repo
         "data_year_age_in_the_scoring_year",
         "data_year_age_without_year",
         "partially_aged_record_with_first_cola_year",
-        "final_survivor_override",
-        "calculated_survivor_source",
-        "stored_survivor_base",
         "data_year_amount_zero_status_changed",
         "fractional_negative_data_year_age",
         "fractional_data_year",
@@ -567,6 +521,167 @@ def test_inconsistent_or_unpayable_data_year_inputs_fail(
         simulation = Simulation(situation=situation)
     with pytest.raises(ValueError, match=message):
         simulation.calculate("social_security_retirement", 2029)
+
+
+# SSA's average monthly retired-worker benefit for December 2023 and CBO's
+# projection for December 2028: a 2024 amount grows by their ratio into 2029.
+GROWN_2024_TO_2029 = 20_000 * 2_313 / 1_905.31
+GROWN = "social_security_retirement_grown_from_data_year"
+PROJECTED = "social_security_retirement_projected_from_data_year"
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"age": {2029: 61}},
+        # Mixed in the scoring year: a survivor amount, a final survivor
+        # override with its reported twin at zero, a calculated survivor
+        # source, or a stored survivor base.
+        {"social_security_survivors_reported": {2029: 5_000}},
+        {
+            "social_security_survivors": {2029: 5_000},
+            "social_security_survivors_reported": {2029: 0},
+        },
+        {"social_security_survivors_source": {2029: "history"}},
+        {"social_security_survivors_base": {2029: 5_000}},
+        # Paid at 66 in 2024, it cannot have claimed at 70.
+        {
+            "age": {2029: 66},
+            "social_security_retirement_claim_age_months": {2029: 840},
+        },
+    ],
+    ids=[
+        "under_62",
+        "mixed_survivor_amount",
+        "final_survivor_override",
+        "calculated_survivor_source",
+        "stored_survivor_base",
+        "claim_age_after_data_year_age",
+    ],
+)
+def test_a_record_the_projection_does_not_cover_grows_by_the_average_benefit(
+    inputs, switched_system
+):
+    """Stored only in data-year form, a record outside Stage 1 grows from
+    its data-year amount by the average retired-worker benefit, from December
+    of the year before its data year to December of the year before the
+    scoring year, rather than raising."""
+    from policyengine_us import Simulation
+
+    people = {"p": {"age": {2029: 70}, **DATA_YEAR_ONLY, **inputs}}
+    simulation = Simulation(
+        situation=situation(people), tax_benefit_system=switched_system
+    )
+    assert simulation.calculate(PROJECTED, 2029).tolist() == [False]
+    assert simulation.calculate(GROWN, 2029).tolist() == [True]
+    for name in ("social_security_retirement_grown", "social_security_retirement"):
+        assert simulation.calculate(name, 2029)[0] == pytest.approx(
+            GROWN_2024_TO_2029, abs=0.01
+        )
+
+
+def _average_tree(cbo_december_2028=None):
+    """The two average series, cloned from the default tree, under a root
+    holding only them; optionally with CBO's December 2028 average changed."""
+    from types import SimpleNamespace
+
+    from policyengine_us.system import system
+
+    root = {}
+    for path in RETIRED_WORKER_AVERAGES:
+        series = system.parameters.get_child(path).clone()
+        if cbo_december_2028 is not None and ".cbo." in path:
+            series.update(period="year:2028", value=cbo_december_2028)
+        *nodes, leaf = path.split(".")
+        node = root
+        for name in nodes:
+            node = node.setdefault(name, {})
+        node[leaf] = series
+
+    def namespace(node):
+        if not isinstance(node, dict):
+            return node
+        return SimpleNamespace(**{k: namespace(v) for k, v in node.items()})
+
+    return namespace(root)
+
+
+def test_the_average_benefit_reads_ssa_then_cbo_from_the_tree_given():
+    """SSA's December 2025 average (2,071.30) takes precedence over CBO's
+    projection for that December (2,072); CBO's gives later Decembers, and a
+    changed value in the tree is the one read."""
+    tree = _average_tree()
+    assert retired_worker_average(tree, 2022) == 1_825.14
+    assert retired_worker_average(tree, 2025) == 2_071.30
+    assert retired_worker_average(tree, 2026) == 2_161
+    assert retired_worker_average(tree, 2036) == 3_047
+    assert retired_worker_average(_average_tree(2_400), 2028) == 2_400
+
+
+@pytest.mark.parametrize("year", [2015, 2021, 2037, 2050])
+def test_the_average_benefit_raises_for_a_december_neither_series_gives(year):
+    """The tree answers for these years too: core backdates a series' first
+    value to 2015 and carries its last value forward. Neither is a December
+    average, so the read raises."""
+    tree = _average_tree()
+    with pytest.raises(ValueError, match=f"not given for December {year}"):
+        retired_worker_average(tree, year)
+
+
+@pytest.mark.parametrize(
+    "period, data_year, expected",
+    [
+        # d = t reads no average, even past CBO's last December.
+        (2045, 2045, 20_000),
+        # SSA's December 2024 average (1,975.34) to CBO's December 2028
+        # (2,313).
+        (2029, 2025, 20_000 * 2_313 / 1_975.34),
+        # SSA's December 2023 (1,905.31) to SSA's December 2025 (2,071.30).
+        (2026, 2024, 20_000 * 2_071.30 / 1_905.31),
+        # To CBO's last December, 2036 (3,047).
+        (2037, 2024, 20_000 * 3_047 / 1_905.31),
+    ],
+    ids=["same_year_past_cbo", "from_2025", "into_2026", "into_2037"],
+)
+def test_a_record_grows_between_the_decembers_before_its_data_and_scoring_years(
+    period, data_year, expected, switched_system
+):
+    from policyengine_us import Simulation
+
+    record = {
+        "age": {period: 61},
+        "social_security_retirement_data_year": {period: data_year},
+        "social_security_retirement_data_year_reported": {period: 20_000},
+    }
+    simulation = Simulation(
+        situation={"people": {"p": record}, "households": {"h": {"members": ["p"]}}},
+        tax_benefit_system=switched_system,
+    )
+    assert simulation.calculate(GROWN, period).tolist() == [True]
+    assert simulation.calculate("social_security_retirement_grown", period)[
+        0
+    ] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "period, data_year, december", [(2038, 2024, 2037), (2029, 2022, 2021)]
+)
+def test_growth_raises_for_a_december_neither_series_gives(
+    period, data_year, december, switched_system
+):
+    from policyengine_us import Simulation
+
+    record = {
+        "age": {period: 61},
+        "social_security_retirement_data_year": {period: data_year},
+        "social_security_retirement_data_year_reported": {period: 20_000},
+    }
+    simulation = Simulation(
+        situation={"people": {"p": record}, "households": {"h": {"members": ["p"]}}},
+        tax_benefit_system=switched_system,
+    )
+    with pytest.raises(ValueError, match=f"not given for December {december}"):
+        simulation.calculate("social_security_retirement", period)
 
 
 DATE_INPUTS = (
@@ -877,25 +992,32 @@ def test_no_run_projects_into_a_period_that_is_not_a_calendar_year(
         simulation.calculate("social_security_retirement", ROLLING)
 
 
+@pytest.mark.parametrize(
+    "inputs",
+    ({}, {"social_security_retirement_reported": {2024: 20_000}}),
+    ids=("data_year_form_only", "both_forms"),
+)
 def test_a_sibling_base_stored_for_a_rolling_year_mixes_the_record(
-    switched_system,
+    inputs, switched_system
 ):
     """Core pays a survivor base stored for the twelve months from July 2026
-    for that period, so the record is mixed there and stays on the reported
-    route, which has no amount to pay for a record stored only in data-year
-    form. (The baseline YAML case for this period checks the same record
-    stored in both forms, which the reported route pays.)"""
+    for that period, so the record is mixed there and Stage 1 does not
+    project it. Its data-year amount would grow by the average
+    retired-worker benefit instead, which is for calendar years too, so the
+    request raises, in either form."""
     from policyengine_us import Simulation
 
     simulation = Simulation(
         situation=situation(
-            {"p": stored_for_2026(social_security_survivors_base={ROLLING: 5_000})}
+            {
+                "p": stored_for_2026(
+                    social_security_survivors_base={ROLLING: 5_000}, **inputs
+                )
+            }
         ),
         tax_benefit_system=switched_system,
     )
-    with pytest.raises(
-        ValueError, match="the data-year projection does not cover them"
-    ):
+    with pytest.raises(ValueError, match="which is not a calendar year"):
         simulation.calculate("social_security_retirement", ROLLING)
 
 
@@ -1041,7 +1163,9 @@ def test_a_branch_rechecks_inputs_the_checks_skipped(switched_system):
     survivor = simulation.get_branch("survivor")
     survivor.set_input("social_security_survivors", 2024, np.array([5_000.0]))
     assert not survivor.calculate(projected, 2029)[0]
-    with pytest.raises(ValueError, match="the data-year projection does not cover"):
+    # Mixed in the data year, it does not grow either.
+    assert not survivor.calculate(GROWN, 2029)[0]
+    with pytest.raises(ValueError, match=NOT_GROWN):
         survivor.calculate("social_security_retirement", 2029)
 
     # The amount stored for the data year differs from the one for 2029.
@@ -1151,7 +1275,8 @@ def test_a_branch_rechecks_a_multi_year_total_after_storing_data_year_inputs():
 
 class _RecordingPerson:
     """Records the variables a formula reads, in order, and answers each with
-    an array for two records on the reported route."""
+    an array for three records on the reported route: projected, grown and
+    neither."""
 
     def __init__(self):
         self.reads = []
@@ -1163,10 +1288,12 @@ class _RecordingPerson:
 
         self.reads.append(name)
         if name.endswith("_source"):
-            return np.array([SocialSecurityBenefitSource.reported] * 2, dtype=object)
+            return np.array([SocialSecurityBenefitSource.reported] * 3, dtype=object)
         if name.endswith("_projected_from_data_year"):
-            return np.array([True, False])
-        return np.full(2, 2.0)
+            return np.array([True, False, False])
+        if name.endswith("_grown_from_data_year"):
+            return np.array([False, True, False])
+        return np.full(3, 2.0)
 
 
 def _switch_parameters(on):
@@ -1215,9 +1342,9 @@ def test_the_benefit_levers_read_their_inputs_in_one_order(component):
 def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     """With the switch off, the retirement benefit reads what the others
     read, in the same order. With it on, it reads whether each record is
-    projected right after the PIA-ratio factor, and applies the factor only
-    to records that are not: 2 x 2 x 2 x 2 x 2 for the second record, and one
-    factor less for the first."""
+    projected or grown right after the PIA-ratio factor, and applies the
+    factor only to records that are neither: 2 x 2 x 2 x 2 x 2 for the third
+    record, and one factor less for the first two."""
     from policyengine_us.variables.gov.ssa.ss.social_security_retirement import (
         social_security_retirement,
     )
@@ -1226,9 +1353,16 @@ def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     benefit = social_security_retirement.formula(
         person, 2026, _switch_parameters(switch)
     )
-    extra = ("social_security_retirement_projected_from_data_year",) if switch else ()
+    extra = (
+        (
+            "social_security_retirement_projected_from_data_year",
+            "social_security_retirement_grown_from_data_year",
+        )
+        if switch
+        else ()
+    )
     assert person.reads == _lever_reads("retirement", extra)
-    assert list(benefit) == ([16.0, 32.0] if switch else [32.0, 32.0])
+    assert list(benefit) == ([16.0, 16.0, 32.0] if switch else [32.0] * 3)
 
 
 def _household(people, switch, switched_system):
@@ -1481,7 +1615,7 @@ def test_a_claim_up_to_the_last_month_of_the_year_of_age_is_covered(
     """A record aged 62 in whole years is at most 62 years and 11 months
     old, 755 months, so a supplied claim at 755 months can have been made
     and the record is projected. One at 756 months cannot, so the record is
-    not covered and, stored only in data-year form, raises."""
+    not covered and grows by the average retired-worker benefit instead."""
     people = {
         "p": {
             **DATA_YEAR_ONLY,
@@ -1495,8 +1629,10 @@ def test_a_claim_up_to_the_last_month_of_the_year_of_age_is_covered(
             "social_security_retirement_projected_from_data_year", 2029
         ).tolist() == [True]
     else:
-        with pytest.raises(ValueError, match="does not cover them"):
-            simulation.calculate("social_security_retirement", 2029)
+        assert simulation.calculate(GROWN, 2029).tolist() == [True]
+        assert simulation.calculate("social_security_retirement", 2029)[
+            0
+        ] == pytest.approx(GROWN_2024_TO_2029, abs=0.01)
 
 
 PROJECTION_OUTPUT = "an output of the Social Security"

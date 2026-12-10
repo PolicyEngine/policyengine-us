@@ -83,13 +83,38 @@
         social_security_retirement_claim_age_months: 744
         social_security_retirement_reported: {2024: 20_000}
         social_security_retirement_data_year: 2024
+      grown_both_forms:
+        # The reported-route record with a data-year amount and a supplied
+        # eligibility year, which Stage 1 does not cover, so it grows by the
+        # average retired-worker benefit. Its age advances with the years, so
+        # the eligibility year it carries stays its own. On the reported
+        # route the lever would infer the factor above from its public amount.
+        age: 66
+        social_security_retirement_data_year_age: 61
+        social_security_retirement_worker_eligibility_year: 2025
+        social_security_retirement_claim_age_months: 744
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      grown_data_year_form:
+        # The same record with no public amount for the lever to read.
+        age: 66
+        social_security_retirement_data_year_age: 61
+        social_security_retirement_worker_eligibility_year: 2025
+        social_security_retirement_claim_age_months: 744
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
   output:
-    social_security_retirement_projected_from_data_year: [true, false]
+    social_security_retirement_projected_from_data_year: [true, false, false, false]
+    social_security_retirement_grown_from_data_year: [false, false, true, true]
     # The projected amount already follows the PIA formula path, so the
-    # lever's inference does not run for it. The reported-route factor is the
-    # model's own value, not an independent calculation; the case checks only
-    # that it differs from 1.
-    social_security_retirement_pia_ratio_factor: [1, 1.0218]
+    # lever's inference does not run for it, nor for a grown record, which
+    # would otherwise get a factor in one form and none in the other. The
+    # reported-route factor is the model's own value, not an independent
+    # calculation; the case checks only that it differs from 1.
+    social_security_retirement_pia_ratio_factor: [1, 1.0218, 1, 1]
+    # Both grown records: 20,000 x 2,313 / 1,905.31, whatever the form.
+    social_security_retirement_grown: [0, 0, 24_279.51, 24_279.51]
 
 - name: The PIA-ratio lever does not run for a record the projection pays
   period: 2029
@@ -151,7 +176,7 @@
   output:
     social_security_retirement: [22_791.38, 21_502.68, 22_155.20, 24_613.62]
 
-- name: A COLA change applies to the projected benefit
+- name: A COLA change applies once to the projected and the grown benefit
   period: 2029
   absolute_error_margin: 0.01
   input:
@@ -172,11 +197,21 @@
         age: 70
         social_security_retirement_data_year: 2024
         social_security_retirement_data_year_reported: 20_000
+      grown:
+        # Mixed in 2029, so it grows by the average retired-worker benefit,
+        # which the COLA lever does not move.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_survivors_reported: 5_000
   output:
     # (1.046 / 1.036) x (1.035 / 1.025) x (1.033 / 1.023) for the January
     # 2027, 2028 and 2029 COLAs.
-    social_security_retirement_joint_cola_factor: [1, 1.0294686, 1.0294686]
-    social_security_retirement: [24_544.56, 23_839.13, 25_338.95]
+    social_security_retirement_joint_cola_factor:
+      [1, 1.0294686, 1.0294686, 1.0294686]
+    # Grown: 20,000 x 2,313 / 1,905.31 = 24,279.51, before the lever.
+    social_security_retirement_grown: [0, 0, 0, 24_279.51]
+    social_security_retirement: [24_544.56, 23_839.13, 25_338.95, 24_995.00]
 
 - name: The payable share applies to the projected benefit
   period: 2029

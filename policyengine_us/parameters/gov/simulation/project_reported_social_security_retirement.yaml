@@ -10,16 +10,21 @@ description: PolicyEngine projects each covered reported Social Security retirem
 # claiming factor of the scoring year. The age in the data year is
 # social_security_retirement_data_year_age where supplied and the age in the
 # scoring year otherwise, since projected-year files hold ages fixed. Records
-# the projection does not cover stay on the reported route, among them mixed
-# records: any survivor, dependent or disability benefit in the scoring year,
-# or in the data year where the dataset holds it. A dataset that holds the data
+# the projection does not cover, among them mixed records (any survivor,
+# dependent or disability benefit in the scoring year, or in the data year
+# where the dataset holds it), grow from a positive data-year amount by the
+# average monthly retired-worker benefit, from December of the year before the
+# data year to December of the year before the scoring year (SSA's actuals,
+# then CBO's projection, through December 2036), unless mixed in the data
+# year. Those, and records without a data-year amount, stay on the reported
+# route with per-capita growth. A dataset that holds the data
 # year can store a covered record in both forms, which the both-forms check
 # accepts under either setting. A standalone year file for a later year must
 # store each covered record in one form: data-year form needs this switch on, a
 # public amount needs it off. With this switch on, a dataset run that projects
-# a record from an earlier data year needs projected_year_reweighted set by an
-# input for the scoring year, which extension never adds to the years it
-# generates, and a final override of the public amount that a dataset stores
+# or grows a record from an earlier data year needs projected_year_reweighted
+# set by an input for the scoring year, which extension never adds to the years
+# it generates, and a final override of the public amount that a dataset stores
 # fails for a year in which this is on, whether it is on as the dataset loads
 # or turned on later. Whatever the setting, a record from an earlier data year
 # whose cohort moves must not carry a calendar-year input, birth_year other

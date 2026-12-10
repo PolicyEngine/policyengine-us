@@ -50,6 +50,8 @@ CALCULATED_BENEFIT_LEAVES = frozenset(
         "social_security_retirement_projected_from_data_year",
         "social_security_retirement_data_year_pia",
         "social_security_retirement_projection_assumed_claim_age",
+        "social_security_retirement_grown",
+        "social_security_retirement_grown_from_data_year",
     }
 )
 CALCULATED_TAX_LEAVES = frozenset(

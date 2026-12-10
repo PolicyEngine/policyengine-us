@@ -3,8 +3,9 @@
 Dataset compatibility for the projection, which household situations and
 YAML cases cannot reach:
 
-- The same records give the same amounts on every route into the model: a
-  household situation, a dataset extended from its data year, a year file
+- The same records, among them one aged 61 that Stage 1 does not cover and
+  that grows by the average retired-worker benefit, give the same amounts on
+  every route into the model: a household situation, a dataset extended from its data year, a year file
   for the scoring year that holds only the data-year inputs, a multi-year
   dataset whose years share one schema (as an annual-family loader requires:
   the same columns and IDs every year, the reweighting marker false in the
@@ -68,6 +69,16 @@ DATA_YEAR_COLUMNS = {
 }
 PUBLIC = {"social_security_retirement": [20_000.0] * len(AGES)}
 REPORTED = {"social_security_retirement_reported": [20_000.0] * len(AGES)}
+# The route test adds a record aged 61, which Stage 1 does not cover: it grows
+# by the average retired-worker benefit, 20,000 x 2,071.30 / 1,905.31 (SSA's
+# December 2025 over December 2023 averages) into 2026.
+ROUTE_AGES = [*AGES, 61]
+ROUTE_EXPECTED_2026 = [*EXPECTED_2026, 21_742.39]
+ROUTE_DATA_YEAR_COLUMNS = {
+    "social_security_retirement_data_year": [2024] * len(ROUTE_AGES),
+    "social_security_retirement_data_year_reported": [20_000.0] * len(ROUTE_AGES),
+}
+ROUTE_PUBLIC = {"social_security_retirement": [20_000.0] * len(ROUTE_AGES)}
 
 
 def switch_on():
@@ -217,27 +228,34 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     # its data-year inputs. Extension uprates the public amount and carries
     # the data-year amount unchanged; the projection starts from the latter.
     extended = extend_single_year_dataset(
-        single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}),
+        single_year(2024, {**ROUTE_PUBLIC, **ROUTE_DATA_YEAR_COLUMNS}, ages=ROUTE_AGES),
         end_year=2026,
         system=system,
     )
     sim = Microsimulation(dataset=extended, tax_benefit_system=switched_system)
     # Extended years are not reweighted, so extension never marks them; the
     # test marks 2026 here, as a reweighted year file would.
-    sim.set_input("projected_year_reweighted", 2026, np.ones(len(AGES), dtype=bool))
+    sim.set_input(
+        "projected_year_reweighted", 2026, np.ones(len(ROUTE_AGES), dtype=bool)
+    )
     assert list(values(sim, "social_security_retirement_data_year_reported", 2026)) == [
         20_000
-    ] * len(AGES)
+    ] * len(ROUTE_AGES)
     assert values(sim, "social_security_retirement", 2024) == pytest.approx(
-        [20_000] * len(AGES), abs=0.01
+        [20_000] * len(ROUTE_AGES), abs=0.01
     )
-    assert all(values(sim, "social_security_retirement_projected_from_data_year", 2026))
+    assert list(
+        values(sim, "social_security_retirement_projected_from_data_year", 2026)
+    ) == [True] * len(AGES) + [False]
+    assert list(
+        values(sim, "social_security_retirement_grown_from_data_year", 2026)
+    ) == [False] * len(AGES) + [True]
     # The public amount moved with per-capita growth, so a projection that
     # started from it would not match the independent values.
     reported_2026 = values(sim, "social_security_retirement_reported", 2026)
     assert all(reported_2026 > 20_000 + 1)
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
-        EXPECTED_2026, abs=0.01
+        ROUTE_EXPECTED_2026, abs=0.01
     )
     del sim
     gc.collect()
@@ -245,12 +263,14 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     # A year file for 2026 holds no input for earlier years, so it carries
     # only the data-year inputs.
     sim = Microsimulation(
-        dataset=single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+        dataset=single_year(
+            2026, ROUTE_DATA_YEAR_COLUMNS, reweighted=True, ages=ROUTE_AGES
+        ),
         tax_benefit_system=switched_system,
         dataset_end_year=2026,
     )
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
-        EXPECTED_2026, abs=0.01
+        ROUTE_EXPECTED_2026, abs=0.01
     )
     # Core reads a year from January 15 from the calendar year's key, and
     # judges it as 2026: once 2026 is calculated it returns 2026's amounts
@@ -259,7 +279,7 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     alias = sim.calculate(
         "social_security_retirement", "year:2026-01-15", use_weights=False
     )
-    assert np.asarray(alias) == pytest.approx(EXPECTED_2026, abs=0.01)
+    assert np.asarray(alias) == pytest.approx(ROUTE_EXPECTED_2026, abs=0.01)
     del sim
     gc.collect()
 
@@ -272,14 +292,14 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
                     "social_security_retirement_data_year": {2026: 2024},
                     "social_security_retirement_data_year_reported": {2026: 20_000},
                 }
-                for i, age in enumerate(AGES)
+                for i, age in enumerate(ROUTE_AGES)
             },
-            "households": {"h": {"members": [f"p{i}" for i in range(len(AGES))]}},
+            "households": {"h": {"members": [f"p{i}" for i in range(len(ROUTE_AGES))]}},
         },
         tax_benefit_system=switched_system,
     )
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
-        EXPECTED_2026, abs=0.01
+        ROUTE_EXPECTED_2026, abs=0.01
     )
     del sim
     gc.collect()
@@ -297,10 +317,12 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
                 single_year(
                     year,
                     {
-                        "social_security_retirement_reported": [amount] * len(AGES),
-                        **DATA_YEAR_COLUMNS,
+                        "social_security_retirement_reported": [amount]
+                        * len(ROUTE_AGES),
+                        **ROUTE_DATA_YEAR_COLUMNS,
                     },
                     reweighted=year > 2024,
+                    ages=ROUTE_AGES,
                 )
                 for year, amount in (
                     (2024, 20_000.0),
@@ -316,16 +338,24 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     def sparse():
         return USMultiYearDataset(
             datasets=[
-                single_year(2024, {**PUBLIC, **DATA_YEAR_COLUMNS}),
-                single_year(2025, DATA_YEAR_COLUMNS, reweighted=True),
-                single_year(2026, DATA_YEAR_COLUMNS, reweighted=True),
+                single_year(
+                    2024,
+                    {**ROUTE_PUBLIC, **ROUTE_DATA_YEAR_COLUMNS},
+                    ages=ROUTE_AGES,
+                ),
+                single_year(
+                    2025, ROUTE_DATA_YEAR_COLUMNS, reweighted=True, ages=ROUTE_AGES
+                ),
+                single_year(
+                    2026, ROUTE_DATA_YEAR_COLUMNS, reweighted=True, ages=ROUTE_AGES
+                ),
             ]
         )
 
     for dataset in (same_schema, sparse):
         sim = Microsimulation(dataset=dataset(), tax_benefit_system=switched_system)
         assert values(sim, "social_security_retirement", 2026) == pytest.approx(
-            EXPECTED_2026, abs=0.01
+            ROUTE_EXPECTED_2026, abs=0.01
         ), dataset.__name__
         del sim
         gc.collect()
@@ -334,7 +364,7 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     # sparse one its 2024 amount grown as extension grows it.
     sim = Microsimulation(dataset=same_schema())
     assert values(sim, "social_security_retirement", 2026) == pytest.approx(
-        [22_000] * len(AGES), abs=0.01
+        [22_000] * len(ROUTE_AGES), abs=0.01
     )
     del sim
     gc.collect()

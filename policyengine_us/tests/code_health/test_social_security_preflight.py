@@ -99,6 +99,8 @@ def test_reported_columns_are_not_migrated_again(tmp_path):
         "social_security_retirement_projected_from_data_year",
         "social_security_retirement_data_year_pia",
         "social_security_retirement_projection_assumed_claim_age",
+        "social_security_retirement_grown",
+        "social_security_retirement_grown_from_data_year",
         "employee_social_security_tax",
         "employer_social_security_tax",
         "self_employment_social_security_tax",
