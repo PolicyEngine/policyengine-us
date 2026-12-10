@@ -1,0 +1,10 @@
+description: New York uses the low-remuneration weekly benefit formula at or below this high-quarter amount under the Unemployment Insurance program.
+values:
+  2026-01-01: 3_575
+metadata:
+  unit: currency-USD
+  period: year
+  label: New York UI low high-quarter remuneration threshold
+  reference:
+    - title: N.Y. Labor Law § 590(5)(a)
+      href: https://www.nysenate.gov/legislation/laws/LAB/590

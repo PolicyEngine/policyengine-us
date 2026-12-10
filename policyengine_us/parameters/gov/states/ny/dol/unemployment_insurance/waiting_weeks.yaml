@@ -1,0 +1,12 @@
+description: New York requires this many unpaid effective weeks before benefit payments begin under the Unemployment Insurance program.
+values:
+  2026-01-01: 1
+metadata:
+  unit: week
+  period: year
+  label: New York UI waiting period
+  reference:
+    - title: N.Y. Labor Law § 590(7)
+      href: https://www.nysenate.gov/legislation/laws/LAB/590
+    - title: NYSDOL Unemployment Insurance Claimant Handbook (TC 320 (11/26))
+      href: https://itswebny.widen.net/s/xdxht67pdh/unemployment-insurance-claimant-handbook#page=20

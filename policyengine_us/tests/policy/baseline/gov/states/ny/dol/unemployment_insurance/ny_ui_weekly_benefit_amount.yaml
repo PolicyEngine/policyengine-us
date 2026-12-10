@@ -1,0 +1,39 @@
+- name: Minimum eligible rate
+  # $3,500 / 25 = $140.
+  period: 2026
+  input: &eligible
+    state_code: NY
+    ny_ui_high_quarter_wages: 3_500
+    ny_ui_base_period_wages: 5_250
+    ny_ui_quarters_with_wages: 2
+  output:
+    ny_ui_weekly_benefit_amount: 140
+- name: Four quarters standard divisor and floor
+  # floor($3,600 / 26) = $138, then the statutory $143 floor.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 3_600
+    ny_ui_base_period_wages: 5_400
+    ny_ui_quarters_with_wages: 4
+  output:
+    ny_ui_weekly_benefit_amount: 143
+- name: Two quarters average two highest and round down
+  # floor((5,200 + 2,600) / 2 / 26) = floor($150) = $150.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 5_200
+    ny_ui_second_high_quarter_wages: 2_600
+    ny_ui_base_period_wages: 7_800
+  output:
+    ny_ui_weekly_benefit_amount: 150
+- name: Maximum rate
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 30_000
+    ny_ui_second_high_quarter_wages: 20_000
+    ny_ui_base_period_wages: 50_000
+  output:
+    ny_ui_weekly_benefit_amount: 869

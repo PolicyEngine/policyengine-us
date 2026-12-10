@@ -1,0 +1,12 @@
+description: New York requires remuneration in at least this many base-period quarters for monetary eligibility under the Unemployment Insurance program.
+values:
+  2026-01-01: 2
+metadata:
+  unit: int
+  period: year
+  label: New York UI minimum quarters with remuneration
+  reference:
+    - title: N.Y. Labor Law § 527(1)(d)
+      href: https://www.nysenate.gov/legislation/laws/LAB/527
+    - title: NYSDOL How Your Weekly Unemployment Insurance Payment is Calculated
+      href: https://dol.ny.gov/services/ui/pfg/mdl/calculation

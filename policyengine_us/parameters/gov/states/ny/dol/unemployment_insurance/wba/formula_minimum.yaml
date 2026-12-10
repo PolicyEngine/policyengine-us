@@ -1,0 +1,10 @@
+description: New York floors the weekly benefit amount at this amount when high-quarter remuneration exceeds the low-remuneration threshold under the Unemployment Insurance program.
+values:
+  2026-01-01: 143
+metadata:
+  unit: currency-USD
+  period: week
+  label: New York UI formula minimum weekly benefit amount
+  reference:
+    - title: N.Y. Labor Law § 590(5)(a)
+      href: https://www.nysenate.gov/legislation/laws/LAB/590

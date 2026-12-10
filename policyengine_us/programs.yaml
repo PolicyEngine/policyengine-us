@@ -2760,15 +2760,15 @@ programs:
     parameter_prefix: gov.states.ny.nyserda.drive_clean
 
   - id: ny_ui
-    name: New York Unemployment Insurance
+    name: New York UI
     full_name: New York Unemployment Insurance
     category: Benefits
     agency: New York State Department of Labor
-    status: partial
+    status: complete
     coverage: NY
     variable: ny_ui
     parameter_prefix: gov.states.ny.dol.unemployment_insurance
-    verified_years: "2025-2026"
+    verified_years: "2026"
 
   - id: ok_ui
     name: Oklahoma UI

@@ -1,0 +1,12 @@
+description: New York requires base-period remuneration of at least this multiple of high-quarter remuneration for monetary eligibility under the Unemployment Insurance program.
+values:
+  2026-01-01: 1.5
+metadata:
+  unit: /1
+  period: year
+  label: New York UI base-period remuneration multiple
+  reference:
+    - title: N.Y. Labor Law § 527(1)(d)
+      href: https://www.nysenate.gov/legislation/laws/LAB/527
+    - title: NYSDOL How Your Weekly Unemployment Insurance Payment is Calculated
+      href: https://dol.ny.gov/services/ui/pfg/mdl/calculation

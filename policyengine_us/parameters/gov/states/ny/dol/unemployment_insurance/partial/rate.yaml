@@ -1,0 +1,12 @@
+description: New York sets the proportional partial benefit credit at this share of the weekly benefit rate under the Unemployment Insurance program.
+values:
+  2026-01-01: 0.5
+metadata:
+  unit: /1
+  period: year
+  label: New York UI partial benefit credit rate
+  reference:
+    - title: N.Y. Labor Law § 525
+      href: https://www.nysenate.gov/legislation/laws/LAB/525
+    - title: "NYSDOL Unemployment Insurance Claimant Handbook (TC 320 (11/26)) #page 27-29"
+      href: https://itswebny.widen.net/s/xdxht67pdh/unemployment-insurance-claimant-handbook#page=27
