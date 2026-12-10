@@ -25,24 +25,27 @@ class ct_ui_dependent_allowance(Variable):
     under 18, under 21 and a full-time student (is_full_time_student), or
     disabled, and is the claimant's child, stepchild or a person to whom the
     claimant stands in loco parentis.
-    ct_ui_claimant_in_loco_parentis marks the last, whatever the person's
-    parent ids name. Otherwise parent_1_id and parent_2_id decide: they name
-    natural, adoptive and step parents alike, and 0 means unknown. A
-    dependent is a child or stepchild when either id names the head or
-    spouse. It is not when its two ids name two other parents; when it
-    carries a parent id of the head or spouse, which makes it a filer's
-    sibling or half-sibling; or when an id names a tax-unit member whose own
-    parent_1_id or parent_2_id names the head or spouse, which makes it the
-    filers' grandchild. Any other dependent, with one id or none, is treated
-    as a child when younger than the older of the head and spouse and not
-    marked as a parent or grandparent of either
+    ct_ui_in_loco_parentis_claimant_id covers the last: when it names the
+    head or spouse, only that person counts the child, whatever the child's
+    parent ids name; an id that names neither credits no one and leaves the
+    child to its parent ids. Otherwise parent_1_id and parent_2_id decide:
+    they name natural, adoptive and step parents alike, and 0 means unknown.
+    A dependent is a child or stepchild when either id names the head or
+    spouse. A dependent whose ids name neither is not treated as a child
+    when its two ids name two other parents; when it carries a parent id of
+    the head or spouse, which makes it a filer's sibling or half-sibling; or
+    when an id names another tax-unit member, such as a filer's child
+    (making it the filers' grandchild), a filer's sibling (a niece or
+    nephew) or the claimant's dependent partner. Any other dependent, with
+    one id or none, is treated as a child when younger than the older of the
+    head and spouse and not marked as a parent or grandparent of either
     (is_parent_of_filer_or_spouse, is_grandparent_of_filer_or_spouse). So a
-    single mother's child whose only id names the absent father counts, and
-    so does one whose only id names a live-in father who is her tax
-    dependent. The fallback still counts a younger dependent who is not a
-    child, such as a grandchild, niece or nephew, whose ids are incomplete
-    and pass these tests; supply both parent ids to exclude such a
-    dependent.
+    single mother's child whose only id names the absent father counts, but
+    one whose id names a live-in father who is her tax dependent counts only
+    when its other id names her. The fallback still counts a younger
+    dependent who is not a child, such as a niece, nephew or grandchild, who
+    has no ids or whose only id names someone outside the tax unit; supply
+    both parent ids, where the dependent has two parents, to exclude it.
 
     Nonworking spouse. § 31-234 pays the allowance for a "nonworking spouse,
     as defined by regulation". Regs., Conn. State Agencies § 31-222-15
@@ -74,9 +77,11 @@ class ct_ui_dependent_allowance(Variable):
     both-spouses rule only to a week in which both receive benefits, but the
     model applies it for the whole year whenever both spouses collect, even
     in different weeks, and gives the children to the head rather than to
-    the spouse who is their main support (CT DOL's claimant FAQ: "The
-    dependent allowance is awarded to the spouse who is the main, or only,
-    support"); and is_disabled stands in for § 31-234's handicapped child.
+    the spouse who is their main support, except a child whose
+    ct_ui_in_loco_parentis_claimant_id names the spouse (CT DOL's claimant
+    FAQ: "The dependent allowance is awarded to the spouse who is the main,
+    or only, support"); and is_disabled stands in for § 31-234's handicapped
+    child.
     Household facts are read for the period, not at the start of the benefit
     year.
     """
@@ -108,7 +113,8 @@ class ct_ui_dependent_allowance(Variable):
         # § 31-234 counts the claimant's "children or stepchildren", and
         # Vaccarella v. Fusari reads "children" to include those to whom the
         # claimant stands in loco parentis, whatever their parent ids name.
-        in_loco_parentis = person("ct_ui_claimant_in_loco_parentis", period)
+        in_loco_parentis_id = person("ct_ui_in_loco_parentis_claimant_id", period)
+        person_id = person("person_id", period)
         # Parent ids name natural, adoptive and step parents, and 0 means
         # unknown, so an id that names the head or spouse marks a child or
         # stepchild of the couple.
@@ -134,37 +140,60 @@ class ct_ui_dependent_allowance(Variable):
                     & (own_id != 0)
                     & ((own_id == parent_1[safe]) | (own_id == parent_2[safe]))
                 )
-        # An id that names a tax-unit member whose own parent id names the
-        # head or spouse identifies a child of the filers as the dependent's
-        # parent, so the dependent is the filers' grandchild. An id that
-        # names any other member, such as a live-in father who is the
-        # claimant's tax dependent, does not block the fallback.
-        names_filers_child = np.where(first >= 0, names_filer[first], False) | np.where(
-            second >= 0, names_filer[second], False
-        )
+        # An id that names a tax-unit member other than the head or spouse
+        # places the dependent's parent in the unit: a filer's child makes it
+        # the filers' grandchild, a filer's sibling a niece or nephew. Such a
+        # dependent is not inferred to be a filer's child; it counts only
+        # through an id that names the head or spouse, or a designation.
+        names_nonfiler_member = np.where(
+            first >= 0, ~head_or_spouse[first], False
+        ) | np.where(second >= 0, ~head_or_spouse[second], False)
         # With one id or none, no parent shared with a filer and no parent who
-        # is a filer's child, a dependent younger than the older filer and not
-        # marked as a filer's parent or grandparent stands in for a child.
+        # is another tax-unit member, a dependent younger than the older filer
+        # and not marked as a filer's parent or grandparent stands in for a
+        # child.
         filer_age = tax_unit.max(where(head_or_spouse, age, 0))
         unlinked_child = (
             ~both_parents_known
             & ~shares_filer_parent
-            & ~names_filers_child
+            & ~names_nonfiler_member
             & (age < filer_age)
             & ~person("is_parent_of_filer_or_spouse", period)
             & ~person("is_grandparent_of_filer_or_spouse", period)
         )
         is_dependent = person("is_tax_unit_dependent", period)
-        claimant_child = is_dependent & (
-            in_loco_parentis | names_filer | unlinked_child
-        )
         student = person("is_full_time_student", period)
-        qualifying_child = claimant_child & (
+        age_eligible = (
             (age < p.age_limit.child)
             | ((age < p.age_limit.student) & student)
             | disabled
         )
-        qualifying_children = tax_unit.sum(qualifying_child)
+        # A designation that names the head or spouse takes the child out of
+        # the shared count and, if the child qualifies, credits it to that
+        # person alone, so the other spouse never counts it. A designation
+        # that names anyone else credits no one and leaves the child to the
+        # parent ids.
+        designation_names_filer = np.zeros(person.count, dtype=bool)
+        designated_children = np.zeros(person.count, dtype=int)
+        for member in group_member_indices(tax_unit):
+            safe = np.maximum(member, 0)
+            valid_designation = (
+                (member >= 0)
+                & is_dependent[safe]
+                & age_eligible[safe]
+                & (in_loco_parentis_id[safe] == person_id)
+                & head_or_spouse
+            )
+            designated_children += valid_designation
+            designation_names_filer |= (
+                (member >= 0)
+                & (in_loco_parentis_id == person_id[safe])
+                & head_or_spouse[safe]
+            )
+        claimant_child = (
+            is_dependent & (names_filer | unlinked_child) & ~designation_names_filer
+        )
+        qualifying_children = tax_unit.sum(claimant_child & age_eligible)
         # § 31-234 keys the both-spouses rule to receiving benefits, not to
         # monetary eligibility: a person receives benefits when eligible,
         # unemployed for at least one week and owed a payable weekly benefit.
@@ -177,7 +206,7 @@ class ct_ui_dependent_allowance(Variable):
         # if the head receives benefits, otherwise the spouse.
         head_receives_benefits = tax_unit.sum(is_head & receives_benefits) > 0
         counts_children = is_head | (is_spouse & ~head_receives_benefits)
-        children = where(counts_children, qualifying_children, 0)
+        children = where(counts_children, qualifying_children, 0) + designated_children
 
         # Nonworking spouse. A spouse who also receives benefits does not
         # count; a monetarily eligible spouse who claims nothing can.
