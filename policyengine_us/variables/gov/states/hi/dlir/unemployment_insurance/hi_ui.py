@@ -14,9 +14,11 @@ class hi_ui(Variable):
     so a partial claimant keeps drawing reduced payments past 26 weeks until
     that amount is used up.
 
-    Each set of inputs describes one claim whose benefit year (52 weeks from
-    the week of a new valid claim, HRS § 383-1) the simulated calendar year
-    covers. The claim starts from the full maximum benefit amount, with the
+    Each set of inputs describes one claim whose benefit year the simulated
+    calendar year covers. Under HRS § 383-1 a benefit year begins on the
+    first day of the week a new valid claim is filed and normally lasts 52
+    weeks; it lasts 53 weeks if filing would overlap any quarter of the base
+    year of a previously filed new claim. The claim starts from the full maximum benefit amount, with the
     same weekly earnings in every week claimed. weeks_unemployed counts the
     otherwise eligible weeks of unemployment, as § 383-1 defines it, claimed
     in that benefit year, waiting week included. A benefit year that crosses
@@ -46,14 +48,17 @@ class hi_ui(Variable):
     Extended Benefits, training extensions and work sharing; liable interstate
     claims, which Hawaii pays to claimants who move to another state (the
     model computes Hawaii UI only for households in Hawaii), and combined
-    wages from other states; and the 2020-2021 emergency waiver of the waiting
-    week. The Governor's supplementary proclamation of March 16, 2020 and
-    Executive Order 20-02 of March 29, 2020 waived it for otherwise eligible
-    claimants on claims beginning March 1, 2020, and DLIR reinstated it for
-    regular-claim certifications filed from September 11, 2021. Historical
-    results for claims under that waiver overstate the waiting week: they
-    withhold one week of benefits that Hawaii paid, unless the claim reaches
-    the 26-times dollar maximum either way.
+    wages from other states; special employment coverage rules, including
+    the maritime rule in HRS § 383-3; and the 2020-2021 emergency waiver of
+    the waiting week. Under the Governor's emergency authority (the
+    supplementary proclamation of March 16, 2020 and Executive Order 20-02),
+    DLIR waived the waiting week for otherwise eligible claimants unemployed
+    as a result of COVID-19, on claims beginning March 1, 2020. In its
+    August 31, 2021 transition notice, DLIR announced that claim
+    certifications under a regular claim starting September 11, 2021 would
+    again be subject to the waiting week. For claims covered by the waiver,
+    the model can understate total benefits by up to one weekly payment,
+    depending on the benefit-year cap.
 
     Microsimulation limitation: the wage inputs (high-quarter and base-period
     wages, quarters with wages, and weekly earnings) default to 0 and are not
@@ -72,6 +77,9 @@ class hi_ui(Variable):
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0024.htm",
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm",
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0001.htm",
+        "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0003.htm",
+        "https://dod.hawaii.gov/hiema/supplementary-proclamation-covid-19/",
+        "https://web.archive.org/web/20250623005634/https://labor.hawaii.gov/state-announces-end-of-all-federal-unemployment-insurance-and-assistance-programs/",
     )
 
     def formula(person, period, parameters):

@@ -6,12 +6,15 @@ values:
   # with benefit years after January 4, 1992, and the value starts with that
   # regime. The rule predates that date: the act carried the waiting-week
   # paragraph forward from the earlier text without change.
-  # Not modeled: the 2020-2021 emergency waiver. The Governor's supplementary
-  # proclamation of March 16, 2020 and Executive Order 20-02 of March 29, 2020
-  # waived the waiting week for otherwise eligible claimants on claims
-  # beginning March 1, 2020, and DLIR reinstated it for regular-claim
-  # certifications filed from September 11, 2021. Historical results for
-  # claims under the waiver overstate the waiting week.
+  # Not modeled: the 2020-2021 emergency waiver. Under the Governor's
+  # emergency authority (the supplementary proclamation of March 16, 2020 and
+  # Executive Order 20-02), DLIR waived the waiting week for otherwise
+  # eligible claimants unemployed as a result of COVID-19, on claims beginning
+  # March 1, 2020. In its August 31, 2021 transition notice, DLIR announced
+  # that claim certifications under a regular claim starting September 11,
+  # 2021 would again be subject to the waiting week. For claims covered by
+  # the waiver, the model can understate total benefits by up to one weekly
+  # payment, depending on the benefit-year cap.
   1992-01-05: 1
 
 metadata:
