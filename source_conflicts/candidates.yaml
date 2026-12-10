@@ -25058,3 +25058,28 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-il:ui-spouse-and-child-allowances
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does an Illinois claimant with both a nonworking spouse and a dependent child receive both dependents' allowances, or only one?
+  sources:
+  - kind: statute
+    citation: 820 ILCS 405/401(I)(C)
+    url: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html
+  - kind: guidance
+    citation: IDES, Claiming Dependents (CLI101L)
+    url: https://ides.illinois.gov/faqs/job-seekers/claiming-dependents-cli101l.html
+  readings:
+    statute: Subsection (I)(C) pays one allowance "in the case of an individual with a nonworking spouse" and another "in the case of an individual with a dependent child or dependent children", each with its own cap on "the total amount payable to the individual with respect to a week". It doesn't say whether a claimant with both receives both.
+    other: IDES tells claimants "You cannot claim both a dependent spouse and dependent children." It doesn't say which allowance a claimant with both receives.
+  example: A claimant with a $500 prior average weekly wage has a $235 weekly benefit, a $45 spouse allowance (9% × $500) and an $87 child allowance (17.3% × $500 = $86.50, rounded up). Paying both gives $367 a week, under both the $748 spouse cap and the $859 child cap for 2026; the IDES rule, as coded, gives $322 ($235 + $87).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/il/ides/unemployment_insurance/il_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12095
+  state: ruled
+  note: The code follows the IDES rule and pays the larger of the two allowances, on the assumption that a claimant with both claims the larger.
