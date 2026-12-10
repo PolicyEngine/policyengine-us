@@ -1,0 +1,12 @@
+description: Whether the model includes Pennsylvania's Medicaid eligibility pathway for people who receive only the State Supplementary Payment.
+values:
+  0001-01-01: false
+  # Pennsylvania SSP payment amounts are modeled from 2026.
+  2026-01-01: true
+
+metadata:
+  unit: bool
+  label: Pennsylvania Medicaid coverage for SSP-only recipients
+  reference:
+    - title: Pennsylvania Medicaid State Plan, Attachment 2.2-A, item 10
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0010%20Attach.%202.2A.pdf#page=21
