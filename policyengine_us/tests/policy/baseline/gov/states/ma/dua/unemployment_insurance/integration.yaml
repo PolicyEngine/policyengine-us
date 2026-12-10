@@ -1,0 +1,131 @@
+# DUA claimant guide example, PDF page 5:
+# https://www.mass.gov/doc/unemployment-benefits-and-free-services-to-help-you-find-a-new-job-p2594-english/download#page=5
+# ceil(($10,000 + $8,840) / 26) = $725; floor($725 / 2) = $362.
+# $34,440 >= $6,300 and 30 × $362 = $10,860. Credit is the lesser
+# of $12,398.40 and $10,860. Thirty weeks are paid after the waiting week.
+- name: DUA guide wage example with the full 30 payable weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        ma_ui_high_quarter_wages: 10_000
+        ma_ui_second_high_quarter_wages: 8_840
+        ma_ui_base_period_wages: 34_440
+        ma_ui_quarters_with_wages: 4
+        weeks_unemployed: 31
+    households:
+      household:
+        members: [claimant]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_monetarily_eligible: true
+        ma_ui_weekly_benefit_amount: 362
+        ma_ui_max_weeks: 30
+        ma_ui_maximum_benefit_amount: 10_860
+        ma_ui: 10_860
+
+# $6,300 meets the minimum. ceil($3,150 / 26) = $122, then $122 / 2
+# = $61. The $1,830 rate multiple is below $2,268. The two $25
+# allowances make a $111 weekly payment, or 2 × $111 after waiting.
+- name: A claimant at the wage minimum with two dependent children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        ma_ui_high_quarter_wages: 1_575
+        ma_ui_second_high_quarter_wages: 1_575
+        ma_ui_base_period_wages: 6_300
+        ma_ui_quarters_with_wages: 4
+        weeks_unemployed: 3
+      child_1:
+        age: 8
+      child_2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [claimant, child_1, child_2]
+    households:
+      household:
+        members: [claimant, child_1, child_2]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_monetarily_eligible: true
+        ma_ui_weekly_benefit_amount: 61
+        ma_ui_dependent_allowance: 50
+        ma_ui_weekly_payable: 111
+        ma_ui_maximum_benefit_amount: 3_330
+        ma_ui: 222
+
+# $14,040 / 26 / 2 = $270. Wages of $24,040 pass both tests.
+# $270 / 3 = $90, so $120 of wages reduce $270 by $30 to $240.
+# DUA worked example: https://www.mass.gov/info-details/working-while-receiving-unemployment-benefits
+# One child adds $25. Five paid weeks × $265 = $1,325.
+- name: Partial unemployment with one dependent child
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 36
+        ma_ui_high_quarter_wages: 7_020
+        ma_ui_second_high_quarter_wages: 7_020
+        ma_ui_base_period_wages: 24_040
+        ma_ui_quarters_with_wages: 4
+        ma_ui_gross_weekly_earnings: 120
+        weeks_unemployed: 6
+      child:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_monetarily_eligible: true
+        ma_ui_weekly_benefit_amount: 270
+        ma_ui_dependent_allowance: 25
+        ma_ui_weekly_payable: 265
+        ma_ui: 1_325
+
+# The partial example above over 40 claimed weeks. min(36% × $24,040,
+# 30 × $270) = $8,100 lasts ceil($8,100 / $240) = 34 weeks, so the
+# maximum is $8,100 + 34 × $25 = $8,950. 39 paid weeks × $265 = $10,335
+# exceed it, so $8,950 is paid. A 30-week limit would have paid $7,950.
+- name: A partial claimant with one child is paid until the credit runs out
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 36
+        ma_ui_high_quarter_wages: 7_020
+        ma_ui_second_high_quarter_wages: 7_020
+        ma_ui_base_period_wages: 24_040
+        ma_ui_quarters_with_wages: 4
+        ma_ui_gross_weekly_earnings: 120
+        weeks_unemployed: 40
+      child:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_monetarily_eligible: true
+        ma_ui_max_weeks: 30
+        ma_ui_weekly_payable: 265
+        ma_ui_maximum_benefit_amount: 8_950
+        ma_ui: 8_950
