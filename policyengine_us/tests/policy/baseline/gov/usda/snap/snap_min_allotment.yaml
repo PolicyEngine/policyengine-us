@@ -53,7 +53,7 @@
     state_code_str: MD
     state_group: CONTIGUOUS_US
   output:
-    snap_min_allotment: 30
+    snap_min_allotment: 20
 
 - name: Below age threshold in 2022, Maryland follows the federal rules 
   period: 2022-01
@@ -73,7 +73,42 @@
     state_code_str: MD
     state_group: CONTIGUOUS_US
   output:
-    snap_min_allotment: 40
+    snap_min_allotment: 22
+
+- name: Maryland raises small positive federal allotments to $50 from age 60
+  period: 2024
+  input:
+    age: [60, 62]
+    state_code: [MD, MD]
+    is_snap_eligible:
+      2024-10: [true, true]
+    snap_expected_contribution:
+      2024-10: [269, 269]
+  output:
+    # USDA's FY2025 COLA memo confirms the federal minimum stayed at $23.
+    # https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-cola-fy25.pdf#page=1
+    # 2024 Laws of Maryland, Chapter 374, changes age 62/$40 to age 60/$50.
+    # https://mgaleg.maryland.gov/2024RS/chapters_noln/Ch_374_sb0035T.pdf#page=2
+    snap_min_allotment:
+      2024-09: [23, 23]
+      2024-10: [23, 23]
+    # The $292 federal maximum minus $269 leaves $23. Maryland adds $27.
+    snap_normal_allotment:
+      2024-10: [50, 50]
+
+- name: Maryland does not supplement a zero federal allotment
+  period: 2024
+  input:
+    age: 60
+    snap_unit_size: 3
+    state_code: MD
+    is_snap_eligible:
+      2024-10: true
+    snap_expected_contribution:
+      2024-10: 1_000
+  output:
+    snap_normal_allotment:
+      2024-10: 0
 
 - name: Before Maryland's supplement took effect, Maryland follows the federal rules
   period: 2016-01

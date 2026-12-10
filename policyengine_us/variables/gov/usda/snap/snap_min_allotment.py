@@ -33,7 +33,7 @@ class snap_min_allotment(Variable):
         )
         min_allotment = eligible * federal_minimum
 
-        # DC, NM, MD and NJ provide separate minimum allotment amounts
+        # DC, NM and NJ provide separate minimum allotment amounts
         state_code = spm_unit.household("state_code_str", period)
 
         p_dc = parameters(period).gov.states.dc.dhs.snap.min_allotment
@@ -41,13 +41,6 @@ class snap_min_allotment(Variable):
             dc_min_allotment = p_dc.amount
             in_dc = state_code == "DC"
             min_allotment = where(in_dc, dc_min_allotment, min_allotment)
-
-        p_md = parameters(period).gov.states.md.usda.snap.min_allotment
-        if p_md.in_effect:
-            md_min_allotment = p_md.amount
-            in_md = state_code == "MD"
-            has_elderly = spm_unit("md_snap_elderly_present", period)
-            min_allotment = where(in_md & has_elderly, md_min_allotment, min_allotment)
 
         p_nj = parameters(period).gov.states.nj.snap
         if p_nj.in_effect:

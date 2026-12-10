@@ -1,6 +1,8 @@
 description: Maryland supplements the Supplemental Nutritional Assistant Program minimum allotment for households that include individuals this age or older. 
 values:
   2016-10-01: 62
+  # 2024 Laws of Maryland, Chapter 374, lowers the age threshold on October 1.
+  2024-10-01: 60
 metadata:
   unit: year
   period: year
@@ -10,3 +12,5 @@ metadata:
       href: https://mgaleg.maryland.gov/2022RS/bills/hb/hb0456T.pdf#page=2
     - title: Md. Code, Hum. Servs. § 5-501 (d)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-501&enactments=false
+    - title: 2024 Laws of Maryland, Chapter 374
+      href: https://mgaleg.maryland.gov/2024RS/chapters_noln/Ch_374_sb0035T.pdf#page=2

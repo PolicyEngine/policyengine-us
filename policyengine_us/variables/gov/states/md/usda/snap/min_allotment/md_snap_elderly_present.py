@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class md_snap_elderly_present(Variable):
     value_type = bool
     entity = SPMUnit
-    definition_period = YEAR
+    definition_period = MONTH
     label = "Elderly person is present for the Maryland SNAP minimum allotment"
     defined_for = StateCode.MD
 

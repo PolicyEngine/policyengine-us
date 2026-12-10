@@ -51,3 +51,24 @@
         state_code: MD
   output:
     md_snap_elderly_present: true
+
+- name: Maryland SNAP household with a 61-year-old qualifies starting October 2024
+  period: 2024
+  input:
+    people:
+      p1:
+        age: 30
+      p2:
+        age: 61
+    spm_units:
+      spm_unit:
+        members: [p1, p2]
+    households:
+      household:
+        members: [p1, p2]
+        state_code: MD
+  output:
+    # 2024 Laws of Maryland, Chapter 374, requires only one qualifying member.
+    md_snap_elderly_present:
+      2024-09: false
+      2024-10: true
