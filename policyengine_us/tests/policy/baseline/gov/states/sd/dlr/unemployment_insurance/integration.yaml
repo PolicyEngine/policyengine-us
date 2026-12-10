@@ -2,7 +2,7 @@
   period: 2026
   input:
     people:
-      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 15_600, sd_ui_quarters_with_wages: 2, weeks_unemployed: 11}
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 15_600, weeks_unemployed: 11}
     households:
       household: {members: [claimant], state_code: SD}
   output:
@@ -15,7 +15,7 @@
   period: 2026
   input:
     people:
-      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 15_600, sd_ui_quarters_with_wages: 2, sd_ui_gross_weekly_earnings: 125, weeks_unemployed: 11}
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 15_600, sd_ui_gross_weekly_earnings: 125, weeks_unemployed: 11}
     households:
       household: {members: [claimant], state_code: SD}
   output:
@@ -28,7 +28,7 @@
   period: 2026
   input:
     people:
-      claimant: {sd_ui_high_quarter_wages: 727, sd_ui_base_period_wages: 2_000, sd_ui_quarters_with_wages: 2, weeks_unemployed: 20}
+      claimant: {sd_ui_high_quarter_wages: 727, sd_ui_base_period_wages: 2_000, weeks_unemployed: 20}
     households:
       household: {members: [claimant], state_code: SD}
   output:

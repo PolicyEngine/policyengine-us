@@ -1,7 +1,7 @@
 description: South Dakota requires this many unpaid waiting weeks under the Unemployment Insurance program.
 
 values:
-  2026-01-01: 1
+  2025-07-06: 1
 
 metadata:
   unit: week

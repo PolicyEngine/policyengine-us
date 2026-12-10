@@ -13,14 +13,9 @@ class sd_ui_monetarily_eligible(Variable):
         p = parameters(period).gov.states.sd.dlr.unemployment_insurance
         high_quarter_wages = person("sd_ui_high_quarter_wages", period)
         base_period_wages = person("sd_ui_base_period_wages", period)
-        quarters = person("sd_ui_quarters_with_wages", period)
         wba = person("sd_ui_weekly_benefit_amount", period)
         wages_outside_high_quarter = max_(base_period_wages - high_quarter_wages, 0)
-        return (
-            (high_quarter_wages >= p.eligibility.min_high_quarter_wages)
-            & (
-                wages_outside_high_quarter
-                >= p.eligibility.outside_high_quarter_wba_multiplier * wba
-            )
-            & (quarters >= p.eligibility.min_quarters_with_wages)
+        return (high_quarter_wages >= p.eligibility.min_high_quarter_wages) & (
+            wages_outside_high_quarter
+            >= p.eligibility.outside_high_quarter_wba_multiplier * wba
         )
