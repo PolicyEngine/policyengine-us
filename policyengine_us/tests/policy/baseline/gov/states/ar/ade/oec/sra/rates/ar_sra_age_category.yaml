@@ -1,8 +1,9 @@
-# Age category bracket thresholds (months):
+# Age-based fallback brackets (months):
 #   <=17 months -> INFANT
 #   18-35 months -> TODDLER
-#   36-71 months -> PRESCHOOL
-#   72+ months -> SCHOOL_AGED
+#   36-59 months -> PRESCHOOL
+#   60+ months -> SCHOOL_AGED
+# Arkansas CCDF participant agreement, Section II.C (PDF p. 4).
 #
 # Test inputs use age in years. The formula multiplies by MONTHS_IN_YEAR
 # to compare against month-based bracket thresholds.
@@ -111,12 +112,12 @@
   output:
     ar_sra_age_category: PRESCHOOL
 
-- name: Case 9, 71-month-old (5.917 years) is the last PRESCHOOL month.
+- name: Case 9, 59 months is the last PRESCHOOL fallback month.
   period: 2026-01
   input:
     people:
       person1:
-        age: 5.917
+        age: 4.9167
     households:
       household:
         members: [person1]
@@ -124,12 +125,12 @@
   output:
     ar_sra_age_category: PRESCHOOL
 
-- name: Case 10, 72-month-old (6 years) is the first SCHOOL_AGED month.
+- name: Case 10, 60 months is the first SCHOOL_AGED fallback month.
   period: 2026-01
   input:
     people:
       person1:
-        age: 6
+        age: 5
     households:
       household:
         members: [person1]

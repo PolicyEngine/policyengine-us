@@ -1,9 +1,7 @@
-description: Arkansas sets these age thresholds in months for age categories under the School Readiness Assistance program.
-# Boundaries follow the 2020 AR Min Licensing Requirements for Child Care Centers
-# (Infant Center: birth to 18 months; Toddler Center: 18 to 36 months; School-Age
-# Care: kindergarten and above per Ark. Code 6-18-207, age 5 by Aug 1 of the
-# school year). Preschool fills the gap (36-71 months); the school-aged 72-month
-# boundary uses typical kindergarten entry rather than the strict 60-month minimum.
+description: PolicyEngine uses these thresholds in months to estimate the Arkansas School Readiness Assistance billing age category.
+# Both CCDF participant agreements allow school-age billing from 60 months
+# and preschool billing through 71 months. Supply the authorized
+# ar_sra_age_category when known.
 
 brackets:
   - threshold:
@@ -17,11 +15,11 @@ brackets:
   - threshold:
       2025-10-01: 36
     amount:
-      2025-10-01: 2  # PRESCHOOL (36-71 months)
+      2025-10-01: 2  # PRESCHOOL (36-59 months)
   - threshold:
-      2025-10-01: 72
+      2025-10-01: 60
     amount:
-      2025-10-01: 3  # SCHOOL_AGED (72+ months)
+      2025-10-01: 3  # SCHOOL_AGED (60+ months)
 
 metadata:
   type: single_amount
@@ -30,9 +28,9 @@ metadata:
   period: year
   label: Arkansas SRA age category month thresholds
   reference:
-    - title: SRA Sliding Fee Scale with Rates and Copays - Statewide Full Time (Nov 1, 2025) - age category labels
-      href: https://dese.ade.arkansas.gov/Files/SRA_Sliding_Fee_Scale_with_Rates_&_Copays--Statewide_Full_Time_20251101_OEC.pdf
-    - title: AR Minimum Licensing Requirements for Child Care Centers (DCCECE, 2020) - Infant Center (item 13), Toddler Center (item 21), School Age Care (item 22)
-      href: https://humanservices.arkansas.gov/wp-content/uploads/2020-Child-Care-centers.pdf#page=45
-    - title: Arkansas Code Annotated § 6-18-207 (Compulsory school age, kindergarten by Aug 1)
-      href: https://law.justia.com/codes/arkansas/title-6/subtitle-2/chapter-18/subchapter-2/section-6-18-207/
+    - title: Arkansas CCDF Program Participant Agreement (November 2025), Section II.C
+      href: https://dese.ade.arkansas.gov/Files/CCDF_Program_Participant_Agreement_11.03.25_OEC.pdf#page=4
+    - title: Arkansas CCDF Program Participant Agreement (August 2024), Section II.C
+      href: https://dese.ade.arkansas.gov/Files/CCDF_Program_Participant_Agreement_8.21.2024_OEC.pdf#page=4
+    - title: 20 CAR § 1025-101(13), (21), and (26)
+      href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=127&levelType=section&partID=569&sectionID=51220&subChapterID=169&subPartID=7805&titleID=20
