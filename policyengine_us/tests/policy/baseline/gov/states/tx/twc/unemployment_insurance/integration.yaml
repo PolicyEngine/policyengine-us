@@ -3,7 +3,9 @@
 # October WBA = min($18,000 / 25, $619) = $619. Four quarters and
 # $70,000 >= 37 × $619 = $22,903 pass. With no earnings the weekly payment
 # is $619. MBA = min(26 × $619, 27% × $70,000) = $16,094.
-# The 27 claimed weeks give $16,713 before the $16,094 claim limit.
+# The 26 weeks after the waiting week pay min(26 × $619, $16,094) = $16,094
+# >= 2 × $619 = $1,238, so the waiting week is released. The 27 claimed
+# weeks give $16,713 before the $16,094 claim limit.
 - name: Texas UI October claimant exhausts the 26-times-WBA balance
   period: 2026
   input:
@@ -30,8 +32,10 @@
 
 # WBA = $5,000 / 25 = $200. Two quarters and $8,000 >= 37 × $200 = $7,400
 # pass. Weekly payment = $200 + 25% × $200 − $150 = $100. MBA is the lesser
-# of 26 × $200 = $5,200 and 27% × $8,000 = $2,160. With 24 weeks claimed,
-# the claimant receives min(24 × $100, $2,160) = $2,160.
+# of 26 × $200 = $5,200 and 27% × $8,000 = $2,160. The 23 weeks after the
+# waiting week pay min(23 × $100, $2,160) = $2,160 >= 2 × $200 = $400, so
+# the waiting week is released. With 24 weeks claimed, the claimant
+# receives min(24 × $100, $2,160) = $2,160.
 - name: Texas UI partial claimant exhausts the wage-share balance
   period: 2026
   input:

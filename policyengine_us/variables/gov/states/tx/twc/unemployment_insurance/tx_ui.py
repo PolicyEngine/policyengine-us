@@ -16,8 +16,10 @@ class tx_ui(Variable):
     Texas withholds the first eligible week until it has paid at least twice
     the weekly benefit and the claimant has returned to full-time work or
     exhausted regular benefits other than the waiting week (§ 207.021(c)).
-    This model includes that week in potential benefits and omits the timing
-    and conditions for its release.
+    The model treats the first claimed week as the waiting week and pays it
+    only when benefits for the later weeks reach twice the weekly benefit
+    amount. It assumes the spell ends with a return to full-time work or
+    exhaustion of regular benefits, so the 2x test alone releases the week.
 
     Microsimulation limitation: the wage inputs default to zero and are not
     imputed, so the program is inert in dataset runs.
@@ -32,14 +34,25 @@ class tx_ui(Variable):
     reference = (
         "https://tcss.legis.texas.gov/resources/LA/htm/LA.201.htm#201.011",
         "https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.005",
+        "https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.021",
         "https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11",
     )
 
     def formula_2026(person, period, parameters):
         p = parameters(period).gov.states.tx.twc.unemployment_insurance
+        weekly_benefit = person("tx_ui_weekly_benefit_amount", period)
         weekly_payable = person("tx_ui_weekly_payable", period)
         maximum_benefit = person("tx_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
         # Reduced payments can stretch the dollar cap across more than 26 weeks.
         weeks_paid = clip(weeks_unemployed, 0, p.duration.benefit_year_weeks)
-        return min_(weekly_payable * weeks_paid, maximum_benefit)
+        with_waiting = min_(weekly_payable * weeks_paid, maximum_benefit)
+        without_waiting = min_(
+            weekly_payable * max_(weeks_paid - 1, 0), maximum_benefit
+        )
+        # § 207.021(c): the waiting week is paid once benefits paid in the
+        # benefit year reach twice the weekly benefit amount.
+        released = (
+            without_waiting >= p.waiting_week.release_wba_multiplier * weekly_benefit
+        )
+        return where(released, with_waiting, without_waiting)

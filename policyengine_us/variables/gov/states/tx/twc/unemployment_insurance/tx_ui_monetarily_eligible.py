@@ -11,7 +11,7 @@ class tx_ui_monetarily_eligible(Variable):
     defined_for = StateCode.TX
     reference = (
         "https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.021",
-        "https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=6",
+        "https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11",
     )
 
     def formula_2026(person, period, parameters):
