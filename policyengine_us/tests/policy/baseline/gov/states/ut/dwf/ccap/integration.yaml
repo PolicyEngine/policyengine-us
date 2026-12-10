@@ -299,13 +299,13 @@
       person1:
         age: 25
         own_children_in_household: 1
-        weekly_hours_worked_before_lsr: 40
       person2:
         age: 2
         ut_ccap_provider_type: LICENSED_CENTER
     spm_units:
       spm_unit:
         members: [person1, person2]
+        meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 10_800  # 900/mo
     households:
       household:
@@ -315,8 +315,7 @@
     # Income: 0 - 100 (medical) floors at zero.
     ut_ccap_countable_income: 0
     ut_ccap_income_eligible: true
-    # The parent reports 40 weekly hours, above the single-parent 15-hour
-    # bar (the minimum-wage earnings verification rule is not modeled).
+    # The parent meets the activity test through an approved activity.
     ut_ccap_eligible: true
     # Size 2, group 1 -> no copayment (R986-700-707(5)(a)).
     ut_ccap_income_group: 1
@@ -341,6 +340,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 14_400  # 1,200/mo
     households:
       household:
@@ -351,6 +351,7 @@
     # (medical) floors at zero.
     ut_ccap_countable_income: 0
     ut_ccap_income_eligible: true
+    # The parent meets the activity test through an approved activity.
     ut_ccap_eligible: true
     # Size 2, group 1 -> no copayment.
     ut_ccap_income_group: 1
