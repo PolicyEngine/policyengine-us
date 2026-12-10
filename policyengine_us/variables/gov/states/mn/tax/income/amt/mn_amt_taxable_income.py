@@ -8,6 +8,8 @@ class mn_amt_taxable_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1mt-26.pdf#page=1",
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1mt_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1mt_22.pdf",
         # 2024 Schedule M1MT, line 12
@@ -28,11 +30,23 @@ class mn_amt_taxable_income(Variable):
         charitable_addition = tax_unit("charitable_contributions_ald", period)
         itemizing = tax_unit("mn_itemizing", period)
         SOME_DEDUCTIONS = [
+            # Source conflict: Follow Minn. Stat. 290.091, subd. 2(a)(2)(i).
+            # Draft 2026 M1MT line 11 takes Minnesota's amount, while the
+            # Legislature retains the federal section 170 deduction.
             "charitable_deduction",
             "medical_expense_deduction",
             # M1MT line 12 takes the casualty and theft loss from Schedule
             # M1SA line 19, Minnesota's own amount.
             "mn_casualty_loss_deduction",
+            # M1MT line 10 takes investment interest from M1SA line 13.
+            "investment_interest_expense",
+            # M1MT line 14 takes unreimbursed employee expenses above 2% of
+            # AGI from M1SA line 23. The model has no M1SA line 20-23 amount
+            # yet, so the federal misc_deduction stands in. Its switch turns
+            # it off from 2018, and a reform that turns it back on also adds
+            # the tax preparation fees that line 23 leaves out.
+            # Line 13 (impairment-related work expenses) has no input here.
+            "misc_deduction",
         ]
         some_itm_deds = itemizing * add(tax_unit, period, SOME_DEDUCTIONS)
         AMT_SUBTRACTIONS = [

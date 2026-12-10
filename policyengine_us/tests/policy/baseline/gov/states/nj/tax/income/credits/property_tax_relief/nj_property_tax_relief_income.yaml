@@ -9,6 +9,9 @@
         tax_exempt_interest_income: 1_000
         tax_exempt_ira_distributions: 2_000
         social_security_retirement: 4_000
+        # The 3,000 disability pension is entered as disability benefits, not
+        # as part of the 80,000 of wages.
+        disability_benefits: 3_000
         total_disability_payments: 3_000
         is_tax_unit_head: true
     tax_units:
@@ -19,6 +22,7 @@
         members: [person1]
         state_code: NJ
   output:
+    # 80,000 + 1,000 + 2,000 + 4,000 + 3,000 = 90,000.
     nj_property_tax_relief_income: 90_000
 
 - name: Case 2, disability pension is excluded at full retirement age.
@@ -133,6 +137,9 @@
       person1:
         age: 60
         employment_income: 80_000
+        # The 3,000 disability pension is entered as disability benefits, not
+        # as part of the 80,000 of wages.
+        disability_benefits: 3_000
         total_disability_payments: 3_000
         is_tax_unit_head: true
     tax_units:
@@ -166,3 +173,168 @@
         state_code: NJ
   output:
     nj_property_tax_relief_income: 0
+
+# N.J.S.A. 54:4-8.75b (P.L. 2024, c. 88, s. 1): "Income" is New Jersey gross
+# income before exclusions, plus exempt interest, excluded pension and other
+# retirement income, Roth IRA distributions and Social Security, "as
+# self-reported by the homeowner". 2025 PAS-1 instructions (page 9): income is
+# the applicant's, combined with a spouse's in the same main home; line a is
+# line 27 of the NJ-1040, and line d adds a total and permanent disability
+# pension received before it converts to a regular pension, which "is not
+# reported on Form NJ-1040".
+
+- name: Case 9, a dependent's income is not the claimant's income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_private_pension_income: 50_000
+        is_tax_unit_head: true
+      person2:
+        age: 20
+        is_full_time_student: true
+        employment_income: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # The dependent's 3,000 of wages goes on the dependent's own NJ-1040.
+    # The claimant's line 27 is 50,000. Adding the dependent's wages would
+    # give 53,000.
+    nj_property_tax_relief_income: 50_000
+
+- name: Case 10, a disability pension reported as wages counts once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        # A taxable disability pension before minimum retirement age is
+        # reported as wages (Form 1040 line 1h), so it sits in
+        # employment_income as total_disability_payments documents.
+        employment_income: 30_000
+        total_disability_payments: 30_000
+        taxable_interest_income: 2_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # Line a (line 27 of the NJ-1040) holds the 2,000 of interest; the
+    # pension "is not reported on Form NJ-1040". Line d adds the pension:
+    # 2,000 + 30,000 = 32,000. Counting it in both lines would give 62,000.
+    nj_property_tax_relief_income: 32_000
+
+- name: Case 11, a disability pension entered as disability benefits also counts once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        disability_benefits: 30_000
+        total_disability_payments: 30_000
+        taxable_interest_income: 2_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # Line a = 2,000 of interest; line d = 30,000 of pension: 32,000, the
+    # same as Case 10.
+    nj_property_tax_relief_income: 32_000
+
+- name: Case 12, only the disability pension part of wages moves from line a to line d.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        # 10,000 of wages from a job and a 30,000 disability pension reported
+        # as wages.
+        employment_income: 40_000
+        total_disability_payments: 30_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # Line a = 40,000 - 30,000 = 10,000 of job wages; line d = 30,000:
+    # 40,000.
+    nj_property_tax_relief_income: 40_000
+
+- name: Case 13, a spouse's disability pension reported as wages counts once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 20_000
+        is_tax_unit_head: true
+      person2:
+        age: 55
+        employment_income: 18_000
+        total_disability_payments: 18_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # Combined income of the applicant and spouse: line a = 0 (the spouse's
+    # pension is not on the NJ-1040), line d = 18,000, line e (Social
+    # Security) = 20,000: 38,000.
+    nj_property_tax_relief_income: 38_000
+
+- name: Case 14, a dependent's Social Security, exempt interest and disability pension are not the claimant's income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_private_pension_income: 50_000
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        social_security_disability: 6_000
+        tax_exempt_interest_income: 500
+        disability_benefits: 12_000
+        total_disability_payments: 12_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # The dependent's amounts belong on the dependent's own return and PAS-1
+    # lines. The claimant's income is the 50,000 pension on line a.
+    nj_property_tax_relief_income: 50_000

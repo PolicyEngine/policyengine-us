@@ -1,9 +1,9 @@
 # Source: PY27 NH Fuel Assistance Program Procedures Manual, physical pages 17, 18, 76, 77.
 # https://www.energy.nh.gov/sites/g/files/ehbemt551/files/inline-documents/sonh/fuel-assistance-program-procedures-manual.pdf
 # Agency service counties: https://www.capnh.org/home-old
-# No room-count input exists, so bedrooms stand in for the manual's room count, with at
-# least one room for a dwelling. Page 17 also counts kitchens and living rooms, so this
-# understates rooms.
+# A reported room count (rooms) is used as entered. Without one, bedrooms stand in for
+# the manual's room count, with at least one room for a dwelling. Page 17 also counts
+# kitchens and living rooms, so the bedroom fallback understates rooms.
 # Inputs and estimates are annual; actual bills and the estimated cost are not added together.
 
 # Manual pp76-77 formula with bedrooms as the room count: 2000 * 4 * 7672 / 1,000,000 * 28.881 / .78 = 2272.564431.
@@ -674,3 +674,76 @@
         is_homeless: true
   output:
     nh_fap_heating_cost: 0
+
+# FY2027 plan item 2.5 (page 9): the estimate uses the number of rooms. Manual page 76
+# example: seven rooms, single family, 7,672 degree days, fuel oil:
+# 2000 * 7 * 7672 / 1,000,000 * 28.881 / .78 = 3976.987754. The reported room count
+# replaces the four-bedroom proxy of Case 1 (2272.56).
+- name: "Case 16, a reported room count replaces bedrooms in the estimate."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "SINGLE_FAMILY_OR_MODULAR"
+        fuel_oil_expense: 0
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 4
+        rooms: 7
+  output:
+    nh_fap_heating_cost: 3_976.987754
+
+# Apartment factor 1400, Coos County 7,672 degree days, oil. One bedroom with a
+# kitchen and a living room is three rooms:
+# 1400 * 3 * 7672 / 1,000,000 * 28.881 / .78 = 1193.096326.
+# With no room count reported, the one-bedroom fallback gives one third of that,
+# 1400 * 1 * 7672 / 1,000,000 * 28.881 / .78 = 397.698775.
+- name: "Case 17, an apartment uses reported rooms and falls back to bedrooms without them."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+      person2:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "APARTMENT_CONDO_OR_DUPLEX"
+        fuel_oil_expense: 0
+      spm_unit2:
+        members: ["person2"]
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "APARTMENT_CONDO_OR_DUPLEX"
+        fuel_oil_expense: 0
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 1
+        rooms: 3
+      household2:
+        members: ["person2"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 1
+  output:
+    nh_fap_heating_cost: [1_193.096326, 397.698775]

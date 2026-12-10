@@ -835,3 +835,211 @@
   output:
     # Non-senior homeowner, income <= $150K: still $1,500 (change only affects seniors).
     nj_anchor: 1_500
+
+- name: 401(k) elective deferrals are not New Jersey gross income.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 155_000
+        traditional_401k_contributions: 10_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # N.J.S.A. 54A:6-21 excludes 401(k) elective contributions, so W-2 box 16
+    # wages and line 29 are 155,000 - 10,000 = 145,000. Homeowners with gross
+    # income not over 150,000 for tax year 2025 get up to 1,500 (P.L. 2026,
+    # c. 27; Division of Taxation, "How ANCHOR benefits are calculated": "The
+    # benefit is calculated using income on line 29 of your 2025 NJ-1040").
+    nj_anchor: 1_500
+
+# ANCHOR income is New Jersey gross income on NJ-1040 line 29 (N.J.S.A.
+# 54:4-8.58, "Gross income": New Jersey gross income "other than income
+# excludable from the gross income tax return ... received during the taxable
+# year by the owner ... or lessee of, a homestead"; Division of Taxation, "How
+# ANCHOR benefits are calculated": "The benefit is calculated using income on
+# line 29 of your 2025 NJ-1040"). P.L. 2026, c. 27 (FY2027 Appropriations
+# Act): homeowners with gross income not over 150,000 for tax year 2025 get up
+# to 1,500, and those over 150,000 but not over 250,000 up to 1,000.
+
+- name: Case 12, Treasury interest is not New Jersey gross income, so the homeowner stays in the lower band.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 148_000
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # N.J.S.A. 54A:6-14: interest on obligations free from State tax under
+    # the laws of the United States is not gross income. The 2025 NJ-1040
+    # instructions (page 10) list interest on "direct federal obligations
+    # exempt under law, such as U.S. Savings Bonds and Treasury Bills, Notes,
+    # and Bonds" as income New Jersey does not tax. Line 29 = 148,000, not
+    # over 150,000: benefit 1,500. Counting the Treasury interest would give
+    # 153,000 and 1,000.
+    nj_anchor: 1_500
+
+- name: Case 13, Treasury interest that leaves line 29 at exactly 150,000 keeps the lower band.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 150_000
+        taxable_interest_income: 4_000
+        us_govt_interest_person: 4_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # Line 29 = 150,000, which is "not in excess of" 150,000: benefit 1,500.
+    nj_anchor: 1_500
+
+- name: Case 14, bank interest is New Jersey gross income and moves the homeowner to the upper band.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 148_000
+        taxable_interest_income: 5_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # Bank interest goes on NJ-1040 line 16a. Line 29 = 148,000 + 5,000 =
+    # 153,000, over 150,000 but not over 250,000: benefit 1,000.
+    nj_anchor: 1_000
+
+- name: Case 15, a dependent's wages are not on the homeowner's line 29.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 149_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+      person2:
+        age: 17
+        employment_income: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1, person2]
+        state_fips: 34
+  output:
+    # The child's wages go on the child's own return. The parent's line 29 is
+    # 149,000, not over 150,000: benefit 1,500. Adding the child's wages would
+    # give 152,000 and 1,000.
+    nj_anchor: 1_500
+
+- name: Case 16, a joint return's line 29 includes the spouse's wages.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 100_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+      person2:
+        age: 44
+        employment_income: 60_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1, person2]
+        state_fips: 34
+  output:
+    # Line 29 of the joint NJ-1040 = 100,000 + 60,000 = 160,000, over 150,000
+    # but not over 250,000: benefit 1,000.
+    nj_anchor: 1_000
+
+- name: Case 17, income entered as exempt from New Jersey tax is not on line 29.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 152_000
+        nj_other_subtractions: 3_000
+        real_estate_taxes: 8_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # 3,000 of the wages is exempt from New Jersey tax (nj_other_subtractions),
+    # so it is "excludable from the gross income tax return". Line 29 =
+    # 152,000 - 3,000 = 149,000, not over 150,000: benefit 1,500.
+    nj_anchor: 1_500

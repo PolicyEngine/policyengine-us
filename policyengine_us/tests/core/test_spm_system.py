@@ -39,6 +39,9 @@ from policyengine_us.system import (
     _verify_default_dataset,
     system,
 )
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    _baseline_measurement_branch,
+)
 
 
 def single_person_situation():
@@ -135,6 +138,26 @@ def test_reform_baseline_and_clones_calculate_original_tax(simulation_type):
                 assert holder.variable is clone.tax_benefit_system.variables[name]
                 assert holder.simulation is clone
         assert clone.tax_benefit_system.simulation is clone
+
+
+def test_rebuilt_baseline_preserves_tracing_isolation():
+    situation = single_person_situation()
+    situation["people"]["person"]["employment_income"] = {2024: 50_000}
+    changed = Simulation(situation=situation, reform=UserReform, trace=True)
+    baseline = changed.baseline
+    policy = baseline.tax_benefit_system
+
+    assert policy.simulation is baseline
+    assert baseline.trace
+    assert baseline.tracer is changed.tracer
+    assert policy.parameters is not changed.tax_benefit_system.parameters
+    assert policy.parameters.trace
+    assert policy.parameters.tracer is baseline.tracer
+    assert policy.parameters.branch_name == "baseline"
+    assert system.parameters.trace is False
+    assert system.parameters.tracer is None
+    np.testing.assert_array_equal(baseline.calculate("income_tax", 2024), 4_016)
+    np.testing.assert_array_equal(changed.calculate("income_tax", 2024), 0)
 
 
 def _parameter_fingerprint(system):
@@ -783,6 +806,63 @@ class AddAndRedefineVariables(Reform):
         self.neutralize_variable("income_tax")
 
 
+class RedefineHouseholdHead(Reform):
+    # Only redefines: building a reform system from its reform applies the
+    # reform more than once, which ``add_variable`` refuses.
+    def apply(self):
+        self.update_variable(is_household_head)
+
+
+def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
+    """A reform simulation's baseline is bound to its policy as core binds one.
+
+    The reform makes ``is_household_head``, an ``ETERNITY`` variable, yearly,
+    and the situation supplies it, so the reform simulation keeps it in yearly
+    storage. The baseline the simulation ends construction with is a branch of
+    it, given the baseline policy, and yearly storage cannot hold the baseline's
+    ``ETERNITY`` variable. Core's binding drops such a holder and the
+    variable's input records, as it does for the baseline core builds and the
+    one ``subsample`` builds, so the baseline reads the variable's default
+    rather than a value supplied for the reform's definition. The branch the
+    behavioural-response measurements run under baseline policy is also a
+    branch of the reform simulation given a baseline system, and is bound the
+    same way.
+    """
+    situation = single_person_situation()
+    situation["people"]["person"]["employment_income"] = {2024: 50_000}
+    situation["people"]["person"]["is_household_head"] = {2024: True}
+    # Without a supplied system the situation is read under the reform, whose
+    # definition is the yearly one.
+    changed = Simulation(
+        situation=situation,
+        reform=RedefineHouseholdHead,
+        spm={"geography_kind": "national"},
+    )
+    baseline = changed.baseline
+
+    assert changed.calculate("is_household_head", 2024)[0]
+    assert "is_household_head" not in baseline.person._holders
+    assert "is_household_head" not in baseline.input_variables
+    assert not any(
+        name == "is_household_head" for name, _, _ in baseline._user_input_keys
+    )
+    assert any(name == "is_household_head" for name, _, _ in changed._user_input_keys)
+    assert baseline.input_variables is not changed.input_variables
+    assert_bound_to_own_policy(baseline)
+    assert not baseline.calculate("is_household_head", 2024)[0]
+    np.testing.assert_array_equal(baseline.calculate("income_tax", 2024), 4_016)
+
+    measurement = _baseline_measurement_branch(changed)
+    assert "is_household_head" not in measurement.person._holders
+    assert "is_household_head" not in measurement.input_variables
+    assert not any(
+        name == "is_household_head" for name, _, _ in measurement._user_input_keys
+    )
+    assert measurement.input_variables is not changed.input_variables
+    assert_bound_to_own_policy(measurement)
+    assert not measurement.calculate("is_household_head", 2024)[0]
+
+
 SUBSAMPLED_REFORMS = {
     "replaces variables": UserReform,
     "adds and redefines variables": AddAndRedefineVariables,
@@ -880,6 +960,10 @@ def test_subsampling_never_changes_which_policy_a_holder_belongs_to(
             # Core 3.33.1 and later discard calculated caches when rebuilding;
             # earlier versions imported them as inputs. Calculate again so
             # both behaviors exercise holders for the reform's definitions.
+            # Supply an input to exercise yearly storage after the rebuild.
+            changed.set_input(
+                "is_household_head", 2024, np.ones(changed.person.count, dtype=bool)
+            )
             for variable in ("reform_only_income", "is_household_head"):
                 changed.calculate(variable, 2024)
                 holder = changed.get_holder(variable)
@@ -1249,7 +1333,7 @@ def test_documented_default_build_matches_the_shipped_constants():
 def test_default_dataset_is_digested_once_per_resolved_file(monkeypatch, tmp_path):
     """The certified build is ~830 MB; construction must not re-digest it."""
     path = tmp_path / "counted.h5"
-    path.write_bytes(b"populace")
+    path.write_bytes(b"microcosm")
     digests = []
 
     def counting_sha256(file_path):

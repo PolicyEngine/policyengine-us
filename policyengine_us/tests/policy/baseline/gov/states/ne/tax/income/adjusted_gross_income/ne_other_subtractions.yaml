@@ -5,10 +5,10 @@
   output:
     ne_other_subtractions: 0.0
 
-- name: Case 2, ne_other_subtractions flows into ne_agi_subtractions
+- name: Case 2, ne_other_subtractions flows into ne_subtractions
   period: 2024
   input:
     state_code: NE
     ne_other_subtractions: 1_300
   output:
-    ne_agi_subtractions: 1_300
+    ne_subtractions: 1_300

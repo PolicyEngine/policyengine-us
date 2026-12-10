@@ -17,7 +17,7 @@
     al_agi: 50_000
     al_retirement_exemption_person: 0
 
-- name: Alabama public pension does not consume private retirement exemption cap
+- name: Alabama public and private defined-benefit pensions are fully exempt without consuming $6,000 DC/IRA cap
   period: 2024
   input:
     people:
@@ -25,8 +25,9 @@
         irs_employment_income: 50_000
         taxable_public_pension_income: 20_000
         taxable_private_pension_income: 10_000
+        tax_exempt_private_pension_income: 5_000
+        taxable_ira_distributions: 10_000
         age: 65
-        al_retirement_exemption_eligible_person: true
     tax_units:
       tax_unit:
         members: [person1]
@@ -36,4 +37,64 @@
         state_code: AL
   output:
     al_retirement_exemption_person: 6_000
-    al_agi: 54_000  # 60,000 (after 20k public pension deduction) - 6,000 retirement exemption
+    # 90,000 taxable gross (tax_exempt_private_pension_income excluded)
+    # - 30,000 defined-benefit pensions (§ 40-18-19(a)(6))
+    # - 6,000 IRA cap (§ 40-18-19(a)(13))
+    al_agi: 54_000
+
+- name: Alabama under-65 private defined-benefit pension is fully exempt while IRA distributions are taxed
+  period: 2025
+  input:
+    people:
+      person1:
+        taxable_private_pension_income: 25_000
+        tax_exempt_private_pension_income: 10_000
+        taxable_ira_distributions: 10_000
+        age: 58
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    al_retirement_exemption_person: 0
+    al_agi: 10_000
+
+- name: Alabama 2022 pre-§ 40-18-19(a)(13) exempts private defined-benefit pensions while taxing IRA distributions
+  period: 2022
+  input:
+    people:
+      person1:
+        taxable_private_pension_income: 20_000
+        taxable_ira_distributions: 10_000
+        age: 67
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    al_agi: 10_000
+
+- name: Alabama direct taxable_retirement_distributions input does not shelter unrelated wages
+  period: 2025
+  input:
+    people:
+      person1:
+        irs_employment_income: 50_000
+        taxable_retirement_distributions: 6_000
+        age: 67
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    al_retirement_exemption_person: 6_000
+    al_agi: 50_000

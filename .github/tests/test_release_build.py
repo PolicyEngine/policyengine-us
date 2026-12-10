@@ -165,9 +165,11 @@ class ReceiptTests(unittest.TestCase):
         self.wheel = self.root / "dist" / "policyengine_us-1.0.0-py3-none-any.whl"
         self.write_wheel()
 
-    def write_wheel(self, version="1.0.0", generator="hatchling 1.32.0"):
+    def write_wheel(self, version="1.0.0", generator="hatchling 1.32.0", extra=()):
         with ZipFile(self.wheel, "w") as wheel:
             wheel.writestr("policyengine_us/parameter.yaml", self.policy.read_bytes())
+            for name in extra:
+                wheel.writestr(name, "")
             wheel.writestr(
                 "policyengine_us-1.0.0.dist-info/METADATA",
                 f"Name: policyengine-us\nVersion: {version}\n",
@@ -210,6 +212,13 @@ class ReceiptTests(unittest.TestCase):
                 release_build.wheel_identity(
                     self.wheel, expected_version="1.0.0", hatchling_version="1.32.0"
                 )
+
+    def test_test_suite_in_wheel_is_rejected(self):
+        self.write_wheel(extra=("policyengine_us/tests/policy/case.yaml",))
+        with self.assertRaisesRegex(ValueError, "leave out policyengine_us/tests"):
+            release_build.wheel_identity(
+                self.wheel, expected_version="1.0.0", hatchling_version="1.32.0"
+            )
 
     def test_frontend_drift_is_rejected(self):
         with patch.object(release_build, "version", return_value="1.6.1"):

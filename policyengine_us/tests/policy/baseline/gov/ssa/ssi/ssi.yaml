@@ -1,5 +1,6 @@
 # Unit tests for SSI variable (final benefit calculation)
-# These tests only use the direct inputs to the ssi variable
+# The first tests only use the direct inputs to the ssi variable; the railroad
+# retirement cases at the end run the full income calculation.
 
 # Note: The 'abolish_ssi' parameter test would need a reform, which is not
 # supported in the current test framework for YAML tests. This would need to be
@@ -25,3 +26,84 @@
     uncapped_ssi: -100
   output:
     ssi: 0
+
+- name: A railroad retirement annuity reduces an aged divorced spouse's SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    # 900 a month, near the RRB's September 2025 average divorced spouse
+    # annuity of 893.35 (Quarterly Benefit Statistics, Table 1).
+    railroad_benefits: 10_800
+  output:
+    # (900 - 20 general exclusion) x 12 = 10,560.
+    ssi_countable_income: 10_560
+    # 2026 federal benefit rate of 994 x 12 = 11,928; 11,928 - 10,560 = 1,368.
+    uncapped_ssi: 1_368
+    ssi: 1_368
+
+- name: The average railroad retirement employee annuity leaves an aged retiree no SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    # RRB News Release 25-8: the average regular employee annuity is 3,636 a
+    # month in January 2026; 3,636 x 12 = 43,632.
+    railroad_benefits: 43_632
+  output:
+    # (3,636 - 20 general exclusion) x 12 = 43,392.
+    ssi_countable_income: 43_392
+    # 11,928 - 43,392 = -31,464.
+    uncapped_ssi: -31_464
+    ssi: 0
+
+- name: Union strike benefits count as unearned income and reduce an aged person's SSI.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    strike_benefits: 10_000
+  output:
+    # 20 CFR 416.1120: strike benefits are not wages, so they are unearned.
+    ssi_unearned_income: 10_000
+    # (10,000 / 12 - 20 general exclusion) x 12 = 813.33 x 12 = 9,760.
+    ssi_countable_income: 9_760
+    # 2025 federal benefit rate of 967 x 12 = 11,604; 11,604 - 9,760 = 1,844.
+    uncapped_ssi: 1_844
+    ssi: 1_844
+
+- name: Interest on savings within the resource limit does not reduce an aged person's SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    # 600 a month of Social Security.
+    social_security_retirement: 7_200
+    # 1,800 of savings, under the 2,000 resource limit, at 4% pays 72 a year.
+    bank_account_assets: 1_800
+    taxable_interest_income: 72
+  output:
+    # 42 U.S.C. 1382a(b)(23) excludes the interest.
+    ssi_unearned_income: 7_200
+    # (600 - 20 general exclusion) x 12 = 6,960.
+    ssi_countable_income: 6_960
+    # 11,928 - 6,960 = 4,968. Counting the interest would give 4,896.
+    uncapped_ssi: 4_968
+    ssi: 4_968
+
+- name: An aged person whose only income is bank interest receives the full federal benefit rate.
+  # The household in issue 10079's reproduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    taxable_interest_income: 2_400
+    state_code: TX
+  output:
+    # 42 U.S.C. 1382a(b)(23) excludes the interest.
+    ssi_unearned_income: 0
+    # Programs that count interest read the amount before the exclusion.
+    ssi_gross_unearned_income: 2_400
+    ssi_countable_income: 0
+    # 994 x 12 = 11,928. Counting the interest would give 9,768.
+    ssi: 11_928
