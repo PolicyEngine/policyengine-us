@@ -20476,6 +20476,55 @@ candidates:
   note: 'PE-US keeps WV out of requires_income_below_limit, so income equal to the SSI rate qualifies. This assumes
     the group is the 42 CFR 435.210 group of section 1902(a)(10)(A)(ii)(I); West Virginia''s state plan page for the
     group was not checked. The archived 2013 manual pairs the same two wordings (§ 16.7.H and § 10.23.C).'
+- id: us-wv:senior-modification-529-contribution
+  program: income-tax
+  years:
+    from: 2014
+    type: tax
+  question: Must filers reduce the senior or disability modification income base under W. Va. Code 11-21-12(c)(9)
+    when they deduct contributions under section 11-21-12a?
+  sources:
+  - kind: statute
+    citation: W. Va. Code 11-21-12a
+    url: https://code.wvlegislature.gov/11-21-12a/
+  - kind: statute
+    citation: W. Va. Code 11-21-12(c)(9)
+    url: https://code.wvlegislature.gov/11-21-12/
+  - kind: form
+    citation: 2025 Schedule M, line 39 and line 47 box (c), PDF pp. 5-6
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=5
+  - kind: statute
+    citation: West Virginia 2000 HB4679, section 11-21-12a, PDF p. 3
+    url: https://code.wvlegislature.gov/signed_bills/2000/2000-RS-HB4679-SUB%20ENR_signed.pdf#page=3
+  - kind: statute
+    citation: West Virginia 2013 SB65, section 11-21-12(c)(8), PDF pp. 6-7
+    url: https://code.wvlegislature.gov/signed_bills/2013/2013-RS-SB65-ENR_signed.pdf#page=6
+  - kind: form
+    citation: 2014 Schedule M, line 47 and line 52 box (a), PDF p. 9
+    url: https://tax.wv.gov/Documents/TaxForms/2014/it140.booklet.pdf#page=9
+  readings:
+    statute: Under the proposed reading of section 12a, filers deduct contributions in addition to subsection (c)
+      modifications. They reduce the senior cap only by the modifications under (c)(1), (2) and (5)-(8), as
+      (c)(9)(ii) requires.
+    other: Filers enter income outside Schedule M lines 35 to 46 in box (c). They claim contributions on line 39,
+      excluding those payments from box (c) income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/subtractions/senior_citizen_disability/wv_senior_citizen_disability_deduction_person.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10673
+  state: open
+  note: 'The draft implements the contribution-specific statutory reading and is awaiting a maintainer ruling.
+    Under the proposed section 12a reading, filers may claim a separate contribution deduction. That reading would
+    supply the clear authorization the canon requires. PolicyEngine keeps the registered receipt exclusions.
+    Under the proposed reading, filers may elect to spread a payment over up to five taxable years, starting in the
+    payment year. PolicyEngine deducts each year''s contributions in that year. The person formula still starts
+    excluding receipts in 2014. The proposed reading of the bill history is that lawmakers added the contribution
+    deduction in 2000 HB4679 and kept the senior modification in subdivision (c)(8) in 2013 SB65.
+    The existing marker, register and pin stay until a maintainer rules. If a maintainer adopts this reading,
+    maintainers will register it after the merge. They will pin it140-schedule-m-2025-p5.txt for the line 39 label.'
 - id: us-wv:senior-modification-excluded-line-range
   program: income-tax
   years:
@@ -20501,8 +20550,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10082
   state: unreviewed
-  note: 'PE-US follows the form and worked example: box (c) excludes the person''s own amounts on 2025 Schedule
-    M lines 35-46, and the list holds lines 36, 38 and 39 (wv_senior_citizen_disability_deduction_person.py, excluded_income_sources.yaml).
+  note: 'PolicyEngine keeps the form''s receipt exclusions on lines 36 and 38. A maintainer must rule on the draft''s
+    separate treatment of 529 contributions.
     Verify the stale range and resulting amount difference.'
 - id: us-wv:zero-exemption-return-500-allowance
   program: income-tax
