@@ -1,0 +1,89 @@
+# 16 TAC § 26.412(d)(1)-(2), (f)(1)(C):
+# https://www.puc.texas.gov/agency/rulesnlaws/subrules/telecom/26.412/26.412.pdf
+- name: Texas Lifeline supplement at 150% FPG
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    fcc_fpg_ratio:
+      2026: 1.5
+    snap:
+      2026: 0
+    ssi:
+      2026: 0
+    medicaid_enrolled:
+      2026: false
+  output:
+    tx_lifeline_supplement: 3.5
+    is_lifeline_eligible:
+      2026: true
+
+- name: Texas Lifeline supplement just above 150% FPG without categorical eligibility
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    fcc_fpg_ratio:
+      2026: 1.5001
+    snap:
+      2026: 0
+    ssi:
+      2026: 0
+    medicaid_enrolled:
+      2026: false
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+- name: Texas Lifeline supplement above 150% FPG with SNAP
+  period: 2026-10
+  input:
+    state_code:
+      2026: TX
+    fcc_fpg_ratio:
+      2026: 2
+    snap:
+      2026: 100
+    medicaid_enrolled:
+      2026: false
+  output:
+    is_lifeline_eligible:
+      2026: true
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement in a mixed-state population
+  period: 2026-01
+  input:
+    people:
+      eligible_tx: {}
+      ineligible_tx: {}
+      eligible_ok: {}
+    spm_units:
+      unit1:
+        members: [eligible_tx]
+        is_lifeline_eligible:
+          2026: true
+      unit2:
+        members: [ineligible_tx]
+        is_lifeline_eligible:
+          2026: false
+      unit3:
+        members: [eligible_ok]
+        is_lifeline_eligible:
+          2026: true
+    households:
+      household1:
+        members: [eligible_tx]
+        state_code:
+          2026: TX
+      household2:
+        members: [ineligible_tx]
+        state_code:
+          2026: TX
+      household3:
+        members: [eligible_ok]
+        state_code:
+          2026: OK
+  output:
+    tx_lifeline_supplement: [3.5, 0, 0]
