@@ -3,9 +3,12 @@ from policyengine_us.model_api import *
 
 class wv_ui_weekly_bonus_paid(Variable):
     """A bonus paid to the claimant in a claimed week but earned or payable
-    for earlier weeks. W. Va. Code §21A-6-11 deducts "wages from any source
-    payable or bonus paid" for the week over $60, so such a bonus reduces
-    the benefit. It is not wages payable for the claimed week, which
+    for earlier weeks. W. Va. Code §21A-6-11 deducts "that part of wages
+    from any source payable or bonus paid to him with respect to such week
+    which is in excess of $60", and the benefit table's note (b) pays a
+    totally unemployed claimant who "is paid a bonus in any benefit week"
+    under §21A-6-11, so the model deducts such a bonus in the week it is
+    paid. It is not wages payable for the claimed week, which
     §21A-1A-27 uses to define unemployment; Myers v. Outdoor Express
     (W. Va. 2015) reads that section as turning on wages "payable" to the
     claimant "rather than whether the claimant has, in fact, been paid". The
