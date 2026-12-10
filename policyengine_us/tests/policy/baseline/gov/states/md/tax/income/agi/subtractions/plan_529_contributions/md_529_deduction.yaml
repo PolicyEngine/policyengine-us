@@ -43,3 +43,160 @@
     count_529_contribution_beneficiaries: 1
   output:
     md_529_deduction: 0
+
+- name: Maryland qualifying surviving spouse has one contributor cap
+  period: 2026
+  input:
+    state_code: MD
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    md_529_deduction: 2_500
+
+- name: Maryland qualifying surviving spouse has the cap at its 2021 start date
+  period: 2021
+  input:
+    state_code: MD
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 2_500
+    count_529_contribution_beneficiaries: 1
+  output:
+    md_529_deduction: 2_500
+
+- name: Maryland joint filers with one contributor have one cap per beneficiary
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 2_500
+
+- name: Maryland caps each spouse's contribution to the same beneficiary separately
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # Section 10-208(o)(3): $2,500 for the head plus $1,000 for the spouse.
+    md_529_deduction: 3_500
+
+- name: Maryland joint filers can each use the full cap for the same beneficiary
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 3_000.10
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 2_500.20
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 5_000
+
+- name: Maryland incomplete large contributor breakdown uses aggregate estimate
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 99_999_992
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 100_000_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 5_000
+
+- name: Maryland one-cent incomplete contributor breakdown uses aggregate estimate
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 4_999.99
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 0
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 5_000
+
+- name: Maryland complete contributor breakdown uses per-contributor caps
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 3_500
