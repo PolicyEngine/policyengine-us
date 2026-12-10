@@ -20,7 +20,7 @@ class has_snap_abawd_household_child(Variable):
         "implemented household-wide per the pre-existing regulatory "
         "construction. During an approved good-faith-effort exemption window "
         "(7 U.S.C. 2015(o)(7); currently Alaska, 2025-11-01 through "
-        "2026-10-31), the State temporarily retains the pre-HR1 threshold "
+        "2027-10-31), the State temporarily retains the pre-HR1 threshold "
         "(18), so a household with a child aged 14-17 keeps the exemption "
         "even though HR1 is otherwise in effect."
     )
