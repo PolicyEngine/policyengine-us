@@ -150,3 +150,25 @@
     # Deficit: $1,370 - $1,361 = $9
     # Benefit: $9 < $10 minimum → $0
     tn_ff: 0
+
+- name: A fractional deficit below the payment standard rounds down.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: {"2026": 30}
+        pension_income: {"2026": 16_311}
+      child:
+        age: {"2026": 5}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2026": TN}
+  output:
+    # $16,311 / 12 = $1,359.25 of monthly countable income.
+    # $1,370 - $1,359.25 = $10.75, which rounds down to the $10 payment minimum.
+    tn_ff_countable_income: 1_359.25
+    tn_ff: 10
