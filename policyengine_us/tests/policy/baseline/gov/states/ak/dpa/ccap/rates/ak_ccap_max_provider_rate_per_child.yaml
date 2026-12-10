@@ -426,6 +426,94 @@
     # FT_MONTH Aleutians East INFANT licensed_group_home = 1_208
     ak_ccap_max_provider_rate_per_child: 1_208
 
+- name: Aleutians East infant full-time monthly group home rate changes in December 2026.
+  period: 2026-12
+  input:
+    people:
+      child:
+        age: {2026: 0}
+        ak_ccap_provider_type:
+          2026-11: LICENSED_GROUP_HOME
+          2026-12: LICENSED_GROUP_HOME
+        ak_ccap_care_schedule:
+          2026-11: FT_MONTH
+          2026-12: FT_MONTH
+    spm_units:
+      spm_unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: {2026: AK}
+        county_str: {2026: ALEUTIANS_EAST_BOROUGH_AK}
+  output:
+    # Page 1 of the 2021 and adopted 2026 Alaska CCAP rate schedules.
+    ak_ccap_max_provider_rate_per_child:
+      2026-11: 1_208
+      2026-12: 1_232
+
+- name: Kusilvak preschool part-time monthly group home rate in December 2026.
+  period: 2026-12
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        ak_ccap_provider_type: LICENSED_GROUP_HOME
+        ak_ccap_care_schedule: PT_MONTH
+    spm_units:
+      spm_unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: {2026: AK}
+        county_str: {2026: KUSILVAK_CENSUS_AREA_AK}
+  output:
+    # Adopted Alaska CCAP rate schedule, PDF page 1.
+    ak_ccap_max_provider_rate_per_child: 629
+
+- name: Nome preschool full-time daily group home rate in December 2026.
+  period: 2026-12
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        ak_ccap_provider_type: LICENSED_GROUP_HOME
+        ak_ccap_care_schedule: FT_DAY
+        childcare_attending_days_per_month: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: {2026: AK}
+        county_str: {2026: NOME_CENSUS_AREA_AK}
+  output:
+    # Adopted Alaska CCAP rate schedule, PDF page 3. $73 per day × 5 days.
+    ak_ccap_max_provider_rate_per_child: 365
+
+- name: Sitka preschool part-time daily group home rate in December 2026.
+  period: 2026-12
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        ak_ccap_provider_type: LICENSED_GROUP_HOME
+        ak_ccap_care_schedule: PT_DAY
+        childcare_attending_days_per_month: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: {2026: AK}
+        county_str: {2026: SITKA_CITY_AND_BOROUGH_AK}
+  output:
+    # Adopted Alaska CCAP rate schedule, PDF page 4. $52 per day × 5 days.
+    ak_ccap_max_provider_rate_per_child: 260
+
 - name: Case 17, FT_DAY Anchorage preschool with 20 attending days scales rate.
   period: 2022-01
   absolute_error_margin: 0.01
