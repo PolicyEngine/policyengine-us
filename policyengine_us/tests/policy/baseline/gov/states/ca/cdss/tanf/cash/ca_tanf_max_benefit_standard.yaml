@@ -57,3 +57,45 @@
         state_code: NY
   output:
     ca_tanf_max_benefit_standard: 0
+
+- name: Three-person California maximum benefit standard in September 2026.
+  period: 2026-09
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # CDSS ACL 26-66, PDF page 7, old Region 1 non-exempt MAP.
+    ca_tanf_max_benefit_standard: 1_175
+
+- name: Three-person California maximum benefit standard in October 2026.
+  period: 2026-10
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # CDSS ACL 26-66, PDF page 7, new Region 1 non-exempt MAP.
+    ca_tanf_max_benefit_standard: 1_196

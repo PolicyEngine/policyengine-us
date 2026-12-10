@@ -10,6 +10,8 @@ metadata:
     - Household size
   label: California CalWORKs monthly payment level - exempt map region 2
   reference:
+    - title: CDSS ACL 26-66, AB 152 1.8% MAP Increase Effective October 1, 2026
+      href: https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=8
     - title: California Department of Social Services, Executive Summary, All County Letter No. 24-55, CalWORKs Payment Standards Chart Effective October 1, 2024
       href: https://cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2024/24-55.pdf?ver=2024-08-19-162608-673#page=7
     - title: CDSS Historical MAP and MBSAC Since 1971 (Region 2, page 10 of 10)
@@ -25,6 +27,7 @@ metadata:
     - title: CDSS ACL 23-74, 3.6% MAP Increase Effective October 1, 2023
       href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2023/23-74.pdf#page=7
 
+# CDSS ACL 26-66 (PDF page 8) sets the October 2026 schedule.
 1:
   2015-07-01: 369
   2016-10-01: 374
@@ -34,6 +37,7 @@ metadata:
   2022-10-01: 741
   2023-10-01: 768
   2024-10-01: 770
+  2026-10-01: 784
 2:
   2015-07-01: 607
   2016-10-01: 616
@@ -43,6 +47,7 @@ metadata:
   2022-10-01: 950
   2023-10-01: 984
   2024-10-01: 987
+  2026-10-01: 1_005
 3:
   2015-07-01: 751
   2016-10-01: 762
@@ -52,6 +57,7 @@ metadata:
   2022-10-01: 1_201
   2023-10-01: 1_244
   2024-10-01: 1_248
+  2026-10-01: 1_270
 4:
   2015-07-01: 891
   2016-10-01: 904
@@ -61,6 +67,7 @@ metadata:
   2022-10-01: 1_442
   2023-10-01: 1_494
   2024-10-01: 1_498
+  2026-10-01: 1_525
 5:
   2015-07-01: 1_017
   2016-10-01: 1_031
@@ -70,6 +77,7 @@ metadata:
   2022-10-01: 1_692
   2023-10-01: 1_753
   2024-10-01: 1_758
+  2026-10-01: 1_790
 6:
   2015-07-01: 1_141
   2016-10-01: 1_157
@@ -79,6 +87,7 @@ metadata:
   2022-10-01: 1_942
   2023-10-01: 2_012
   2024-10-01: 2_018
+  2026-10-01: 2_054
 7:
   2015-07-01: 1_254
   2016-10-01: 1_272
@@ -88,6 +97,7 @@ metadata:
   2022-10-01: 2_188
   2023-10-01: 2_267
   2024-10-01: 2_274
+  2026-10-01: 2_315
 8:
   2015-07-01: 1_366
   2016-10-01: 1_385
@@ -97,6 +107,7 @@ metadata:
   2022-10-01: 2_441
   2023-10-01: 2_529
   2024-10-01: 2_537
+  2026-10-01: 2_583
 9:
   2015-07-01: 1_477
   2016-10-01: 1_498
@@ -106,6 +117,7 @@ metadata:
   2022-10-01: 2_686
   2023-10-01: 2_783
   2024-10-01: 2_791
+  2026-10-01: 2_841
 10:
   2015-07-01: 1_587
   2016-10-01: 1_610
@@ -115,3 +127,4 @@ metadata:
   2022-10-01: 2_939
   2023-10-01: 3_045
   2024-10-01: 3_054
+  2026-10-01: 3_109
