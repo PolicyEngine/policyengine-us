@@ -45,7 +45,7 @@
   output:
     oh_ui: 13_000
 
-# min(26, 28 - 1) * $500 = $13,000.
+# min((28 - 1) * $500, $13,000) = min($13,500, $13,000) = $13,000.
 - name: Above maximum benefit
   period: 2026
   input:
@@ -54,6 +54,41 @@
     oh_ui_qualifying_weeks: 30
     weeks_unemployed: 28
   output:
+    oh_ui: 13_000
+
+# ORC 4141.30(D) caps total benefits "whether for partial or total
+# unemployment, or both" in dollars, not weeks. WBA $500, earnings $300:
+# disregard 20% * $500 = $100, reduction $300 - $100 = $200, payable $300.
+# 40 claims less one waiting week = 39 paid weeks, past the 26 full-benefit
+# weeks: min(39 * $300, $13,000) = min($11,700, $13,000) = $11,700.
+# A 26-week clip would have paid 26 * $300 = $7,800.
+- name: Partial claimant keeps drawing past 26 weeks
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    oh_ui_gross_weekly_earnings: 300
+    weeks_unemployed: 40
+  output:
+    oh_ui_weekly_payable: 300
+    oh_ui_max_weeks: 26
+    oh_ui_maximum_benefit_amount: 13_000
+    oh_ui: 11_700
+
+# Same partial claimant over the whole year: 52 - 1 = 51 paid weeks,
+# min(51 * $300, $13,000) = min($15,300, $13,000) = $13,000, so the dollar
+# maximum ends payment after 43 full $300 payments plus a $100 remainder.
+- name: Partial claimant stops at the dollar maximum
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    oh_ui_gross_weekly_earnings: 300
+    weeks_unemployed: 52
+  output:
+    oh_ui_weekly_payable: 300
     oh_ui: 13_000
 
 # No wages supplied: zero, even with claimed weeks.

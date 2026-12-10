@@ -5,8 +5,8 @@
 # https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/unemployment/PDF/HowOhioUCBenefitsAreCalculated.pdf#page=1
 # 32 >= 20, $1,000 >= $352; WBA = $1,000 * 50% = $500.
 # Duration = min(32, 26) = 26; MBA = 26 * $500 = $13,000.
-# With no earnings, payable = $500; clip(30 - 1, 0, 26) = 26
-# paid weeks, so annual UI = $13,000.
+# With no earnings, payable = $500; 30 - 1 = 29 paid weeks, so annual
+# UI = min(29 * $500, $13,000) = min($14,500, $13,000) = $13,000.
 - name: Ohio UI agency wage example with maximum duration
   period: 2026
   input:
@@ -105,7 +105,7 @@
 # Three qualifying dependent children give class C. $52,000 / 26
 # = $2,000 AWW, 50% = $1,000 uncapped. Class A cap $624,
 # class C cap $842, so the allowance is $842 - $624 = $218.
-# 26 paid weeks after the waiting week: 26 * $842 = $21,892.
+# 27 - 1 = 26 paid weeks: min(26 * $842, $21,892) = $21,892.
 - name: Ohio UI class C claimant with three dependent children
   period: 2026
   input:

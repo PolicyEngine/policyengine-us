@@ -14,10 +14,11 @@ class oh_ui(Variable):
     household data as a proxy for actual parentage, majority support and
     income during the preceding 90 days, cohabitation at claim establishment
     and overlapping benefit years. Spousal income excludes transfers.
-    Partial earnings are held constant across claimed weeks; the annual
-    model caps payable calendar weeks at the full-benefit-equivalent
-    duration, although partial benefits can extend beyond that duration
-    until the statutory dollar maximum is exhausted.
+    Partial earnings are held constant across claimed weeks. The ORC
+    4141.30(D) dollar maximum governs duration: it caps total benefits in
+    the benefit year "whether for partial or total unemployment, or both",
+    so reduced partial payments continue past the full-benefit-equivalent
+    number of weeks until that maximum is exhausted.
     The annual period uses the parameters in force at its start as a
     proxy for the benefit-year start; within-year filing dates and
     claims that span calendar years are not modeled.
@@ -43,8 +44,9 @@ class oh_ui(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.oh.odjfs.unemployment_insurance
         weekly_payable = person("oh_ui_weekly_payable", period)
-        max_weeks = person("oh_ui_max_weeks", period)
         maximum_benefit = person("oh_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        weeks_paid = clip(weeks_unemployed - p.duration.waiting_weeks, 0, max_weeks)
+        # ORC 4141.30(D) limits total benefits in dollars, not weeks; the
+        # annual period stands in for the 52-week benefit year.
+        weeks_paid = max_(weeks_unemployed - p.duration.waiting_weeks, 0)
         return min_(weekly_payable * weeks_paid, maximum_benefit)
