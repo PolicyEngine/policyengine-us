@@ -60,7 +60,9 @@ class dc_eitc_without_qualifying_child(Variable):
         )
         us_eitc = us_eligible * tax_unit("eitc_phased_in", period)
         # phase out us_eitc for income above DC phase-out start threshold
-        earnings = tax_unit("tax_unit_earned_income", period)
+        # Phase out on the same earned income measure as the federal
+        # phase-in amount above.
+        earnings = tax_unit("eitc_earned_income", period)
         us_agi = tax_unit("adjusted_gross_income", period)
         greater_of = max_(earnings, us_agi)
         dc = parameters(period).gov.states.dc.tax.income.credits

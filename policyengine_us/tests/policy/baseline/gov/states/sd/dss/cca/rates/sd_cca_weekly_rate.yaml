@@ -1,12 +1,12 @@
 # Tests for sd_cca_weekly_rate (Person, MONTH, USD per week), effective
 # 2026-08-03 (tested in 2027, inside the weekly rate era). The weekly maximum
 # is keyed on region x provider category x age band x level of service, with
-# informal/in-home/relative rates flat statewide (region and age moot). A child
-# with special needs receives the base rate plus an additional 75% (x 1.75).
+# informal/in-home/relative rates flat statewide (region and age moot). DSS
+# approval adds 75% to the base rate (x 1.75).
 # Each case establishes an approved activity and sets county_str (region),
 # sd_cca_provider_type, age (age band), and childcare_hours_per_week (level of
 # service). Values are transcribed from the CCA Weekly Reimbursement Rates
-# schedule. The final case keeps activity eligibility true to isolate the
+# schedule. Case 15 keeps activity eligibility true to isolate the
 # child-age guard.
 
 # ---- Family day care ----
@@ -273,6 +273,7 @@
       person1:
         age: 0.5
         is_disabled: true
+        sd_cca_special_needs_rate_approved: true
         sd_cca_provider_type: FAMILY_DAY_CARE
         childcare_hours_per_week: 40
     spm_units:
@@ -296,6 +297,7 @@
       person1:
         age: 8  # school age (in K-12 by imputation)
         is_disabled: true
+        sd_cca_special_needs_rate_approved: true
         sd_cca_provider_type: LICENSED_CENTER
         childcare_hours_per_week: 40
     spm_units:
@@ -389,3 +391,179 @@
           2026: MINNEHAHA_COUNTY_SD
   output:
     sd_cca_weekly_rate: 185
+
+- name: School-age center rates for limited-time and part-time care in all three regions.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      urban_parent:
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      urban_limited:
+        age: {2026: 7}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 10}
+      urban_part:
+        age: {2026: 8}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 20}
+      suburban_parent:
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      suburban_limited:
+        age: {2026: 7}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 10}
+      suburban_part:
+        age: {2026: 8}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 20}
+      rural_parent:
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      rural_limited:
+        age: {2026: 7}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 10}
+      rural_part:
+        age: {2026: 8}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 20}
+    tax_units:
+      urban:
+        members: [urban_parent, urban_limited, urban_part]
+      suburban:
+        members: [suburban_parent, suburban_limited, suburban_part]
+      rural:
+        members: [rural_parent, rural_limited, rural_part]
+    spm_units:
+      urban:
+        members: [urban_parent, urban_limited, urban_part]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+      suburban:
+        members: [suburban_parent, suburban_limited, suburban_part]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+      rural:
+        members: [rural_parent, rural_limited, rural_part]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    households:
+      urban:
+        members: [urban_parent, urban_limited, urban_part]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      suburban:
+        members: [suburban_parent, suburban_limited, suburban_part]
+        state_code: {2026: SD}
+        county_str: {2026: BROOKINGS_COUNTY_SD}
+      rural:
+        members: [rural_parent, rural_limited, rural_part]
+        state_code: {2026: SD}
+        county_str: {2026: AURORA_COUNTY_SD}
+  output:
+    # 10 hours is limited time and 20 hours is part time. The weekly schedule
+    # (PDF p. 1) sets both school-age center rates at $101.25, $85, or $75 by region.
+    sd_cca_weekly_rate: [0, 101.25, 101.25, 0, 85, 85, 0, 75, 75]
+    # With no copay and bills of $2,000/month, each benefit is
+    # 2 × its weekly rate × 52/12 = $877.50, $736.67, or $650.00.
+    sd_cca: [877.50, 736.67, 650.00]
+
+- name: Summer school-age weekly rate boundaries and provider types
+  period: 2027-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one: {age: {2027: 8}, childcare_hours_per_week: {2027: 1}}
+      fifteen:
+        age: {2027: 8}
+        childcare_hours_per_week: {2027: 15}
+        sd_cca_provider_type: BEFORE_AFTER_SCHOOL
+      sixteen:
+        age: {2027: 8}
+        childcare_hours_per_week: {2027: 16}
+        sd_cca_provider_type: LICENSED_CENTER
+      twenty_seven: {age: {2027: 8}, childcare_hours_per_week: {2027: 27}}
+      twenty_eight: {age: {2027: 8}, childcare_hours_per_week: {2027: 28}}
+    spm_units:
+      family:
+        members: [one, fifteen, sixteen, twenty_seven, twenty_eight]
+        meets_ccdf_activity_test: {2027: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 48000}
+    households:
+      home:
+        members: [one, fifteen, sixteen, twenty_seven, twenty_eight]
+        state_code: {2027: SD}
+        county_str: {2027: MINNEHAHA_COUNTY_SD}
+  output:
+    sd_cca_time_category: [LIMITED_TIME, LIMITED_TIME, PART_TIME, PART_TIME, FULL_TIME]
+    sd_cca_weekly_rate: [101.25, 101.25, 101.25, 101.25, 185]
+    sd_cca_copay: 0
+    # DSS weekly schedule, p. 1. (4 x 101.25 + 185) x 52 / 12 = 2,556.67.
+    sd_cca: 2556.67
+
+- name: No weekly reimbursement for eligible children without care
+  period: 2026-09
+  input:
+    people:
+      zero: {age: {2026: 8}, childcare_hours_per_week: {2026: 0}}
+      negative: {age: {2026: 8}, childcare_hours_per_week: {2026: -1}}
+    spm_units:
+      family:
+        members: [zero, negative]
+        meets_ccdf_activity_test: {2026: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24000}
+    households:
+      home:
+        members: [zero, negative]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    sd_cca_eligible_child: [true, true]
+    # Neither child has care. (0 + 0) x 52 / 12 = 0.
+    sd_cca: 0
+    sd_cca_weekly_rate: [0, 0]
+
+- name: Weekly special-needs supplement requires DSS approval
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 8}
+        childcare_hours_per_week: {2026: 10}
+        is_disabled: {2026: true}
+        sd_cca_special_needs_rate_approved: false
+    spm_units: &one_child_units
+      family:
+        members: [child]
+        meets_ccdf_activity_test: {2026: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24000}
+    households: &one_child_home
+      home:
+        members: [child]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    # The unapproved rate is 101.25 per week, or 101.25 x 52 / 12 = 438.75.
+    sd_cca_weekly_rate: 101.25
+    sd_cca_copay: 0
+    sd_cca: 438.75
+
+- name: Court-supervised child with approved weekly special-needs rate
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 8}
+        childcare_hours_per_week: {2026: 10}
+        is_under_court_supervision: {2026: true}
+        is_disabled: {2026: false}
+        sd_cca_special_needs_rate_approved: true
+    spm_units: *one_child_units
+    households: *one_child_home
+  output:
+    # 101.25 x 1.75 = 177.1875 per week. 177.1875 x 52 / 12 = 767.8125.
+    sd_cca_weekly_rate: 177.1875
+    sd_cca_copay: 0
+    sd_cca: 767.8125

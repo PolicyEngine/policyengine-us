@@ -1,9 +1,10 @@
 description: Maine assigns these points by primary heating fuel under the Low Income Home Energy Assistance Program.
-# The wood row is cordwood. Bio-fuel including bio-bricks (6), wood pellets (5)
-# and corn (5) in the 2025 edition and wood pellet (4) and biobrick (3) in the
-# June 29, 2026 replacement have no heating_type value. Households heating
-# with them report OTHER, which takes the lowest of those rows; the
-# replacement has no corn row.
+# The wood row is cordwood. Wood pellets have their own row: households that
+# heat with WOOD or OTHER and set me_heap_heats_with_wood_pellets take it.
+# Bio-fuel including bio-bricks (6) and corn (5) in the 2025 edition and
+# biobrick (3) in the June 29, 2026 replacement have no heating_type value.
+# Households heating with them report OTHER, which takes the lowest of those
+# rows; the replacement has no corn row.
 electricity:
   2024-07-03: 14
   2026-06-29: 8
@@ -22,6 +23,11 @@ coal:
 natural_gas:
   2024-07-03: 5
   2026-06-29: 3
+wood_pellet:
+  # 2025 edition: Wood Pellets 5 (FY2026 benefit matrix, page 2).
+  # June 29, 2026 replacement: Wood Pellet 4 (rule page 16).
+  2024-07-03: 5
+  2026-06-29: 4
 wood:
   2024-07-03: 4
   2026-06-29: 3

@@ -1,0 +1,17 @@
+# The DC household receives $120 in annual GAC and no other benefits.
+# Both the household and SPM unit totals are $120 + $0 = $120.
+
+- name: End Child Poverty Act counts DC GAC in both benefit totals
+  period: 2026
+  reforms: policyengine_us.reforms.congress.tlaib.end_child_poverty_act.end_child_poverty_act
+  input:
+    age: 40
+    state_code: DC
+    dc_gac: 120
+    snap: 0
+    tanf: 0
+    wic: 0
+    ecpa_child_benefit: 0
+  output:
+    household_benefits: 120
+    spm_unit_benefits: 120

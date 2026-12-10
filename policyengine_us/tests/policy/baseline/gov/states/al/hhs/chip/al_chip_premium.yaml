@@ -43,7 +43,7 @@
   output:
     al_chip_premium: 312
 
-- name: Alabama ALL Kids below 147 percent FPL owes no fee.
+- name: Alabama ALL Kids below 146 percent FPL owes no fee.
   period: 2024
   input:
     people:
@@ -60,3 +60,127 @@
         state_code: AL
   output:
     al_chip_premium: 0
+
+# ADPH monthly income guidelines effective 2/1/2026 and annual premiums:
+# https://www.alabamapublichealth.gov/allkids/income.html
+# https://www.alabamapublichealth.gov/allkids/premiums-and-copays.html
+# Alabama CHIP State Plan, section 8.2.1:
+# https://www.medicaid.gov/CHIP/Downloads/AL-23-0027-CC.pdf#page=97
+- name: Alabama ALL Kids size two at the inclusive Medicaid ceiling
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 31596}
+      child: &child {age: 10, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+    tax_units: &tax_pair {tax_unit: {members: [parent, child]}}
+    households: &hh_pair {household: {members: [parent, child], state_code: AL}}
+  output:
+    # $2,633/month is the last Medicaid dollar.
+    al_chip_premium: 0
+
+- name: Alabama ALL Kids first Low Fee dollar for a family of two
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 31608}
+      child: *child
+    tax_units: *tax_pair
+    households: *hh_pair
+  output:
+    # $2,634/month, one enrolled child at $52.
+    chip_enrolled: [false, true]
+    al_chip_premium: 52
+    chip_premium: 52
+
+- name: Alabama ALL Kids size two at the inclusive Low Fee ceiling
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 33768}
+      child: *child
+    tax_units: *tax_pair
+    households: *hh_pair
+  output:
+    # $2,814/month remains in the Low Fee tier.
+    al_chip_premium: 52
+
+- name: Alabama ALL Kids first Fee dollar for a family of two
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 33780}
+      child: *child
+    tax_units: *tax_pair
+    households: *hh_pair
+  output:
+    # $2,815/month, one enrolled child at $104.
+    chip_enrolled: [false, true]
+    al_chip_premium: 104
+    chip_premium: 104
+
+- name: Alabama ALL Kids size five first Low Fee dollar with four enrolled children
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 56496}
+      c1: *child
+      c2: *child
+      c3: *child
+      c4: *child
+    tax_units: &tax_five {tax_unit: {members: [parent, c1, c2, c3, c4]}}
+    households: &hh_five {household: {members: [parent, c1, c2, c3, c4], state_code: AL}}
+  output:
+    # $4,708/month, four $52 premiums capped at $156.
+    al_chip_premium: 156
+
+- name: Alabama ALL Kids size five first Fee dollar with four enrolled children
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 60360}
+      c1: *child
+      c2: *child
+      c3: *child
+      c4: *child
+    tax_units: *tax_five
+    households: *hh_five
+  output:
+    # $5,030/month, four $104 premiums capped at $312.
+    al_chip_premium: 312
+
+- name: Alabama ALL Kids eligible child declining enrollment owes no premium
+  period: 2026
+  # State Plan section 8.7.1.1: annual premiums are billed at enrollment.
+  # https://www.medicaid.gov/CHIP/Downloads/AL-23-0027-CC.pdf#page=104
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 42000}
+      child:
+        <<: *child
+        takes_up_chip_if_eligible: false
+    tax_units: *tax_pair
+    households: *hh_pair
+  output:
+    is_chip_eligible_child: [false, true]
+    chip_enrolled: [false, false]
+    al_chip_premium: 0
+    chip_premium: 0
+
+- name: Alabama ALL Kids only bills the enrolled child in a family of three
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 50000}
+      c1: *child
+      c2:
+        <<: *child
+        takes_up_chip_if_eligible: false
+    tax_units:
+      tax_unit: {members: [parent, c1, c2]}
+    households:
+      household: {members: [parent, c1, c2], state_code: AL}
+  output:
+    # $4,166.67/month in the Fee group; one enrolled child at $104.
+    is_chip_eligible_child: [false, true, true]
+    chip_enrolled: [false, true, false]
+    al_chip_premium: 104

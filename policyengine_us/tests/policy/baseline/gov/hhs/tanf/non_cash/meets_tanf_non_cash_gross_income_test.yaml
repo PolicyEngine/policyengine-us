@@ -358,3 +358,37 @@
     # Hawaii DHS publishes 2 x ceil($24,890 / 12) = $4,150.
     # $4,150 meets the limit and $4,151 exceeds it by $1.
     meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: NY with earned income between 130% and 150% FPL fails in June 2016, before 16-ADM-06
+  # One adult working 35 hours a week at New York's minimum wage of $9.00
+  # (NY Labor Law 652(1): "on and after December 31, 2015, and until
+  # December 31, 2016") earns 9 x 35 x 52 / 12 = $1,365 a month, all of it
+  # earned. 07-ADM-09's 130% limit still applies: 130% x 11,770 / 12 =
+  # 1,275.08 for one person on the 2015 guidelines, and $1,365 is above it.
+  period: 2016-06
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 1_365
+    snap_earned_income: 1_365
+    snap_dependent_care_deduction: 0
+    has_snap_elderly_disabled_member: false
+    state_code:
+      2016: NY
+  output:
+    meets_tanf_non_cash_gross_income_test: false
+
+- name: NY with earned income between 130% and 150% FPL passes from July 2016 under 16-ADM-06
+  # The same adult earns $1,365 a month at the $9.00 minimum wage (NY Labor
+  # Law 652(1)). 16-ADM-06 Sections IV and VIII: 150% x 11,770 / 12 =
+  # 1,471.25 for one person on the 2015 guidelines, and $1,365 is below it.
+  period: 2016-07
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 1_365
+    snap_earned_income: 1_365
+    snap_dependent_care_deduction: 0
+    has_snap_elderly_disabled_member: false
+    state_code:
+      2016: NY
+  output:
+    meets_tanf_non_cash_gross_income_test: true

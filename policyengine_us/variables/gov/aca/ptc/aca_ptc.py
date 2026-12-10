@@ -9,7 +9,10 @@ class aca_ptc(Variable):
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/uscode/text/26/36B"
     documentation = (
-        "The premium tax credit from 2014 onward, subject to filing a return. "
+        "The available premium tax credit from 2014 onward for a tax unit "
+        "that files a return claiming it, before applying Marketplace take-up "
+        "(use assigned_aca_ptc for take-up-gated credit and used_aca_ptc for "
+        "the credit actually applied to selected-plan enrollment premiums). "
         "For 2014 through 2017, benchmark premiums use 2018 rating-area "
         "premiums scaled by the national benchmark premium index."
     )

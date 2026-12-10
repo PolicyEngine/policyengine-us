@@ -187,3 +187,37 @@
         state_code: IA
   output:
     ia_subtractions_consolidated: 40_000
+
+- name: Capital gains deduction counts the head's and spouse's gains, not a dependent's, in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_tax_unit_head: true
+        ia_employee_owner_stock_capital_gain: 20_000
+      person2:
+        age: 58
+        is_tax_unit_spouse: true
+        ia_farm_capital_gain: 15_000
+      person3:
+        age: 17
+        is_tax_unit_dependent: true
+        ia_farm_capital_gain: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    marital_units:
+      couple_marital_unit:
+        members: [person1, person2]
+      child_marital_unit:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IA
+  output:
+    # Head: 20,000 x 0.33 = 6,600. Spouse: 15,000. Dependent left out.
+    ia_capital_gains_deduction: [6_600, 15_000, 5_000]
+    ia_subtractions_consolidated: 21_600

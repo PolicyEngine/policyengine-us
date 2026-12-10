@@ -8,7 +8,21 @@ values:
   2026-01-01: 2_167
 metadata:
   unit: currency-USD
-  uprating: gov.irs.uprating
+  uprating:
+    # Utah Code 59-10-1018(6): the $1,750 in (1)(g), increased by the
+    # percentage by which the CPI for the preceding calendar year exceeds the
+    # CPI for calendar year 2020 (so never below $1,750), rounded to the
+    # nearest whole dollar. (6)(c) takes the CPI from 26 U.S.C. 1(f)(4)-(5),
+    # the unchained CPI-U, not the chained index gov.irs.uprating holds. The
+    # index's 2021 value covers calendar year 2020.
+    parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+    base:
+      period: 2021
+      value: 1_750
+      floor: true
+    rounding:
+      type: nearest
+      interval: 1
   period: year
   label: Utah taxpayer credit personal exemption
   reference:
@@ -26,6 +40,10 @@ metadata:
       href: https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1018.html?v=C59-10-S1018_2023050320230503
     - title: Utah Code §59-10-1018 (1)(g) # Current tax code; last viewed 2025-02-07
       href: https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1018.html
+    - title: Utah Code §59-10-1018 (6) # Inflation adjustment; current tax code
+      href: https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1018.html
+    - title: 26 U.S. Code § 1(f)(4)-(5) - CPI for any calendar year
+      href: https://www.law.cornell.edu/uscode/text/26/1#f_4
     - title: Utah Taxpayer Tax Credit
       href: https://incometax.utah.gov/credits/taxpayer-tax-credit
     - title: 2025 Utah TC-40 Instructions, Taxpayer Tax Credit

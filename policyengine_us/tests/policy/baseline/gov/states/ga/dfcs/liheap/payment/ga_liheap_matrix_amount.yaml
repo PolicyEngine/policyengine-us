@@ -123,8 +123,8 @@
 # Element 1: natural gas with a $1,200 electric bill (page 89, row 3): Level I natural
 # gas, $560 + $100 = $660.
 # Element 2: natural gas with a $1,200 gas bill (page 89, row 1): $660.
-# Element 3: kerosene with a $1,200 kerosene bill (fuel_oil_expense): step 2 has no
-# kerosene amount, so $0.
+# Element 3: kerosene with a $1,200 kerosene bill (fuel_oil_expense): kerosene takes
+# the step 2 OIL amount (see Case 9), $710 + $100 = $810.
 - name: Case 8, a separate electric or main fuel bill overrides the direct rental payment.
   period: 2026
   absolute_error_margin: 0.01
@@ -142,4 +142,22 @@
     gas_expense: [0, 1_200, 0]
     fuel_oil_expense: [0, 0, 1_200]
   output:
-    ga_liheap_matrix_amount: [660, 660, 0]
+    ga_liheap_matrix_amount: [660, 660, 810]
+
+# FY2027 (period 2027). Georgia's local agencies accept kerosene as a primary heating
+# source (Tallatoona CAP LIHEAP page). Matrix step 2 prints no kerosene row, so
+# kerosene takes the OIL amount. No FY2027 matrix is posted; the FY2026 matrix
+# carries forward, and FY2027 plan item 2.6 (page 9) keeps the $400 minimum and
+# $810 maximum. FY2026 matrix step 1 Level I cutoffs: size 1 $13,589, size 4
+# $25,469. Deliberate boundary case: each cutoff and the first cent above it. Step 2
+# OIL pays $810 in Level I and $710 in Level II; fuel oil gives the same amounts.
+- name: Case 9, kerosene takes the oil amount at the 2027 Level I boundaries.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA]
+    heating_type: [KEROSENE, KEROSENE, KEROSENE, KEROSENE, FUEL_OIL, FUEL_OIL]
+    ga_liheap_household_size: [1, 1, 4, 4, 1, 1]
+    ga_liheap_income: [13_589, 13589.01, 25_469, 25469.01, 13_589, 13589.01]
+  output:
+    ga_liheap_matrix_amount: [810, 710, 810, 710, 810, 710]
