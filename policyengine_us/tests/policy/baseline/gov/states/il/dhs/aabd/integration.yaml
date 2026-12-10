@@ -229,7 +229,7 @@
     il_aabd_person: 0
     il_aabd: 0
 
-- name: Integration 5, an eligible person, $800 monthly income.
+- name: Integration 5, a blind worker who declines SSI.
   period: 2024-01
   absolute_error_margin: 0.2
   input:
@@ -264,11 +264,13 @@
     il_aabd_countable_income: 306.12
     il_aabd_non_financial_eligible_person: true
     il_aabd_financial_eligible_person: true
-    il_aabd_eligible_person: true
-    il_aabd_person: 521.21
-    il_aabd: 521.21
+    # 827.33 - 306.12 = 521.21 before the SSI receipt requirement.
+    # The claimant qualifies for SSI and declines it, so AABD cash is zero.
+    il_aabd_eligible_person: false
+    il_aabd_person: 0
+    il_aabd: 0
 
-- name: API partner use case - show both SSI entitlement and IL AABD eligibility
+- name: API partner use case - show SSI entitlement and AABD cash ineligibility
   period: 2024-01
   absolute_error_margin: 0.2
   input:
@@ -299,9 +301,11 @@
     il_aabd_countable_unearned_income: 0  # No SSI counted
     il_aabd_countable_income: 306.12  # Only earned income
     il_aabd_financial_eligible_person: true
-    il_aabd_eligible_person: true
-    il_aabd_person: 521.21
-    il_aabd: 521.21  # Person eligible for AABD
+    # 827.33 - 306.12 = 521.21 before the SSI receipt requirement.
+    # The claimant qualifies for SSI and declines it, so AABD cash is zero.
+    il_aabd_eligible_person: false
+    il_aabd_person: 0
+    il_aabd: 0
 
 - name: API partner use case 2 - partial SSI reported
   period: 2024-01
@@ -338,7 +342,7 @@
     il_aabd_person: 233.71  # 827.33 - 593.62
     il_aabd: 233.71
 
-- name: API partner use case 3 - eligible parent with child
+- name: API partner use case 3 - parent with positive SSI entitlement
   period: 2024-01
   absolute_error_margin: 0.3
   input:
@@ -376,11 +380,12 @@
     ssi: [0, 0]  # Not taken up, so no SSI is counted
     il_aabd_countable_unearned_income: [0, 0]
     il_aabd_non_financial_eligible_person: [true, false]  # Parent eligible, child not
-    il_aabd_eligible_person: [true, false]
-    il_aabd_person: [516.03, 0]  # Only parent gets AABD
-    il_aabd: 516.03
+    # 822.15 - 306.12 = 516.03 before the SSI receipt requirement.
+    il_aabd_eligible_person: [false, false]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
 
-- name: API partner use case 4 - two eligible adults (couple)
+- name: API partner use case 4 - married applicants with positive SSI entitlement
   period: 2024-01
   absolute_error_margin: 0.3
   input:
@@ -418,9 +423,11 @@
     ssi_if_takes_up: [603.75, 603.75]  # Both get couple rate / 2
     ssi: [0, 0]  # Not taken up, so no SSI is counted
     il_aabd_non_financial_eligible_person: [true, true]  # Both aged/blind
-    il_aabd_eligible_person: [true, true]  # Both eligible for AABD
-    il_aabd_person: [441.45, 822.15]  # Both get AABD
-    il_aabd: 1_263.6  # Total household AABD
+    # Without the SSI receipt requirement, cash would be 441.45 + 822.15.
+    # Both qualify for a federal benefit and decline it.
+    il_aabd_eligible_person: [false, false]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
 
 - name: Integration 6, married couple both disabled with wages, each deducts only their own withholding.
   period: 2024-01
@@ -473,9 +480,11 @@
     il_aabd_need_standard_person: [822.15, 822.15] # 764.9 + 57.25
     il_aabd_non_financial_eligible_person: [true, true]
     il_aabd_financial_eligible_person: [true, true]
-    il_aabd_eligible_person: [true, true]
-    il_aabd_person: [174.9, 174.9] # 822.15 - 647.25
-    il_aabd: 349.81
+    # 822.15 - 647.25 = 174.90 each before the SSI receipt requirement.
+    # Both qualify for a federal benefit and decline it.
+    il_aabd_eligible_person: [false, false]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
 
 - name: Integration 7, a disabled adult dependent's eligibility does not use the parent's withholding.
   period: 2024-01
@@ -560,11 +569,10 @@
     # 113.113; IDHS PM 08-02-06-c): 40,000 / 12 = 3,333.33 a month.
     il_aabd_gross_unearned_income: 3_333.33
     il_aabd_countable_unearned_income: 3_308.33 # 3,333.33 - 25
-    il_aabd_need_standard_person: 851.33 # 788.90 grant + 62.43 personal allowance
+    il_aabd_need_standard_person: 879.33 # 816.90 grant + 62.43 personal allowance
     il_aabd_countable_income: 3_308.33
     il_aabd_non_financial_eligible_person: true
-    # 3,308.33 > 851.33. Before pensions were counted, countable income was 0
-    # and this person got the full 851.33 a month.
+    # 3,308.33 exceeds the 879.33 need standard.
     il_aabd_financial_eligible_person: false
     il_aabd_eligible_person: false
     il_aabd_person: 0
@@ -598,18 +606,16 @@
     ssi: 714
     il_aabd_gross_unearned_income: 1_014 # 300 pension + 714 SSI
     il_aabd_countable_unearned_income: 989 # 1,014 - 25
-    # 788.90 grant + 62.43 personal allowance + 97 rent allowance cap
+    # 816.90 grant + 62.43 personal allowance + 97 rent allowance cap
     # + 21.25 utilities (Cook County = Area 1: 5.55 electricity + 11.90
-    # metered gas + 3.80 water) = 969.58.
-    il_aabd_need_standard_person: 969.58
-    # 989 > 969.58. Without the pension, countable income was 714 - 25 = 689
-    # and AABD paid 969.58 - 689 = 280.58 a month, restoring the SSI the
-    # pension had reduced.
-    il_aabd_financial_eligible_person: false
-    il_aabd_person: 0
-    il_aabd: 0
+    # metered gas + 3.80 water) = 997.58.
+    il_aabd_need_standard_person: 997.58
+    # 997.58 - 989 = 8.58 of cash for this SSI recipient.
+    il_aabd_financial_eligible_person: true
+    il_aabd_person: 8.58
+    il_aabd: 8.58
 
-- name: Integration 10, a pension just under the need standard.
+- name: Integration 10, a pensioner declines a $138 monthly SSI benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -632,14 +638,16 @@
   output:
     ssi: 0
     il_aabd_countable_income: 851 # 876 - 25
-    il_aabd_need_standard_person: 851.33 # 788.90 + 62.43
-    # 851 <= 851.33, so the person is eligible for 851.33 - 851 = 0.33.
+    il_aabd_need_standard_person: 879.33 # 816.90 + 62.43
+    # Federal SSI is 994 - (876 - 20) = 138. The claimant declines it,
+    # so there is no AABD cash despite the 879.33 - 851 = 28.33 shortfall.
+    ssi_if_takes_up: 138
     il_aabd_financial_eligible_person: true
-    il_aabd_eligible_person: true
-    il_aabd_person: 0.33
-    il_aabd: 0.33
+    il_aabd_eligible_person: false
+    il_aabd_person: 0
+    il_aabd: 0
 
-- name: Integration 11, a pension just over the need standard.
+- name: Integration 11, a pensioner declines a $137 monthly SSI benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -662,9 +670,11 @@
   output:
     ssi: 0
     il_aabd_countable_income: 852 # 877 - 25
-    il_aabd_need_standard_person: 851.33
-    # 852 > 851.33: income ends eligibility.
-    il_aabd_financial_eligible_person: false
+    il_aabd_need_standard_person: 879.33 # 816.90 + 62.43
+    # Federal SSI is 994 - (877 - 20) = 137. The claimant declines it,
+    # so there is no AABD cash despite the 879.33 - 852 = 27.33 shortfall.
+    ssi_if_takes_up: 137
+    il_aabd_financial_eligible_person: true
     il_aabd_eligible_person: false
     il_aabd_person: 0
     il_aabd: 0
