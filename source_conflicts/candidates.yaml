@@ -25058,3 +25058,38 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-in:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Indiana end a claimant's regular benefits after 26 paid weeks, or only when payments reach the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: Ind. Code § 22-4-12-4(a)
+    url: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_12.pdf#page=3
+  - kind: statute
+    citation: Ind. Code § 22-4-2-21
+    url: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_2.pdf#page=4
+  - kind: manual
+    citation: Indiana DWD, Unemployment Insurance Claimant Handbook (version Jul-25), page 18
+    url: https://www.in.gov/dwd/files/Claimant_Handbook%20early%20July%202026.pdf#page=18
+  - kind: guidance
+    citation: Indiana DWD, Unemployment Insurance Brochure, page 2
+    url: https://www.in.gov/dwd/indiana-unemployment/files/Unemployment-Insurance-Brochure-040926.pdf#page=2
+  - kind: manual
+    citation: Indiana DWD, Unemployment Insurance Employer Handbook, page 7
+    url: https://www.in.gov/dwd/files/Employer_Handbook.pdf#page=7
+  readings:
+    statute: Total benefits in a benefit period "shall not exceed twenty-six (26) times the individual's weekly benefit, or twenty-eight percent (28%) of the individual's wage credits with respect to the individual's base period, whichever is less." The section caps the dollar total and sets no number of paid weeks, and § 22-4-2-21 makes the benefit period a 52-week period, so reduced partial payments continue until they reach the cap.
+    other: 'The Claimant Handbook lists "Length of time you may receive benefits" as a limit separate from the maximum benefit amount and says claimants "may draw regular unemployment insurance benefits for up to 26 weeks or until your maximum benefit amount (MBA) has been reached". The brochure says "The maximum length of benefits is 26 weeks." The Employer Handbook gives "Benefit Length: 1-26 weeks".'
+  example: Base-period wages of $22,200 give a $200 weekly benefit and a $5,200 maximum benefit amount, the lesser of 26 × $200 and 28% × $22,200 = $6,216. With $130 in weekly earnings, each paid week pays $200 − ($130 − $100) = $170. Over 39 paid weeks, the statute pays $5,200, while a 26-week limit stops payments at 26 × $170 = $4,420.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/dwd/unemployment_insurance/in_ui.py
+    - policyengine_us/variables/gov/states/in/dwd/unemployment_insurance/in_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12107
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose 26 full payments reach the 26 × weekly benefit cap. They differ only when partial earnings reduce the weekly payment below the weekly benefit.
