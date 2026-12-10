@@ -211,6 +211,33 @@
     # $12,000 SSDI + $1,000 SSI + $2,000 grant + $0 of survivor benefits.
     wa_eceap_family_income: 15_000
 
+- name: Annual 2025 selects the verified July 2024 kinship rule.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver:
+        age: 50
+      child:
+        age: 4
+        wa_eceap_kinship_care: true
+        social_security_survivors: 12_000
+    spm_units:
+      spm_unit:
+        members: [caregiver, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [caregiver, child]
+    households:
+      household:
+        members: [caregiver, child]
+        state_code: WA
+  output:
+    # 2024-25 PAO-44(2)(b), effective July 1, 2024 (PDF pp. 6, 50).
+    # On January 1, 2025, $12,000 survivor benefits + $0 other = $12,000.
+    wa_eceap_family_income: 12_000
+
 - name: The 2025-26 kinship rule counts the child's survivor benefits.
   period: 2026
   input:
