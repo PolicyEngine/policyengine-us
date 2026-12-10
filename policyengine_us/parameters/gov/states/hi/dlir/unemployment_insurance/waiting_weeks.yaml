@@ -1,0 +1,21 @@
+description: Hawaii excludes this many weeks of unemployment from payment as a waiting period under the Unemployment Insurance program.
+
+values:
+  # HRS §383-29(a)(4) requires one unpaid waiting week in each benefit year.
+  # The earliest compilation cited here is the 1999 HRS; the rule is older
+  # but its enactment date is not sourced here.
+  1999-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Hawaii UI waiting weeks
+  reference:
+    - title: HRS §383-29(a)(4)
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+    - title: HRS §383-29(a)(4) (1999 compilation)
+      href: https://data.capitol.hawaii.gov/hrsarchive/hrs1999/Vol07/hrs383/HRS_383-29.htm
+    - title: Hawaii DLIR Unemployment Insurance Claimant Handbook (Rev. 1.26)
+      href: https://labor.hawaii.gov/ui/files/2026/01/DLIR-UI-Claimant-Handbook-Rev1.26-with-BABEL.pdf#page=11
+    - title: Hawaii DLIR Unemployment Insurance FAQs
+      href: https://labor.hawaii.gov/ui/faq/

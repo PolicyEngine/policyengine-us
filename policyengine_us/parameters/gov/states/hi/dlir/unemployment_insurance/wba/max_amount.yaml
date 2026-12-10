@@ -1,0 +1,29 @@
+description: Hawaii limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # HRS §383-22(b) sets the maximum at 70 percent of the state average weekly
+  # wage for the four quarters ending June 30, determined by November 30 and
+  # applied to benefit years beginning on or after January 1 of the next
+  # calendar year. DLIR publishes the resulting amount by calendar year. No
+  # 2027 amount was published when this was written (checked 2026-12-10).
+  2020-01-01: 648
+  2021-01-01: 639
+  2022-01-01: 695
+  2023-01-01: 763
+  2024-01-01: 796
+  2025-01-01: 835
+  2026-01-01: 868
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Hawaii UI maximum weekly benefit amount
+  reference:
+    - title: HRS §383-22(b)
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0022.htm
+    - title: Hawaii DLIR, Tax Rate Schedule and Weekly Benefit Amount
+      href: https://labor.hawaii.gov/ui/tax-rate-schedule-and-weekly-benefit-amount/
+    - title: Hawaii DLIR Unemployment Insurance Claimant Handbook (Rev. 1.26)
+      href: https://labor.hawaii.gov/ui/files/2026/01/DLIR-UI-Claimant-Handbook-Rev1.26-with-BABEL.pdf#page=11
+    - title: Hawaii DLIR, Unemployment Insurance Guide for Former Military Members (UCX)
+      href: https://labor.hawaii.gov/ui/unemployment-insurance-guide-for-former-military-members-ucx/
