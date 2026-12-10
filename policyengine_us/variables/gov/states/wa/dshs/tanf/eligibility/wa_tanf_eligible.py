@@ -16,7 +16,7 @@ class wa_tanf_eligible(Variable):
         )
         show_all = spm_unit("wa_show_all_cash_assistance_programs", period)
         income_eligible = spm_unit("wa_tanf_income_eligible", period)
-        resources_eligible = spm_unit("wa_tanf_resources_eligible", period.this_year)
+        resources_eligible = spm_unit("wa_tanf_resources_eligible", period)
         return (
             demographic_eligible
             & (has_tanf_eligible_immigrant | show_all)
