@@ -22,9 +22,10 @@ class al_ui_max_weeks(Variable):
     # paid: a partially unemployed claimant keeps drawing reduced payments
     # until that dollar balance is used up or the benefit year ends.
     #
-    # Section 25-4-74(d) sets the multiple from the most recently published
-    # third-quarter statewide unemployment rate and does not state the date
-    # as of which it is read. As a model convention,
+    # Section 25-4-74(a) sets the multiple from the state's average
+    # unemployment rate, which (d) defines as the most recently published
+    # third-quarter statewide rate without stating the date as of which it
+    # is read. As a model convention,
     # al_ui_state_average_unemployment_rate reads it on January 1, which
     # gives the prior year's July-September average. Reading it as of each
     # claim's filing date is an interpretation; under it, a claim filed after

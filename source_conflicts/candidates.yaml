@@ -571,7 +571,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Is Alabama's maximum benefit amount the lesser of 14 to 20 times the weekly benefit amount and one fourth of base-period wages, or base-period wages multiplied by the number of benefit weeks with no one-fourth limit?
+  question: Is Alabama's maximum benefit amount the lesser of 14 to 20 times the weekly benefit amount and one fourth of base-period wages, or the weekly benefit amount times the number of benefit weeks with no one-fourth limit, as the handbook glossary can be read?
   sources:
   - kind: statute
     citation: Code of Ala. § 25-4-74(a), as amended by SB 193 (2019), PDF page 5
@@ -618,6 +618,7 @@ candidates:
     - policyengine_us/parameters/gov/states/al/dol/unemployment_insurance/partial/disregard_rate.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8283
+    - https://github.com/PolicyEngine/policyengine-us/pull/12115
   state: open
   note: PE-US follows the statute until PolicyEngine rules. The rule, last amended effective September 17, 2012, keeps the $15 disregard that HB 19 (2015) replaced with one third of the weekly benefit amount. Under the source-conflict principles in CONTRIBUTING.md, a regulation that flatly contradicts its statute goes to the project lead. The Spanish FAQ is guidance, which the statute-first rule settles. The disregard parameter starts in 2020.
 - id: us-ar:bound-rounding-ties-down

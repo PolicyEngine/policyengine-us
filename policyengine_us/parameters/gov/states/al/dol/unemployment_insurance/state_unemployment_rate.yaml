@@ -4,8 +4,9 @@ description: Alabama sets this seasonally-adjusted statewide average unemploymen
 # which it is read. As a model convention, al_ui_state_average_unemployment_rate
 # reads it on January 1: the July-September average of the year before the
 # simulated year. The rate sets the 14 to 20 multiple of the weekly benefit
-# amount in the dollar maximum benefit amount. Values past the end of the
-# series carry forward.
+# amount in the dollar maximum benefit amount. Reading it as of each claim's
+# filing date is an interpretation; in 2026 both readings give 14 weeks.
+# Values past the end of the series carry forward.
 
 values:
   2019-07-01: 0.030
