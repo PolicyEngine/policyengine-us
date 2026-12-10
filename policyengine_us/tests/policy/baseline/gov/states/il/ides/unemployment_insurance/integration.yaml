@@ -62,6 +62,46 @@
       spouse:
         il_ui: 0
 
+# §§ 401 and 403 after P.A. 104-839, benefit years in 2029: AWW = $39,000 / 26
+# = $1,500. WBA = min(ceil(40.8% × $1,500), ceil(40.8% × $1,334.81))
+# = min($612, $545) = $545. Spouse allowance = min(ceil(9% × $1,500),
+# ceil(49.8% × $1,334.81) - $545) = min($135, $665 - $545) = $120. With no
+# current earnings, $665 × min(30 - 1, 24) = $15,960, which equals the 24-week
+# maximum and is below the $39,000 base-period wage limit.
+- name: P.A. 104-839 cuts the 2029 rate, spouse cap and maximum weeks
+  period: 2029
+  input:
+    people:
+      claimant:
+        age: 45
+        il_ui_high_quarter_wages: 20_000
+        il_ui_second_high_quarter_wages: 19_000
+        il_ui_base_period_wages: 39_000
+        il_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 30
+      spouse:
+        age: 43
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      family:
+        members: [claimant, spouse]
+    households:
+      family:
+        members: [claimant, spouse]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_benefit_amount: 545
+        il_ui_dependent_allowance: 120
+        il_ui_weekly_payable: 665
+        il_ui_maximum_benefit_amount: 15_960
+        il_ui: 15_960
+      spouse:
+        il_ui: 0
+
 # §§ 401–403, 500(D): AWW = round($1,600 / 26) = $62. Minimum WBA is $51.
 # Child allowance = max(ceil($62 × 17.3%), ceil(50% × $51)) = $26. Earnings
 # reduce the base WBA by $30.50 - $25.50 = $5. Weekly payable = $46 + $26 = $72.

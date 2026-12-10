@@ -5,6 +5,9 @@ class il_ui_dependent_allowance(Variable):
     """Weekly allowance for a dependent spouse or one or more dependent children.
 
     Marital and tax-unit membership proxy for the support and relationship tests.
+    A spouse with no entered Illinois base-period wages is treated as
+    monetarily ineligible and therefore as a dependent nonworking spouse,
+    whatever the spouse's other income.
     """
 
     value_type = float

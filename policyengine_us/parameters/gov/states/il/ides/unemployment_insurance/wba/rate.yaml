@@ -2,13 +2,17 @@ description: Illinois multiplies the prior average weekly wage by this rate to d
 
 values:
   2008-01-06: 0.47
+  2029-01-01: 0.408
+  2030-01-01: 0.47
 
 metadata:
   unit: /1
   period: week
   label: Illinois UI weekly benefit rate
   reference:
-    - title: 820 ILCS 405/401(I)(B)
+    - title: 820 ILCS 405/401(I)(B) (text after amendment by P.A. 104-839)
       href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html
     - title: "IDES 2026 Table of Weekly Benefit Amounts #page 1,19"
       href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=1
+    - title: P.A. 104-839
+      href: https://ftp.ilga.gov/Public%20Acts/104/104-0839.htm
