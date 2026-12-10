@@ -123,12 +123,13 @@ metadata:
 # the election. is_parent_for_medicaid_nfc applies the requirement through
 # single-parent status, so true excludes every two-parent household.
 #
-# Georgia, New Hampshire, North Dakota and Utah keep the requirement and
-# count a two-parent household as deprived when a parent works fewer than
-# 100 hours a month (Georgia and New Hampshire test only the principal
-# earner). Single-parent status cannot express that hours test, so these
-# four keep their earlier values until the formula models it: true for
-# Georgia, false for the other three.
+# Georgia, New Hampshire, North Dakota and Utah keep the requirement, as
+# Nebraska did until 2015-10-31, and count a two-parent household as
+# deprived when a parent works fewer than 100 hours a month (Georgia and
+# New Hampshire test only the principal earner). Single-parent status
+# cannot express that hours test, so these states keep their earlier
+# values until the formula models it: true for Georgia, false for
+# Nebraska, New Hampshire, North Dakota and Utah.
 AK:
   2014-01-01: false
 # AL 13-0021-MM1 (effective 2014-01-01) left the dependent child options
@@ -211,11 +212,11 @@ NC:
 ND:
   2014-01-01: false
 # NE-13-0027-MM1 and NE-15-0009 left the dependent child options
-# unchecked, keeping the requirement; NE-15-0008 eliminated it from
-# 2015-11-01.
+# unchecked, keeping the requirement until NE-15-0008 eliminated it from
+# 2015-11-01. The value stays false before then for the reason given at
+# the top of the file.
 NE:
-  2014-01-01: true
-  2015-11-01: false
+  2014-01-01: false
 # Medical Assistance Manual 219 applies the FANF deprivation criteria;
 # section 219.09 counts the primary wage earner as unemployed below 100
 # hours of work a month.
