@@ -6271,6 +6271,41 @@ candidates:
   state: unreviewed
   note: PE-US follows the workbooks for heating and cooling; verify actual agency payments and reconcile the
     FY2025-FY2026 ordering with the regulation.
+- id: us-ky:ui-waiting-week-paid-at-exhaustion
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Kentucky pay the unemployment insurance waiting week once the remaining balance on the claim is no
+    more than that week's amount, or never?
+  sources:
+  - kind: statute
+    citation: KRS 341.350(2)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=1
+  - kind: manual
+    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Waiting Week (PDF page 22) and
+      glossary (PDF page 49)
+    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=22
+  readings:
+    statute: For an initial claim made on or after January 1, 2012, the claimant serves a one-week waiting period
+      "during which he or she has not received benefits", and "The waiting week shall become compensable once the
+      remaining balance on the claim is equal to or less than the compensable amount for the waiting week".
+    other: The guide says "benefits are not paid for the first week that you are eligible" (page 22) and, in its
+      glossary, "By statute, Unemployment Insurance benefits are not paid for the waiting week" (page 49), with no
+      payment when the claim is exhausted.
+  example: A 2026 claimant with a $358 weekly benefit amount and a $5,728 maximum benefit amount who claims 16 weeks
+    receives $5,728 under the statute (15 paid weeks leave a $358 balance, so the waiting week is paid) and $5,370
+    (15 x $358) under the guide. A claimant who claims 10 weeks receives $3,222 (9 x $358) under both readings.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
+  state: unreviewed
+  note: PE-US withholds the waiting week unless the weekly payable amount times weeks claimed reaches the maximum
+    benefit amount, and then pays the maximum. The guide read is the edition that lists the $746 maximum weekly
+    benefit amount from July 5, 2026. The test case "Waiting week paid when claim exhausted" in
+    policyengine_us/tests/policy/baseline/gov/states/ky/elc/unemployment_insurance/ky_ui.yaml pins the statute's
+    reading.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
