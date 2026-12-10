@@ -1,0 +1,30 @@
+# WBA $200; disregard floor(50% * $200) = $100, so $100 earnings leaves $200.
+- name: Earnings at disregard
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+    ri_ui_gross_weekly_earnings: 100
+  output:
+    ri_ui_weekly_payable: 200
+# $101 earnings reduces $200 by $1.
+- name: Earnings above disregard
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+    ri_ui_gross_weekly_earnings: 101
+  output:
+    ri_ui_weekly_payable: 199
+# Earnings equal to 150% * $200 = $300 bar partial benefits.
+- name: Earnings at partial ceiling
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+    ri_ui_gross_weekly_earnings: 300
+  output:
+    ri_ui_weekly_payable: 0

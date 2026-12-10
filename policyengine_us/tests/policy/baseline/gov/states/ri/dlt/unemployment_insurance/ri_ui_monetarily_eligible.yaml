@@ -1,0 +1,24 @@
+- name: Below every Rhode Island monetary threshold
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 3_199
+    ri_ui_base_period_wages: 19_199
+  output:
+    ri_ui_monetarily_eligible: false
+- name: At regular Rhode Island monetary thresholds
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 3_200
+    ri_ui_base_period_wages: 6_400
+  output:
+    ri_ui_monetarily_eligible: true
+- name: At alternative 1,200 times minimum wage threshold
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 0
+    ri_ui_base_period_wages: 19_200
+  output:
+    ri_ui_monetarily_eligible: true

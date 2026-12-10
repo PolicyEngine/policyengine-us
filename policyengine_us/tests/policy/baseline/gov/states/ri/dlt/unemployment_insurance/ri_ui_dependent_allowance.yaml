@@ -1,0 +1,21 @@
+# 3 children * max($15, 5% * $200 = $10) = $45; cap is max($50, $50) = $50.
+- name: Three dependent children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3]
+    households:
+      household:
+        members: [claimant, child1, child2, child3]
+        state_code: RI
+  output:
+    ri_ui_dependent_allowance: [45, 0, 0, 0]
