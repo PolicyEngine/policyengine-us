@@ -90,6 +90,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -102,6 +103,9 @@ values:
     - wa_rca
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # Louisiana benefits
     - la_oss
     # New York benefits
@@ -196,6 +200,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -208,6 +213,9 @@ values:
     - wa_rca
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # Louisiana benefits
     - la_oss
     # New York benefits
@@ -302,6 +310,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -314,6 +323,9 @@ values:
     - wa_rca
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # Louisiana benefits
     - la_oss
     # New York benefits
@@ -408,6 +420,7 @@ values:
     - ma_eaedc
     # DC benefits
     - dc_ossp
+    - dc_gac
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -422,6 +435,9 @@ values:
     - la_oss
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # New York benefits
     - ny_ssp
 
@@ -429,3 +445,6 @@ metadata:
   unit: list
   period: year
   label: Household state benefits
+  reference:
+    - title: Code of the District of Columbia § 4-205.52(a)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(a)

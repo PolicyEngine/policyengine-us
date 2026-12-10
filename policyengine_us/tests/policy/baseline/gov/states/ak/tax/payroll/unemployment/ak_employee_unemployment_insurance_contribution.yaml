@@ -52,3 +52,12 @@
     employment_income: 100_000
   output:
     ak_employee_unemployment_insurance_contribution: 0
+
+- name: Alaska uses the 2015 employee UI rate and wage base.
+  period: 2015
+  input:
+    state_code: AK
+    employment_income: 100_000
+  output:
+    # $38,700 × 0.57% = $220.59.
+    ak_employee_unemployment_insurance_contribution: 220.59

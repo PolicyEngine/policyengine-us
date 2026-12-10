@@ -1,5 +1,20 @@
-description: California provides these refundable income tax credits.
+description: >-
+  California provides these refundable income tax credits. One-time rebates are
+  included for the eligibility tax year identified by the return, even when payment
+  occurs later. A standalone rebate value does not establish inclusion in this total.
 values:
+  2015-01-01:
+    - ca_eitc
+  2019-01-01:
+    - ca_eitc
+    - ca_yctc
+  # The one-time Middle Class Tax Refund (Welf. & Inst. Code 8161), paid from
+  # October 2022 to January 2023, is determined from the 2020 return, so it is
+  # included for 2020 only.
+  2020-01-01:
+    - ca_eitc
+    - ca_yctc
+    - ca_middle_class_tax_refund
   2021-01-01:
     - ca_eitc
     - ca_yctc
@@ -8,13 +23,26 @@ values:
     - ca_eitc
     - ca_yctc
     - ca_sf_wftc
+  # The San Francisco Human Services Agency confirms the city program ended.
+  2026-01-01:
+    - ca_foster_youth_tax_credit
+    - ca_eitc
+    - ca_yctc
 metadata:
   reference:
+    - title: California Earned Income Tax Credit Report, tax year 2018
+      href: https://www.ftb.ca.gov/about-ftb/data-reports-plans/california-earned-income-tax-credit-report-2018.pdf#page=3
+    - title: Instructions for 2019 CalEITC Form 3514, What's New
+      href: https://www.ftb.ca.gov/forms/2019/2019-3514-instructions.html
     - title: California Form 540
       href: "https://www.ftb.ca.gov/forms/Search/Home/Confirmation"
+    - title: Cal. Welf. & Inst. Code § 8161 (Middle Class Tax Refund)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=8161
     # San Francisco working families tax credit
     - title: CHAPTER 12S-SEC. 12S.1. WORKING FAMILIES CREDIT PROGRAM
       href: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-8675
+    - title: San Francisco Human Services Agency Working Families Credit closure notice
+      href: https://www.sfhsa.org/services/financial-assistance/free-tax-help/working-families-credit-wfc
   unit: currency-USD
   period: year
   label: California refundable income tax credits

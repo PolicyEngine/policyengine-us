@@ -1,16 +1,15 @@
 description: Massachusetts assigns this unemployment insurance contribution rate to each new employer.
 values:
-  # New employers pay the rate on the 10.5 to 11.0 positive reserve line of
-  # the schedule in force; the Department of Unemployment Assistance applies
-  # that schedule to them even in years when a session law sets it only for
-  # experience-rated employers. Chapter 63 of the Acts of 2017 set schedule D
-  # for 2018 and schedule E for 2019. The trust fund triggered schedule E for
-  # 2020, Chapter 9 of the Acts of 2021 kept schedule E for 2021 and 2022, and
-  # the Department applied schedules A, C and D in 2023, 2024 and 2025. These
-  # rates leave out the workforce training fund contribution, and new
-  # employers do not pay the COVID-19 recovery assessment.
+  # Section 14(i)(2) sets the 10.5 to 11.0 positive reserve line. The 2018,
+  # 2019 and 2022 values use the DUA's schedules in force. The fund reserve
+  # triggered schedule E for 2020 and schedule G for 2021.
+  # Rates exclude the separate workforce training fund contribution.
   2018-01-01: 0.0213
   2019-01-01: 0.0242
+  # The September 30, 2020 fund balance triggers schedule G for new employers.
+  # Chapter 9, Section 10, sets schedule E for experience-rated employers.
+  2021-01-01: 0.0312
+  2022-01-01: 0.0242
   2023-01-01: 0.0145
   2024-01-01: 0.0187
   2025-01-01: 0.0213
@@ -21,6 +20,8 @@ metadata:
   unit: /1
   label: Massachusetts default unemployment tax rate
   reference:
+    - title: Massachusetts DUA, October 2020 Unemployment Insurance Trust Fund Outlook Report
+      href: https://s3lmipub-prod.s3.amazonaws.com/prod/trustfund/Trust_Fund_Report_1020.pdf#page=3
     - title: Massachusetts General Laws Chapter 151A, Section 14(i)(2), newly subject employers
       href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section14
     - title: Massachusetts Department of Unemployment Assistance, Table of Contribution Rates and Schedules A to G

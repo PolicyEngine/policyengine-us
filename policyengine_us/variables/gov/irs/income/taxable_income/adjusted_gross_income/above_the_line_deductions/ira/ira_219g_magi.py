@@ -45,5 +45,5 @@ class ira_219g_magi(Variable):
             include_dependents=irs.ald.filer_amounts_recorded_on_dependents,
         )
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            magi += add(tax_unit, period, ["basic_income"])
+            magi += add(tax_unit, period, ["filer_basic_income"])
         return magi

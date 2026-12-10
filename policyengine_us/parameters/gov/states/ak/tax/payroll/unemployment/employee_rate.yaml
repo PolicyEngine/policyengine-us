@@ -1,6 +1,7 @@
 description: Alaska withholds this unemployment insurance contribution rate from each employee's wages up to the taxable wage base.
 values:
-  2018-01-01: 0.005
+  2015-01-01: 0.0057
+  2016-01-01: 0.005
   2022-01-01: 0.0056
   2023-01-01: 0.0051
   2024-01-01: 0.005

@@ -58,29 +58,31 @@
     ar_employer_state_unemployment_tax: 310
     employer_state_unemployment_tax: 310
 
-- name: Arkansas 2023, the average of its quarter-start rates of 3.1%, 3.1%, 3.025%, 3.025% (3.0625%) on the $7,000 wage base.
+- name: Arkansas 2023 applies its 3.1% rate to the first taxable wages.
   period: 2023
   absolute_error_margin: 0.01
   input:
     state_code: AR
     employment_income: 100_000
   output:
+    # 7,000 × 3.1% = 217.00 to the cent.
     taxable_earnings_for_state_unemployment_tax: 7_000
-    employer_state_unemployment_tax_default_rate: 0.030625
-    ar_employer_state_unemployment_tax: 214.38
-    employer_state_unemployment_tax: 214.38
+    employer_state_unemployment_tax_default_rate: 0.031
+    ar_employer_state_unemployment_tax: 217
+    employer_state_unemployment_tax: 217
 
-- name: Arkansas 2024, the average of its quarter-start rates of 2.025%, 2.025%, 2%, 2% (2.0125%) on the $7,000 wage base.
+- name: Arkansas 2024 applies its 2.025% rate to the first taxable wages.
   period: 2024
   absolute_error_margin: 0.01
   input:
     state_code: AR
     employment_income: 100_000
   output:
+    # 7,000 × 2.025% = 141.75 to the cent.
     taxable_earnings_for_state_unemployment_tax: 7_000
-    employer_state_unemployment_tax_default_rate: 0.020125
-    ar_employer_state_unemployment_tax: 140.88
-    employer_state_unemployment_tax: 140.88
+    employer_state_unemployment_tax_default_rate: 0.02025
+    ar_employer_state_unemployment_tax: 141.75
+    employer_state_unemployment_tax: 141.75
 
 - name: Arkansas 2025, its 2% new-employer rate on the $7,000 wage base.
   period: 2025

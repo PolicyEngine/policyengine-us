@@ -1,0 +1,915 @@
+"""Construct missing household marital units without replacing supplied data."""
+
+import numbers
+
+import numpy as np
+from policyengine_core import periods
+
+# The age below which is_child treats a person as a child.
+_ADULT_AGE = 18
+
+
+class _LeaveToCore(Exception):
+    """Malformed input that the situation builder reports more clearly."""
+
+
+class _Ambiguous(Exception):
+    """Inputs that can't settle one static couple, so no one is paired."""
+
+
+# Supplied role inputs that settle a tax unit without a couple.
+_NO_PAIR = object()
+
+
+def _is_true(value):
+    # Core reads real, NumPy and numeric booleans; leave strings and other
+    # values to its validation.
+    return isinstance(value, (bool, np.bool_, numbers.Number)) and bool(value)
+
+
+def _true_input_periods(entity, variable, default_period, require_constant=False):
+    values = entity.get(variable, {})
+    if not isinstance(values, dict):
+        values = {default_period: values}
+    supplied = {key: value for key, value in values.items() if value is not None}
+    if require_constant and len({_is_true(value) for value in supplied.values()}) > 1:
+        # Membership can't change between periods.
+        raise _Ambiguous
+    try:
+        return {
+            periods.period(key)
+            for key, value in supplied.items()
+            if key is not None and _is_true(value)
+        }
+    except ValueError as error:
+        raise _LeaveToCore from error
+
+
+def _periods_overlap(first, second):
+    return any(a.contains(b) or b.contains(a) for a in first for b in second)
+
+
+def _to_age_number(value):
+    if isinstance(value, (bool, np.bool_)):
+        return None
+    if isinstance(value, numbers.Number):
+        return float(value)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            return None
+        try:
+            return float(stripped)
+        except ValueError:
+            from policyengine_core.tools import eval_expression
+
+            try:
+                evaluated = eval_expression(stripped)
+            except Exception:
+                return None
+            if isinstance(evaluated, np.ndarray) and evaluated.ndim == 0:
+                evaluated = evaluated.item()
+            if isinstance(evaluated, (bool, np.bool_)):
+                return None
+            if isinstance(evaluated, numbers.Number):
+                return float(evaluated)
+            return None
+    return None
+
+
+def _is_minor(person, default_period, axis_monthly=None):
+    # The role formulas take adults from is_child, which a caller can supply.
+    supplied = person.get("is_child")
+    if supplied is not None:
+        if not isinstance(supplied, dict):
+            supplied = {default_period: supplied}
+        non_null_child = [v for v in supplied.values() if v is not None]
+        if non_null_child:
+            return any(_is_true(value) for value in non_null_child)
+    raw_age = person.get("age")
+    if raw_age is not None:
+        values = raw_age if isinstance(raw_age, dict) else {default_period: raw_age}
+        non_null = [v for v in values.values() if v is not None]
+        if non_null:
+            nums = [_to_age_number(v) for v in non_null]
+            if any(n is not None and n < _ADULT_AGE for n in nums):
+                return True
+    overridden_periods = set()
+    if axis_monthly:
+        for ax_p, (ax_lo, _ax_hi) in axis_monthly.items():
+            if ax_lo < _ADULT_AGE:
+                return True
+            if ax_p is not None:
+                overridden_periods.add(ax_p)
+    raw_monthly = person.get("monthly_age")
+    if raw_monthly is not None:
+        m_values = (
+            raw_monthly
+            if isinstance(raw_monthly, dict)
+            else {default_period: raw_monthly}
+        )
+        for p_key, value in m_values.items():
+            if value is None:
+                continue
+            p_norm = None
+            if p_key is not None:
+                try:
+                    p_norm = str(periods.period(p_key))
+                except ValueError:
+                    p_norm = str(p_key)
+            if p_norm is not None and p_norm in overridden_periods:
+                continue
+            num = _to_age_number(value)
+            if num is not None and num < _ADULT_AGE:
+                return True
+    return False
+
+
+def _membership(situation, plural, people):
+    groups = situation.get(plural)
+    if groups is None:
+        return {name: None for name in people}
+    # Core assigns unlisted people their own group, including when the
+    # caller supplies an empty mapping rather than omitting the entity.
+    result = {name: ("singleton", name) for name in people}
+    listed = set()
+    for name, group in groups.items():
+        members = group.get("members", [])
+        if not isinstance(members, list):
+            members = [members]
+        for member in members:
+            if str(member) in listed:
+                raise _LeaveToCore
+            listed.add(str(member))
+            result[str(member)] = ("supplied", name)
+    return result
+
+
+def _married_family_pair(
+    members, people, situation, families, default_period, axis_monthly_ages=None
+):
+    """The two adults of a married family in this tax unit and household.
+
+    A family's explicit ``is_married`` input says its adults are married.
+    Pair them when exactly two of its adults, neither an explicit dependent
+    nor separated, share this tax unit and household; otherwise leave them
+    as singletons. Ages are read only to set aside children.
+    """
+    supplied_families = situation.get("families") or {}
+    adults = {}
+    for name in members:
+        family = families[name]
+        if family is None or family[0] != "supplied":
+            continue
+        if not _true_input_periods(
+            supplied_families[family[1]], "is_married", default_period, True
+        ):
+            continue
+        person = people[name]
+        if (
+            _is_minor(
+                person,
+                default_period,
+                axis_monthly=(axis_monthly_ages or {}).get(name),
+            )
+            or _true_input_periods(person, "is_tax_unit_dependent", default_period)
+            or _true_input_periods(person, "is_separated", default_period)
+        ):
+            continue
+        adults.setdefault(family[1], []).append(name)
+    couples = [names for names in adults.values() if len(names) == 2]
+    return couples[0] if len(couples) == 1 else None
+
+
+def _explicitly_unmarried(pair, situation, families):
+    """Whether both adults share a family whose is_married inputs are all false."""
+    first, second = (families[name] for name in pair)
+    if first is None or first != second or first[0] != "supplied":
+        return False
+    values = (situation.get("families") or {})[first[1]].get("is_married")
+    if values is None:
+        return False
+    if not isinstance(values, dict):
+        values = {None: values}
+    supplied = [value for value in values.values() if value is not None]
+    return bool(supplied) and not any(_is_true(value) for value in supplied)
+
+
+def infer_missing_marital_units(situation, default_period=None, system=None):
+    """Pair likely couples when a situation omits marital units.
+
+    Supplied membership, including an empty mapping, is authoritative, and
+    datasets never reach this hook, so their marital units always stand.
+    With no supplied membership, each tax unit and household pairs at most
+    one couple, from the first of these that applies:
+
+    1. an unambiguous pair of true ``is_tax_unit_head`` and
+       ``is_tax_unit_spouse`` inputs for overlapping periods;
+    2. the head and spouse of a complete ``tax_unit_role_input``;
+    3. the two adults of a family whose explicit ``is_married`` input is
+       true;
+    4. otherwise, with the country ``system``, the head and spouse that
+       ``is_tax_unit_head`` and ``is_tax_unit_spouse`` infer from age order
+       when everyone has their own marital unit: the oldest adult, and the
+       next-oldest adult who fails the qualifying child age test against
+       them, with no couple when the head or that spouse is separated, a
+       family says the two aren't married, or either has a false input for
+       the role step 4 gives them. A tax unit whose ``filing_status`` input is JOINT
+       skips the age test, since only a married couple files jointly (26 USC
+       6013(a)).
+
+    Only married people file separately (26 USC 1(d)), so two people who
+    each file the only separate returns in their household (``filing_status``
+    input SEPARATE) are then paired, unless either is separated, a family
+    says they aren't married, or either is already in a couple. A marital
+    unit is a married, co-habiting couple, so filers in different households
+    stay apart.
+
+    Everyone else receives their own unit, without claiming that their
+    marital status is known. Inputs that can't settle one static couple
+    (several heads or spouses, a dependent also marked head or spouse beside a
+    head and spouse pair, or role or is_married inputs that change between
+    periods) leave everyone in that tax unit and household in their own unit. A
+    filing_status input that changes between periods counts as no status.
+    Calculated values are never read: step 4 reads the same inputs and
+    parameters the role formulas read, including the defaults Core fills in for
+    everyone once anyone supplies a variable for a year, so the units it builds
+    agree with the inferred tax roles in the years the inputs are dated for. A
+    calculation for another year, where the role formulas run again, can give
+    roles the units don't match.
+    Core calls this hook on a private copy before building populations;
+    malformed input is left to its validation.
+    """
+    if situation.get("marital_units") is not None:
+        return situation
+    people = situation.get("people", {})
+    # Leave malformed entity objects to the builder's standard validation.
+    if not isinstance(people, dict) or any(
+        not isinstance(person, dict) for person in people.values()
+    ):
+        return situation
+    for plural in ("tax_units", "households", "families"):
+        supplied = situation.get(plural)
+        if supplied is not None and (
+            not isinstance(supplied, dict)
+            or any(not isinstance(group, dict) for group in supplied.values())
+        ):
+            return situation
+    people = {str(name): person for name, person in people.items()}
+    try:
+        units = _infer_units(situation, people, default_period, system)
+    except _LeaveToCore:
+        return situation
+    situation["marital_units"] = units
+    return situation
+
+
+def _infer_units(situation, people, default_period, system):
+    tax_units = _membership(situation, "tax_units", people)
+    households = _membership(situation, "households", people)
+    families = _membership(situation, "families", people)
+    groups = {}
+    tax_unit_members = {}
+    for name in people:
+        groups.setdefault((tax_units[name], households[name]), []).append(name)
+        tax_unit_members.setdefault(tax_units[name], []).append(name)
+
+    people_keys = list(people.keys())
+    axis_monthly_ages = {}
+    axes = situation.get("axes")
+    if isinstance(axes, (list, tuple)):
+        for dim in axes:
+            if not isinstance(dim, (list, tuple)):
+                continue
+            dim_count = (
+                dim[0].get("count") if dim and isinstance(dim[0], dict) else None
+            )
+            for ax in dim:
+                if not isinstance(ax, dict) or ax.get("name") != "monthly_age":
+                    continue
+                ax_idx = ax.get("index", 0)
+                p_name = None
+                if (
+                    isinstance(ax_idx, numbers.Integral)
+                    and not isinstance(ax_idx, bool)
+                    and 0 <= int(ax_idx) < len(people_keys)
+                ):
+                    p_name = people_keys[int(ax_idx)]
+                elif ax_idx is None and people_keys:
+                    p_name = people_keys[0]
+                if p_name is None:
+                    continue
+                ax_count = ax.get("count") if dim_count is None else dim_count
+                ax_min = _to_age_number(ax.get("min"))
+                ax_max = _to_age_number(ax.get("max"))
+                if ax_count == 1:
+                    endpoints = [ax_min] if ax_min is not None else []
+                else:
+                    endpoints = [n for n in (ax_min, ax_max) if n is not None]
+                if endpoints:
+                    ax_p_raw = ax.get("period") or default_period
+                    ax_p_norm = None
+                    if ax_p_raw is not None:
+                        try:
+                            ax_p_norm = str(periods.period(ax_p_raw))
+                        except ValueError:
+                            ax_p_norm = str(ax_p_raw)
+                    axis_monthly_ages.setdefault(p_name, {})[ax_p_norm] = (
+                        min(endpoints),
+                        max(endpoints),
+                    )
+    filled_years = _situation_input_years(people, default_period)
+    units = {name: {"members": [name]} for name in people}
+    for (tax_unit, _), members in groups.items():
+        try:
+            pair = _group_pair(
+                members,
+                tax_unit_members[tax_unit],
+                people,
+                situation,
+                families,
+                default_period,
+                system,
+                filled_years,
+                joint=_filing_status(situation, tax_unit) == "JOINT",
+                axis_monthly_ages=axis_monthly_ages,
+            )
+        except _Ambiguous:
+            pair = None
+        if pair is not None:
+            _join(units, pair)
+    for pair in _separate_filer_pairs(
+        situation,
+        people,
+        tax_units,
+        households,
+        families,
+        default_period,
+        axis_monthly_ages=axis_monthly_ages,
+    ):
+        if all(units.get(name, {}).get("members") == [name] for name in pair):
+            _join(units, pair)
+    return units
+
+
+def _join(units, pair):
+    first, second = pair
+    units[first]["members"].append(second)
+    del units[second]
+
+
+def _filing_status(situation, tax_unit):
+    """A supplied tax unit's filing_status input, if one status in every period.
+
+    A status that changes between periods counts as no status. A change from
+    JOINT to SEPARATE doesn't say a couple split, so it leaves the steps that
+    don't read the status to settle the couple.
+    """
+    if tax_unit is None or tax_unit[0] != "supplied":
+        return None
+    values = situation["tax_units"][tax_unit[1]].get("filing_status")
+    if not isinstance(values, dict):
+        values = {None: values}
+    statuses = {_enum_name(value) for value in values.values() if value is not None}
+    return statuses.pop() if len(statuses) == 1 else None
+
+
+def _separate_filer_pairs(
+    situation,
+    people,
+    tax_units,
+    households,
+    families,
+    default_period,
+    axis_monthly_ages=None,
+):
+    """The two separate filers of each household that has exactly two.
+
+    Each SEPARATE tax unit's filer is its one true is_tax_unit_head input, or
+    else its only adult who isn't input as a dependent. A unit with no clear
+    filer still counts toward its household's separate returns, so it blocks
+    a pairing there instead of letting two other filers pair.
+    """
+    filers = {}
+    for tax_unit in {value for value in tax_units.values() if value is not None}:
+        if _filing_status(situation, tax_unit) != "SEPARATE":
+            continue
+        members = [name for name in people if tax_units[name] == tax_unit]
+        heads = list(
+            _true_role_inputs(members, people, "is_tax_unit_head", default_period)
+        )
+        adults = [
+            name
+            for name in members
+            if not _is_minor(
+                people[name],
+                default_period,
+                axis_monthly=(axis_monthly_ages or {}).get(name),
+            )
+            and not _true_input_periods(
+                people[name], "is_tax_unit_dependent", default_period
+            )
+        ]
+        candidates = heads or adults
+        filer = candidates[0] if len(candidates) == 1 else None
+        homes = {households[name] for name in ([filer] if filer else members)}
+        for household in homes:
+            filers.setdefault(household, []).append(filer)
+    pairs = []
+    for names in filers.values():
+        if len(names) != 2 or None in names:
+            continue
+        pair = tuple(sorted(names, key=list(people).index))
+        if any(
+            _true_input_periods(people[name], "is_separated", default_period)
+            for name in pair
+        ) or _explicitly_unmarried(pair, situation, families):
+            continue
+        pairs.append(pair)
+    return pairs
+
+
+def _group_pair(
+    members,
+    unit_members,
+    people,
+    situation,
+    families,
+    default_period,
+    system,
+    filled_years,
+    joint=False,
+    axis_monthly_ages=None,
+):
+    """The couple, if any, among the members of one tax unit and household."""
+    heads = _true_role_inputs(members, people, "is_tax_unit_head", default_period)
+    spouses = _true_role_inputs(members, people, "is_tax_unit_spouse", default_period)
+    if heads and spouses:
+        pair = _explicit_role_pair(heads, spouses, people, default_period)
+        return None if pair is _NO_PAIR else pair
+    pair = _supplied_role_pair(members, people)
+    if pair is not None:
+        return None if pair is _NO_PAIR else pair
+    pair = _married_family_pair(
+        members,
+        people,
+        situation,
+        families,
+        default_period,
+        axis_monthly_ages=axis_monthly_ages,
+    )
+    if pair is not None or system is None:
+        return pair
+    # The role formulas rank the whole tax unit, which can span households.
+    heads = _true_role_inputs(unit_members, people, "is_tax_unit_head", default_period)
+    spouses = _true_role_inputs(
+        unit_members, people, "is_tax_unit_spouse", default_period
+    )
+    if len(heads) > 1 or len(spouses) > 1:
+        return None
+    # A one-sided role input that changes between periods can't fix a
+    # static couple either.
+    for name in heads:
+        _true_input_periods(people[name], "is_tax_unit_head", default_period, True)
+    for name in spouses:
+        _true_input_periods(people[name], "is_tax_unit_spouse", default_period, True)
+    pair = _tax_fallback_pair(
+        unit_members,
+        people,
+        default_period,
+        system,
+        filled_years,
+        head=next(iter(heads), None),
+        spouse=next(iter(spouses), None),
+        # Only a married couple files jointly (26 USC 6013(a)), so a JOINT
+        # input pairs the head with the next adult whatever the age test says.
+        age_test=not joint,
+        axis_monthly_ages=axis_monthly_ages,
+    )
+    # Only a couple who share this household share a marital unit.
+    if pair is None or not set(pair) <= set(members):
+        return None
+    if _explicitly_unmarried(pair, situation, families):
+        return None
+    return pair
+
+
+def _true_role_inputs(members, people, variable, default_period):
+    return {
+        name: dates
+        for name in members
+        if (dates := _true_input_periods(people[name], variable, default_period))
+    }
+
+
+def _explicit_role_pair(heads, spouses, people, default_period):
+    if len(heads) != 1 or len(spouses) != 1 or heads.keys() == spouses.keys():
+        raise _Ambiguous
+    head = next(iter(heads))
+    spouse = next(iter(spouses))
+    if not _periods_overlap(heads[head], spouses[spouse]):
+        return _NO_PAIR
+    _true_input_periods(people[head], "is_tax_unit_head", default_period, True)
+    _true_input_periods(people[spouse], "is_tax_unit_spouse", default_period, True)
+    for name in (head, spouse):
+        if _true_input_periods(people[name], "is_tax_unit_dependent", default_period):
+            raise _Ambiguous
+    if any(
+        _true_input_periods(people[name], "is_separated", default_period)
+        for name in (head, spouse)
+    ):
+        return _NO_PAIR
+    return head, spouse
+
+
+def _enum_name(value):
+    # Enum inputs arrive as names ("HEAD"), values ("Head") or members.
+    return str(getattr(value, "name", value)).split(".")[-1].upper()
+
+
+def _supplied_role_pair(members, people):
+    """The head and spouse of a tax unit whose every member has a role.
+
+    is_tax_unit_head and is_tax_unit_spouse use tax_unit_role_input only when
+    every member of the unit supplies one; a partial or malformed set is an
+    error there, so it pairs no one here.
+    """
+    roles = {}
+    for name in members:
+        values = people[name].get("tax_unit_role_input")
+        if values is None:
+            continue
+        if not isinstance(values, dict):
+            values = {None: values}
+        supplied = {
+            _enum_name(value)
+            for value in values.values()
+            if value is not None and _enum_name(value) != "UNSPECIFIED"
+        }
+        if len(supplied) > 1:
+            raise _Ambiguous
+        if supplied:
+            roles[name] = supplied.pop()
+    if not roles:
+        return None
+    heads = [name for name, role in roles.items() if role == "HEAD"]
+    spouses = [name for name, role in roles.items() if role == "SPOUSE"]
+    if len(roles) < len(members) or len(heads) != 1 or len(spouses) != 1:
+        return _NO_PAIR
+    return heads[0], spouses[0]
+
+
+# Inputs the role formulas read for the age-order fallback.
+_FALLBACK_INPUTS = (
+    "age",
+    "is_child",
+    "is_tax_unit_head",
+    "is_tax_unit_spouse",
+    "is_tax_unit_dependent",
+    "is_separated",
+    "is_full_time_student",
+    "is_full_time_college_student",
+    "is_in_k12_school",
+    "is_permanently_and_totally_disabled",
+)
+
+
+def _dated_values(person, variable, default_period):
+    """A person's supplied values of an input as (start, value), oldest first.
+
+    An undated value with no default period has no start and applies to
+    every year.
+    """
+    values = person.get(variable)
+    if values is None:
+        return []
+    if not isinstance(values, dict):
+        values = {default_period: values}
+    undated = []
+    dated = []
+    for key, value in values.items():
+        if value is None:
+            continue
+        if key is None:
+            undated.append((None, value))
+            continue
+        try:
+            start = periods.period(key).start
+        except ValueError as error:
+            raise _LeaveToCore from error
+        dated.append((start, value))
+    return undated + sorted(dated, key=lambda item: item[0])
+
+
+def _fallback_years(members, people, default_period, axis_monthly_ages=None):
+    """The years the inputs name, or the default period's year if none do.
+
+    An undated input lands in the default period, so it names that year. The
+    default period alone doesn't: Simulation's default input year can differ
+    from the year a payload's inputs are dated for.
+    """
+    years = set()
+    for name in members:
+        for variable in _FALLBACK_INPUTS + ("monthly_age",):
+            for start, _ in _dated_values(people[name], variable, default_period):
+                if start is not None:
+                    years.add(start.year)
+        for ax_p in (axis_monthly_ages or {}).get(name, {}):
+            if ax_p is not None:
+                try:
+                    years.add(periods.period(ax_p).start.year)
+                except ValueError:
+                    pass
+    if not years and default_period is not None:
+        try:
+            years.add(periods.period(default_period).start.year)
+        except ValueError as error:
+            raise _LeaveToCore from error
+    return sorted(years)
+
+
+def _situation_input_years(people, default_period):
+    """For each fallback input, the years anyone in the situation supplies it."""
+    return {
+        variable: {
+            start.year
+            for person in people.values()
+            for start, _ in _dated_values(person, variable, default_period)
+            if start is not None
+        }
+        for variable in _FALLBACK_INPUTS
+    }
+
+
+def _value_in_year(person, variable, year, default_period, default, carries):
+    """The input value the year's calculation reads.
+
+    Core carries an input of a variable without a formula forward to later
+    years; a variable with a formula computes years without an input. A year
+    before a person's first input of a variable reads that first input, so a
+    person dated only in later years keeps their own values, not defaults.
+    """
+    dated = _dated_values(person, variable, default_period)
+    value = default
+    found = False
+    for start, supplied in dated:
+        if start is None or start.year == year or (carries and start.year < year):
+            value = supplied
+            found = True
+    if not found:
+        later = [supplied for start, supplied in dated if start.year > year]
+        if later:
+            value = later[0]
+    return value
+
+
+def _tax_fallback_pair(
+    members,
+    people,
+    default_period,
+    system,
+    filled_years,
+    head,
+    spouse,
+    age_test,
+    axis_monthly_ages=None,
+):
+    """The couple is_tax_unit_head and is_tax_unit_spouse infer from age order.
+
+    A pairing that changes between years can't be one static membership, so
+    the unit pairs no one unless every year's inputs give the same couple.
+    """
+    years = _fallback_years(
+        members, people, default_period, axis_monthly_ages=axis_monthly_ages
+    )
+    if not years:
+        # No year to read the dependent age limits for.
+        return None
+    pairs = {
+        _fallback_pair_in_year(
+            members,
+            people,
+            year,
+            default_period,
+            system,
+            filled_years,
+            head,
+            spouse,
+            age_test,
+            axis_monthly_ages=axis_monthly_ages,
+        )
+        for year in years
+    }
+    return pairs.pop() if len(pairs) == 1 else None
+
+
+def _oldest(names, ages):
+    # Ties go to the person listed first.
+    return max(names, key=lambda name: ages[name]) if names else None
+
+
+def _fallback_pair_in_year(
+    members,
+    people,
+    year,
+    default_period,
+    system,
+    filled_years,
+    head,
+    spouse,
+    age_test,
+    axis_monthly_ages=None,
+):
+    def value(name, variable, default=False):
+        own = _dated_values(people[name], variable, default_period)
+        if year in filled_years[variable] and not any(
+            start is None or start.year == year for start, _ in own
+        ):
+            # Once anyone in the situation supplies a variable for the year,
+            # Core fills it for everyone else with its default, and its
+            # formula doesn't run.
+            return system.get_variable(variable).default_value
+        carries = not system.get_variable(variable).formulas
+        return _value_in_year(
+            people[name], variable, year, default_period, default, carries
+        )
+
+    ages = {}
+    age_intervals = {}
+    for name in members:
+        own_age = _dated_values(people[name], "age", default_period)
+        has_own_age = any(start is None or start.year == year for start, _ in own_age)
+        if not has_own_age:
+            ax_entries = (axis_monthly_ages or {}).get(name, {})
+            ax_intervals_in_year = []
+            ax_overridden_periods = set()
+            for ax_p, (ax_lo, ax_hi) in ax_entries.items():
+                if ax_p is None:
+                    ax_intervals_in_year.append((ax_lo, ax_hi))
+                else:
+                    try:
+                        ax_year = periods.period(ax_p).start.year
+                    except ValueError:
+                        ax_year = None
+                    if ax_year is None or ax_year == year:
+                        ax_intervals_in_year.append((ax_lo, ax_hi))
+                        ax_overridden_periods.add(ax_p)
+            direct_vals_in_year = []
+            raw_m = people[name].get("monthly_age")
+            if raw_m is not None:
+                m_dict = raw_m if isinstance(raw_m, dict) else {default_period: raw_m}
+                for p_key, val in m_dict.items():
+                    if val is None:
+                        continue
+                    p_year = None
+                    p_norm = None
+                    if p_key is not None:
+                        try:
+                            p_obj = periods.period(p_key)
+                            p_year = p_obj.start.year
+                            p_norm = str(p_obj)
+                        except ValueError as error:
+                            raise _LeaveToCore from error
+                    if p_year is not None and p_year != year:
+                        continue
+                    if p_norm is not None and p_norm in ax_overridden_periods:
+                        continue
+                    num = _to_age_number(val)
+                    if num is not None:
+                        direct_vals_in_year.append(num)
+            monthly_intervals = [
+                (v, v) for v in direct_vals_in_year
+            ] + ax_intervals_in_year
+            if monthly_intervals:
+                lo_age = min(lo for lo, _ in monthly_intervals)
+                hi_age = max(hi for _, hi in monthly_intervals)
+                ages[name] = lo_age
+                age_intervals[name] = (lo_age, hi_age)
+                continue
+        age = _to_age_number(
+            value(name, "age", system.get_variable("age").default_value)
+        )
+        if age is None:
+            raise _LeaveToCore
+        ages[name] = age
+        age_intervals[name] = (age, age)
+
+    def input_is_false(name, variable):
+        supplied = value(name, variable, None)
+        return supplied is not None and not _is_true(supplied)
+
+    # The qualifying child age test (26 USC 152(c)(3)), as is_tax_unit_spouse
+    # applies it to adults outside the head's marital unit. Under a reform,
+    # Core passes the reformed system, so these are the reform's age limits.
+    limits = system.parameters(f"{year}-01-01").gov.irs.dependent.ineligible_age
+
+    def _pair_for_ages(point_ages):
+        def is_adult(name):
+            # head_or_spouse_candidates reads is_child, whose formula is this age
+            # test unless a caller supplies it.
+            child = value(name, "is_child", None)
+            if child is None:
+                return point_ages[name] >= _ADULT_AGE
+            return not _is_true(child)
+
+        # head_or_spouse_candidates: adults, skipping input dependents unless
+        # every adult is one.
+        adults = [name for name in members if is_adult(name)]
+        candidates = [
+            name
+            for name in adults
+            if not _is_true(value(name, "is_tax_unit_dependent"))
+        ] or adults
+
+        p_head = head
+        p_spouse = spouse
+        if p_head is None:
+            p_head = _oldest(
+                [name for name in candidates if name != p_spouse], point_ages
+            )
+            # A false is_tax_unit_head input leaves the formula's head without
+            # the role, so the roles have no couple.
+            if p_head is None or input_is_false(p_head, "is_tax_unit_head"):
+                return None
+        if p_spouse is not None:
+            return p_head, p_spouse
+
+        def meets_age_test(name):
+            if not age_test:
+                return False
+            student = value(name, "is_full_time_student", None)
+            if student is None:
+                # is_full_time_student's formula: college or K-12 enrolment.
+                student = _is_true(value(name, "is_full_time_college_student")) or (
+                    _is_true(value(name, "is_in_k12_school"))
+                )
+            limit = limits.student if _is_true(student) else limits.non_student
+            return (
+                point_ages[name] < limit and point_ages[name] < point_ages[p_head]
+            ) or _is_true(value(name, "is_permanently_and_totally_disabled"))
+
+        p_spouse = _oldest(
+            [
+                name
+                for name in candidates
+                if name != p_head and not meets_age_test(name)
+            ],
+            point_ages,
+        )
+        # Likewise a false is_tax_unit_spouse input on the formula's spouse.
+        if p_spouse is None or input_is_false(p_spouse, "is_tax_unit_spouse"):
+            return None
+        # is_tax_unit_spouse picks its spouse before checking separation, then
+        # drops that spouse when the head or the spouse is separated, without
+        # promoting another adult (26 USC 7703(a)(2)). Another member's
+        # separation doesn't matter.
+        if any(_is_true(value(name, "is_separated")) for name in (p_head, p_spouse)):
+            return None
+        return p_head, p_spouse
+
+    swept_names = [
+        name for name in members if age_intervals[name][0] < age_intervals[name][1]
+    ]
+    if not swept_names:
+        return _pair_for_ages(ages)
+
+    # Check whether the paired couple stays identical across all sweep regions.
+    # If any swept age interval changes who is paired (e.g. adult/minor status,
+    # qualifying-child threshold, or adult age ordering among candidates),
+    # no single static marital unit fits all cells -> raise _Ambiguous.
+    from itertools import product
+
+    if len(swept_names) > 4:
+        raise _Ambiguous
+    critical_thresholds = (
+        [
+            float(_ADULT_AGE),
+            float(limits.non_student),
+            float(limits.student),
+        ]
+        + [age_intervals[n][0] for n in members]
+        + [age_intervals[n][1] for n in members]
+    )
+    sample_lists = []
+    for name in swept_names:
+        lo, hi = age_intervals[name]
+        cuts = sorted({lo, hi} | {c for c in critical_thresholds if lo < c < hi})
+        pts = list(cuts)
+        for a, b in zip(cuts, cuts[1:]):
+            pts.append((a + b) / 2.0)
+        sample_lists.append(pts)
+
+    observed_sets = set()
+    first_pair = None
+    for combo in product(*sample_lists):
+        point_ages = dict(ages)
+        for name, val in zip(swept_names, combo):
+            point_ages[name] = val
+        p_res = _pair_for_ages(point_ages)
+        p_key = None if p_res is None else frozenset(p_res)
+        observed_sets.add(p_key)
+        if len(observed_sets) > 1:
+            raise _Ambiguous
+        if first_pair is None:
+            first_pair = p_res
+    return first_pair

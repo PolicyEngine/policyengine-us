@@ -4,7 +4,10 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     ssi_state_supplement,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
-    _apply_ssi_exclusions,
+    _apply_ssi_exclusions_monthly,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
 )
 from policyengine_us.variables.gov.states.ca.cdss.capi._ca_capi_ssi_ssp_standard import (
     ca_capi_couple_computation,
@@ -58,40 +61,42 @@ class ca_state_supplement_person(Variable):
         # it equals own income whenever the spouse would receive CAPI.
         # NOTE: POMS SI 01320.430 D takes the lesser of each part separately;
         # the totals keep CAPI at zero when the spouse's income is deemed.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         immigration_status = person("immigration_status", period.this_year)
         is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
         is_qualified_noncitizen = person(
             "is_ssi_qualified_noncitizen", period.this_year
         )
-        fails_test = ~(is_citizen | is_qualified_noncitizen) & head_or_spouse
+        fails_test = ~(is_citizen | is_qualified_noncitizen)
         # The exclusion needs a spouse who can receive CAPI, so key on CAPI
         # eligibility rather than on SSI's noncitizen test alone (issue 10482).
+        # Find the spouse as SSI's couple tests do, so the default marital
+        # unit of a situation that omits marital units does not pair a
+        # recipient with an unrelated member's CAPI eligibility or income.
         capi_eligible = person("ca_capi_eligible_person", period.this_year)
         spouse_capi_eligible = joint & (
-            person.marital_unit.sum(capi_eligible & head_or_spouse) > 0
+            _ssi_couple_total(person, period.this_year, capi_eligible.astype(int)) > 0
         )
         split_couple = spouse_capi_eligible | (
-            joint & (person.marital_unit.sum(fails_test) > 0)
+            joint
+            & (_ssi_couple_total(person, period.this_year, fails_test.astype(int)) > 0)
         )
         earned = max_(
-            person("ssi_earned_income", period.this_year)
-            - person(
-                "ssi_blind_or_disabled_working_student_exclusion", period.this_year
-            ),
+            person("ssi_earned_income", period)
+            - person("ssi_blind_or_disabled_working_student_exclusion", period),
             0,
         )
         # NOTE: in-kind support uses the couple's presumed maximum value here,
         # because SSI still treats the pair as a couple.
-        unearned = person("ssi_unearned_income", period.this_year) + person(
-            "ssi_in_kind_support_and_maintenance", period.this_year
+        ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
+        unearned = person("ssi_unearned_income", period) + ism
+        # Apply exclusions to the current month before computing its supplement.
+        own_countable_income = _apply_ssi_exclusions_monthly(
+            earned, unearned, parameters, period
         )
-        # _apply_ssi_exclusions takes and returns annual amounts.
-        own_countable_income = (
-            _apply_ssi_exclusions(earned, unearned, parameters, period) / MONTHS_IN_YEAR
+        ssi_countable_income = person("ssi_countable_income_monthly", period)
+        couple_income = _ssi_couple_total(
+            person, period.this_year, ssi_countable_income
         )
-        ssi_countable_income = person("ssi_countable_income", period)
-        couple_income = person.marital_unit.sum(ssi_countable_income * head_or_spouse)
         individual_standard, couple_standard = ca_capi_ssi_ssp_standard(
             person, period, parameters
         )

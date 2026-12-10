@@ -1,0 +1,112 @@
+- name: Case 1, cooperating recipient has no sanction.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: false
+    households:
+      household:
+        state_code: MD
+  output:
+    md_tca_child_support_sanction_rate: 0
+
+- name: Case 2, noncooperating recipient loses 25% of the grant.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code: MD
+  output:
+    # Md. Code, Human Services § 5-312(e)(2): 25% of the entire grant.
+    md_tca_child_support_sanction_rate: 0.25
+
+- name: Case 3, noncooperating applicant has no grant reduction.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: false
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code: MD
+  output:
+    # The application is denied instead (COMAR 07.03.03.10 A), through
+    # md_tca_child_support_eligible.
+    md_tca_child_support_sanction_rate: 0
+
+- name: Case 4, noncooperating recipient before July 2021 has no grant reduction.
+  period: 2021-06
+  input:
+    people:
+      person1:
+        age:
+          2021: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code:
+          2021: MD
+  output:
+    # Before Chapter 457 of 2020 took effect, the entire assistance unit
+    # was ineligible instead (COMAR 07.03.03.10 D), through
+    # md_tca_child_support_eligible.
+    md_tca_child_support_sanction_rate: 0
+
+- name: Case 5, noncooperating recipient in July 2021 loses 25% of the grant.
+  period: 2021-07
+  input:
+    people:
+      person1:
+        age:
+          2021: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code:
+          2021: MD
+  output:
+    # Chapter 457 of 2020 took effect July 1, 2021.
+    md_tca_child_support_sanction_rate: 0.25
+
+- name: Case 6, input defaults to cooperation.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+    households:
+      household:
+        state_code: MD
+  output:
+    md_tca_child_support_noncooperation: false
+    md_tca_child_support_sanction_rate: 0

@@ -95,8 +95,8 @@
     payroll_tax_gross_wages: [0, 42_000, 43_000, 44_000]
   output:
     taxable_earnings_for_state_unemployment_tax: [0, 42_000, 43_000, 43_000]
-    # The 1% minimum new employer rate applies in 2025.
-    mn_employer_state_unemployment_tax: [0, 420, 430, 430]
+    # $42,000 and $43,000 × 1% × (1 + 5%) give $441 and $451.50.
+    mn_employer_state_unemployment_tax: [0, 441, 451.50, 451.50]
 
 - name: Minnesota UI caps each employee's 2026 wages at 44,000.
   period: 2026
