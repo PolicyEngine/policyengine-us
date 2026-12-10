@@ -171,10 +171,9 @@
     nj_ccap_eligible_child: [false, false, true]
 
     # FPG family of 3: 27_320
-    # Enrolled -> uses 85% SMI (graduated phase-out)
-    # 85% SMI family of 3 = 113_577 / 12 = 9_464.75/mo
+    # The January exit limit for a family of three is 108_303 / 12 = 9_025.25.
     # Monthly income = 70_000 / 12 = 5_833.33
-    # 5_833.33 <= 9_464.75 -> eligible
+    # 5_833.33 <= 9_025.25 -> eligible
     nj_ccap_income_eligible: true
     nj_ccap_eligible: true
 
@@ -195,7 +194,7 @@
     # Benefit = min(1_158.33, 1_396.81) = 1_158.33
     nj_ccap: 1_158.33
 
-- name: Case 4, family exactly at 200% FPL initial application.
+- name: Case 4, family at the March entry limit applies in January.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -238,11 +237,10 @@
     # === Eligibility ===
     nj_ccap_eligible_child: [false, false, true, true]
 
-    # FPG family of 4: 33_000; 200% = 66_000
-    # 66_000 <= 66_000 -> exactly at limit -> eligible
-    nj_ccap_income_eligible: true
+    # 66_000 / 12 > 64_300 / 12 -> ineligible.
+    nj_ccap_income_eligible: false
     is_ccdf_asset_eligible: true
-    nj_ccap_eligible: true
+    nj_ccap_eligible: false
 
     # === Copay ===
     # FPL ratio = 66_000 / 33_000 = 2.0 -> at 200% exactly
@@ -259,13 +257,8 @@
     # Center FT Star 4 Preschool = 312.71; Center FT Star 4 School Age = 274.96 (base)
     nj_ccap_maximum_weekly_benefit: [0, 0, 312.71, 274.96]
 
-    # === Benefit ===
-    # max annual = (312.71 + 274.96) * 52 = 587.67 * 52 = 30_558.84
-    # annual copay = 66_000 * 0.03 = 1_980
-    # uncapped = max(20_000 - 1_980, 0) = 18_020
-    # annual benefit = min(18_020, 30_558.84) = 18_020
-    # monthly = 18_020 / 12 = 1_501.67
-    nj_ccap: 1_501.67
+    # Income ineligibility makes the benefit zero.
+    nj_ccap: 0
 
 - name: Case 5, enrolled family at 240% FPL continuing eligible.
   period: 2026-01
@@ -305,10 +298,9 @@
     nj_ccap_eligible_child: [false, false, true]
 
     # FPG family of 3: 27_320
-    # Enrolled -> uses 85% SMI (graduated phase-out)
-    # 85% SMI family of 3 = 113_577 / 12 = 9_464.75/mo
+    # The January exit limit for a family of three is 108_303 / 12 = 9_025.25.
     # Monthly income = 79_200 / 12 = 6_600
-    # 6_600 <= 9_464.75 -> eligible
+    # 6_600 <= 9_025.25 -> eligible
     nj_ccap_income_eligible: true
     nj_ccap_eligible: true
 

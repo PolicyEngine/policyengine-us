@@ -11,7 +11,7 @@
 
 # === Income threshold boundaries ===
 
-- name: Case 1, income one dollar below 200% FPL for family of 2.
+- name: Case 1, income one dollar below the March entry limit for a family of two.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -36,8 +36,10 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 43_279 < 43_280 (200% FPL) -> eligible
-    nj_ccap_income_eligible: true
+    # 42_300 < 43_279 < 43_280.
+    nj_ccap_income_eligible:
+      2026-01: false
+      2026-03: true
 
 - name: Case 2, income one dollar above 200% FPL for family of 2.
   period: 2026-01
@@ -64,10 +66,10 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 43_281 > 43_280 (200% FPL) -> ineligible for initial
+    # 43_281 > 42_300 (January entry limit) -> ineligible
     nj_ccap_income_eligible: false
 
-- name: Case 3, enrolled family one dollar below 250% FPL.
+- name: Case 3, enrolled family one dollar below the March 250% FPL level.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -87,7 +89,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # 54_099 < 54_100 (250% FPL fam of 2) -> eligible
+    # 54_099 < 84_962 (January exit limit) -> eligible
     nj_ccap_income_eligible: true
 
 - name: Case 4, enrolled family above 250% FPL but below 85% SMI is eligible.
@@ -110,8 +112,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # Enrolled -> uses 85% SMI (graduated phase-out)
-    # 85% SMI family of 2 = 88_516; 54_101 <= 88_516 -> eligible
+    # 54_101 <= 84_962 (January exit limit) -> eligible
     nj_ccap_income_eligible: true
 
 # === Copay at FPL tier boundaries ===
@@ -475,7 +476,7 @@
 
 # === Large family size ===
 
-- name: Case 22, family of 8 at 200% FPL boundary.
+- name: Case 22, family of eight at the March entry limit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -524,10 +525,10 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8]
         state_code: NJ
   output:
-    # FPG fam of 8: 15_960 + 7*5_680 = 55_720
-    # 200% FPL = 111_440
-    # 111_440 <= 111_440 -> eligible at boundary
-    nj_ccap_income_eligible: true
+    # 111_440 > 108_300 in January, then 111_440 = 2 * 55_720 in March.
+    nj_ccap_income_eligible:
+      2026-01: false
+      2026-03: true
 
 # === All children ineligible ===
 
