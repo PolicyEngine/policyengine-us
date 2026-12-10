@@ -1,0 +1,13 @@
+description: New Mexico excludes directly paid earnings of dependent children below this age under New Mexico Works.
+values:
+  2007-11-15: 18
+
+metadata:
+  unit: year
+  period: year
+  label: New Mexico Works child earned income exclusion age
+  reference:
+    - title: 8.102.520.9(I) NMAC - Eligibility Policy - Income
+      href: https://www.srca.nm.gov/parts/title08/08.102.0520.html
+    - title: "New Mexico Register, Volume XVIII, Number 21 #page 1081-1082"
+      href: https://www.srca.nm.gov/nmac/nmregister/pdf/xviii21.pdf#page=59
