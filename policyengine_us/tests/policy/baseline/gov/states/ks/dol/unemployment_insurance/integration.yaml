@@ -19,7 +19,8 @@
         ks_ui_monetarily_eligible: true
         ks_ui_weekly_benefit_amount: 425
         ks_ui_max_weeks: 16
-        ks_ui_maximum_benefit_amount: 10000
+        # Handbook: min($425 * 16 = $6,800, $30,000 / 3 = $10,000).
+        ks_ui_maximum_benefit_amount: 6800
         ks_ui_weekly_payable: 425
         ks_ui: 6800
 - name: partial benefit

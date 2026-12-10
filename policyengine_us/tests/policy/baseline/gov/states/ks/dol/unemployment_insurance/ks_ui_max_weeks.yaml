@@ -1,4 +1,4 @@
-# K.S.A. 44-704(j): current sub-5% bracket is 16 weeks.
+# K.S.A. 44-704(j): a rate below 5% gives the 16-week bracket.
 - name: current duration
   period: 2026
   input:
@@ -15,4 +15,23 @@
   output:
     people:
       person:
+        # Rate 3.8% < 5%.
+        ks_ui_max_weeks: 16
+- name: first full year after 44-704(j)
+  period: 2022
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 10000
+        ks_ui_base_period_wages: 30000
+        ks_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        # Rate 2.8% < 5%.
         ks_ui_max_weeks: 16

@@ -1,6 +1,10 @@
 description: Kansas limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 
 values:
+  2021-07-01: 540
+  2022-07-01: 560
+  2023-07-01: 589
+  2024-07-01: 612
   2025-07-01: 637
   2026-07-01: 663
 
@@ -11,6 +15,14 @@ metadata:
   reference:
     - title: Kansas Statutes Annotated 44-704
       href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+    - title: Kansas Register, Vol. 40, Issue 25, Department of Labor Doc. No. 049233
+      href: https://sos.ks.gov/publications/Register/Volume-40/Issues/Issue%2025/06-24-21-49233.html
+    - title: Kansas Register, Vol. 41, Issue 24, Department of Labor Doc. No. 050229
+      href: https://sos.ks.gov/publications/Register/Volume-41/Issues/Issue-24/06-16-22-50229.html
+    - title: Kansas Register, Vol. 42, Issue 21, Department of Labor Doc. No. 051154
+      href: https://sos.ks.gov/publications/Register/Volume-42/Issues/Issue-21/05-25-23-51154.html
+    - title: Kansas Register, Vol. 43, Issue 22, Department of Labor Doc. No. 052162
+      href: https://sos.ks.gov/publications/Register/Volume-43/Issues/Issue-22/05-30-24-52162.html
     - title: Kansas Register, Vol. 44, Issue 22, Department of Labor Doc. No. 053200
       href: https://sos.ks.gov/publications/Register/Volume-44/Issues/Issue-22/05-29-25-53200.html
     - title: Kansas Register, Vol. 45, Issue 24, Department of Labor Doc. No. 054254

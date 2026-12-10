@@ -1,4 +1,5 @@
-# K.S.A. 44-704(g): floor(min(26 * WBA, BPW / 3)).
+# K.S.A. 44-704(g), (j): floor(min(min(26, max weeks) * WBA, BPW / 3)).
+# WBA $425, 16 maximum weeks: 16 * $425 = $6,800.
 - name: handbook example
   period: 2026
   input:
@@ -15,7 +16,8 @@
   output:
     people:
       person:
-        ks_ui_maximum_benefit_amount: 10000
+        # min($6,800, $30,000 / 3 = $10,000).
+        ks_ui_maximum_benefit_amount: 6800
 - name: base wages cap
   period: 2026
   input:
@@ -32,4 +34,5 @@
   output:
     people:
       person:
+        # min($6,800, floor($15,001 / 3) = $5,000).
         ks_ui_maximum_benefit_amount: 5000

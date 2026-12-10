@@ -1,4 +1,4 @@
-# K.S.A. 44-704(b): floor(4.25% HQW), bounded to $159-$637.
+# K.S.A. 44-704(b): floor(4.25% HQW), bounded to $159-$637 for 2026.
 - name: minimum applies
   period: 2026
   input:
@@ -59,3 +59,36 @@
     people:
       person:
         ks_ui_weekly_benefit_amount: 637
+# Period 2023 reads the SFY 2023 bounds in effect on Jan 1, 2023: $140-$560.
+- name: earlier-year minimum applies
+  period: 2023
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 3000
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        # 4.25% * $3,000 = $127.50, raised to $140.
+        ks_ui_weekly_benefit_amount: 140
+- name: earlier-year maximum applies
+  period: 2023
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 20000
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        # 4.25% * $20,000 = $850, cut to $560.
+        ks_ui_weekly_benefit_amount: 560
