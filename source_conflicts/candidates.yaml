@@ -16974,6 +16974,32 @@ candidates:
     as an overridable proxy, read together with is_veteran in wa_pte_categorical_eligible; it over-includes a veteran
     whose disability is not service-connected. SSDI receipt requires insured status and an application under
     42 U.S.C. 423(a); Washington imports only the disability definition.
+- id: us-wa:ui-requalification-trigger
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington apply the six-times requalification test to every claimant whose prior benefit year has expired, or only when the new base year includes wages earned before the prior benefit year began?
+  sources:
+  - kind: statute
+    citation: RCW 50.04.030
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=50.04.030
+  - kind: regulation
+    citation: WAC 192-110-110
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=192-110-110
+  readings:
+    statute: A benefit year cannot be established without wages since the relevant separation of "not less than six times the weekly benefit amount computed for the individual's new benefit year", but only "if the base year wages include wages earned prior to the establishment of a prior benefit year".
+    other: The rule says "Once your current benefit year expires, you are not eligible for a new benefit year unless you have returned to work and earned at least six times the weekly benefit amount on your new claim", with no condition on when the base-year wages were earned.
+  example: A claimant files a claim in January 2025 while still working reduced hours, separates in December 2025 and files again in July 2026. The new base year runs from April 2025 through March 2026, after the prior benefit year began. With 1,000 base-year hours, a $540 weekly benefit and no work since December, the statute allows the new claim, while the rule, read literally, requires $3,240 (6 × $540) of new earnings and denies it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_base_period_includes_pre_claim_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12092
+  state: ruled
+  note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
 - id: us-wi:age-65-exemption-claimable-filer
   program: income-tax
   years:
@@ -25058,29 +25084,56 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
-- id: us-wa:ui-requalification-trigger
+- id: us-tx:ui-benefit-rounding
   program: unemployment-insurance
   years:
     from: 2026
     type: calendar
-  question: Does Washington apply the six-times requalification test to every claimant whose prior benefit year has expired, or only when the new base year includes wages earned before the prior benefit year began?
+  question: Does Texas round a claimant's fractional weekly benefit, partial benefit and maximum benefit amount up to the next dollar, or to the nearest dollar?
   sources:
   - kind: statute
-    citation: RCW 50.04.030
-    url: https://app.leg.wa.gov/RCW/default.aspx?cite=50.04.030
-  - kind: regulation
-    citation: WAC 192-110-110
-    url: https://app.leg.wa.gov/wac/default.aspx?cite=192-110-110
+    citation: Tex. Labor Code § 207.006
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.006
+  - kind: manual
+    citation: TWC, Unemployment Benefits Handbook, page 11
+    url: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11
+  - kind: calculator
+    citation: TWC public benefit estimate calculator script
+    url: https://efte.twc.texas.gov/cbtax.js
   readings:
-    statute: A benefit year cannot be established without wages since the relevant separation of "not less than six times the weekly benefit amount computed for the individual's new benefit year", but only "if the base year wages include wages earned prior to the establishment of a prior benefit year".
-    other: The rule says "Once your current benefit year expires, you are not eligible for a new benefit year unless you have returned to work and earned at least six times the weekly benefit amount on your new claim", with no condition on when the base-year wages were earned.
-  example: A claimant files a claim in January 2025 while still working reduced hours, separates in December 2025 and files again in July 2026. The new base year runs from April 2025 through March 2026, after the prior benefit year began. With 1,000 base-year hours, a $540 weekly benefit and no work since December, the statute allows the new claim, while the rule, read literally, requires $3,240 (6 × $540) of new earnings and denies it.
+    statute: A benefit rate or benefit payable that is not a multiple of $1 "is increased to the next multiple of $1."
+    other: The handbook tells claimants to divide high-quarter wages by 25 and round to the nearest dollar, and the calculator rounds the weekly and partial benefit estimates to the nearest dollar.
+  example: High-quarter wages of $2,505 give $100.20, which the statute raises to a $101 weekly benefit and the handbook rounds to $100.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_monetarily_eligible.py
-    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_base_period_includes_pre_claim_wages.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_maximum_benefit_amount.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12092
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
   state: ruled
-  note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-tx:ui-partial-earnings-reported-in-dollars
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Texas subtract a partially unemployed claimant's earnings with cents, or the earnings rounded down to whole dollars?
+  sources:
+  - kind: statute
+    citation: Tex. Labor Code § 207.003(b)(2)
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.003
+  - kind: instructions
+    citation: TWC, How to Calculate and Report Earnings, page 6
+    url: https://www.twc.texas.gov/files/jobseekers/calculate-report-earnings-twc.pdf#page=6
+  readings:
+    statute: Subtract "the amount of the wages earned by the individual during the benefit period", cents included.
+    other: Claimants report gross earnings in whole dollars, rounded down.
+  example: With a $75 weekly benefit and $93.80 in earnings, the statute leaves nothing payable, while $93 reported earnings leave a $1 payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
+  state: ruled
