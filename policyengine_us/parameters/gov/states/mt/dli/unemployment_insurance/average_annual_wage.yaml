@@ -9,6 +9,13 @@ values:
   # wages; DLI updates it together with the minimum and maximum weekly benefit
   # amounts, which apply to benefit years beginning on or after July 1
   # (39-51-2201(3)), so each value is dated July 1.
+  # 2024-07-01: derived from the LMI average weekly wage for state fiscal
+  # year 2025: $1,084.49 x 52 = $56,393.48. DLI's UI Quick Facts 10-year
+  # review shows the matching average annual wage rounded to $56,393; no DLI
+  # source found gives it to the cent. 39-51-2201(2) rounds the weekly wage
+  # to the cent, so the exact annual wage lies within $0.26 of this value,
+  # which moves the 7% floor by under $0.02 and the 50% floor by under $0.14.
+  2024-07-01: 56_393.48
   # 2025-07-01: the 2024 average annual wage, $59,106.64 (DLI 2026 rate
   # explanation; estimator "2025 UPDATES"). $59,106.64 / 52 = $1,136.67, the
   # LMI average weekly wage for state fiscal year 2026.
@@ -32,3 +39,5 @@ metadata:
       href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
     - title: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance Benefits
       href: https://lmi.mt.gov/qcewWkWage
+    - title: Montana DLI, UI Quick Facts, 10-year review
+      href: https://uid.dli.mt.gov/_docs/news/quick-facts-10yr.pdf

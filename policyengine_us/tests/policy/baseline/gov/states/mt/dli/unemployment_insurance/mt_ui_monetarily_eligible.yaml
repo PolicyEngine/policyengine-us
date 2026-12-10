@@ -3,6 +3,8 @@
 #   (1) at least 1.5 x high quarter wages (HQW) AND at least 7% of the
 #       average annual wage (AAW), or
 #   (2) at least 50% of the AAW.
+# AAW in force on 2025-01-01 (benefit years from 2024-07-01): $56,393.48.
+#   7% x $56,393.48 = $3,947.5436; 50% x $56,393.48 = $28,196.74.
 # AAW in force on 2026-01-01 (benefit years from 2025-07-01): $59,106.64.
 #   7% x $59,106.64 = $4,137.4648; 50% x $59,106.64 = $29,553.32.
 # AAW in force on 2027-01-01 (benefit years from 2026-07-01): $61,987.12.
@@ -147,3 +149,20 @@
         state_code: MT
   output:
     mt_ui_monetarily_eligible: false
+
+# 2025 uses the AAW in force from 2024-07-01: 7% x $56,393.48 = $3,947.5436.
+# $4,000 >= $3,947.5436 and >= 1.5 x $2,000 = $3,000 -> eligible (the same
+# wages fail in 2026, below $4,137.4648).
+- name: Case 10, 2025 average annual wage sets a lower 7 percent floor.
+  period: 2025
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true

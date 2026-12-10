@@ -4,8 +4,12 @@ values:
   # MCA 39-51-2201(3): the maximum is 67.5% of the average weekly wage when
   # the contribution schedule is Schedule I (66.5% for Schedule II or
   # higher), applied to benefit years beginning on or after July 1 of the
-  # same year. The statute is silent on rounding; values are DLI's published
-  # amounts.
+  # same year. 39-51-2201(3) sets no rounding rule for these amounts; values
+  # are DLI's published amounts.
+  # 2024-07-01: Schedule I for 2024 (DLI UI Quick Facts); 67.5% x $1,084.49
+  # (SFY 2025 average weekly wage) = $732.03 -> $732 (DOL Significant
+  # Provisions, January 2025).
+  2024-07-01: 732
   # 2025-07-01: 67.5% x $1,136.67 (SFY 2026 average weekly wage) = $767.25
   # -> $767 (estimator "2025 UPDATES").
   2025-07-01: 767
@@ -21,6 +25,10 @@ metadata:
   reference:
     - title: MCA 39-51-2201(3)
       href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, January 2025
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf
+    - title: Montana DLI, UI Quick Facts, 2-year review
+      href: https://uid.dli.mt.gov/_docs/news/quick-facts-2yr.pdf
     - title: Montana DLI, Benefits Estimator calculator script
       href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
     - title: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance Benefits
