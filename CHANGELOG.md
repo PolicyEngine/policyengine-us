@@ -1,3 +1,10 @@
+## [2.214.1] - 2026-12-10
+
+### Fixed
+
+- Correct the Illinois AABD monthly coal allowance for five- and six-person Area 1 households to $24.20.
+
+
 ## [2.214.0] - 2026-12-10
 
 ### Added
