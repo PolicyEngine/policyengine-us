@@ -20,12 +20,56 @@ values:
     - pa_uc
     - ut_ui
   2026-01-01:
+    - ak_ui
     - al_ui
+    - ar_ui
+    - az_ui
+    - ca_ui
+    - co_ui
+    - ct_ui
+    - dc_ui
+    - de_ui
+    - fl_ui
+    - ga_ui
+    - hi_ui
+    - ia_ui
+    - id_ui
+    - il_ui
+    - in_ui
+    - ks_ui
+    - ky_ui
+    - la_ui
+    - ma_ui
+    - md_ui
+    - me_ui
+    - mi_ui
+    - mn_ui
+    - mo_ui
+    - ms_ui
+    - nc_ui
+    - nd_ui
+    - ne_ui
+    - nh_ui
     - nj_unemployment_insurance
+    - nm_ui
+    - nv_ui
     - ny_ui
+    - oh_ui
     - ok_ui
+    - or_ui
     - pa_uc
+    - ri_ui
+    - sc_ui
+    - sd_ui
+    - tn_ui
+    - tx_ui
     - ut_ui
+    - va_ui
+    - vt_ui
+    - wa_ui
+    - wi_ui
+    - wv_ui
+    - wy_ui
 metadata:
   unit: list
   period: year
