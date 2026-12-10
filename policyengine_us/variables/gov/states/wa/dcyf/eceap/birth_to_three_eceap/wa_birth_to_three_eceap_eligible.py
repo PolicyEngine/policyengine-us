@@ -7,16 +7,12 @@ class wa_birth_to_three_eceap_eligible(Variable):
     label = "Eligible for Washington Birth to Three ECEAP"
     definition_period = MONTH
     defined_for = StateCode.WA
-    reference = "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.578"
+    reference = (
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.578",
+        "https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=9",
+    )
 
-    def formula(person, period, parameters):
-        # RCW 43.216.578 differs from RCW 43.216.505: Birth to Three's only
-        # categorical pathway is Basic Food (federal SNAP or state FAP); it
-        # does NOT include the homeless or IEP pathways from standard ECEAP.
-        # FAP serves SNAP-ineligible legal immigrants and is not modeled
-        # separately at the moment, so use SNAP eligibility or receipt
-        # in the application month.
-        #
+    def formula(person, period):
         # Early Head Start coordination: DCYF ECEAP Performance Standards
         # PAO-38(10) prohibit simultaneous enrollment in B-3 ECEAP and Early
         # Head Start, but we do not subtract early_head_start receipt here
@@ -28,9 +24,5 @@ class wa_birth_to_three_eceap_eligible(Variable):
         # omitted from household_benefits and household_state_benefits.
         age_eligible = person("wa_birth_to_three_eceap_age_eligible", period)
         income_eligible = person("wa_birth_to_three_eceap_income_eligible", period)
-        spm_unit = person.spm_unit
-        snap_eligible = spm_unit("is_snap_eligible", period)
-        snap_receipt = (spm_unit("snap", period) > 0) | spm_unit(
-            "receives_snap", period
-        )
-        return age_eligible & (income_eligible | snap_eligible | snap_receipt)
+        basic_food_eligible = person("wa_eceap_meets_basic_food_requirement", period)
+        return age_eligible & (income_eligible | basic_food_eligible)

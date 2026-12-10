@@ -11,9 +11,13 @@ class wa_eceap_eligible(Variable):
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.512",
         "https://app.leg.wa.gov/WAC/default.aspx?cite=110-425-0080",
+        # PDF pages 6-7
+        "https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6",
     )
 
     def formula(person, period, parameters):
+        # Evaluate a new application in each month. PAO-38(3) governs
+        # continued eligibility after enrollment.
         # The Indian-child pathway under RCW 43.216.505 (income up to 100% SMI
         # for tribal children, entitlement starts 2026-07-01) is not modeled
         # because we don't track tribal enrollment at the moment. is_on_tribal_land
@@ -33,6 +37,18 @@ class wa_eceap_eligible(Variable):
         income_eligible = person("wa_eceap_income_eligible", period)
         categorically_eligible = person("wa_eceap_categorically_eligible", period)
         risk_factor_eligible = person("wa_eceap_risk_factor_eligible", period)
+        p = parameters(period).gov.states.wa.dcyf.eceap
+        # As with the risk pathway, include children allowed for enrollment
+        # when space is available without simulating the allocation of slots.
+        if p.basic_food_pathway_in_effect:
+            basic_food_eligible = person(
+                "wa_eceap_meets_basic_food_requirement", period
+            )
+        else:
+            basic_food_eligible = False
         return age_eligible & (
-            income_eligible | categorically_eligible | risk_factor_eligible
+            income_eligible
+            | categorically_eligible
+            | risk_factor_eligible
+            | basic_food_eligible
         )

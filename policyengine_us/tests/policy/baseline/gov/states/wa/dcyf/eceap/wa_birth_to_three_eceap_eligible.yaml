@@ -1,3 +1,29 @@
+- name: Birth to Three Basic Food pathway begins in November 2024
+  period: 2024
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 2}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_eceap_family_income: 60_000
+        snap: 0
+        receives_snap: false
+        is_snap_eligible:
+          2024-10: true
+          2024-11: true
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $60,000 > 1.30 × ($15,060 + $5,380) = $26,572.
+    # SNAP qualifies the two-year-old only from November 1.
+    wa_birth_to_three_eceap_eligible:
+      2024-10: [false, false]
+      2024-11: [false, true]
+
 - name: 2025 family of 3 with 2-year-old at $20,000, Birth to Three ECEAP eligible (FPL era).
   period: 2025
   input:

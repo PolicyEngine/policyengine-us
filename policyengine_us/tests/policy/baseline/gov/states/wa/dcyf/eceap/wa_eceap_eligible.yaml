@@ -1,3 +1,38 @@
+- name: Preschool ECEAP Basic Food pathway runs November 2024 through June 2025
+  period: 2025
+  input:
+    people:
+      parent: {age: {2024: 30, 2025: 31}}
+      child: {age: {2024: 4, 2025: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        wa_eceap_family_income:
+          2024: 150_000
+          2025: 150_000
+        is_snap_eligible:
+          2024-10: true
+          2024-11: true
+          2025-06: true
+          2025-07: true
+        snap: {2024: 0, 2025: 0}
+        receives_snap: {2024: false, 2025: false}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: WA, 2025: WA}}
+  output:
+    # $150,000 is above both risk ceilings. For two people, 2024:
+    # 2 × ($15,060 + $5,380) = $40,880. June 2025:
+    # 2 × ($15,650 + $5,500) = $42,300. July 2025:
+    # $131,054 × 0.68 × 0.50 = $44,558.36.
+    # The four-year-old can enroll as space allows only in November and June.
+    wa_eceap_eligible:
+      2024-10: [false, false]
+      2024-11: [false, true]
+      2025-06: [false, true]
+      2025-07: [false, false]
+
 - name: Family of 3 in 2025 at $28,000, ECEAP eligible under FPL era (130% ceiling).
   period: 2025
   input:
