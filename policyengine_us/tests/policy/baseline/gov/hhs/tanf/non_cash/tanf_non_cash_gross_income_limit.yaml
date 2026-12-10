@@ -6,10 +6,9 @@
 # re-base later in the year. Mid-year boundaries are asserted by keying
 # the output by month within a whole-year period.
 #
-# The limit is the exact percentage x guideline / 12, with no chart
-# rounding (see tanf_non_cash_gross_income_limit.py). The dollar
-# assertions carry a 0.01 margin, so re-introducing whole-dollar
-# rounding fails these tests.
+# The default BBCE limit is the exact percentage x guideline / 12.
+# Hawaii's October 2026 schedule applies its percentage after monthly
+# rounding. Assertions for fractional dollar amounts use a 0.01 margin.
 - name: WA re-bases to the new guidelines on April 1, 2026
   # WAC 388-414-0001(2)(a)(ii). March is still on the 2025 guidelines
   # (200% x 15,650 / 12 = 2,608.33); April moves to the 2026 ones
@@ -327,3 +326,22 @@
       2018: MS
   output:
     tanf_non_cash_gross_income_limit: 1_306.5
+
+- name: Hawaii applies its published BBCE rounding from October 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [HI, HI, HI]
+    snap_unit_size:
+      2026-09: [2, 8, 9]
+      2026-10: [2, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit:
+      # 2025 HHS guideline, p. 1: 2 x [$24,320, $62,300, $68,630] / 12.
+      2026-09: [4_053.33, 10_383.33, 11_438.33]
+      # Hawaii DHS chart and 2026 HHS guideline, p. 2:
+      # Size 2: 2 x ceil($24,890 / 12) = 2 x $2,075 = $4,150.
+      # Size 8: 2 x ceil($64,070 / 12) = 2 x $5,340 = $10,680.
+      # Size 9: $10,680 + 2 x ceil($6,530 / 12) = $11,770.
+      2026-10: [4_150, 10_680, 11_770]
