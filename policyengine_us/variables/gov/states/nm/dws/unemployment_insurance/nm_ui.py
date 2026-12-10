@@ -4,17 +4,20 @@ from policyengine_us.model_api import *
 class nm_ui(Variable):
     """Annual New Mexico regular Unemployment Insurance benefit.
 
-    Not modeled: alternate and extended base periods; second-benefit-year
+    Not modeled: the alternate base period; second-benefit-year
     requalification; non-monetary eligibility; disqualifications; pension,
     severance, workers' compensation and other offsets; Extended Benefits;
     training extensions; work sharing; emancipation, custody, support-order,
-    documentation, guardianship and dual-claimant dependent rules; the taxable
-    wage-base question; and benefit-year expiration. The sources do not specify
-    how the dependent allowance interacts with partial-week earnings, so this
-    model adds the allowance after reducing the claimant's base weekly benefit.
-    Following the DWS minimum qualifying wage, a computed weekly benefit amount
-    below the statutory minimum makes the claimant ineligible rather than
-    rising to the minimum.
+    documentation and guardianship dependent rules; the taxable wage-base
+    question; and benefit-year expiration. The model gives a tax unit's
+    qualifying children to the monetarily eligible head or spouse with more
+    base-period wages, as a proxy for the claimant who furnishes more than half
+    of their support. NMSA § 51-1-4(C) pays the dependent allowance in addition
+    to the amount payable under Subsection B, so this model adds the allowance
+    to the weekly benefit after the Subsection (B)(2) partial-earnings
+    reduction. Following the DWS minimum qualifying wage, a computed weekly
+    benefit amount below the statutory minimum makes the claimant ineligible
+    rather than rising to the minimum.
 
     Microsimulation limitation: the wage and quarter inputs default to zero and
     are not imputed, so this program is inert in dataset runs unless users

@@ -1,6 +1,8 @@
 description: New Mexico uses this number of weeks to convert high-quarter wages to average weekly wages under the Unemployment Insurance program.
 values:
-  2009-11-04: 13
+  # A calendar quarter has 13 weeks. Dated, like the high-quarter rate, to the
+  # current text of NMSA 1978 § 51-1-4, last amended effective July 1, 2011.
+  2011-07-01: 13
 metadata:
   unit: week
   period: year

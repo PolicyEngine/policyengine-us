@@ -11,6 +11,7 @@ class nm_ui_monetarily_eligible(Variable):
         # PDF pages 8, 15
         "https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=8",
         "https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=4",
+        "https://www.dws.nm.gov/UI-Tax-Information",
     )
 
     def formula(person, period, parameters):

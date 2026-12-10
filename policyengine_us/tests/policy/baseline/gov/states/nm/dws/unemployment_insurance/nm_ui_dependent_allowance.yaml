@@ -1,4 +1,6 @@
-# § 51-1-4(C)-(D): $25 per child under 18, at most two, capped at 50% WBA.
+# § 51-1-4(C)-(D): $25 per child under 18, at most two, capped at 50% WBA;
+# 11.3.300.327 D(4) NMAC: the claimant who furnishes more than half of the
+# support, proxied by the eligible head or spouse with more base-period wages.
 - name: Two qualifying dependent children receive fifty dollars
   period: 2026
   input:
@@ -75,4 +77,109 @@
     people:
       claimant:
         # 2,000 / 13 * .535 = 82.31 < $116, so not monetarily eligible.
+        nm_ui_dependent_allowance: 0
+
+- name: Younger spouse is the only claimant and gets the allowance
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+      claimant:
+        age: 35
+        is_tax_unit_spouse: true
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 3_000
+        nm_ui_base_period_wages: 6_000
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, claimant, child1, child2]
+    households:
+      household:
+        members: [head, claimant, child1, child2]
+        state_code: NM
+  output:
+    people:
+      head:
+        # No wage quarters, so not monetarily eligible.
+        nm_ui_dependent_allowance: 0
+      claimant:
+        # Only eligible partner: min(2, 2) * $25 = $50; less than 50% of $123.
+        nm_ui_dependent_allowance: 50
+
+- name: Both partners eligible and the spouse has more base-period wages
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 3_000
+        nm_ui_base_period_wages: 5_000
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 4_000
+        nm_ui_base_period_wages: 8_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NM
+  output:
+    people:
+      head:
+        # $5,000 < $8,000 spouse base-period wages.
+        nm_ui_dependent_allowance: 0
+      spouse:
+        # WBA = floor(4,000 / 13 * .535) = floor(164.62) = $164;
+        # min($25, 50% * $164) = $25.
+        nm_ui_dependent_allowance: 25
+
+- name: Both partners eligible with equal base-period wages
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 3_000
+        nm_ui_base_period_wages: 6_000
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 4_000
+        nm_ui_base_period_wages: 6_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NM
+  output:
+    people:
+      head:
+        # Tie goes to the head: min($25, 50% * $123) = $25.
+        nm_ui_dependent_allowance: 25
+      spouse:
         nm_ui_dependent_allowance: 0
