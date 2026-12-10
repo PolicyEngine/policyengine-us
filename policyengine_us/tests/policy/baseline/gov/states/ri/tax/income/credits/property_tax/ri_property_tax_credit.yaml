@@ -45,11 +45,13 @@
   output:
     ri_property_tax_credit: 50
 
-# 2025 tests - Max credit: $700, updated income thresholds
-- name: 2025 - Credit capped at max ($700)
+# Section 44-33-9(2): the September 2024 CPI-U increase of 2.4% takes the $675
+# cap to $695 after rounding up to $5.
+# https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
+- name: 2025 - Credit capped at max ($695)
   # Income $8,000 is in 4% bracket, property tax $2,000
   # Threshold = 8,000 * 0.04 = $320
-  # Credit = 2,000 - 320 = $1,680, but capped at $700
+  # Credit = 2,000 - 320 = $1,680, but capped at $695
   absolute_error_margin: 0.3
   period: 2025
   input:
@@ -60,10 +62,10 @@
     rent: 0
     ri_property_tax_credit_eligible: true
   output:
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
 - name: 2025 - Credit for income in 6% bracket (one person)
-  # Income $15,000 is in 6% bracket ($13,971-$40,730)
+  # Income $15,000 is in 6% bracket ($13,796-$40,220)
   # Threshold = 15,000 * 0.06 = $900
   # Credit = 1,200 - 900 = $300
   absolute_error_margin: 0.3
@@ -78,8 +80,8 @@
   output:
     ri_property_tax_credit: 300
 
-- name: 2025 - No credit for income above cutoff ($40,730)
-  # 2025 RI-1040H Part 1E: household income must be $40,730 or less.
+- name: 2025 - No credit for income above cutoff ($40,220)
+  # The statutory ceiling is $39,275 × 1.024, rounded up to $40,220.
   period: 2025
   input:
     state_code: RI
@@ -93,6 +95,106 @@
   output:
     ri_property_tax_credit_eligible: false
     ri_property_tax_credit: 0
+
+- name: 2025 household above the statutory ceiling and within the published form ceiling
+  period: 2025
+  input:
+    state_code: RI
+    age: 70
+    ri_property_tax_household_income: 40_500
+    real_estate_taxes: 4_000
+    rent: 0
+  output:
+    ri_property_tax_credit_eligible: false
+    ri_property_tax_credit: 0
+
+# R.I. Gen. Laws § 44-33-9(1)–(2) and BLS September CPI-U.
+# https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
+# https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm
+# The 2026 adjustment applies 3.0% to the rounded 2025 bounds and cap, then
+# rounds up to $5: $6,905 → $7,115, $17,240 → $17,760, $40,220 → $41,430,
+# and $695 → $720.
+- name: 2026 one-person household at the top of the 3% band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 70
+    household_size: 1
+    ri_property_tax_household_income: 7_115
+    real_estate_taxes: 650
+    rent: 0
+  output:
+    # $650 - $7,115 × 3% = $436.55.
+    ri_property_tax_credit: 436.55
+
+- name: 2026 one-person household at the start of the 4% band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 70
+    household_size: 1
+    ri_property_tax_household_income: 7_116
+    real_estate_taxes: 650
+    rent: 0
+  output:
+    # $650 - $7,116 × 4% = $365.36.
+    ri_property_tax_credit: 365.36
+
+- name: 2026 two-person household at the start of the 6% band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 70
+    household_size: 2
+    ri_property_tax_household_income: 17_761
+    real_estate_taxes: 1_200
+    rent: 0
+  output:
+    # $1,200 - $17,761 × 6% = $134.34.
+    ri_property_tax_credit: 134.34
+
+- name: 2026 household at the inclusive income ceiling receives the maximum
+  period: 2026
+  input:
+    state_code: RI
+    age: 70
+    ri_property_tax_household_income: 41_430
+    real_estate_taxes: 4_000
+    rent: 0
+  output:
+    # $4,000 - $41,430 × 6% = $1,514.20, capped at $720.
+    ri_property_tax_credit_eligible: true
+    ri_property_tax_credit: 720
+
+- name: 2026 household one dollar above the income ceiling is ineligible
+  period: 2026
+  input:
+    state_code: RI
+    age: 70
+    ri_property_tax_household_income: 41_431
+    real_estate_taxes: 3_000
+    rent: 0
+  output:
+    ri_property_tax_credit_eligible: false
+    ri_property_tax_credit: 0
+
+- name: 2027 household at the inclusive income ceiling receives the maximum
+  # The September 2026 increase of 3.7% takes $41,430 to $42,965 and $720
+  # to $750 after rounding up to $5.
+  # https://www.bls.gov/news.release/archives/cpi_10142026.htm
+  period: 2027
+  input:
+    state_code: RI
+    age: 70
+    ri_property_tax_household_income: 42_965
+    real_estate_taxes: 4_000
+    rent: 0
+  output:
+    ri_property_tax_credit_eligible: true
+    ri_property_tax_credit: 750
 
 # Financial-component examples, not an income-aggregation validation or an
 # earnings trajectory. Each household's otherwise-known entire-household income
@@ -1965,9 +2067,9 @@
 
 # R.I. Gen. Laws 44-33-9(1) bases the percentage on household size, and
 # RI-1040H line 1f counts every person in the household, including members who
-# file their own returns. In the 2025 band from 13,971 to 17,460 the one-person
+# file their own returns. In the 2025 band from 13,796 to 17,240 the one-person
 # column is 6% and the two-or-more-persons column is 5%.
-# https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf#page=3
+# https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
 - name: "Case 14, 2025 household of two that spans two tax units uses the two-or-more-persons percentage."
   period: 2025
   absolute_error_margin: 0.01
@@ -1993,22 +2095,22 @@
     # The parent's countable income, 13,000 / 12 - 20 = 1,063.33 a month, is
     # above the SSI benefit rate plus the state supplement (967 + 39.92), so
     # neither is paid. Household income: pension 13,000 + the child's wages
-    # 3,000 = 16,000 for either tax unit. A household of two in the 13,971 to
-    # 17,460 band uses 5%: 16,000 x 5% = 800, and the credit is
-    # min(1,500 - 800, 700) = 700. The one-person 6% would give
+    # 3,000 = 16,000 for either tax unit. A household of two in the 13,796 to
+    # 17,240 band uses 5%: 16,000 x 5% = 800, and the credit is
+    # min(1,500 - 800, 695) = 695. The one-person 6% would give
     # 1,500 - 960 = 540. The child is 40 and not disabled, so the child's tax
     # unit has no claimant.
     household_size: 2
     ri_property_tax_household_income: [16_000, 16_000]
     ri_property_tax_credit_eligible: [true, false]
-    ri_property_tax_credit: [700, 0]
+    ri_property_tax_credit: [695, 0]
 
 # Public final-credit controls use known program income only to isolate the
 # precise financial boundary. Eligibility is derived, never forced.
-# 2025 RI-1040H, Part 1E and physical page 3: household income is
-# $40,730.00 or less. These fractional cases preserve the existing raw
-# engine precision; they do not assert a rule for rounding a filed return.
-# https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf
+# Section 44-33-9(2): $39,275 adjusted by 2.4% and rounded up to $5
+# yields the inclusive 2025 ceiling of $40,220. Fractional cases check
+# eligibility using the exact household income.
+# https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
 - name: Case 14, at-ceiling program income reaches the public maximum credit.
   period: 2025
   input:
@@ -2022,15 +2124,15 @@
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        ri_property_tax_household_income: 40_730
+        ri_property_tax_household_income: 40_220
     households:
       household:
         members: [person1]
         state_code: RI
   output:
-    # 4000 - 6% * 40730 = 1556.20; the 2025 maximum limits this to 700.
+    # 4000 - 6% * 40220 = 1586.80; the 2025 maximum limits this to 695.
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 700
+    ri_property_tax_credit: 695
 
 - name: Case 15, cent-above program income fails the public credit despite positive tentative arithmetic.
   period: 2025
@@ -2045,14 +2147,14 @@
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        ri_property_tax_household_income: 40_730.01
+        ri_property_tax_household_income: 40_220.01
     households:
       household:
         members: [person1]
         state_code: RI
   output:
-    # Above the inclusive 40730 ceiling, eligibility fails even though
-    # 4000 - 6% * 40730.01 = 1556.1994 would exceed the maximum.
+    # Above the inclusive 40220 ceiling, eligibility fails even though
+    # 4000 - 6% * 40220.01 = 1586.7994 would exceed the maximum.
     ri_property_tax_credit_eligible: false
     ri_property_tax_credit: 0
 
@@ -2065,13 +2167,13 @@
     age: 65
     is_tax_unit_head: true
     claimed_as_dependent_on_another_return: false
-    ri_property_tax_household_income: 40_730
+    ri_property_tax_household_income: 40_220
     real_estate_taxes: 2_600
     rent: 0
   output:
-    # 2,600 - 6% * 40,730 = 156.20, below the 700 maximum.
+    # 2,600 - 6% * 40,220 = 186.80, below the 695 maximum.
     ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 156.20
+    ri_property_tax_credit: 186.80
 
 - name: Case 17, separate filers share the inclusive 2025 household ceiling.
   period: 2025
@@ -2091,7 +2193,7 @@
         is_tax_unit_head: true
         is_tax_unit_spouse: false
         claimed_as_dependent_on_another_return: false
-        employment_income: 10_730
+        employment_income: 10_220
         rent: 0
     tax_units:
       claimant_unit:
@@ -2105,9 +2207,9 @@
         members: [claimant, other]
         state_code: RI
   output:
-    # 30,000 + 10,730 = 40,730 for both tax units.
-    # The claimant's credit is 2,600 - 6% * 40,730 = 156.20.
+    # 30,000 + 10,220 = 40,220 for both tax units.
+    # The claimant's credit is 2,600 - 6% * 40,220 = 186.80.
     # The other filer is under 65 and has no disability, so receives zero.
-    ri_property_tax_household_income: [40_730, 40_730]
+    ri_property_tax_household_income: [40_220, 40_220]
     ri_property_tax_credit_eligible: [true, false]
-    ri_property_tax_credit: [156.20, 0]
+    ri_property_tax_credit: [186.80, 0]

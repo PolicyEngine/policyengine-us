@@ -15145,6 +15145,46 @@ candidates:
   note: 'PE-US requires a filer who is both aged 65 or older or disabled and not claimed (ri_property_tax_credit_eligible.py).
     Household members may choose the claimant between themselves, so either spouse may claim. Only the 2025 form was
     read; earlier editions are not checked.'
+- id: us-ri:property-tax-relief-september-cpi
+  program: property-tax-relief
+  years:
+    from: 2025
+    to: 2026
+    type: tax
+  question: Which income bands, eligibility ceiling and maximum credit apply when the Division's published amounts
+    diverge from annual September CPI-U indexing under R.I. Gen. Laws § 44-33-9?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 44-33-9(1)–(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
+  - kind: guidance
+    citation: RI Division of Taxation ADV 2026-24, Property Tax Relief Credit
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=5
+  - kind: guidance
+    citation: BLS historical CPI-U, September 12-month percentage changes for all items, U.S. city average, NSA
+    url: https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm
+  readings:
+    statute: Apply the published September-over-September percentage increase to the preceding year's rounded
+      band endpoints, eligibility ceiling and maximum credit. Round each result up to $5 and prevent decreases.
+      The income ceilings are $40,220 in 2025 and $41,430 in 2026, with credit caps of $695 and $720.
+    other: Apply the Division's published income bands and ceilings of $40,730 in 2025 and $41,425 in 2026,
+      with credit caps of $700 and $715.
+  example: An otherwise eligible 2025 single homeowner with $40,500 of household income and $4,000 in property tax
+    is over the statutory ceiling and receives $0. Under the Division's table, $4,000 minus 6% of $40,500 is
+    $1,570, so the homeowner qualifies for the published $700 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/max_amount.yaml
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/one_person.yaml
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/multiple_people.yaml
+    prs: []
+  state: ruled
+  note: Annual rounding reproduces the 2023 and 2024 Division tables. The 2025 published amounts can be reproduced
+    by repeating the prior year's 3.7% increase instead of September 2024's 2.4%. The 2026 amounts can be reproduced
+    by compounding from 2022 and rounding only the final result. The Division's advisory gives the amounts without
+    specifying either calculation. Source extracts are in source_conflicts/sources/us-ri/.
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
