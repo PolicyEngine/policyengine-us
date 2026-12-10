@@ -1,0 +1,93 @@
+- name: Minnesota subtraction makes the standard deduction larger overall
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 58_790
+        deductible_mortgage_interest: 15_000
+        real_estate_taxes: 18_000
+        charitable_cash_donations: 6_188
+      spouse:
+        age: 30
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # The $30,600 standard deduction plus $2,550.05 exceeds $30,600.10.
+    mn_itemizing: false
+    mn_itemized_deductions: 30_600.10  # $15,000 + $10,000 + $6,188 - $587.90
+    mn_charity_subtraction: 2_550.05  # ($6,188 - $587.90 - $500) * 50%
+    mn_taxable_income: 25_639.95  # $58,790 - $30,600 - $2,550.05
+    mn_income_tax: 1_371.74  # $25,639.95 * 5.35%
+
+- name: Minnesota filer itemizes when deductions exceed the standard deduction and subtraction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 58_790
+        deductible_mortgage_interest: 15_000
+        real_estate_taxes: 18_000
+        charitable_cash_donations: 12_000
+      spouse:
+        age: 30
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # $36,412.10 exceeds $30,600 + ($12,000 - $587.90 - $500) * 50%.
+    mn_itemizing: true
+    mn_itemized_deductions: 36_412.10  # $15,000 + $10,000 + $12,000 - $587.90
+    mn_charity_subtraction: 0
+    mn_taxable_income: 22_377.90  # $58,790 - $36,412.10
+    mn_income_tax: 1_197.22  # $22,377.90 * 5.35%
+
+- name: Minnesota subtraction makes the standard deduction larger overall in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 58_790
+        deductible_mortgage_interest: 15_000
+        real_estate_taxes: 18_000
+        charitable_cash_donations: 6_188
+      spouse:
+        age: 30
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # The $29,900 standard deduction plus $2,844 exceeds $31,188. The 2025
+    # subtraction has no 1% floor.
+    mn_itemizing: false
+    mn_itemized_deductions: 31_188  # $15,000 + $10,000 + $6,188
+    mn_charity_subtraction: 2_844  # ($6,188 - $500) * 50%
+    mn_taxable_income: 26_046  # $58,790 - $29,900 - $2,844
+    mn_income_tax: 1_393.46  # $26,046 * 5.35%

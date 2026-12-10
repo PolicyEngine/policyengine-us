@@ -10,8 +10,9 @@ class nh_fap(Variable):
     label = "New Hampshire Fuel Assistance Program benefit"
     documentation = (
         "Regular heating award from the PY2027 schedule, using the larger of the "
-        "actual heating cost and the heating-cost estimate, with bedrooms (at "
-        "least one room for a dwelling) standing in for the room count. "
+        "actual heating cost and the heating-cost estimate, which uses the "
+        "reported room count, or bedrooms (at least one room for a dwelling) "
+        "when no room count is reported. "
         "Unsubsidized heat included in rent receives 0.625 of the scheduled "
         "amount. The FY2026 and FY2027 state plans (item 2.3, page 8) say these "
         "renters' 'benefits are reduced', but no document for either year prints "

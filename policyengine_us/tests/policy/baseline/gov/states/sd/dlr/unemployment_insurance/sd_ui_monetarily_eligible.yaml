@@ -1,0 +1,48 @@
+# SDCL 61-6-4: HQW >= $728 and outside-HQ wages >= 20 * WBA.
+# The two statutory tests imply DLR's two-or-more-quarters rule: HQW >= $728 makes
+# WBA >= 28, so outside-HQ wages must reach at least 20 * 28 = $560.
+- name: Just below high-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 727, sd_ui_base_period_wages: 1_287}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people: {claimant: {sd_ui_monetarily_eligible: false}}
+
+- name: At both wage thresholds
+  period: 2026
+  input:
+    people:
+      claimant:
+        sd_ui_high_quarter_wages: 728
+        # WBA = 28; outside-HQ wages = 560 = 20 * 28.
+        sd_ui_base_period_wages: 1_288
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people: {claimant: {sd_ui_monetarily_eligible: true}}
+
+- name: One dollar below outside-high-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 728, sd_ui_base_period_wages: 1_287}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people: {claimant: {sd_ui_monetarily_eligible: false}}
+
+- name: Only one quarter with wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        sd_ui_high_quarter_wages: 728
+        # WBA = 28; outside-HQ wages = 728 - 728 = 0 < 20 * 28 = 560.
+        sd_ui_base_period_wages: 728
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people: {claimant: {sd_ui_monetarily_eligible: false}}

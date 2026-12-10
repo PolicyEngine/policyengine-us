@@ -1,0 +1,11 @@
+description: Massachusetts applies the shorter Unemployment Insurance duration limit when the twelve-month unemployment rate in every designated metropolitan statistical area is at or below this rate.
+values:
+  2026-01-01: 0.051
+metadata:
+  label: Massachusetts UI metropolitan low-unemployment threshold
+  unit: /1
+  reference:
+    - title: Massachusetts General Laws, Chapter 151A, Section 30(a)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section30
+    - title: Massachusetts DUA, Employer’s Guide to Unemployment Insurance
+      href: https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance/download#page=35

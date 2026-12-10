@@ -1,0 +1,25 @@
+# W.S. 27-3-304 caps dollars, not the number of partial-benefit weeks.
+- name: Partial claimant may claim beyond 26 weeks until dollar cap
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 20_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_gross_weekly_earnings: 300
+    weeks_unemployed: 30
+  output:
+    # WBA=$400; payable=$400-($300-$200)=$300.
+    # MBA: ceil(min(26*$400=$10,400, 30%*$20,000=$6,000)/$400)*$400=$6,000.
+    # min(30*$300=$9,000, $6,000)=$6,000; weeks are not clipped to 26.
+    wy_ui: 6_000
+
+- name: No waiting week is deducted
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    weeks_unemployed: 1
+  output:
+    # W.S. 27-3-306(c) is repealed: 1 week * $400 = $400.
+    wy_ui: 400

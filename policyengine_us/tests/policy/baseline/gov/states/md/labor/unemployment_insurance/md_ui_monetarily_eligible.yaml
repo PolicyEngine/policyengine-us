@@ -1,0 +1,95 @@
+# $1,176.00 is one cent below the $1,176.01 first-line floor in § 8-803(b).
+- name: High-quarter wages one cent below the statutory minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 1_176
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_monetarily_eligible: false
+
+# Line 1 starts at $1,176.01 and requires 1.5 × $1,200 = $1,800 across at least two quarters.
+- name: High-quarter and total wages exactly at both statutory minimums
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 1_176.01
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_monetarily_eligible: true
+
+# The claimant's $1,799.99 falls short of line 1's 1.5 × $1,200 = $1,800.
+- name: Total wages one cent below the statutory minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 1_176.01
+        md_ui_base_period_wages: 1_799.99
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_monetarily_eligible: false
+
+# Line 381 requires $15,480 and $16,000 exceeds it, but 1 quarter is below the minimum of 2.
+- name: Sufficient wages paid in only one quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 16_000
+        md_ui_base_period_wages: 16_000
+        md_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_monetarily_eligible: false
+
+# $2,520.01 gives line 57 ($106). Six lines down, line 51 requires 1.5 × $2,400 = $3,600.
+- name: Total wages one cent below the sixth lower line's minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 2_520.01
+        md_ui_base_period_wages: 3_599.99
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_monetarily_eligible: false
+
+# $3,600 meets line 51's minimum exactly, and line 57 minus line 51 is six lines.
+- name: Total wages exactly at the sixth lower line's minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 2_520.01
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_monetarily_eligible: true

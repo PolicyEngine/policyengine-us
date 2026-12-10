@@ -1,0 +1,19 @@
+description: Georgia Power provides the monthly bill credit when this is true under the Income-Qualified Discount program.
+values:
+  # Rider IQD-1 is the original revision, effective with bills rendered for
+  # the billing month of May 2024. The earlier Income-Qualified Senior
+  # Citizen Discount is not modeled.
+  0000-01-01: false
+  2024-05-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Georgia Power IQD in effect
+  reference:
+    - title: 'Georgia Power Electric Service Tariff, Income Qualified Discount Service Rider Schedule "IQD-1", Effective Date'
+      href: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf
+    - title: Georgia Power expands Income-Qualified Discount to assist thousands of additional customers (June 25, 2024)
+      href: https://www.georgiapower.com/news-hub/press-releases/georgia-power-expands-income-qualified-discount-to-assist-thousands.html
+    - title: Georgia Public Service Commission, Docket No. 29849, Order Adopting Stipulation, decided December 19, 2023 and filed January 31, 2024, item 16
+      href: https://psc.ga.gov/search/facts-document/?documentId=217284

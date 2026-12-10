@@ -131,8 +131,9 @@
     health_insurance_premiums: 1_735
     real_estate_taxes: 1_000
   output:
-    # Countable unearned income (15,000 - 240) is above the SSI federal
-    # benefit rate (11,604), so there is no SSI.
+    # SSI leaves out the interest, and countable unearned income
+    # (12,000 - 240) is above the SSI federal benefit rate (11,604), so there
+    # is no SSI.
     ssi: 0
     # No Social Security is taxable; Wisconsin income before the subtraction
     # is 3,000, so all 1,735 is subtracted.
@@ -162,8 +163,9 @@
     health_insurance_premiums: 1_735
     real_estate_taxes: 1_000
   output:
-    # Countable unearned income (12,500 - 240) is above the SSI federal
-    # benefit rate (967 x 12 = 11,604), so there is no SSI.
+    # SSI leaves out the interest, and countable unearned income
+    # (12,000 - 240) is above the SSI federal benefit rate
+    # (967 x 12 = 11,604), so there is no SSI.
     ssi: 0
     # No social security is taxable: federal AGI = 500 + 2,000 = 2,500.
     adjusted_gross_income: 2_500

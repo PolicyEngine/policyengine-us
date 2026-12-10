@@ -1,0 +1,235 @@
+# C.R.S. § 8-73-102(1), (2): 60% of the highest consecutive two
+# quarters divided by 26, floored to dollars and limited to $25-$767.
+# If the standard amount reaches $767, the larger of it and 50%
+# of base-period wages divided by 52 (floored, capped at $844) applies.
+# A missing claim start month uses the rates in force on January 1.
+
+# floor(0.6 * $1,000 / 26) = $23 -> $25 minimum.
+# floor(0.6 * $1,084 / 26) = $25 -> $25 at minimum.
+# floor(0.6 * $1,127 / 26) = $26 -> $26 just above minimum.
+# The WBA is computed independently of monetary eligibility.
+- name: Statutory minimum and whole-dollar rounding
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 1_000
+        co_ui_base_period_wages: 2_000
+      at:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 1_084
+        co_ui_base_period_wages: 2_168
+      above:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 1_127
+        co_ui_base_period_wages: 2_254
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+      above_household:
+        members: [above]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui_weekly_benefit_amount: 25
+      at:
+        co_ui_weekly_benefit_amount: 25
+      above:
+        co_ui_weekly_benefit_amount: 26
+
+# floor(0.6 * $33,236 / 26) = $766 (below cap).
+# floor(0.6 * $33,237 / 26) = $767 (at cap).
+# floor(0.6 * $40,000 / 26) = $923 -> $767 (above cap).
+# In each case the alternative formula is floor(0.5 * 45,000 / 52)
+# = $432, so it does not increase the benefit.
+- name: Standard formula immediately below at and above its cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 33_236
+        co_ui_base_period_wages: 45_000
+      at:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 33_237
+        co_ui_base_period_wages: 45_000
+      above:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_base_period_wages: 45_000
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+      above_household:
+        members: [above]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui_weekly_benefit_amount: 766
+      at:
+        co_ui_weekly_benefit_amount: 767
+      above:
+        co_ui_weekly_benefit_amount: 767
+
+# In all four cases, the consecutive-quarter formula exceeds its cap and
+# is limited to $767. Alternative WBA is floor(BPW / 104).
+# $79,872 / 104 = $768 -> $768; $87,775 / 104 = $843.99 -> $843;
+# $87,776 / 104 = $844 -> $844; $100,000 / 104 = $961.53 -> $844.
+- name: Higher alternative formula and its maximum boundary
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      higher:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_base_period_wages: 79_872
+      below:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 44_000
+        co_ui_base_period_wages: 87_775
+      at:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 44_000
+        co_ui_base_period_wages: 87_776
+      above:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_base_period_wages: 100_000
+    households:
+      higher_household:
+        members: [higher]
+        state_code: CO
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+      above_household:
+        members: [above]
+        state_code: CO
+  output:
+    people:
+      higher:
+        co_ui_weekly_benefit_amount: 768
+      below:
+        co_ui_weekly_benefit_amount: 843
+      at:
+        co_ui_weekly_benefit_amount: 844
+      above:
+        co_ui_weekly_benefit_amount: 844
+
+# CDLE Benefits Estimator https://uibestimator.coworkforce.com/ (2026)
+# publishes $804/$884 caps effective July 1.
+# floor(0.6 * 40,000 / 26) = $923 -> $804, alternative $45,000 / 104
+# floors to $432, lower than standard. At $100,000 of base-period wages
+# the alternative floors to $961, capped at $884.
+- name: July 2026 standard and alternative maximum amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      standard:
+        age: 35
+        co_ui_claim_start_month: 7
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_base_period_wages: 45_000
+      alternative:
+        age: 35
+        co_ui_claim_start_month: 7
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_base_period_wages: 100_000
+    households:
+      standard_household:
+        members: [standard]
+        state_code: CO
+      alternative_household:
+        members: [alternative]
+        state_code: CO
+  output:
+    people:
+      standard:
+        co_ui_weekly_benefit_amount: 804
+      alternative:
+        co_ui_weekly_benefit_amount: 884
+
+# Claims established January-June 2025 use the maxima in force since
+# July 1, 2024 ($1,471.34 average weekly earnings): standard $735,
+# alternative $809. floor(0.6 * 40,000 / 26) = $923 -> $735; the
+# alternative $45,000 / 104 floors to $432, lower than standard.
+# floor(0.6 * 50,000 / 26) = $1,153 -> $735; $100,000 / 104 floors to
+# $961, capped at $809. A July 2025 claim uses the $844 alternative cap.
+- name: Claims before July 2025 use the July 2024 maximum amounts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      standard:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_base_period_wages: 45_000
+      alternative:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_base_period_wages: 100_000
+      july_alternative:
+        age: 35
+        co_ui_claim_start_month: 7
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_base_period_wages: 100_000
+    households:
+      standard_household:
+        members: [standard]
+        state_code: CO
+      alternative_household:
+        members: [alternative]
+        state_code: CO
+      july_household:
+        members: [july_alternative]
+        state_code: CO
+  output:
+    people:
+      standard:
+        co_ui_weekly_benefit_amount: 735
+      alternative:
+        co_ui_weekly_benefit_amount: 809
+      july_alternative:
+        co_ui_weekly_benefit_amount: 844
+
+# For quarter wages $8,000, $1,000, $9,000, $2,000 the highest two
+# quarters are separated. The highest consecutive sum is $11,000,
+# not $17,000; floor(0.6 * $11,000 / 26) = $253.
+- name: Highest consecutive pair differs from the two highest quarters
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        co_ui_high_quarter_wages: 9_000
+        co_ui_second_high_quarter_wages: 8_000
+        co_ui_highest_consecutive_two_quarter_wages: 11_000
+        co_ui_base_period_wages: 20_000
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    people:
+      claimant:
+        co_ui_weekly_benefit_amount: 253

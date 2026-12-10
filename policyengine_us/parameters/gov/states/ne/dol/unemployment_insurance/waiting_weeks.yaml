@@ -1,0 +1,14 @@
+description: Nebraska requires this number of unpaid waiting weeks under the Unemployment Insurance program.
+
+values:
+  2018-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Nebraska UI waiting weeks
+  reference:
+    - title: Neb. Rev. Stat. § 48-627(4)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-627
+    - title: NDOL Unemployment Insurance Handbook for Unemployed Workers
+      href: https://dol.nebraska.gov/webdocs/getfile/237d2295-088b-483c-82c5-f22f3a1aae32#page=11
