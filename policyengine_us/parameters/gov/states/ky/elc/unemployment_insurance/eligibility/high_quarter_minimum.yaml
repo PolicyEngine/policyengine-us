@@ -1,0 +1,12 @@
+description: Kentucky requires at least this amount of wages in the highest base-period quarter under the Unemployment Insurance program.
+values:
+  2026-01-01: 1_500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Kentucky UI high quarter minimum wages
+  reference:
+    - title: "KRS 341.350(6) #page 1-2"
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=1
+    - title: Kentucky Career Center, Unemployment Insurance Benefits Calculator
+      href: https://kcc.ky.gov/Pages/Unemployment-Insurance-Benefits-Calculator.aspx

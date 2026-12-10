@@ -1,4 +1,5 @@
 # Tests for Alabama UI maximum benefit weeks (Code of Alabama § 25-4-74(a)).
+# Each override sets every month's rate, so the July-September average equals it.
 # Weeks = 14 + one week per completed 0.5-percentage-point increment of the
 # state unemployment rate above 6.5%, capped at 20 weeks once the rate reaches
 # 9.5%. The single_amount bracket lower bounds give >= semantics, so each week
@@ -95,6 +96,6 @@
   output:
     people:
       person1:
-        # No override: the January 2024 ALUR value (~2.9%) is far below 6.5%,
-        # so the schedule returns the 14-week floor.
+        # No override: the July-September 2023 average, (2.4% + 2.5% + 2.6%) / 3
+        # = 2.5%, is far below 6.5%, so the schedule returns the 14-week floor.
         al_ui_max_weeks: 14

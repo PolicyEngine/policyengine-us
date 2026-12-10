@@ -1,0 +1,12 @@
+description: Rhode Island uses this minimum hourly wage to determine monetary eligibility under the Unemployment Insurance program.
+values:
+  2025-01-01: 15
+  2026-01-01: 16
+  2027-01-01: 17
+metadata:
+  unit: currency-USD
+  period: hour
+  label: Rhode Island UI minimum hourly wage
+  reference:
+    - title: R.I. Gen. Laws § 28-12-3
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-12/28-12-3.htm

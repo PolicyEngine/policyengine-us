@@ -1,0 +1,12 @@
+description: Rhode Island Medically Needy Income Limit (MNIL) for a 1-person household used in institutional LTSS medically needy spenddown determinations.
+values:
+  2026-01-01: 1200
+metadata:
+  unit: currency-USD
+  period: month
+  label: Rhode Island Medicaid LTSS medically needy monthly income limit (1 person)
+  reference:
+    - title: Rhode Island Code of Regulations, 210-RICR-40-00-3 § 3.2.8(A)(8) (MNIL Table, Jan. 2026)
+      href: https://rules.sos.ri.gov/regulations/part/210-40-00-3
+    - title: Rhode Island Code of Regulations, 210-RICR-50-00-6 § 6.4(C)(3)
+      href: https://rules.sos.ri.gov/regulations/part/210-50-00-6

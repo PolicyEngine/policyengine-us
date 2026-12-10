@@ -1,0 +1,26 @@
+# D.C. Code § 51-107(b), (c), and (h).
+- name: Minimum eligible weekly benefit
+  # floor($1,300 / 26) = $50.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 1_300, dc_ui_base_period_wages: 1_950, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_weekly_benefit_amount: 50}
+- name: Fraction rounds down
+  # floor($2,613 / 26) = floor($100.50) = $100.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 2_613, dc_ui_base_period_wages: 3_920, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_weekly_benefit_amount: 100}
+- name: Maximum weekly benefit threshold
+  # $11,544 / 26 = $444, matching the DOES FAQ threshold.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 11_544, dc_ui_base_period_wages: 17_316, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_weekly_benefit_amount: 444}
+- name: 35 dollar tolerance reduces WBA by one
+  # $3,000 required - $2,965 actual = $35; floor($2,000 / 26) - $1 = $75.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 2_000, dc_ui_base_period_wages: 2_965, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_weekly_benefit_amount: 75}
+- name: 36 dollar tolerance reduces WBA by two
+  # $3,000 required - $2,964 actual = $36; floor($2,000 / 26) - $2 = $74.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 2_000, dc_ui_base_period_wages: 2_964, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_weekly_benefit_amount: 74}

@@ -16,8 +16,7 @@ class collectibles_gain_or_loss(Variable):
         "long_term_capital_gains already includes it. For an amount already "
         "netted, as on Schedule D line 18, use "
         "long_term_capital_gains_on_collectibles; enter one or the other. "
-        "Federal only: Massachusetts' collectibles deduction reads "
-        "long_term_capital_gains_on_collectibles."
+        "Massachusetts also reads this amount to apply its own loss ordering."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.long_term_capital_gains"

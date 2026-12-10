@@ -39,8 +39,7 @@ class itemized_medical_expenses_applied_exclusion(Variable):
         "the filers' medical premiums first, and New Jersey takes only the "
         "dependents' other deducted premiums out of the subtotal. A subtotal "
         "and exclusion supplied at their computed values then give the "
-        "computed deductions. The required "
-        "policyengine-core>=3.32.27 clears input provenance on deletion, so "
+        "computed deductions. Core clears input provenance on deletion, so "
         "recalculating a deleted subtotal also restores its applied exclusion."
     )
 

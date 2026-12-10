@@ -1,0 +1,74 @@
+# O.C.G.A. § 34-8-193(a)-(c).
+
+# floor(($600 + $534) / 42) = $27; raise to the $55 minimum.
+- name: Minimum weekly benefit
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 600
+    ga_ui_second_high_quarter_wages: 534
+    ga_ui_base_period_wages: 1_134
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 55
+
+# floor(($2,200 + $2,041) / 42) = floor($100.976...) = $100.
+- name: Standard calculation discards a fractional dollar
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 2_200
+    ga_ui_second_high_quarter_wages: 2_041
+    ga_ui_base_period_wages: 4_241
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 100
+
+# floor(($8,000 + $7,329) / 42) = floor($364.976...) = $364.
+- name: Weekly benefit just below the cap
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_000
+    ga_ui_second_high_quarter_wages: 7_329
+    ga_ui_base_period_wages: 15_329
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 364
+
+# ($8,000 + $7,330) / 42 = $365 exactly.
+- name: Weekly benefit at the cap
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_000
+    ga_ui_second_high_quarter_wages: 7_330
+    ga_ui_base_period_wages: 15_330
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 365
+
+# ($10,000 + $8,900) / 42 = $450; cap at $365.
+- name: Standard weekly benefit above the cap
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 10_000
+    ga_ui_second_high_quarter_wages: 8_900
+    ga_ui_base_period_wages: 18_900
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 365
+
+# $14,600 < 1.5 * $10,000; floor($10,000 / 21) = $476; cap at $365
+# before checking $14,600 >= 40 * $365. The standard amount would be $347.
+- name: Highest-quarter alternate calculation
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 10_000
+    ga_ui_second_high_quarter_wages: 4_600
+    ga_ui_base_period_wages: 14_600
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 365

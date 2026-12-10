@@ -1,0 +1,71 @@
+- name: Minimum weekly amount
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # floor($1,200 / 4 / 25) = $12, raised to $35 minimum.
+        la_ui_weekly_benefit_amount: 35
+
+- name: Fractional amount rounds down
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 2000
+        la_ui_base_period_wages: 10099
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # floor($10,099 / 100) = $100.
+        la_ui_weekly_benefit_amount: 100
+
+- name: Maximum weekly amount
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 19000
+        la_ui_base_period_wages: 30000
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # floor($30,000 / 100) = $300, capped at $282.
+        la_ui_weekly_benefit_amount: 282
+
+- name: 2025 maximum weekly amount
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 19000
+        la_ui_base_period_wages: 30000
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # floor($30,000 / 100) = $300, capped at the 2025 maximum of $275.
+        la_ui_weekly_benefit_amount: 275

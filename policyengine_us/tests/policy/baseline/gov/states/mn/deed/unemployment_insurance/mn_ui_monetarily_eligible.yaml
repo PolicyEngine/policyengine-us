@@ -1,0 +1,95 @@
+# Minn. Stat. §§ 268.07, subd. 2, and 268.035, subd. 23.
+# The wage-credit threshold is 5.3% of the state average annual wage,
+# rounded down to $100. It rises from $3,900 to $4,000 on Oct. 25, 2026.
+
+# $3,899 < $3,900 fails. $3,900 = $3,900 passes even in one quarter.
+- name: Initial account just below and at the January wage minimum
+  period: 2026
+  input:
+    people:
+      below:
+        mn_ui_base_period_wages: 3_899
+      at:
+        mn_ui_base_period_wages: 3_900
+        mn_ui_high_quarter_wages: 3_900
+    households:
+      household:
+        members: [below, at]
+        state_code: MN
+  output:
+    people:
+      below:
+        mn_ui_monetarily_eligible: false
+      at:
+        mn_ui_monetarily_eligible: true
+
+# $3,999 >= $3,900 on Oct. 18. On Oct. 25, $3,999 < $4,000 fails
+# and $4,000 = $4,000 passes.
+- name: Initial account at the October change in the wage minimum
+  period: 2026
+  input:
+    people:
+      last_sunday_before_change:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_base_period_wages: 3_999
+      below:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 3_999
+      at:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 4_000
+    households:
+      household:
+        members: [last_sunday_before_change, below, at]
+        state_code: MN
+  output:
+    people:
+      last_sunday_before_change:
+        mn_ui_monetarily_eligible: true
+      below:
+        mn_ui_monetarily_eligible: false
+      at:
+        mn_ui_monetarily_eligible: true
+
+# The successive-account test compares subsequent covered wages with the
+# minimum. $3,899 < $3,900 fails and $3,900 = $3,900 passes on Oct. 18.
+# $3,999 < $4,000 fails and $4,000 = $4,000 passes on Oct. 25, even if
+# $3,999 of the last claimant's wages fall in the benefit base period.
+- name: Successive accounts just below and at each subsequent wage minimum
+  period: 2026
+  input:
+    people:
+      earlier_below:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_subsequent_covered_wages: 3_899
+      earlier_at:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_subsequent_covered_wages: 3_900
+      later_below:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_subsequent_covered_wages: 3_999
+      later_at:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 3_999
+        mn_ui_subsequent_covered_wages: 4_000
+    households:
+      household:
+        members: [earlier_below, earlier_at, later_below, later_at]
+        state_code: MN
+  output:
+    people:
+      earlier_below:
+        mn_ui_monetarily_eligible: false
+      earlier_at:
+        mn_ui_monetarily_eligible: true
+      later_below:
+        mn_ui_monetarily_eligible: false
+      later_at:
+        mn_ui_monetarily_eligible: true

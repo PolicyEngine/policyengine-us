@@ -1,0 +1,62 @@
+# Ohio Revised Code 4141.30(D): a full-WBA-equivalent week for each
+# qualifying week, with a 26-week ceiling.
+
+# 19 qualifying weeks < minimum 20, so no entitlement.
+- name: Fewer than 20 qualifying weeks
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 20_000
+    oh_ui_qualifying_weeks: 19
+  output:
+    oh_ui_max_weeks: 0
+
+# min(26, 20 + 0) = 20.
+- name: Minimum qualifying duration
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 20_000
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_max_weeks: 20
+
+# min(26, 20 + 1) = 21.
+- name: Additional qualifying week
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 21_000
+    oh_ui_qualifying_weeks: 21
+  output:
+    oh_ui_max_weeks: 21
+
+# min(26, 20 + 5) = 25.
+- name: Just below the ceiling
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 25_000
+    oh_ui_qualifying_weeks: 25
+  output:
+    oh_ui_max_weeks: 25
+
+# min(26, 20 + 6) = 26.
+- name: At the ceiling
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 26_000
+    oh_ui_qualifying_weeks: 26
+  output:
+    oh_ui_max_weeks: 26
+
+# min(26, 20 + 7) = 26.
+- name: Above the ceiling
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 27_000
+    oh_ui_qualifying_weeks: 27
+  output:
+    oh_ui_max_weeks: 26
