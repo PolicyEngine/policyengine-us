@@ -90,8 +90,9 @@ class income_contingent_repayment_payment(Variable):
         # and family size (685.209(b)(9), (b)(10), (e)(1)(ii)). Their factor
         # comes from the single table unless they are married, when the
         # married or head of household table applies. An informal
-        # separation leaves them married; only a decree of divorce or
-        # separate maintenance ends the marriage (IRC 7703(a)(2)).
+        # separation leaves them married. IRC 7703(a)(2) treats a person
+        # separated under a decree of divorce or separate maintenance as
+        # not married.
         is_dependent = person("is_tax_unit_dependent", year)
         lives_with_spouse = person("dependent_lives_with_spouse", year)
         is_separated = person("is_separated", year)

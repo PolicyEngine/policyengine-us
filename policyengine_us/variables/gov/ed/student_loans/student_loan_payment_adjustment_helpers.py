@@ -3,13 +3,19 @@ from policyengine_us.model_api import *
 # A calculated payment is compared with the regulation's dollar thresholds
 # before it is rounded to the cent. An amount within a tolerance of a
 # threshold counts as equal to it, so float32 error cannot move an exact
-# amount across the threshold. Each tolerance is wider than float32 error and
-# narrower than the step between payments on incomes a cent apart.
+# amount across the threshold. Each tolerance is wider than float32 error.
+# For the positive, uncapped income-based payment computed before the test,
+# at a 100% Direct Loan share, each is also narrower than the step between
+# payments on incomes a cent apart.
 #
 # The $5 test of 685.209(g)(1)(iii): float32 error in a payment near $5 is
-# about $0.000001, so an exact $5 such as 15% x $400 / 12 stays $5. A cent of
-# income moves a payment by at least 10% x $0.01 / 12 = $0.00008, so $4.99992
-# on an income ending in .99 stays below $5.
+# about $0.000001, so an exact $5 such as 15% x $400 / 12 stays $5. For that
+# payment at a 100% share, a cent of income moves it by at least
+# 5% x $0.01 / 12 = $0.00004 (SAVE's undergraduate rate, the lowest rate of
+# the three plans), so $4.99996 on an income ending in .99 stays below $5.
+# The payment is multiplied by the Direct Loan share
+# (income_driven_repayment_balance_share), so the step shrinks with the
+# share: at 10%, a payment of $4.999992 falls within the tolerance.
 SMALL_PAYMENT_THRESHOLD_TOLERANCE = 1e-5
 # The $0 test of 685.209(g)(2): float32 holds an income below $64,000 to
 # within $0.004, so an income equal to the poverty guideline computes to at
