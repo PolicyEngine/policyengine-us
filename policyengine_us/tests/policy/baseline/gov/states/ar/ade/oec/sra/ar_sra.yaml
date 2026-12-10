@@ -2,7 +2,7 @@
 #
 # Reference parameters (Nov 1, 2025 rate sheet):
 #   AR SMI (FFY 2026, uprated to 2026-01-01, 4-person): $95,201.95/year
-# All cases use a single eligible toddler with 22 attending days/month.
+# The first six cases use a single eligible toddler with 22 attending days/month.
 
 - name: Case 1, baseline LI eligible family at LE_40 SMI tier, no copay.
   period: 2026-01
@@ -220,3 +220,38 @@
     # Return = min(0 + $22.68, $125) = $22.68.
     # Without the per-child clamp, cap_savings would be $51.68 and ar_sra $51.68.
     ar_sra: 22.68
+
+- name: Five-year-old uses the statewide school-age part-time rate
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        weekly_hours_worked: 35
+        employment_income: 19_200
+        immigration_status: CITIZEN
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+        county_str: PULASKI_COUNTY_AR
+  output:
+    # CCDF Agreement II.C allows school-age billing at 60 months.
+    # The November 2025 statewide part-time schedule pays $9.80 per
+    # school-age day at or below 40% SMI. Ten days pay $98, with a $42
+    # copay below 4% of the family's $1,600 monthly income.
+    ar_sra: 98

@@ -16,19 +16,18 @@ class ar_sra_age_category(Variable):
     definition_period = MONTH
     defined_for = StateCode.AR
     label = "Arkansas SRA child age category"
+    documentation = (
+        "Supply the authorized billing category when known. PolicyEngine "
+        "otherwise estimates the category from age."
+    )
     reference = (
-        "https://dese.ade.arkansas.gov/Files/SRA_Sliding_Fee_Scale_with_Rates_&_Copays--Statewide_Full_Time_20251101_OEC.pdf",
-        "https://dese.ade.arkansas.gov/Files/SRA_Sliding_Fee_Scale_with_Rates_&_Copays--Statewide_Part_Time_20251101_OEC.pdf",
-        "https://dese.ade.arkansas.gov/Files/SRA_Sliding_Fee_Scale_with_Rates_&_Copays--Benton-Washington_Co_Full_Time_20251101_OEC.pdf",
-        "https://dese.ade.arkansas.gov/Files/SRA_Sliding_Fee_Scale_with_Rates_&_Copays--Benton-Washington_Co_Part_Time_20251101_OEC.pdf",
-        "https://law.justia.com/codes/arkansas/title-6/subtitle-2/chapter-18/subchapter-2/section-6-18-207/",
+        "https://dese.ade.arkansas.gov/Files/CCDF_Program_Participant_Agreement_11.03.25_OEC.pdf#page=4",
+        "https://dese.ade.arkansas.gov/Files/CCDF_Program_Participant_Agreement_8.21.2024_OEC.pdf#page=4",
     )
 
     def formula(person, period, parameters):
-        # Infant/Toddler boundaries follow AR Min Licensing (DCCECE 2020).
-        # The 72-month School-Aged boundary tracks typical kindergarten entry
-        # under Ark. Code §6-18-207 (age 5 by Aug 1 of the school year);
-        # Preschool spans the 36-71 month gap.
+        # School-age billing starts at 60 months under CCDF Agreement II.C.
+        # A supplied billing category takes precedence in overlapping ages.
         p = parameters(period).gov.states.ar.ade.oec.sra.rates.age_category_months
         age_months = person("age", period.this_year) * MONTHS_IN_YEAR
         return p.calc(age_months)
