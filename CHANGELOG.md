@@ -1,3 +1,159 @@
+## [2.200.1] - 2026-12-09
+
+### Fixed
+
+- Fix Medicaid LTSS input precedence and restore published federal spousal allowances.
+- Correct units, labels, descriptions and statute references of state income tax parameters in Delaware, Michigan, Minnesota, Colorado, New York, South Carolina and Oregon.
+
+
+## [2.200.0] - 2026-12-09
+
+### Added
+
+- Add ACA annual cost-sharing limits for self-only and other than self-only coverage from 2018 through 2027.
+
+
+## [2.199.0] - 2026-12-09
+
+### Added
+
+- Add qualified Medicaid waiver (IHSS live-in) payments, the part of employment income excluded from federal and California gross income under IRS Notice 2014-7 and still taxed by Pennsylvania, with per-person elections to count them as earned income for the federal EITC, the additional child tax credit, the child and dependent care credit and the CalEITC.
+- Reduce the entire Maryland Temporary Cash Assistance grant by 25% when a recipient does not cooperate with child support requirements, and deny such applicants, behind a new input that defaults to cooperation.
+
+
+## [2.198.0] - 2026-12-09
+
+### Added
+
+- Compute Pell Grant total income and allowances (income tax paid, payroll tax, income protection and employment expense allowances) under the Student Aid Index formula, floor the dependent student's contribution from income, base the allowance for the parents' negative income on their adjusted available income, and pay the award under 20 U.S.C. 1070a(b)(1): the maximum less the SAI, the guaranteed minimum award, and the high-SAI limit from 2026-27.
+
+
+## [2.197.0] - 2026-12-09
+
+### Added
+
+- Add Medicare Advantage mandatory in-network maximum out-of-pocket limits from 2018 through 2027.
+
+
+## [2.196.1] - 2026-12-09
+
+### Fixed
+
+- Apply Montana's tuition (529) subtraction cap per joint return from 2025 and index the caps to CPI-U under HB 845.
+
+
+## [2.196.0] - 2026-12-09
+
+### Added
+
+- Model New York's state and New York City pass-through entity tax credits and their addition modifications.
+- Add inputs for actual state and local sales taxes paid and sales taxes on specified major purchases, and use the larger of actual receipts or the optional table amount plus major purchases in the federal and state SALT deductions.
+
+
+## [2.195.2] - 2026-12-09
+
+### Fixed
+
+- Use dollar-standard conversions for the 2021-2023 Medicaid parent and caretaker income limits in Florida, North Carolina, South Dakota, Tennessee, Texas and Wyoming, carry South Dakota's standard through 2026, apply North Carolina's (2021-2023) and South Dakota's (2021 onward) dollar standards for each household size, apply Tennessee's dollar schedule through May 2024 and its 100% FPL standard from June 2024, and add the Texas two-parent income standard for married parents in one Medicaid household.
+
+
+## [2.195.1] - 2026-12-09
+
+### Fixed
+
+- Apply the Denver Property Tax Relief sliding scale from the $372 base to the maximum, rounded to the whole dollar through tax year 2024, and cap each rebate at the property taxes or rent paid.
+
+
+## [2.195.0] - 2026-12-09
+
+### Removed
+
+- Removed `BranchedSimulation`, `get_stored_variables`, `PERCENT`, `variable_alias` and `get_next_threshold`, which nothing used, along with `Microsimulation.default_dataset_year` and the special case that labelled datasets whose path contains `cps_2023` as 2023 data; removed checks and notes for policyengine-core versions older than the required 3.40.0.
+
+
+## [2.194.0] - 2026-12-09
+
+### Added
+
+- Add the Pennsylvania LIHEAP Blended Fuel input and its county heating bases for FY2025-FY2027.
+
+
+## [2.193.2] - 2026-12-09
+
+### Changed
+
+- Leave the test suite out of the wheel, cutting it from about 27.7 MB to 17.3 MB. To trace tests with `policyengine-core dependency-map` on an installed wheel, pass a checkout's `policyengine_us/tests` folder to `--tests-root`.
+
+### Fixed
+
+- Apply the Texas CEAP six-bill limit for households without a Vulnerable Population member (10 TAC 6.309(i)(1)(C)).
+
+
+## [2.193.1] - 2026-12-09
+
+### Fixed
+
+- Stop capping Illinois LIHEAP matrix totals at the heating bill for households that report their heating type.
+
+
+## [2.193.0] - 2026-12-09
+
+### Changed
+
+- Use policyengine-core's holder binding in place of spm.py's copy, and drop spm.py's repairs of subsample and of method aliases on clones, which core already makes. When a reform moves a variable to another entity or into or out of `ETERNITY` storage, a reform simulation's baseline now drops the reform's holder for that variable and its supplied input, and reads the baseline's default, as core's baselines already do.
+
+### Fixed
+
+- Compute California's LIHEAP wood, propane and oil liquid-fuel benefit in all 58 counties, not only Madera County, and include kerosene households.
+- Encode Colorado LEAP's 2025-26 and 2026-27 flat-rate charts (used when no approved vendor provides prior-season heating costs, and always for gathered wood) and the bottled-propane heat-in-rent amounts.
+
+### Removed
+
+- Removed `policyengine_us.tools.period_branch.delete_input_values`: the pre-response input moves call policyengine-core's `Holder.delete_arrays`, which in policyengine-core 3.40.0 and later (the versions policyengine-us requires) also drops deleted values from the simulation's input record. Removed the `select = np.select` and `where = np.where` assignments from `policyengine_us.tools.general`, which now uses the same functions that `policyengine_core.model_api` exports. The Colorado CCAP, New Hampshire FAP heating cost, Utah CCAP income group and Los Angeles County rating area formulas list a parameter node's children by iterating the node instead of reading core's private `_children` mapping. No calculated value changes.
+
+
+## [2.192.3] - 2026-12-09
+
+### Fixed
+
+- Pay Mississippi LIHEAP households whose energy is included in the rent: the itemized charge, or $100 per intake, up to the benefit matrix amount (Rule 6.4).
+
+
+## [2.192.2] - 2026-12-09
+
+### Fixed
+
+- Count the rental unit's heating and cooling cost included in the rent toward Louisiana LIHEAP total energy cost, and add period-2027 Louisiana LIHEAP tests.
+
+
+## [2.192.1] - 2026-12-09
+
+### Fixed
+
+- Pay Nebraska LIHEAP heating to corn-heating households from the natural gas, electricity and coal column, and qualify households with a provider-verified heat-aggravated condition for cooling assistance.
+
+
+## [2.192.0] - 2026-12-09
+
+### Added
+
+- Add the mo_liheap_cylinder_propane input and a $177 cylinder propane amount, so Missouri LIHEAP households that heat with cylinder propane receive $177 instead of the $495 tank propane amount.
+
+
+## [2.191.2] - 2026-12-09
+
+### Fixed
+
+- Score Maine HEAP wood pellet households on the Wood Pellet fuel row instead of the OTHER (biobrick) row.
+
+
+## [2.191.1] - 2026-12-09
+
+### Fixed
+
+- Pay Alaska Heating Assistance Program households that heat with self-harvested wood or coal at 0.5 and wood pellets at 0.9 of community oil points, through a new ak_hap_wood_coal_source input.
+
+
 ## [2.191.0] - 2026-12-09
 
 ### Added

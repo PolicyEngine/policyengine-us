@@ -1,0 +1,15 @@
+description: New York City provides the pass-through entity tax credit when this is true.
+values:
+  2000-01-01: false
+  # Form IT-653-I: the NYC credit applies to tax years beginning on or after
+  # January 1, 2022.
+  2022-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: NYC pass-through entity tax credit in effect
+  reference:
+    - title: N.Y. Tax Law § 1310(g)
+      href: https://www.nysenate.gov/legislation/laws/TAX/1310
+    - title: 2025 Instructions for Form IT-653, Who may claim a credit
+      href: https://www.tax.ny.gov/pdf/2025/inc/it653i_2025.pdf#page=1
