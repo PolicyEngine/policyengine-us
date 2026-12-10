@@ -300,3 +300,80 @@
     # 3-person 250% FPL = $26,650 * 2.5 = $66,625
     # Income $66,625 <= $66,625 -> eligible
     il_ipass_assist_income_eligible: true
+
+# The Tollway's May 21, 2026 fact sheet still publishes the 2025 FPG:
+# https://agency.illinoistollway.com/documents/d/guest/2026-05_ipass-assist-one-pager-english#page=1
+- name: 2026 single person at the published income limit.
+  period: 2026
+  input:
+    state_code: IL
+    employment_income: 39_125
+    snap: 0
+    tanf: 0
+  output:
+    il_ipass_assist_income_eligible: true
+    il_ipass_assist_eligible: true
+
+- name: 2026 single person one dollar over the published income limit.
+  period: 2026
+  input:
+    state_code: IL
+    employment_income: 39_126
+    snap: 0
+    tanf: 0
+  output:
+    il_ipass_assist_income_eligible: false
+    il_ipass_assist_eligible: false
+
+- name: 2026 family of four at the published income limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 80_375
+      person2:
+        age: 38
+      person3:
+        age: 12
+      person4:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        snap: 0
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: IL
+  output:
+    # $32,150 x 2.5 = $80,375.
+    il_ipass_assist_income_eligible: true
+    il_ipass_assist_eligible: true
+
+- name: 2026 family of four one dollar over the published income limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 80_376
+      person2:
+        age: 38
+      person3:
+        age: 12
+      person4:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        snap: 0
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: IL
+  output:
+    il_ipass_assist_income_eligible: false
+    il_ipass_assist_eligible: false

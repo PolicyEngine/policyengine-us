@@ -1,5 +1,5 @@
 # Illinois I-PASS Assist eligibility unit tests
-# Formula: (income_eligible | categorical_eligible) with defined_for = StateCode.IL
+# Formula: (income_eligible | categorical_eligible) if an IL resident or taxpayer
 #
 # Source: https://agency.illinoistollway.com/assist
 
@@ -47,3 +47,22 @@
     il_ipass_assist_categorical_eligible: true
   output:
     il_ipass_assist_eligible: false
+
+# Tollway qualifications permit nonresidents who pay Illinois income tax:
+# https://agency.illinoistollway.com/assist
+- name: Residents and nonresident taxpayers must meet an eligibility pathway.
+  period: 2026
+  input:
+    # In order: resident with no IL tax, nonresident with IL tax,
+    # nonresident without IL tax, nonresident with IL tax over the limit,
+    # and resident over the limit but receiving SNAP.
+    state_code: [IL, IN, IN, IN, IL]
+    employment_income: [20_000, 20_000, 20_000, 39_126, 39_126]
+    il_income_tax: [0, 500, 0, 500, 0]
+    snap: [0, 0, 0, 0, 1]
+    tanf: [0, 0, 0, 0, 0]
+  output:
+    il_ipass_assist_residency_eligible: [true, true, false, true, true]
+    il_ipass_assist_income_eligible: [true, true, false, false, false]
+    il_ipass_assist_categorical_eligible: [false, false, false, false, true]
+    il_ipass_assist_eligible: [true, true, false, false, true]

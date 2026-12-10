@@ -1,7 +1,8 @@
 # Illinois I-PASS Assist integration tests
 # End-to-end scenarios testing full calculation chain
 #
-# Eligibility: IL resident AND (income <= 250% FPL OR SNAP/TANF recipient)
+# Eligibility: (IL resident OR IL taxpayer) AND
+# (income <= 250% FPL OR IL SNAP/TANF receipt)
 #
 # Source: https://agency.illinoistollway.com/assist
 
@@ -71,7 +72,7 @@
     il_ipass_assist_categorical_eligible: false
     il_ipass_assist_eligible: false
 
-- name: Case 4, non-IL resident not eligible.
+- name: Case 4, non-IL resident not paying IL tax.
   period: 2025
   input:
     state_code: WI
