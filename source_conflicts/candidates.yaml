@@ -24957,6 +24957,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
   state: open
   note: 'PolicyEngine follows CS15: Mississippi''s CHIP value is 0 from 2014, and Case 4 of chip_household_size.yaml pins
     it. The regulation was read on Cornell''s copy, which carries no effective date. The training handout is a scan read
@@ -25004,6 +25006,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
   state: open
   note: 'PolicyEngine follows CS15 and the rule: Texas''s CHIP value is 0 from 2014, and Case 1 of chip_household_size.yaml
     pins it. A later amendment (TX-23-0029, approved 01/17/2024) still names TX-14-0032 as the CS15 in force. Before November
@@ -25046,6 +25050,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
   state: open
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
     correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
