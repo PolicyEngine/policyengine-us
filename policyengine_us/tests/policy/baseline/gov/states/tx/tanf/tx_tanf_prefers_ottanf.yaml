@@ -1,0 +1,67 @@
+- name: Regular TANF wins an exact tie across the October grant increase
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &cutover
+    state_code: TX
+    tx_tanf_assistance_unit_size: 1
+    tx_tanf_caretaker_type: NON_CARETAKER
+    tx_tanf_eligible: true
+    tx_ottanf_crisis_criteria: true
+    tx_tanf_countable_income: &income
+      2026-01: 47.03
+      2026-02: 47
+      2026-03: 47
+      2026-04: 47
+      2026-05: 47
+      2026-06: 47
+      2026-07: 47
+      2026-08: 47.03
+      2026-09: 47.03
+      2026-10: 48.91
+      2026-11: 47
+      2026-12: 47
+  output:
+    # 9 × $130 + 3 × $132 - (3 × $47.03 + 8 × $47 + $48.91) = $1,000.
+    # September: $130 - $47.03 = $82.97. October: $132 - $48.91 = $83.09.
+    tx_ottanf_eligible: {2026-09: true, 2026-10: true}
+    tx_tanf_prefers_ottanf: false
+    tx_tanf: {2026: 1_000, 2026-09: 82.97, 2026-10: 83.09}
+
+- name: One-Time TANF wins by one cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *cutover
+    tx_tanf_countable_income:
+      <<: *income
+      2026-10: 48.92
+  output:
+    # One cent more October income brings regular TANF down to $999.99.
+    tx_regular_tanf: 999.99
+    tx_tanf_prefers_ottanf: true
+    tx_tanf: {2026: 1_000, 2026-01: 1_000, 2026-10: 0}
+
+- name: Regular TANF wins by one cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *cutover
+    tx_tanf_countable_income:
+      <<: *income
+      2026-10: 48.90
+  output:
+    # One cent less October income brings regular TANF up to $1,000.01.
+    tx_tanf_prefers_ottanf: false
+    tx_tanf: {2026: 1_000.01, 2026-10: 83.10}
+
+- name: Regular TANF wins when the stored grants sum to just under an exact tie
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    tx_regular_tanf: {2026-01: 100.01, 2026-02: 899.99}
+    tx_ottanf_eligible: {2026-01: true}
+  output:
+    # $100.01 + $899.99 = $1,000.00 in dollars and cents.
+    tx_tanf_prefers_ottanf: false
+    tx_tanf: {2026-01: 100.01, 2026-02: 899.99}
