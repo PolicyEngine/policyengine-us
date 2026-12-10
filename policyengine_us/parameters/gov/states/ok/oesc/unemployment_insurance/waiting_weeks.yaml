@@ -1,0 +1,12 @@
+description: Oklahoma requires this many unpaid eligible weeks of unemployment in a benefit year under the Unemployment Insurance program.
+values:
+  1980-07-01: 1
+metadata:
+  unit: week
+  period: year
+  label: Oklahoma UI waiting weeks
+  reference:
+    - title: "40 O.S. § 2-206 #page 62-63"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=62
+    - title: Oklahoma Employment Security Commission, Unemployment Benefits FAQ
+      href: https://oklahoma.gov/oesc/individuals/unemployment.html

@@ -1,7 +1,8 @@
 # Tests for Oklahoma UI annual benefit (top-level variable).
-# Annual benefit = min(partial_weekly_benefit * weeks_unemployed, MBA).
+# Annual benefit = min(partial_weekly_benefit * paid_weeks, MBA).
+# Paid weeks exclude the waiting week unless it was already served.
 # Gated by ok_ui_monetarily_eligible (defined_for) and StateCode.OK.
-# Reference: 40 O.S. §2-105, §2-106.
+# Reference: 40 O.S. §2-105, §2-106, §2-206.
 
 - name: Case 1, eligible claimant - 10 weeks unemployed yields partial of MBA.
   period: 2025
@@ -29,8 +30,8 @@
         ok_ui_weekly_payable: 400
         # MBA = $400 * 16 weeks = $6,400.
         ok_ui_maximum_benefit_amount: 6_400
-        # Annual = min($400 * 10, $6,400) = min($4,000, $6,400) = $4,000.
-        ok_ui: 4_000
+        # Annual = min($400 * (10 - 1), $6,400) = $3,600.
+        ok_ui: 3_600
 
 - name: Case 2, eligible claimant - weeks exceed max_weeks - capped at MBA.
   period: 2025
@@ -54,7 +55,7 @@
         ok_ui_monetarily_eligible: true
         ok_ui_weekly_benefit_rate: 400
         ok_ui_maximum_benefit_amount: 6_400
-        # Annual = min($400 * 20, $6,400) = min($8,000, $6,400) = $6,400 (capped at MBA).
+        # Annual = min($400 * (20 - 1), $6,400) = $6,400 (capped at MBA).
         ok_ui: 6_400
 
 - name: Case 3, monetarily ineligible - zero benefit regardless of weeks.
@@ -132,7 +133,7 @@
         ok_ui_weekly_benefit_rate: 400
         # MBA = $400 * 16 = $6,400 (defined regardless of weeks worked).
         ok_ui_maximum_benefit_amount: 6_400
-        # Annual: min($400 * 0, $6,400) = $0.
+        # Annual: no paid weeks, so $0.
         ok_ui: 0
 
 - name: Case 6, non-OK state with otherwise eligible inputs - benefit zeroed.
@@ -180,8 +181,8 @@
         ok_ui_monetarily_eligible: true
         # WBA: floor($11,500 / 23) = $500; within 2024 [$16, $519] -> $500.
         ok_ui_weekly_benefit_rate: 500
-        # MBA = $500 * 16 = $8,000; annual = min($500 * 16, $8,000) = $8,000.
-        ok_ui: 8_000
+        # MBA = $500 * 16 = $8,000; annual = min($500 * 15, $8,000) = $7,500.
+        ok_ui: 7_500
 
 - name: Case 8, base-period wages share caps annual benefit.
   period: 2025
@@ -210,7 +211,7 @@
 
 # --- Item 18(e): share-cap-derived MBA binds ok_ui even though weeks < 16. ---
 
-- name: Case 9, share cap binds annual benefit at 14 weeks (< 16).
+- name: Case 9, share cap binds at 14 paid weeks (< 16).
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -221,7 +222,7 @@
         ok_ui_base_period_taxable_wages: 10_000
         ok_ui_base_period_total_wages: 15_000
         ok_ui_gross_weekly_earnings: 0
-        weeks_unemployed: 14
+        weeks_unemployed: 15
     households:
       household:
         members: [person1]
@@ -236,8 +237,8 @@
         # MBA = lesser of $434 * 16 = $6,944, statewide $8,656, and
         # 40% * $15,000 = $6,000 -> share cap binds at $6,000.
         ok_ui_maximum_benefit_amount: 6_000
-        # Annual: min($434 * 14 = $6,076, $6,000) = $6,000 -> share-derived MBA
-        # binds despite only 14 weeks (< 16 max_weeks).
+        # Annual: min($434 * (15 - 1) = $6,076, $6,000) = $6,000.
+        # The share-derived MBA binds despite only 14 paid weeks.
         ok_ui: 6_000
 
 # --- Item 19: negative base-period wages -> ok_ui $0 (monetary gate fails; the
@@ -297,7 +298,7 @@
         ok_ui_weekly_benefit_rate: 476
         # MBA = min(min($476 * 26 = $12,376, $9,900 max_amount), 0.4 * $100,000 = $40,000) = $9,900.
         ok_ui_maximum_benefit_amount: 9_900
-        # Annual: min($476 * 26 = $12,376, $9,900) = $9,900 (statewide max_amount binds).
+        # Annual: min($476 * (26 - 1) = $11,900, $9,900) = $9,900.
         ok_ui: 9_900
 
 # --- C4: end-to-end year coverage for 2023 and 2026 (publishes verified_years
@@ -316,7 +317,7 @@
         ok_ui_base_period_taxable_wages: 6_900
         ok_ui_base_period_total_wages: 50_000
         ok_ui_gross_weekly_earnings: 0
-        weeks_unemployed: 16
+        weeks_unemployed: 17
     households:
       household:
         members: [person1]
@@ -329,10 +330,10 @@
         ok_ui_weekly_benefit_rate: 300
         # MBA = min(min($300 * 16 = $4,800, $7,888 max_amount), 0.4 * $50,000 = $20,000) = $4,800.
         ok_ui_maximum_benefit_amount: 4_800
-        # Annual: min($300 * 16 = $4,800, $4,800) = $4,800.
+        # Annual: min($300 * (17 - 1) = $4,800, $4,800) = $4,800.
         ok_ui: 4_800
 
-- name: Case 13, 2026 - 16 x max WBA equals max_amount, ok_ui $10,384.
+- name: Case 13, 2026 - 16 paid weeks at max WBA equal max_amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -345,7 +346,7 @@
         ok_ui_base_period_taxable_wages: 20_000
         ok_ui_base_period_total_wages: 100_000
         ok_ui_gross_weekly_earnings: 0
-        weeks_unemployed: 16
+        weeks_unemployed: 17
     households:
       household:
         members: [person1]
@@ -359,7 +360,7 @@
         # MBA = min(min($649 * 16 = $10,384, $10,384 max_amount), 0.475 * $100,000 = $47,500) = $10,384.
         # ($649 * 16 ties the $10,384 max_amount because max_amount is published as 16 x max WBA.)
         ok_ui_maximum_benefit_amount: 10_384
-        # Annual: min($649 * 16 = $10,384, $10,384) = $10,384.
+        # Annual: min($649 * (17 - 1) = $10,384, $10,384) = $10,384.
         ok_ui: 10_384
 
 # --- A3/A9 hardening: minimum WBA floor and negative-weeks guard. ---
@@ -389,8 +390,8 @@
         ok_ui_monetarily_eligible: true
         # max(floor($0 / 23), $16) = $16 (statutory minimum floor).
         ok_ui_weekly_benefit_rate: 16
-        # Annual: min($16 * 10 = $160, MBA $256) = $160.
-        ok_ui: 160
+        # Annual: min($16 * (10 - 1), MBA $256) = $144.
+        ok_ui: 144
 
 - name: Case 15, negative weeks unemployed - guarded to zero benefit.
   period: 2025
@@ -413,5 +414,65 @@
     people:
       person1:
         ok_ui_monetarily_eligible: true
-        # max(-5, 0) = 0 weeks; annual = min($400 * 0, $6,400) = $0 (not negative).
+        # max(-5 - 1, 0) = 0 paid weeks; annual benefit cannot be negative.
         ok_ui: 0
+
+- name: First otherwise eligible week of a new claim is unpaid.
+  # 40 O.S. §2-206 requires one eligible, unpaid week per benefit year.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        weeks_unemployed: 1
+        ok_ui_high_quarter_taxable_wages: 9_200
+        ok_ui_high_quarter_total_wages: 9_200
+        ok_ui_base_period_taxable_wages: 15_000
+        ok_ui_base_period_total_wages: 20_000
+        ok_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    people:
+      person1:
+        ok_ui_monetarily_eligible: true
+        ok_ui_weekly_benefit_rate: 400
+        ok_ui_weekly_payable: 400
+        ok_ui_maximum_benefit_amount: 6_400
+        ok_ui: 0
+
+- name: New and continuing claimants receive payment only after the waiting week.
+  # §2-206(1) requires the waiting week within the same benefit year,
+  # not necessarily the same calendar year.
+  period: 2026
+  input:
+    people:
+      new_claimant:
+        age: 35
+        weeks_unemployed: 2
+        ok_ui_high_quarter_taxable_wages: 9_200
+        ok_ui_high_quarter_total_wages: 9_200
+        ok_ui_base_period_taxable_wages: 15_000
+        ok_ui_base_period_total_wages: 20_000
+      continuing_claimant:
+        age: 35
+        weeks_unemployed: 1
+        ok_ui_waiting_week_already_served: true
+        ok_ui_high_quarter_taxable_wages: 9_200
+        ok_ui_high_quarter_total_wages: 9_200
+        ok_ui_base_period_taxable_wages: 15_000
+        ok_ui_base_period_total_wages: 20_000
+    households:
+      household:
+        members: [new_claimant, continuing_claimant]
+        state_code: OK
+  output:
+    people:
+      new_claimant:
+        # Two claimed weeks minus one waiting week at $400 per week.
+        ok_ui: 400
+      continuing_claimant:
+        # Waiting week was already served, so the one modeled week pays $400.
+        ok_ui: 400
