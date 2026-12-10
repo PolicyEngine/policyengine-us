@@ -6271,6 +6271,53 @@ candidates:
   state: unreviewed
   note: PE-US follows the workbooks for heating and cooling; verify actual agency payments and reconcile the
     FY2025-FY2026 ordering with the regulation.
+- id: us-ky:ui-minimum-wages-cpi-adjustment
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Are Kentucky's unemployment insurance minimums of $1,500 in the high quarter and $1,500 outside it
+    adjusted by the CPI-U every even-numbered year from 2020, as KRS 341.350(6) directs, or still $1,500, as the
+    agency publishes?
+  sources:
+  - kind: statute
+    citation: KRS 341.350(6)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868#page=2
+  - kind: manual
+    citation: Kentucky Career Center, Unemployment Insurance Claimant Guide (PAM-400), Base Period (PDF page 15)
+    url: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=15
+  - kind: calculator
+    citation: Kentucky Career Center, Unemployment Insurance Benefits Calculator script (UICalculator.js)
+    url: https://kcc.ky.gov/Style%20Library/UICalculator.js
+  - kind: agency-practice
+    citation: U.S. Department of Labor, Significant Provisions of State UI Laws, effective July 2026, Kentucky row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=2
+  readings:
+    statute: Subsection (6) requires high-quarter wages of at least $1,500 and "a minimum of one thousand five hundred
+      dollars ($1,500) earned outside the high quarter", then provides that "Beginning on January 1, 2020, and
+      continuing on January 1 in even-numbered years thereafter, the secretary shall adjust the minimum base-period
+      wages at a rate that is directly proportional to the average percentage change in the Consumer Price Index for
+      All Urban Consumers (CPI-U) for the two (2) previous calendar years".
+    other: The guide edition that lists the $746 maximum from July 5, 2026 says "You must have wages of at least
+      $1,500 in at least one quarter" and "Total wages outside of the highest quarter must be at least $1,500" (page
+      15). The calculator script tests both minimums against 1500, and the Department of Labor's July 2026 summary
+      lists "at least $1,500 outside HQ". None of the three adjusts $1,500 for the CPI-U.
+  example: A 2026 claimant with base-period quarters of $500, $500, $500 and $1,500 has $3,000 in base-period wages,
+    $1,500 outside the high quarter and $2,000 in the last two quarters. Under the guide's minimums the weekly benefit
+    amount is $39 (3,000 x 0.011923 = $35.77, raised to the $39 minimum) and the maximum benefit amount is $624 (16 x
+    $39). The CPI-U annual average rose in every year from 2018 through 2025 (BLS series CUUR0000SA0), so any
+    statutory adjustment lifts the minimum base-period wages above $1,500, and this claimant, at exactly $1,500 in the
+    high quarter and outside it, is not monetarily eligible under the statute.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/high_quarter_minimum.yaml
+    - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/outside_high_quarter_minimum.yaml
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_monetarily_eligible.py
+  state: unreviewed
+  note: PE-US uses the unadjusted $1,500 for both minimums, as the guide, calculator and Department of Labor summary
+    do, and ky_ui.py records the statute's biennial CPI-U adjustment as not modeled. None of these sources publishes
+    an adjusted amount, and the statute does not say how to round one.
 - id: us-ky:ui-waiting-week-paid-at-exhaustion
   program: unemployment-insurance
   years:
@@ -6300,7 +6347,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
-  state: unreviewed
+  state: ruled
   note: PE-US withholds the waiting week unless the weekly payable amount times weeks claimed reaches the maximum
     benefit amount, and then pays the maximum. The guide read is the edition that lists the $746 maximum weekly
     benefit amount from July 5, 2026. The test case "Waiting week paid when claim exhausted" in

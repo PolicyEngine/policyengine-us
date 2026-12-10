@@ -9,8 +9,7 @@ class ky_ui_base_period_wages(Variable):
     definition_period = YEAR
     default_value = 0
     defined_for = StateCode.KY
-    reference = "https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=53243"
+    reference = "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=32243"
 
-    # Direct input: PolicyEngine cannot derive this weekly/base-period figure
-    # from annual income data. For weekly earnings, the value is assumed
-    # constant across the claimed weeks.
+    # Direct input: PolicyEngine cannot derive this base-period figure from
+    # annual income data.

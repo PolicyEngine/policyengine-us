@@ -11,6 +11,5 @@ class ky_ui_high_quarter_wages(Variable):
     defined_for = StateCode.KY
     reference = "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56868"
 
-    # Direct input: PolicyEngine cannot derive this weekly/base-period figure
-    # from annual income data. For weekly earnings, the value is assumed
-    # constant across the claimed weeks.
+    # Direct input: PolicyEngine cannot derive this base-period figure from
+    # annual income data.
