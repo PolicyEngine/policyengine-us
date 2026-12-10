@@ -16,6 +16,7 @@ class MedicaidCategory(Enum):
     WORKING_DISABLED_BUY_IN = "Working disabled Buy-In"
     SECTION_1115_MEC_ADULT = "Section 1115 MEC adult"
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
+    OPTIONAL_TARGETED_CHILD = "Optional targeted low-income child"
 
 
 class medicaid_category(Variable):
@@ -59,6 +60,9 @@ class medicaid_category(Variable):
             # 6. Adult expansion - mandatory but requires "not otherwise eligible"
             #    per 42 CFR 435.119, so evaluated last among mandatory groups
             is_adult_for_medicaid=MedicaidCategory.ADULT,
+            # Oregon Medicaid expansion CHIP follows the mandatory child,
+            # pregnancy, parent and SSI groups under OAR 410-200-0410(3).
+            is_or_child_for_medicaid_expansion_chip=MedicaidCategory.OPTIONAL_TARGETED_CHILD,
             # 7. Optional aged/blind/disabled pathway (non-SSI)
             is_optional_senior_or_disabled_for_medicaid=MedicaidCategory.SENIOR_OR_DISABLED,
             # 8. Medically needy/spenddown pathways for people otherwise
