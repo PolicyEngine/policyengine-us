@@ -14,6 +14,7 @@ class wy_ui_monetarily_eligible(Variable):
         # PDF pages 40, 57
         "https://wyoleg.gov/statutes/compress/title27.pdf#page=40",
         "https://wyoleg.gov/InterimCommittee/2025/10-202510166-05DWSMemoandAttachments.pdf#page=3",
+        "https://wyoleg.gov/AgencyRules/ARR23-051.pdf#page=25",
     )
 
     def formula(person, period, parameters):
@@ -23,8 +24,10 @@ class wy_ui_monetarily_eligible(Variable):
 
         # W.S. 27-3-402(c): "A monetary determination at the beginning of a
         # benefit year shall specify if the claimant earned wages in amounts
-        # required by W.S. 27-3-306(d)", so the wage floor is read on the day
-        # the claimant's benefit year begins.
+        # required by W.S. 27-3-306(d)", and DWS rules, chapter 20, section
+        # 4(b)(ii), test those wages "as of the effective date of the claim".
+        # So the wage floor is read on the day the claimant's benefit year
+        # begins.
         def meets_wage_floor_on(q):
             eligibility = q.gov.states.wy.dws.unemployment_insurance.eligibility
             return base_period_wages >= eligibility.min_base_period_wages

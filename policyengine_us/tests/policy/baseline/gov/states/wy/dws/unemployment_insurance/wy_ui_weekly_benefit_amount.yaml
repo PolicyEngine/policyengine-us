@@ -46,7 +46,8 @@
     wy_ui_weekly_benefit_amount: 595
 
 # W.S. 27-3-303(a): the limits apply "only to the benefit year beginning on or
-# after July 1". A benefit year begins on the Sunday of the claim week, so the
+# after July 1". A benefit year begins on the Sunday of its effective first
+# week, normally the filing week (DWS rules, chapter 20, section 1(a)), so the
 # first one in 2026 begins Sunday, July 5 (day 186). One that begins Sunday,
 # June 28 (day 179) keeps the amounts in force from July 6, 2025.
 - name: Maximum WBA for benefit years beginning June 28 and July 5, 2026

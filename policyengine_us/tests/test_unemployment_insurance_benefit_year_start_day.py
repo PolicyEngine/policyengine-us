@@ -15,11 +15,14 @@ Invariants:
    to one onto its dates. This holds for rolling years such as year:2026-02.
 3. Order: a later day never gives an earlier date.
 4. Lookup (differential against a per-person loop): every person gets read()
-   of the parameters at their own date, whether read() returns one value or
-   one value per person, of any dtype, and each distinct date is looked up
-   once.
+   of the parameters at their own date, and each distinct date is looked up
+   once. Sampled returns: integer, float and Boolean scalars, and int64,
+   int32, float32 and Boolean arrays with one value per person; arrays keep
+   their dtype.
 5. One date, one read: when everyone shares a date, the result is read()'s
-   own value, so blank input gives exactly what parameters(period) gives.
+   own value, so blank input gives exactly what parameters(period) gives. An
+   empty population reads parameters(period); read_at_dates itself needs at
+   least one date.
 6. A comparison made inside read() gives each person what a comparison of
    their float32 wages with their own date's threshold gives, whatever dates
    the rest of the population has.
@@ -28,12 +31,14 @@ Invariants:
 import datetime
 
 import numpy as np
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from policyengine_core.periods import period as make_period
 
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     benefit_year_start_dates,
+    read_at_benefit_year_start,
     read_at_dates,
 )
 
@@ -91,11 +96,26 @@ class _Parameters:
         return datetime.date.fromisoformat(instant)
 
 
+# What read() returns at one date, by kind; the ordinal (about 740,000) times
+# a weight up to 40 fits int32 and float32 exactly.
+_PER_PERSON = {
+    "int64": lambda value, weights: value * weights.astype(np.int64),
+    "int32": lambda value, weights: (value * weights).astype(np.int32),
+    "float32": lambda value, weights: (value * weights).astype(np.float32),
+    "bool": lambda value, weights: (value + weights) % 2 == 0,
+}
+_SCALAR = {
+    "int_scalar": lambda value: value,
+    "float_scalar": lambda value: value + 0.25,
+    "bool_scalar": lambda value: value % 2 == 0,
+}
+
+
 @settings(max_examples=300, deadline=None)
 @given(
     year=YEARS,
     days=DAYS,
-    kind=st.sampled_from(["scalar", "per_person", "bool"]),
+    kind=st.sampled_from(sorted(_PER_PERSON) + sorted(_SCALAR)),
 )
 def test_lookup_matches_a_per_person_loop(year, days, kind):
     period = make_period(year)
@@ -103,23 +123,18 @@ def test_lookup_matches_a_per_person_loop(year, days, kind):
     parameters = _Parameters()
     weights = np.arange(1, len(days) + 1)
 
-    def expected_for(tree, index=None):
-        value = tree.toordinal()
-        if kind == "scalar":
-            return value
-        if kind == "per_person":
-            return value * (weights if index is None else weights[index])
-        return (
-            (value + weights) % 2 == 0
-            if index is None
-            else ((value + weights[index]) % 2 == 0)
-        )
+    def read(tree):
+        if kind in _SCALAR:
+            return _SCALAR[kind](tree.toordinal())
+        return _PER_PERSON[kind](tree.toordinal(), weights)
 
-    values = read_at_dates(dates, parameters, expected_for)
+    values = read_at_dates(dates, parameters, read)
     broadcast = np.broadcast_to(values, dates.shape)
     for index, date in enumerate(dates.tolist()):
-        assert broadcast[index] == expected_for(date, index)
-    if kind == "bool":
+        assert broadcast[index] == np.broadcast_to(read(date), dates.shape)[index]
+    if kind in _PER_PERSON:
+        assert np.asarray(values).dtype == read(dates.tolist()[0]).dtype
+    if kind == "bool_scalar":
         assert np.asarray(values).dtype == bool
     assert sorted(parameters.calls) == sorted({str(date) for date in dates})
 
@@ -133,6 +148,31 @@ def test_one_date_returns_the_read_itself(year, day, size):
     dates = benefit_year_start_dates(np.full(size, day), period)
     sentinel = object()
     assert read_at_dates(dates, _Parameters(), lambda tree: sentinel) is sentinel
+
+
+def test_empty_dates_need_the_wrapper():
+    with pytest.raises(ValueError):
+        read_at_dates(np.array([], dtype="datetime64[D]"), _Parameters(), str)
+
+    period = make_period(2026)
+
+    def person(variable, at):
+        assert (variable, at) == (
+            "unemployment_insurance_benefit_year_start_day",
+            period,
+        )
+        return np.array([], dtype=np.int32)
+
+    def parameters(instant):
+        return ("tree", instant)
+
+    def read(tree):
+        return ("read", tree)
+
+    assert read_at_benefit_year_start(person, period, parameters, read) == (
+        "read",
+        ("tree", period),
+    )
 
 
 # Thresholds in cents that float32 cannot hold exactly, by date.

@@ -2,9 +2,12 @@ description: Wyoming limits the maximum weekly benefit amount to this amount und
 values:
   # W.S. 27-3-303(a): each amount applies to benefit years beginning on or
   # after July 1. A benefit year begins with the first week of a valid initial
-  # claim and a week begins on Sunday (W.S. 27-3-102(a)(iii)(A), (xix)); DWS
-  # makes a claim effective on a Sunday (DWS rules, chapter 20, section 1(a)).
-  # So each amount is dated the first Sunday in July.
+  # claim and a week begins on Sunday (W.S. 27-3-102(a)(iii)(A), (xix)). DWS
+  # normally makes a claim effective on the Sunday of the filing week, unless
+  # the claimant asks for the following Sunday, has excessive earnings that
+  # week, or DWS changes the date for good cause (DWS rules, chapter 20,
+  # section 1(a)). So each amount is dated the first Sunday in July, the
+  # earliest start of an effective first week on or after July 1.
   2023-07-02: 595
   2024-07-07: 624
   2025-07-06: 651

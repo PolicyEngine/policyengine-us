@@ -18,7 +18,9 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "and a day after the end of the period reads its last day. It cannot "
         "express a benefit year that began in an earlier period, which reads "
         "the period's first day. A value set for one year does not carry over "
-        "to later years."
+        "to later years. It is the benefit year's start, not the day the claim "
+        "was filed or determined; a rule the law keys to one of those days "
+        "needs its own input."
     )
     unit = "day"
     definition_period = YEAR
@@ -43,10 +45,15 @@ def benefit_year_start_dates(days, period):
 def read_at_dates(dates, parameters, read):
     """Return each person's ``read`` of the parameter tree at their date.
 
-    ``read`` receives the parameter tree at one date and returns a scalar or
-    an array with one value per person. Each distinct date is looked up once.
-    When everyone shares one date, the result is that one ``read`` unchanged.
+    ``dates`` holds one date per person and must not be empty; it can be any
+    date the law keys a rule to, such as a filing date. ``read`` receives the
+    parameter tree at one date and returns a scalar or an array with one value
+    per person. Each distinct date is looked up once. When everyone shares one
+    date, the result is that one ``read`` unchanged, which may be a scalar, so
+    broadcast the result rather than index it.
     """
+    if np.size(dates) == 0:
+        raise ValueError("read_at_dates needs at least one date.")
     result = None
     for date in np.unique(dates):
         value = read(parameters(str(date)))
@@ -57,17 +64,19 @@ def read_at_dates(dates, parameters, read):
 def read_at_benefit_year_start(person, period, parameters, read):
     """Return each person's ``read`` of the parameters on their benefit-year start.
 
-    Use it only for amounts the law fixes for a whole benefit year. Amounts
-    that change for every week paid, whatever the benefit year, need a weekly
-    reading instead.
+    Use it only for amounts the law fixes for a whole benefit year, from the
+    day the benefit year begins. Amounts that change for every week paid,
+    whatever the benefit year, need a weekly reading instead, and amounts the
+    law keys to the filing or determination date need that date, passed to
+    ``read_at_dates``.
 
-    Apply the rule inside ``read`` (for example, compare wages with the
-    threshold there) rather than returning a bare parameter. Each person then
-    gets exactly what a formula reading their date gives, including Core's
-    float32 arithmetic, whatever dates the rest of the population has. A bare
-    parameter returned for a population with several dates becomes a float64
-    array, which can compare differently with float32 inputs at amounts in
-    cents.
+    Finish each person's arithmetic and comparisons inside ``read`` (for
+    example, compare wages with the threshold there), and return values of one
+    type from every date. Each person then gets exactly what a formula reading
+    their date gives, including Core's float32 arithmetic, whatever dates the
+    rest of the population has. A Python float returned for a population with
+    several dates becomes a float64 array, and a comparison with float32
+    inputs made outside ``read`` can then differ at amounts in cents.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     if np.size(days) == 0:

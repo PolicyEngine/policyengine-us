@@ -11,12 +11,13 @@ class wy_ui(Variable):
     The minimum and maximum weekly benefit change for benefit years beginning
     on or after July 1 (W.S. 27-3-303(a)), and the minimum base period wages
     are tested in the monetary determination at the beginning of a benefit
-    year (W.S. 27-3-402(c)). All three are read on the day of the year that
-    unemployment_insurance_benefit_year_start_day gives. Left at zero, that day
-    is January 1, so a benefit year that began from the first Sunday of July
-    onward reads the earlier amounts unless the input is set (day 186 for a
-    benefit year beginning Sunday, July 5, 2026). A benefit year that began in
-    an earlier calendar year also reads the amounts in force on January 1.
+    year (W.S. 27-3-402(c)). All three are read on the day of the modeled
+    period that unemployment_insurance_benefit_year_start_day gives. Left at
+    zero, that day is the period's first day (January 1 for a calendar-year
+    period), so a benefit year that began from the first Sunday of July onward
+    reads the earlier amounts unless the input is set (day 186 for a benefit
+    year beginning Sunday, July 5, 2026). A benefit year that began in an
+    earlier period also reads the amounts in force on the period's first day.
 
     Not modeled: alternate and extended base periods, the workers' compensation
     base period, non-monetary eligibility, disqualifications, pension, severance,
@@ -36,7 +37,7 @@ class wy_ui(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "wy_ui_monetarily_eligible"
-    # PDF pages 37-40
+    # PDF pages 37-40, 57
     reference = ("https://wyoleg.gov/statutes/compress/title27.pdf#page=37",)
 
     def formula(person, period, parameters):
