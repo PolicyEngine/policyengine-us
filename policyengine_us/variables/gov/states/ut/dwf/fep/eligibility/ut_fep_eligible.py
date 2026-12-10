@@ -7,13 +7,20 @@ class ut_fep_eligible(Variable):
     label = "Eligible for Utah Family Employment Program"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-200-202"
+        "https://le.utah.gov/xcode/Title35A/Chapter3/C35A-3-P3_1800010118000101.pdf#page=1",
+        "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=212",
     )
     defined_for = StateCode.UT
 
     def formula(spm_unit, period, parameters):
-        # Per R986-200: Must meet demographic, income, and resource tests
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        demographic_eligible = spm_unit("ut_fep_demographic_eligible", period)
         income_eligible = spm_unit("ut_fep_income_eligible", period)
         resource_eligible = spm_unit("ut_fep_resources_eligible", period)
-        return demographic_eligible & income_eligible & resource_eligible
+        countable_income = spm_unit("ut_fep_countable_income", period)
+        payment_standard = spm_unit("ut_fep_payment_standard", period)
+        return (
+            demographic_eligible
+            & income_eligible
+            & resource_eligible
+            & (countable_income <= payment_standard)
+        )
