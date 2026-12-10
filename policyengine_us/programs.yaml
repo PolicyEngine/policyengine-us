@@ -2847,6 +2847,28 @@ programs:
     parameter_prefix: gov.states.co.cdle.unemployment_insurance
     verified_years: "2026"
 
+  - id: ct_ui
+    name: Connecticut Unemployment Insurance
+    full_name: Connecticut Unemployment Insurance
+    category: Benefits
+    agency: Connecticut Department of Labor
+    status: complete
+    coverage: CT
+    variable: ct_ui
+    parameter_prefix: gov.states.ct.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: de_ui
+    name: Delaware Unemployment Insurance
+    full_name: Delaware Unemployment Insurance
+    category: Benefits
+    agency: Delaware Department of Labor
+    status: complete
+    coverage: DE
+    variable: de_ui
+    parameter_prefix: gov.states.de.dol.unemployment_insurance
+    verified_years: "2026"
+
   - id: dc_ui
     name: District of Columbia Unemployment Insurance
     full_name: District of Columbia Unemployment Insurance
@@ -2878,6 +2900,17 @@ programs:
     coverage: GA
     variable: ga_ui
     parameter_prefix: gov.states.ga.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: hi_ui
+    name: Hawaii Unemployment Insurance
+    full_name: Hawaii Unemployment Insurance
+    category: Benefits
+    agency: Hawaii Department of Labor and Industrial Relations
+    status: complete
+    coverage: HI
+    variable: hi_ui
+    parameter_prefix: gov.states.hi.dlir.unemployment_insurance
     verified_years: "2026"
 
   - id: id_ui
@@ -3012,6 +3045,17 @@ programs:
     parameter_prefix: gov.states.mn.deed.unemployment_insurance
     verified_years: "2026"
 
+  - id: ms_ui
+    name: Mississippi Unemployment Insurance
+    full_name: Mississippi Unemployment Insurance
+    category: Benefits
+    agency: Mississippi Department of Employment Security
+    status: complete
+    coverage: MS
+    variable: ms_ui
+    parameter_prefix: gov.states.ms.mdes.unemployment_insurance
+    verified_years: "2026"
+
   - id: mo_ui
     name: Missouri Unemployment Insurance
     full_name: Missouri Unemployment Insurance
@@ -3032,6 +3076,17 @@ programs:
     coverage: NE
     variable: ne_ui
     parameter_prefix: gov.states.ne.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nv_ui
+    name: Nevada Unemployment Insurance
+    full_name: Nevada Unemployment Insurance
+    category: Benefits
+    agency: Nevada Department of Employment, Training and Rehabilitation
+    status: complete
+    coverage: NV
+    variable: nv_ui
+    parameter_prefix: gov.states.nv.detr.unemployment_insurance
     verified_years: "2026"
 
   - id: nh_ui
@@ -3186,6 +3241,17 @@ programs:
     coverage: WA
     variable: wa_ui
     parameter_prefix: gov.states.wa.esd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wv_ui
+    name: West Virginia Unemployment Insurance
+    full_name: West Virginia Unemployment Insurance
+    category: Benefits
+    agency: WorkForce West Virginia
+    status: complete
+    coverage: WV
+    variable: wv_ui
+    parameter_prefix: gov.states.wv.workforce.unemployment_insurance
     verified_years: "2026"
 
   - id: wi_ui

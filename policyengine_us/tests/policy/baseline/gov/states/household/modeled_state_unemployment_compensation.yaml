@@ -83,6 +83,40 @@
     co_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: Connecticut UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: CT
+    ct_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Connecticut UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: CT
+    weeks_unemployed: 20
+  output:
+    ct_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Delaware UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: DE
+    de_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Delaware UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: DE
+    weeks_unemployed: 20
+  output:
+    de_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: District of Columbia UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -132,6 +166,23 @@
     weeks_unemployed: 20
   output:
     ga_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Hawaii UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Hawaii UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: HI
+    weeks_unemployed: 20
+  output:
+    hi_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: Idaho UI counts toward modeled state unemployment compensation in 2026
@@ -356,6 +407,23 @@
     mn_ui: 4_500
     modeled_state_unemployment_compensation: 4_500
 
+- name: Mississippi UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: MS
+    ms_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Mississippi UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: MS
+    weeks_unemployed: 20
+  output:
+    ms_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: Missouri UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -388,6 +456,23 @@
     weeks_unemployed: 20
   output:
     ne_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Nevada UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: NV
+    nv_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Nevada UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: NV
+    weeks_unemployed: 20
+  output:
+    nv_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: New Hampshire UI counts toward modeled state unemployment compensation in 2026
@@ -626,6 +711,23 @@
     weeks_unemployed: 20
   output:
     wa_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: West Virginia UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: West Virginia UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: WV
+    weeks_unemployed: 20
+  output:
+    wv_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: Wisconsin UI counts toward modeled state unemployment compensation in 2026
