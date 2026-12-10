@@ -13,6 +13,28 @@
   output:
     part_d_lis_deemed_eligible: true
 
+- name: Reported full-benefit Texas Medicaid confers Extra Help in 2006.
+  period: 2006
+  input:
+    state_code: TX
+    age: 70
+    immigration_status: CITIZEN
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: true
+    il_hbi_eligible: false
+    ri_medicaid_state_funded_postpartum_eligible: false
+    ssi: 0
+    msp_eligible: false
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # One Title XIX enrollee qualifies automatically under 42 CFR 423.773(c)(1).
+    part_d_lis_deemed_eligible: true
+    # 1 enrollee x $1,817 x 12/12, 2016 Medicare Trustees, Table IV.B9, PDF p. 154.
+    part_d_lis: 1_817
+
 - name: SSI recipient is deemed eligible.
   period: 2026
   input:

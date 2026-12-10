@@ -1,4 +1,8 @@
 from policyengine_us.model_api import MONTH, np
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
 )
@@ -12,13 +16,31 @@ def lis_residence_eligible(person, period, parameters):
 
 def full_benefit_medicaid_enrolled(person, period):
     """Separate Title XIX enrollment from coverage through state-only routes."""
+    federal_status = "is_federal_medicaid_immigration_status_eligible"
+    if period.start.year < FIRST_MODELED_YEAR:
+        # The Medicaid screening parameters are unavailable this far back.
+        # Use reported enrollment as the proxy for full benefits and apply
+        # any reported exclusions without rerunning Medicaid eligibility.
+        enrolled = annual_input(person, period, "medicaid_enrolled")
+        if enrolled is None or not np.any(enrolled):
+            return person.filled_array(False)
+        federal_eligible = annual_input(person, period, federal_status)
+        if federal_eligible is not None:
+            enrolled = enrolled & federal_eligible
+        for route in (
+            "il_hbi_eligible",
+            "ri_medicaid_state_funded_postpartum_eligible",
+        ):
+            state_only = annual_input(person, period, route)
+            if state_only is not None:
+                enrolled = enrolled & np.logical_not(state_only)
+        return enrolled
+
     enrolled = person("medicaid_enrolled", period)
     if not enrolled.any():
         return enrolled
 
-    enrolled = enrolled & person(
-        "is_federal_medicaid_immigration_status_eligible", period
-    )
+    enrolled = enrolled & person(federal_status, period)
     state_only_route = enrolled & (
         person("il_hbi_eligible", period)
         | person("ri_medicaid_state_funded_postpartum_eligible", period)

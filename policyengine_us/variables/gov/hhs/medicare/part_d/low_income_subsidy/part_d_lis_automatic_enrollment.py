@@ -13,6 +13,9 @@ class part_d_lis_automatic_enrollment(Variable):
         "Full-benefit Title XIX Medicaid enrollment, SSI receipt, or reported "
         "participation in the Qualified Medicare Beneficiary, Specified "
         "Low-Income Medicare Beneficiary, or Qualifying Individual program. "
+        "Before 2015, supplied Medicaid enrollment stands in for Title XIX "
+        "enrollment, subject to supplied federal immigration eligibility "
+        "and state-only coverage indicators. "
         "A supplied positive monthly msp payment indicates participation."
     )
     definition_period = YEAR
