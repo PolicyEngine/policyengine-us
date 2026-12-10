@@ -18,11 +18,13 @@ class medicaid_ak_pfd_payment_timing(Variable):
         "whether the person received the combined payment in the month "
         "Medicaid assesses. When omitted, compare the assessment month with "
         "Alaska's scheduled distribution month if both are available. "
-        "Use UNKNOWN when the receipt month cannot be estimated."
+        "Use UNKNOWN when the receipt month cannot be estimated. "
+        "Actual regular dividend and taxable relief dollars reported for "
+        "the assessed month override the timing estimate."
     )
     definition_period = YEAR
     reference = (
-        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(e)(1)",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-509-0375",
     )
 

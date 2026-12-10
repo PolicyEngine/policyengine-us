@@ -12,4 +12,8 @@ class medicaid_ak_pfd_income_month(Variable):
         "unless actual receipt timing is supplied."
     )
     definition_period = YEAR
-    reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(h)(1)"
+    reference = "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=3"
+
+    def formula(person, period, parameters):
+        # Assessment months are facts for a specific year, not carried inputs.
+        return person.filled_array(0)
