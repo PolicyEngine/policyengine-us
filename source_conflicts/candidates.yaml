@@ -10141,6 +10141,156 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
+- id: us-ms:ui-part-total-unemployment-hours
+  program: unemployment-insurance
+  years:
+    from: 2021
+    type: calendar
+  question: Is a Mississippi claimant who works a full-time week for wages below the weekly benefit amount plus $40 part totally unemployed, as Regulation 313.00's "or if they work less than full time" allows, or must the week also be one of less than full-time work, as Miss. Code Ann. § 71-5-11 Q(1) requires?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-11 Q(1), MDES compilation of the Mississippi Employment Security Law, PDF page 21
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=21
+  - kind: regulation
+    citation: MDES Regulation 313.00, Total Unemployment Definition, MDES compilation, PDF page 157
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=157
+  - kind: regulation
+    citation: MDES Regulation 313.00, earlier MDES compilation of the law and regulations (PDF created November 2021), PDF page 151
+    url: https://mdes.ms.gov/media/332119/mdes_lawsandregulation_web.pdf#page=151
+  - kind: guidance
+    citation: MDES, UI Claimant Handbook, claimant responsibilities
+    url: https://mdes.ms.gov/unemployment-claims/benefit-information/ui-claimant-handbook/
+  readings:
+    statute: 'An individual is unemployed "in any week during which he or she performs no services and with respect to which no wages are payable to him or her, or in any week of less than full-time work if the wages payable to him or her with respect to such week are less than his or her weekly benefit amount as computed and adjusted in Section 71-5-505." A week with work counts only if it is both less than full-time work and paid below that amount. The claimant handbook pairs the two conditions: working "less than full time because of lack of work and your earnings are less than your weekly benefit amount plus $40.00".'
+    other: 'Regulation 313.00 makes a claimant part totally unemployed "if wages are less than their weekly benefit amount plus forty dollars ($ 40.00) or if they work less than full time", and says "Employment less than thirty-five (35) hours per week will not be considered full time, unless industry standards are considered. Such consideration will be at the discretion of the Agency."'
+  example: A claimant with a $235 weekly benefit works 36 hours at $7.25 an hour and earns $261, and 36 hours is full time for that job. Under the statute the week is full-time work, so it is not a week of unemployment and pays nothing. Under the regulation's first condition $261 is below $275, so the week is part-total unemployment and pays $235 - ($261 - $40) = $14.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: open
+  note: The code follows the statute until PolicyEngine rules on the regulation. weeks_unemployed counts only weeks of unemployment as § 71-5-11 Q defines them; for the full-time week Regulation 313.00 addresses, that is Q(1)'s test. The earnings input describes one such week, and ms_ui_weekly_payable does not test hours. A week that meets only the regulation's second condition (less than full-time work with wages at or above the weekly benefit amount plus $40) pays nothing under § 71-5-505(1) and cannot serve as the waiting week, so the readings differ only for a full-time week paid below that amount. Whether a given schedule is full time can turn on the Agency's discretion to consider industry standards, so the example stipulates it. The earlier MDES compilation carries the same § 71-5-11 Q(1) text (PDF page 21) and Regulation 313.00, so the conflict was present by 2021. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling.
+- id: us-ms:ui-reportable-earnings-exclusions
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do bonuses and severance pay payable with respect to a claimed week reduce a Mississippi partial benefit, as the statutory definition of wages implies, or do claimants leave them out of reported earnings, as MDES's earnings instructions say?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-11 R(1), MDES compilation of the Mississippi Employment Security Law, PDF pages 22-23
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=22
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-505(1), MDES compilation, PDF page 85
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+  - kind: regulation
+    citation: MDES Regulation 322.00, Vacation and Holiday Pay, MDES compilation, PDF page 164
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=164
+  - kind: regulation
+    citation: MDES Regulations 401.00, Reporting Earnings While Filing for Benefits, and 402.00, Criteria for Determining Overpayments, MDES compilation, PDF page 165
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=165
+  - kind: instructions
+    citation: MDES, Properly Report Earnings
+    url: https://mdes.ms.gov/unemployment-claims/benefit-information/properly-report-earnings/
+  readings:
+    statute: '§ 71-5-505(1) reduces the weekly benefit by "that part of his wages, if any, payable to him with respect to such week which is in excess of Forty Dollars ($40.00)". § 71-5-11 R(1) defines wages as "all remuneration for personal services, including commissions and bonuses", includes payments "in lieu of the employee''s regular wages", and of severance excludes only "Dismissal payments which the employer is not legally required to make". Regulation 401.00 says "For purposes of determining entitlement to benefits, an individual must report wages as defined by the Law payable to him or her in any week". Regulation 322.00 keeps vacation and holiday pay from reducing benefits.'
+    other: 'The earnings page tells claimants to exclude "Bonus, holiday, vacation, severance pay, loans, cash advances, and retroactive earnings" from the gross earnings they report.'
+  example: A claimant with a $200 weekly benefit earns $60 of part-time wages and a $100 bonus payable with respect to the same week. Under the statute the $160 of wages leave $200 - $120 = $80. Reporting only the $60 leaves $200 - $20 = $180.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_gross_weekly_earnings.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: ms_ui_gross_weekly_earnings is a direct input. Its docstring tells callers to count wages payable with respect to the week as § 71-5-11 R(1) defines them, bonuses, commissions and legally required dismissal payments included, and to leave out vacation and holiday pay (Regulation 322.00) and reserve training and jury duty pay (§ 71-5-505(1)). Regulation 402.00 says the Agency "will not consider holiday pay, vacation pay, severance pay, bonus pay" and other items "in the computation of unreported earnings overpayments"; that rule governs overpayments for unreported earnings, while Regulation 401.00 governs the earnings reported for entitlement.
+- id: us-ms:ui-earnings-week-shift-start
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Are a Mississippi claimant's earnings from a shift that spans two claim weeks deducted in the week the shift began, as Miss. Code Ann. § 71-5-505(1) provides, or split by the hours worked within each week, as MDES's earnings instructions say?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-505(1), MDES compilation of the Mississippi Employment Security Law, PDF page 85
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+  - kind: instructions
+    citation: MDES, Properly Report Earnings
+    url: https://mdes.ms.gov/unemployment-claims/benefit-information/properly-report-earnings/
+  readings:
+    statute: '"In determining whether an eligible individual is unemployed during a week, the date of commencing a shift shall determine the week for which the earnings are deducted."'
+    other: 'The earnings page says each week "starts at 12:01 a.m. on Sunday and ends at midnight on the following Saturday", tells claimants "to only report your gross wages for the physical (actual) hours worked within the dates in question for the week you''re filing", and computes earnings from "the total number of hours worked for the week in question" times the rate of pay.'
+  example: A claimant who has served the waiting week and has a $200 weekly benefit works one 8-hour shift at $15 an hour, from 8 p.m. Saturday to 4 a.m. Sunday, and no other hours in either week. Under the statute $120 of earnings is allocated to the week the shift began, and $80 is deducted after the $40 disregard, paying $200 - ($120 - $40) = $120 that week and $200 the next, $320 in all. Split by hours, each week carries $60 and pays $200 - ($60 - $40) = $180, $360 in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_gross_weekly_earnings.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: ms_ui_gross_weekly_earnings is a direct input describing one representative week. Its docstring tells callers to allocate earnings to the week in which the shift began, as § 71-5-505(1) directs, whenever they are paid. The model does not track individual shifts.
+- id: us-ms:ui-partial-earnings-two-thirds
+  program: unemployment-insurance
+  years:
+    from: 2023
+    to: 2024
+    type: calendar
+  question: Does Mississippi reduce a partial benefit by the claimant's weekly wages above $40, as Miss. Code Ann. § 71-5-505(1) provides, or by two-thirds of gross weekly earnings, as MDES's 2023 Rapid Response guide says?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-505(1), MDES compilation of the Mississippi Employment Security Law, PDF page 85
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (June 2023), Filing for Benefits while Working Part-Time, PDF page 21
+    url: https://mdes.ms.gov/media/409515/rapidresponseresourcebookv42_06012023_web.pdf#page=21
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (January 2025), part-time earnings, PDF pages 20-21
+    url: https://mdes.ms.gov/media/444391/rapidresponseresourcebook_web.pdf#page=21
+  readings:
+    statute: 'Each eligible individual is paid "his weekly benefit amount less that part of his wages, if any, payable to him with respect to such week which is in excess of Forty Dollars ($40.00)", computed to the next lower dollar.'
+    other: 'The 2023 guide says partial benefits are figured "by taking two-thirds of your gross earnings for the week claimed and deducting that amount from your Weekly Benefit Rate", and its example deducts $40 from a $200 rate for $60 of earnings.'
+  example: With a $200 weekly benefit and $60 of earnings, the statute pays $200 - ($60 - $40) = $180, and the 2023 guide's method pays $200 - $40 = $160.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: The guide MDES links now, dated January 2025, says "Any earnings over $40 will be deducted from your weekly benefit amount" (PDF page 21), as do the MDES FAQ and earnings page, so the two-thirds method appears only in the 2023 guide, which remains online. ms_ui_weekly_payable applies the $40 disregard.
+- id: us-ms:ui-alternate-base-period
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: Does Mississippi test monetary eligibility only on the standard base period that Miss. Code Ann. § 71-5-11 A defines, or may a claimant without enough wages in it use the alternate base period MDES's Rapid Response guide describes?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-11 A, MDES compilation of the Mississippi Employment Security Law, PDF page 9
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=9
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (January 2025), Monetary Eligibility, PDF page 23
+    url: https://mdes.ms.gov/media/444391/rapidresponseresourcebook_web.pdf#page=23
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (June 2023), Monetary Eligibility, PDF page 22
+    url: https://mdes.ms.gov/media/409515/rapidresponseresourcebookv42_06012023_web.pdf#page=22
+  readings:
+    statute: '"Base period" means "the first four (4) of the last five (5) completed calendar quarters immediately preceding the first day of an individual''s benefit year." No other provision in MDES''s compilation, current with laws from the 2023 regular session, defines an alternate base period.'
+    other: 'Both guides describe an "Alternate Base Period" that "can ONLY be used to file a UI claim when there are not enough wages earned in the Standard Base Period to file a monetarily valid UI claim"; neither says which quarters it uses.'
+  example: A claimant files a claim effective Sunday, April 5, 2026, with covered wages of $3,900 in each of October-December 2025 and January-March 2026 and none earlier. The standard base period, calendar 2025, has wages in one quarter, so the claim fails the two-quarter test and pays nothing. If the alternate base period were the last four completed quarters (the guides do not say), both quarters would count, giving a $150 weekly benefit ($3,900 / 26), base-period wages of $7,800 against the $6,000 test (40 x $150), and a $2,600 maximum (one-third of $7,800).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_base_period_wages.py
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_high_quarter_wages.py
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_quarters_with_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: The wage inputs describe the standard base period, and ms_ui lists the alternate base period as not modeled.
 - id: us-mt:529-joint-cap-single-contributor
   program: income-tax
   years:
