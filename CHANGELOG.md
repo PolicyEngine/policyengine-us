@@ -1,3 +1,18 @@
+## [2.218.0] - 2026-12-10
+
+### Added
+
+- Add regression tests that run over every state unemployment insurance program. Each benefit is defined for its state's monetary eligibility variable (Utah gates through its weekly benefit amount) and pays nothing when that eligibility fails or the claimant has no wages. For a claimant without dependents, neither the annual benefit nor the weekly payable amount turns negative or rises as weekly earnings rise, both reach zero at high earnings, and some earnings pay a reduced amount before higher earnings end the payment. New York's weekly payable amount is also checked against the earnings rule of Labor Law §§ 525 and 590(5)(c), which NYSDOL now applies instead of hours worked; the model still applies hours tiers, so that check is a strict expected failure, and the hours test leaves New York out rather than treat those tiers as correct. With dependents, the Maine and Massachusetts models can pay more in a year as earnings rise. Where a program has a maximum benefit amount, a 52-week claim stays within it, both with no earnings and with the YAML claimant's own wages and earnings, and with no earnings reaches it where the dollar cap is separate from the duration limit; an Alabama partial claim keeps drawing reduced payments until it reaches the maximum; a claim of no weeks pays nothing. Another test checks that zero wages in every quarter with positive base-period wages pay nothing and lists the 15 states whose models still pay as expected failures. Each state's eligible household comes from its own YAML tests, so a state added later is covered without edits.
+
+### Changed
+
+- Count the unemployment insurance programs of Alaska, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, District of Columbia, Florida, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Nebraska, Nevada, New Hampshire, New Mexico, North Carolina, North Dakota, Ohio, Oregon, Rhode Island, South Carolina, South Dakota, Tennessee, Texas, Vermont, Virginia, Washington, West Virginia, Wisconsin and Wyoming in modeled state unemployment compensation from 2026.
+
+### Fixed
+
+- Apply Minnesota's $3,700 unemployment insurance qualifying-wage threshold, rather than $3,900, to accounts effective from October 27, 2024 through October 25, 2025. In Rhode Island unemployment insurance, pay nothing when constant weekly earnings reach the weekly benefit rate, since no week then serves as the waiting week; count a final week that the maximum benefit amount cuts short as a whole week for the dependents' allowance; stop overstating annual benefits when a claim with a rounded partial-week dependents' allowance uses up the maximum benefit amount; prorate the unrounded dependents' allowance for a partial week and round it down once, rather than before and after proration; and, assuming both spouses' claims start together, pay a claiming spouse the dependents' allowance in the spouse's payable weeks after the head's end, rather than withholding it for the whole claim whenever the head claims.
+
+
 ## [2.217.3] - 2026-12-10
 
 ### Fixed
