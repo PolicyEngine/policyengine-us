@@ -1,3 +1,59 @@
+- name: Single borrower payment recalculated under the 2024 and 2025 notices
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 30
+        federal_student_loan_balance: 15_000
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 35_153
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 89 FR 23990, Attachment 2, Example 1 uses 71.89% at $35,153.
+    # The July 2025 table (90 FR 37477, Attachment 1) interpolates between
+    # $35,118 (71.89%) and $41,786 (80.33%), giving 71.93%.
+    # Both factors scale the 12-year payment (about $146.38).
+    income_contingent_repayment_payment:
+      2025-01: 105.23
+      2025-07: 105.29
+
+- name: Joint filers switch ICR tables after June 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        federal_student_loan_balance: 25_000
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 38
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        adjusted_gross_income: 99_285
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 89 FR 23990, Attachment 1 gives 109.40% at $99,285.
+    # The July 2025 table (90 FR 37477, Attachment 1) interpolates between
+    # $99,186 (109.40%) and $132,534 (125%), giving 109.45%.
+    # Both factors scale the borrower's 12-year payment (about $243.96).
+    income_contingent_repayment_payment:
+      2025-06: [266.90, 0]
+      2025-07: [267.02, 0]
+
 # Monthly payment under 34 CFR 685.209(b)(4)(iii), (f)(4), (g)(2): the lesser of
 #   (A) the 12-year fixed payment on the balance x the income percentage factor
 #       from the 2026 notice (91 FR 34815), and

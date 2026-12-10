@@ -4868,6 +4868,53 @@ candidates:
     disability rules, the unemployment insurance rules (HAR 12-5) or the employer handbook. A published agency reading
     would reopen this under the agency-breaks-ties principle if the text leaves the question open. Short excerpts are
     in source_conflicts/sources/us-hi/.
+- id: us-ia:medicaid-infant-income-standard
+  program: medicaid
+  years:
+    from: 2025
+    type: calendar
+  question: Did Iowa's infant Medicaid income standard fall to 215% of the federal poverty level in January 2025?
+  sources:
+  - kind: statute
+    citation: Iowa Code § 249A.3(1)(l)(1), as amended by SF 2251
+    url: https://www.legis.iowa.gov/docs/code/2025/249A.3.pdf#page=2
+  - kind: statute
+    citation: Iowa Code § 514I.8(1)(c)
+    url: https://www.legis.iowa.gov/docs/code/2025/514I.8.pdf#page=1
+  - kind: statute
+    citation: 42 U.S.C. § 1396a(gg)(1)–(2), maintenance of effort for children
+    url: https://uscode.house.gov/us/usc/t42/s1396a/
+  - kind: regulation
+    citation: 42 CFR § 435.603(d)(4), five-point MAGI disregard
+    url: https://www.govinfo.gov/app/details/CFR-2025-title42-vol4/CFR-2025-title42-vol4-sec435-603
+  - kind: guidance
+    citation: Iowa Legislative Services Agency fiscal note for SF 2251
+    url: https://www.legis.iowa.gov/docs/publications/FN/1449063.pdf#page=1
+  - kind: plan
+    citation: CMS-approved Iowa State Plan Amendment IA-25-0018, infant income standard
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0018.pdf#page=10
+  - kind: plan
+    citation: CMS-approved Iowa State Plan Amendment IA-25-0019, infant income standard
+    url: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0019.pdf#page=10
+  readings:
+    statute: >-
+      Iowa Code § 249A.3 specifies a 215% eligibility category subject to federal requirements.
+      Section 514I.8(1)(c) independently requires coverage for eligible infants through 300%
+      of the poverty level, and federal maintenance of effort protects the prior standards
+      through 300%. The approved state plan retains 375% through March 2025 and applies 300%
+      from April 1. The five-point MAGI disregard under 42 CFR § 435.603(d)(4) yields
+      effective cutoffs of 380% and 305%, respectively.
+    other: >-
+      The SF 2251 fiscal note projected an infant threshold of 215% starting January 1, 2025,
+      which would yield an effective cutoff of 220% with the five-point disregard.
+  example: An otherwise eligible Iowa infant at 305% of the poverty level qualifies in April 2025 under the approved plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/infant/income_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/infant/is_infant_for_medicaid_fc.py
+    prs: []
+  state: ruled
 - id: us-ia:alternate-tax-claimed-spouse
   program: income-tax
   years:
@@ -8734,6 +8781,38 @@ candidates:
     specific text is a manual and the SSI clause a statute. If the ruling follows the statute, set MN false in both
     settings and re-expect Minnesota in Case 17 of medicaid_optional_senior_or_disabled_uses_couple_standard.yaml and
     Case 6 of medicaid_medically_needy_uses_couple_standard.yaml.
+- id: us-mn:marriage-credit-income-minimums
+  program: income-tax
+  years:
+    from: 2021
+    to: 2026
+    type: tax
+  question: Do the Schedule M1MA income floors eliminate a positive credit under the statutory calculation?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subds. 2 and 3
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675
+  - kind: form
+    citation: 2021 Schedule M1MA, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_21.pdf#page=1
+  - kind: form
+    citation: 2025 Schedule M1MA, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ma-25.pdf#page=1
+  - kind: form
+    citation: 2026 Schedule M1MA final draft, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1ma-26.pdf#page=1
+  readings:
+    statute: A married couple filing jointly may claim the positive difference between joint tax and the two hypothetical
+      single taxes. The commissioner publishes a table showing the credit computed under the statute.
+    other: Schedule M1MA tells joint filers to stop if they are below either the lesser-earner or joint taxable income floor.
+  example: In 2026, $48,900 of joint taxable income split evenly between the spouses produces a $2.90 credit under the
+    statute. Schedule M1MA stops the calculation because the joint taxable income is below $49,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/mn_marriage_credit.py
+    prs: []
+  state: ruled
 - id: us-mn:k12-subtraction-grade-cap-default
   program: income-tax
   years:
@@ -12519,24 +12598,25 @@ candidates:
   sources:
   - kind: statute
     citation: NMSA 7-2-5.9(A)
-    url: null
-  - kind: form
-    citation: PIT-ADJ line 18
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=41
+  - kind: statute
+    citation: NMSA 7-2-2(I)
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=18
+  - kind: instructions
+    citation: 2025 PIT-ADJ line 18 instructions
     url: https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf#page=5
   readings:
-    statute: The individual wording supports $3,000 per qualifying spouse.
-    other: The single form line directs entering $3,000 for the return.
-  example: Two qualifying spouses receive $6,000 under the per-person reading versus $3,000 under the form reading.
+    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses.
+    other: The instructions direct an eligible return to enter $3,000 on line 18.
+  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_medical_expense_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10047
   state: ruled
-  note: 'PE-US follows the form: a return gets one $3,000 exemption however many filers are 65 or older (nm_medical_expense_exemption.py).
-    An October 2026 ruling accepted $3,000 per return; the statute-first rule requires a change if the per-person
-    reading is confirmed. Verify whether the single line actually caps entitlement.'
+  note: PE-US counts each qualifying payer when all filers aged 65 or older report their own qualifying payments. For incomplete or aggregate-only reporting it retains the single-exemption calculation based on the return subtotal.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:
