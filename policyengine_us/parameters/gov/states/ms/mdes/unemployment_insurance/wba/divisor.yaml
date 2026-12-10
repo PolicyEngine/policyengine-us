@@ -2,9 +2,14 @@ description: Mississippi divides high quarter wages by this number to compute th
 
 values:
   # Miss. Code Ann. § 71-5-503 sets the weekly benefit amount at one-twenty-sixth
-  # of high-quarter wages. The MDES benefit chart revised July 2009 (UI-505.A,
-  # R-7/2009) divides by 26, so the value is dated from July 1, 2009.
-  2009-07-01: 26
+  # of high-quarter wages, computed to the next lower dollar. 1998 HB 771 (in
+  # force July 1, 1998) already applies 1/26 "for a benefit year effective on or
+  # after October 1, 1983", rounded down, and 1/26 rounded up to earlier benefit
+  # years; 2001 HB 700 dropped the pre-1983 clause. The value is dated October 1,
+  # 1983, the start of the rounded-down rule ms_ui_weekly_benefit_amount
+  # implements, not the date 1/26 was enacted, which is unverified. The MDES
+  # chart revised July 2009 (UI-505.A, R-7/2009) uses the same divisor.
+  1983-10-01: 26
 
 metadata:
   unit: /1
@@ -13,6 +18,10 @@ metadata:
   reference:
     - title: Miss. Code Ann. § 71-5-503, Mississippi Employment Security Law (MDES compilation)
       href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=84
+    - title: 1998 Miss. Laws, House Bill 771 (as sent to Governor), amending § 71-5-503
+      href: https://billstatus.lbo.ms.gov/documents/ZG9jdW1lbnRzLzE5OTgvSEIvMDcwMC0wNzk5L0hCMDc3MVNHLmh0bQ
+    - title: 2001 Miss. Laws, House Bill 700 (as sent to Governor), amending § 71-5-503, page 1
+      href: https://billstatus.ls.state.ms.us/documents/2001/pdf/HB/0700-0799/HB0700SG.pdf#page=1
     - title: MDES Benefit Eligibility Requirements
       href: https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/
     - title: MDES Table of Weekly Benefit Amounts and Maximum Amounts, form UI-505.A (R-7/2009)

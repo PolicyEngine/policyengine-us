@@ -11,6 +11,7 @@ class ms_ui_weekly_benefit_amount(Variable):
     reference = (
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=84",
         "https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf#page=1",
+        "https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf#page=2",
     )
 
     def formula(person, period, parameters):

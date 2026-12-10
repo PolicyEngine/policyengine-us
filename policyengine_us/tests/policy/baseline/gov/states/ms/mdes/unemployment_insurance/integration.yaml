@@ -43,7 +43,7 @@
         age: 40
         ms_ui_high_quarter_wages: 3_900
         ms_ui_base_period_wages: 12_000
-        ms_ui_quarters_with_wages: 3
+        ms_ui_quarters_with_wages: 4
         ms_ui_gross_weekly_earnings: 120
         weeks_unemployed: 30
       person2:
@@ -68,7 +68,8 @@
       person1:
         # WBA = floor($3,900 / 26) = $150.
         ms_ui_weekly_benefit_amount: 150
-        # BPW $12,000 >= 40 x $150 = $6,000; HQW >= $780; 3 quarters -> eligible.
+        # BPW $12,000 >= 40 x $150 = $6,000; HQW >= $780; 4 quarters ($8,100
+        # over three quarters of at most $3,900 each) -> eligible.
         ms_ui_monetarily_eligible: true
         # MBA = floor(min(26 x $150 = $3,900, $12,000 / 3 = $4,000)) = $3,900.
         ms_ui_maximum_benefit_amount: 3_900
@@ -152,7 +153,7 @@
         ms_ui_monetarily_eligible: false
         ms_ui: 0
 
-- name: Case 5, the same wages outside Mississippi give no Mississippi benefit.
+- name: Case 5, the model computes Mississippi UI only for households in Mississippi.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -171,6 +172,10 @@
   output:
     people:
       person1:
-        # ms_ui_monetarily_eligible is defined only for Mississippi -> false -> $0.
+        # The model gates Mississippi UI on residence: ms_ui_monetarily_eligible
+        # is defined only for Mississippi households -> false -> $0. Liable-state
+        # (interstate) claims are not modeled; MDES lets a resident of another
+        # state whose base-period wages were earned in Mississippi file an
+        # interstate claim against Mississippi.
         ms_ui_monetarily_eligible: false
         ms_ui: 0

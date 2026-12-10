@@ -4,7 +4,9 @@
 #   wages in at least 2 base-period quarters;
 #   high-quarter wages >= 26 x $30 minimum WBA = $780.
 # Qualifying amounts cited as "chart" come from column C of MDES form
-# UI-505.A (R-7/2009), https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf.
+# UI-505.A (R-7/2009), https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf
+# (file page 1 for weekly benefit amounts of $30-$123, file page 2 for
+# $124-$235).
 
 - name: Case 1, minimum claimant exactly at every threshold.
   period: 2026
@@ -54,7 +56,7 @@
     people:
       person1:
         ms_ui_high_quarter_wages: 779
-        ms_ui_base_period_wages: 5_000
+        ms_ui_base_period_wages: 3_000
         ms_ui_quarters_with_wages: 4
     households:
       household:
@@ -63,6 +65,7 @@
   output:
     people:
       person1:
+        # Four quarters of at most $779 total at most $3,116, so BPW $3,000 fits.
         # HQW $779 < 26 x $30 = $780 -> ineligible (WBA computes to $29 < $30 -> 0).
         ms_ui_weekly_benefit_amount: 0
         ms_ui_monetarily_eligible: false

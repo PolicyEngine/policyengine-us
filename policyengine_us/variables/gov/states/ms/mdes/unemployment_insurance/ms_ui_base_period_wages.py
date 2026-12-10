@@ -19,6 +19,7 @@ class ms_ui_base_period_wages(Variable):
     default_value = 0
     defined_for = StateCode.MS
     reference = (
-        # PDF pages 9, 86, 88
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=9",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=86",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88",
     )

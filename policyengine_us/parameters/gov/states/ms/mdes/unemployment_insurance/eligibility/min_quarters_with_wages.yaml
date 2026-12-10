@@ -2,7 +2,11 @@ description: Mississippi requires wages in at least this many base period quarte
 
 values:
   # Miss. Code Ann. § 71-5-511(e) requires wages "during at least two (2)
-  # quarters of his base period" for benefit years beginning after July 1, 1982.
+  # quarters of his base period" both "For weeks beginning on or before July 1,
+  # 1982" and "For benefit years beginning after July 1, 1982", so the test
+  # predates that transition and its original effective date is unverified.
+  # July 2, 1982 marks the start of model coverage, aligned with the other
+  # § 71-5-511(e) parameters.
   1982-07-02: 2
 
 metadata:

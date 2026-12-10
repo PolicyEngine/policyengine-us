@@ -223,7 +223,9 @@
   output:
     people:
       person1:
-        # Weekly payable = $100 - ($140 - $40) = $0 -> $0 x 19 = $0.
+        # Earnings of $140 are not less than the WBA plus $40, so none of these
+        # weeks qualifies for waiting-week credit or payment (§ 71-5-505(1)):
+        # weekly payable = $100 - ($140 - $40) = $0, and ms_ui = $0.
         ms_ui_weekly_payable: 0
         ms_ui: 0
 

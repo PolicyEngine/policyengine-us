@@ -2,14 +2,19 @@ from policyengine_us.model_api import *
 
 
 class ms_ui_monetarily_eligible(Variable):
+    """Monetary eligibility under Miss. Code Ann. § 71-5-511(e). Computed only
+    for Mississippi residents: the model treats residence as the liable state,
+    and liable-state (interstate) claims are not modeled (see ms_ui).
+    """
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for Mississippi Unemployment Insurance"
     definition_period = YEAR
     defined_for = StateCode.MS
     reference = (
-        # PDF pages 84, 88
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=84",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88",
         "https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/",
     )
 

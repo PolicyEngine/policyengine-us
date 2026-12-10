@@ -20,6 +20,7 @@ class ms_ui_high_quarter_wages(Variable):
     default_value = 0
     defined_for = StateCode.MS
     reference = (
-        # PDF pages 9, 84, 88
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=9",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=84",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88",
     )

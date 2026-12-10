@@ -12,21 +12,54 @@ class ms_ui(Variable):
     amount and one-third of base-period wages). Mississippi has no dependents'
     allowance and no unemployment-rate duration schedule.
 
-    Not modeled: alternate or extended base periods (§ 71-5-11 A defines only
-    the regular base period); the annual § 71-5-503 computation of 60% of the
-    state average weekly wage (the $235 ceiling for benefit years beginning on
-    or after July 1, 2009 is used, the maximum MDES publishes); non-monetary
-    eligibility under § 71-5-511(a)-(c) (registration, reemployment services,
-    able, available and actively seeking work); the § 71-5-511(f) second
-    benefit year requalification (8 times the prior weekly benefit amount);
-    the § 71-5-505(2) waiver of the waiting week after a presidential major
-    disaster declaration; § 71-5-513 disqualifications; offsets, including the
-    § 71-5-513 A(6) pension offset; the § 71-5-509 seasonal-worker rules; the
-    § 71-5-11 Q(1) full-time-work test for part-total weeks (claimed weeks are
-    assumed to be weeks of less than full-time work); combined-wage and
-    interstate claims; Extended Benefits, training extensions and work
-    sharing. The calendar year is treated as one benefit year, with the
-    weekly benefit amount fixed for that year (§ 71-5-503).
+    One claim per year: each set of inputs describes one claim whose benefit
+    year (§ 71-5-11 B: from the first day of the week of the valid claim to
+    the day before the same day of the same month in the next calendar year)
+    the simulated calendar year covers. The claim starts from the full
+    § 71-5-507 maximum benefit amount, with the weekly benefit amount fixed for
+    the benefit year (§ 71-5-503). A balance, prior payments or a served
+    waiting week carried across January 1 is not modeled: a claim that spans
+    two calendar years is computed as if each year began a new benefit year,
+    so year-by-year runs charge a second waiting week and can pay more than
+    the § 71-5-507 total for one benefit year.
+
+    weeks_unemployed counts weeks of unemployment as § 71-5-11 Q(1) defines
+    them: weeks with no services and no wages, and weeks of less than
+    full-time work with wages below the weekly benefit amount plus $40 (the
+    amount as adjusted in § 71-5-505). The earnings input describes one
+    representative week of that unemployment, applied to every claimed week,
+    so the waiting week and each paid week carry the same earnings; claims
+    whose weeks have different earnings are not modeled. MDES Regulation
+    313.00 would also count a full-time week with wages below that amount;
+    see the source-conflict candidate us-ms:ui-part-total-unemployment-hours.
+
+    Parameters are read on January 1 of the simulated year. Each value is
+    dated at its effective date where a source confirms one, or otherwise at
+    the start of model coverage, as its file's comment says; a change
+    effective mid-year (such as the $235 maximum for benefit years beginning
+    on or after July 1, 2009) applies from the next year's run.
+
+    Not modeled: the alternate base period MDES describes in its Rapid
+    Response guide and extended base periods (§ 71-5-11 A defines only the
+    standard base period); benefit-year boundaries within the calendar year
+    (§ 71-5-11 B's anniversary rule, Regulation 314.00's claim-week rule and
+    the "52 consecutive weeks" in MDES's FAQ); the annual § 71-5-503
+    computation of 60% of the state average weekly wage (the $235 ceiling for
+    benefit years beginning on or after July 1, 2009 is used, the maximum MDES
+    publishes); non-monetary eligibility under § 71-5-511(a)-(c)
+    (registration, reemployment services, able, available and actively
+    seeking work); the § 71-5-511(f) second benefit year requalification (8
+    times the prior weekly benefit amount); the § 71-5-505(2) waiver of the
+    waiting week after a presidential major disaster declaration and other
+    emergency (COVID-era) waivers; § 71-5-513 disqualifications; offsets,
+    including the § 71-5-513 A(6) pension offset; the § 71-5-509
+    seasonal-worker rules; combined-wage claims; liable-state (interstate)
+    claims, since the model computes Mississippi UI only for Mississippi
+    residents and so misses a nonresident's claim against Mississippi (MDES
+    Interstate Claims; Regulation 318.00) and applies Mississippi rules to a
+    resident whose base-period wages were earned in another state; Extended
+    Benefits, federal emergency programs, training extensions and work
+    sharing.
 
     Microsim limitation: the wage inputs (high-quarter wages, base-period
     wages, quarters with wages and gross weekly earnings) default to 0 and are
@@ -41,9 +74,14 @@ class ms_ui(Variable):
     definition_period = YEAR
     defined_for = "ms_ui_monetarily_eligible"
     reference = (
-        # PDF pages 84-88
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=9",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=21",
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=84",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=86",
+        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88",
         "https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/",
+        "https://mdes.ms.gov/unemployment-claims/claims-information/interstate-claims/",
         "https://mdes.ms.gov/unemployment-faqs/",
     )
 
@@ -51,6 +89,7 @@ class ms_ui(Variable):
         p = parameters(period).gov.states.ms.mdes.unemployment_insurance
         weekly_payable = person("ms_ui_weekly_payable", period)
         maximum_benefit_amount = person("ms_ui_maximum_benefit_amount", period)
+        # Candidate: us-ms:ui-part-total-unemployment-hours
         weeks_unemployed = person("weeks_unemployed", period)
         # § 71-5-505(1) and § 71-5-511(d): one unpaid waiting week.
         weeks_paid = max_(weeks_unemployed - p.waiting_weeks, 0)

@@ -3,7 +3,8 @@
 # computes below the $30 minimum entitles the individual to no benefits (0).
 # Rows cited as "chart" come from the MDES Table of Weekly Benefit Amounts and
 # Maximum Amounts, form UI-505.A (R-7/2009),
-# https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf (column A -> column B).
+# https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf (column A -> column B;
+# file page 1 has the $30-$123 rows, file page 2 the $124-$235 rows).
 
 - name: Case 1, high-quarter wages one dollar below $780 compute below the minimum.
   period: 2026
