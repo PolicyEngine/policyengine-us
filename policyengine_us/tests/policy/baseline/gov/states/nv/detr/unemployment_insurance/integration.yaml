@@ -173,7 +173,7 @@
       person1:
         # $50,000 >= 1.5 x $13,000 = $19,500 -> eligible.
         nv_ui_monetarily_eligible: true
-        # WBA = $13,000 / 25 = $520. Nevada pays no dependents' allowance.
+        # WBA = $13,000 / 25 = $520. No NRS 612 section sets a dependents' allowance.
         nv_ui_weekly_benefit_amount: 520
         # MBA = min(26 x $520 = $13,520, $50,000 / 3 = $16,666.67) = $13,520.
         nv_ui_maximum_benefit_amount: 13_520

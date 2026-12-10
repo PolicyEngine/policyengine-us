@@ -82,8 +82,10 @@ class nv_ui(Variable):
     the initial payment is made. No $400 high quarter wage minimum is
     applied: DETR's claimant handbook lists one for the three-quarter route
     and DOL's Significant Provisions for both routes, but NRS 612.375 has
-    none, and the $16 weekly floor of NRS 612.340(1) applies instead. NRS 612
-    has no dependents' allowance for regular benefits.
+    none, and the $16 weekly floor of NRS 612.340(1) applies instead. No NRS
+    612 section sets a dependents' allowance for regular benefits, though NRS
+    612.185(1) refers to an augmented weekly benefit amount for persons with
+    dependents.
 
     Microsim limitation: the wage and quarter inputs feeding this program
     (high quarter wages, base period wages, quarters with wages and weekly
@@ -109,8 +111,8 @@ class nv_ui(Variable):
         p = parameters(period).gov.states.nv.detr.unemployment_insurance.duration
         weekly_payable = person("nv_ui_weekly_payable", period)
         maximum_benefit_amount = person("nv_ui_maximum_benefit_amount", period)
-        weeks_claimed = person("weeks_unemployed", period)
-        # Nevada charges no waiting week, so every claimed week within the
-        # benefit year is paid until the maximum benefit amount runs out.
-        weeks_paid = clip(weeks_claimed, 0, p.benefit_year_weeks)
+        weeks_unemployed = person("weeks_unemployed", period)
+        # Nevada charges no waiting week, so every week of unemployment within
+        # the benefit year is paid until the maximum benefit amount runs out.
+        weeks_paid = clip(weeks_unemployed, 0, p.benefit_year_weeks)
         return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
