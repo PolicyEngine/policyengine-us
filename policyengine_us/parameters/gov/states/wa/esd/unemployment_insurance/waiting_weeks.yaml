@@ -1,0 +1,18 @@
+description: Washington requires this many unpaid waiting weeks before benefits are payable under the Unemployment Insurance program.
+
+values:
+  1943-06-10: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Washington UI unpaid waiting weeks
+  reference:
+    - title: "RCW 50.20.010(1)(d)"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.20.010
+    - title: "Washington ESD, Unemployed Worker's Handbook"
+      href: https://esd.wa.gov/media/pdf/152/handbookenglish250121-en-webpdf/download#page=40
+    - title: "Laws of 1943, ch. 127, § 2"
+      href: https://leg.wa.gov/CodeReviser/documents/sessionlaw/1943c127.pdf?cite=1943+c+127+s+2#page=5
+    - title: "Washington Session Laws, 1943 explanatory notes"
+      href: https://leg.wa.gov/CodeReviser/documents/sessionlaw/1943pam1.pdf#page=2

@@ -1,0 +1,82 @@
+# RCW 50.20.010 and 50.04.030 give a one-week wait within a 52-week benefit year.
+# RCW 50.20.120(1) caps the total by the benefit-year dollar balance.
+
+# The ESD handbook's example gives John no first-week payment, then his
+# first payment for the following week if eligible.
+# https://esd.wa.gov/media/pdf/152/en-unemployed-workers-handbookpdf/download#page=24
+# The sole claimed week is the unpaid waiting week: (1 − 1) × $400 = $0.
+- name: Only the waiting week is claimed
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_payable: 400
+        wa_ui_maximum_benefit_amount: 10_400
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui: 0
+
+# Two claimed weeks less one waiting week leave (2 − 1) × $400 = $400.
+- name: The second claimed week is payable
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_payable: 400
+        wa_ui_maximum_benefit_amount: 10_400
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui: 400
+
+# min((26 − 1) × $404, $10,000) = min($10,100, $10,000) = $10,000.
+- name: The last paid week draws only the remaining dollar balance
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_payable: 404
+        wa_ui_maximum_benefit_amount: 10_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui: 10_000
+
+# The 52-week benefit year minus its waiting week allows 51 payments.
+# min(51 × $200, $10,400) = $10,200, including more than 26 partial payments.
+- name: A continuing partial claim ends at the ordinary benefit-year limit
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_payable: 200
+        wa_ui_maximum_benefit_amount: 10_400
+        weeks_unemployed: 53
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui: 10_200
