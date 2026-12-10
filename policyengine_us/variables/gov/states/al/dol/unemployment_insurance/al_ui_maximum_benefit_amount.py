@@ -17,10 +17,8 @@ class al_ui_maximum_benefit_amount(Variable):
     # amount is the lesser of max-weeks x WBA and one-fourth of base-period
     # wages. It is the "total amount of benefits" payable in the benefit year,
     # so al_ui caps the dollar total at this amount rather than capping the
-    # number of weeks paid. This encoding follows the USDOL Comparison of State
-    # UI Laws, which is authoritative over the BRR handbook's simplified gloss;
-    # where the two disagree the statute/USDOL reading governs and should not
-    # be "corrected" to match the handbook.
+    # number of weeks paid. The statute governs; the USDOL Comparison of State
+    # UI Laws and the BRR handbook only summarize it.
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance
@@ -29,9 +27,8 @@ class al_ui_maximum_benefit_amount(Variable):
         base_period_wages = person("al_ui_base_period_wages", period)
         weeks_cap = max_weeks * wba
         bpw_cap = p.mba.bpw_fraction * base_period_wages
-        # np.round rounds to the nearest whole dollar, breaking exact .50 ties
-        # to the even dollar (banker's rounding). No statutory rounding
-        # provision for the maximum benefit amount was located (the § 25-4-72
-        # / § 25-4-73 rounding rules govern the WBA and partial benefit only);
-        # this whole-dollar rounding is a modeling convenience.
+        # § 25-4-74(a): a total amount of benefits that is not a multiple of
+        # $1 "shall be computed to the nearest multiple of one dollar ($1)".
+        # np.round breaks an exact .50 tie to the even dollar; the statute
+        # does not say how to break a tie.
         return np.round(min_(weeks_cap, bpw_cap))

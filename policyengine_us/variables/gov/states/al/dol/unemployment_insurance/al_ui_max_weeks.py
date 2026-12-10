@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class al_ui_max_weeks(Variable):
     value_type = int
     entity = Person
-    label = "Alabama UI maximum number of weeks of regular benefits"
+    label = "Alabama UI full benefit weeks in the maximum benefit amount"
     unit = "week"
     definition_period = YEAR
     reference = (

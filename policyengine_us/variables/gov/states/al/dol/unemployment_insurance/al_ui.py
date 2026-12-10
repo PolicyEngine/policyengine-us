@@ -13,6 +13,7 @@ class al_ui(Variable):
         "https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-74/",
         "https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-77/",
         "https://labor.alabama.gov/docs/guides/uc_brr.pdf#page=9",
+        "https://workforce.alabama.gov/unemployment/faq/",
     )
     defined_for = "al_ui_monetarily_eligible"
 
