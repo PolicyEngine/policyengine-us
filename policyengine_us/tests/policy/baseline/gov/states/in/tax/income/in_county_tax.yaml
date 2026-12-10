@@ -51,3 +51,76 @@
   output:
     in_county_tax: 160  # 10,000 * 1.6% (Adams County 2024 rate)
 
+# 2026 rates from the Indiana State Budget Agency certified report and DOR Notice #1.
+- name: Boone County applies the month-weighted annual rate in 2026
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: BOONE_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 1_702.50  # 100,000 * (9 * 0.017 + 3 * 0.0171) / 12 (IC 6-3.6-8-1)
+
+- name: Boone County applies the full 1.71 percent rate in 2027
+  period: 2027
+  input:
+    state_code_str: IN
+    county_str: BOONE_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 1_710
+
+- name: Carroll County uses its 2026 rate of 2.4733 percent
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: CARROLL_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 2_473.30
+
+- name: Grant County uses its 2026 rate of 2.75 percent
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: GRANT_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 2_750
+
+- name: Greene County uses its 2026 rate of 2.35 percent
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: GREENE_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 2_350
+
+- name: Howard County uses its 2026 rate of 2.35 percent
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: HOWARD_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 2_350
+
+- name: Shelby County uses its 2026 rate of 1.70 percent
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: SHELBY_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 1_700
+
+- name: Union County uses its 2026 rate of 2.75 percent
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: UNION_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 2_750
+

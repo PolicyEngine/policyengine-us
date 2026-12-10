@@ -1,4 +1,4 @@
-description: Indiana taxes adjusted gross income at these county specific tax rates.
+description: Indiana taxes adjusted gross income at these annual county tax rates.
 metadata:
   propagate_metadata_to_children: true
   period: year
@@ -7,8 +7,16 @@ metadata:
   reference:
     - title: IC 6-3.6 LOCAL INCOME TAXES
       href: https://iga.in.gov/laws/2024/ic/titles/6#6-3.6
+    - title: IC 6-3.6-8-1, annual rate when a county rate changes during the tax year
+      href: https://iga.in.gov/ic/2026/Title_6.pdf#page=1347
     - title: 2025 Indiana County Income Tax Rates and County Codes
       href: https://forms.in.gov/Download.aspx?id=16925#page=5
+    - title: "Indiana State Budget Agency 2026 Certified Local Income Tax Report #page 4-5"
+      href: https://www.in.gov/dlgf/files/2026-reports/251125-STATE-BUDGET-AGENCY-2026-Certified-Local-Income-Tax-Report.pdf#page=4
+    - title: Indiana DOR Departmental Notice #1, county rates effective October 1, 2026
+      href: https://www.in.gov/dor/files/dn01.pdf#page=5
+    - title: Indiana State Budget Agency CY 2027 County Informational Report, Boone County
+      href: https://www.in.gov/sba/files/CY-2027-County-Informational-Report-10.01.2026.pdf#page=11
 
 ADAMS_COUNTY_IN:
   2021-01-01: 0.01624
@@ -28,10 +36,15 @@ BOONE_COUNTY_IN:
   2021-01-01: 0.015
   2022-01-01: 0.0155
   2023-01-01: 0.017
+  # IC 6-3.6-8-1 weights rates by months in effect. DOR Notice #1 reports
+  # the October increase, so the 2026 rate is (9 × 1.70% + 3 × 1.71%) / 12.
+  2026-01-01: 0.017025
+  2027-01-01: 0.0171
 BROWN_COUNTY_IN:
   2021-01-01: 0.025234
 CARROLL_COUNTY_IN:
   2021-01-01: 0.022733
+  2026-01-01: 0.024733
 CASS_COUNTY_IN:
   2021-01-01: 0.027
   2022-01-01: 0.0295
@@ -86,9 +99,11 @@ GIBSON_COUNTY_IN:
   2025-01-01: 0.013
 GRANT_COUNTY_IN:
   2021-01-01: 0.0255
+  2026-01-01: 0.0275
 GREENE_COUNTY_IN:
   2021-01-01: 0.0195
   2023-01-01: 0.0215
+  2026-01-01: 0.0235
 HAMILTON_COUNTY_IN:
   2021-01-01: 0.011
 HANCOCK_COUNTY_IN:
@@ -105,6 +120,7 @@ HENRY_COUNTY_IN:
 HOWARD_COUNTY_IN:
   2021-01-01: 0.0175
   2024-01-01: 0.0195
+  2026-01-01: 0.0235
 HUNTINGTON_COUNTY_IN:
   2021-01-01: 0.0195
 JACKSON_COUNTY_IN:
@@ -205,6 +221,7 @@ SCOTT_COUNTY_IN:
   2021-01-01: 0.0216
 SHELBY_COUNTY_IN:
   2021-01-01: 0.016
+  2026-01-01: 0.017
 SPENCER_COUNTY_IN:
   2021-01-01: 0.008
 STARKE_COUNTY_IN:
@@ -223,6 +240,7 @@ TIPTON_COUNTY_IN:
   2021-01-01: 0.026
 UNION_COUNTY_IN:
   2021-01-01: 0.02
+  2026-01-01: 0.0275
 VANDERBURGH_COUNTY_IN:
   2021-01-01: 0.012
   2023-01-01: 0.012125
