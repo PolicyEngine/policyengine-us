@@ -34,12 +34,13 @@ class md_529_deduction(Variable):
         )
 
         # Use the aggregate estimate when the total lacks a complete contributor breakdown.
-        # The tax-unit amount is stored as float32 after summing member amounts.
+        # A sub-half-cent tolerance absorbs float32 summation differences while rejecting a
+        # reported aggregate that differs from the member breakdown by a cent.
         has_breakdown = np.isclose(
             tax_unit.sum(member_contributions),
             contributions,
             rtol=0,
-            atol=0.01,
+            atol=0.0049,
         )
         is_joint = filing_status == filing_status.possible_values.JOINT
         return where(
