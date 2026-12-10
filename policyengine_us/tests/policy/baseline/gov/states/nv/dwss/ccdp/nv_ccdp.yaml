@@ -403,3 +403,253 @@
     nv_ccdp:
       2015-09: 567.83
       2015-10: 567.83
+
+- name: A sibling outside care does not take a share of the child care bill.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+      toddler:
+        age: 2
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+      sibling:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, toddler, sibling]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      household:
+        members: [parent, toddler, sibling]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # MS 163 and 632: the toddler's $7,200 / 12 = $600 charge is below
+    # the Clark center rate cap. $18,000 / 12 = $1,500 yields a $0 copay.
+    nv_ccdp:
+      2026-01: 600
+      2026: 7_200
+
+- name: Each foster child qualifies based on their own income.
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 35
+        employment_income: 72_000
+      foster_child:
+        age: 2
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+      other_caretaker:
+        age: 35
+        employment_income: 72_000
+      foster_child_with_income:
+        age: 2
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        child_support_received: 26_400
+    spm_units:
+      zero_child_income:
+        members: [caretaker, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+      child_income_above_limit:
+        members: [other_caretaker, foster_child_with_income]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      household:
+        members: [caretaker, foster_child]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+      other_household:
+        members: [other_caretaker, foster_child_with_income]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # MS 216.4.3.1 and CC PT 06-25: $0 is within the $1,789 one-person
+    # intake limit, while $26,400 / 12 = $2,200 is above it.
+    # The units' $6,000 and $8,200 monthly incomes both exceed $2,339.
+    nv_ccdp_income_eligible: [false, false]
+    nv_ccdp_eligible: [true, false]
+    # MS 181: $0 copay. The eligible child's $7,200 / 12 = $600 charge
+    # is below the rate cap. The ineligible child receives $0.
+    nv_ccdp_copay: [0, 0]
+    nv_ccdp: [600, 0]
+
+- name: Only the foster child receives a subsidy when the household fails the income test.
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 35
+        employment_income: 72_000
+      foster_child:
+        age: 2
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        childcare_hours_per_week: 40
+      caretakers_child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+    spm_units:
+      spm_unit:
+        members: [caretaker, foster_child, caretakers_child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [caretaker, foster_child, caretakers_child]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # MS 216.1 and 216.4.3.1: the unit's $6,000 monthly income exceeds the
+    # two-person traditional limit. The foster child passes on $0 of their own income.
+    # $14,400 / 12 / 2 = $600 per child in care. Pay one $600 share with no copay.
+    nv_ccdp: 600
+
+- name: Unrelated foster children use independent income limits.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, person_id: 1, employment_income: 72_000}
+      foster: {age: 2, immigration_status: CITIZEN, person_id: 2, parent_1_id: 90, is_in_foster_care: true, social_security: 18_000}
+      other: {age: 4, immigration_status: CITIZEN, person_id: 3, parent_1_id: 91, is_in_foster_care: true, social_security: 18_000}
+    spm_units:
+      unit: {members: [adult, foster, other], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [adult, foster, other], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Each unrelated child has $18,000 / 12 = $1,500 < $1,789 and a $600 bill.
+    nv_ccdp: 1200
+
+- name: A foster placement does not increase the ordinary household limit.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 28_800}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, childcare_hours_per_week: 40}
+      own: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 40}
+    spm_units:
+      unit: {members: [adult, foster, own], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $28,800 / 12 = $2,400 > $2,339 for the traditional pair. The
+    # placement has $0 income and gets its $14,400 / 12 / 2 = $600 share.
+    nv_ccdp: 600
+
+- name: The ordinary care group owes its copay alongside an exempt foster placement.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 24_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, childcare_hours_per_week: 40}
+      own: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 40}
+    spm_units:
+      unit: {members: [adult, foster, own], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $24,000 / 12 = $2,000 falls in the traditional two-person $90 band.
+    # The placement is exempt. Total = $600 - $90 + $600 = $1,110.
+    nv_ccdp_copay: 90
+    nv_ccdp: 1110
+
+- name: Equal explicit charges stay with each child even if hours are missing.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 18_000}
+      toddler: {age: 2, immigration_status: CITIZEN, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 9_600}
+      preschooler: {age: 4, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 9_600}
+    spm_units:
+      unit: {members: [adult, toddler, preschooler], spm_unit_pre_subsidy_childcare_expenses: 19_200}
+    households:
+      home: {members: [adult, toddler, preschooler], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Both $9,600 / 12 = $800 charges are below their caps, totaling $1,600.
+    # The reported hours for one child leave the other child's charge intact.
+    nv_ccdp: 1600
+
+- name: An itemized 18-year-old with a disability need not have a separate hours input.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 18_000}
+      toddler: {age: 2, immigration_status: CITIZEN, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 7_200}
+      dependent: {age: 18, immigration_status: CITIZEN, is_disabled: true, pre_subsidy_childcare_expenses: 7_200}
+    spm_units:
+      unit: {members: [adult, toddler, dependent]}
+    households:
+      home: {members: [adult, toddler, dependent], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Two itemized $7,200 / 12 = $600 charges both qualify, for $1,200.
+    nv_ccdp: 1200
+
+- name: A placement flag does not waive activity for either child.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, childcare_hours_per_week: 40}
+      own: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 40}
+    spm_units:
+      unit: {members: [adult, foster, own], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Both $600 shares fail the activity test. No activity waiver is approved.
+    nv_ccdp: 0
+
+- name: An approved activity waiver applies only to the foster child.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, childcare_hours_per_week: 40, nv_ccdp_protective_care_activity_waiver: true}
+      own: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 40}
+    spm_units:
+      unit: {members: [adult, foster, own], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # The $14,400 / 12 bill splits into two $600 shares. Only the
+    # foster child has an approved waiver, so only that $600 is payable.
+    nv_ccdp_eligible: true
+    nv_ccdp: 600
+
+- name: An ordinary copay cannot reduce a foster placement payment.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 24_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, pre_subsidy_childcare_expenses: 7_200}
+      own: {age: 4, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 600}
+    spm_units:
+      unit: {members: [adult, foster, own]}
+    households:
+      home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # The traditional group's $50 charge minus its $90 copay floors
+    # at zero. The placement still receives $7,200 / 12 = $600.
+    nv_ccdp: 600
+
+- name: Placement income stays out of the ordinary income test.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 24_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 26_400}
+      own: {age: 4, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [adult, foster, own], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # The ordinary pair's $2,000 is under $2,339. The foster child's $2,200
+    # is above $1,789. The ordinary payment is $600 minus the $90 copay.
+    nv_ccdp: 510
