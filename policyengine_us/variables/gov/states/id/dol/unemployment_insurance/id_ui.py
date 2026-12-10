@@ -8,8 +8,10 @@ class id_ui(Variable):
     nonmonetary eligibility; successive-benefit-year requalification;
     disqualifications; pension, severance, workers' compensation, and other
     offsets; Extended Benefits and training extensions; work sharing; varying
-    weekly earnings; benefit-year timing; ratios above 4.00; and the unresolved
-    official forecasted unemployment-rate series. There is no dependent
+    weekly earnings; benefit-year timing; ratios above 4.00; the unresolved
+    official forecasted unemployment-rate series; and quarterly changes in the
+    rate column within a benefit year under Idaho Code § 72-1367(3)(a)-(d),
+    since one rate applies to the whole year. There is no dependent
     allowance. The wage and weekly inputs default to zero and are not imputed,
     so this program is inert in dataset microsimulation runs.
     """
