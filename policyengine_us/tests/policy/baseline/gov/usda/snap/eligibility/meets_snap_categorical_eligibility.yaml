@@ -236,3 +236,67 @@
     # the family receives under current law.
     snap_allotment_before_eligibility: 245
     snap: 0
+
+# 7 CFR 273.2(j)(2)(vii)(C): no household is categorically eligible if its
+# head is disqualified for failing the work requirements of § 273.7.
+- name: A household on TANF whose head fails the general work requirement is not categorically eligible.
+  period: 2026-05
+  input:
+    people:
+      head:
+        age: 30
+        is_household_head: true
+        is_snap_work_registration_noncompliant: true
+      parent:
+        age: 70
+    spm_units:
+      spm_unit:
+        members: [head, parent]
+        receives_tanf: true
+    households:
+      household:
+        members: [head, parent]
+        state_code: TN
+  output:
+    meets_snap_categorical_eligibility: false
+
+- name: The same household is categorically eligible when its head complies.
+  period: 2026-05
+  input:
+    people:
+      head:
+        age: 30
+        is_household_head: true
+      parent:
+        age: 70
+    spm_units:
+      spm_unit:
+        members: [head, parent]
+        receives_tanf: true
+    households:
+      household:
+        members: [head, parent]
+        state_code: TN
+  output:
+    meets_snap_categorical_eligibility: true
+
+- name: A disqualified member who is not the head does not bar categorical eligibility.
+  period: 2026-05
+  input:
+    people:
+      head:
+        age: 70
+        is_household_head: true
+      member:
+        age: 30
+        is_snap_work_registration_noncompliant: true
+    spm_units:
+      spm_unit:
+        members: [head, member]
+        receives_tanf: true
+    households:
+      household:
+        members: [head, member]
+        state_code: TN
+  output:
+    meets_snap_categorical_eligibility: true
