@@ -868,3 +868,345 @@
         state_code: MN
   output:
     is_parent_for_medicaid_nfc: [false, false]
+
+# Alabama's S25 (AL 14-0005-MM1) eliminated the deprivation requirement
+# from 2014-07-01. One parent works full time (40 hours x 52 weeks) at the
+# federal minimum wage of $7.25, which Alabama does not raise; the other
+# parent cares for the children at home.
+- name: Case 16, Alabama counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 31
+        employment_income: 15_080
+      person2:
+        age: 29
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+      person4:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: AL
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Kansas's S25 (KS-14-0002-MM1, then KS-14-0021-MM1) eliminated the
+# deprivation requirement from 2014-01-01. One parent works full time at
+# Kansas's $7.25 minimum wage (2,080 x 7.25); the other parent cares for
+# the children at home.
+- name: Case 17, Kansas counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 34
+        employment_income: 15_080
+      person2:
+        age: 32
+      person3:
+        age: 3
+        is_tax_unit_dependent: true
+      person4:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KS
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Mississippi's S25 keeps deprivation but counts a two-parent household as
+# under-employed whenever its income is within the group's standard, so the
+# requirement excludes no household that passes the income test. One
+# parent works full time at the federal minimum wage of $7.25, which
+# Mississippi does not raise; the other parent cares for the children.
+- name: Case 18, Mississippi counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 27
+        employment_income: 15_080
+      person2:
+        age: 26
+      person3:
+        age: 2
+        is_tax_unit_dependent: true
+      person4:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MS
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# North Carolina's S25 (NC-13-0014-MM1) has eliminated the deprivation
+# requirement since 2014-01-01, so 2022 two-parent households qualify on
+# non-financial criteria. One parent works full time at North Carolina's
+# $7.25 minimum wage; the other parent cares for the children at home.
+- name: Case 19, North Carolina counted both married parents before its 2023 expansion.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 15_080
+      person2:
+        age: 33
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+      person4:
+        age: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: NC
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# South Carolina's S25 (SC-13-0014-MM1) eliminated the deprivation
+# requirement from 2014-01-01. One parent works full time at the federal
+# minimum wage of $7.25, which South Carolina does not raise:
+# $15,080 / $33,000 (2026 poverty guideline for four) = 45.7%, below the
+# 67% parent limit, so both parents qualify for the parent group.
+- name: Case 20, South Carolina counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 33
+        employment_income: 15_080
+      person2:
+        age: 30
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: SC
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid: [true, true, false, false]
+
+# South Dakota's S25 (SD-13-0015-MM) eliminated the deprivation
+# requirement from 2014-01-01. One parent works full time at South
+# Dakota's 2026 minimum wage of $11.85 (2,080 x 11.85); the other parent
+# cares for the children at home.
+- name: Case 21, South Dakota counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income: 24_648
+      person2:
+        age: 35
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 13
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: SD
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Tennessee's S25 (TN-14-0005-MM1, then TN-21-0010) eliminated the
+# deprivation requirement from 2014-01-01. One parent works full time at
+# the federal minimum wage of $7.25, which Tennessee does not raise; the
+# other parent cares for the children at home.
+- name: Case 22, Tennessee counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 15_080
+      person2:
+        age: 31
+      person3:
+        age: 2
+        is_tax_unit_dependent: true
+      person4:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TN
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Wisconsin's S25 (WI-13-021-MM1 through WI 14-011-MM1) eliminated the
+# deprivation requirement from 2014-01-01. One parent works full time at
+# Wisconsin's $7.25 minimum wage: $15,080 / $33,000 (2026 poverty
+# guideline for four) = 45.7%, below the 100% parent limit, so both
+# parents qualify for the parent group.
+- name: Case 23, Wisconsin counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_080
+      person2:
+        age: 34
+      person3:
+        age: 7
+        is_tax_unit_dependent: true
+      person4:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WI
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid: [true, true, false, false]
+
+# The disaster relief amendment WY-22-0002 removed Wyoming's deprivation
+# requirement from 2021-10-01, and WY-22-0004 made that permanent from
+# 2022-04-01, so the requirement no longer applies on 2022-01-01. One
+# parent works full time at the federal minimum wage of $7.25, which
+# applies over Wyoming's $5.15 state rate.
+- name: Case 24, Wyoming counts both married parents from the start of 2022.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 41
+        employment_income: 15_080
+      person2:
+        age: 37
+      person3:
+        age: 9
+        is_tax_unit_dependent: true
+      person4:
+        age: 15
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WY
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# AL 13-0021-MM1 kept the deprivation requirement from 2014-01-01 until
+# AL 14-0005-MM1 eliminated it from 2014-07-01. The parameter is read on
+# January 1, so the model applies the requirement to all of 2014. Both
+# parents work full time at the federal minimum wage of $7.25 (2,080 x
+# 7.25 each), so neither is unemployed under the 42 CFR 435.4 test of
+# under 100 hours a month.
+- name: Case 25, Alabama still required deprivation for a two-parent household in 2014.
+  period: 2014
+  input:
+    people:
+      person1:
+        age: 31
+        employment_income: 15_080
+      person2:
+        age: 29
+        employment_income: 15_080
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+      person4:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: AL
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
+
+# WY-13-0008-MM1 kept Wyoming's deprivation requirement until the disaster
+# relief amendment WY-22-0002 removed it from 2021-10-01. The parameter is
+# read on January 1, so the model applies the requirement to all of 2021.
+# Both parents work full time at the federal minimum wage of $7.25, which
+# applies over Wyoming's $5.15 state rate (2,080 x 7.25 each), so neither
+# is unemployed under the 42 CFR 435.4 test of under 100 hours a month.
+- name: Case 26, Wyoming still required deprivation for a two-parent household in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income: 15_080
+      person2:
+        age: 36
+        employment_income: 15_080
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+      person4:
+        age: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WY
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
