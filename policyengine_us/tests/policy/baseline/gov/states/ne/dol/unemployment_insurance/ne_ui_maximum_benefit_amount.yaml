@@ -1,0 +1,10 @@
+# § 48-626(3): lesser of 26 x WBA and one-third of BPW.
+- name: Base-period wage cap binds
+  period: 2026
+  input: {people: {person: {ne_ui_base_period_wages: 12000, ne_ui_high_quarter_wages: 6000}}, households: {household: {members: [person], state_code: NE}}}
+  output: {ne_ui_maximum_benefit_amount: 4000}
+  # WBA=floor-even($6,000/26)=$230; 26*$230=$5,980; $12,000/3=$4,000.
+- name: Weeks cap binds
+  period: 2026
+  input: {people: {person: {ne_ui_base_period_wages: 60000, ne_ui_high_quarter_wages: 6000}}, households: {household: {members: [person], state_code: NE}}}
+  output: {ne_ui_maximum_benefit_amount: 5980}

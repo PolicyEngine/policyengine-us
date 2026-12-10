@@ -1,0 +1,14 @@
+description: Nebraska disregards this share of the weekly benefit amount from weekly earnings under the Unemployment Insurance program.
+
+values:
+  2018-01-01: 0.25
+
+metadata:
+  unit: /1
+  period: year
+  label: Nebraska UI weekly earnings disregard share
+  reference:
+    - title: Neb. Rev. Stat. § 48-625(1)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-625
+    - title: NDOL Handbook for Unemployed Workers
+      href: https://dol.nebraska.gov/webdocs/getfile/237d2295-088b-483c-82c5-f22f3a1aae32#page=13

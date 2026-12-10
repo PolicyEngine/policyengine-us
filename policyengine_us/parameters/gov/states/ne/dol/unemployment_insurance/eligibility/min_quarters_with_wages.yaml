@@ -1,0 +1,14 @@
+description: Nebraska requires wages in at least this number of base period quarters under the Unemployment Insurance program.
+
+values:
+  2018-01-01: 2
+
+metadata:
+  unit: /1
+  period: year
+  label: Nebraska UI minimum quarters with wages
+  reference:
+    - title: Neb. Rev. Stat. § 48-627.01(1)(a)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-627.01
+    - title: NDOL eligibility frequently asked questions
+      href: https://dol.nebraska.gov/UIBenefits/Claims/FAQ/Eligibility

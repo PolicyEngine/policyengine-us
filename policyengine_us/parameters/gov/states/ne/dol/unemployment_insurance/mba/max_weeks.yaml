@@ -1,0 +1,14 @@
+description: Nebraska limits regular unemployment benefits to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2022-07-21: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Nebraska UI maximum benefit weeks
+  reference:
+    - title: Neb. Rev. Stat. § 48-626(3)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-626
+    - title: NDOL Handbook for Unemployed Workers, August 2026
+      href: https://dol.nebraska.gov/webdocs/Resources/Items/Updated%20English%20Handbook%20for%20Unemployed%20Workers.pdf#page=9

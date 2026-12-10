@@ -1,0 +1,15 @@
+description: Nebraska limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2025-01-01: 564
+  2026-01-01: 582
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Nebraska UI maximum weekly benefit amount
+  reference:
+    - title: Neb. Rev. Stat. § 48-624(1)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-624
+    - title: NDOL Handbook for Unemployed Workers, August 2026
+      href: https://dol.nebraska.gov/webdocs/Resources/Items/Updated%20English%20Handbook%20for%20Unemployed%20Workers.pdf#page=9

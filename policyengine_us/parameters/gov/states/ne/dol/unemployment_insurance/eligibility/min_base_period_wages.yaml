@@ -1,0 +1,15 @@
+description: Nebraska requires at least this amount of base period wages under the Unemployment Insurance program.
+
+values:
+  2025-01-01: 5297
+  2026-01-01: 5440
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Nebraska UI minimum base period wages
+  reference:
+    - title: Neb. Rev. Stat. § 48-627.01
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-627.01
+    - title: NDOL Handbook for Unemployed Workers, August 2026
+      href: https://dol.nebraska.gov/webdocs/Resources/Items/Updated%20English%20Handbook%20for%20Unemployed%20Workers.pdf#page=8
