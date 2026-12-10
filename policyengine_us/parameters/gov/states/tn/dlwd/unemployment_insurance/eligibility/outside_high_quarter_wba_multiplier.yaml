@@ -1,5 +1,10 @@
 description: Tennessee uses this multiple of the weekly benefit amount to determine the minimum earnings outside the highest base period quarter for monetary eligibility under the Unemployment Insurance program.
 
+# SA0415 (2021) re-enacted subsection (d), including this test, effective
+# December 1, 2023 (Section 4). That re-enactment date, not the original
+# enactment date, starts this parameter. US DOL's January 2023 Significant
+# Provisions already list the test; the original enactment date was not
+# located, so tn_ui_monetarily_eligible starts in 2026.
 values:
   2023-12-01: 6
 

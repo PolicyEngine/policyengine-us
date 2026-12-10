@@ -12,7 +12,10 @@ class tn_ui_monetarily_eligible(Variable):
         "https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=285",
     )
 
-    def formula(person, period, parameters):
+    def formula_2026(person, period, parameters):
+        # The eligibility parameters start on the December 1, 2023 date that
+        # SA0415 re-enacted § 50-7-301(d); the original enactment date was not
+        # located, so the program starts in 2026, like tn_ui.
         p = parameters(period).gov.states.tn.dlwd.unemployment_insurance.eligibility
         wba = person("tn_ui_weekly_benefit_amount", period)
         base_period_wages = person("tn_ui_base_period_wages", period)

@@ -1,6 +1,6 @@
-# Tenn. Code Ann. §§ 50-7-301(d), 50-7-302(a)(1)(E).
-# The annual model counts the waiting week, which is payable retroactively
-# following certification and eligibility for four consecutive weeks.
+# Tenn. Code Ann. §§ 50-7-301(d), 50-7-302(a)(1)(E)(ii).
+# The waiting week is payable retroactively only after the claimant is
+# certified for it and each of the three consecutive weeks that follow.
 
 # Four certified weeks including the waiting week: 4 * $175 = $700.
 - name: Waiting week paid retroactively with fourth week
@@ -14,6 +14,19 @@
     weeks_unemployed: 4
   output:
     tn_ui: 700
+
+# Three weeks, so the waiting week is never paid: (3 - 1) * $175 = $350.
+- name: Spell shorter than four weeks forfeits the waiting week
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_payable: 175
+    tn_ui_max_weeks: 12
+    tn_ui_maximum_benefit_amount: 2_100
+    weeks_unemployed: 3
+  output:
+    tn_ui: 350
 
 # Full WBA: min(20 * $325, 12 * $325) = $3,900.
 - name: Claim exceeding maximum duration

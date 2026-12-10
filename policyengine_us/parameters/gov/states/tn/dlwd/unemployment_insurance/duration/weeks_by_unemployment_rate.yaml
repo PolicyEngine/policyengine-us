@@ -1,39 +1,44 @@
 description: Tennessee provides this maximum number of weeks of regular benefits based on the state's average unemployment rate under the Unemployment Insurance program.
 
-# Each completed 0.5-percentage-point increment above 5.5% adds one week.
-# The separate cap above 9.0% starts at 9.1% because BLS reports rates
-# to one decimal place in percentage points.
+# § 50-7-301(d)(2)(A)(ii) adds one week for each 0.5-percentage-point
+# increment above 5.5%, and (d)(2)(B) caps the total at 20 weeks if the rate
+# exceeds 9%. The text does not say whether a partial increment counts.
+# This schedule counts any part of an increment, the reading under which the
+# 20-week cap takes effect exactly when the rate exceeds 9%. TDLWD's duration
+# table also uses "at or below" rate bins. Thresholds assume rates published
+# to one decimal place in percentage points, so 5.6% is the first rate above
+# 5.5%.
 brackets:
   - threshold:
       2023-12-01: 0
     amount:
       2023-12-01: 12
   - threshold:
-      2023-12-01: 0.06
+      2023-12-01: 0.056
     amount:
       2023-12-01: 13
   - threshold:
-      2023-12-01: 0.065
+      2023-12-01: 0.061
     amount:
       2023-12-01: 14
   - threshold:
-      2023-12-01: 0.07
+      2023-12-01: 0.066
     amount:
       2023-12-01: 15
   - threshold:
-      2023-12-01: 0.075
+      2023-12-01: 0.071
     amount:
       2023-12-01: 16
   - threshold:
-      2023-12-01: 0.08
+      2023-12-01: 0.076
     amount:
       2023-12-01: 17
   - threshold:
-      2023-12-01: 0.085
+      2023-12-01: 0.081
     amount:
       2023-12-01: 18
   - threshold:
-      2023-12-01: 0.09
+      2023-12-01: 0.086
     amount:
       2023-12-01: 19
   - threshold:
