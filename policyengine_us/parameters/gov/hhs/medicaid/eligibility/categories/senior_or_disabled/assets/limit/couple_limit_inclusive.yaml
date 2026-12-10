@@ -6,6 +6,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: 42 U.S.C. 1382(a)(2)(B) and (3)(A) - SSI resource standard used by Maryland under 42 CFR 435.210
+      href: https://uscode.house.gov/us/usc/t42/s1382/
     - title: Missouri Revised Statutes 208.010.2(7)
       href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
     - title: Missouri Revised Statutes 208.010.2(4) (version effective October 11, 2013 to August 28, 2016)
@@ -65,7 +67,8 @@ LA:
 MA:
   2015-01-01: false
 MD:
-  2015-01-01: false
+  # 42 U.S.C. 1382(a)(2)(B) includes combined resources equal to the SSI limit.
+  2015-01-01: true
 ME:
   2015-01-01: false
 MI:

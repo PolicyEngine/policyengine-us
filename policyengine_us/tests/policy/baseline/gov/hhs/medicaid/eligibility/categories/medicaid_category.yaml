@@ -175,19 +175,17 @@
     medicaid_category: SSI_RECIPIENT
     is_medicaid_eligible: true
 
-# Maryland covers aged, blind, or disabled people who do not receive SSI as
-# medically needy, not as categorically needy. Countable income of $10,560 a
-# year less $7,200 of other medical expenses (and any modeled Medicare Part B
-# premium) is at most $3,360, under the medically needy limit of $350 a month
-# ($4,200 a year).
-- name: Case 14, aged Marylander who does not take up SSI spends down to medically needy coverage.
+# Countable income of $12,360 exceeds the $11,928 SSI income standard
+# for Maryland's optional group. Under COMAR 10.09.24.09(C), $9,000 in
+# medical expenses brings income below the $4,200 annual medically needy limit.
+- name: Case 14, aged Marylander above the SSI income limit spends down to medically needy coverage.
   period: 2026
   input:
     age: 70
     state_code: MD
-    social_security_retirement: 10_800
+    social_security_retirement: 12_600
     takes_up_ssi_if_eligible: false
-    other_medical_expenses: 7_200
+    other_medical_expenses: 9_000
   output:
     is_optional_senior_or_disabled_for_medicaid: false
     is_medically_needy_for_medicaid: true

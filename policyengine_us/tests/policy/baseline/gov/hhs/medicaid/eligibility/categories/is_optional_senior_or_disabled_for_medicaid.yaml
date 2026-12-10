@@ -44,6 +44,76 @@
     medicaid_category: SENIOR_OR_DISABLED
     is_medicaid_eligible: true
 
+# Maryland Medicaid State Plan Attachment 2.2-A B.1 covers people who meet
+# the SSI financial requirements. After the $20 monthly general exclusion,
+# $900 monthly Social Security leaves $880, below the 2026 SSI rate of $994.
+- name: Maryland senior with qualifying income and no SSI receives optional Medicaid
+  period: 2026
+  input:
+    age: 70
+    state_code: MD
+    social_security_retirement: 10_800
+    takes_up_ssi_if_eligible: false
+  output:
+    ssi: 0
+    medicaid_optional_senior_or_disabled_countable_income: 10_560
+    medicaid_optional_senior_or_disabled_income_limit: 11_928
+    is_optional_senior_or_disabled_for_medicaid: true
+    medicaid_category: SENIOR_OR_DISABLED
+    is_medicaid_eligible: true
+
+# 42 U.S.C. 1382(a)(1) and (3)(B) include the exact income and resource
+# limits. $1,014 gross per month leaves $994 after the $20 exclusion.
+- name: Maryland senior at the SSI income and individual resource limits qualifies
+  period: 2026
+  input:
+    age: 70
+    state_code: MD
+    social_security_retirement: 12_168
+    ssi_countable_resources: 2_000
+    takes_up_ssi_if_eligible: false
+  output:
+    is_optional_senior_or_disabled_for_medicaid: true
+
+- name: Maryland senior with resources above the SSI limit fails the optional Medicaid test
+  period: 2026
+  input:
+    age: 70
+    state_code: MD
+    social_security_retirement: 10_800
+    ssi_countable_resources: 2_001
+    takes_up_ssi_if_eligible: false
+  output:
+    is_optional_senior_or_disabled_for_medicaid: false
+
+# 42 U.S.C. 1382(a)(2) and (3)(A) allow up to $3,000 in combined resources.
+# Combined monthly Social Security of $1,300 leaves $1,280 after the
+# exclusion, below the 2026 couple rate of $1,491.
+- name: Maryland seniors at the SSI couple resource limit qualify
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 10_800
+        ssi_countable_resources: 1_500
+        takes_up_ssi_if_eligible: false
+      person2:
+        age: 66
+        social_security_retirement: 4_800
+        ssi_countable_resources: 1_500
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MD
+  output:
+    medicaid_optional_senior_or_disabled_income_limit: [17_892, 17_892]
+    is_optional_senior_or_disabled_for_medicaid: [true, true]
+
 # North Dakota covers aged, blind, or disabled people who do not receive SSI
 # only as medically needy (N.D. Admin. Code 75-02-02.1-05(3)(e)).
 - name: Case 5, disabled North Dakotan who does not take up SSI is not covered by the pathway.
