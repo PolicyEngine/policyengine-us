@@ -317,3 +317,160 @@
     # the 105% band's: round(2,332 * 0.07) = 163 (weekly 37.62 per the desk
     # aid), not the 110% band's 180.
     oh_ccap_copay: 163
+
+- name: October income one dollar above the 120% band gets the 125% copay.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 30_000
+    spm_units:
+      family:
+        members: [parent, toddler]
+    households:
+      household:
+        members: [parent, toddler]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 25_968  # 2,164/month
+          max: 25_980  # 2,165/month
+  output:
+    # Procedure Letter 45, pp. 4 and 7. 2,164 x 0.0805 = 174.202.
+    # The next band tops out at 2,255. 2,255 x 0.084 = 189.42.
+    oh_ccap_copay: [174, 189]
+    # OAC 5180:6-1-10 Appendix A, p. 9. 292.15 x 52 / 12 = 1,265.98.
+    oh_ccap: [1_091.98, 1_076.98]
+
+- name: January income one dollar above the 120% band gets the 125% copay.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      toddler:
+        age:
+          2026: 2
+      child:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child]
+    households:
+      household:
+        members: [parent, toddler, child]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 31_980  # 2,665/month
+          max: 31_992  # 2,666/month
+  output:
+    # Procedure Letter 21, p. 4. 2,665 x 0.0805 = 214.5325, or 215.
+    # The next band tops out at 2,777. 2,777 x 0.084 = 233.268, or 233.
+    oh_ccap_copay: [215, 233]
+
+- name: October income one dollar above the 100% band pays a copay.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      toddler:
+        age:
+          2026: 2
+      child1:
+        age:
+          2026: 9
+      child2:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child1, child2]
+    households:
+      household:
+        members: [parent, toddler, child1, child2]
+        state_code:
+          2026: OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 33_000  # 2,750/month
+          max: 33_012  # 2,751/month
+  output:
+    # Procedure Letter 45, pp. 4 and 7. 2,750 is the waiver limit.
+    # The 105% band tops out at 2,888. 2,888 x 0.07 = 202.16, or 202.
+    oh_ccap_copay: [0, 202]
+
+- name: November copay in the 195% band rounds a half dollar up.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        employment_income:
+          2026: 51_924  # 4,327/month
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 30_000
+      child:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child]
+        oh_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, toddler, child]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+  output:
+    # Procedure Letter 45, pp. 5 and 7. 4,440 x 0.0875 = 388.50.
+    # 389 x 12 / 52 rounds to the published weekly copay of 89.77.
+    oh_ccap_copay: 389
+    # OAC 5180:6-1-10 Appendix A, p. 9. 1,265.98 - 389 = 876.98.
+    oh_ccap: 876.98
