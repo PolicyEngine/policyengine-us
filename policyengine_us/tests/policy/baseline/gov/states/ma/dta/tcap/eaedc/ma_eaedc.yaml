@@ -90,7 +90,17 @@
         members: [person1, person2]
         state_code: MA
   output:
-    ma_eaedc: 0
+    # With the work-related expense deduction counted once (106 CMR 704.270(A))
+    # rather than for both members, the TAFDC test compares $7,600 / 12 =
+    # $633.33 a month against the $629 payment standard in Jan-Sep ($688 from
+    # Oct), so the unit fails TAFDC for nine months even though the annual sum
+    # ($7,600 vs $7,725) hides it. EAEDC pays in Jan-Apr during its four-month
+    # 33% disregard window: ($1,000 - $200 - $30) x 67% - $175 + $8.33 =
+    # $349.23 net income, giving ($522 - $349.23) x 4 = $691.07 (from May net
+    # income is $603.33, above $522). Before this fix, the doubled deduction
+    # put the TAFDC test value at $433.33/month, so TAFDC paid in Jan-Apr and
+    # exceeded EAEDC.
+    ma_eaedc: 691.07
     ma_eaedc_eligible: false
     ma_eaedc_standard_assistance: 6_264
     ma_eaedc_dependent_care_deduction: 2_100
