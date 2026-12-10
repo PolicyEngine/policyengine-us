@@ -9641,6 +9641,99 @@ candidates:
     comment records the 2023 form''s "equal to or greater than" wording and says the 2024 and 2025 forms use "greater
     than" (mo_wftc_eligible.py, wftc/investment_income_limit.yaml). Confirm the documented maintainer choice''s
     date.'
+- id: us-mo:ui-alternate-wage-test
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: Does Missouri's alternate wage test require total base-period wages of at least 1.5 times the current taxable wage base, with wages in at least two quarters, or $19,500 earned during two of the four base-period quarters?
+  sources:
+  - kind: statute
+    citation: RSMo § 288.030.1(22)(b)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.030
+  - kind: statute
+    citation: RSMo § 288.036.2
+    url: https://revisor.mo.gov/main/OneSection.aspx?bid=33833&section=288.036
+  - kind: guidance
+    citation: Missouri Division of Employment Security, Taxable Wage Base (calendar years 2023 to 2027)
+    url: https://labor.mo.gov/des/employers/tax-rates
+  - kind: guidance
+    citation: Missouri Division of Employment Security, Help Topics for Unemployed Workers, Eligibility
+    url: https://labor.mo.gov/des/unemployed-workers/help-topics
+  readings:
+    statute: The alternate test covers "a worker who has been paid wages in at least two calendar quarters of such worker's base period and whose total base period wages are at least one and one-half times the maximum taxable wage base". DES publishes that wage base as $9,000 for 2026 and $8,500 for 2027, so the test needs $13,500 and $12,750.
+    other: The help topics page says "OR you must make at least $19,500 during two of the four base period quarters."
+  example: In 2026 a claimant with $13,000 in the high quarter and $500 in one other quarter fails the high-quarter test ($13,500 is less than 1.5 × $13,000). The statute's alternate test passes the claim, since $13,500 equals 1.5 × $9,000, giving a $270 weekly benefit and a $2,506.67 maximum benefit amount; the help page's $19,500 figure denies it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/taxable_wage_base.yaml
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/taxable_wage_base_multiplier.yaml
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/min_quarters_with_wages.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12109
+  state: ruled
+  note: DES's employer handbook (https://labor.mo.gov/media/21246/download#page=24) states the test as the statute does, with wages "in at least two quarters of their base period with total base period wages that equal one and one-half times the maximum taxable wage base". DES's March 2026 worker pamphlet (https://labor.mo.gov/sites/labor/files/media/pdf/2026/03/M-INF-170-11-AI_0.pdf#page=2) also uses 1.5 times the taxable wage base. $19,500 is 1.5 times $13,000, the ceiling § 288.036.2 sets on the wage base.
+- id: us-mo:ui-partial-wage-treatment
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: Does Missouri deduct a partially unemployed claimant's weekly wages with cents, or the wages rounded up to the next whole dollar?
+  sources:
+  - kind: statute
+    citation: RSMo § 288.060.3 (2011 text)
+    url: https://revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+  - kind: guidance
+    citation: Missouri Division of Employment Security, Help Topics for Unemployed Workers, Part-Time Work and Partial Benefits
+    url: https://labor.mo.gov/des/unemployed-workers/help-topics
+  - kind: calculator
+    citation: Missouri Division of Employment Security, Partial Benefits Calculator
+    url: https://labor.mo.gov/des/unemployed-workers/partial-benefit
+  readings:
+    statute: The partial benefit is "an amount equal to the difference between his or her weekly benefit amount and that part of his or her wages for such week in excess of twenty dollars or twenty percent of his or her weekly benefit amount, whichever is greater", with only the resulting benefit "reduced to the nearest lower full dollar amount". The wages keep their cents.
+    other: 'The help topics example labels the earnings line "Wages for the Week (Rounded up to the next whole dollar)", and the partial benefits calculator accepts weekly gross earnings only in whole dollars, rejecting other entries with "The value in Weekly Gross Earnings: has to be divisible by 1."'
+  example: With a $279 weekly benefit and $102.25 in earnings, the statute deducts $46.45 ($102.25 less the $55.80 disregard), leaving $232.55, paid as $232. Rounding the wages up to $103 deducts $47.20 and pays $231.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12109
+  state: ruled
+  note: DES's weekly filing FAQ (https://labor.mo.gov/faqs/knowledge-base/how-do-i-make-my-weekly-request-payment) asks claimants for the gross amount of pay, "total dollars and cents before any deductions".
+- id: us-mo:ui-benefit-year-claim-weeks
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: Can a Missouri claimant be paid for 53 weeks that begin within one benefit year, or only 52?
+  sources:
+  - kind: statute
+    citation: RSMo § 288.030.1(3)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.030
+  - kind: regulation
+    citation: 8 CSR 10-3.010(9)
+    url: https://www.sos.mo.gov/cmsimages/adrules/csr/current/8csr/8c10-3.pdf#page=3
+  - kind: guidance
+    citation: Missouri Division of Employment Security, Unemployment Terminology, Benefit Year
+    url: https://labor.mo.gov/des/unemployed-workers/terminology
+  - kind: guidance
+    citation: Missouri Division of Employment Security, Information for Workers (March 2026), page 2
+    url: https://labor.mo.gov/sites/labor/files/media/pdf/2026/03/M-INF-170-11-AI_0.pdf#page=2
+  readings:
+    statute: The benefit year is "the one-year period beginning with the first day of the first week with respect to which an insured worker first files an initial claim". After 52 full weeks at least one day of that year remains, so a 53rd week begins inside it, and the regulation says "A week of unemployment beginning in a benefit year shall be treated as having occurred wholly in that benefit year." DES's glossary agrees, defining the benefit year as "53 weeks from the Sunday before the day you filed your initial claim."
+    other: The worker pamphlet says claimants can draw benefits "until the benefit year ends (52 weeks) or they have exhausted their MBA."
+  example: A partially unemployed claimant paid $40 a week against a $4,000 maximum benefit amount who claims every week gets $2,080 over 53 weeks (52 paid weeks after the unpaid waiting week), or $2,040 if the benefit year holds 52 weeks.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/duration/max_claim_weeks.yaml
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12109
+  state: ruled
 - id: us-ms:salt-cap-state-income-tax
   program: income-tax
   years:
