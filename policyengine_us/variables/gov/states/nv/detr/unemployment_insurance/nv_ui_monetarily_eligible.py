@@ -4,7 +4,8 @@ from policyengine_us.model_api import *
 
 
 def _cent_range(amount):
-    """Lowest and highest whole cents that float32 stores as this amount.
+    """Lowest and highest whole cents that float32 stores as this amount,
+    or the cents on either side when it stores no whole cent as it.
 
     PolicyEngine Core stores every float variable as float32. Rounding a
     float32 wage to the cent recovers its exact cents below $131,072, but
@@ -24,6 +25,11 @@ def _cent_range(amount):
     # A midpoint cent belongs to this value only if float32 rounds it here.
     low = np.where((low / 100).astype(np.float32) != stored, low + 1, low)
     high = np.where((high / 100).astype(np.float32) != stored, high - 1, high)
+    # When float32 stores no whole cent as this value (an amount between two
+    # cents, such as $31,000.004), the range is the cents on either side.
+    between = low > high
+    low = np.where(between, np.floor(exact * 100), low)
+    high = np.where(between, np.ceil(exact * 100), high)
     return low.astype(np.int64), high.astype(np.int64)
 
 
