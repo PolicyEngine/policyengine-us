@@ -15,14 +15,12 @@ metadata:
     href: https://www.ksrevenue.gov/pdf/ip24.pdf#page=2
   - title: 2025 Form K-40 instructions
     href: https://www.ksrevenue.gov/pdf/ip25.pdf#page=2
-  - title: 2026 Form K-40 instructions
+  - title: "2026 Form K-40 instructions, Standard Deduction and Filing Status #page 2,6"
     href: https://www.ksrevenue.gov/pdf/ip26.pdf#page=2
   # Every booklet since 2013 says: "If your federal filing status is
   # Qualifying Widow(er) with Dependent Child, check the Head of Household box."
   - title: 2013 Form K-40 instructions, Filing Status
     href: https://www.ksrevenue.gov/pdf/ip13.pdf#page=6
-  - title: 2026 Form K-40 instructions, Filing Status
-    href: https://www.ksrevenue.gov/pdf/ip26.pdf#page=6
   - title: K.S.A. 79-32,119(c)
     href: https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html
   - title: Kansas 2022 Statute Article 32 79-32,119(c)
@@ -39,7 +37,9 @@ HEAD_OF_HOUSEHOLD:
   2021-01-01: 6_000
   2024-01-01: 6_180
 SURVIVING_SPOUSE:
-  # Kansas files a federal surviving spouse as head of household.
+  # K.S.A. 79-32,119(c) names no amount for a surviving spouse; the booklet's
+  # head of household amount fills the gap.
+  # Candidate: us-ks:surviving-spouse-head-of-household-exemption
   2013-01-01: 5_500
   2021-01-01: 6_000
   2024-01-01: 6_180

@@ -27,7 +27,7 @@ class ks_unborn_child_exemptions(Variable):
             person("age", period) < 1
         )
         # A return that can be claimed elsewhere has no (a)(3) dependents (see
-        # ks_exemptions), so it has no newborn exemption either.
+        # ks_dependent_exemptions), so it has no newborn exemption either.
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )

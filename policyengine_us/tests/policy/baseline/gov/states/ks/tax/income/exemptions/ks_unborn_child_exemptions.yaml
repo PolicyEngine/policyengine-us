@@ -1,4 +1,4 @@
-- name: 2026 joint return with a child born during the year
+- name: 2026 joint return with a child born during the year and a one-year-old
   period: 2026
   input:
     people:
@@ -8,22 +8,25 @@
         age: 30
       newborn:
         age: 0
+      one_year_old:
+        age: 1
       older_child:
         age: 4
     tax_units:
       tax_unit:
-        members: [parent1, parent2, newborn, older_child]
+        members: [parent1, parent2, newborn, one_year_old, older_child]
         filing_status: JOINT
     households:
       household:
-        members: [parent1, parent2, newborn, older_child]
+        members: [parent1, parent2, newborn, one_year_old, older_child]
         state_name: KS
   output:
     # K.S.A. 79-32,121(a)(4)(A): one extra $2,320 for the dependent born in
-    # the year.
+    # the year (age 0). The one-year-old is not under one, so it gets only the
+    # dependent exemption.
     ks_unborn_child_exemptions: 2_320
-    # $18,320 + 2 x $2,320 dependents + $2,320 newborn.
-    ks_exemptions: 25_280
+    # $18,320 + 3 x $2,320 dependents + $2,320 newborn = $27,600.
+    ks_exemptions: 27_600
 
 - name: 2024 has no exemption for a child born during the year
   period: 2024

@@ -5248,7 +5248,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_count_exemptions.py
-    - policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_dependent_exemptions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
@@ -5289,7 +5289,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_count_exemptions.py
-    - policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_personal_exemptions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
@@ -5322,7 +5322,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_exemptions.py
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_dependent_exemptions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
@@ -5458,6 +5458,54 @@ candidates:
     who does not materially participate counts as unearned income, with losses floored at zero (snap_farm_rent_income.py,
     income/sources/unearned.yaml). Verify the Kansas memo and its reported federal clearance, and identify the underlying
     statutory rule; the formula cites 7 U.S.C. 2014(d)(9) for the loss rule.'
+- id: us-ks:surviving-spouse-head-of-household-exemption
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: From 2024, does a federal surviving spouse get Kansas's additional $2,320 head of household exemption,
+    which K.S.A. 79-32,121(b)(1) limits to a head of household as defined in 26 U.S.C. § 2(b), when the K-40
+    instructions have a surviving spouse check the Head of Household box and the K-40 then adds $2,320?
+  sources:
+  - kind: statute
+    citation: K.S.A. 79-32,121(b)(1)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html
+  - kind: statute
+    citation: 26 U.S.C. § 2(b)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/2#b_1
+  - kind: instructions
+    citation: 2026 Form K-40 instructions, Filing Status, p.6
+    url: https://www.ksrevenue.gov/pdf/ip26.pdf#page=6
+  - kind: form
+    citation: 2026 Form K-40, Exemptions and Dependents, instructions booklet p.19
+    url: https://www.ksrevenue.gov/pdf/ip26.pdf#page=19
+  - kind: statute
+    citation: K.S.A. 79-32,119(c)(2)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html
+  readings:
+    statute: '79-32,121(b)(1) allows the additional exemption to "any individual filing a federal income tax return
+      under the status of head of household, as defined in 26 U.S.C. § 2(b)", and 2(b)(1) requires that the individual
+      "is not a surviving spouse (as defined in subsection (a))". A surviving spouse gets the $9,160 that
+      79-32,121(a)(2) gives "all other individuals" and no additional $2,320.'
+    other: '"If your federal filing status is Qualifying Widow(er) with Dependent Child, check the Head of Household
+      box" (p.6), and the K-40 says "If Filing Status above is Head of Household, enter $2,320" (p.19).'
+  example: A 2026 surviving spouse with one child has exemptions of $9,160 + $2,320 = $11,480 under the statute and
+    $9,160 + $2,320 + $2,320 = $13,800 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_personal_exemptions.py
+    - policyengine_us/parameters/gov/states/ks/tax/income/deductions/standard/base_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12057
+  state: ruled
+  note: Ruled statute-first under the 2026-10-19 rule in review of PR 12057 (December 2026). ks_personal_exemptions adds the $2,320 only for
+    the HEAD_OF_HOUSEHOLD filing status, and exemptions/ks_exemptions.yaml pins $11,480 for a 2026 surviving spouse
+    with one child. The same booklet line also sets the standard deduction, where the reading is a gap-fill rather
+    than a conflict. 79-32,119(c)(2) names amounts only for single individual ($3,605), married ($8,240) and head
+    of household ($6,180) filing status and none for a surviving spouse, so base_amount.yaml fills the gap with the
+    booklet's head of household amount for a surviving spouse ($6,180 from 2024, $6,000 for 2021-2023 under
+    (c)(1), and $5,500 from 2013), which every booklet since 2013 directs.
 - id: us-ky:claim-of-right-deduction-under-federal-credit
   program: income-tax
   years:
