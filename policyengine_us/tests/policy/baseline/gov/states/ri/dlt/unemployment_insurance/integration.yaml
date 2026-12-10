@@ -9,8 +9,10 @@
     weeks_unemployed: 1
   output:
     ri_ui: 0
-# 30 claimed - 1 waiting = 29; $100 earnings => $200 WBA; 29*$200=$5,800,
-# capped at MBA min(33%*$20,000=$6,600, 26*$200=$5,200) = $5,200.
+# 40 claimed - 1 waiting = 39 weeks; WBA $200, disregard floor(50% * $200)
+# = $100, so $150 earnings pays $200 - ($150 - $100) = $150 a week;
+# 39 * $150 = $5,850, capped at MBA min(33% * $20,000 = $6,600,
+# 26 * $200 = $5,200) = $5,200. A 26-week clip would give 26 * $150 = $3,900.
 - name: Partial claimant exceeds maximum weeks but is capped only by dollars
   period: 2026
   input:
@@ -18,8 +20,8 @@
     ri_ui_high_quarter_wages: 5_200
     ri_ui_second_high_quarter_wages: 5_200
     ri_ui_base_period_wages: 20_000
-    ri_ui_gross_weekly_earnings: 100
-    weeks_unemployed: 30
+    ri_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 40
   output:
     ri_ui: 5_200
 # WBA floor(.0385 * $5,200) = $200; 10 - 1 waiting = 9; 9 * $200 = $1,800.

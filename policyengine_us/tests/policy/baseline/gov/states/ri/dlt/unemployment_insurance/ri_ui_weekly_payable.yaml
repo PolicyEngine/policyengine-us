@@ -28,3 +28,25 @@
     ri_ui_gross_weekly_earnings: 300
   output:
     ri_ui_weekly_payable: 0
+# After June 30, 2029, remuneration equal to the $200 weekly rate bars
+# benefits (§ 28-42-3(26)(ii)).
+- name: Earnings at the permanent ceiling after June 2029
+  period: 2030
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+    ri_ui_gross_weekly_earnings: 200
+  output:
+    ri_ui_weekly_payable: 0
+# After June 2029 the disregard is floor(20% * $200) = $40, so $199 earnings
+# pays $200 - ($199 - $40) = $41.
+- name: Earnings just below the permanent ceiling after June 2029
+  period: 2030
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+    ri_ui_gross_weekly_earnings: 199
+  output:
+    ri_ui_weekly_payable: 41

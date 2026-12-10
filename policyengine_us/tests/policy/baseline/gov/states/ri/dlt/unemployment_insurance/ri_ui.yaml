@@ -9,8 +9,10 @@
     weeks_unemployed: 1
   output:
     ri_ui: 0
-# 30 claimed - 1 waiting = 29; $100 earnings => $200 WBA; 29*$200=$5,800,
-# capped at MBA min(33%*$20,000=$6,600, 26*$200=$5,200) = $5,200.
+# 40 claimed - 1 waiting = 39 weeks; WBA $200, disregard floor(50% * $200)
+# = $100, so $150 earnings pays $200 - ($150 - $100) = $150 a week;
+# 39 * $150 = $5,850, capped at MBA min(33% * $20,000 = $6,600,
+# 26 * $200 = $5,200) = $5,200. A 26-week clip would give 26 * $150 = $3,900.
 - name: Partial claimant exceeds maximum weeks but is capped only by dollars
   period: 2026
   input:
@@ -18,7 +20,33 @@
     ri_ui_high_quarter_wages: 5_200
     ri_ui_second_high_quarter_wages: 5_200
     ri_ui_base_period_wages: 20_000
-    ri_ui_gross_weekly_earnings: 100
-    weeks_unemployed: 30
+    ri_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 40
   output:
     ri_ui: 5_200
+# WBA $200; allowance 3 * max($15, 5% * $200 = $10) = $45. MBA min(33% *
+# $20,000 = $6,600, 26 * $200 = $5,200) = $5,200 covers $5,200 / $200 = 26
+# weeks. 30 claimed - 1 waiting = 29 weeks, but the allowance is paid only
+# for the 26 weeks with benefits payable: $5,200 + 26 * $45 = $6,370.
+- name: Dependents' allowance stops once the maximum benefit amount is used up
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 30
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3]
+    households:
+      household:
+        members: [claimant, child1, child2, child3]
+        state_code: RI
+  output:
+    ri_ui: [6_370, 0, 0, 0]

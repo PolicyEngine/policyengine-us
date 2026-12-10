@@ -1,6 +1,7 @@
 description: Rhode Island limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
-  2026-01-01: 745
+  2024-07-01: 723
+  2025-07-01: 745
   2026-07-01: 777
 metadata:
   unit: currency-USD
@@ -9,5 +10,11 @@ metadata:
   reference:
     - title: R.I. Gen. Laws § 28-44-6(a)(5)-(6)
       href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-6.htm
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2025
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2026
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2026.pdf#page=4
+    - title: RI DLT Employment Bulletin, June 2025
+      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2025-06/eb0625.pdf#page=2
     - title: RI DLT Employment Bulletin, June 2026
       href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2026-06/eb0626.pdf#page=2

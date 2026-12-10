@@ -4,12 +4,22 @@ from policyengine_us.model_api import *
 class ri_ui(Variable):
     """Annual Rhode Island regular unemployment insurance benefit.
 
+    Dependents' allowance: the model counts the tax unit's dependents under 18
+    and gives them to the tax unit head when the head is monetarily eligible,
+    otherwise to a monetarily eligible spouse, so only one claimant takes the
+    allowance for each dependent (§ 28-44-6(b)(5)).
+
     Not modeled: alternate and extended base periods; non-monetary eligibility;
     disqualifications; pension, severance, and workers' compensation offsets;
     Extended Benefits and training extensions; work sharing; lag-day benefits;
     requalification after a preceding benefit year; dependents age 18 or older
-    who cannot work because of incapacity; dependency/custody adjudication; and
-    the natural-disaster or state-of-emergency waiting-week waiver.
+    who cannot work because of incapacity; dependency/custody adjudication,
+    including a dependent who is not the receiving claimant's own child; the
+    § 28-44-7 rounding of partial-week wages up to the next dollar for weeks
+    after June 30, 2029 (whole-dollar earnings are unaffected); and the
+    natural-disaster or state-of-emergency waiting-week waiver.
+
+    Parameter values start in 2025, so periods before 2025 are not modeled.
 
     Microsimulation limitation: the wage and quarter inputs default to 0 and
     are not imputed, so this program is inert in dataset runs unless its direct
@@ -22,6 +32,7 @@ class ri_ui(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-6.htm",
         "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-9.htm",
         "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-14.htm",
     )
@@ -45,4 +56,14 @@ class ri_ui(Variable):
             0,
         )
         dependent_weekly = weekly - base_weekly
-        return min_(base_weekly * weeks, mba) + dependent_weekly * weeks
+        base_total = min_(base_weekly * weeks, mba)
+        # § 28-44-6(b)(1) pays the allowance only for weeks in which benefits
+        # are payable, so it stops once the maximum benefit amount is used up.
+        # A final partial payment counts as that fraction of a week.
+        paid_weeks = np.divide(
+            base_total,
+            base_weekly,
+            out=np.zeros_like(base_total),
+            where=base_weekly > 0,
+        )
+        return base_total + dependent_weekly * paid_weeks
