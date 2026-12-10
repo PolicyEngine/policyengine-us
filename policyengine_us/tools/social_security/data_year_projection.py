@@ -523,6 +523,16 @@ def _switch_on(simulation, period):
     return bool(parameters.gov.simulation.project_reported_social_security_retirement)
 
 
+def _last_year(period):
+    """The calendar year a period ends in, or 9999 for one that ends after
+    it. Core stores a period such as ``day:9999-12-31:2``, but its ``stop``
+    is a date past 9999, which Python cannot build."""
+    try:
+        return min(period.stop.year, date.max.year)
+    except (OverflowError, ValueError):
+        return date.max.year
+
+
 def _switched_years(simulation, period):
     """The calendar years with the projection on (as on their January 1)
     that a period touches, whatever its unit or length: twelve months from
@@ -538,7 +548,7 @@ def _switched_years(simulation, period):
     period = to_period(period)
     if period.unit == ETERNITY:
         return [period] if _switch_on(simulation, period) else []
-    last = min(period.stop.year, date.max.year)
+    last = _last_year(period)
     switched = [
         year
         for year in range(period.start.year, last + 1)
@@ -627,8 +637,9 @@ def check_dataset_input(simulation, name, period):
     for two years of a yearly amount under ``year:2023:2`` itself, so a
     public amount and its reported twin for those years form a pair. An
     override counts in every calendar year its period touches, whatever its
-    unit or length. An override for a neutralized variable, which core does
-    not store, is none. ``check_stored_at_use`` checks the same inputs again
+    unit or length. An input core ignores, for a neutralized variable or a
+    period after the variable's end, changes nothing and is not checked; a
+    neutralized override, or a neutralized twin, counts for nothing. ``check_stored_at_use`` checks the same inputs again
     as they are calculated, in a household situation too, where Stage 1 outputs
     and an override beside a data-year input raise the same way.
     """
@@ -636,6 +647,14 @@ def check_dataset_input(simulation, name, period):
         raise _projection_output(name)
     watched = _PUBLIC_TWINS + DATA_YEAR_INPUTS + (_BASE,)
     if name not in watched:
+        return
+    variable = simulation.tax_benefit_system.get_variable(name)
+    if variable.is_neutralized or (
+        variable.end is not None and to_period(period).start.date > variable.end
+    ):
+        # Core stores nothing for this input (``Holder.set_input``,
+        # ``Simulation.set_input``), so the stored inputs, checked as each
+        # was stored, stay as they were.
         return
     from policyengine_us.tools.social_security_inputs import (
         _SOURCE_BRANCH,
@@ -651,11 +670,11 @@ def check_dataset_input(simulation, name, period):
     # pending store under the keys core will store it under.
     periods[name] |= _stored_keys(simulation.get_holder(name), period)
     public, reported = _PUBLIC_TWINS
-    # Core stores no input for a neutralized variable and pays its default
-    # (``Holder.set_input``, ``Holder.get_array``), so a neutralized override
-    # is none. An abolition is dated, and is judged as the override is
-    # calculated (``check_stored_at_use``).
-    for other in (public, _BASE):
+    # Core pays a neutralized variable's default (``Holder.get_array``), so
+    # inputs stored before a reform neutralized it count for nothing, and a
+    # neutralized twin forms no pair. An abolition is dated, and is judged
+    # as the override is calculated (``check_stored_at_use``).
+    for other in watched:
         if simulation.tax_benefit_system.get_variable(other).is_neutralized:
             periods[other] = set()
     if _initial_social_security_writes.get() is None:
@@ -885,13 +904,20 @@ CALENDAR_DATE_INPUTS = (
 
 
 def _supplied_dates(values):
-    """Whether each date input holds a date: a nonempty string. None, NaN and
-    empty strings or bytes count as missing."""
+    """Whether each date input holds a date: a nonempty string, or a date
+    object, which core keeps in these object-backed holders and the levers
+    read through ``str``. None, NaN, NaT and empty strings or bytes count as
+    missing."""
 
     def supplied(value):
         if isinstance(value, bytes):
             value = value.decode()
-        return isinstance(value, str) and bool(value.strip())
+        if isinstance(value, str):
+            return bool(value.strip())
+        if isinstance(value, (date, np.datetime64)):
+            # NaT, from numpy or pandas, is the one date unequal to itself.
+            return not bool(value != value)
+        return False
 
     return np.array(
         [supplied(value) for value in np.asarray(values, dtype=object)],

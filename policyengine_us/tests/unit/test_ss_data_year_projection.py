@@ -619,8 +619,24 @@ def test_missing_dates_do_not_count_as_supplied():
         _supplied_dates,
     )
 
+    import pandas as pd
+    from datetime import date, datetime
+
     values = np.array(
-        ["1954-03-01", "", "  ", None, float("nan"), b"", b"1960-01-02"],
+        [
+            "1954-03-01",
+            "",
+            "  ",
+            None,
+            float("nan"),
+            b"",
+            b"1960-01-02",
+            date(1954, 3, 1),
+            datetime(1960, 1, 2),
+            np.datetime64("1954-03-01"),
+            np.datetime64("NaT"),
+            pd.NaT,
+        ],
         dtype=object,
     )
     assert list(_supplied_dates(values)) == [
@@ -631,7 +647,38 @@ def test_missing_dates_do_not_count_as_supplied():
         False,
         False,
         True,
+        True,
+        True,
+        True,
+        False,
+        False,
     ]
+
+
+def test_a_date_object_counts_as_a_supplied_date(switched_system):
+    """Core keeps a date object set for the household calculator's birth
+    date, and the levers read it, so it guards a fixed-age record from an
+    earlier data year as a date string does."""
+    from datetime import date
+
+    from policyengine_us import Simulation
+
+    simulation = Simulation(
+        situation={
+            "people": {"p": {"age": {2029: 70}, **DATA_YEAR_ONLY}},
+            "households": {"h": {"members": ["p"]}},
+        },
+        tax_benefit_system=switched_system,
+    )
+    simulation.set_input(
+        "ss_calculator_birth_date",
+        "eternity",
+        np.array([date(1954, 3, 1)], dtype=object),
+    )
+    with pytest.raises(ValueError, match="calendar-year input in 2029"):
+        simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2029
+        )
 
 
 def test_only_calendar_year_inputs_count_as_years_held():
@@ -1299,6 +1346,19 @@ def test_a_household_override_reaching_past_9999_pays_as_before():
     assert paid.tolist() == pytest.approx([26_000])
 
 
+def test_a_household_base_for_two_days_past_9999_pays_as_before():
+    """Core stores a base for the two days from December 31, 9999, whose end
+    is a date Python cannot build. With the switch off and no data-year
+    input, the base pays as stored, as on main."""
+    from policyengine_us import Simulation
+
+    key = "day:9999-12-31:2"
+    simulation = Simulation(situation=situation({"p": {}}))
+    simulation.set_input("social_security_retirement_base", key, np.array([26_000.0]))
+    paid = simulation.calculate("social_security_retirement_base", key)
+    assert paid.tolist() == pytest.approx([26_000])
+
+
 def test_an_abolished_multi_year_base_pays_the_default_with_the_switch_on(
     switched_system,
 ):
@@ -1362,6 +1422,56 @@ def test_a_dataset_column_for_a_neutralized_base_is_no_override(monkeypatch):
     with pytest.warns(Warning, match="neutralized"):
         simulation.set_input("social_security_retirement_base", 2029, np.array([100.0]))
     assert simulation.calculate("social_security_retirement_base", 2029).tolist() == [0]
+
+
+@pytest.mark.parametrize("twin_state", ("stored", "neutralized", "ended"))
+@pytest.mark.parametrize("public_first", (True, False))
+def test_a_twin_core_ignores_forms_no_pair_as_a_dataset_loads(
+    twin_state, public_first, switched_system, monkeypatch
+):
+    """While a dataset loads, a public amount is a final override only beside
+    its reported twin. With the switch on the pair raises in either column
+    order. Core stores nothing for a neutralized twin, or for one set for a
+    period after the variable's end, so then neither order raises."""
+    from datetime import date
+
+    from policyengine_us import Simulation
+    from policyengine_us.tools.social_security_inputs import (
+        _initial_social_security_writes,
+    )
+
+    simulation = Simulation(
+        situation=situation({"p": {}}), tax_benefit_system=switched_system
+    )
+    name = "social_security_retirement_reported"
+    twin = simulation.tax_benefit_system.get_variable(name)
+    assert simulation.get_holder(name).variable is twin
+    if twin_state == "neutralized":
+        monkeypatch.setattr(twin, "is_neutralized", True)
+    elif twin_state == "ended":
+        monkeypatch.setattr(twin, "end", date(2028, 12, 31))
+    simulation.is_over_dataset = True
+    columns = ["social_security_retirement", name]
+    if not public_first:
+        columns.reverse()
+
+    def load():
+        for column in columns:
+            if column == name and twin_state == "neutralized":
+                with pytest.warns(Warning, match="neutralized"):
+                    simulation.set_input(column, 2029, np.array([20_000.0]))
+            else:
+                simulation.set_input(column, 2029, np.array([20_000.0]))
+
+    token = _initial_social_security_writes.set({})
+    try:
+        if twin_state == "stored":
+            with pytest.raises(ValueError, match="final override"):
+                load()
+        else:
+            load()
+    finally:
+        _initial_social_security_writes.reset(token)
 
 
 @pytest.mark.parametrize("claim_months, covered", [(755, True), (756, False)])
