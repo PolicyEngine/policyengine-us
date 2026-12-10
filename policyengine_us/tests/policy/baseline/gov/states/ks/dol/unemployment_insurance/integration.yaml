@@ -1,0 +1,64 @@
+# Full Kansas households: eligibility -> WBA -> partial pay -> waiting week -> annual cap.
+- name: handbook full benefit example
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 10000
+        ks_ui_base_period_wages: 30000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 17
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_monetarily_eligible: true
+        ks_ui_weekly_benefit_amount: 425
+        ks_ui_max_weeks: 16
+        ks_ui_maximum_benefit_amount: 10000
+        ks_ui_weekly_payable: 425
+        ks_ui: 6800
+- name: partial benefit
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 9412
+        ks_ui_base_period_wages: 30000
+        ks_ui_quarters_with_wages: 2
+        ks_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_weekly_benefit_amount: 400
+        ks_ui_weekly_payable: 350
+        ks_ui: 1400
+- name: ineligible household
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 10000
+        ks_ui_base_period_wages: 12749
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_monetarily_eligible: false
+        ks_ui: 0

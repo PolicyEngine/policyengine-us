@@ -1,0 +1,14 @@
+description: Kansas currently limits regular Unemployment Insurance benefits to this many weeks.
+
+values:
+  2026-01-01: 16
+
+metadata:
+  unit: week
+  period: year
+  label: Kansas UI current maximum weeks
+  reference:
+    - title: Kansas Statutes Annotated 44-704
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+    - title: Kansas Department of Labor Claimant Handbook, K-BEN-P 500 (05-26), file pages 7-8
+      href: https://web.archive.org/web/20261012205901id_/https://www.dol.ks.gov/home/showpublisheddocument/1723/639209267075730000#page=7
