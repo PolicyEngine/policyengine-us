@@ -28,7 +28,7 @@
   output:
     dc_power_head_or_spouse_eligible: [true, true, false]
 
-- name: Case 2, spouse is pregnant.  
+- name: Case 2, pregnant assistance-unit head attends high school.
   period: 2023-01
   absolute_error_margin: 0.5
   input:
@@ -40,6 +40,10 @@
         age: 18
         is_tax_unit_spouse: true
         is_pregnant: true
+        dc_power_is_assistance_unit_head: true
+        dc_power_teen_in_school: true
+        dc_power_teen_home_living_exempt: true
+        dc_power_teen_meets_work_plan: true
       person3: 
         age: 3
         is_tax_unit_dependent: true
@@ -82,3 +86,71 @@
         state_code: DC
   output:
     dc_power_head_or_spouse_eligible: [true, false, false]
+
+- name: Pregnant teen outside secondary school is ineligible for POWER.
+  # Age 18 is below 19, but school enrollment is required.
+  # No eligibility route applies, so the $504 standard yields $0 in POWER.
+  period: 2026-01
+  input:
+    age: 18
+    is_pregnant: true
+    dc_power_is_assistance_unit_head: true
+    dc_power_teen_in_school: false
+    dc_power_teen_home_living_exempt: true
+    dc_power_teen_meets_work_plan: true
+    state_code: DC
+  output:
+    dc_power_head_or_spouse_eligible: false
+    dc_power_eligible: false
+    dc_power: 0
+
+- name: School enrollment and age 18 do not replace the certified exemption.
+  # 18 < 19, but the missing certification makes the one-person grant $0.
+  period: 2026-01
+  input:
+    age: {2026: 18}
+    is_pregnant: {2026: true}
+    is_in_secondary_school: {2026: true}
+    dc_power_is_assistance_unit_head: true
+    dc_power_teen_in_school: true
+    dc_power_teen_meets_work_plan: true
+    state_code: {2026: DC}
+  output:
+    dc_power_head_or_spouse_eligible: false
+    dc_power_eligible: false
+    dc_power: 0
+
+- name: POWER teen route requires the assistance-unit head, enrollment and plan compliance each month.
+  # Age 18 is below 19. All requirements hold in January, so $504 - $0 = $504.
+  # One of the requirements fails in each of February, March and April, yielding $0.
+  period: 2026
+  input:
+    state_code: {2026: DC}
+    age: {2026: 18}
+    is_pregnant: {2026: true}
+    is_in_secondary_school: {2026: true}
+    dc_tanf: 0
+    dc_power_teen_home_living_exempt: true
+    dc_power_is_assistance_unit_head: {2026: true, 2026-02: false}
+    dc_power_teen_meets_work_plan: {2026: true, 2026-03: false}
+    dc_power_teen_in_school: {2026: true, 2026-04: false}
+  output:
+    dc_power_head_or_spouse_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-04: false}
+    dc_power_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-04: false}
+    dc_power: {2026-01: 504, 2026-02: 0, 2026-03: 0, 2026-04: 0}
+
+- name: A pregnant assistance-unit head aged 19 is too old for the teen route.
+  # 19 is not below 19. The one-person POWER grant is $0.
+  period: 2026-01
+  input:
+    age: {2026: 19}
+    is_pregnant: {2026: true}
+    dc_power_is_assistance_unit_head: true
+    dc_power_teen_home_living_exempt: true
+    dc_power_teen_in_school: true
+    dc_power_teen_meets_work_plan: true
+    state_code: {2026: DC}
+  output:
+    dc_power_head_or_spouse_eligible: false
+    dc_power_eligible: false
+    dc_power: 0
