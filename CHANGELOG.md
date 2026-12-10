@@ -1,3 +1,10 @@
+## [2.211.0] - 2026-12-10
+
+### Added
+
+- Add Alaska unemployment insurance benefits.
+
+
 ## [2.210.2] - 2026-12-10
 
 ### Fixed
