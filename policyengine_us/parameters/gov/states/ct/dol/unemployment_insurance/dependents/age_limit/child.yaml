@@ -1,7 +1,10 @@
 description: Connecticut counts a dependent child under this age for the dependency allowance under the Unemployment Insurance program.
 
 values:
-  # Sec. 31-234: children or stepchildren "under eighteen years of age".
+  # Sec. 31-234: children or stepchildren "under eighteen years of age"
+  # (since the 1967 act). October 3, 1999, the start of the current $15
+  # allowance and 100% cap, is the model's coverage start, not the date of
+  # the rule.
   1999-10-03: 18
 
 metadata:

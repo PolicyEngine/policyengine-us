@@ -11,6 +11,13 @@ class ct_ui_weekly_payable(Variable):
     is partially unemployed only when the week's remuneration is less than one
     and one-half times the rate, rounded to the next higher dollar; at or
     above that limit no benefit is payable for the week.
+
+    § 31-229 also limits partial unemployment to "any week of less than
+    full-time work". The formula does not test hours: weeks_unemployed counts
+    only weeks of total unemployment (§ 31-228) or of partial unemployment as
+    § 31-229 defines it, so a week of full-time work is not counted whatever
+    it pays, and ct_ui_gross_weekly_earnings describes a representative week
+    of less than full-time work.
     """
 
     value_type = float

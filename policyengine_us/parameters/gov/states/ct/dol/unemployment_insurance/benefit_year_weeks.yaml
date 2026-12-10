@@ -1,0 +1,26 @@
+description: Connecticut pays benefits only for weeks within a benefit year of this many weeks under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-230(a): a benefit year "shall commence with the beginning of the
+  # week" of a valid initiating claim "and shall continue through the Saturday
+  # of the fifty-first week following the week in which it commenced", 52
+  # weeks in all (worded so since P.A. 73-78). The same subsection's proviso
+  # that no benefit year ends before the end of the third complete calendar
+  # quarter after the quarter it began in can add a 53rd week; CT DOL's
+  # employer guide says "the benefit year may be increased to 53 weeks". The
+  # model does not apply that extension. July 1, 1994, when the two-quarter
+  # benefit rate formula took effect, is the model's coverage start, not the
+  # date of the rule.
+  1994-07-01: 52
+
+metadata:
+  unit: week
+  period: year
+  label: Connecticut UI benefit year weeks
+  reference:
+    - title: Conn. Gen. Stat. § 31-230(a)
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-230
+    - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Benefit Year
+      href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+    - title: CT DOL, Employer's Guide to Unemployment Compensation (April 2026), Claimant's Benefit Year
+      href: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=26

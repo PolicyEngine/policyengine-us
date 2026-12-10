@@ -2792,19 +2792,20 @@ candidates:
     and the claimant is ineligible under CT DOL's floor ($1,000 is below 40 x $40 = $1,600) but receives $19 a week
     under the literal reading ($1,000 is at least 40 x $19 = $760).
   pe_us:
-    follows: unknown
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/ct/dol/unemployment_insurance/wba/min_amount.yaml
     - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_weekly_benefit_amount.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12139
-  state: unreviewed
-  note: PE-US applies $40 to every 2024 period, as CT DOL lists it (min_amount.yaml, dated January 1, 2024; tests
-    ct_ui_weekly_benefit_amount.yaml Case 12 and ct_ui_monetarily_eligible.yaml Cases 9 and 10). The model has no
+  state: open
+  note: PE-US applies CT DOL's calendar-year reading, $40 for every 2024 period (min_amount.yaml, dated January 1,
+    2024; tests ct_ui_weekly_benefit_amount.yaml Case 12 and ct_ui_monetarily_eligible.yaml Cases 9 and 10). CT DOL's
+    reform notice lists the change among the UI benefit changes "effective January 1, 2024". The model has no
     benefit-year start date and treats each period as a benefit year that begins on January 1 (ct_ui.py). The canon
     that reads timing rules so they can operate, and the agency's reading where the text leaves a tie, favor the
     calendar-year reading. If the literal reading held, the prior-year rate that subdivision (b)(3) adjusts for 2025
-    could also start from $15 rather than $40. No ruling has been recorded.
+    could also start from $15 rather than $40. PolicyEngine has not ruled.
 - id: us-ct:ui-nonworking-spouse-unemployed
   program: unemployment-insurance
   years:
@@ -2818,8 +2819,8 @@ candidates:
     citation: Conn. Gen. Stat. 31-234
     url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
   - kind: regulation
-    citation: Regs. Conn. State Agencies 31-222-15
-    url: https://www.law.cornell.edu/regulations/connecticut/Regs-Conn-State-Agencies-SS-31-222-15
+    citation: Regs. Conn. State Agencies 31-222-15, official eRegulations text, page 1
+    url: https://eregulations.ct.gov/eRegsPortal/Browse/getDocument?guid=%7B99EC8E8A-0D2B-4A9D-80F1-D6A758B50077%7D#page=1
   - kind: guidance
     citation: CT DOL, A Guide to Collecting Benefits in Connecticut, dependency allowance
     url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
@@ -2841,8 +2842,42 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12139
   state: unreviewed
   note: PE-US applies the regulation's definition, which section 31-234 incorporates, and does not add the guide's
-    unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The regulation took effect on October 31, 1967;
-    the years start with the guide version checked in December 2026.
+    unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The official regulation text gives "Effective
+    October 31, 1967"; the years start with the guide version checked in December 2026.
+- id: us-ct:ui-dependency-allowance-child-in-parents-place
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Connecticut pay the $15 dependency allowance for a child for whom the claimant is legal guardian or
+    acts in place of a parent, as CT DOL's benefits guide allows, or only for the claimant's children or stepchildren,
+    as Conn. Gen. Stat. 31-234 says?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. 31-234
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+  - kind: guidance
+    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, dependency allowance
+    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  readings:
+    statute: 'Section 31-234 pays the allowance "for each of such individual''s children or stepchildren" who at the
+      beginning of the benefit year were wholly or mainly supported by the individual and meet the age, student or
+      handicap test.'
+    other: 'The guide allows a claim for "a child, within the restrictions, for whom you are not the natural parent or
+      stepparent" when the claimant acts "as a legal guardian for a child, or act in the place of a mother or father"
+      and is the whole or main support of that child.'
+  example: A claimant with a $500 weekly rate who is the legal guardian and sole support of a 10-year-old niece gets
+    no allowance for her under the statute and $15 a week under the guide, $390 over 26 weeks.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12139
+  state: unreviewed
+  note: When the dependent has parent ids, PE-US counts the dependent only if an id names the tax-unit head or spouse
+    (ct_ui_dependent_allowance.yaml Case 15). A dependent without parent ids counts when younger than the older filer
+    and not marked as a filer's parent or grandparent, which includes a child in the claimant's guardianship.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:

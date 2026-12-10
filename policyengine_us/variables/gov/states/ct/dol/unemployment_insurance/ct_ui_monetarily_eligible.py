@@ -5,7 +5,15 @@ class ct_ui_monetarily_eligible(Variable):
     """Connecticut UI monetary eligibility under Conn. Gen. Stat.
     § 31-235(a)(3): base-period wages of at least forty times the total
     unemployment benefit rate, after that rate's minimum and maximum. With the
-    2026 minimum rate of $44, no claimant qualifies with less than $1,760.
+    2026 minimum rate of $44, no claimant qualifies with less than $1,760;
+    with the 2027 minimum of $45, less than $1,800.
+
+    The test applies to Connecticut residents (defined_for StateCode.CT) and
+    treats them as Connecticut claimants. Interstate claims are not modeled:
+    a nonresident whose service was localized in Connecticut
+    (§ 31-222(a)(2)) and who claims against Connecticut gets no Connecticut
+    benefit, and a resident whose claim lies against another state is still
+    tested here.
     """
 
     value_type = bool

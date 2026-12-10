@@ -3,8 +3,9 @@ description: Connecticut requires base period wages of at least this multiple of
 values:
   # Sec. 31-235(a)(3): wages paid in the base period "at least equal to forty
   # times the individual's benefit rate for total unemployment". Forty times
-  # since P.A. 73-106 and P.A. 73-671; shown from 1994-07-01, when the current
-  # two-quarter benefit rate formula took effect.
+  # since P.A. 73-106 and P.A. 73-671. July 1, 1994, when the current
+  # two-quarter benefit rate formula took effect, is the model's coverage
+  # start, not the date of the rule.
   1994-07-01: 40
 
 metadata:

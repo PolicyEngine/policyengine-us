@@ -1,6 +1,9 @@
 # Tests for the annual Connecticut UI benefit.
 # ct_ui = min(weekly payable x weeks claimed, 26 x rate)
-#         + dependency allowance x weeks in which a benefit is payable.
+#         + dependency allowance x weeks in which a benefit is payable,
+# where weeks claimed = min(weeks_unemployed, 52): § 31-230(a) runs the
+# benefit year "through the Saturday of the fifty-first week following" the
+# week of the claim, and the model does not apply the 53rd week.
 # No waiting week: chapter 567 has none, so every week claimed is payable.
 # § 31-231b caps the dollar total ("in excess of twenty-six times his or her
 # total unemployment benefit rate"), not the number of weeks paid. § 31-234
@@ -229,3 +232,28 @@
     # $1,759 < 40 x $44 = $1,760 -> not eligible -> $0.
     ct_ui_monetarily_eligible: false
     ct_ui: 0
+
+- name: Case 10, weeks beyond the 52-week benefit year are not paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 600
+        weeks_unemployed: 60
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Weekly: $600 < ceil(1.5 x $500) = $750; reduction 2/3 x $600 = $400;
+    # $500 - $400 = $100.
+    # Weeks paid: min(60, 52) = 52 (§ 31-230(a)).
+    # Annual: min($100 x 52 = $5,200, 26 x $500 = $13,000) = $5,200. Without
+    # the benefit-year limit, 60 weeks would pay $6,000.
+    ct_ui_weekly_payable: 100
+    ct_ui_maximum_benefit_amount: 13_000
+    ct_ui: 5_200

@@ -1,8 +1,8 @@
 # Integration tests for Connecticut Unemployment Insurance (ct_ui).
 # References: Conn. Gen. Stat. §§ 31-228, 31-229, 31-231a, 31-231b, 31-234,
 # 31-235; Regs., Conn. State Agencies § 31-222-15; CT DOL benefits guide,
-# Appendix C (2026 minimum $44; worked examples); CT DOL Employer's Guide
-# (April 2026), maximum $721.
+# Appendix C (2026 minimum $44; worked examples); § 31-231a(b)(4)(A) and CT
+# DOL's 2023 and 2027 rate notices, maximum $721 (frozen until October 2028).
 
 - name: Case 1, CT DOL Appendix C example claimant, 26 weeks of total unemployment.
   period: 2026

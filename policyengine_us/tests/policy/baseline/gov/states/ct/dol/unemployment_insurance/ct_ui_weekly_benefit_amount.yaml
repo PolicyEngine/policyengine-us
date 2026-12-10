@@ -1,10 +1,13 @@
 # Tests for the Connecticut UI total unemployment benefit rate.
 # Conn. Gen. Stat. § 31-231a: floor(average of the two highest base-period
 # quarters / 26), or floor(highest quarter / 26) for a construction worker,
-# held between the 2026 minimum of $44 and the maximum of $721 ($685 on
-# January 1, 2022). Earlier cases use the 2024 minimum of $40 and the 2021
-# minimum of $15 and maximum of $667.
-# Reference: CGS § 31-231a; CT DOL benefits guide, Appendix C.
+# held between the 2026 minimum of $44 and the maximum of $721. A YEAR run
+# reads the maximum in force on January 1: $667 (from October 4, 2020) in
+# 2021, $685 (from October 3, 2021) in 2022, $703 (from October 2, 2022) in
+# 2023 and $721 (from October 1, 2023) from 2024. Earlier cases use the 2024
+# minimum of $40 and the 2021 minimum of $15.
+# Reference: CGS § 31-231a; CT DOL benefits guide, Appendix C; CT DOL rate
+# notices of 2020, 2022, 2023 and 2027.
 
 - name: Case 1, CT DOL Appendix C example rounds $152.08 down to $152.
   period: 2026
@@ -96,14 +99,16 @@
   input:
     people:
       person1:
-        ct_ui_high_quarter_wages: 13_013
+        ct_ui_high_quarter_wages: 13_039
         ct_ui_second_high_quarter_wages: 13_000
     households:
       household:
         members: [person1]
         state_code: CT
   output:
-    # ($13,013 + $13,000) / 2 = $13,006.50; / 26 = $500.25 -> $500.
+    # ($13,039 + $13,000) / 2 = $13,019.50; / 26 = $500.75 -> $500 ("rounded
+    # to the next lower dollar"); rounding to the nearest dollar would give
+    # $501.
     ct_ui_weekly_benefit_amount: 500
 
 - name: Case 7, average just below the maximum rate.
@@ -187,8 +192,9 @@
         state_code: CT
   output:
     # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
-    # $685 maximum in force on January 1, 2022 (U.S. DOL Significant
-    # Provisions, January 2022; $703 only from October 2, 2022) -> $685.
+    # $685 maximum in force on January 1, 2022 (from October 3, 2021; U.S.
+    # DOL Significant Provisions, January 2022; $703 only from October 2,
+    # 2022) -> $685.
     ct_ui_weekly_benefit_amount: 685
 
 - name: Case 12, in 2024 low wages are raised to the $40 minimum.
@@ -224,7 +230,8 @@
         state_code: CT
   output:
     # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
-    # $667 maximum (U.S. DOL Significant Provisions, January 2021) -> $667.
+    # $667 maximum in force on January 1, 2021 (CT DOL: benefit years starting
+    # on or after October 4, 2020) -> $667.
     ct_ui_weekly_benefit_amount: 667
 
 - name: Case 14, in 2021 low wages are raised to the $15 minimum.
@@ -243,3 +250,40 @@
     # ($600 + $0) / 2 = $300; / 26 = $11.54 -> $11, below the $15 minimum
     # (§ 31-231a(b)(1)) -> $15.
     ct_ui_weekly_benefit_amount: 15
+
+- name: Case 15, in 2023 the cap is the $703 maximum in force on January 1.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
+    # $703 maximum in force on January 1, 2023 (from October 2, 2022) -> $703.
+    # CT DOL gives a claim effective on or after October 1, 2023 the $721
+    # maximum; a 2023 run reads January 1, so that claim gets $721 only in a
+    # 2024 run (Case 16).
+    ct_ui_weekly_benefit_amount: 703
+
+- name: Case 16, from 2024 the cap is the $721 maximum.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $730, above the $721 maximum in force on January 1, 2024 (from
+    # October 1, 2023) -> $721.
+    ct_ui_weekly_benefit_amount: 721

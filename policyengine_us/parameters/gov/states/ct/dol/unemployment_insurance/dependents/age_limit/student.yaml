@@ -4,6 +4,8 @@ values:
   # Sec. 31-234: children or stepchildren "under twenty-one years of age and in
   # full-time attendance in a secondary school, a technical school, a college,
   # or state accredited job training program" (added by P.A. 75-135).
+  # October 3, 1999, the start of the current $15 allowance and 100% cap, is
+  # the model's coverage start, not the date of the rule.
   1999-10-03: 21
 
 metadata:

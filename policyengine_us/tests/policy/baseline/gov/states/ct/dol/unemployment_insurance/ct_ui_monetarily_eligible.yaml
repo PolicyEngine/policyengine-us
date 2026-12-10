@@ -2,7 +2,8 @@
 # Conn. Gen. Stat. § 31-235(a)(3): base-period wages of at least 40 times the
 # total unemployment benefit rate. With the 2026 minimum rate of $44, the
 # smallest qualifying base period is $44 x 40 = $1,760 (CT DOL Appendix C);
-# with the 2024 minimum of $40 it is $40 x 40 = $1,600.
+# with the 2024 minimum of $40 it is $40 x 40 = $1,600; with the 2027
+# minimum of $45 it is $45 x 40 = $1,800 (CT DOL's 2027 notice).
 
 - name: Case 1, base-period wages exactly at the 2026 minimum of $1,760.
   period: 2026
@@ -183,4 +184,42 @@
     # $15 floor of § 31-231a(b)(1) instead, the rate would stay $30 and
     # $1,200 would qualify.
     ct_ui_weekly_benefit_amount: 40
+    ct_ui_monetarily_eligible: false
+
+- name: Case 11, base-period wages exactly at the 2027 minimum of $1,800.
+  period: 2027
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 800
+        ct_ui_base_period_wages: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Rate: ($1,000 + $800) / 2 = $900; / 26 = $34.62 -> $34 -> $45, the 2027
+    # minimum. Required: 40 x $45 = $1,800 (CT DOL: "increases from $1,760 to
+    # $1,800"); $1,800 >= $1,800 -> eligible.
+    ct_ui_weekly_benefit_amount: 45
+    ct_ui_monetarily_eligible: true
+
+- name: Case 12, base-period wages one dollar below the 2027 minimum.
+  period: 2027
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 799
+        ct_ui_base_period_wages: 1_799
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Rate: ($1,000 + $799) / 2 = $899.50; / 26 = $34.60 -> $34 -> $45.
+    # Required: 40 x $45 = $1,800; $1,799 < $1,800 -> not eligible. Under the
+    # 2026 minimum of $44, $1,799 would meet the $1,760 requirement.
+    ct_ui_weekly_benefit_amount: 45
     ct_ui_monetarily_eligible: false

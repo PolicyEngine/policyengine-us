@@ -3,8 +3,14 @@ description: Connecticut limits total benefits in a benefit year to this multipl
 values:
   # Sec. 31-231b: no individual shall receive benefits during a benefit year
   # commencing after September 30, 1967 "in excess of twenty-six times his or
-  # her total unemployment benefit rate". Later amendments changed only cross
-  # references.
+  # her total unemployment benefit rate" (1967 act). Until P.A. 77-426 the
+  # section also barred benefits "exceeding 75% of total earnings in base
+  # period of benefit year, including dependency allowances", per its history
+  # note, which gives no effective date for that act; the model does not
+  # carry the 75% limit, so its maximum benefit amount matches the law only
+  # after P.A. 77-426. The 1970 act, P.A. 81-17 and P.A. 16-169 changed only
+  # cross-references. The model's formulas start with the two-quarter rate on
+  # July 1, 1994 (wba/divisor.yaml).
   1967-10-01: 26
 
 metadata:
