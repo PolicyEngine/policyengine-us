@@ -89,8 +89,8 @@ simulation built from it reads the expense as a dataset simulation does.
 It uses household unemployment timing, with the same start-month input as a
 marked reload. Built with `reform=`, it raises `ValueError`, as a marked reload
 does, and so does one built from a situation that `sample_person` takes. A
-builder raises `ValueError` when replacing the situation of a simulation that
-has a baseline arm and either set of inputs comes from a dataset. Build a new
+builder raises `ValueError` when replacing the situation of either arm of a
+paired simulation if either set of inputs comes from a dataset. Build a new
 simulation for the replacement situation. Neither interface settles the
 separate API/application metadata and field-exposure contract.
 
@@ -98,9 +98,9 @@ A dataset simulation without a baseline arm can be dumped through Core's
 `dump_simulation`. The dump stores the mark as JSON true in
 `__entities__/dataset_inputs.json`. After restoring, the simulation continues
 to treat its child care expenses as reported payments. Dumping a dataset
-simulation with a baseline arm raises `ValueError` because Core restores only
-one arm. A `dump_simulation` alias captured before PolicyEngine US loads reaches
-the refusal after Core creates the destination and its `__entities__` directory.
+simulation with a baseline arm raises `ValueError` before creating any
+directories because Core restores only one arm. This guard also applies to
+Core's `dump_simulation` function imported before PolicyEngine US loads.
 Dump the baseline arm on its own for a baseline-only result, or rebuild both
 arms from the source dataset and reform.
 

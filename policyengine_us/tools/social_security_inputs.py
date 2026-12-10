@@ -768,6 +768,9 @@ def _purge_derived_arrays(simulation, public, period):
 
 
 def install_social_security_input_compatibility():
+    import inspect
+    from types import FunctionType
+
     from policyengine_core.holders import Holder
     from policyengine_core.holders import helpers
     from policyengine_core.simulations import Simulation as CoreSimulation
@@ -1132,18 +1135,23 @@ def install_social_security_input_compatibility():
                         args = (args[0], input_dict, *args[2:])
                     else:
                         kwargs = {**kwargs, "input_dict": input_dict}
-                # Core builds the arm afterward, so only an overwrite has one here.
+                # Core builds the arm afterward, so only an overwrite can
+                # already be part of a pair here.
                 overwritten = kwargs.get("simulation")
                 if overwritten is None and len(args) > 2:
                     overwritten = args[2]
                 if (
                     overwritten is not None
-                    and getattr(overwritten, "baseline", None) is not None
+                    and (
+                        getattr(overwritten, "baseline", None) is not None
+                        or is_attached_baseline_arm(overwritten)
+                    )
                     and (from_dataset or holds_dataset_inputs(overwritten))
                 ):
                     raise ValueError(
                         "A replacement involving dataset inputs does not yet "
-                        "overwrite a simulation that holds a baseline arm. "
+                        "overwrite a simulation that holds a baseline arm "
+                        "or is that attached arm. "
                         "Build a new simulation from the situation without "
                         "reform=, or overwrite one built without reform=. "
                         "See PolicyEngine/policyengine-us#11284."
@@ -1293,6 +1301,44 @@ def install_social_security_input_compatibility():
 
     original_dump_simulation = simulation_dumper.dump_simulation
 
+    # Replacing the module attribute cannot protect a function imported by
+    # name before US installs these hooks. Core has no entry-point preflight
+    # hook and creates directories before it calls _dump_entity. Keep the
+    # actual Core function's identity, but dispatch its calls through the
+    # same guard before running a copy of the original function body. Scope
+    # this to Core's known Python function shape, not arbitrary wrappers.
+    core_dump = inspect.unwrap(original_dump_simulation)
+    if (
+        isinstance(core_dump, FunctionType)
+        and core_dump.__globals__ is vars(simulation_dumper)
+        and core_dump.__closure__ is None
+        and tuple(inspect.signature(core_dump).parameters)
+        == ("simulation", "directory")
+        and all(
+            parameter.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+            for parameter in inspect.signature(core_dump).parameters.values()
+        )
+    ):
+        physical_dump = FunctionType(
+            core_dump.__code__,
+            core_dump.__globals__,
+            core_dump.__name__,
+            core_dump.__defaults__,
+        )
+        physical_dump.__kwdefaults__ = core_dump.__kwdefaults__
+
+        def guarded_core_dump(simulation, directory):
+            refuse_reform_dump(simulation)
+            return physical_dump(simulation, directory)
+
+        def dispatch_core_dump(simulation, directory):
+            # With its code installed below, globals() is Core's dumper
+            # namespace, not this module's. Do not patch filesystem APIs.
+            return globals()["_policyengine_us_guarded_dump"](simulation, directory)
+
+        simulation_dumper._policyengine_us_guarded_dump = guarded_core_dump
+        core_dump.__code__ = dispatch_core_dump.__code__
+
     @wraps(original_dump_simulation)
     def dump_simulation(simulation, directory):
         refuse_reform_dump(simulation)
@@ -1303,7 +1349,7 @@ def install_social_security_input_compatibility():
 
     @wraps(original_dump_entity)
     def dump_entity(population, directory):
-        # A caller may have imported Core's entry point before PolicyEngine US.
+        # Last defense for dump paths other than Core's supported entry point.
         refuse_reform_dump(population.simulation)
         return original_dump_entity(population, directory)
 

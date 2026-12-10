@@ -41,20 +41,23 @@ set the mark a situation carries, true or false, on the simulation they build,
 including one they overwrite.
 
 A simulation built from a marked situation, a marked reload among them,
-raises under ``reform=``. A builder refuses to overwrite a simulation holding
-an arm when either the simulation or the replacement holds dataset inputs.
+raises under ``reform=``. A builder refuses to overwrite either arm of a
+paired simulation when either the simulation or the replacement holds dataset
+inputs.
 ``export_source_inputs`` raises for a reform simulation over a dataset and for
 its branches, and its arm exports. An unmarked situation built under a reform exports and reloads
 with its overrides on the reform side alone.
 
 Subsampling keeps each arm's own inputs. A failed rebuild leaves both arms
-on their original populations. The dataset loader and subsampling refuse
-operations that would change only one arm's population. The expense formula
-checks the alignment of the populations before comparing subsidies.
-The dump wrapper rejects a dataset reform before Core creates paths, since
+on their original populations. Dataset loading, situation building and
+subsampling refuse operations that would change only one arm's population.
+The expense formula checks the alignment of the populations before comparing
+subsidies. The dump guard rejects a dataset reform before Core creates paths,
+including for aliases of Core's function imported before the US hooks, since
 Core restores a single arm.
 """
 
+import inspect
 import json
 from itertools import product
 
@@ -525,7 +528,9 @@ def test_attached_baseline_refuses_to_subsample():
     np.testing.assert_allclose(value(simulation, EXPENSE), [600, 600])
 
 
-def test_dataset_loader_refuses_to_replace_a_paired_population(monkeypatch):
+def test_dataset_and_situation_builders_refuse_to_replace_a_paired_population(
+    monkeypatch,
+):
     source = two_new_york_earners(reported=1_000)
     simulation = Simulation(dataset=source, reform=STANDARD_DEDUCTION)
     arm = simulation.baseline
@@ -534,6 +539,12 @@ def test_dataset_loader_refuses_to_replace_a_paired_population(monkeypatch):
         source.load().iloc[1:].assign(**{f"{SUBSIDY}__{YEAR}": 600}),
         time_period=YEAR,
     )
+    # The replacement situation reuses both IDs and their memberships, but
+    # pays $50 per unit instead of $100 and $200. Matching IDs alone cannot
+    # establish that the two arms still describe the same input population.
+    situation_replacement = export_source_inputs(arm)["sources"]
+    for unit in situation_replacement["spm_units"].values():
+        unit[SUBSIDY] = {str(YEAR): 50}
 
     for paired in (simulation, arm):
         populations = paired.populations
@@ -542,11 +553,21 @@ def test_dataset_loader_refuses_to_replace_a_paired_population(monkeypatch):
             with pytest.raises(ValueError, match="replace the dataset of either arm"):
                 paired.build_from_dataset()
         assert paired.populations is populations
+        for marked in (True, False):
+            situation = json.loads(json.dumps(situation_replacement))
+            if marked:
+                situation[DATASET_INPUTS] = True
+            builder = SimulationBuilder()
+            builder.default_period = str(YEAR)
+            with pytest.raises(ValueError, match=GUARD_A2):
+                builder.build_from_dict(paired.tax_benefit_system, situation, paired)
+            assert paired.populations is populations
 
     assert simulation.baseline is arm
     assert households(simulation) == households(arm) == [0, 1]
     # Both units paid $1,000 and gained $400 in aid (500 - 100 or 600 - 200).
     np.testing.assert_allclose(value(simulation, EXPENSE), [600, 600])
+    np.testing.assert_allclose(value(arm, SUBSIDY), [100, 200])
 
 
 def test_reported_child_care_refuses_misaligned_spm_populations(monkeypatch):
@@ -1040,37 +1061,36 @@ def test_a_cold_dump_refuses_a_dataset_reform_and_accepts_its_baseline(tmp_path)
         dataset=two_new_york_earners(reported=1_000), reform=STANDARD_DEDUCTION
     )
     simulation.set_input(SUBSIDY, YEAR, [500, 600])
-    for source in (simulation, simulation.get_branch("trial")):
-        directory = tmp_path / source.branch_name
-        with pytest.raises(ValueError, match="does not yet dump a reform simulation"):
-            simulation_dumper.dump_simulation(source, str(directory))
-        assert not directory.exists()
+    # unwrap follows all compatibility wrappers, including LTSS, to the
+    # actual Core function that an import before US acquired.
+    alias = inspect.unwrap(simulation_dumper.dump_simulation)
+    absent_parent = tmp_path / "absent_parent"
+    existing = tmp_path / "existing"
+    existing.mkdir()
+    sources = (simulation, simulation.get_branch("trial"))
+    for dump in (simulation_dumper.dump_simulation, alias):
+        for source in sources:
+            directory = absent_parent / source.branch_name
+            with pytest.raises(
+                ValueError, match="does not yet dump a reform simulation"
+            ):
+                dump(source, str(directory))
+            assert not absent_parent.exists()
+            with pytest.raises(
+                ValueError, match="does not yet dump a reform simulation"
+            ):
+                dump(source, str(existing))
+            assert existing.is_dir() and not list(existing.iterdir())
     np.testing.assert_allclose(value(simulation, EXPENSE), [600, 600])
 
-    directory = tmp_path / "baseline"
     arm = simulation.baseline
-    simulation_dumper.dump_simulation(arm, str(directory))
-    restored = simulation_dumper.restore_simulation(
-        str(directory), arm.tax_benefit_system
-    )
-    np.testing.assert_allclose(value(restored, EXPENSE), [1_000, 1_000])
-
-
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Core creates the destination before calling _dump_entity",
-)
-def test_a_core_dump_alias_refuses_before_creating_a_destination(tmp_path):
-    # __wrapped__ is the Core function an earlier import would capture.
-    dump = simulation_dumper.dump_simulation.__wrapped__
-    source = Simulation(
-        dataset=two_new_york_earners(reported=1_000), reform=STANDARD_DEDUCTION
-    )
-    directory = tmp_path / "dataset"
-    with pytest.raises(ValueError, match="does not yet dump a reform simulation"):
-        dump(source, str(directory))
-    assert not directory.exists()
+    for index, dump in enumerate((simulation_dumper.dump_simulation, alias)):
+        directory = tmp_path / f"baseline_{index}"
+        dump(arm, str(directory))
+        restored = simulation_dumper.restore_simulation(
+            str(directory), arm.tax_benefit_system
+        )
+        np.testing.assert_allclose(value(restored, EXPENSE), [1_000, 1_000])
 
 
 def illinois():
@@ -1263,6 +1283,42 @@ def test_paired_dc_dataset_adjusts_snap_and_hud_by_the_subsidy_change():
         assert value(arm, "hud_adjusted_income", year) == pytest.approx(
             [24_000 - 480 - paid]
         )
+
+
+def test_paired_reported_care_masks_childless_units_in_a_mixed_population():
+    family = (24_000, 0, 0, 40, 0, 5_000)
+    source = dataset(
+        states=(NEW_YORK,),
+        families=(family, family),
+        yearly_subsidies={YEAR: [0, 0]},
+        given={
+            "spm_unit_work_expenses": [0, 0],
+            "spm_unit_head_spouse_earned_cap": [24_000, 24_000],
+        },
+    )
+    # Remove the first unit's child, leaving one adult in the first unit
+    # and an adult and child in the second.
+    frame = source.load().iloc[[0, 2, 3]].copy()
+    frame["person_id"] = [0, 1, 2]
+    frame["marital_unit_id"] = [0, 1, 2]
+    frame[f"age__{YEAR}"] = [40, 40, 3]
+    simulation = Simulation(
+        dataset=Dataset.from_dataframe(frame, time_period=YEAR), reform=NoChange
+    )
+    simulation.set_input(SUBSIDY, YEAR, [0, 1_200])
+    simulation.set_input("snap_expense_counted_share", f"{YEAR}-01", [1, 1])
+    # The first unit's SPM expense preserves its $5,000 report but its shared
+    # child care expense is zero. The second unit's expense is 5,000 - 1,200 =
+    # 3,800 in both formulas, below the $24,000 earnings cap.
+    np.testing.assert_allclose(value(simulation, "childcare_expenses"), [0, 3_800])
+    np.testing.assert_allclose(value(simulation, EXPENSE), [5_000, 3_800])
+    # No adult-dependent care or proration; SNAP spreads $3,800 over 12
+    # months, which gives $316.67 for the second unit and $0 for the first.
+    np.testing.assert_allclose(
+        value(simulation, "snap_dependent_care_deduction", f"{YEAR}-01"),
+        [0, 3_800 / 12],
+        atol=TOLERANCE,
+    )
 
 
 @pytest.mark.parametrize(

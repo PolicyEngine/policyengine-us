@@ -8,6 +8,7 @@ Run it separately from country-importing tests.
 from __future__ import annotations
 
 import importlib
+import inspect
 import itertools
 import pickle
 import sys
@@ -53,6 +54,10 @@ def installed_hooks():
     global hooks
     targets = (Holder, Simulation, SimulationBuilder, helpers, simulation_dumper)
     originals = {target: dict(vars(target)) for target in targets}
+    # Unlike an ordinary attribute wrapper, the native dump entry point's
+    # guard also covers references captured before hook installation.
+    core_dump = inspect.unwrap(simulation_dumper.dump_simulation)
+    original_dump_code = core_dump.__code__
     country_modules = {
         name: module
         for name, module in sys.modules.items()
@@ -73,8 +78,9 @@ def installed_hooks():
         hooks = importlib.import_module("policyengine_us.tools.social_security_inputs")
         assert hooks.SOCIAL_SECURITY_COMPONENTS == COMPONENTS
         hooks.install_social_security_input_compatibility()
-        yield
+        yield core_dump
     finally:
+        core_dump.__code__ = original_dump_code
         for target, previous in originals.items():
             for name in set(vars(target)) - previous.keys():
                 delattr(target, name)
@@ -168,6 +174,20 @@ def fresh(inputs=None, *, enabled=True, factor=1):
     return SimulationBuilder().build_from_variables(
         make_system(enabled=enabled, factor=factor), values
     )
+
+
+def test_dump_function_captured_before_installation_is_guarded(installed_hooks, tmp_path):
+    # The fixture captures Core's actual function before it installs the US
+    # hooks (not an attribute lookup performed after installation).
+    alias = installed_hooks
+    assert alias is inspect.unwrap(simulation_dumper.dump_simulation)
+    simulation = fresh()
+    simulation._inputs_from_dataset = True
+    simulation.baseline = object()
+    destination = tmp_path / "dataset"
+    with pytest.raises(ValueError, match="does not yet dump a reform simulation"):
+        alias(simulation, str(destination))
+    assert not destination.exists()
 
 
 def fresh_without_holder_cache(mode, names, inputs=None):
