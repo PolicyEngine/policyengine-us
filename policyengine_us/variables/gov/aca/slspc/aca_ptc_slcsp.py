@@ -64,7 +64,9 @@ class aca_ptc_slcsp(Variable):
         "children ranked among themselves, so its three oldest children are "
         "charged, or, where family tiers apply, its own tier. slcsp keeps "
         "every enrollee, since everyone still buys a plan. In Vermont a "
-        "supplied pays_aca_premium selects the enrollees, as it does for slcsp."
+        "supplied pays_aca_premium selects the enrollees, as it does for slcsp, "
+        "and slcsp is reused only when neither those payers nor the "
+        "Marketplace enrollees include anyone outside the tax family."
     )
 
     def formula(tax_unit, period, parameters):
@@ -75,7 +77,12 @@ class aca_ptc_slcsp(Variable):
         if member.all():
             return tax_unit("slcsp", period)
         enrolled = coverage_family_tier_enrollees(person, period)
-        every_enrollee_covered = ~tax_unit.any(enrolled & ~member)
+        # slcsp prices the whole policy, which can differ from the coverage
+        # family whenever either set of enrollees reaches outside the tax
+        # family: Vermont's supplied payers, which slcsp counts, or the
+        # Marketplace enrollees, which a supplied slcsp may cover.
+        marketplace = person("is_aca_marketplace_enrollee", period.this_year)
+        every_enrollee_covered = ~tax_unit.any((enrolled | marketplace) & ~member)
         if every_enrollee_covered.all():
             return tax_unit("slcsp", period)
         coverage_family_benchmark = benchmark_premium(

@@ -785,3 +785,82 @@
     aca_ptc_slcsp: 15_759.96
     aca_ptc_coverage_family_premium: 6_000
     used_aca_ptc: 6_000
+
+- name: Vermont benchmark reprices an enrolled nonpayer's policy despite a supplied two-adult slcsp
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 41
+        pays_aca_premium: false
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        # The Couple premium for both enrolled adults: 1,313.33 * 2 * 12.
+        slcsp: 31_519.92
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        slcsp_age_0: 15_759.96
+  output:
+    # The enrolled adult outside the tax family is not a supplied payer, but
+    # the supplied slcsp covers both adults, so the benchmark is repriced for
+    # the covered adult: one Single premium, 1,313.33 * 12. Each family's
+    # benchmark is one Single premium, so the tax family gets half of the
+    # 12,000 premium (26 CFR 1.36B-3(h)(1)) and uses 6,000 of the 9,000 credit.
+    aca_ptc_slcsp: 15_759.96
+    aca_ptc_coverage_family_premium: 6_000
+    used_aca_ptc: 6_000
+
+- name: Vermont shared policy splits by enrollment when a tax family member is not a supplied payer
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      covered_nonpayer:
+        age: 41
+        pays_aca_premium: false
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 42
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, covered_nonpayer, other]
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, covered_nonpayer, other]
+        state_code: VT
+        slcsp_age_0: 15_759.96
+  output:
+    # The benchmark counts the one supplied payer in the tax family: one
+    # Single premium, 1,313.33 * 12. The premium splits over enrollment: two
+    # enrolled adults in the tax family (Couple, 2.00) and one outside
+    # (Single, 1.00), so the tax family gets 12,000 * 2 / 3 = 8,000 and uses
+    # 8,000 of the 9,000 credit.
+    aca_ptc_slcsp: 15_759.96
+    aca_ptc_coverage_family_premium: 8_000
+    used_aca_ptc: 8_000

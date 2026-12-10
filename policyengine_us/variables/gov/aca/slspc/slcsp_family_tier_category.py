@@ -34,8 +34,10 @@ def coverage_family_tier_enrollees(person, period):
     premium to the whole policy can add one to a smaller coverage family. In
     Vermont the whole policy's family-tier enrollees count instead, so a
     supplied pays_aca_premium takes precedence there, as it does for slcsp.
-    aca_ptc_slcsp uses these both to decide whether the coverage family is
-    the whole policy and to price it.
+    aca_ptc_slcsp prices the coverage family over these, and reuses slcsp
+    only when neither these nor the Marketplace enrollees include anyone
+    outside the tax family. aca_ptc_coverage_family_premium splits a shared
+    premium over Marketplace enrollment instead.
     """
     state_code = person.household("state_code", period)
     return where(
