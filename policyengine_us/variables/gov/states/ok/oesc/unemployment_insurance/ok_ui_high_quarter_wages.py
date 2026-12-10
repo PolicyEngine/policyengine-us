@@ -15,4 +15,6 @@ class ok_ui_high_quarter_wages(Variable):
     definition_period = YEAR
     default_value = 0
     defined_for = StateCode.OK
-    reference = "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf"
+    reference = (
+        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=63",
+    )

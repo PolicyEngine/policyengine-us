@@ -1,15 +1,25 @@
 description: Oklahoma limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  # 40 O.S. 2-104(B) sets the maximum at a conditional-factor percentage of the
+  # average weekly wage of the second preceding calendar year, and 2-102
+  # computes it "to the next lower multiple of One Dollar ($1.00)". The
+  # Commission's Important Numbers give the factor and the average weekly wage.
+  # 2026, condition "a" (2-104(B)(2), 57.5%): 57.5% x $1,130.11 = $649.81,
+  # or $649.
+  # 2027, no conditional factor (2-104(B)(1), 60%): 60% x $1,172.96 = $703.78,
+  # or $703.
   2026-01-01: 649
   2027-01-01: 703
 metadata:
   unit: currency-USD
-  period: year
+  period: week
   label: Oklahoma UI maximum weekly benefit amount
   reference:
-    - title: Oklahoma Statutes, Title 40, § 2-104
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
-    - title: OESC, Important Numbers for 2026
+    - title: "40 O.S. §§ 2-102 and 2-104(B) #page 54-55"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=54
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2026
       href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
-    - title: OESC, Important Numbers for 2027
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2027
       href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1
+    - title: Oklahoma Employment Security Commission, Claimant Handbook, OES-339 (Rev. 06-3-2026)
+      href: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4

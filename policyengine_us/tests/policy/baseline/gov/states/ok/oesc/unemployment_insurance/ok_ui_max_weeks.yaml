@@ -1,10 +1,24 @@
-- name: Published 2026 maximum benefit amount implies 16 weeks
+# 40 O.S. 1-231: 16 weeks unless the 13-week average of continued claims
+# from the first file week ending in July of the prior year reaches 20,000
+# (18 weeks) or 35,000 (20 weeks). The Commission's maximum benefit amounts
+# for 2025 ($8,656 = 16 x $541), 2026 ($10,384 = 16 x $649) and 2027
+# ($11,248 = 16 x $703) reflect 16 weeks.
+
+- name: "2025: an average of 10,379.85 continued claims gives 16 weeks"
+  period: 2025
+  input:
+    people: {person: {}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_max_weeks: 16}
+
+- name: "2026: an average of 11,454.23 continued claims gives 16 weeks"
   period: 2026
   input:
     people: {person: {}}
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_max_weeks: 16}
-- name: Published 2027 maximum benefit amount implies 16 weeks
+
+- name: "2027: an average of 10,596.77 continued claims gives 16 weeks"
   period: 2027
   input:
     people: {person: {}}

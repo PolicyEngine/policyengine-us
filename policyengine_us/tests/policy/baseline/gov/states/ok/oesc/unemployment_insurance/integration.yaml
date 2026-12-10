@@ -1,24 +1,41 @@
+# Base period calendar 2025, one employer: $40,000 paid, of which $28,200
+# (the 2025 taxable wage base) is taxable, and $20,000, all taxable, in the
+# high quarter. 2-207(A): 28,200 >= 1,500 and 40,000 >= 1.5 x 20,000 =
+# 30,000. WBA = min(floor(20,000 / 23) = 869, 649) = 649. Maximum benefit
+# amount = min(16 x 649 = 10,384, 14,000, 0.475 x 40,000 = 19,000) = 10,384.
+# ok_ui = min((20 - 1) x 649 = 12,331, 10,384) = 10,384, which modeled
+# unemployment compensation counts from 2026.
 - name: Full benefit capped at maximum amount
   period: 2026
   input:
     people:
       person:
-        ok_ui_base_period_taxable_wages: 25_000
+        ok_ui_base_period_taxable_wages: 28_200
         ok_ui_base_period_wages: 40_000
-        ok_ui_high_quarter_wages: 10_000
+        ok_ui_high_quarter_wages: 20_000
         ok_ui_high_quarter_taxable_wages: 20_000
         weeks_unemployed: 20
     households: {household: {members: [person], state_code: OK}}
   output:
+    ok_ui_monetarily_eligible: true
     ok_ui_weekly_benefit_amount: 649
+    ok_ui_max_weeks: 16
     ok_ui_maximum_benefit_amount: 10_384
     ok_ui: 10_384
+    total_unemployment_compensation: 10_384
+
+# OESC Claimant Handbook OES-339 (Rev. 06-3-2026), page 4: a $14,000 high
+# quarter of taxable wages. Base period calendar 2025, one employer: $30,000
+# paid, $28,200 taxable. 2-207(A): 28,200 >= 1,500 and 30,000 >= 1.5 x
+# 14,000 = 21,000. WBA = floor(14,000 / 23) = 608. Maximum benefit amount =
+# min(16 x 608 = 9,728, 14,000, 0.475 x 30,000 = 14,250) = 9,728.
+# ok_ui = (5 - 1) x 608 = 2,432 after the waiting week.
 - name: Handbook high-quarter example and waiting week
   period: 2026
   input:
     people:
       person:
-        ok_ui_base_period_taxable_wages: 25_000
+        ok_ui_base_period_taxable_wages: 28_200
         ok_ui_base_period_wages: 30_000
         ok_ui_high_quarter_wages: 14_000
         ok_ui_high_quarter_taxable_wages: 14_000
@@ -28,14 +45,57 @@
     ok_ui_monetarily_eligible: true
     ok_ui_weekly_benefit_amount: 608
     ok_ui: 2_432
+
+# The same claimant with $300 of earnings in each claimed week: 300 < 608 +
+# 100, and 608 - (300 - 100) = 408 a week. ok_ui = (10 - 1) x 408 = 3,672.
+- name: Partial earnings reduce each paid week
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 28_200
+        ok_ui_base_period_wages: 30_000
+        ok_ui_high_quarter_wages: 14_000
+        ok_ui_high_quarter_taxable_wages: 14_000
+        ok_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 10
+    households: {household: {members: [person], state_code: OK}}
+  output:
+    ok_ui_weekly_payable: 408
+    ok_ui: 3_672
+
+# All wages taxable. 2-207(A) fails: 24,200 < 1.5 x 20,000 = 30,000.
+# 2-207(B): 24,200 > 0 and 24,200 >= the $24,200 taxable wage base.
+# WBA = min(869, 649) = 649. Maximum benefit amount = min(10,384, 14,000,
+# 0.475 x 24,200 = 11,495) = 10,384. ok_ui = (10 - 1) x 649 = 5,841.
+- name: Claimant eligible only under the alternative wage test
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 24_200
+        ok_ui_base_period_wages: 24_200
+        ok_ui_high_quarter_wages: 20_000
+        ok_ui_high_quarter_taxable_wages: 20_000
+        weeks_unemployed: 10
+    households: {household: {members: [person], state_code: OK}}
+  output:
+    ok_ui_monetarily_eligible: true
+    ok_ui_weekly_benefit_amount: 649
+    ok_ui: 5_841
+
+# Each spouse: $4,600 of base-period wages, all taxable, with $2,300 in the
+# high quarter. WBA = 2,300 / 23 = 100. Maximum benefit amount = min(1,600,
+# 14,000, 0.475 x 4,600 = 2,185) = 1,600. ok_ui = (3 - 1) x 100 = 200 each;
+# Oklahoma has no dependents' allowance.
 - name: Married spouses each have their own claim and no dependent allowance
   period: 2026
   input:
     people:
       spouse1: &spouse
-        ok_ui_base_period_taxable_wages: 1_500
-        ok_ui_base_period_wages: 6_000
-        ok_ui_high_quarter_wages: 4_000
+        ok_ui_base_period_taxable_wages: 4_600
+        ok_ui_base_period_wages: 4_600
+        ok_ui_high_quarter_wages: 2_300
         ok_ui_high_quarter_taxable_wages: 2_300
         weeks_unemployed: 3
       spouse2: *spouse
@@ -43,3 +103,24 @@
     households: {household: {members: [spouse1, spouse2], state_code: OK}}
   output:
     ok_ui: [200, 200]
+
+# 2027, base period calendar 2026, one employer: $40,000 paid, of which
+# $24,200 (the 2026 taxable wage base) is taxable, and $20,000, all taxable,
+# in the high quarter. WBA = min(869, 703) = 703. Maximum benefit amount =
+# min(16 x 703 = 11,248, 15,200, 0.5 x 40,000 = 20,000) = 11,248.
+# ok_ui = min((26 - 1) x 703 = 17,575, 11,248) = 11,248.
+- name: 2027 full benefit capped at maximum amount
+  period: 2027
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 24_200
+        ok_ui_base_period_wages: 40_000
+        ok_ui_high_quarter_wages: 20_000
+        ok_ui_high_quarter_taxable_wages: 20_000
+        weeks_unemployed: 26
+    households: {household: {members: [person], state_code: OK}}
+  output:
+    ok_ui_weekly_benefit_amount: 703
+    ok_ui_maximum_benefit_amount: 11_248
+    ok_ui: 11_248

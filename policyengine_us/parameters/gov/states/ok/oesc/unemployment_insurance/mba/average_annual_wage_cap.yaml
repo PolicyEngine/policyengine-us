@@ -1,5 +1,14 @@
-description: Oklahoma limits total Unemployment Insurance benefits to this conditional percentage of the state's average annual wage, rounded to the nearest hundred dollars.
+description: Oklahoma limits the maximum benefit amount to this amount, a conditional-factor percentage of the state's average annual wage, under the Unemployment Insurance program.
 values:
+  # 40 O.S. 2-106(2): the applicable percentage of the state's average annual
+  # wage for the second preceding calendar year, rounded to the nearest $100,
+  # with the percentage set by the conditional factor in place in the year the
+  # claim is filed. The Commission's Important Numbers give the factor and the
+  # average annual wage.
+  # 2026, condition "a" (2-106(2)(b), 23.75%): 23.75% x $58,765.95 =
+  # $13,956.91, or $14,000.
+  # 2027, no conditional factor (2-106(2)(a), 25%): 25% x $60,993.99 =
+  # $15,248.50, or $15,200.
   2026-01-01: 14_000
   2027-01-01: 15_200
 metadata:
@@ -7,9 +16,9 @@ metadata:
   period: year
   label: Oklahoma UI average annual wage benefit cap
   reference:
-    - title: Oklahoma Statutes, Title 40, § 2-106(2)
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
-    - title: OESC, Important Numbers for 2026
+    - title: "40 O.S. § 2-106(2) #page 57-58"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=57
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2026
       href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
-    - title: OESC, Important Numbers for 2027
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2027
       href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1

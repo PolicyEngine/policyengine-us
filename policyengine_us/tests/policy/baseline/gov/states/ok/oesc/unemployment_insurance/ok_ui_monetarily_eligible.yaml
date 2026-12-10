@@ -1,32 +1,105 @@
-# 40 O.S. 2-207: either (taxable >= $1,500 and total >= 1.5 x high quarter)
-# or (some taxable wages and total >= the $25,000 taxable wage base).
-- name: Standard test exactly met
+# 40 O.S. 2-207: eligible under (A) with taxable wages >= $1,500 and total
+# wages >= 1.5 x high-quarter wages, or under (B) with any taxable wages and
+# total wages >= the taxable wage base for the year the claim is filed:
+# $24,200 for 2026.
+
+# Wages below the taxable wage base are all taxable, so these claimants
+# have equal taxable and total wages.
+# (A): 1,500 >= 1,500 and 1,500 >= 1.5 x 900 = 1,350.
+- name: Taxable wages exactly at the standard minimum
   period: 2026
   input:
     people:
       person:
         ok_ui_base_period_taxable_wages: 1_500
-        ok_ui_base_period_wages: 6_000
-        ok_ui_high_quarter_wages: 4_000
+        ok_ui_base_period_wages: 1_500
+        ok_ui_high_quarter_wages: 900
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: true}
-- name: Both standard thresholds missed by one cent
+
+# (A)(1) fails: 1,499.99 < 1,500, although 1,499.99 >= 1,350.
+# (B) fails: 1,499.99 < 24,200.
+- name: Taxable wages one cent below the standard minimum
   period: 2026
   input:
     people:
       person:
         ok_ui_base_period_taxable_wages: 1_499.99
+        ok_ui_base_period_wages: 1_499.99
+        ok_ui_high_quarter_wages: 900
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false}
+
+# (A): 6,000 >= 1,500 and 6,000 >= 1.5 x 4,000 = 6,000.
+- name: Total wages exactly one and one-half times the high quarter
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 6_000
+        ok_ui_base_period_wages: 6_000
+        ok_ui_high_quarter_wages: 4_000
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: true}
+
+# (A)(2) fails: 5,999.99 < 6,000, although 5,999.99 >= 1,500.
+# (B) fails: 5,999.99 < 24,200.
+- name: Total wages one cent below one and one-half times the high quarter
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 5_999.99
         ok_ui_base_period_wages: 5_999.99
         ok_ui_high_quarter_wages: 4_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: false}
+
+# (A)(2) fails: 24,200 < 1.5 x 20,000 = 30,000.
+# (B): 24,200 > 0 and 24,200 >= 24,200.
 - name: Alternative wage test exactly met
   period: 2026
   input:
     people:
       person:
-        ok_ui_base_period_taxable_wages: 1
-        ok_ui_base_period_wages: 25_000
+        ok_ui_base_period_taxable_wages: 24_200
+        ok_ui_base_period_wages: 24_200
         ok_ui_high_quarter_wages: 20_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: true}
+
+# (A)(2) fails: 24,199.99 < 30,000. (B)(2) fails: 24,199.99 < 24,200.
+- name: Alternative wage test missed by one cent
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 24_199.99
+        ok_ui_base_period_wages: 24_199.99
+        ok_ui_high_quarter_wages: 20_000
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false}
+
+# (B)(1) "Taxable wages of any amount": 0.01 > 0, and 24,200 >= 24,200.
+- name: One cent of taxable wages meets the alternative test
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 0.01
+        ok_ui_base_period_wages: 24_200
+        ok_ui_high_quarter_wages: 20_000
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: true}
+
+# (A)(1) fails: 0 < 1,500. (B)(1) fails: no taxable wages.
+- name: No taxable wages fails both tests
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 0
+        ok_ui_base_period_wages: 24_200
+        ok_ui_high_quarter_wages: 20_000
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false}

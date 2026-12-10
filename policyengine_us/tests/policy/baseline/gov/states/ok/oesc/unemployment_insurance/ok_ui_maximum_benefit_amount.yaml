@@ -1,23 +1,75 @@
-# 40 O.S. 2-106: floor(min(16 x WBA, $14,000, 47.5% x base wages)).
+# 40 O.S. 2-106 and 2-102: the lesser of 16 x WBA, the 2-106(2) cap
+# ($14,000 in 2026, $15,200 in 2027) and the 2-106(3) share of base-period
+# wages (47.5% in 2026, 50% in 2027), rounded down to the dollar.
+# For a claimant who meets 2-207 with 16 weeks, only 16 x WBA can bind:
+# 16 x WBA is at most 16 x 649 = 10,384 (11,248 in 2027), below the
+# 2-106(2) cap;
+# under 2-207(A), 47.5% x 1.5 x HQ = 0.7125 x HQ exceeds 16 x HQ / 23 =
+# 0.696 x HQ, and at the $16 minimum 16 x 16 = 256 is below 47.5% x 1,500 =
+# 712.50; under 2-207(B), 47.5% x 24,200 = 11,495 exceeds 10,384
+# (2027: 50% x 24,400 = 12,200 exceeds 11,248).
+
+# Base period calendar 2025, one employer: $40,000 paid, of which $28,200
+# (the 2025 taxable wage base) is taxable, and $14,000, all taxable, in the
+# high quarter. WBA = floor(14,000 / 23) = 608. 2-207(A): 28,200 >= 1,500
+# and 40,000 >= 1.5 x 14,000 = 21,000.
+# min(16 x 608 = 9,728, 14,000, 0.475 x 40,000 = 19,000) = 9,728.
 - name: Weekly benefit multiple binds
   period: 2026
   input:
     people:
       person:
-        ok_ui_base_period_taxable_wages: 25_000
+        ok_ui_base_period_taxable_wages: 28_200
         ok_ui_base_period_wages: 40_000
-        ok_ui_high_quarter_wages: 10_000
+        ok_ui_high_quarter_wages: 14_000
         ok_ui_high_quarter_taxable_wages: 14_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_maximum_benefit_amount: 9_728}
+
+# All wages taxable. WBA = 2,300 / 23 = 100. 2-207(A): 4,600 >= 1,500 and
+# 4,600 >= 3,450. min(16 x 100 = 1,600, 14,000, 0.475 x 4,600 = 2,185) = 1,600.
 - name: Weekly benefit multiple also binds for a lower weekly benefit
   period: 2026
   input:
     people:
       person:
-        ok_ui_base_period_taxable_wages: 1_500
-        ok_ui_base_period_wages: 6_001
-        ok_ui_high_quarter_wages: 4_000
+        ok_ui_base_period_taxable_wages: 4_600
+        ok_ui_base_period_wages: 4_600
+        ok_ui_high_quarter_wages: 2_300
         ok_ui_high_quarter_taxable_wages: 2_300
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_maximum_benefit_amount: 1_600}
+
+# The 2-106(3) limb cannot bind for an eligible claimant (see above), so
+# eligibility is given as an input to check its arithmetic and its 2-102
+# rounding. WBA = 2,300 / 23 = 100. 0.475 x 3,001 = 1,425.475, rounded down
+# to 1,425. min(16 x 100 = 1,600, 14,000, 1,425) = 1,425.
+- name: Base-period wage share rounds down when it is the lesser amount
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_monetarily_eligible: true
+        ok_ui_base_period_wages: 3_001
+        ok_ui_high_quarter_wages: 2_300
+        ok_ui_high_quarter_taxable_wages: 2_300
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_maximum_benefit_amount: 1_425}
+
+# 2027, base period calendar 2026, one employer: $40,000 paid, of which
+# $24,200 (the 2026 taxable wage base) is taxable, and $20,000, all taxable,
+# in the high quarter. WBA = min(floor(20,000 / 23) = 869, 703) = 703.
+# 2-207(A): 24,200 >= 1,500 and 40,000 >= 1.5 x 20,000 = 30,000.
+# min(16 x 703 = 11,248, 15,200, 0.5 x 40,000 = 20,000) = 11,248, the
+# Commission's published 2027 maximum benefit amount.
+- name: 2027 maximum benefit amount at the maximum weekly benefit
+  period: 2027
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 24_200
+        ok_ui_base_period_wages: 40_000
+        ok_ui_high_quarter_wages: 20_000
+        ok_ui_high_quarter_taxable_wages: 20_000
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_maximum_benefit_amount: 11_248}

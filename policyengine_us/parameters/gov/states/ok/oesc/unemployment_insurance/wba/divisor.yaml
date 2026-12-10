@@ -1,10 +1,17 @@
 description: Oklahoma divides highest-quarter taxable wages by this number to compute the weekly benefit amount under the Unemployment Insurance program.
 values:
-  1980-01-01: 23
+  # 40 O.S. 2-104(A): "one twenty-third (1/23) of the taxable wages paid to
+  # the individual during that quarter of his base period in which the taxable
+  # wages were highest". Dated from July 1, 2017, when Laws 2017, c. 345, the
+  # section's latest amendment, took effect; the divisor may be older, and its
+  # enactment date is unverified.
+  2017-07-01: 23
 metadata:
   unit: /1
   period: year
   label: Oklahoma UI weekly benefit divisor
   reference:
-    - title: Oklahoma Statutes, Title 40, § 2-104(A)
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
+    - title: 40 O.S. § 2-104(A)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=55
+    - title: Oklahoma Employment Security Commission, Claimant Handbook, OES-339 (Rev. 06-3-2026)
+      href: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4

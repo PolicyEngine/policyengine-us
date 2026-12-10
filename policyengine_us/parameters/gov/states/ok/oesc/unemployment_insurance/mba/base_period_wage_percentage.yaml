@@ -1,5 +1,9 @@
-description: Oklahoma limits total Unemployment Insurance benefits to this percentage of insured base-period wages.
+description: Oklahoma limits the maximum benefit amount to this share of base-period wages for insured work under the Unemployment Insurance program.
 values:
+  # 40 O.S. 2-106(3) sets the share by the conditional factor in place in the
+  # year the claim is filed: 47.5% under condition "a" (2-106(3)(b)), which
+  # the Commission reports for 2026, and 50% with no conditional factor
+  # (2-106(3)(a)), as it reports for 2027.
   2026-01-01: 0.475
   2027-01-01: 0.5
 metadata:
@@ -7,9 +11,9 @@ metadata:
   period: year
   label: Oklahoma UI base-period wage benefit percentage
   reference:
-    - title: Oklahoma Statutes, Title 40, § 2-106(3)
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
-    - title: OESC, Important Numbers for 2026
+    - title: 40 O.S. § 2-106(3)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=58
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2026
       href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
-    - title: OESC, Important Numbers for 2027
+    - title: Oklahoma Employment Security Commission, Important Numbers for 2027
       href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1
