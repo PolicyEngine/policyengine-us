@@ -121,12 +121,16 @@ whole years, or below it by more than t - d + 1 (other than that age when
 d = t); so
 does a covered record
 with a public amount for t and no data year, since projecting nothing for
-it would be a silent no-op; and so does a record stored only in data-year
-form that Stage 1 does not project (``social_security_retirement_base``). A
-record may store both forms: a public amount for t or for d beside its
-data-year amount. Where the simulation holds an input for d, its public
-amount there must equal its data-year amount; elsewhere the two are not
-compared, and the switch decides which form pays.
+it would be a silent no-op; and so does a record that Stage 1 does not
+project with a positive data-year amount and no positive public amount for
+t (``social_security_retirement_base``). A record may store both forms: a
+public amount for t or for d beside its data-year amount. Where the
+simulation holds an input for d, its public amount there must equal its
+data-year amount; elsewhere the two are not compared, and the switch decides
+which form pays. Both checks for a public amount read its value in t, so a
+public amount that is zero in t counts as none: a reform that sets the
+national Social Security total to zero from t ages a dataset's stored public
+amounts to zero there.
 
 The switch itself is a parameter, not an input, and the hook on
 ``calculate`` checks it before the contract runs: as any variable whose
@@ -147,8 +151,9 @@ other than January 1, in a year a run calculates, is not off for that year:
 the hook refuses the calculation. Only where a data-year input is
 stored does ``check_switch_off_inputs`` run: it checks those inputs' keys and
 arrays and refuses a data-year amount or age without a data year, a record
-with a positive data-year amount and no positive public amount for t, which
-nothing would pay, and any stored calendar-year input the levers read.
+with a positive data-year amount and no positive public amount for t (one
+stored and aged to zero counts as none), which nothing would pay, and any
+stored calendar-year input the levers read.
 
 Limits, stated here and handled nowhere:
 
@@ -689,8 +694,9 @@ def _untagged(year, amount, supplied_age, *, switch_on=True):
 def check_switch_off_inputs(person, period):
     """With the switch off and a data-year input stored: the keys and arrays
     rows on the data-year inputs, then no data-year amount or age without a
-    data year, no record stored in data-year form alone (nothing would pay
-    it), and none of the calendar-year inputs the levers read."""
+    data year, no record with a positive data-year amount and no positive
+    public amount for the period (nothing would pay it), and none of the
+    calendar-year inputs the levers read."""
     simulation = person.simulation
     _check_absent(simulation, CALENDAR_INPUTS, switch_on=False)
     _check_keys(simulation, DATA_YEAR_INPUTS, switch_on=False)
@@ -703,25 +709,28 @@ def check_switch_off_inputs(person, period):
     unpaid = (amount > 0) & ~public
     if np.any(unpaid):
         _refuse(
-            f"a data-year amount beside a public amount for {period}",
-            f"{int(unpaid.sum())} records store one alone, which only the "
-            "projection pays",
+            f"a positive public amount for {period} beside each positive "
+            "data-year amount",
+            f"{int(unpaid.sum())} records have a data-year amount and no "
+            f"positive public amount for {period}, which only the projection pays",
             switch_on=False,
         )
 
 
 def check_data_year_only_projected(person, period, projected):
-    """With the switch on, a record stored only in data-year form that Stage 1
-    does not project raises: the reported route has no amount to pay it."""
+    """With the switch on, a record that Stage 1 does not project, with a
+    positive data-year amount and no positive public amount for the period,
+    raises: the reported route has no amount to pay it."""
     simulation = person.simulation
     amount = _read(simulation, DATA_YEAR_AMOUNT, period)
     public = _read(simulation, f"{PREFIX}_reported", period) > 0
     unpaid = (amount > 0) & ~public & ~np.asarray(projected, dtype=bool)
     if np.any(unpaid):
         _refuse(
-            "a record stored only in data-year form where the projection covers it",
-            f"{int(unpaid.sum())} records are not projected and have no public "
-            "amount to pay instead",
+            f"a positive public amount for {period} beside each positive "
+            "data-year amount the projection does not pay",
+            f"{int(unpaid.sum())} records are not projected and have no positive "
+            f"public amount for {period} to pay instead",
         )
 
 

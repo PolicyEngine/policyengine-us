@@ -433,6 +433,38 @@ def test_a_refused_dataset_shape_raises(case, switched_system):
         run_dataset(switched_system, dataset(), after, **kwargs)
 
 
+ZERO_TOTAL = {"calibration.gov.irs.soi.social_security": {"2026-01-01": 0}}
+
+
+def test_with_the_switch_off_a_public_amount_aged_to_zero_counts_as_none():
+    """A reform that sets the national Social Security total to zero from
+    2026 ages each stored public amount to zero there. Without data-year
+    inputs the run pays zero, as on main. With them, each record has a
+    positive data-year amount and no positive public amount for 2026, so the
+    switch-off check refuses it, though it stores both forms."""
+    from policyengine_us import Microsimulation
+
+    def paid(columns):
+        simulation = Microsimulation(
+            dataset=single_year(2024, columns),
+            reform=ZERO_TOTAL,
+            dataset_end_year=2026,
+        )
+        try:
+            return list(
+                simulation.calculate(
+                    "social_security_retirement", 2026, use_weights=False
+                )
+            )
+        finally:
+            del simulation
+            gc.collect()
+
+    assert paid(PUBLIC) == [0, 0, 0]
+    with pytest.raises(Stage1InputError, match="no positive public amount for 2026"):
+        paid({**PUBLIC, **DATA_YEAR_COLUMNS})
+
+
 def test_policyengine_py_set_input_route_is_refused(switched_system):
     """policyengine.py's loader sets each column after building, so the
     public amount stays a final override, and Stage 1 refuses the run."""
