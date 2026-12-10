@@ -3,10 +3,12 @@
 
 `make test-other-python-rest` runs the groups in REST_PYTHON_GROUPS
 (Makefile), one pytest process each, except social-security-inputs, which runs
-two: its compatibility and PIA-ratio files, each with its own report. Modules
-that retain full systems sit in their own groups, so no process outgrows the
-16 GB runner. CI used to run those
-groups on two runners, the second waiting for the first. By October 2026 one
+two, one for test_social_security_inputs.py and one for
+test_ss_pia_ratio_inputs.py. With REST_REPORT_DIR set, each process writes its
+own JUnit and GNU time reports there; unset, it writes none. Modules that
+retain full systems sit in their own groups, so no process outgrows the 16 GB
+runner. CI used to run those groups on two runners, the second waiting for the
+first. By October 2026 one
 file, test_behavioral_response_measurement_copies.py (27 minutes), had taken
 the core group to 50 minutes and the two runners to 130 (CI run 40014592006),
 the longest path of every PR.
@@ -69,10 +71,11 @@ REPO = Path(__file__).resolve().parents[2]
 # takes about 70, so the Python shards finish well inside it.
 TARGET_MINUTES = 25
 # Bounds on the shard count whatever the reports say: missing or tiny times
-# cannot pile every group onto one runner. A plan with fewer processes than
-# MIN_SHARDS starts at one shard per process, and then gives each process its
-# own shard unless processes with zero estimates tie onto one shard; a shard
-# left empty fails check_plan. With a positive per-process overhead, as by
+# cannot pile every group onto one runner. With these defaults, a plan with
+# fewer processes than MIN_SHARDS starts at one shard per process (a smaller
+# max_shards starts it at max_shards, and never under one), and then gives
+# each process its own shard unless processes with zero estimates tie onto
+# one shard; a shard left empty fails check_plan. With a positive per-process overhead, as by
 # default, no estimate is zero. These are the defaults of
 # make_plan's min_shards and max_shards, which the plan command uses.
 MIN_SHARDS = 4
