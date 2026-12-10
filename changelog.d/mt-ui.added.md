@@ -1,2 +1,1 @@
-Add Montana unemployment insurance benefits, with exact jointly feasible
-quarterly-wage calculations and statutory weekly-earnings definitions.
+Add Montana unemployment insurance benefits, reading each stored wage once to the nearest cent and applying statutory calculations to that tuple.

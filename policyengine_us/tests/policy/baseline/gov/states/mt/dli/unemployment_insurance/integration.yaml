@@ -171,3 +171,47 @@
   output:
     mt_ui_monetarily_eligible: false
     mt_ui: 0
+
+# Nearest cents are H 3,611,418, S 1,073,826 and B 4,685,244. B exceeds the
+# $29,553.32 alternative floor, B/H = 1.2974 -> 10 weeks, and WBA is max(
+# floor(1% x $46,852.44) = $468, floor(1.9% x $46,852.44) = $890) capped at
+# $767. MBA = 10 x $767 = $7,670.
+- name: Consistent sub-cent record one pays on its single nearest-cent tuple.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 36_114.178
+        mt_ui_second_high_quarter_wages: 10_738.264
+        mt_ui_base_period_wages: 46_852.442
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_max_weeks: 10
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_maximum_benefit_amount: 7_670
+
+# Nearest cents are H 8,063,644, S 2,532,632 and B 10,596,275. B exceeds the
+# $29,553.32 alternative floor, B/H = 1.3141 -> 10 weeks, and floor(1% x
+# $105,962.75) = $1,059 and floor(1.9% x $105,962.76) = $2,013; the greater
+# calculation is capped at $767. MBA = 10 x $767 = $7,670.
+- name: Consistent sub-cent record two pays on its single nearest-cent tuple.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 80_636.436
+        mt_ui_second_high_quarter_wages: 25_326.315
+        mt_ui_base_period_wages: 105_962.751
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_max_weeks: 10
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_maximum_benefit_amount: 7_670

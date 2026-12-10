@@ -216,13 +216,11 @@
     mt_ui_maximum_benefit_amount: 18_408
     mt_ui: 18_408
 
-# Three quarters of $50,000.08 and one of $0: BPW $150,000.24, ratio
-# $150,000.24 / $50,000.08 = 3.00 exactly. Float32 stores $150,000.24 as
-# $150,000.234375, which rounds to $150,000.23; the model reads it as
-# $150,000.23 or $150,000.24 and takes the claimant's ratio of 3.00 -> 24
-# weeks. WBA max($1,500.0024, 1.9% x $100,000.16 = $1,900.00304) -> $767
-# maximum; MBA $18,408. 24 paid weeks x $767 = $18,408.
-- name: Case 11, ratio of exactly 3.00 above $131,072 keeps 24 weeks.
+# Float32 stores BPW $150,000.24 as $150,000.234375, read once as
+# $150,000.23. Thus 15,000,023 / 5,000,008 = 2.9999998 < 3.00 -> 22 weeks
+# (the disclosed float32 limit), not the exact-real ratio of 3.00. WBA is
+# capped at $767; MBA and total UI are 22 x $767 = $16,874.
+- name: Case 11, float32 reading below a 3.00 ratio gives 22 weeks.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -239,9 +237,9 @@
   output:
     mt_ui_monetarily_eligible: true
     mt_ui_weekly_benefit_amount: 767
-    mt_ui_max_weeks: 24
-    mt_ui_maximum_benefit_amount: 18_408
-    mt_ui: 18_408
+    mt_ui_max_weeks: 22
+    mt_ui_maximum_benefit_amount: 16_874
+    mt_ui: 16_874
 
 # Wages below $131,072, which float32 holds to the cent: BPW $30,000.08 is
 # one cent below 3 x $10,000.03 = $30,000.09, ratio 2.999999 -> 22 weeks.
@@ -350,13 +348,12 @@
     mt_ui_maximum_benefit_amount: 9_600
     mt_ui: 9_600
 
-# Four quarters of $35,000.10 total $140,000.40. Float32 stores nearby cents
-# together, but one feasible record has BPW = 4 x HQW = 4 x $35,000.10.
-# Eligible: $140,000.40 >= 1.5 x $35,000.10 = $52,500.15. WBA: 1% x
-# $140,000.40 = $1,400.004 versus 1.9% x $70,000.20 = $1,330.0038; floor
-# $1,400, capped at $767. Ratio 4.00 -> 24 weeks; MBA = 24 x $767 = $18,408.
-# With 25 unemployed weeks, 25 - 1 = 24 paid weeks -> $18,408.
-- name: Case 16, four equal high-value quarters remain jointly feasible.
+# Float32 reads BPW $140,000.40 as $140,000.41 and each $35,000.10 quarter
+# as $35,000.10. The 1-cent B - 4H miss is within the reading bound. Eligible:
+# $140,000.41 >= 1.5 x $35,000.10. WBA max(floor(1% x $140,000.41) =
+# $1,400, floor(1.9% x $70,000.20) = $1,330) is capped at $767. The ratio is
+# above 4 -> 24 weeks; MBA and 24 paid weeks are 24 x $767 = $18,408.
+- name: Case 16, high-value quarters pass the tolerant consistency gate.
   period: 2026
   absolute_error_margin: 0.01
   input:

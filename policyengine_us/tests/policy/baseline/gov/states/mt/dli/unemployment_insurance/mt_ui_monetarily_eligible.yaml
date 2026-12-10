@@ -222,9 +222,10 @@
   output:
     mt_ui_monetarily_eligible: false
 
-# Four quarters can hold at most 4 x $2,000 = $8,000 -> $8,000.01 is
-# impossible -> ineligible.
-- name: Case 14, base period wages above four times the high quarter are ineligible.
+# Nearest cents give B - 4H = 1 cent. The gate bound is floor(e_B + 4e_H)
+# = floor(0.524414 + 4 x 0.506104) = 2 cents, so the record passes. It is
+# eligible because $8,000.01 >= 1.5 x $2,000 and >= $4,137.4648.
+- name: Case 14, one cent above four high quarters is within the reading bound.
   period: 2026
   input:
     people:
@@ -236,7 +237,7 @@
         members: [person1]
         state_code: MT
   output:
-    mt_ui_monetarily_eligible: false
+    mt_ui_monetarily_eligible: true
 
 # 1.5 x $3,000.02 = $4,500.03 exactly (2 x 450,003 cents = 3 x 300,002 cents);
 # $4,500.03 >= $4,137.4648 -> eligible. Float32 arithmetic put the product
@@ -308,14 +309,12 @@
   output:
     mt_ui_monetarily_eligible: false
 
-# Stored $4,194,304.50 has float32 neighbors $4,194,304.00 and $4,194,305.00.
-# The midpoint cents $4,194,304.25 and $4,194,304.75 round to those even
-# neighboring floats, so this value represents $4,194,304.26 through
-# $4,194,304.74. With a reformed AAW of $8,388,609.50, the 50% floor is
-# $4,194,304.75; the largest compatible BPW is one cent short. HQW
-# $3,000,000 represents $2,999,999.88 through $3,000,000.12, and
-# $4,194,304.74 < 1.5 x $2,999,999.88 = $4,499,999.82 -> ineligible.
-- name: Case 19, midpoint cents belonging to adjacent floats are excluded.
+# Float32 stores and reads BPW $4,194,304.50 as 419,430,450 cents. It stores
+# the reformed AAW $8,388,609.50 as $8,388,610, whose 50% floor is
+# $4,194,305. Thus BPW is 50 cents below that floor and also below
+# 1.5 x $3,000,000 = $4,500,000, so the record is ineligible. This is the
+# disclosed float32 limit rather than the exact-real-number result.
+- name: Case 19, a high-value nearest-cent reading misses both wage tests.
   period: 2026
   input:
     gov.states.mt.dli.unemployment_insurance.average_annual_wage: 8_388_609.50
@@ -323,6 +322,74 @@
       person1:
         mt_ui_high_quarter_wages: 3_000_000
         mt_ui_base_period_wages: 4_194_304.50
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# H + S - B = $4,000 + $3,000 - $6,999.99 = 1 cent. The gate allows
+# floor(e_H + e_S + e_B) = floor(0.512207 + 0.512207 + 0.524414) = 1 cent.
+# Eligibility then holds: $6,999.99 >= 1.5 x $4,000 and >= $4,137.4648.
+- name: Case 20, a three-input identity miss inside its bound passes.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 4_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 6_999.99
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# H + S - B = 2 cents, one cent more than the 1-cent bound computed above,
+# so the record fails the consistency gate and is ineligible.
+- name: Case 21, a three-input identity miss beyond its bound fails.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 4_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 6_999.98
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# B - 4H = 2 cents. The two-input bound is floor(e_B + 4e_H) =
+# floor(0.524414 + 4 x 0.506104) = 2 cents, so the record passes; $8,000.02
+# also exceeds both the 1.5 x $2,000 ratio test and the $4,137.4648 floor.
+- name: Case 22, a two-input four-quarter miss inside its bound passes.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 8_000.02
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# B - 4H = 3 cents, one cent more than the 2-cent bound computed above, so
+# the two-input record fails the consistency gate.
+- name: Case 23, a two-input four-quarter miss beyond its bound fails.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 8_000.03
     households:
       household:
         members: [person1]

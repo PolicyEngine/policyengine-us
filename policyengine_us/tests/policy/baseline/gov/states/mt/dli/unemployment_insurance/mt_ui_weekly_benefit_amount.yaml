@@ -317,11 +317,11 @@
     mt_ui_monetarily_eligible: false
     mt_ui_weekly_benefit_amount: 0
 
-# Stored inputs individually admit a top-two sum of $16,631.58, but BPW
-# $16,631.57 requires HQW + second HQW <= $16,631.57. The largest feasible
-# top-two computation is 1.9% x $16,631.57 = $315.99983 -> $315. The BPW
-# computation is 1% x $16,631.57 = $166.3157 -> $166, so the WBA is $315.
-- name: Case 18, weekly amount maximizes over one feasible wage record.
+# The single nearest-cent tuple is HQW 899,999 cents, second HQW 763,157
+# cents, and BPW 1,663,157 cents. Its top-two computation is
+# floor(1.9% x $16,631.56) = floor($315.99964) = $315; the BPW computation is
+# floor(1% x $16,631.57) = $166, so the WBA is $315.
+- name: Case 18, weekly amount uses one nearest-cent wage tuple.
   period: 2026
   absolute_error_margin: 0.01
   input:

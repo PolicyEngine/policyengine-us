@@ -232,12 +232,10 @@
   output:
     mt_ui_max_weeks: 22
 
-# Above $131,072 float32 cannot distinguish adjacent cents: it stores both
-# $150,000.23 and $150,000.24 as $150,000.234375. $150,000.23 / $50,000.08 =
-# 2.9999998 would give 22 weeks, but the model reads the stored amount as
-# $150,000.23 or $150,000.24 and resolves the tie for the claimant: 3.00 ->
-# 24 weeks.
-- name: Case 16, a float32 tie above $131,072 resolves for the claimant.
+# Float32 stores $150,000.23 as $150,000.234375, read as 15,000,023 cents.
+# 15,000,023 / 5,000,008 = 2.9999998 < 3.00 -> 22 weeks. This differs from
+# an exact-real $150,000.24 ratio because of the disclosed float32 limit.
+- name: Case 16, a float32 reading below 3.00 stays at 22 weeks.
   period: 2026
   input:
     people:
@@ -249,13 +247,13 @@
         members: [person1]
         state_code: MT
   output:
-    mt_ui_max_weeks: 24
+    mt_ui_max_weeks: 22
 
-# The stored BPW can represent $150,000.98 or $150,000.99, but HQW $50,000.33
-# and second HQW $33,333.55 cap a feasible BPW at
-# $50,000.33 + 3 x $33,333.55 = $150,000.98. Thus $150,000.98 / $50,000.33
-# = 2.9999998 < 3.00 -> 22 weeks, not 24.
-- name: Case 17, a float32 tie is limited by jointly feasible quarters.
+# Quarters $50,000.33 + 3 x $33,333.55 = $150,000.98. Float32 stores the
+# entered BPW $150,000.98 as $150,000.984375, read as $150,000.98. Therefore
+# 15,000,098 / 5,000,033 = 2.9999998 < 3.00 -> 22 weeks; the disclosed
+# float32 reading does not reach the neighbouring 3.00 table line.
+- name: Case 17, one-tuple float32 reading stays below 3.00.
   period: 2026
   input:
     people:
