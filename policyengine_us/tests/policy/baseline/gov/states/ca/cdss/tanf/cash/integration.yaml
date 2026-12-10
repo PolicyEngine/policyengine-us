@@ -301,3 +301,240 @@
     # Same income as Case 6: recipient countable income 11400/yr
     # Benefit: max(16992 - 11400, 0) = 5592
     ca_tanf: 5_592
+
+- name: Case 8, 2024 R1 non-exempt enrolled pregnant person only with no income.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 25
+        is_pregnant: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+  output:
+    ca_tanf_eligible: true
+    # MAP: R1 non-exempt size 1 = $732/mo (Oct 2023) -> 8784/yr
+    ca_tanf_maximum_payment: 8_784
+    # Pregnancy special need: $100/mo -> 1200/yr
+    ca_tanf_pregnancy_special_need: 1_200
+    ca_tanf_countable_income_recipient: 0
+    # Benefit: max(8784 + 1200 - 0, 0) = 9984
+    ca_tanf: 9_984
+
+- name: Case 9, 2024 R1 non-exempt enrolled pregnant parent with one child and $12k earned income.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 12_000
+        is_pregnant: true
+        immigration_status: CITIZEN
+      person2:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    # Recipient EID: $600 flat + 50%
+    # monthly: max(1000 - 600, 0) * 0.5 = 200 -> yearly: 2400
+    ca_tanf_countable_income_recipient: 2_400
+    # Recipient test: 2400 < 11124 -> true
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_eligible: true
+    # MAP: R1 non-exempt size 2 = $927/mo (Oct 2023) -> 11124/yr
+    ca_tanf_maximum_payment: 11_124
+    # Pregnancy special need: $100/mo -> 1200/yr
+    ca_tanf_pregnancy_special_need: 1_200
+    # Benefit: max(11124 + 1200 - 2400, 0) = 9924
+    ca_tanf: 9_924
+
+- name: Case 10, 2022 R1 non-exempt enrolled pregnant person only with no income.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 25
+        is_pregnant: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+  output:
+    # MAP: R1 non-exempt size 1 = $579/mo (Oct 2021) -> 6948/yr
+    ca_tanf_maximum_payment: 6_948
+    # Pregnancy special need: 4 x $47 (Jan-Apr) + 8 x $100 (May-Dec) = 988
+    ca_tanf_pregnancy_special_need: 988
+    # Benefit: max(6948 + 988 - 0, 0) = 7936
+    ca_tanf: 7_936
+
+- name: Case 11, 2024 R1 non-exempt enrolled mixed-status unit with a pregnant citizen mother gets the full pregnancy special need.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 30
+        is_pregnant: true
+        immigration_status: CITIZEN
+      person2:
+        age: 32
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 5
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+  output:
+    ca_tanf_eligible: true
+    # MAP: R1 non-exempt size 3 = $1,171/mo (Oct 2023) -> 14052/yr
+    ca_tanf_maximum_payment: 14_052
+    # Only the pregnant mother is pregnant: $100/mo -> 1200/yr
+    ca_tanf_pregnancy_special_need: 1_200
+    # 2 of 3 AU members immigration-eligible: prorated MAP = 14052 * 2/3 = 9368.
+    # The special need is added without proration (MPP 44-315.37):
+    # 9368 + 1200 - 0 = 10568 (prorating it too would give 10168).
+    ca_tanf: 10_568
+
+- name: Case 12, 2024 R1 enrolled pregnant SSI recipient with one child gets no pregnancy special need.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 30
+        is_pregnant: true
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    # The SSI/SSP mother is excluded from the AU (MPP 82-832.1(d)), leaving
+    # the child, and the AU is exempt because of her SSI (MPP 89-110).
+    ca_tanf_is_assistance_unit_member: [false, true]
+    ca_tanf_assistance_unit_size: 1
+    ca_tanf_exempt: true
+    ca_tanf_pregnancy_special_need: 0
+    # MAP: R1 exempt size 1 = $807/mo (Oct 2023) -> 9684/yr
+    ca_tanf_maximum_payment: 9_684
+    ca_tanf: 9_684
+
+- name: Case 13, 2024 R1 non-exempt enrolled pregnant person with income between the MAP and the MAP plus the special need.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 25
+        employment_income: 25_920
+        is_pregnant: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+  output:
+    # Recipient EID: $600 flat + 50%
+    # monthly: (2160 - 600) * 0.5 = 780 -> yearly: 9360
+    ca_tanf_countable_income_recipient: 9_360
+    # MAP: R1 non-exempt size 1 = $732/mo (Oct 2023) -> 8784/yr
+    ca_tanf_maximum_payment: 8_784
+    ca_tanf_pregnancy_special_need: 1_200
+    # Enrolled test against MAP plus special need: 9360 < 8784 + 1200 = 9984
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_eligible: true
+    # Benefit: 8784 + 1200 - 9360 = 624 ($52/mo)
+    ca_tanf: 624
+
+- name: Case 14, 2024 R1 non-exempt applicant pregnant person with the same income is tested against the MAP alone.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 25
+        employment_income: 25_920
+        is_pregnant: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        ca_tanf_region1: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+  output:
+    ca_tanf_countable_income_recipient: 9_360
+    # Applicants are tested against the MAP for the AU (MPP 44-207.211):
+    # 9360 >= 8784 -> fails
+    ca_tanf_recipient_financial_test: false
+    ca_tanf_eligible: false
+    ca_tanf: 0

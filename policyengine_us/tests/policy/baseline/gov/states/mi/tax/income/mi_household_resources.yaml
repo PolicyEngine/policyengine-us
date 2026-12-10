@@ -1851,3 +1851,32 @@
     # enrollee pays none (MCL 206.510(1) deducts premiums the person paid).
     # Line 21: 12,000. Line 31: 0. Line 33: 12,000.
     mi_household_resources: 12_000
+
+- name: Qualifying military moving expenses reduce 2025 household resources
+  period: 2025
+  input:
+    age: 40
+    employment_income: 50_000
+    traditional_ira_contributions: 7_000
+    mi_qualifying_moving_expense_adjustment: 1_000
+    state_code: MI
+  output:
+    # MI-1040CR line 30 includes Schedule 1 line 14 for an active-duty move
+    # into or within Michigan under permanent change of station orders.
+    # Line 33: 50,000 - 7,000 IRA deduction - 1,000 moving expenses.
+    traditional_ira_deduction: 7_000
+    mi_household_resources: 42_000
+
+- name: Qualifying military moving expenses continue to reduce 2026 household resources
+  period: 2026
+  input:
+    age: 40
+    employment_income: 50_000
+    traditional_ira_contributions: 7_000
+    mi_qualifying_moving_expense_adjustment: 1_000
+    state_code: MI
+  output:
+    # MCL 206.510(1) uses federal AGI, and 2026 Schedule 1 still deducts the
+    # qualifying military move on line 14. Line 33: 50,000 - 7,000 - 1,000.
+    traditional_ira_deduction: 7_000
+    mi_household_resources: 42_000

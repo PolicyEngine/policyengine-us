@@ -1,0 +1,12 @@
+description: Virginia limits the maximum benefit amount to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2026-01-01: 26
+metadata:
+  unit: week
+  period: year
+  label: Virginia UI maximum benefit duration
+  reference:
+    - title: Code of Virginia § 60.2-607
+      href: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-607/
+    - title: Virginia Employment Commission, How are my benefits computed?
+      href: https://vec.virginia.gov/FAQs/unemployment/how-are-my-benefits-computed

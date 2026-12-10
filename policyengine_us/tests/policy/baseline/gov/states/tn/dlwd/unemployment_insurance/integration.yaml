@@ -1,0 +1,135 @@
+# Tenn. Code Ann. §§ 50-7-301(b)-(d), 50-7-302(a)(1)(E).
+
+# Average: ($3,926 + $3,926)/2 = $3,926; table WBA $175.
+# $15,704 >= 40 * $175 = $7,000; $11,778 outside HQ >= $900.
+# Earnings $50 = max($50, 25% * $175 = $43.75), so no reduction.
+# MBA = 12 * $175 = $2,100; 4 * $175 = $700, including waiting week.
+# Agency $175 weekly benefit example:
+# https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html
+- name: Four weeks certified and paid at low-benefit earnings disregard
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        tn_ui_high_quarter_wages: 3_926
+        tn_ui_second_high_quarter_wages: 3_926
+        tn_ui_base_period_wages: 15_704
+        tn_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 4
+    households:
+      household:
+        members: [claimant]
+        state_code: TN
+  output:
+    people:
+      claimant:
+        tn_ui_monetarily_eligible: true
+        tn_ui_weekly_benefit_amount: 175
+        tn_ui_weekly_payable: 175
+        tn_ui_max_weeks: 12
+        tn_ui_maximum_benefit_amount: 2_100
+        tn_ui: 700
+
+# Average: ($8,000 + $8,000)/2 = $8,000 -> $325 maximum WBA.
+# $24,000 >= $13,000; $16,000 outside HQ >= $900.
+# No earnings, so $325 payable; min(20 * $325, 12 * $325) = $3,900.
+- name: High earnings history and long claim capped at twelve weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 49
+        tn_ui_high_quarter_wages: 8_000
+        tn_ui_second_high_quarter_wages: 8_000
+        tn_ui_base_period_wages: 24_000
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: TN
+  output:
+    people:
+      claimant:
+        tn_ui_monetarily_eligible: true
+        tn_ui_weekly_benefit_amount: 325
+        tn_ui_weekly_payable: 325
+        tn_ui_max_weeks: 12
+        tn_ui_maximum_benefit_amount: 3_900
+        tn_ui: 3_900
+
+# Claimant A: Avg $8,000 -> WBA $325; BP $24,000 >= $13,000,
+# and outside HQ $16,000 >= $900; disregard 25% * $325 = $81.25.
+# $100.25 - $81.25 = $19 reduction; 6 * ($325 - $19) = $1,836.
+# Claimant B: Avg ($780 + $780)/2 = $780 < $780.01, ineligible.
+- name: Partial benefits and an ineligible second claimant in one household
+  period: 2026
+  input:
+    people:
+      claimant_a:
+        age: 40
+        tn_ui_high_quarter_wages: 8_000
+        tn_ui_second_high_quarter_wages: 8_000
+        tn_ui_base_period_wages: 24_000
+        tn_ui_gross_weekly_earnings: 100.25
+        weeks_unemployed: 6
+      claimant_b:
+        age: 41
+        tn_ui_high_quarter_wages: 780
+        tn_ui_second_high_quarter_wages: 780
+        tn_ui_base_period_wages: 3_120
+        weeks_unemployed: 8
+    households:
+      household:
+        members: [claimant_a, claimant_b]
+        state_code: TN
+  output:
+    people:
+      claimant_a:
+        tn_ui_monetarily_eligible: true
+        tn_ui_weekly_benefit_amount: 325
+        tn_ui_weekly_payable: 306
+        tn_ui_maximum_benefit_amount: 3_900
+        tn_ui: 1_836
+      claimant_b:
+        tn_ui_monetarily_eligible: false
+        tn_ui: 0
+
+# Default wages are all zero; no monetary eligibility or benefit.
+- name: Tennessee household with default wage inputs
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 32
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [claimant]
+        state_code: TN
+  output:
+    people:
+      claimant:
+        tn_ui_monetarily_eligible: false
+        tn_ui: 0
+
+# Non-Tennessee residence gates the program off regardless of wage inputs.
+- name: Non-Tennessee household
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 32
+        tn_ui_high_quarter_wages: 8_000
+        tn_ui_second_high_quarter_wages: 8_000
+        tn_ui_base_period_wages: 24_000
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [claimant]
+        state_code: KY
+  output:
+    people:
+      claimant:
+        tn_ui_monetarily_eligible: false
+        tn_ui: 0

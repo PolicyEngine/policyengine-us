@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache, wraps
 from pathlib import Path
+from policyengine_core.reforms import Reform as CoreReform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
@@ -47,7 +48,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
-from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
@@ -62,9 +62,17 @@ from .tools.ltss_inputs import (
     install_ltss_input_sync,
 )
 from .tools.unemployment_compensation_inputs import install_start_month_validation
+from .tools.ltss_mn_inputs import (
+    install_ltss_mn_input_hooks,
+    preprocess_ltss_mn_situation,
+)
 from .tools.per_capita_uprating import (
+    NATIONAL_TOTAL_MARKER,
+    ScoringOnlyUpratingError,
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
+    carries_marker_itself,
+    check_no_scoring_only_uprating,
     derived_per_capita_series,
     detached_copy,
     is_national_total_path,
@@ -88,6 +96,7 @@ from policyengine_us.spm import (
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    parameters_without_detaching,
     plain_policy_copy,
 )
 
@@ -95,6 +104,7 @@ install_social_security_input_compatibility()
 install_start_month_validation()
 install_ltss_home_share_sync()
 install_ltss_input_sync()
+install_ltss_mn_input_hooks()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -185,9 +195,15 @@ def _resolve_param_node(parameters, param_path):
     return node
 
 
-def _core_uprating_factor(parameters, uprating_path, src_start, dst_start):
+def _core_uprating_factor(
+    parameters, uprating_path, src_start, dst_start, user="A variable"
+):
     if not uprating_path or parameters is None:
         return 1.0
+    # Outside the try below, which turns any failure into no uprating. Core
+    # sets ``uprating`` as a string; anything else fails in the try, as before.
+    if isinstance(uprating_path, str):
+        check_no_scoring_only_uprating(parameters, {user: uprating_path})
     try:
         from policyengine_core.simulations import simulation as _pe_sim_mod
 
@@ -2481,6 +2497,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         ltci_v.uprating,
                                         win_p.start,
                                         tm.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                             if win_p is None and ltci_can_carry:
                                 carry_cands = [
@@ -3069,7 +3086,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_data[marker_key] = m_dict
             if axes_changed and axes_list is not None:
                 situation["axes"] = axes_list
-        return _mark_ltss_explicit_marital_separation_inputs(situation, default_period)
+        situation = _mark_ltss_explicit_marital_separation_inputs(
+            situation, default_period
+        )
+        return preprocess_ltss_mn_situation(
+            situation, default_period, tax_benefit_system=self
+        )
 
     def __init__(
         self,
@@ -3131,7 +3153,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         total_uprated_variables = {
             name: variable.clone()
             for name, variable in variables_before_reforms.items()
-            if is_national_total_path(variable.uprating)
+            if is_national_total_path(variable.uprating, self.parameters)
         }
         series_before = derived_per_capita_series(self.parameters)
         series_copies = {
@@ -3300,13 +3322,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         Edits written directly into this system's objects, bypassing the
         methods that mark parameters modified, carry over into the derived
-        system (see ``can_derive_reform_systems``).
+        system (see ``can_derive_reform_systems``). The exception is a
+        per-capita series the build added or refreshed: derivation removes or
+        restores it, so a ``national_total: false`` marker written onto it
+        would not reach the derived system. Such a system raises instead of
+        deriving, whatever the reform, since what the reform uprates by is
+        not known before it is applied. A marker on the series' total, or on
+        a node above, stays in the copied tree, where the per-capita step
+        judges it against what the reformed system uprates by.
         """
         if not self.can_derive_reform_systems():
             raise ValueError(
                 "Only a system built without a reform, and unchanged since, "
                 "can derive reform systems; build CountryTaxBenefitSystem("
                 "reform=...) instead."
+            )
+        build = self._unreformed_build
+        # Derivation removes or restores these series below, before
+        # ``add_per_capita_uprating`` checks them, so check a marker on the
+        # series themselves here. One on a total or a node above stays in the
+        # copy, for the per-capita step to check.
+        current = parameters_without_detaching(self)
+        marked = sorted(
+            path
+            for path in build.per_capita_series_added
+            | build.per_capita_series_replaced.keys()
+            if carries_marker_itself(current, path)
+        )
+        if marked:
+            raise ScoringOnlyUpratingError(
+                f"{', '.join(marked)}: a per-capita series this system built "
+                f"now carries '{NATIONAL_TOTAL_MARKER}: false'. Nothing may "
+                "uprate by a series so marked, and deriving a reform system "
+                "would remove or replace the series before the per-capita step "
+                "checks it. Mark its total instead."
             )
         derived = plain_policy_copy(self)
         derived._unreformed_build = None
@@ -3317,7 +3366,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # that another system reads this tree and any tracer a traced request
         # wrote there. A tree loaded from files has no mark (which reads as
         # unshared) and no tracer.
-        build = self._unreformed_build
         parameters = self.parameters.clone()
         parameters.__dict__.pop(SHARED_TREE_MARK, None)
         parameters.trace = False
@@ -3354,7 +3402,55 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         derived._apply_reforms(reform, start_instant)
         return derived
 
+    def load_variable(self, variable_class, update=False):
+        """Register a variable, and reject one that uprates by a scoring-only
+        series (``check_no_scoring_only_uprating``).
+
+        Every registration passes through here, including a reform applied to
+        a running simulation or with ``apply_reform_set`` after the build,
+        neither of which reaches ``add_per_capita_uprating``. The check reads
+        the tree without the copy-on-write barrier, so a variable-only reform
+        still clones nothing. A rejected variable leaves the registry as it
+        was.
+        """
+        name = variable_class.__name__
+        replaced = self.variables.get(name)
+        variable = super().load_variable(variable_class, update)
+        if not variable.uprating:
+            return variable
+        parameters = parameters_without_detaching(self)
+        if parameters is None:
+            # Variables load before parameters during construction;
+            # ``add_per_capita_uprating`` checks them at the end of the build.
+            return variable
+        try:
+            check_no_scoring_only_uprating(
+                parameters, {f"Variable {name}": variable.uprating}
+            )
+        except ValueError:
+            if replaced is None:
+                del self.variables[name]
+            else:
+                self.variables[name] = replaced
+            raise
+        return variable
+
     def modify_parameters(self, modifier_function):
+        """Apply ``modifier_function`` as core does, then rebuild the
+        per-capita series a built system uprates by.
+
+        Core hands the modifier the live tree and keeps no copy, so a
+        modifier the per-capita step rejects (``ScoringOnlyUpratingError``)
+        has already changed it, and core's ``Simulation.apply_reform`` then
+        skips rebinding holders and clearing cached results, as it does for
+        any reform that raises. The rejected policy is neither the policy
+        before the reform nor the reform: build a new simulation. A
+        simulation that borrowed the shared default tree gets a private copy
+        as the reform first writes, so the shared tree is not changed, and
+        every calculation that runs still checks its variable's uprating
+        (``ScoringOnlyUpratingCheck``), so nothing calculates by a marked
+        series.
+        """
         result = super().modify_parameters(modifier_function)
         # Reforms applied after init (core's Simulation applies the reform
         # once more) must reach the derived per-capita series too.
@@ -3376,7 +3472,7 @@ def _move_inputs_to_pre_response_variables(simulation):
         for known_period in holder.get_known_periods():
             array = holder.get_array(known_period)
             simulation.set_input(pre_response, known_period, array)
-            delete_input_values(holder, known_period)
+            holder.delete_arrays(known_period)
 
 
 def _sync_input_variables(simulation):
@@ -3436,8 +3532,12 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and remove inputs that exist only in the reform.
+    # restore those bindings and drop holders and inputs the baseline policy
+    # cannot use, as core does for the baseline it builds.
     rebuilt._rebind_holders()
+    # As core's own baseline, this one runs under another system than the
+    # simulation whose list of input variables it copied, so it keeps its own.
+    rebuilt.input_variables = list(rebuilt.input_variables)
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt
     # The rebuilt arm keeps that branch's policy and so its SPM provider.
@@ -3911,7 +4011,11 @@ def _sync_ltss_marital_separation_set_input(
 ):
     if _IN_LTSS_INVALIDATION.get():
         return
-    if isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
+    if (
+        isinstance(variable_name, str)
+        and "medicaid_ltss" in variable_name
+        and not variable_name.endswith("_explicit_marker")
+    ):
         simulation._ltss_has_any_input = True
     marker_var = (
         _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
@@ -4025,7 +4129,56 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
-class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
+def _check_calculated_uprating(policy, variable_name):
+    """Raise if ``variable_name`` uprates by a scoring-only series.
+
+    Reads the tree without the copy-on-write barrier, so it clones nothing.
+    Core sets ``uprating`` as a string; anything else is left to core.
+    """
+    uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+    if isinstance(uprating, str) and uprating:
+        check_no_scoring_only_uprating(
+            parameters_without_detaching(policy),
+            {f"Variable {variable_name}": uprating},
+        )
+
+
+def _check_ltci_uprating_before_writing(simulation, variable_name):
+    """Raise before ``set_input`` writes long-term care insurance income if
+    the variable uprates by a scoring-only series. The sync after the write
+    uprates later months by that path outside ``_calculate``, in a handler
+    that swallows every error, so the check runs first, leaving the input as
+    it was."""
+    if variable_name == "medicaid_ltss_long_term_care_insurance_income":
+        _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
+
+
+class ScoringOnlyUpratingCheck:
+    """Check a variable's ``uprating`` each time core's ``_calculate`` runs
+    for it.
+
+    Core reads ``uprating`` only in ``_calculate``, so this check holds
+    whatever registered the variable or set its ``uprating``. Registration
+    through ``CountryTaxBenefitSystem.load_variable`` is checked already, but
+    a core ``Reform`` instance, such as the one ``apply_reform`` returns for a
+    reform's import path, registers variables through core's own loader, and
+    a simulation accepts that system. The check runs as ``_calculate``
+    starts, so a holder or macro-cache read inside it is checked; a result
+    core's fast cache already holds is returned by ``calculate`` before
+    ``_calculate`` runs, unchecked, as for any change to a variable after
+    calculation.
+    Core's own simulation classes get the same check from
+    ``_install_scoring_only_uprating_check``.
+    """
+
+    def _calculate(self, variable_name, *args, **kwargs):
+        _check_calculated_uprating(self.tax_benefit_system, variable_name)
+        return super()._calculate(variable_name, *args, **kwargs)
+
+
+class Simulation(
+    ScoringOnlyUpratingCheck, TobCalculationMixin, SPMSimulationMixin, CoreSimulation
+):
     """
     A simulation of the tax-benefit system for the United States,
     defined against the base simulation class in the -core package.
@@ -4081,6 +4234,7 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -4129,6 +4283,8 @@ def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
         "medicaid_ltss_home_ownership_share",
         "medicaid_ltss_home_ownership_share_numerator",
         "medicaid_ltss_home_ownership_share_denominator",
+        "medicaid_ltss_setting",
+        "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
     ):
         return False
     try:
@@ -4278,12 +4434,9 @@ def _ltci_set_input_per_person(
 
     bn = simulation.branch_name
 
-    try:
-        from policyengine_core.holders.helpers import (
-            get_stored_input as _core_get_stored_input,
-        )
-    except ImportError:
-        _core_get_stored_input = None
+    from policyengine_core.holders.helpers import (
+        get_stored_input as _core_get_stored_input,
+    )
 
     def _own_branch_input_periods(holder_obj, b_name):
         refresh_only = getattr(holder_obj, "_ltss_formula_refresh_only", ())
@@ -4305,9 +4458,8 @@ def _ltci_set_input_per_person(
                         and (b_name, sp) not in refresh_only
                         and not (callable(is_der) and is_der(sp, b_name))
                     ):
-                        if _core_get_stored_input is not None:
-                            if _core_get_stored_input(holder_obj, sp, b_name) is None:
-                                continue
+                        if _core_get_stored_input(holder_obj, sp, b_name) is None:
+                            continue
                         out_ps.add(sp)
         if not used_storage:
             if b_name == "default":
@@ -4320,21 +4472,7 @@ def _ltci_set_input_per_person(
         return out_ps
 
     def _own_branch_input_array(holder_obj, p_in, b_name):
-        if _core_get_stored_input is not None:
-            return _core_get_stored_input(holder_obj, p_in, b_name)
-        for storage in (
-            getattr(holder_obj, "_memory_storage", None),
-            getattr(holder_obj, "_disk_storage", None),
-        ):
-            if storage is None:
-                continue
-            is_der = getattr(storage, "is_derived", None)
-            if callable(is_der) and is_der(p_in, b_name):
-                continue
-            arr = storage.get(p_in, b_name)
-            if arr is not None:
-                return arr
-        return None
+        return _core_get_stored_input(holder_obj, p_in, b_name)
 
     after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
     sub_months = []
@@ -4674,6 +4812,9 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     # set_input, matching Core's natural carry-forward and uprating on isolated rows.
     ltci_key = "medicaid_ltss_long_term_care_insurance_income"
     if variable_name == ltci_key:
+        # The sync below uprates by the variable's ``uprating`` and swallows
+        # every error; ``set_input`` checked that path before writing
+        # (``_check_ltci_uprating_before_writing``).
         try:
             import numpy as np
 
@@ -4806,6 +4947,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                         ltci_v.uprating,
                                         src_p.start,
                                         lp.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                                     if (
                                         can_upr
@@ -4827,7 +4969,8 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                             active_rows = active_rows & (~m_bool)
         except Exception:
             pass
-    tbs_vars = simulation.tax_benefit_system.variables
+    tbs = simulation.tax_benefit_system
+    tbs_vars = tbs.variables
     ltci_v_ref = tbs_vars.get(ltci_key)
     ltci_is_reformed_formula = (
         variable_name != ltci_key
@@ -4838,14 +4981,38 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
             or bool(getattr(ltci_v_ref, "subtracts", None))
         )
     )
-    all_ltss_deps = [
-        v_name
-        for v_name in tbs_vars
-        if "medicaid_ltss" in v_name
-        and v_name != variable_name
-        and not v_name.endswith("_explicit_marker")
-        and not v_name.endswith("_explicit_input_marker")
-    ]
+    if (
+        "medicaid_ltss" not in variable_name
+        and not ltci_is_reformed_formula
+        and hasattr(simulation, "_ltss_ever_computed")
+        and hasattr(simulation, "_ltss_has_any_input")
+        and not (simulation._ltss_ever_computed or simulation._ltss_has_any_input)
+    ):
+        return
+    _ltss_cache_n = len(tbs_vars)
+    _cached_ltss = getattr(tbs, "_cached_all_ltss_dep_names", None)
+    if _cached_ltss is None or _cached_ltss[0] != _ltss_cache_n:
+        _all_ltss_tuple = tuple(
+            v_name
+            for v_name in tbs_vars
+            if "medicaid_ltss" in v_name
+            and not v_name.endswith("_explicit_marker")
+            and not v_name.endswith("_explicit_input_marker")
+        )
+        tbs._cached_all_ltss_dep_names = (_ltss_cache_n, _all_ltss_tuple)
+    else:
+        _all_ltss_tuple = _cached_ltss[1]
+    all_ltss_deps = [v_name for v_name in _all_ltss_tuple if v_name != variable_name]
+
+    def _existing_holder(v_name):
+        v_obj = tbs_vars.get(v_name)
+        if v_obj is None:
+            return None
+        pop = simulation.populations.get(v_obj.entity.key)
+        if pop is None:
+            return None
+        return getattr(pop, "_holders", {}).get(v_name)
+
     _in_active_formula = False
     try:
         from policyengine_core.simulations.simulation import (
@@ -4903,27 +5070,63 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                     break
         if not should_invalidate:
             for dep_v in all_ltss_deps:
-                dh = simulation.get_holder(dep_v)
+                dh = _existing_holder(dep_v)
                 if dh is not None and dh.get_known_periods(branch_name=branch):
                     should_invalidate = True
                     break
     if should_invalidate:
+        branch_cur = simulation.branch_name
         touched_deps = set(all_ltss_deps)
-        for pop in getattr(simulation, "populations", {}).values():
-            for h_name in getattr(pop, "_holders", {}):
-                if h_name != variable_name and not h_name.endswith("_explicit_marker"):
-                    touched_deps.add(h_name)
+        branch_has_computed_ltss = False
         fc = getattr(simulation, "_fast_cache", None)
         if isinstance(fc, dict):
-            for ck in list(fc.keys()):
+            for ck in fc:
                 if (
                     isinstance(ck, tuple)
                     and len(ck) >= 2
                     and isinstance(ck[0], str)
-                    and ck[0] != variable_name
-                    and not ck[0].endswith("_explicit_marker")
+                    and "medicaid_ltss" in ck[0]
                 ):
-                    touched_deps.add(ck[0])
+                    branch_has_computed_ltss = True
+                    break
+        if not branch_has_computed_ltss:
+            for dep_v in all_ltss_deps:
+                dh = _existing_holder(dep_v)
+                if dh is None:
+                    continue
+                mem_st = getattr(dh, "_memory_storage", None)
+                disk_st = getattr(dh, "_disk_storage", None)
+                for kp in dh.get_known_periods(branch_name=branch_cur):
+                    if (
+                        mem_st is not None
+                        and mem_st.has(kp, branch_cur)
+                        and mem_st.is_derived(kp, branch_cur)
+                    ) or (
+                        disk_st is not None
+                        and disk_st.has(kp, branch_cur)
+                        and disk_st.is_derived(kp, branch_cur)
+                    ):
+                        branch_has_computed_ltss = True
+                        break
+                if branch_has_computed_ltss:
+                    break
+        if branch_has_computed_ltss:
+            for pop in getattr(simulation, "populations", {}).values():
+                for h_name in getattr(pop, "_holders", {}):
+                    if h_name != variable_name and not h_name.endswith(
+                        "_explicit_marker"
+                    ):
+                        touched_deps.add(h_name)
+            if isinstance(fc, dict):
+                for ck in list(fc.keys()):
+                    if (
+                        isinstance(ck, tuple)
+                        and len(ck) >= 2
+                        and isinstance(ck[0], str)
+                        and ck[0] != variable_name
+                        and not ck[0].endswith("_explicit_marker")
+                    ):
+                        touched_deps.add(ck[0])
         _invalidate_ltss_computed_dependents(
             simulation, variable_name, p_obj, list(touched_deps)
         )
@@ -5217,6 +5420,7 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
                         ltci_v.uprating,
                         kp.start,
                         period.start,
+                        user=f"Variable {ltci_v.name}",
                     )
                     out = np.where(
                         take, np.asarray(kp_vals, dtype=np.float64) * fac, out
@@ -5775,7 +5979,11 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
     # itself (e.g., setting July home_market_value after August was cached from June),
     # while preserving explicit future monthly inputs enclosed by cached annual sums.
     self_h = simulation.get_holder(variable_name)
-    if self_h is not None:
+    is_eternal_trigger = (
+        self_h is not None
+        and getattr(self_h.variable, "definition_period", None) == "eternity"
+    )
+    if self_h is not None and not is_eternal_trigger:
         self_inputs = set(self_h.get_input_periods(branch_name=branch))
         is_sparse_flag = variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
         if _fast_cache is not None:
@@ -5795,11 +6003,26 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         _delete_periods_preserving_inputs(
             self_h, variable_name, self_to_delete, self_inputs
         )
+    tbs_vars_inv = simulation.tax_benefit_system.variables
     for dep in deps:
-        if dep == variable_name or dep not in simulation.tax_benefit_system.variables:
+        if dep == variable_name:
             continue
-        dep_h = simulation.get_holder(dep)
+        dep_var = tbs_vars_inv.get(dep)
+        if dep_var is None:
+            continue
+        dep_pop = simulation.populations.get(dep_var.entity.key)
+        if dep_pop is None:
+            continue
+        dep_h = getattr(dep_pop, "_holders", {}).get(dep)
         if dep_h is None:
+            continue
+        mem_s = getattr(dep_h, "_memory_storage", None)
+        disk_s = getattr(dep_h, "_disk_storage", None)
+        if not (
+            getattr(mem_s, "_arrays", None)
+            or getattr(disk_s, "_files", None)
+            or getattr(disk_s, "_data", None)
+        ):
             continue
         input_periods = set(dep_h.get_input_periods(branch_name=branch))
         is_dep_sparse_flag = (
@@ -5812,18 +6035,25 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
                 if k[0] == dep
                 and (is_dep_sparse_flag or k[1] not in input_periods)
                 and (
-                    (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
+                    is_eternal_trigger
+                    or (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
                     or k[1].start >= p_obj.start
                 )
             ]
             for k in fc_keys:
                 _fast_cache.pop(k, None)
+        if (
+            getattr(dep_h.variable, "definition_period", None) == "eternity"
+            and input_periods
+        ):
+            continue
         to_delete = [
             kp
             for kp in list(dep_h.get_known_periods())
             if kp not in input_periods
             and (
-                (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
+                is_eternal_trigger
+                or (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
                 or kp.start >= p_obj.start
             )
         ]
@@ -5948,7 +6178,12 @@ def _is_hdfstore_format(file_path):
         return False
 
 
-class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulation):
+class Microsimulation(
+    ScoringOnlyUpratingCheck,
+    TobCalculationMixin,
+    SPMSimulationMixin,
+    CoreMicrosimulation,
+):
     """
     A microsimulation of the tax-benefit system for the United States,
     defined against the base microsimulation class in the -core package.
@@ -5972,11 +6207,10 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_tax_benefit_system = CountryTaxBenefitSystem
     default_tax_benefit_system_instance = system
     default_dataset = DEFAULT_DATASET
-    # Microdata stays in its base year: core labels a dataset without its own
-    # year with the default input period, and values are not uprated for it.
-    default_dataset_year = _DEFAULT_TIME_PERIOD
     default_role = "member"
     default_calculation_period = _DEFAULT_TIME_PERIOD
+    # Microdata stays in its base year: core labels a dataset without its own
+    # year with the default input period, and values are not uprated for it.
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
@@ -6001,8 +6235,6 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             # variable-centric loader.
             dataset = self.default_dataset
             kwargs["dataset"] = dataset
-        if dataset is not None and isinstance(dataset, str) and "cps_2023" in dataset:
-            self.default_input_period = 2023
 
         # Dataset interception for entity-level HDFStore format.
         #
@@ -6067,6 +6299,7 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -6103,7 +6336,8 @@ def _install_ltss_core_delete_hook():
         def _put_in_cache_tracking_ltss_sep(
             holder, value, period, branch_name="default", derived=False
         ):
-            if "medicaid_ltss" in holder.variable.name:
+            v_name = holder.variable.name
+            if "medicaid_ltss" in v_name and not v_name.endswith("_explicit_marker"):
                 sim = getattr(holder, "simulation", None)
                 if sim is not None:
                     if derived:
@@ -6122,7 +6356,8 @@ def _install_ltss_core_delete_hook():
 
         @wraps(orig_holder_set)
         def _holder_set_tracking_ltss_sep(holder, *args, **kwargs):
-            if "medicaid_ltss" in holder.variable.name:
+            v_name = holder.variable.name
+            if "medicaid_ltss" in v_name and not v_name.endswith("_explicit_marker"):
                 sim = getattr(holder, "simulation", None)
                 if sim is not None:
                     derived = kwargs.get("derived", False)
@@ -6293,6 +6528,45 @@ def _install_ltss_core_delete_hook():
 
 
 _install_ltss_core_delete_hook()
+
+
+def _is_us_system(system):
+    """Whether ``system`` is this package's system or a core ``Reform`` of one."""
+    while isinstance(system, CoreReform):
+        system = system.baseline
+    return isinstance(system, CountryTaxBenefitSystem)
+
+
+def _install_scoring_only_uprating_check():
+    """Check ``uprating`` on core's own simulation classes too.
+
+    Core's ``SimulationBuilder`` (which the YAML test runner uses), its
+    ``Simulation`` and ``Microsimulation`` and ``IndividualSim`` calculate a
+    US system, or a core ``Reform`` of one, without
+    ``ScoringOnlyUpratingCheck``. This runs the same check for them, and
+    skips this package's classes, which run it already. Installed after the
+    package's other ``_calculate`` patches, so it runs before them.
+    """
+    original = CoreSimulation._calculate
+    if getattr(original, "_checks_scoring_only_uprating", False):
+        return
+
+    @wraps(original)
+    def _calculate(self, variable_name, *args, **kwargs):
+        if not isinstance(self, ScoringOnlyUpratingCheck):
+            policy = self.tax_benefit_system
+            uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+            # Most variables have no uprating: test the system only for one
+            # that does, since this runs on every fresh calculation.
+            if isinstance(uprating, str) and uprating and _is_us_system(policy):
+                _check_calculated_uprating(policy, variable_name)
+        return original(self, variable_name, *args, **kwargs)
+
+    _calculate._checks_scoring_only_uprating = True
+    CoreSimulation._calculate = _calculate
+
+
+_install_scoring_only_uprating_check()
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

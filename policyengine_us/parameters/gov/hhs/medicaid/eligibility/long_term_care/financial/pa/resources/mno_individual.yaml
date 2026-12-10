@@ -1,0 +1,12 @@
+description: Pennsylvania Medicaid institutional long-term care individual resource limit for Medically Needy Only (MNO-SSI Related) applicants whose gross monthly income exceeds 300% of the SSI FBR (no $6,000 disregard).
+values:
+  2026-01-01: 2_400
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pennsylvania Medicaid LTSS MNO individual resource limit
+  reference:
+    - title: 55 Pa. Code § 178.12 (Categories of MNO-MA)
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter178/s178.12.html&d=reduce
+    - title: Pennsylvania DHS Long-Term Care Handbook, Chapter 440.7 & Chapter 440 Appendix A (MNO $2,400)
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/440_Appendix_A.htm

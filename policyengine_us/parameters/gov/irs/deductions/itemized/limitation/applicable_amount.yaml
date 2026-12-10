@@ -8,8 +8,11 @@ metadata:
   # Section 151(d)(3) has phased out personal exemptions above this amount
   # since 2013. Before 2010 it had its own thresholds, which the model does not
   # hold; the personal exemption parameters start in 2013.
-  # Keep CBO's legacy forecasts for counterfactual reforms; section 68 no
-  # longer uses this amount from 2026 and personal exemptions stay suspended.
+  # Keep CBO's legacy forecasts for counterfactual reforms; federal section 68
+  # no longer uses this amount from 2026 and personal exemptions stay suspended.
+  # Wisconsin's itemized deduction credit follows the pre-2018 section 68 and
+  # uses these forecasts from 2026 until its Schedule I instructions give the
+  # amounts.
   # Project from the final forecast year. Section 68(b)(2) rounds the indexed
   # amounts down to $50, and 68(b)(1)(D) gives separate filers half the joint
   # amount after that rounding, so separate filers round down to $25.
