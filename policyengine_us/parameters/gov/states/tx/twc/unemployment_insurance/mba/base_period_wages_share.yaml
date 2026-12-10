@@ -1,0 +1,14 @@
+description: Texas limits total benefits to this share of base period benefit wage credits under the Unemployment Insurance program.
+
+values:
+  1993-09-01: 0.27
+
+metadata:
+  unit: /1
+  period: year
+  label: Texas UI maximum benefit share of base period wages
+  reference:
+    - title: Tex. Labor Code § 207.005(2)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.005
+    - title: TWC Unemployment Benefits Handbook
+      href: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=6
