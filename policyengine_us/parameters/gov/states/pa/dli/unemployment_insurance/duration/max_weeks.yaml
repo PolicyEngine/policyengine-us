@@ -1,0 +1,21 @@
+description: Pennsylvania counts at most this many base-year credit weeks when it multiplies the weekly benefit rate into the maximum benefit amount under the Unemployment Insurance program.
+
+values:
+  # Section 404(c): the employe "shall be entitled during his benefit year to
+  # the amount appearing in Part B on said line multiplied by the number of
+  # credit weeks during his base year, up to a maximum of twenty-six (26)."
+  # Subsection (c) was last amended by Act 60 of 2012 (P.L.577, No.60). January
+  # 1, 2026 starts the model's coverage.
+  2026-01-01: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Pennsylvania UI maximum credit weeks
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law § 404(c), 43 P.S. § 804(c) (L&I 2022 reprint, not an official copy)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=133
+    - title: PA L&I, Am I Eligible for UC?
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html
+    - title: PA L&I, Calculating the Weekly Benefit Rate (UC benefit guide)
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html
