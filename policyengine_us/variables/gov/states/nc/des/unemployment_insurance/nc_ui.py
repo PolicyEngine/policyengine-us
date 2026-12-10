@@ -10,8 +10,8 @@ class nc_ui(Variable):
     severance, workers' compensation), Extended Benefits, training extensions,
     work sharing, seasonal and corporate-owner limits, combined-wage claims,
     temporary supplements, tax withholding, or the timing of individual
-    payments across calendar years. Weekly earnings are constant over the
-    claimed weeks.
+    payments across calendar years. Years before 2026 are not modeled and
+    return zero. Weekly earnings are constant over the claimed weeks.
 
     Microsim limitation: wage and quarter inputs default to zero and are not
     imputed in national datasets, so the program is inert in dataset runs.

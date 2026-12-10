@@ -33,51 +33,55 @@
   output:
     nc_ui_monetarily_eligible: false
 
-# 6 × ($329,449,326,924 / 4,818,956 / 52) = $7,888.30275…,
-# so $7,888.30 is below the July threshold.
-- name: July claim with total wages just below the minimum
+# DES does not publish the average weekly insured wage, and the two
+# public QCEW vintages give slightly different minimums. The July
+# minimum is 6 × ($329,449,326,924 / 4,818,956 / 52) = $7,888.30 under
+# the LEAD vintage and $7,888.17 under the BLS vintage. $7,880 is below
+# both, so this case does not depend on the vintage.
+- name: July claim with total wages below the minimum
   period: 2026
   input:
     state_code: NC
     nc_ui_claim_month: 7
-    nc_ui_base_period_wages: 7_888.30
+    nc_ui_base_period_wages: 7_880
     nc_ui_quarters_with_wages: 2
     nc_ui_last_two_quarters_wages: 780
   output:
     nc_ui_monetarily_eligible: false
 
-# $7,888.31 is the first cent at or above $7,888.30275….
-- name: July claim with the first qualifying cent of total wages
+# $7,900 exceeds both July minimums ($7,888.30 and $7,888.17).
+- name: July claim with total wages above the minimum
   period: 2026
   input:
     state_code: NC
     nc_ui_claim_month: 7
-    nc_ui_base_period_wages: 7_888.31
+    nc_ui_base_period_wages: 7_900
     nc_ui_quarters_with_wages: 2
     nc_ui_last_two_quarters_wages: 780
   output:
     nc_ui_monetarily_eligible: true
 
-# 6 × ($346,020,547,105 / 4,860,453 / 52) = $8,214.34704…,
-# so $8,214.34 is below the August threshold.
-- name: August claim with total wages just below the updated minimum
+# The August minimum is 6 × ($346,020,547,105 / 4,860,453 / 52)
+# = $8,214.35 under the LEAD vintage and $8,214.36 under the BLS
+# vintage. $8,200 is below both, though it exceeds the July minimum.
+- name: August claim with total wages below the updated minimum
   period: 2026
   input:
     state_code: NC
     nc_ui_claim_month: 8
-    nc_ui_base_period_wages: 8_214.34
+    nc_ui_base_period_wages: 8_200
     nc_ui_quarters_with_wages: 2
     nc_ui_last_two_quarters_wages: 780
   output:
     nc_ui_monetarily_eligible: false
 
-# $8,214.35 is the first cent at or above $8,214.34704….
-- name: August claim with the first qualifying cent of total wages
+# $8,230 exceeds both August minimums ($8,214.35 and $8,214.36).
+- name: August claim with total wages above the updated minimum
   period: 2026
   input:
     state_code: NC
     nc_ui_claim_month: 8
-    nc_ui_base_period_wages: 8_214.35
+    nc_ui_base_period_wages: 8_230
     nc_ui_quarters_with_wages: 2
     nc_ui_last_two_quarters_wages: 780
   output:
