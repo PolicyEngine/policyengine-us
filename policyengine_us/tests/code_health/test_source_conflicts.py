@@ -864,6 +864,18 @@ def test_candidates_are_not_yet_registered():
     )
 
 
+def test_nd_renters_refund_candidate_can_be_pinned_without_citing_entry():
+    global_id = "us-nd:renters-refund-medicare-part-b"
+    candidate = next((item for item in _candidates() if item["id"] == global_id), None)
+    if candidate is None:
+        return  # registered implementations are checked by the marker tests
+    for path in candidate["pe_us"]["code"]:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), (
+            f"{path}: the initial implementation pin uses cites_entry: false; "
+            "do not cite the id until the registered marker is added."
+        )
+
+
 def test_candidate_fields():
     problems = []
     for item in _candidates():

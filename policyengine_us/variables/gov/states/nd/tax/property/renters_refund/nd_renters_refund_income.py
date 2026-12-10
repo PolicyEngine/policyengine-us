@@ -128,7 +128,6 @@ class nd_renters_refund_income(Variable):
         medical_expenses = (
             tax_unit("itemized_medical_expenses", period) + applied_exclusion
         )
-        # Candidate: us-nd:renters-refund-medicare-part-b
         # The application instructions say to exclude Medicare from line 10
         # and line 4 reports Social Security net of Medicare. NDCC
         # 57-02-08.1(5)(c)-(d) instead counts gross benefits and deducts actual

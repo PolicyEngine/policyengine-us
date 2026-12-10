@@ -11350,6 +11350,8 @@ candidates:
   note: Preserve the statutory calculation of gross Social Security less unreimbursed Part B, including dependents'
     direct payments. The form shortcut cannot override the definition of medical expenses. The supplied Schedule A
     marker and the filer-only marker restore a dependent's omitted premiums, without double counting pooled subtotals.
+    The initial implementation pin uses a false value for cites_entry because the implementation file does not name
+    this id until the follow-up adds the registered marker.
 - id: us-nd:renters-refund-state-income-tax-reductions
   program: renter-credit
   years:
