@@ -7,17 +7,34 @@ class nj_unemployment_insurance(Variable):
     label = "New Jersey unemployment insurance"
     unit = USD
     documentation = (
-        "Annualized New Jersey unemployment insurance benefit amount. "
-        "Within-year dynamics are approximated through weeks_claimed and "
-        "weekly claiming inputs rather than modeled week by week. New Jersey "
-        "limits the dollar total of benefits in a benefit year, not the "
-        "number of weeks paid, so a partially unemployed claimant keeps "
-        "drawing reduced payments past 26 weeks until the maximum benefit "
-        "amount is used up or the 364-day benefit year ends."
+        "Annualized New Jersey unemployment insurance benefit amount. Each set "
+        "of inputs describes one regular claim, using the rates for the year "
+        "in which the claim starts, and the result estimates the benefits paid "
+        "over that claim's benefit year. Within-year dynamics are approximated "
+        "through weeks_claimed and weekly claiming inputs rather than modeled "
+        "week by week. New Jersey limits the dollar total of benefits in a "
+        "benefit year, not the number of weeks paid, so a partially unemployed "
+        "claimant keeps drawing reduced payments past 26 weeks until the "
+        "maximum benefit amount is used up or the 364-day benefit year ends. "
+        "Set nj_unemployment_insurance_working_less_than_full_time when the "
+        "claimant works not more than 80 percent of the hours customary for "
+        "the claimant's occupation, profession, trade or industry in each week "
+        "claimed (N.J.A.C. 12:17-6.2(b)). Not modeled: allocating a claim's "
+        "payments across calendar years, payments made on the claim before "
+        "the period, requalification for a successive benefit year, "
+        "eligibility through 770 hours of agricultural work, extended "
+        "benefits, and combined unemployment and disability benefits in one "
+        "benefit year."
     )
     definition_period = YEAR
     reference = (
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=10",
         "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=12",
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=13",
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=17",
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=36",
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=125",
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_regs.pdf#page=72",
         "https://www.nj.gov/labor/myunemployment/before/about/calculator/",
         "https://www.nj.gov/labor/myunemployment/help/faqs/reducebenefits.shtml",
     )
@@ -36,31 +53,39 @@ class nj_unemployment_insurance(Variable):
             "nj_unemployment_insurance_maximum_benefit_amount", period
         )
         p = parameters(period).gov.states.nj.dol.unemployment_insurance
-        # N.J.S.A. 43:21-3(d) caps the total amount of benefits in a benefit
-        # year, not the count of weeks paid. Weeks are limited only by the
-        # 364-day benefit year (N.J.S.A. 43:21-19(d)). New Jersey has no
-        # unpaid waiting week for benefit years from January 1, 2002
-        # (N.J.S.A. 43:21-4(d)).
+        # Weeks are limited only by the benefit year of 364 consecutive days
+        # (N.J.S.A. 43:21-19(d)). New Jersey has no unpaid waiting week for
+        # benefit years from January 1, 2002 (N.J.S.A. 43:21-4(d)).
+        # Candidate: us-nj:ui-benefit-year-364-days
         paid_weeks = min_(weeks_claimed, p.benefit_year_weeks)
-        partial_benefit_disregard = max_(
-            np.floor(weekly_benefit * (p.partial_benefit_rate_multiplier - 1)),
+        # N.J.S.A. 43:21-3(b): remuneration reduces the weekly benefit rate
+        # only in excess of 20% of that rate (fractional part of a dollar
+        # omitted) or $5, whichever is greater. The weekly benefit rate is a
+        # whole dollar amount, so floor(1.2 * rate) - rate equals the floored
+        # 20%; it avoids flooring 1.2 - 1 = 0.19999... times a multiple of $5
+        # to a dollar less in float64.
+        earnings_disregard = max_(
+            np.floor(weekly_benefit * p.partial_benefit_rate_multiplier)
+            - weekly_benefit,
             p.min_partial_benefit_disregard,
         )
-        reduced_weekly_benefit = min_(
-            weekly_benefit,
-            np.floor(
-                max_(
-                    0,
-                    weekly_benefit
-                    + partial_benefit_disregard
-                    - np.floor(weekly_gross_wages),
-                )
-            ),
-        )
+        # The remuneration keeps its cents, and the payment is computed to the
+        # next lower multiple of $1.
+        # Candidate: us-nj:ui-partial-earnings-fractional-dollar
+        excess_remuneration = max_(weekly_gross_wages - earnings_disregard, 0)
+        reduced_weekly_benefit = np.floor(max_(weekly_benefit - excess_remuneration, 0))
         payable_weekly_benefit = where(
             weekly_gross_wages > 0,
             where(working_less_than_full_time, reduced_weekly_benefit, 0),
             weekly_benefit,
         )
-        # The final payment is whatever balance remains (N.J.S.A. 43:21-3(b)).
+        # N.J.S.A. 43:21-3(d)(2) caps benefits in a benefit year at 26 times
+        # the weekly benefit rate: a dollar total, not a count of weeks paid
+        # (see nj_unemployment_insurance_maximum_benefit_amount). N.J.S.A.
+        # 43:21-6(b)(1) lets the division reduce an initial determination to
+        # avoid paying "a number of weeks in excess of the maximum specified
+        # in subsection (d) of R.S.43:21-3"; it points back to that dollar
+        # maximum and adds no separate week limit. The final payment is
+        # whatever balance remains (N.J.S.A. 43:21-3(b)).
+        # Candidate: us-nj:ui-maximum-benefits-26-weeks
         return min_(payable_weekly_benefit * paid_weeks, maximum_benefit_amount)

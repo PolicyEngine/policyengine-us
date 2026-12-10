@@ -11266,6 +11266,80 @@ candidates:
     and delegates no dollar conversion. Pinning cases: the New Jersey statutory-limit cases in school_meal_tier.yaml
     (2024 at 199%; 2026 one and two people at 224%) and the 2028 breakfast-only case in school_meal_breakfast_tier.yaml.
     Form 427s before SY 2026-27 were not checked.'
+- id: us-nj:ui-partial-earnings-fractional-dollar
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does New Jersey subtract a partially unemployed claimant's remuneration with cents and round the payment down to a whole dollar, or drop the fractional part of a dollar from the gross wages before subtracting them?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-3(b), P.L.2024, c.102, s.1
+    url: https://pub.njleg.state.nj.us/Bills/2024/PL24/102_.PDF#page=1
+  - kind: guidance
+    citation: NJDOL Division of Employer Accounts, Employer Handbook, Unemployment Insurance, Partial Benefits
+    url: https://www.nj.gov/labor/ea/help/employer_handbook/ui.shtml
+  readings:
+    statute: Pay the weekly benefit rate less remuneration "in excess of 20% of his weekly benefit rate (fractional part of a dollar omitted) or $5.00, whichever is the greater", with the amount "computed to the next lower multiple of $1.00", so the fractional dollar comes off the disregard and the payment, not the wages.
+    other: The partial benefit is 120 percent of the weekly benefit rate minus the "gross wages (fractional part of a dollar omitted)", computed to the next lower dollar.
+  example: With a $300 weekly benefit rate and $100.75 in wages, the statute pays floor($300 - ($100.75 - $60)) = $259, while the handbook pays $360 - $100 = $260.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12116
+  state: unreviewed
+- id: us-nj:ui-maximum-benefits-26-weeks
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does New Jersey limit regular benefits in a benefit year to 26 weekly payments, or to a dollar total of 26 times the weekly benefit rate, so that reduced partial payments continue past 26 weeks until that total is paid?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-3(d)(2)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=13
+  - kind: guidance
+    citation: NJDOL Division of Employer Accounts, Employer Handbook, Frequently Asked Questions
+    url: https://www.nj.gov/labor/ea/help/employer_handbook/faqs.shtml
+  readings:
+    statute: No individual may receive benefits "in excess of 26 times his weekly benefit rate in any benefit year", a dollar limit. N.J.S.A. 43:21-6(b)(1), which allows an initial determination to be reduced to avoid paying "a number of weeks in excess of the maximum specified in subsection (d) of R.S.43:21-3", points back to that dollar limit and sets no separate week count.
+    other: A claimant "can collect a maximum of 26 weeks of benefits on a regular unemployment claim."
+  example: With a $600 weekly benefit rate, 52 base weeks and $300 of weekly part-time wages, each partial payment is $420. The statute pays 37 weeks of $420 and a final $60, the $15,600 maximum, while a 26-week limit stops at $10,920.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12116
+  state: unreviewed
+- id: us-nj:ui-benefit-year-364-days
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does a New Jersey benefit year last 364 consecutive days, exactly 52 calendar weeks, or 365 days from the date of the claim?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-19(d)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=125
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, Benefit Calculator, How we calculate benefits
+    url: https://www.nj.gov/labor/myunemployment/before/about/calculator/
+  readings:
+    statute: The benefit year "means the 364 consecutive calendar days beginning with the day on, or as of, which he first files a valid claim for benefits".
+    other: The annual claim period, or benefit year, "is 365 days from the date of your claim."
+  example: A claim filed on Sunday, January 7, 2024 has a statutory benefit year through Saturday, January 4, 2025, exactly 52 weeks, while 365 days run through Sunday, January 5, 2025, one day into a 53rd week.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    - policyengine_us/parameters/gov/states/nj/dol/unemployment_insurance/benefit_year_weeks.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12116
+  state: unreviewed
 - id: us-nm:ccap-income-ceilings
   program: child-care-assistance
   years:
