@@ -1,0 +1,56 @@
+- name: Two qualifying children
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
+      child2:
+        age: 20
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # WBA = 400; 2 * $25 = $50, below 75% cap.
+    me_ui_dependent_allowance: [50, 0, 0]
+- name: Allowance is capped at 75 percent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_397.68
+        me_ui_second_high_quarter_wages: 2_397.68
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 6
+        is_tax_unit_dependent: true
+      child3:
+        age: 7
+        is_tax_unit_dependent: true
+      child4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: ME
+  output:
+    # WBA $108; min(4 * $25, 0.75 * $108) = $81.
+    me_ui_dependent_allowance: [81, 0, 0, 0, 0]

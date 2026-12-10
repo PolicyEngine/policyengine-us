@@ -1,0 +1,13 @@
+description: Maine requires total base-period wages to meet this amount under the Unemployment Insurance program.
+values:
+  2025-06-01: 7_193.04
+  2026-06-01: 7_494.72
+metadata:
+  unit: currency-USD
+  period: year
+  label: Maine UI base-period wage minimum
+  reference:
+    - title: 26 MRSA §1192-A(2)(F)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1192-A.html
+    - title: Maine Average Weekly Wage, Minimum and Maximum WBA, and Monetary Eligibility Requirements, 1938-2026
+      href: https://www.maine.gov/labor/cwri/sites/maine.gov.labor.cwri/files/2024-12/Maine_avg_weekly_wage.xlsx

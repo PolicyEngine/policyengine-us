@@ -1,0 +1,30 @@
+- name: Just below the two-quarter threshold
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_397.68
+    me_ui_second_high_quarter_wages: 2_397.67
+    me_ui_base_period_wages: 7_193.04
+    me_ui_quarters_with_wages: 2
+  output:
+    me_ui_monetarily_eligible: false
+- name: At both wage thresholds
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_397.68
+    me_ui_second_high_quarter_wages: 2_397.68
+    me_ui_base_period_wages: 7_193.04
+    me_ui_quarters_with_wages: 2
+  output:
+    me_ui_monetarily_eligible: true
+- name: One quarter does not satisfy two-quarter rule
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_000
+    me_ui_second_high_quarter_wages: 3_000
+    me_ui_base_period_wages: 12_000
+    me_ui_quarters_with_wages: 1
+  output:
+    me_ui_monetarily_eligible: false

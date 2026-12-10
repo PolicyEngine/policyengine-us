@@ -1,0 +1,26 @@
+- name: Waiting week is unpaid
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_quarters_with_wages: 2
+    weeks_unemployed: 1
+  output:
+    # max(1 - 1, 0) * $400 = $0.
+    me_ui: 0
+- name: Partial claimant may claim beyond 26 weeks until dollar cap
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 40_000
+    me_ui_quarters_with_wages: 2
+    me_ui_gross_weekly_earnings: 323
+    weeks_unemployed: 40
+  output:
+    # Weekly = 400 - (323 - 123) = 200; 39 payable weeks = $7,800,
+    # below MBA min(26 * 400, 40,000 / 3) = $10,400.
+    me_ui: 7_800

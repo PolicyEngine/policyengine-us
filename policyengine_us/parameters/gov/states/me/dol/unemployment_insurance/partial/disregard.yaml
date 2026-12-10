@@ -1,0 +1,15 @@
+description: Maine disregards this amount of weekly earnings under the Unemployment Insurance program.
+values:
+  2025-06-01: 123
+  2026-06-07: 128
+metadata:
+  unit: currency-USD
+  period: week
+  label: Maine UI weekly earnings disregard
+  reference:
+    - title: 26 MRSA §1191(3)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+    - title: Maine DOL Unemployment Claims FAQ
+      href: https://www.maine.gov/unemployment/claimsfaq/
+    - title: Maine DOL Working Part Time Calculator
+      href: https://www.maine.gov/unemployment/docs/UnemploymentPartTimeWorkCalculator.xlsx

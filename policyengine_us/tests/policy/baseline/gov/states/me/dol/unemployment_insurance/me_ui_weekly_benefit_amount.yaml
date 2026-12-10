@@ -1,0 +1,28 @@
+# Formula: floor(((high + second) / 2) / 22), bounded to $108-$623.
+- name: Minimum WBA applies
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_397.68
+    me_ui_second_high_quarter_wages: 2_397.68
+  output:
+    # floor(2,397.68 / 22) = 108.
+    me_ui_weekly_benefit_amount: 108
+- name: Formula rounds down
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_811
+    me_ui_second_high_quarter_wages: 8_811
+  output:
+    # floor(8,811 / 22) = floor(400.5) = 400.
+    me_ui_weekly_benefit_amount: 400
+- name: Maximum WBA applies
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 20_000
+    me_ui_second_high_quarter_wages: 20_000
+  output:
+    # floor(20,000 / 22) = 909, capped at 623.
+    me_ui_weekly_benefit_amount: 623

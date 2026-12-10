@@ -1,0 +1,20 @@
+- name: Base-period wage share binds
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 12_000
+  output:
+    # min(26 * $400, round($12,000 / 3)) = $4,000.
+    me_ui_maximum_benefit_amount: 4_000
+- name: Twenty-six WBA cap binds
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 40_000
+  output:
+    # min(26 * $400, round($40,000 / 3)) = $10,400.
+    me_ui_maximum_benefit_amount: 10_400

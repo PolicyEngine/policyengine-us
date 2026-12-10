@@ -1,0 +1,15 @@
+description: Maine limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+values:
+  2025-06-01: 623
+  2026-06-01: 649
+metadata:
+  unit: currency-USD
+  period: week
+  label: Maine UI maximum weekly benefit amount
+  reference:
+    - title: 26 MRSA §1191(2)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+    - title: Maine DOL Unemployment Claims FAQ
+      href: https://www.maine.gov/unemployment/claimsfaq/
+    - title: Maine Average Weekly Wage, Minimum and Maximum WBA, and Monetary Eligibility Requirements, 1938-2026
+      href: https://www.maine.gov/labor/cwri/sites/maine.gov.labor.cwri/files/2024-12/Maine_avg_weekly_wage.xlsx

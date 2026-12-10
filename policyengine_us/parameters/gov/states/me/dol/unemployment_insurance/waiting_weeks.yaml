@@ -1,0 +1,11 @@
+description: Maine requires this many unpaid waiting weeks under the Unemployment Insurance program.
+values:
+  2025-09-24: 1
+metadata:
+  unit: week
+  label: Maine UI waiting weeks
+  reference:
+    - title: 26 MRSA §1192-A(2)(E)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1192-A.html
+    - title: Maine DOL Unemployment Claims FAQ
+      href: https://www.maine.gov/unemployment/claimsfaq/
