@@ -1,0 +1,11 @@
+description: Rhode Island requires this many unpaid waiting weeks under the Unemployment Insurance program.
+values:
+  1989-10-01: 1
+metadata:
+  unit: week
+  label: Rhode Island UI waiting weeks
+  reference:
+    - title: R.I. Gen. Laws § 28-44-14
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-14.htm
+    - title: RI DLT 2026 UI and TDI Quick Reference
+      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2026-06/7.1.26%20UI%20%26%20TDI%20Quick%20Reference.pdf#page=1

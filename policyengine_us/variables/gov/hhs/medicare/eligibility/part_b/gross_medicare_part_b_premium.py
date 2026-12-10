@@ -16,11 +16,17 @@ class gross_medicare_part_b_premium(Variable):
         filing_status_holder = tax_unit.simulation.get_holder("filing_status")
         filing_status = tax_unit("filing_status", period)
         status = filing_status_holder.variable.possible_values
-        is_single = filing_status == status.SINGLE
+        is_separate_filer = filing_status == status.SEPARATE
+        # 42 U.S.C. § 1395r(i)(3)(C)(iii): use the individual schedule for
+        # separate filers who lived apart throughout the IRMAA tax year.
+        lived_apart = tax_unit("medicare_irmaa_lived_apart_all_tax_year", period)
+        uses_single_scale = (filing_status == status.SINGLE) | (
+            is_separate_filer & lived_apart
+        )
+        uses_separate_scale = is_separate_filer & ~lived_apart
         is_joint = filing_status == status.JOINT
         is_head_of_household = filing_status == status.HEAD_OF_HOUSEHOLD
         is_surviving_spouse = filing_status == status.SURVIVING_SPOUSE
-        is_separated = filing_status == status.SEPARATE
         magi = tax_unit("medicare_irmaa_magi", period)
         base = person("base_part_b_premium", period)
 
@@ -28,11 +34,11 @@ class gross_medicare_part_b_premium(Variable):
 
         irmaa_amount = select(
             [
-                is_single,
+                uses_single_scale,
                 is_joint,
                 is_head_of_household,
                 is_surviving_spouse,
-                is_separated,
+                uses_separate_scale,
             ],
             [
                 p.single.calc(magi),

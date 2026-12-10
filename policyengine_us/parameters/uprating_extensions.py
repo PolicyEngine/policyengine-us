@@ -784,6 +784,36 @@ def extend_nsa_cpi_u_projections(parameters: ParameterNode) -> None:
             nsa.update(start=date, value=value.value)
 
 
+def extend_mi_homestead_credit(parameters: ParameterNode, end_year: int) -> None:
+    """Project the thresholds in MCL 206.520(1), (8), and (15)."""
+    credit = parameters.gov.states.mi.tax.income.credits.homestead_property_tax
+    # The index holds the preceding calendar year's average CPI-U at each
+    # tax year. Apply its annual change to the prior year's rounded amount.
+    cpi = parameters.gov.hhs.fpg_uprating
+    for parameter in (credit.property_value_limit, credit.reduction.start, credit.cap):
+        last_year = int(parameter.values_list[0].instant_str[:4])
+        amount = Decimal(str(parameter(f"{last_year}-01-01")))
+        for year in range(last_year + 1, end_year + 1):
+            date = f"{year}-01-01"
+            prior_cpi = Decimal(str(cpi(f"{year - 1}-01-01")))
+            adjusted = amount * Decimal(str(cpi(date))) / prior_cpi
+            amount = 100 * (adjusted / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+            parameter.update(start=instant(date), value=int(amount))
+
+    # Table B's resource limit is the upper end of the last band with a
+    # positive credit under the phase-out in MCL 206.520(8).
+    limit = credit.household_resources_limit
+    last_year = int(limit.values_list[0].instant_str[:4])
+    for year in range(last_year + 1, end_year + 1):
+        date = f"{year}-01-01"
+        rate = Decimal(str(credit.reduction.rate(date)))
+        last_positive_step = math.ceil(1 / rate) - 1
+        value = credit.reduction.start(
+            date
+        ) + last_positive_step * credit.reduction.increment(date)
+        limit.update(start=instant(date), value=value)
+
+
 def get_vt_cpi(parameters: ParameterNode, tax_year: int) -> float:
     """Vermont's unchained NSA CPI-U average under 32 V.S.A. 5811 and 5822.
 
@@ -2787,6 +2817,7 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_month=1,
         period_day=1,
     )
+    extend_mi_homestead_credit(parameters, end_year=END_YEAR)
 
     # CPI-U (February values, last projection year 2036). Each February
     # instant holds CBO's February 2026 calendar-year average for that year,

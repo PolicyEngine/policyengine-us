@@ -1,0 +1,12 @@
+description: New Hampshire rounds the 30 percent earnings disregard upward at a half-dollar for this weekly benefit amount under the Unemployment Insurance program.
+values:
+  2007-07-01: 405
+metadata:
+  unit: currency-USD
+  period: week
+  label: New Hampshire UI half-dollar round-up weekly benefit amount
+  reference:
+    - title: New Hampshire Revised Statutes Annotated § 282-A:14
+      href: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-14.htm
+    - title: NHES 0177, Benefit Amount Schedule
+      href: https://mm.nh.gov/files/uploads/nhes/documents/nhes0177.pdf#page=1

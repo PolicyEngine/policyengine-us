@@ -1,0 +1,46 @@
+# W.S. 27-3-303(a): floor(4% of HQW), between the minimum and maximum in force
+# on January 1 of the period ($47 and $651 for 2026; $43 and $595 for 2024).
+- name: Minimum WBA applies below the floor
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 1_000
+  output:
+    # floor(0.04 * $1,000) = $40; max($40, $47) = $47.
+    wy_ui_weekly_benefit_amount: 47
+
+- name: WBA formula above the minimum
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 6_825
+  output:
+    # floor(0.04 * $6,825) = floor($273) = $273.
+    wy_ui_weekly_benefit_amount: 273
+
+- name: Maximum WBA applies to high wages
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 26_572
+  output:
+    # DWS mining example: floor(0.04 * $26,572) = $1,062, capped at $651.
+    wy_ui_weekly_benefit_amount: 651
+
+- name: Minimum WBA in force on January 1, 2024
+  period: 2024
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 1_000
+  output:
+    # floor(0.04 * $1,000) = $40; max($40, $43) = $43 (DOL, January 2024).
+    wy_ui_weekly_benefit_amount: 43
+
+- name: Maximum WBA in force on January 1, 2024
+  period: 2024
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 26_572
+  output:
+    # floor(0.04 * $26,572) = $1,062, capped at $595 (DOL, January 2024).
+    wy_ui_weekly_benefit_amount: 595

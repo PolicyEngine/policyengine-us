@@ -330,3 +330,108 @@
         state_code: NM
   output:
     nm_medical_expense_exemption: [3_000, 3_000]
+- name: Both New Mexico joint filers independently qualify for the medical exemption
+  period: 2025
+  input:
+    people:
+      head:
+        age:
+          2025: 70
+          2026: 70
+        employment_income: 120_000
+        medicare_enrolled: false
+        nm_qualifying_medical_expenses_paid: 30_000
+      spouse:
+        age:
+          2025: 70
+          2026: 70
+        medicare_enrolled: false
+        nm_qualifying_medical_expenses_paid: 30_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+        itemized_medical_expenses:
+          2025: 60_000
+          2026: 60_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code:
+          2025: NM
+          2026: NM
+  output:
+    # NMSA 7-2-5.9(A) gives each payer $3,000. In 2026 only the return
+    # subtotal is reported, so the aggregate calculation gives $3,000.
+    nm_medical_expense_exemption:
+      2025: 6_000
+      2026: 3_000
+    # State income tax is added back. The medical itemized deduction is
+    # $60,000 - 7.5% of $120,000 = $51,000. Subtract $51,000 and $6,000
+    # from $120,000 of AGI.
+    nm_taxable_income: 63_000
+
+- name: New Mexico applies the age and expense thresholds to each filer in each return
+  period: 2025
+  input:
+    people:
+      head_at_age_threshold:
+        age: 65
+        nm_qualifying_medical_expenses_paid: 28_001
+      spouse_at_expense_threshold:
+        age: 70
+        nm_qualifying_medical_expenses_paid: 28_000
+      head_with_equal_split:
+        age: 70
+        nm_qualifying_medical_expenses_paid: 28_000
+      spouse_with_equal_split:
+        age: 70
+        nm_qualifying_medical_expenses_paid: 28_000
+      older_head:
+        age: 70
+        nm_qualifying_medical_expenses_paid: 0
+      younger_spouse:
+        age: 64
+        nm_qualifying_medical_expenses_paid: 30_000
+      head_reporting_zero:
+        age: 70
+        nm_qualifying_medical_expenses_paid: 0
+      spouse_without_payer_data:
+        age: 70
+    tax_units:
+      boundary:
+        members: [head_at_age_threshold, spouse_at_expense_threshold]
+        itemized_medical_expenses: 56_001
+      pooled:
+        members: [head_with_equal_split, spouse_with_equal_split]
+        itemized_medical_expenses: 56_000
+      underage_payer:
+        members: [older_head, younger_spouse]
+        itemized_medical_expenses: 30_000
+      incomplete_reporting:
+        members: [head_reporting_zero, spouse_without_payer_data]
+        itemized_medical_expenses: 30_000
+    households:
+      boundary:
+        members: [head_at_age_threshold, spouse_at_expense_threshold]
+        state_code: NM
+      pooled:
+        members: [head_with_equal_split, spouse_with_equal_split]
+        state_code: NM
+      underage_payer:
+        members: [older_head, younger_spouse]
+        state_code: NM
+      incomplete_reporting:
+        members: [head_reporting_zero, spouse_without_payer_data]
+        state_code: NM
+  output:
+    tax_units:
+      # Only the 65-year-old who paid $28,001 qualifies under NMSA 7-2-5.9(A).
+      boundary:
+        nm_medical_expense_exemption: 3_000
+      pooled:
+        nm_medical_expense_exemption: 0
+      underage_payer:
+        nm_medical_expense_exemption: 0
+      # The return-level calculation applies when one older filer omits an amount.
+      incomplete_reporting:
+        nm_medical_expense_exemption: 3_000
