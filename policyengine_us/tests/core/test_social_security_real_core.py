@@ -176,7 +176,9 @@ def fresh(inputs=None, *, enabled=True, factor=1):
     )
 
 
-def test_dump_function_captured_before_installation_is_guarded(installed_hooks, tmp_path):
+def test_dump_function_captured_before_installation_is_guarded(
+    installed_hooks, tmp_path
+):
     # The fixture captures Core's actual function before it installs the US
     # hooks (not an attribute lookup performed after installation).
     alias = installed_hooks
