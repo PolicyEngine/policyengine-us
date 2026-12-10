@@ -1,0 +1,14 @@
+description: District of Columbia requires base period wages to equal this multiple of high quarter wages under the Unemployment Insurance program.
+
+values:
+  1935-08-28: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: District of Columbia UI base period wage multiplier
+  reference:
+    - title: D.C. Code § 51-107
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: District of Columbia Department of Employment Services, Information for Claimants
+      href: https://unemployment.dc.gov/node/1544711

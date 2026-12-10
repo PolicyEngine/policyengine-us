@@ -1,0 +1,33 @@
+from policyengine_us.model_api import *
+
+
+class dc_ui_weekly_benefit_amount(Variable):
+    value_type = float
+    entity = Person
+    label = "District of Columbia UI weekly benefit amount"
+    unit = USD
+    definition_period = YEAR
+    defined_for = "dc_ui_monetarily_eligible"
+    reference = "https://code.dccouncil.gov/us/dc/council/code/sections/51-107"
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.dc.does.unemployment_insurance
+        high_quarter_wages = person("dc_ui_high_quarter_wages", period)
+        base_period_wages = person("dc_ui_base_period_wages", period)
+        weekly_benefit = min_(
+            np.floor(high_quarter_wages / p.wba.divisor), p.wba.max_amount
+        )
+        high_quarter_for_test = min_(
+            high_quarter_wages, p.wba.max_amount * p.wba.divisor
+        )
+        shortfall = max_(
+            p.eligibility.base_period_wages_multiplier * high_quarter_for_test
+            - base_period_wages,
+            0,
+        )
+        reduction = where(
+            shortfall == 0,
+            0,
+            where(shortfall <= p.eligibility.small_shortfall_limit, 1, 2),
+        )
+        return max_(weekly_benefit - reduction, 0)

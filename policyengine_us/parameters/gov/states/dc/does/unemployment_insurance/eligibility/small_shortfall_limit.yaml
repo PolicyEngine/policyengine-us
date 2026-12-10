@@ -1,0 +1,12 @@
+description: District of Columbia reduces the weekly benefit by one dollar when the wage multiplier shortfall does not exceed this amount under the Unemployment Insurance program.
+
+values:
+  1935-08-28: 35
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: District of Columbia UI small wage shortfall limit
+  reference:
+    - title: D.C. Code § 51-107
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107

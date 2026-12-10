@@ -1,0 +1,14 @@
+description: District of Columbia allows this shortfall from the base period wage multiplier test under the Unemployment Insurance program.
+
+values:
+  1935-08-28: 70
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: District of Columbia UI wage multiplier tolerance
+  reference:
+    - title: D.C. Code § 51-107
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: District of Columbia Department of Employment Services, Information for Claimants
+      href: https://unemployment.dc.gov/node/1544711
