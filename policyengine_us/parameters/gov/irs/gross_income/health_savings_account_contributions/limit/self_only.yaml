@@ -46,10 +46,8 @@ metadata:
       type: nearest
       interval: 50
   reference:
-    - title: 26 U.S. Code § 223(b)(2)(A) - Monthly limitation, self-only coverage
-      href: https://www.law.cornell.edu/uscode/text/26/223#b_2_A
-    - title: 26 U.S. Code § 223(g) - Cost-of-living adjustment
-      href: https://www.law.cornell.edu/uscode/text/26/223#g
+    - title: "26 U.S.C. § 223(b)(2)(A) and (g), self-only contribution limit and cost-of-living adjustment #page 1,6"
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec223.pdf#page=1
     - title: Pub. L. 109-432, § 303 - Repeal of annual deductible limitation (2007)
       href: https://www.congress.gov/109/plaws/publ432/PLAW-109publ432.pdf#page=29
     - title: Notice 2004-2, Q&A 12 (2004)
@@ -58,9 +56,7 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-04-71.pdf#page=11
     - title: Rev. Proc. 2005-70 (2006)
       href: https://www.irs.gov/pub/irs-drop/rp-05-70.pdf#page=14
-    - title: Rev. Proc. 2007-36 (2007, after Pub. L. 109-432)
-      href: https://www.irs.gov/pub/irs-drop/rp-07-36.pdf#page=2
-    - title: Rev. Proc. 2007-36 (2008)
+    - title: Rev. Proc. 2007-36 (2007 and 2008)
       href: https://www.irs.gov/pub/irs-drop/rp-07-36.pdf#page=2
     - title: Rev. Proc. 2008-29 (2009)
       href: https://www.irs.gov/pub/irs-drop/rp-08-29.pdf#page=1
@@ -92,11 +88,11 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-21-25.pdf#page=1
     - title: Rev. Proc. 2022-24 (2023)
       href: https://www.irs.gov/pub/irs-drop/rp-22-24.pdf#page=1
-    - title: Rev. Proc. 2023-23 (2024)
-      href: https://www.irs.gov/pub/irs-drop/rp-23-23.pdf#page=2
+    - title: "Rev. Proc. 2023-23 (2024) #page 1-2"
+      href: https://www.irs.gov/pub/irs-drop/rp-23-23.pdf#page=1
     - title: Rev. Proc. 2024-25 (2025)
       href: https://www.irs.gov/pub/irs-drop/rp-24-25.pdf#page=1
     - title: Rev. Proc. 2025-19 (2026)
-      href: https://www.irs.gov/pub/irs-drop/rp-25-19.pdf#page=2
+      href: https://www.irs.gov/pub/irs-drop/rp-25-19.pdf#page=1
     - title: Rev. Proc. 2026-24 (2027)
       href: https://www.irs.gov/pub/irs-drop/rp-26-24.pdf#page=2
