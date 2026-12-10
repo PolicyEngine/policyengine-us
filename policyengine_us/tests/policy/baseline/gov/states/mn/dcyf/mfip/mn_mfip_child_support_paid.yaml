@@ -1,0 +1,24 @@
+- name: The petition condition applies from January 1998 through September 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      changed:
+        child_support_expense: {1997: 1_200, 1998: 1_200, 2015: 1_200}
+        mn_mfip_child_support_order_needs_modification:
+          1997-12: true
+          1998-01: true
+          2015-09: true
+          2015-10: true
+      qualifies:
+        child_support_expense: {1997: 1_200, 1998: 1_200, 2015: 1_200}
+    households:
+      home:
+        members: [changed, qualifies]
+        state_code: {1997: MN, 1998: MN, 2015: MN}
+  output:
+    mn_mfip_child_support_paid:
+      1997-12: [0, 0] # The deduction has not started.
+      1998-01: [0, 100] # The qualifying payer can deduct $1,200 / 12 before the income cap.
+      2015-09: [0, 100] # The changed order still requires a petition.
+      2015-10: [100, 100] # Both payments now qualify at $1,200 / 12.
