@@ -18,12 +18,13 @@ class social_security_retirement(Variable):
                 period
             ).gov.simulation.project_reported_social_security_retirement:
                 return pia_ratio
-            # A projected base already applies the PIA formula path, so a
-            # stored factor does not apply to it either.
-            return where(
-                person("social_security_retirement_projected_from_data_year", period),
-                1,
-                pia_ratio,
+            # A projected base already applies the PIA formula path, and a
+            # grown one has no public amount to infer a factor from in every
+            # form, so a stored factor applies to neither.
+            projected = person(
+                "social_security_retirement_projected_from_data_year", period
             )
+            grown = person("social_security_retirement_grown_from_data_year", period)
+            return where(projected | grown, 1, pia_ratio)
 
         return benefit_with_levers(person, period, "retirement", adjust_pia_ratio)

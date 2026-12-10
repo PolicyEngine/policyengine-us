@@ -14,9 +14,12 @@ class social_security_retirement_pia_ratio_factor(Variable):
         "remain at one and expose separate diagnostic indicators. With "
         "gov.simulation.project_reported_social_security_retirement on, it is "
         "also one for records projected from their data year, whose projected "
-        "amount already follows the PIA formula path, and the inference does "
-        "not run for them; a factor stored for such a record does not apply "
-        "to its benefit either."
+        "amount already follows the PIA formula path, and for records grown "
+        "from their data year by the average retired-worker benefit, whose "
+        "public amount, if any, the inference would read: a record stored only "
+        "in data-year form has none, so the factor would depend on the form "
+        "a dataset stores. The inference does not run for either; a factor "
+        "stored for such a record does not apply to its benefit either."
     )
 
     def formula(person, period, parameters):
@@ -24,11 +27,11 @@ class social_security_retirement_pia_ratio_factor(Variable):
         if parameters(
             period
         ).gov.simulation.project_reported_social_security_retirement:
-            projected = person(
+            from_data_year = person(
                 "social_security_retirement_projected_from_data_year", period
-            )
-            if np.any(projected):
-                rows = ~projected
+            ) | person("social_security_retirement_grown_from_data_year", period)
+            if np.any(from_data_year):
+                rows = ~from_data_year
         return reported_pia_ratio_output(
             person, period, parameters, "retirement", "factor", rows=rows
         )

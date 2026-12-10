@@ -1,0 +1,1 @@
+With `gov.simulation.project_reported_social_security_retirement` on, retirement records the data-year projection does not cover now grow from their data-year amount by the average monthly retired-worker benefit (SSA's December actuals, then CBO's February 2026 projection), instead of raising or growing with total benefits per capita.

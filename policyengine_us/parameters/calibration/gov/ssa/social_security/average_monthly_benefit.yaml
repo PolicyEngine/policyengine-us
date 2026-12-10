@@ -1,0 +1,40 @@
+description: Average monthly Social Security benefit in current-payment status on December 31, by type of beneficiary, as SSA's Annual Statistical Supplement reports it; the value keyed YYYY-01-01 is the average on December 31 of year YYYY.
+# Source captures: ssa.gov returns 403 to scripts, so values were read from
+# Internet Archive captures of Table 5.A1 in each edition, retrieved
+# 2026-12-10. Each edition reports the December before its year.
+# 2023 edition (December 2022):
+# https://web.archive.org/web/20260710235156/https://www.ssa.gov/policy/docs/statcomps/supplement/2023/5a.html
+# sha256 eb0de95eb3610397cd4469cdbd3fda35469dacb9b9e09af84c4aead19fc0dc3e
+# 2024 edition (December 2023):
+# https://web.archive.org/web/20261112032528/https://www.ssa.gov/policy/docs/statcomps/supplement/2024/5a.html
+# sha256 9eb18c0fe4b581c8d82c726ddae3e026ff272577f810823f7ba3234906fdaa00
+# 2025 edition (December 2024):
+# https://web.archive.org/web/20261112032528/https://www.ssa.gov/policy/docs/statcomps/supplement/2025/5a.html
+# sha256 a602ac7006ee76e381e7d7ba2994097267c7bd16593dea9cbf11173c624ace3d
+# 2026 edition (December 2025):
+# https://web.archive.org/web/20261118024735/https://www.ssa.gov/policy/docs/statcomps/supplement/2026/5a.html
+# sha256 0ea2f2c19af2a62f5fd2281ab7e9219d1fc5e4989eda0d3a23459a7e241e7721
+metadata:
+  propagate_metadata_to_children: true
+  # An average, not a national total: never an uprating path, and never
+  # divided by population, as for CBO's averages by beneficiary type.
+  national_total: false
+  unit: currency-USD
+  period: month
+  reference:
+    - title: SSA, Annual Statistical Supplement, 2023, Table 5.A1
+      href: https://www.ssa.gov/policy/docs/statcomps/supplement/2023/5a.html#table5.a1
+    - title: SSA, Annual Statistical Supplement, 2024, Table 5.A1
+      href: https://www.ssa.gov/policy/docs/statcomps/supplement/2024/5a.html#table5.a1
+    - title: SSA, Annual Statistical Supplement, 2025, Table 5.A1
+      href: https://www.ssa.gov/policy/docs/statcomps/supplement/2025/5a.html#table5.a1
+    - title: SSA, Annual Statistical Supplement, 2026, Table 5.A1
+      href: https://www.ssa.gov/policy/docs/statcomps/supplement/2026/5a.html#table5.a1
+retired_workers:
+  metadata:
+    label: Average monthly benefit, retired workers, December 31
+  values:
+    2022-01-01: 1_825.14
+    2023-01-01: 1_905.31
+    2024-01-01: 1_975.34
+    2025-01-01: 2_071.30

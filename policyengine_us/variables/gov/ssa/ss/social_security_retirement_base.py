@@ -33,14 +33,23 @@ class social_security_retirement_base(Variable):
         projected = person(
             "social_security_retirement_projected_from_data_year", period
         )
-        if np.any(data_year_only & ~projected):
+        # A record the projection does not cover grows by the average
+        # retired-worker benefit from its data-year amount.
+        grown = person("social_security_retirement_grown_from_data_year", period)
+        if np.any(data_year_only & ~projected & ~grown):
             raise ValueError(
                 "Records store a Social Security retirement amount only in "
-                "data-year form, but the data-year projection does not cover "
-                "them; store social_security_retirement for them instead."
+                "data-year form, but neither the data-year projection nor "
+                "growth by the average retired-worker benefit covers them (a "
+                "data year after the scoring year, or a survivor, dependent "
+                "or disability benefit in the data year); store "
+                "social_security_retirement for them instead."
             )
-        return where(
-            projected,
-            person("social_security_retirement_projected", period),
-            base,
+        return select(
+            [projected, grown],
+            [
+                person("social_security_retirement_projected", period),
+                person("social_security_retirement_grown", period),
+            ],
+            default=base,
         )

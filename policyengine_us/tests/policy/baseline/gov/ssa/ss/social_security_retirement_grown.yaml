@@ -1,0 +1,131 @@
+# Records the data-year projection does not cover grow from their data-year
+# amount b_d by the average monthly retired-worker benefit A(y) on December 31
+# of y: b_d x A(t - 1) / A(d - 1). Expected values come from the raw averages:
+# SSA's Annual Statistical Supplement, Table 5.A1, for December 2022-2025
+# (1,825.14, 1,905.31, 1,975.34, 2,071.30), then CBO's February 2026 baseline
+# for December 2026-2036 (2,161, 2,238, 2,313, 2,392, 2,475, 2,563, 2,652,
+# 2,745, 2,842, 2,943, 3,047). Every case uses the one override below.
+
+- name: A record the projection does not cover grows by the average retired-worker benefit
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      under_62:
+        age: 61
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      survivor_in_scoring_year:
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_survivors_reported: 5_000
+      supplied_eligibility_year:
+        # Its age advances with the years, so its cohort, and the calendar
+        # year it carries, stay those of 2024.
+        age: 70
+        social_security_retirement_data_year_age: 65
+        social_security_retirement_worker_eligibility_year: 2021
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      reached_62_before_1983:
+        # E = 2029 - 109 + 62 = 1982.
+        age: 109
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      both_forms:
+        # The public amount, uprated from 2024, would pay 26,390.27.
+        age: 61
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year:
+      [false, false, false, false, false]
+    social_security_retirement_grown_from_data_year: [true, true, true, true, true]
+    # 20,000 x 2,313 / 1,905.31: December 2028 (CBO) over December 2023 (SSA).
+    social_security_retirement_grown:
+      [24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51]
+    social_security_retirement:
+      [24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51]
+    # The other components keep their own route.
+    social_security_survivors: [0, 5_000, 0, 0, 0]
+
+- name: Growth runs from the December before each record's data year
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      from_2024:
+        age: 61
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      from_2025:
+        age: 61
+        social_security_retirement_data_year: 2025
+        social_security_retirement_data_year_reported: 20_000
+      from_2029:
+        # d = t: the data-year amount, with no average read.
+        age: 61
+        social_security_retirement_data_year: 2029
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    # 20,000 x 2,313 / 1,905.31; 20,000 x 2,313 / 1,975.34; 20,000.
+    social_security_retirement: [24_279.51, 23_418.75, 20_000]
+
+- name: Growth into 2026 runs to SSA's December 2025 average
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    age: 61
+    social_security_retirement_data_year: 2024
+    social_security_retirement_data_year_reported: 20_000
+  output:
+    # 20,000 x 2,071.30 / 1,905.31.
+    social_security_retirement: 21_742.39
+
+- name: Growth into 2037 runs to CBO's last December, 2036
+  period: 2037
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    age: 61
+    social_security_retirement_data_year: 2024
+    social_security_retirement_data_year_reported: 20_000
+  output:
+    # 20,000 x 3,047 / 1,905.31.
+    social_security_retirement: 31_984.30
+
+- name: A projected record, one mixed in its data year and one without a data-year amount do not grow
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      projected:
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      survivor_in_data_year:
+        # A year file for 2029 cannot see the 2024 survivor amount, so it
+        # stores this record without a data-year amount, on the reported
+        # route; the full dataset pays it the same way.
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_survivors_reported: {2024: 5_000, 2029: 0}
+      data_year_alone:
+        age: 61
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_data_year: 2024
+  output:
+    social_security_retirement_projected_from_data_year: [true, false, false]
+    social_security_retirement_grown_from_data_year: [false, false, false]
+    social_security_retirement_grown: [0, 0, 0]
+    # The projection (see social_security_retirement_projected.yaml), then
+    # 20,000 grown by IRS SOI benefits per capita twice.
+    social_security_retirement: [24_613.62, 26_390.27, 26_390.27]

@@ -123,8 +123,9 @@ The projection fails closed (``check_dataset_input``,
   standalone year file for t holds no input for d, so it must store each
   record in one form. A record with a data year and a negative or
   non-finite public amount for t raises too;
-- a record stored only in data-year form raises if it is not projected
-  (the switch is off, or Stage 1 does not cover it);
+- a record stored only in data-year form raises if it is neither projected
+  nor grown (the switch is off, its data year is later than t, or it has a
+  sibling benefit in d);
 - with the switch on, a record that Stage 1 covers in the scoring year and
   that has a public retirement amount but no data year raises. A data year
   without a data-year amount keeps a record on the reported route: a
@@ -234,22 +235,47 @@ at 70 and over, and two assumed claim-age mixes: one gives mean growth of
 against 1.496 by 2036, 4.5 percent; the other 2.4 and 4.6 percent). The
 convention is a choice to settle before the switch defaults on.
 
-Records outside Stage 1 stay on the reported route. There every component
-keeps the benefits-per-capita growth that dataset extension applies to all
-four; nothing re-solves that factor against a smaller total. Outside Stage 1:
+Records outside Stage 1 that have a positive data-year amount from a data
+year d <= t and no survivor, dependent or disability benefit in d grow by the
+average retired-worker benefit instead (``grow_from_data_year``):
+
+    b_t = b_d * A(t - 1) / A(d - 1)
+
+where A(y) is the average monthly retired-worker benefit on December 31 of y,
+SSA's actual where published (from 2022) and CBO's February 2026 projection
+after it, through 2036 (``RETIRED_WORKER_AVERAGES``); a December average
+includes the COLA first paid that January, as C(E, y) does. Where d < t and
+December d - 1 or t - 1 lies outside those years, the record raises; where
+d = t it pays b_d. Average growth carries the change in the
+mix of retired workers, as a fixed-age record standing in for a later cohort
+needs, but not the growth in beneficiaries per person that the per-capita
+factor carries. Such a record keeps the reported route's COLA, across-the-board
+and payable-share levers. The PIA-ratio lever does not run for it, as for a
+projected record: it infers from the public amount, which a record stored only
+in data-year form lacks, so the factor would depend on the form a dataset
+stores, and a PIA formula reform leaves a grown record unchanged. A record with
+a sibling benefit in d stays on the reported route: a year file for t cannot
+see d, so it stores such a record without a data-year amount (below), and a
+dataset that holds d must pay it the same way. Other records outside Stage 1
+stay on the reported route too, with the benefits-per-capita growth that
+dataset extension applies to all four components, and the survivor, dependent
+and disability components keep that growth for every record; nothing re-solves
+a factor against a smaller total. Outside Stage 1:
 
 - records whose age in d or t is under 62, or that reach 62 before 1983;
-- records whose data year is later than the scoring year;
+- records whose data year is later than the scoring year, which do not grow
+  either: stored only in data-year form, such a record raises;
 - records with a survivor, dependent or disability benefit in t, or in d
   where the dataset holds d: a reported amount, a final override of the
   public amount, a stored benefit base, or a calculated source. Such a mixed
-  record stays on the reported route for every component, since its
-  retirement amount does not identify an own-worker PIA;
+  record's retirement amount does not identify an own-worker PIA. Mixed in
+  t, it grows; mixed in d, it stays on the reported route;
 - records with a data year and no data-year amount;
 - records linked to another worker, or with a supplied eligibility or
   computation year (a record from an earlier data year whose cohort moves
   raises instead, above);
-- records with a calculated source;
+- records with a calculated source, which pay the calculator's amount and do
+  not grow;
 - a supplied claim age outside 62 to 70, or after the last month of the
   record's year of age in d (12 x age + 11 months; one after that month of
   the age in t leaves a record uncovered).
@@ -281,8 +307,11 @@ year and no data-year amount, which keeps it on the reported route in both.
 
 from datetime import date
 from fractions import Fraction
+from functools import lru_cache, reduce
+from pathlib import Path
 
 import numpy as np
+import yaml
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.periods import ETERNITY, MONTH, YEAR
 from policyengine_core.periods import period as to_period
@@ -499,7 +528,17 @@ PROJECTION_OUTPUTS = frozenset(
         f"{PREFIX}_projected_from_data_year",
         f"{PREFIX}_data_year_pia",
         f"{PREFIX}_projection_assumed_claim_age",
+        f"{PREFIX}_grown",
+        f"{PREFIX}_grown_from_data_year",
     }
+)
+# The average monthly retired-worker benefit on December 31 of each year:
+# SSA's, for each December it has published, then CBO's February 2026
+# baseline projection. CBO's tables label 2025 a projection too, so SSA's
+# December 2025 average takes precedence over it.
+RETIRED_WORKER_AVERAGES = (
+    "calibration.gov.ssa.social_security.average_monthly_benefit.retired_workers",
+    "calibration.gov.cbo.oasdi.oasi.average_monthly_benefit.retired_workers",
 )
 _PUBLIC_TWINS = (PREFIX, f"{PREFIX}_reported")
 # Stored, this replaces the formula that applies Stage 1 and runs its checks.
@@ -1149,8 +1188,9 @@ def check_data_year_inputs(person, period):
                 "(the data-year age is needed where ages advance)."
             )
     # A negative public amount compares as none below and would leave a
-    # record in data-year form only, to be projected; the factor formula's
-    # own sign check does not run where the factor is stored or abolished.
+    # record in data-year form only, to be projected or grown; the factor
+    # formula's own sign check does not run where the factor is stored or
+    # abolished.
     public_amount = np.asarray(person(f"{PREFIX}_reported", period), dtype=float)
     negative = tagged & (~np.isfinite(public_amount) | (public_amount < 0))
     if np.any(negative):
@@ -1337,7 +1377,11 @@ def stored_retirement_override(simulation, period):
 
 
 def projection_basis(person, period):
-    """Which records Stage 1 projects, and their data-year inputs.
+    """Which records Stage 1 projects, which grow by the average
+    retired-worker benefit instead (``grown``: on the reported route, with a
+    data-year amount from d <= t and no sibling benefit in d), and their
+    data-year inputs. The calendar-year and reweighting checks below cover
+    both.
 
     Projects no record where a final override of the retirement amount that
     core pays is stored for the scoring period, and then runs no other check
@@ -1368,6 +1412,7 @@ def projection_basis(person, period):
             eligibility_now=zeros,
             supplied_claim=zeros,
             assumed_claim_age=nothing,
+            grown=nothing,
         )
     check_data_year_inputs(person, period)
     t = period.start.year
@@ -1377,12 +1422,15 @@ def projection_basis(person, period):
     stored = tagged & (amount > 0)
     age_now, age_then = _data_year_age(person, period)
     eligibility_now = t - age_now + 62
-    mixed = _sibling_benefits(person, period)
     # A benefit in the data year mixes the data-year amount, where the dataset
     # holds that year.
+    mixed_then = np.zeros(person.count, dtype=bool)
     for y in np.unique(year[tagged & (year < t)]):
         y = int(y)
-        mixed |= (year == y) & _sibling_benefits(person, to_period(y), stored_only=True)
+        mixed_then |= (year == y) & _sibling_benefits(
+            person, to_period(y), stored_only=True
+        )
+    mixed = _sibling_benefits(person, period) | mixed_then
     linked = person(f"{PREFIX}_worker_id", period) != ""
     supplied_year = (
         np.asarray(person(f"{PREFIX}_worker_eligibility_year", period)) > 0
@@ -1395,8 +1443,11 @@ def projection_basis(person, period):
     # A record aged a in whole years is at most 12a + 11 months old, the last
     # month of that year of age, so it cannot have claimed later than that.
     claim_by_now = (supplied_claim == 0) | (supplied_claim <= 12 * age_now + 11)
+    reported_source = (
+        person(f"{PREFIX}_source", period) == SocialSecurityBenefitSource.reported
+    )
     covered = (
-        (person(f"{PREFIX}_source", period) == SocialSecurityBenefitSource.reported)
+        reported_source
         & (age_now >= 62)
         & (eligibility_now >= FIRST_ELIGIBILITY_YEAR)
         & ~mixed
@@ -1431,6 +1482,12 @@ def projection_basis(person, period):
         & (eligibility_then >= FIRST_ELIGIBILITY_YEAR)
         & claimed_by_then
     )
+    # Every other reported-route record with a data-year amount from d <= t
+    # grows by the average retired-worker benefit (``grow_from_data_year``),
+    # except one mixed in d: a year file for t cannot see d, so it stores such
+    # a record without a data-year amount, on the reported route, and so must
+    # every dataset.
+    grown = in_range & reported_source & ~modeled & ~mixed_then
     # On every loader, judged on the key core stores and reads the scoring
     # period's inputs under. Core answers a request for twelve months from
     # July from inputs it carries in from calendar years, which the checks
@@ -1440,10 +1497,11 @@ def projection_basis(person, period):
     # cache a result for the latter, so such a request returns a value only
     # once the calendar year has been calculated, and then that year's.
     scoring_key = _storage_key(simulation.get_holder(f"{PREFIX}_data_year"), period)
-    if np.any(modeled) and not _calendar_year(scoring_key):
+    moved = modeled | grown
+    if np.any(moved) and not _calendar_year(scoring_key):
         raise ValueError(
-            f"{int(modeled.sum())} records would be projected from their "
-            "Social Security retirement data year into "
+            f"{int(moved.sum())} records would be projected or grown from "
+            "their Social Security retirement data year into "
             f"{to_period(period)} (from {to_period(period).start}), which is "
             "not a calendar year. The data-year projection scores calendar "
             "years only: its checks compare inputs stored for calendar years, "
@@ -1452,7 +1510,7 @@ def projection_basis(person, period):
             "weights reweighted. Request a calendar year, or turn off "
             "gov.simulation.project_reported_social_security_retirement."
         )
-    projecting = modeled & (year < t)
+    projecting = moved & (year < t)
     if simulation.is_over_dataset and np.any(projecting):
         # Only an input for the scoring year itself counts, so the value read
         # below is that input: neither a value carried from an earlier year's
@@ -1466,8 +1524,9 @@ def projection_basis(person, period):
         )
         if np.any(unmarked):
             raise ValueError(
-                f"{int(unmarked.sum())} records would be projected from an "
-                "earlier Social Security retirement data year on a dataset "
+                f"{int(unmarked.sum())} records would be projected or grown "
+                "from an earlier Social Security retirement data year on a "
+                "dataset "
                 f"that does not declare {t} reweighted "
                 "(projected_year_reweighted). Load projected years reweighted "
                 "to projected population totals, or turn off "
@@ -1483,7 +1542,83 @@ def projection_basis(person, period):
         eligibility_now=eligibility_now,
         supplied_claim=supplied_claim,
         assumed_claim_age=modeled & (supplied_claim == 0),
+        grown=grown,
     )
+
+
+@lru_cache(maxsize=None)
+def _authored_years(file_path, keys):
+    with open(file_path) as file:
+        node = yaml.safe_load(file)
+    for key in keys:
+        node = node[key]
+    return frozenset(int(str(instant)[:4]) for instant in node["values"])
+
+
+def _years_authored(parameter):
+    """The years a series' YAML file gives values for. The parameter tree
+    also answers for other dates: ``backdate_parameters`` copies a series'
+    first value back to 2015, and a series keeps its last value after it."""
+    file_path = getattr(parameter, "file_path", None)
+    if not file_path:
+        raise ValueError(f"{parameter.name} has no source file to read its years from")
+    names = parameter.name.split(".")
+    stem = Path(file_path).stem
+    last = len(names) - 1 - names[::-1].index(stem)
+    return _authored_years(str(file_path), tuple(names[last + 1 :]))
+
+
+def retired_worker_average(parameters, year):
+    """The average monthly retired-worker benefit on December 31 of ``year``:
+    SSA's where it has published that December, otherwise CBO's projection
+    (``RETIRED_WORKER_AVERAGES``), read from the parameter tree, so a reform
+    to either series applies. Raises for a December neither gives."""
+    for path in RETIRED_WORKER_AVERAGES:
+        series = reduce(getattr, path.split("."), parameters)
+        if year in _years_authored(series):
+            return float(series(f"{year}-01-01"))
+    raise ValueError(
+        "The average monthly retired-worker benefit is not given for December "
+        f"{year} (SSA's actuals from 2022, then CBO's projection through "
+        "2036). Records the data-year projection does not cover grow by it "
+        "from the December before their data year to the December before "
+        "the scoring year, so the scoring year must be 2037 or earlier and "
+        "the data year 2023 or later. Or turn off "
+        "gov.simulation.project_reported_social_security_retirement."
+    )
+
+
+def grow_from_data_year(person, period):
+    """Annual amounts for records grown from their data year by the average
+    retired-worker benefit, and zero for every other record.
+
+    A record on the reported route with a data-year amount b_d from a data
+    year d <= t that Stage 1 does not project is paid
+    b_d x A(t - 1) / A(d - 1), where A(y) is the average monthly
+    retired-worker benefit on December 31 of y (``retired_worker_average``).
+    A December average includes the COLA effective that December, which is
+    first paid in January, so A(t - 1) is the level of year t's payments:
+    the same COLA timing as Stage 1's C(E, y). When d = t the record pays
+    b_d and reads no average.
+    """
+    parameters = person.simulation.tax_benefit_system.parameters
+    basis = projection_basis(person, period)
+    grown = basis["grown"]
+    amounts = np.zeros(person.count)
+    if not np.any(grown):
+        return amounts
+    t = period.start.year
+    data_year = basis["data_year"]
+    amount = basis["amount"]
+    later = grown & (data_year < t)
+    amounts[grown & (data_year == t)] = amount[grown & (data_year == t)]
+    if np.any(later):
+        now = retired_worker_average(parameters, t - 1)
+        for year in np.unique(data_year[later]):
+            rows = later & (data_year == year)
+            then = retired_worker_average(parameters, int(year) - 1)
+            amounts[rows] = amount[rows] * now / then
+    return amounts
 
 
 def _claim_months(basis, index, eligibility):

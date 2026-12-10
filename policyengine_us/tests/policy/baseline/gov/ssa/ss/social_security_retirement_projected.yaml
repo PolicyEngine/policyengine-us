@@ -259,7 +259,7 @@
     # Other components keep per-capita growth: 5,000 x 26,390.27 / 20,000.
     social_security_survivors: [0, 0, 6_597.57]
 
-- name: A sibling benefit in the data year, or a stored sibling base, keeps the record on the reported route
+- name: A sibling benefit in the data year keeps the record on the reported route, and a stored sibling base grows it
   period: 2029
   absolute_error_margin: 0.01
   input:
@@ -274,8 +274,9 @@
         social_security_retirement_data_year_reported: 20_000
         social_security_survivors_reported: {2024: 5_000, 2029: 0}
       survivor_base_in_scoring_year:
-        # A stored base pays a survivor benefit with no reported amount.
-        # Projected, this record would pay 24,613.62.
+        # A stored base pays a survivor benefit with no reported amount, so
+        # the record is mixed in 2029. Projected, it would pay 24,613.62; it
+        # grows by the average retired-worker benefit instead.
         age: 70
         social_security_retirement_reported: {2024: 20_000}
         social_security_retirement_data_year: 2024
@@ -290,30 +291,13 @@
         social_security_dependents_base: {2024: 3_000}
   output:
     social_security_retirement_projected_from_data_year: [false, false, false]
-    # The reported route: 20,000 grown by IRS SOI benefits per capita.
-    social_security_retirement: [26_390.27, 26_390.27, 26_390.27]
+    social_security_retirement_grown_from_data_year: [false, true, false]
+    # Mixed in 2024: the reported route, 20,000 grown by IRS SOI benefits per
+    # capita. Mixed in 2029: 20,000 x 2,313 / 1,905.31, the average
+    # retired-worker benefit in December 2028 (CBO) over December 2023 (SSA).
+    social_security_retirement: [26_390.27, 24_279.51, 26_390.27]
     # The stored base pays; current-law levers are one.
     social_security_survivors: [0, 5_000, 0]
-
-- name: A sibling base stored for twelve months from July keeps the record on the reported route for that period
-  period: year:2026-07
-  input:
-    gov.simulation.project_reported_social_security_retirement: true
-    people:
-      both_forms_with_a_survivor_base_for_the_period:
-        # Core carries the 2024 and 2026 inputs into the twelve months from
-        # July 2026 and pays the survivor base stored for that period itself,
-        # so the record is mixed there. Not mixed, it would be projected into
-        # a period that is not a calendar year, which raises.
-        age: {2026: 70}
-        social_security_retirement_reported: {2024: 20_000}
-        social_security_retirement_data_year: {2026: 2024}
-        social_security_retirement_data_year_reported: {2026: 20_000}
-        social_security_survivors_base:
-          "year:2026-07": 5_000
-  output:
-    social_security_retirement_projected_from_data_year: false
-    social_security_retirement_projected: 0
 
 - name: A record whose age advances by the years since may carry calendar years
   period: 2029
