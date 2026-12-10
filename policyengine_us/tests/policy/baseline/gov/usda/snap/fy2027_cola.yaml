@@ -144,7 +144,7 @@
   output:
     snap_min_allotment: [25, 25, 0]
 
-- name: FY2027 minimum allotment preserves state supplements
+- name: FY2027 minimum allotment preserves DC and NJ state minimums
   period: 2026-10
   input:
     state_code:
@@ -153,8 +153,8 @@
       2026: [40, 40, 60, 59]
     snap_unit_size: [1, 1, 1, 1]
   output:
-    # Md. Code, Hum. Servs. § 5-501(d) sets a $50 minimum from age 60.
-    snap_min_allotment: [30, 95, 50, 25]
+    # Maryland's supplement is applied to a positive federal allotment later.
+    snap_min_allotment: [30, 95, 25, 25]
 
 - name: FY2027 CONTIGUOUS_US standard deductions by household size
   period: 2026-10
