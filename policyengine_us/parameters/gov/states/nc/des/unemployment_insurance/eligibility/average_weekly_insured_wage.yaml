@@ -1,0 +1,28 @@
+description: North Carolina uses this average weekly insured wage to determine the minimum total base-period wages under the Unemployment Insurance program.
+
+# Apply § 96-1(b)(2) to the state QCEW calendar-year totals, excluding
+# federal employment covered by a separate program. Use the preceding
+# calendar year at the state's August 1 adjustment.
+# 2024: $329,449,326,924 / 4,818,956 / 52.
+# 2025: $346,020,547,105 / 4,860,453 / 52.
+# These values use public payroll and employment data. DES's original
+# administrative wage determinations could differ with the data vintage.
+values:
+  2025-08-01: 1314.7171253084055
+  2026-08-01: 1369.0578410038672
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: North Carolina UI average weekly insured wage
+  reference:
+    - title: N.C. Gen. Stat. § 96-14.1(b)(2)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html
+    - title: N.C. Gen. Stat. § 96-1(b)(2) and (7)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-1.html
+    - title: North Carolina Commerce LEAD QCEW, statewide annual data by ownership
+      href: https://d4.nccommerce.com/QCEWSelection.aspx?q=4I0W
+    - title: North Carolina DHHS Work First Manual, annual adjustment date
+      href: https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=3
+    - title: North Carolina DES Unemployment Benefits FAQs
+      href: https://www.des.nc.gov/need-help/faqs/ui

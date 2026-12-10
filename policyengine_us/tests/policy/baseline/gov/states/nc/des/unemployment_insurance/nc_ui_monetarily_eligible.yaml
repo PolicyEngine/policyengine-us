@@ -1,0 +1,84 @@
+# One wage quarter < 2, although $10,000 exceeds the base-period floor
+# and $10,000 / 52 rounds down to $192.
+- name: One quarter of covered wages fails
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_base_period_wages: 10_000
+    nc_ui_quarters_with_wages: 1
+    nc_ui_last_two_quarters_wages: 10_000
+  output:
+    nc_ui_monetarily_eligible: false
+
+# Two wage quarters is enough. The total exceeds the base-period floor,
+# and $780 / 52 = $15 even if only one of the last two quarters has wages.
+- name: Two quarters and the exact last-two-quarter wage threshold
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_base_period_wages: 10_000
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 780
+  output:
+    nc_ui_monetarily_eligible: true
+
+# $779.99 / 52 rounds down to $14, less than $15.
+- name: Last two quarters one cent below the threshold
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_base_period_wages: 10_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 779.99
+  output:
+    nc_ui_monetarily_eligible: false
+
+# 6 × ($329,449,326,924 / 4,818,956 / 52) = $7,888.30275…,
+# so $7,888.30 is below the July threshold.
+- name: July claim with total wages just below the minimum
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 7
+    nc_ui_base_period_wages: 7_888.30
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 780
+  output:
+    nc_ui_monetarily_eligible: false
+
+# $7,888.31 is the first cent at or above $7,888.30275….
+- name: July claim with the first qualifying cent of total wages
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 7
+    nc_ui_base_period_wages: 7_888.31
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 780
+  output:
+    nc_ui_monetarily_eligible: true
+
+# 6 × ($346,020,547,105 / 4,860,453 / 52) = $8,214.34704…,
+# so $8,214.34 is below the August threshold.
+- name: August claim with total wages just below the updated minimum
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 8
+    nc_ui_base_period_wages: 8_214.34
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 780
+  output:
+    nc_ui_monetarily_eligible: false
+
+# $8,214.35 is the first cent at or above $8,214.34704….
+- name: August claim with the first qualifying cent of total wages
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 8
+    nc_ui_base_period_wages: 8_214.35
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 780
+  output:
+    nc_ui_monetarily_eligible: true
