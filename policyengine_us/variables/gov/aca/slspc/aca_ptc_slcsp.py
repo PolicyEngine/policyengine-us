@@ -19,7 +19,7 @@ def benchmark_premium(tax_unit, period, parameters, group, enrolled):
     enrollees (person-level boolean arrays). Children are ranked within the
     family, so only its three oldest children add an age-rated premium (45 CFR
     147.102(c)(1)); in family-tier states the tier is the family's own, over
-    the enrollees coverage_family_tier_enrollees selects.
+    the same enrollees.
     """
     person = tax_unit.members
     p = parameters(period).gov.aca
@@ -29,7 +29,7 @@ def benchmark_premium(tax_unit, period, parameters, group, enrolled):
     charged = group & enrolled & (~is_child | (child_rank < p.max_child_count))
     amount = person("slcsp_age_curve_amount_person_uncapped", period)
     age_curve = tax_unit.sum(charged * amount)
-    tier_enrolled = coverage_family_tier_enrollees(person, period, group, enrolled)
+    tier_enrolled = group & enrolled
     child = family_tier_child_condition_for_enrollee(person, period, parameters)
     category = family_tier_category(tax_unit, period, parameters, tier_enrolled, child)
     tier_multiplier = family_tier_multiplier(
@@ -63,7 +63,8 @@ class aca_ptc_slcsp(Variable):
         "coverage family is priced on its own: age-curve premiums with its "
         "children ranked among themselves, so its three oldest children are "
         "charged, or, where family tiers apply, its own tier. slcsp keeps "
-        "every enrollee, since everyone still buys a plan."
+        "every enrollee, since everyone still buys a plan. In Vermont a "
+        "supplied pays_aca_premium selects the enrollees, as it does for slcsp."
     )
 
     def formula(tax_unit, period, parameters):
@@ -73,7 +74,7 @@ class aca_ptc_slcsp(Variable):
         # supplied benchmark carries through without deriving enrollment.
         if member.all():
             return tax_unit("slcsp", period)
-        enrolled = person("is_aca_marketplace_enrollee", period.this_year)
+        enrolled = coverage_family_tier_enrollees(person, period)
         every_enrollee_covered = ~tax_unit.any(enrolled & ~member)
         if every_enrollee_covered.all():
             return tax_unit("slcsp", period)

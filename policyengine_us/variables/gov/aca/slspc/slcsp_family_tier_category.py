@@ -27,21 +27,21 @@ def marketplace_family_tier_enrollees(person, period):
     )
 
 
-def coverage_family_tier_enrollees(person, period, group, enrolled):
-    """Members of `group` whom the group's family tier counts.
+def coverage_family_tier_enrollees(person, period):
+    """Enrollees the premium tax credit benchmark counts.
 
-    Every Marketplace enrollee in `enrolled` counts, so a child who adds no
-    age-rated premium to the whole policy can add one to a smaller coverage
-    family. In Vermont the tier counts the whole policy's family-tier
-    enrollees instead, so a supplied pays_aca_premium takes precedence there,
-    as it does for slcsp. Vermont ignores `enrolled`: a caller that passes its
-    own enrollee mask gets the whole policy's enrollees there.
+    Every Marketplace enrollee counts, so a child who adds no age-rated
+    premium to the whole policy can add one to a smaller coverage family. In
+    Vermont the whole policy's family-tier enrollees count instead, so a
+    supplied pays_aca_premium takes precedence there, as it does for slcsp.
+    aca_ptc_slcsp uses these both to decide whether the coverage family is
+    the whole policy and to price it.
     """
     state_code = person.household("state_code", period)
-    return group & where(
+    return where(
         state_code == state_code.possible_values.VT,
         marketplace_family_tier_enrollees(person, period),
-        enrolled,
+        person("is_aca_marketplace_enrollee", period.this_year),
     )
 
 

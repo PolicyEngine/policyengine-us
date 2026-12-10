@@ -14,8 +14,7 @@ def coverage_family_tier_members(person, period, parameters):
     family's tier over: the Marketplace enrollees in the premium tax credit
     tax family, selected by coverage_family_tier_enrollees."""
     member = person("is_aca_tax_family_member", period.this_year)
-    enrolled = person("is_aca_marketplace_enrollee", period.this_year)
-    covered = coverage_family_tier_enrollees(person, period, member, enrolled)
+    covered = member & coverage_family_tier_enrollees(person, period)
     child = family_tier_child_condition_for_enrollee(person, period, parameters)
     return covered, child
 
