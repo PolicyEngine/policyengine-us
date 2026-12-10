@@ -128,9 +128,8 @@
         # Annual = $769 * 26 = $19,994; MBA = $769 * 26 = $19,994.
         ny_ui: 19_994
 
-# Note: the 2025-10-06 max-WBR step ($869) cannot be exercised at YAML period
-# 2025 (period resolves to Jan 1, before the step); the 2026 cases above and in
-# the WBR/PBC files cover the post-step value.
+# Undated 2025 cases use January 1. The dated cases below exercise the October
+# 6 increase within the 2025 annual period.
 
 - name: Case 6, non-NY household - identical wages in California yield zero.
   period: 2025
@@ -208,3 +207,49 @@
         # negative input yields ny_ui = min($384 * 0, $9,984) = $0 rather than a
         # negative benefit.
         ny_ui: 0
+
+- name: 2025 maximum increases on October 6 for new and existing claims
+  period: 2025
+  input:
+    people:
+      september:
+        ny_ui_claim_effective_day: 272 # September 29
+        ny_ui_high_quarter_wages: 50_000
+        ny_ui_base_period_wages: 150_000
+        ny_ui_quarters_with_wages: 4
+        weeks_unemployed: 1
+      october:
+        ny_ui_claim_effective_day: 279 # October 6
+        ny_ui_high_quarter_wages: 50_000
+        ny_ui_base_period_wages: 150_000
+        ny_ui_quarters_with_wages: 4
+        weeks_unemployed: 1
+      continuing:
+        ny_ui_claim_effective_day: 272
+        ny_ui_benefit_week_start_day: 279
+        ny_ui_high_quarter_wages: 50_000
+        ny_ui_base_period_wages: 150_000
+        ny_ui_quarters_with_wages: 4
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [september, october, continuing]
+        state_code: NY
+  output:
+    people:
+      september:
+        # Labor Law § 590(5)(a) and NYSDOL https://dol.ny.gov/MBR:
+        # floor(50,000 / 26) = 1,923, capped at $504 before October 6.
+        ny_ui_weekly_benefit_rate: 504
+        ny_ui_weekly_payable: 504
+        ny_ui: 504
+      october:
+        # From October 6, the maximum is $869.
+        ny_ui_weekly_benefit_rate: 869
+        ny_ui_weekly_payable: 869
+        ny_ui: 869
+      continuing:
+        # NYSDOL recalculates rates for ongoing claims as well.
+        ny_ui_weekly_benefit_rate: 869
+        ny_ui_weekly_payable: 869
+        ny_ui: 869

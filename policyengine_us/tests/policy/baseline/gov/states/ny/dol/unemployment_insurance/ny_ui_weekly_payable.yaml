@@ -228,3 +228,47 @@
         # 13 hours -> tier 2 (0.75); partial amount = 0.75 * $384 = $288.
         ny_ui_weekly_benefit_rate: 384
         ny_ui_weekly_payable: 288
+
+- name: 2025 partial benefit earnings ceiling follows the benefit week
+  period: 2025
+  input:
+    people:
+      september:
+        ny_ui_claim_effective_day: 272 # September 29
+        ny_ui_high_quarter_wages: 50_000
+        ny_ui_base_period_wages: 150_000
+        ny_ui_quarters_with_wages: 4
+        ny_ui_weekly_hours_worked: 8
+        ny_ui_gross_weekly_earnings: 869
+      october:
+        ny_ui_claim_effective_day: 272
+        ny_ui_benefit_week_start_day: 279 # October 6
+        ny_ui_high_quarter_wages: 50_000
+        ny_ui_base_period_wages: 150_000
+        ny_ui_quarters_with_wages: 4
+        ny_ui_weekly_hours_worked: 8
+        ny_ui_gross_weekly_earnings: 869
+      over_ceiling:
+        ny_ui_claim_effective_day: 279
+        ny_ui_high_quarter_wages: 50_000
+        ny_ui_base_period_wages: 150_000
+        ny_ui_quarters_with_wages: 4
+        ny_ui_weekly_hours_worked: 8
+        ny_ui_gross_weekly_earnings: 870
+    households:
+      household:
+        members: [september, october, over_ceiling]
+        state_code: NY
+  output:
+    people:
+      september:
+        # NYSDOL Claimant Handbook, reporting part-time work: the gross
+        # earnings ceiling rises from $504 to $869 on October 6.
+        # https://dol.ny.gov/claimant-handbook-english#page=29
+        ny_ui_weekly_payable: 0
+      october:
+        # P803 p. 1: $869 earnings and 0-10 hours allow the full rate.
+        # https://dol.ny.gov/system/files/documents/2025/10/p803-partial-ui-faqs-10-3-25.pdf#page=1
+        ny_ui_weekly_payable: 869
+      over_ceiling:
+        ny_ui_weekly_payable: 0

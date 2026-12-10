@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.dol.unemployment_insurance.ny_ui_benefit_week_start_day import (
+    ny_ui_maximum_benefit_rate,
+)
 
 
 class ny_ui_weekly_payable(Variable):
@@ -17,7 +20,7 @@ class ny_ui_weekly_payable(Variable):
         "replaced the earlier day/earnings-based reduction. The weekly amount "
         "is the hours-tier fraction of the weekly benefit rate. The only "
         "earnings test is the statutory ceiling: gross weekly earnings above "
-        "the maximum benefit rate (e.g. $504 in 2025) disqualify the week "
+        "the maximum benefit rate for the benefit week disqualify the week "
         "entirely, regardless of hours. The NY Lab. Law § 525 / § 590(5)(c) "
         "earnings-taper regime is displaced by the hours-tier system and is "
         "not applied, consistent with ny_ui_hours_tier_rate."
@@ -25,13 +28,13 @@ class ny_ui_weekly_payable(Variable):
     defined_for = "ny_ui_monetarily_eligible"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ny.dol.unemployment_insurance.benefit
         weekly_benefit_rate = person("ny_ui_weekly_benefit_rate", period)
         gross_weekly_earnings = person("ny_ui_gross_weekly_earnings", period)
         hours_tier_rate = person("ny_ui_hours_tier_rate", period)
+        maximum = ny_ui_maximum_benefit_rate(person, period, parameters)
         # P803 earnings ceiling: gross earnings above the maximum benefit rate
         # disqualify the entire week, regardless of hours worked.
-        earnings_cap_disqualified = gross_weekly_earnings > p.max_amount
+        earnings_cap_disqualified = gross_weekly_earnings > maximum
         # Otherwise the paid amount is the hours-tier fraction of the WBR (the
         # 0-10 hour tier pays the full rate, so fully-unemployed weeks return
         # the WBR). No § 525 earnings taper is applied.

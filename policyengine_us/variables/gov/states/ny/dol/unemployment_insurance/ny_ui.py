@@ -6,6 +6,9 @@ class ny_ui(Variable):
     monetary eligibility tests, weekly benefit rate, partial-benefit
     calculation, and benefit duration from NY Labor Law Article 18 (§§ 500-641).
 
+    The annual estimate applies the representative benefit week's rate to
+    all weeks unemployed; it does not model a sequence of different weeks.
+
     Not modeled: § 527(2) alternate base period; § 527(6) requalification after
     a prior benefit year; § 600 pension / retirement-pay offset; § 591
     availability, capability, and active-work-search requirements; § 590(4)

@@ -431,3 +431,41 @@
         # (Before the C3 backfill core used $3,400 here, so this failed
         # incorrectly.)
         ny_ui_monetarily_eligible: true
+
+- name: 2025 original-claim wage cap increases on October 6
+  period: 2025
+  input:
+    people:
+      earlier_claim:
+        ny_ui_claim_effective_day: 272 # September 29
+        ny_ui_benefit_week_start_day: 279 # October 6
+        ny_ui_high_quarter_wages: 20_000
+        ny_ui_base_period_wages: 25_544
+        ny_ui_quarters_with_wages: 4
+      later_claim:
+        ny_ui_claim_effective_day: 279
+        ny_ui_high_quarter_wages: 20_000
+        ny_ui_base_period_wages: 29_558
+        ny_ui_quarters_with_wages: 4
+      at_new_cap:
+        ny_ui_claim_effective_day: 279
+        ny_ui_high_quarter_wages: 20_000
+        ny_ui_base_period_wages: 29_559
+        ny_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [earlier_claim, later_claim, at_new_cap]
+        state_code: NY
+  output:
+    people:
+      earlier_claim:
+        # § 527(1)(d): 22 × $504 = $11,088; other wages must be
+        # at least $5,544. A later benefit week does not change the
+        # original claim's monetary eligibility.
+        ny_ui_monetarily_eligible: true
+      later_claim:
+        # 22 × $869 = $19,118; other wages of $9,558 are $1 short.
+        ny_ui_monetarily_eligible: false
+      at_new_cap:
+        # Other wages of $9,559 reach half the new high-quarter cap.
+        ny_ui_monetarily_eligible: true
