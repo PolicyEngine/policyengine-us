@@ -2,8 +2,8 @@ from policyengine_us.model_api import *
 
 
 class NMCCAPServiceUnit(Enum):
-    FULL_TIME = "Full time (30+ hrs/wk)"
-    PART_TIME_1 = "Part time 1 (8-29 hrs/wk)"
+    FULL_TIME = "Full time"
+    PART_TIME_1 = "Part time 1"
     PART_TIME_2 = "Part time 2 (split custody, 8-19 hrs/wk)"
     PART_TIME_3 = "Part time 3 (<=7 hrs/wk)"
 
@@ -16,7 +16,11 @@ class nm_ccap_service_unit(Variable):
     definition_period = MONTH
     label = "New Mexico CCAP service unit"
     defined_for = StateCode.NM
-    reference = "https://www.nmececd.org/wp-content/uploads/2024/05/Cost-Model-Reimbursement-Rate-Flyer-English-and-Spanish-Revised-May-2024.pdf#page=1"
+    reference = (
+        "https://www.nmececd.org/wp-content/uploads/2024/05/Cost-Model-Reimbursement-Rate-Flyer-English-and-Spanish-Revised-May-2024.pdf#page=1",
+        "https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=16",
+        "https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=18",
+    )
 
     def formula(person, period, parameters):
         # The hours bracket maps average weekly care hours to FULL_TIME,
