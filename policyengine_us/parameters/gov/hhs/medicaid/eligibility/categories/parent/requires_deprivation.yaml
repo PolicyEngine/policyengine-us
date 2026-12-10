@@ -50,6 +50,8 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=5
     - title: Kansas approved state plan S25 (KS-14-0021-MM1), deprivation requirement eliminated
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0021.pdf#page=5
+    - title: Kansas approved state plan S25 (KS-14-0002-MM1), deprivation requirement eliminated from January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0002-MM1.pdf#page=13
     - title: Kentucky approved state plan S25 (KY-13-0008-MM1), deprivation requirement eliminated
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=15
     - title: Louisiana approved state plan S25 (LA 13-49), deprivation requirement eliminated
@@ -106,6 +108,8 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SD/SD-13-0015-MM.pdf#page=22
     - title: Tennessee approved state plan S25 (TN-21-0010), deprivation requirement eliminated
       href: https://www.medicaid.gov/medicaid/spa/downloads/TN-21-0010.pdf#page=48
+    - title: Tennessee approved state plan S25 (TN-14-0005-MM1), deprivation requirement eliminated from January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TN/TN-14-0005.pdf#page=21
     - title: Texas approved state plan S25 (TX-17-0024), deprivation requirement eliminated
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TX/TX-17-0024.pdf#page=13
     - title: Utah approved state plan S25 (UT-19-0001), deprivation requirement kept
@@ -118,6 +122,8 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WA/WA-14-0024-MM.pdf#page=5
     - title: Wisconsin approved state plan S25 (WI 14-011-MM1), deprivation requirement eliminated
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-14-011-MM1.pdf#page=4
+    - title: Wisconsin approved state plan S25 (WI-13-021-MM1), deprivation requirement eliminated from January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-13-021-MM1.pdf#page=13
     - title: West Virginia approved state plan S25 (WV-15-0006), deprivation requirement eliminated
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=6
     - title: Wyoming approved state plan S25 (WY-22-0004), deprivation requirement eliminated
@@ -131,7 +137,13 @@ metadata:
 # unless the state plan eliminates that requirement. Each state's approved
 # state plan page S25 ("Parents and Other Caretaker Relatives") records
 # the election. is_parent_for_medicaid_nfc applies the requirement through
-# single-parent status, so true excludes every two-parent household.
+# single-parent status, so true excludes married parents, filing jointly
+# or separately, and a parent who does not head a tax unit that claims
+# the children.
+#
+# A state with one value has it from 2014-01-01, when the MAGI-based
+# group began. Where the cited page is a later one that replaced the
+# state's first page, that start is not the cited page's effective date.
 #
 # Georgia, New Hampshire, North Dakota and Utah keep the requirement, as
 # Nebraska did until 2015-10-31, and count a two-parent household as
@@ -139,7 +151,10 @@ metadata:
 # New Hampshire test only the principal earner). Single-parent status
 # cannot express that hours test, so these states keep their earlier
 # values until the formula models it: true for Georgia, false for
-# Nebraska, New Hampshire, North Dakota and Utah.
+# Nebraska, New Hampshire, North Dakota and Utah. Alabama from January to
+# June 2014 and Wyoming from 2014 to September 2021 kept the requirement
+# under the same 42 CFR 435.4 hours test, and their true value has the
+# same limit.
 AK:
   2014-01-01: false
 # AL 13-0021-MM1 (effective 2014-01-01) left the dependent child options

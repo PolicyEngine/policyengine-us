@@ -1069,3 +1069,36 @@
         state_code: AL
   output:
     is_parent_for_medicaid_nfc: [false, false, false, false]
+
+# WY-13-0008-MM1 kept Wyoming's deprivation requirement until the disaster
+# relief amendment WY-22-0002 removed it from 2021-10-01. The parameter is
+# read on January 1, so the model applies the requirement to all of 2021.
+# Both parents work full time at the federal minimum wage of $7.25, which
+# applies over Wyoming's $5.15 state rate (2,080 x 7.25 each), so neither
+# is unemployed under the 42 CFR 435.4 test of under 100 hours a month.
+- name: Case 26, Wyoming still required deprivation for a two-parent household in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income: 15_080
+      person2:
+        age: 36
+        employment_income: 15_080
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+      person4:
+        age: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WY
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
