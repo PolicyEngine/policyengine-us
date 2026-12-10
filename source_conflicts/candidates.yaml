@@ -25092,7 +25092,10 @@ candidates:
     prs: []
   state: unreviewed
   note: NHES 0177 does not state in words that wages above the WBA still count as partial unemployment; the conflict
-    rests on reading its "PARTIAL EARNINGS" column as an eligibility limit. NHES claim processing was not checked. The
+    rests on reading its "PARTIAL EARNINGS" column as an eligibility limit. NHES 0188 (file page 5,
+    https://web.archive.org/web/20260106034212/https://mm.nh.gov/files/uploads/nhes/documents/nhes0188.pdf#page=5)
+    supports the statute reading, telling claimants "If you have returned to work full time or are earning more than
+    your weekly benefit amount, you can simply stop filing weekly claims." NHES claim processing was not checked. The
     nh_ui_weekly_payable.yaml cases at a $110 WBA with earnings of $109, $110, $109.60 and $120 pin the statute
     reading.
 - id: us-nh:ui-earnings-disregard-half-dollar

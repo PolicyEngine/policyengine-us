@@ -5,8 +5,11 @@
     state_code: NH
     nh_ui_base_period_wages: 2_799
     nh_ui_high_quarter_wages: 1_400
-    nh_ui_second_high_quarter_wages: 1_400
+    nh_ui_second_high_quarter_wages: 1_399
   output:
+    # Two $1,400 quarters already sum to $2,800, so the $2,800 floor is implied
+    # by the quarter tests and no consistent input fails the floor alone.
+    # $2,799 < $2,800 and $1,399 < $1,400, so this case fails both tests.
     nh_ui_monetarily_eligible: false
 - name: At every eligibility threshold
   period: 2026
