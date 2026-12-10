@@ -1,0 +1,16 @@
+description: Michigan limits the number of regular benefit weeks to this number under the Unemployment Insurance program.
+
+values:
+  2025-04-02: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Michigan UI maximum benefit weeks
+  reference:
+    - title: Michigan Compiled Laws 421.27(d)
+      href: https://legislature.mi.gov/Laws/MCL?objectName=MCL-421-27
+    - title: Michigan UIA Claimant Handbook (UIA 1901)
+      href: https://www.michigan.gov/leo/-/media/Project/Websites/leo/Documents/UIA/Claimant-Forms/UIA-1901.pdf?hash=43918E0A28068033C0FB930120B650E9&rev=892ca39102b24e51b7c030079e0c43b2#page=12
+    - title: 2024 Public Act 173, section 27(d)
+      href: https://www.legislature.mi.gov/documents/2023-2024/publicact/pdf/2024-PA-0173.pdf#page=3

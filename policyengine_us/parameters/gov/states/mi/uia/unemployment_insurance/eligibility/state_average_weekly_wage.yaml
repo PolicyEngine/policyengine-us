@@ -1,0 +1,15 @@
+description: Michigan uses this state average weekly wage to determine the alternate earnings qualifier under the Unemployment Insurance program.
+
+values:
+  # Based on the twelve months ending June 30 of the previous year.
+  2026-01-01: 1_333.88
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Michigan UI state average weekly wage
+  reference:
+    - title: MCL 421.46(b)(2) and (c)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+    - title: Michigan UIA Eligibility Requirements
+      href: https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements
