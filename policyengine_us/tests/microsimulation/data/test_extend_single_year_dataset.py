@@ -1639,23 +1639,24 @@ class TestZeroInTheLastStoredYear:
         )
         assert list(values) == [2024, 2025]
 
-    def test_an_added_year_stores_only_the_columns_that_recover(self):
-        """The added year holds the input column on the index that is zero
-        in the last year asked for, and the identifiers that are inputs, so
-        each table keeps its rows. Core uprates a column on an index with no
-        zero from the last year asked for, and computes a formula variable
-        by its formula, ``person_id`` included, as when no year is added, so
-        none of them is stored there. A table left with no column is
-        empty."""
+    def test_an_added_year_keeps_structure_and_ages_all_stored_inputs(self):
+        """A recovery year differs from a fully stored year only by formula
+        columns. IDs and membership roles are structural even if a variable
+        with the same name has a formula."""
         system = SimpleNamespace(
             variables={
                 "some_income": MockVariable("some_income", uprating="test.param"),
                 "other_income": MockVariable("other_income", uprating="test.other"),
                 "computed_income": MockVariable(
-                    "computed_income", uprating="test.param", formula=True
+                    "computed_income", uprating="test.formula", formula=True
                 ),
-                "person_id": MockVariable("person_id", formula=True),
+                "person_id": MockVariable(
+                    "person_id", uprating="test.other", formula=True
+                ),
                 "person_household_id": MockVariable("person_household_id"),
+                "person_tax_unit_role": MockVariable(
+                    "person_tax_unit_role", formula=True
+                ),
                 "household_id": MockVariable("household_id"),
             },
             parameters=_listed_tree(
@@ -1669,6 +1670,10 @@ class TestZeroInTheLastStoredYear:
                         f"{year}-01-01": 100.0 * 1.1 ** (year - BASE_YEAR)
                         for year in range(BASE_YEAR, 2030)
                     },
+                    "test.formula": {
+                        "2024-01-01": 100.0,
+                        "2026-01-01": None,
+                    },
                 }
             ),
         )
@@ -1677,13 +1682,15 @@ class TestZeroInTheLastStoredYear:
                 {
                     "person_id": [1, 2],
                     "person_household_id": [1, 1],
+                    "person_tax_unit_role": ["member", "member"],
+                    "role": ["member", "member"],
                     "some_income": [100.0, -40.0],
                     "other_income": [10.0, 20.0],
                     "computed_income": [5.0, 6.0],
                 }
             ),
             household=pd.DataFrame({"household_id": [1], "household_note": [7.0]}),
-            # Not a variable of this system, so not an input it keeps.
+            # Structural even when absent from the variable registry.
             tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
             time_period=BASE_YEAR,
         )
@@ -1693,15 +1700,57 @@ class TestZeroInTheLastStoredYear:
             dataset.person.columns
         )
         added = result.datasets[2026]
-        assert list(added.person.columns) == ["person_household_id", "some_income"]
+        assert list(added.person.columns) == [
+            column for column in dataset.person if column != "computed_income"
+        ]
+        pd.testing.assert_frame_equal(
+            added.person.iloc[:, :4], dataset.person.iloc[:, :4]
+        )
         assert added.person["some_income"].tolist() == pytest.approx(
             [110.0, -44.0], rel=1e-12
         )
-        assert added.person["person_household_id"].tolist() == [1, 1]
-        assert list(added.household.columns) == ["household_id"]
-        assert added.household["household_id"].tolist() == [1]
-        for table in added.tables[2:]:
-            assert table.empty and table.columns.empty
+        assert added.person["other_income"].tolist() == pytest.approx(
+            [12.1, 24.2], rel=1e-12
+        )
+        for table, original in zip(added.tables[1:], dataset.tables[1:]):
+            pd.testing.assert_frame_equal(table, original)
+
+    def test_recovery_year_persists_with_person_id_as_only_person_column(
+        self, tmp_path
+    ):
+        from policyengine_us.system import system as default_system
+
+        debt = "household_other_real_estate_debt"
+        system = SimpleNamespace(
+            variables={
+                name: default_system.variables[name] for name in ("person_id", debt)
+            },
+            parameters=_listed_tree(
+                {
+                    CPI_U_UPRATING: {
+                        "2024-01-01": 100.0,
+                        "2025-01-01": 105.0,
+                        "2026-01-01": 0.0,
+                        "2027-01-01": 110.0,
+                    },
+                }
+            ),
+        )
+        dataset = USSingleYearDataset(
+            person=pd.DataFrame({"person_id": [1]}),
+            household=pd.DataFrame({"household_id": [1], debt: [100.0]}),
+            tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
+            time_period=BASE_YEAR,
+        )
+        result = call_extend_with_mock_system(system, dataset, end_year=2026)
+        assert result[2027].household[debt].item() == pytest.approx(110.0)
+
+        path = tmp_path / "recovery.h5"
+        result.save(path)
+        reloaded = USMultiYearDataset(file_path=path)
+        assert reloaded.years == [2024, 2025, 2026, 2027]
+        assert reloaded[2027].person.person_id.tolist() == [1]
+        assert reloaded[2027].household[debt].item() == pytest.approx(110.0)
 
     @pytest.mark.parametrize("twin", [False, True])
     def test_an_added_year_stores_a_column_moved_onto_an_input(self, twin):
@@ -1711,10 +1760,11 @@ class TestZeroInTheLastStoredYear:
         run on the stored value: those columns are stored in the added year.
         A component whose ``_reported`` twin the dataset also holds stays a
         final override of its formula, so it is not stored there, and the
-        twin, an input, is. ``MICRODATA_UPRATING_OVERRIDES`` ages the first
-        two on SOI totals, which here share one index with the others."""
+        twin, an input, is. Only employment's index is recovering. Social
+        Security and partnership income are aged on their own indices."""
         soi_employment = "calibration.gov.irs.soi.employment_income"
-        index = {"2024-01-01": 100.0, "2025-01-01": 0.0, "2026-01-01": 110.0}
+        soi_partnership = "calibration.gov.irs.soi.partnership_s_corp_income"
+        recovering = {"2024-01-01": 100.0, "2025-01-01": 0.0, "2026-01-01": 110.0}
         variables = {
             name: MockVariable(name, uprating="test.param", formula=True)
             for name in (
@@ -1723,8 +1773,10 @@ class TestZeroInTheLastStoredYear:
                 "computed_income",
             )
         }
+        variables["partnership_income"] = MockVariable("partnership_income")
         person = {
             "employment_income": [100.0, -40.0],
+            "partnership_income": [10.0, 20.0],
             "social_security_retirement": [10.0, 20.0],
             "computed_income": [5.0, 6.0],
         }
@@ -1737,9 +1789,18 @@ class TestZeroInTheLastStoredYear:
             variables=variables,
             parameters=_listed_tree(
                 {
-                    soi_employment: index,
-                    SOI_SOCIAL_SECURITY: index,
-                    "test.param": index,
+                    soi_employment: recovering,
+                    SOI_SOCIAL_SECURITY: {
+                        "2024-01-01": 100.0,
+                        "2025-01-01": 120.0,
+                        "2026-01-01": 130.0,
+                    },
+                    soi_partnership: {
+                        "2024-01-01": 100.0,
+                        "2025-01-01": 105.0,
+                        "2026-01-01": 120.0,
+                    },
+                    "test.param": recovering,
                 }
             ),
         )
@@ -1751,17 +1812,23 @@ class TestZeroInTheLastStoredYear:
         )
         result = call_extend_with_mock_system(system, dataset, end_year=2025)
         assert result.years == [2024, 2025, 2026]
-        stored = set(result.datasets[2026].person.columns)
+        stored = result[2026].person
         if twin:
-            assert stored == {
-                "employment_income",
-                "social_security_retirement_reported",
-            }
+            social_security_column = "social_security_retirement_reported"
+            expected_social_security = [1.3, 2.6]
         else:
-            assert stored == {"employment_income", "social_security_retirement"}
-        assert result.datasets[2026].person[
-            "employment_income"
-        ].tolist() == pytest.approx([110.0, -44.0], rel=1e-12)
+            social_security_column = "social_security_retirement"
+            expected_social_security = [13.0, 26.0]
+        assert set(stored.columns) == {
+            "employment_income",
+            "partnership_income",
+            social_security_column,
+        }
+        assert stored["employment_income"].tolist() == pytest.approx([110.0, -44.0])
+        assert stored["partnership_income"].tolist() == pytest.approx([12.0, 24.0])
+        assert stored[social_security_column].tolist() == pytest.approx(
+            expected_social_security
+        )
 
 
 class TestDefaultHorizonFromTheShippedFile:
@@ -1840,19 +1907,23 @@ def _extend_on_two_indices(first, second, end_year):
 
 
 class TestEveryIndexInTheAddedYears:
-    """The search reads only the indices that are zero in the last year
-    asked for, since only their columns are stored in the years it adds.
-    Each year it adds is checked again: one of those indices can be zero
-    again there, or undefined."""
+    """The search rechecks every stored input's index in each recovery year.
+
+    Any of those indices may be zero or undefined in an added year.
+    """
 
     @pytest.mark.parametrize(
-        "later",
+        "later, last_year, other_amounts",
         [
-            {"2027-01-01": 0.0, "2028-01-01": 146.41},
-            {"2027-01-01": 0.0},
-            {"2027-01-01": None, "2028-01-01": 146.41},
-            {"2027-01-01": 0.0, "2040-01-01": 150.0},
-            {"2027-01-01": 0.0, "2037-01-01": 150.0},
+            (
+                {"2027-01-01": 0.0, "2028-01-01": 146.41},
+                2028,
+                {2027: [0.0, 0.0], 2028: [14.641, 29.282]},
+            ),
+            ({"2027-01-01": 0.0}, 2027, {2027: [0.0, 0.0]}),
+            ({"2027-01-01": None, "2028-01-01": 146.41}, 2026, {}),
+            ({"2027-01-01": 0.0, "2040-01-01": 150.0}, 2026, {}),
+            ({"2027-01-01": 0.0, "2037-01-01": 150.0}, 2026, {}),
         ],
         ids=[
             "zero_then_nonzero",
@@ -1862,13 +1933,14 @@ class TestEveryIndexInTheAddedYears:
             "zero_ending_past_the_bound",
         ],
     )
-    def test_an_index_nonzero_in_the_last_year_asked_for_is_not_searched(self, later):
-        """A second index that is nonzero in the last year asked for needs
-        no added year and is not stored in one, whatever it does in the
-        added year (zero, then nonzero; zero for good; undefined; zero past
-        the search's bound): core uprates its column from the last year
-        asked for, as when no year is added. So it neither adds a year nor
-        stops the first index's recovery year being added."""
+    def test_an_index_can_start_at_zero_in_an_added_year(
+        self, later, last_year, other_amounts
+    ):
+        """A zero starting in an added year also needs a nonzero anchor.
+
+        A permanent zero can stay stored. If the second index is undefined
+        or cannot recover within the bound, the shared horizon stays put.
+        """
         values = _extend_on_two_indices(
             {
                 "2024-01-01": 100.0,
@@ -1884,10 +1956,14 @@ class TestEveryIndexInTheAddedYears:
             },
             end_year=2026,
         )
-        assert list(values["some_income"]) == [2024, 2025, 2026, 2027]
-        assert values["some_income"][2027] == pytest.approx([126.0, -50.4], rel=1e-12)
-        assert list(values["other_income"]) == [2024, 2025, 2026]
+        years = list(range(2024, last_year + 1))
+        assert list(values["some_income"]) == list(values["other_income"]) == years
+        assert values["some_income"][last_year] == pytest.approx(
+            [126.0, -50.4] if last_year > 2026 else [0.0, 0.0], rel=1e-12
+        )
         assert values["other_income"][2026] == pytest.approx([12.1, 24.2], rel=1e-12)
+        for year, amounts in other_amounts.items():
+            assert values["other_income"][year] == pytest.approx(amounts, rel=1e-12)
 
     def test_an_index_that_zeroes_again_is_stored_through_its_last_end(self):
         """The first index recovers, then is zero again in the year the
@@ -2014,20 +2090,16 @@ class TestEveryIndexInTheAddedYears:
         )
         assert list(values["some_income"]) == [2024, 2025, 2026]
 
-    def test_an_index_undefined_in_the_last_year_asked_for_is_not_searched(self):
-        """With one year asked for, nothing is aged into it. An index
-        undefined in that year is not zero there, so its column is not
-        stored in a year the search adds, and the other index's recovery
-        year is added: the first column, on an index zero from the base
-        year, carries its stored values into it."""
+    def test_an_index_undefined_in_the_last_year_asked_for_blocks_recovery(self):
+        """A recovery year would need to age the second input from an
+        undefined base-year index, so retain just the requested year."""
         values = _extend_on_two_indices(
             {"2024-01-01": 0.0, "2025-01-01": 105.0},
             {"2024-01-01": None, "2025-01-01": 110.0},
             end_year=2024,
         )
-        assert list(values["some_income"]) == [2024, 2025]
-        assert values["some_income"][2025] == [100.0, -40.0]
-        assert list(values["other_income"]) == [2024]
+        assert list(values["some_income"]) == list(values["other_income"]) == [2024]
+        assert values["some_income"][2024] == [100.0, -40.0]
 
     def test_a_column_whose_index_cannot_be_resolved_is_left_to_aging(self):
         """The search skips a column whose national total lacks its

@@ -42,11 +42,14 @@ _EXACT_YEAR_COLA_OVERRIDES = (
 # recomputation rather than silently carrying base-year values forward.
 _EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
 
-# Entity identifiers and memberships. A year added past the one asked for
-# keeps those that are inputs (``_storage_plan``).
-_IDENTIFIERS = tuple(f"{entity}_id" for entity in US_ENTITIES) + tuple(
-    f"person_{group}_id" for group in US_ENTITIES if group != "person"
-)
+# Core's population columns also have to survive taking a single year or
+# partitioning the dataset by household.
+_STRUCTURAL_COLUMNS = {
+    "role",
+    *(f"{entity}_id" for entity in US_ENTITIES),
+    *(f"person_{group}_id" for group in US_ENTITIES if group != "person"),
+    *(f"person_{group}_role" for group in US_ENTITIES if group != "person"),
+}
 
 MICRODATA_UPRATING_OVERRIDES = {
     "american_opportunity_credit": DEFAULT_MICRODATA_UPRATING,
@@ -137,9 +140,10 @@ def extend_single_year_dataset(
 
     If ``end_year`` is not provided, it defaults to the latest year
     covered by the shipped CPI-U parameter file (gov.bls.cpi.cpi_u). Years
-    past ``end_year`` are stored when an uprating index is zero in
-    ``end_year`` and nonzero later, and they hold only the columns that age
-    on such an index and that core reads as data (``_storage_plan``).
+    past ``end_year`` can be stored when an uprating index is zero in
+    ``end_year`` and nonzero later. They hold the same columns as other
+    generated years except non-structural formula columns that would
+    override their formulas (``_storage_plan``).
 
     Variables without an uprating parameter are carried forward unchanged,
     except the four component COLA overrides and ``ss_calculator_cola_override``
@@ -162,7 +166,7 @@ def extend_single_year_dataset(
         raise ValueError(
             f"end_year ({end_year}) must be >= dataset base year ({start_year})."
         )
-    last_year, recovering = _storage_plan(dataset, end_year, system)
+    last_year, added_year_columns = _storage_plan(dataset, end_year, system)
     # Copy the base year too, so the returned multi-year dataset never
     # holds the caller's DataFrames directly. ``deep=False`` shares
     # base-year buffers under pandas copy-on-write; uprating's whole-column
@@ -170,11 +174,7 @@ def extend_single_year_dataset(
     datasets = [dataset.copy(deep=False)]
     for year in range(start_year + 1, last_year + 1):
         if year > end_year:
-            # A year past ``end_year`` stores only the columns
-            # ``_storage_plan`` names. Core computes every other variable
-            # there as it would if storage ended at ``end_year``: a formula
-            # variable by its formula, an input from its latest stored year.
-            next_year = _only_columns(dataset, recovering)
+            next_year = _only_columns(dataset, added_year_columns)
         else:
             next_year = dataset.copy(deep=False)
         next_year.time_period = str(year)
@@ -244,9 +244,8 @@ def _apply_single_year_uprating(current, previous, system, history=None):
     every earlier year. It defaults to ``previous`` alone, so a caller that
     chains years itself must pass it for a zero to recover. Core ages the
     years after the stored ones, so ``extend_single_year_dataset`` stores
-    the columns on an index whose zero reaches its last year through the
-    end of that zero (``_storage_plan``). Only the columns ``current``
-    holds are aged.
+    years through the end of a zero in the last requested year
+    (``_storage_plan``). Only the columns ``current`` holds are aged.
     """
     history = (previous,) if history is None else history
     current_year = int(current.time_period)
@@ -309,9 +308,10 @@ def _uprating_parameter(column, system):
 
     The index comes from ``MICRODATA_UPRATING_OVERRIDES`` first and from the
     column's variable ``uprating`` otherwise, with a national total resolved
-    to its per-capita series (``_resolve_uprating_parameter``).
+    to its per-capita series (``_resolve_uprating_parameter``). Structural
+    columns keep their base-year values.
     """
-    if column not in system.variables:
+    if column in _STRUCTURAL_COLUMNS or column not in system.variables:
         return None
     uprating_path = MICRODATA_UPRATING_OVERRIDES.get(column) or getattr(
         system.variables[column], "uprating", None
@@ -333,23 +333,15 @@ def _storage_plan(dataset, end_year, system):
     past ``end_year``, through the first later year at which each such index
     is nonzero: the extension ages those years from the last year each index
     was nonzero, as within the stored years, and core uprates the years
-    after them from there. Each added year is checked again, since one of
-    these indices can be zero again there.
+    after them from there. Each added year is checked again, since any
+    index used by a kept column can be zero there.
 
-    The added years store only those columns, and only where core reads the
-    stored value as data (``_read_as_data``): a stored value of a variable
-    with a formula would replace the formula there. Core computes every
-    other variable in those years as it would if storage ended at
-    ``end_year``: a formula variable by its formula, an input uprated or
-    carried from its latest stored year. So an index that is nonzero in
-    ``end_year``, or that only formula variables age on, neither adds a year
-    nor stops one being added, whatever it does later: core uprates or
-    computes its columns as when no year is added. The added years also
-    keep each table's identifier and membership columns that are inputs
-    (``_IDENTIFIERS``), which hold the values core would carry into them
-    anyway, so each table keeps its rows and the dataset saves and loads
-    whole. ``person_id`` has a formula, which numbers the people where no
-    identifier is stored, so it is not kept.
+    An added year stores and ages the same columns as a year requested
+    explicitly, except that a non-structural formula column is left to its
+    formula unless Microsimulation moves it onto an input
+    (``_read_as_data``). An index used only by omitted columns does not
+    affect the search. Identifiers (including ``person_id``), memberships
+    and role columns keep their base-year values.
 
     An index that is zero for good (through its last listed value, from
     which it never changes) needs no added year, wherever its zero starts:
@@ -368,37 +360,37 @@ def _storage_plan(dataset, end_year, system):
     none when ``last_year`` is ``end_year``.
     """
     names = {column for table in dataset.tables for column in table.columns}
-    at_end = f"{end_year}-01-01"
+    columns = frozenset(
+        column
+        for column in names
+        if column not in _EXACT_YEAR_DERIVED_COLUMNS
+        and (
+            column in _STRUCTURAL_COLUMNS
+            or column not in system.variables
+            or _read_as_data(column, system.variables[column], names)
+        )
+    )
     params = {}
-    columns = {}
-    for table in dataset.tables:
-        for column in table.columns:
-            if column in _EXACT_YEAR_DERIVED_COLUMNS:
-                # Generated years drop these, so they are never aged.
-                continue
-            try:
-                param = _uprating_parameter(column, system)
-            except ValueError:
-                # A column whose index cannot be resolved fails when it is
-                # aged, with the reason; the search need not say it first.
-                continue
-            if param is None or param(at_end) != 0:
-                continue
-            if not _read_as_data(column, system.variables[column], names):
-                continue
+    for column in columns:
+        try:
+            param = _uprating_parameter(column, system)
+        except ValueError:
+            # A column whose index cannot be resolved fails when it is aged.
+            continue
+        if param is not None:
             params[id(param)] = param
-            columns.setdefault(id(param), []).append(column)
-    recovering = [
-        param
-        for param in params.values()
-        if _first_nonzero_year_after(param, end_year) is not None
-    ]
+    indices = params.values()
+    at_end = f"{end_year}-01-01"
+    settled = {
+        id(param)
+        for param in indices
+        if param(at_end) == 0 and _first_nonzero_year_after(param, end_year) is None
+    }
     limit = end_year + _MAX_YEARS_PAST_END
-    settled = set()
     last = end_year
     while True:
         ends = []
-        for param in recovering:
+        for param in indices:
             if id(param) in settled or param(f"{last}-01-01") != 0:
                 continue
             end = _first_nonzero_year_after(param, last)
@@ -413,37 +405,26 @@ def _storage_plan(dataset, end_year, system):
         later = max(ends)
         if later > limit or any(
             param(f"{year}-01-01") is None
-            for param in recovering
+            for param in indices
             for year in range(last, later + 1)
         ):
             return end_year, frozenset()
         last = later
     if last == end_year:
         return end_year, frozenset()
-    identifiers = {
-        column
-        for column in names & set(_IDENTIFIERS)
-        if column in system.variables and system.variables[column].is_input_variable()
-    }
-    return last, frozenset(
-        identifiers.union(
-            *(columns[id(param)] for param in recovering),
-        )
-    )
+    return last, columns
 
 
 def _read_as_data(column, variable, names):
-    """Whether core reads a stored value of ``column`` as data, rather than
-    in place of its variable's formula.
+    """Whether ``column`` supplies input data in US ``Microsimulation``.
 
-    It does for an input variable (no formula, ``adds`` or ``subtracts``),
-    and for a column ``Microsimulation`` moves onto an input before it
-    calculates anything: a pre-response aggregate (``PRE_RESPONSE_INPUTS``)
-    moves to its pre-response variable, and a Social Security component to
-    its reported source, unless ``names`` (the dataset's columns) also holds
-    the component's ``_reported`` twin, which leaves the stored component as
-    a final override. A stored value of any other variable replaces its
-    formula in that year.
+    An input variable has no formula, ``adds`` or ``subtracts``. The
+    constructor also moves a pre-response aggregate
+    (``PRE_RESPONSE_INPUTS``) onto its pre-response variable and a Social
+    Security component onto its reported source. If the dataset also holds
+    the component's ``_reported`` twin, the stored public component would
+    override the formula. Core likewise uses other stored formula columns
+    as overrides in their stored years.
     """
     if variable.is_input_variable():
         return True

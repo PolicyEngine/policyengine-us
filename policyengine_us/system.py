@@ -3643,17 +3643,14 @@ def apply_refusing_series_writes(policy, reform, apply):
     (``_drop_parameter_views``) and, on a built system, rebuilds the series
     from the totals and population the tree keeps
     (``refresh_per_capita_series_after_reform``), so ``policy`` reads its
-    parameters as after a reform that applies. The one exception is a tree in
-    place that ``policy`` did not put there (``refuse_unowned_tree``): nothing
-    is rebuilt on it, and ``ForeignParameterTreeError`` is raised, with the
-    reform's own error as its cause unless that error is the refusal itself
-    (``refuse_tree_after_failure``). While a system is being built,
-    ``refresh_per_capita_series_after_reform`` does nothing (construction
-    builds the series last), so nothing is rebuilt or refused here and the
-    reform's own error is raised; construction then returns no system. The
-    same holds here for a policy whose series were never built (one core
-    built); ``PerCapitaReformMixin.apply_reform`` checks such a policy's
-    tree after a failure itself.
+    parameters as after a reform that applies. If the reform left a foreign
+    tree in place, the ownership check raises ``ForeignParameterTreeError``
+    from the reform's own error before rebuilding (``refuse_tree_after_failure``).
+    An existing foreign-tree refusal is passed through without a rebuild.
+    Construction builds series last, so a failure during construction
+    propagates the reform's own error. A policy whose series were never built
+    also skips the refresh here. ``PerCapitaReformMixin.apply_reform`` checks
+    such a policy's tree after a failure itself.
     """
     tree = _tree_without_detaching(policy)
     refuse_series_keys(tree, reform)
@@ -4608,7 +4605,7 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
-def _primes_tracing(policy, tree_before) -> bool:
+def _primes_tracing(simulation, policy, tree_before, error) -> bool:
     """Whether a traced simulation should prime the tree a failed reform
     left on ``policy`` in place of ``tree_before``.
 
@@ -4617,8 +4614,16 @@ def _primes_tracing(policy, tree_before) -> bool:
     (``isolate_parameter_tracing``). So a new tree is primed only if
     ``policy`` put it in place itself (``holds_own_tree``) or it is marked
     shared, which priming copies first; a tree the reform put there may be
-    another system's, and is left alone.
+    another system's, and is left alone. Wait for the outermost reform's
+    ownership check. Skip priming on a foreign-tree refusal so the tracing
+    lookup cannot replace it.
     """
+    if (
+        not getattr(simulation, "trace", False)
+        or isinstance(error, ForeignParameterTreeError)
+        or _open_series_checks(policy)
+    ):
+        return False
     tree = _tree_without_detaching(policy)
     return tree is not tree_before and (
         holds_own_tree(policy, tree) or tree_is_shared(tree)
@@ -4667,11 +4672,13 @@ class PerCapitaReformMixin:
             refuse_series_keys(tree, reform)
             try:
                 return super().apply_reform(reform)
-            except Exception:
+            except Exception as error:
                 # A failed member primes tracing only for a tree it put in
                 # place itself; an earlier member can have put one there.
                 isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
-                if isolate_tracing is not None and _primes_tracing(policy, tree):
+                if isolate_tracing is not None and _primes_tracing(
+                    self, policy, tree, error
+                ):
                     isolate_tracing()
                 raise
         # Called from inside another reform's ``apply``: leave the series to
@@ -4695,26 +4702,25 @@ class PerCapitaReformMixin:
             if applied:
                 self._bind_to_tax_benefit_system()
                 self._invalidate_all_caches()
-                isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
-                if isolate_tracing is not None and _primes_tracing(policy, tree):
-                    # Only a new tree needs a traced root of its own; reading
-                    # the parameters here would take a copy of a shared tree.
-                    isolate_tracing()
-                rebind_holders = getattr(self, "_rebind_holders", None)
-                if rebind_holders is not None:
-                    rebind_holders()
-                if (
-                    not within_reform
-                    and not isinstance(error, ForeignParameterTreeError)
-                    and not getattr(policy, "_per_capita_uprating_built", False)
-                ):
-                    # The failure steps of ``apply_refusing_series_writes``
-                    # check the tree in place only where they rebuild series,
-                    # on a system whose series are built. A policy without
-                    # them (one core built, with this package's variables and
-                    # parameters) is checked here instead, as ``apply_once``
-                    # checks it after a reform that returns.
-                    refuse_tree_after_failure(error, refuse_unowned_tree, policy, tree)
+                try:
+                    if not within_reform and not getattr(
+                        policy, "_per_capita_uprating_built", False
+                    ):
+                        # The failure refresh checks ownership on a built
+                        # policy. Check other policies before tracing can
+                        # read a marked tree and detach its own copy.
+                        refuse_tree_after_failure(
+                            error, refuse_unowned_tree, policy, tree
+                        )
+                    isolate_tracing = getattr(self, "_isolate_parameter_tracing", None)
+                    if isolate_tracing is not None and _primes_tracing(
+                        self, policy, tree, error
+                    ):
+                        isolate_tracing()
+                finally:
+                    rebind_holders = getattr(self, "_rebind_holders", None)
+                    if rebind_holders is not None:
+                        rebind_holders()
             raise
         if not within_reform:
             # Core calls the reform's ``apply`` on this simulation's system
@@ -6792,15 +6798,13 @@ class Microsimulation(
         automatically extending an entity-level single-year dataset. Defaults
         to the last year of the shipped ``gov.bls.cpi.cpi_u`` file. If a
         reform makes an uprating index zero in that year and nonzero later,
-        storage continues through the first later year in which every such
-        index is nonzero, at most ten years on, so later years uprate from a
-        nonzero year. The added years store only the columns on such an
-        index that core reads as data (an input, or a column the constructor
-        moves onto one), so every other variable there is computed as it
-        would be if storage ended at ``dataset_end_year``, a formula variable
-        such as ``rent`` by its formula. This option applies only to the
-        default dataset, entity-level HDFStore paths, and USSingleYearDataset
-        instances.
+        storage can continue through recovery, at most ten years on, so
+        later years uprate from a nonzero year. Added years store the same
+        data as a requested year, including population identifiers,
+        memberships, roles, inputs, and columns the constructor moves onto
+        inputs. Other formula columns, such as ``rent``, are left to their
+        formulas. This option applies only to the default dataset,
+        entity-level HDFStore paths, and USSingleYearDataset instances.
     """
 
     default_tax_benefit_system = CountryTaxBenefitSystem

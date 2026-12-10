@@ -15,6 +15,7 @@ from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.periods import instant
 from policyengine_core.reforms import Reform
+from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
@@ -32,6 +33,7 @@ from policyengine_us.model_api import YEAR, Person, Variable
 from policyengine_us.spm import (
     BEHAVIORAL_RESPONSE_CACHE_ATTR,
     ForeignParameterTreeError,
+    SPMSimulationMixin,
     holds_own_tree,
     mark_tree_shared,
     own_installed_tree,
@@ -3992,47 +3994,18 @@ class _HashFailsAfterAssignment(_ToyCoreInstance):
         return id(self)
 
 
-def test_a_core_instance_passes_a_refusal_on_unchanged():
-    """A core ``Reform`` instance's ``apply_reform_set`` passes on a
-    ``ForeignParameterTreeError`` a reform raised as it is, with its cause
-    and context, and looks nothing up for it. Looking up the system's own
-    tree hashes the system, and this one's ``__hash__`` fails once the
-    reform has assigned another tree, which would replace the refusal."""
-    policy = with_parameter_barrier(_HashFailsAfterAssignment())
-    foreign = _toy_tree()
-    cause = RuntimeError("the reform's own failure")
-    refusal = ForeignParameterTreeError()
+class _SimulationOnACorePolicy(
+    SPMSimulationMixin, PerCapitaReformMixin, CoreSimulation
+):
+    """Exercise reform dispatch and tracing without building populations."""
 
-    class AssignsThenRaisesARefusal:
-        def apply(self, system):
-            system.parameters = foreign
-            system.assigned = True
-            try:
-                raise cause
-            except RuntimeError as error:
-                raise refusal from error
-
-    with pytest.raises(ForeignParameterTreeError) as refused:
-        policy.apply_reform_set(AssignsThenRaisesARefusal())
-    assert refused.value is refusal
-    assert refusal.__cause__ is cause
-    assert refusal.__context__ is cause
-    assert policy.__dict__["shared_parameters"] is foreign
-    with pytest.raises(RuntimeError, match="own hash"):
-        hash(policy)
-
-
-class _CoreLikeSimulation:
-    """What ``PerCapitaReformMixin.apply_reform`` needs from core's
-    ``Simulation``: it applies a reform to its system, and binds the system
-    and empties its caches after a failure."""
-
-    def __init__(self, policy):
+    def __init__(self, policy, *, trace=False):
         self.tax_benefit_system = policy
+        self.branch_name = "default"
+        self.branches = {}
         self.steps = []
-
-    def apply_reform(self, reform):
-        reform(self.tax_benefit_system)
+        self._claim_tax_benefit_systems()
+        self.trace = trace
 
     def _bind_to_tax_benefit_system(self):
         self.steps.append("bind")
@@ -4041,42 +4014,96 @@ class _CoreLikeSimulation:
         self.steps.append("invalidate")
 
 
-class _SimulationOnACorePolicy(PerCapitaReformMixin, _CoreLikeSimulation):
-    pass
+@pytest.mark.parametrize(
+    "route",
+    [
+        "core_apply_reform_set",
+        "core_modify_parameters",
+        "simulation_apply_reform",
+        "simulation_apply_reform_built",
+        "simulation_apply_reform_tuple",
+    ],
+)
+def test_incoming_refusal_is_preserved(route):
+    """Keep the refusal, cause and context when ownership lookup would fail."""
+    policy = with_parameter_barrier(_HashFailsAfterAssignment())
+    foreign = mark_tree_shared(_toy_tree())
+    cause = RuntimeError("the reform's own failure")
+    refusal = ForeignParameterTreeError()
 
+    class AssignsThenRaisesARefusal(Reform):
+        def apply(self):
+            self.parameters = foreign
+            self.assigned = True
+            try:
+                raise cause
+            except RuntimeError as error:
+                raise refusal from error
 
-def test_a_failed_reform_on_a_policy_without_built_series_is_refused_for_its_tree():
-    """A simulation can run on a policy core built, with this package's
-    variables and parameters, whose per-capita series were never built, so
-    the rebuild after a failed reform does nothing. A reform that assigns
-    another tree and then fails for its own reason is still refused for
-    that tree, with its own error as the cause, as on a system whose series
-    are built; one that fails without assigning raises its own error. Both
-    run the failure steps, and the borrowed tree keeps its values."""
-    tree = mark_tree_shared(_toy_tree())
-    expected = _toy_history(tree)
-    policy = with_parameter_barrier(_ToyPolicy(tree))
-    assert not getattr(policy, "_per_capita_uprating_built", False)
-    simulation = _SimulationOnACorePolicy(policy)
-
-    def fails(_):
-        raise RuntimeError("the reform's own failure")
-
-    with pytest.raises(RuntimeError, match="own failure"):
-        simulation.apply_reform(fails)
-    assert simulation.steps == ["bind", "invalidate"]
-    assert policy.__dict__["shared_parameters"] is tree
-
-    foreign = _toy_tree()
-
-    def assigns_then_fails(system):
-        system.parameters = foreign
-        raise RuntimeError("the reform's own failure")
+    if route.startswith("simulation_"):
+        policy._per_capita_uprating_built = route == "simulation_apply_reform_built"
+        use_tuple = route == "simulation_apply_reform_tuple"
+        simulation = _SimulationOnACorePolicy(policy, trace=use_tuple)
+        reform = (
+            (AssignsThenRaisesARefusal,) if use_tuple else AssignsThenRaisesARefusal
+        )
 
     with pytest.raises(ForeignParameterTreeError) as refused:
-        simulation.apply_reform(assigns_then_fails)
-    assert isinstance(refused.value.__cause__, RuntimeError)
-    assert str(refused.value.__cause__) == "the reform's own failure"
-    assert simulation.steps == ["bind", "invalidate"] * 2
+        if route == "core_apply_reform_set":
+            policy.apply_reform_set(AssignsThenRaisesARefusal)
+        elif route == "core_modify_parameters":
+            policy.modify_parameters(lambda _: AssignsThenRaisesARefusal.apply(policy))
+        else:
+            simulation.apply_reform(reform)
+    assert refused.value is refusal
+    assert refusal.__cause__ is cause
+    assert refusal.__context__ is cause
     assert policy.__dict__["shared_parameters"] is foreign
+    with pytest.raises(RuntimeError, match="own hash"):
+        hash(policy)
+
+
+@pytest.mark.parametrize(
+    "trace, nested",
+    [(False, False), (True, False), (True, True)],
+    ids=["untraced", "traced", "traced_nested"],
+)
+def test_failed_reform_on_core_policy_refuses_marked_foreign_root(trace, nested):
+    """Check ownership before tracing can detach a marked foreign root."""
+    policy = with_parameter_barrier(_ToyCoreInstance())
+    mark_tree_shared(policy.parameters)
+    assert not getattr(policy, "_per_capita_uprating_built", False)
+    simulation = _SimulationOnACorePolicy(policy, trace=trace)
+    tree = policy.parameters
+    expected = _toy_history(tree)
+
+    class FailsBeforeAssigning(Reform):
+        def apply(self):
+            raise RuntimeError("the reform's own failure")
+
+    with pytest.raises(RuntimeError, match="own failure"):
+        simulation.apply_reform(FailsBeforeAssigning)
+    assert simulation.steps == ["bind", "invalidate", "bind"]
+    assert policy.__dict__["shared_parameters"] is tree
+
+    foreign = mark_tree_shared(_toy_tree())
+    failure = RuntimeError("the reform's own failure")
+
+    class AssignsThenFails(Reform):
+        def apply(self):
+            self.parameters = foreign
+            raise failure
+
+    class AppliesFailingReform(Reform):
+        def apply(self):
+            simulation.apply_reform(AssignsThenFails)
+
+    with pytest.raises(ForeignParameterTreeError) as refused:
+        simulation.apply_reform(AppliesFailingReform if nested else AssignsThenFails)
+    assert refused.value.__cause__ is failure
+    assert refused.value.__context__ is failure
+    assert simulation.steps == ["bind", "invalidate", "bind"] * (3 if nested else 2)
+    assert policy.__dict__["shared_parameters"] is foreign
+    assert not getattr(foreign, "trace", False)
+    assert getattr(foreign, "tracer", None) is None
     assert _toy_history(tree) == expected

@@ -507,9 +507,11 @@ def refuse_tree_after_failure(error, check, *args) -> None:
     reform would take it as the system's own and rebuild series in it. So
     ``check`` (``refuse_unowned_tree``, or the rebuild after a failed reform,
     which calls it first) refuses that tree, and the caller learns to discard
-    the system. When ``error`` is itself a ``ForeignParameterTreeError``, or
-    ``check`` passes, this returns, and the caller re-raises ``error``
-    unchanged. Any other error ``check`` raises, such as the rebuild's own
+    the system. An existing ``ForeignParameterTreeError`` goes back to the
+    caller unchanged without running ``check``, which could replace the
+    refusal if the ownership lookup hashes a custom policy whose hash now
+    fails. When ``check`` passes, the caller re-raises ``error`` unchanged
+    too. Any other error ``check`` raises, such as the rebuild's own
     ``ValueError`` on a tree it cannot rebuild, propagates in place of
     ``error``, with ``error`` as its ``__context__``.
 
@@ -518,20 +520,13 @@ def refuse_tree_after_failure(error, check, *args) -> None:
     So a modifier that assigned the copy core handed it, through a closure,
     and then raised is refused for that copy, though a modifier that returns
     the copy has it adopted as the system's own.
-
-    The two sites on a core ``Reform`` instance's system
-    (``SharedParameterPolicy.apply_reform_set`` and ``modify_parameters``)
-    re-raise a ``ForeignParameterTreeError`` without calling this. There the
-    check only looks up the system's own tree (``holds_own_tree``), which
-    hashes the system, and a ``Reform`` subclass's own ``__hash__`` could
-    raise in place of the refusal. The rebuild after a failed reform
-    (``apply_refusing_series_writes``) still runs on a refusal.
     """
+    if isinstance(error, ForeignParameterTreeError):
+        return
     try:
         check(*args)
     except ForeignParameterTreeError as foreign:
-        if not isinstance(error, ForeignParameterTreeError):
-            raise foreign from error
+        raise foreign from error
 
 
 def own_installed_tree(system, tree_before, handed=None) -> None:
@@ -702,8 +697,7 @@ class SharedParameterPolicy:
             # cause, so the caller learns to discard this system. A refusal
             # already raised (a member's, say) goes on unchanged, with its own
             # cause, and nothing is looked up for it.
-            if not isinstance(error, ForeignParameterTreeError):
-                refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
+            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
             raise
         refuse_unowned_tree(self, tree)
         return result
@@ -727,8 +721,7 @@ class SharedParameterPolicy:
             # modifier can have assigned this system's ``parameters`` through
             # a closure first: refuse that tree as ``apply_reform_set`` does,
             # even the copy core handed it (``refuse_tree_after_failure``).
-            if not isinstance(error, ForeignParameterTreeError):
-                refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
+            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
             raise
         own_installed_tree(self, tree, handed)
         return result

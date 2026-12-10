@@ -9,10 +9,12 @@ uprating parameter, whichever way the reform arrives (issue #10789).
 The dataset is three synthetic people, not survey data.
 """
 
+import gc
+
 import numpy as np
 import pandas as pd
 import pytest
-from policyengine_core.periods import instant
+from policyengine_core.periods import instant, period
 from policyengine_core.reforms import Reform
 from policyengine_core.variables import Variable
 
@@ -20,10 +22,15 @@ from policyengine_us import Microsimulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
 from policyengine_us.data.economic_assumptions import extend_single_year_dataset
 from policyengine_us.system import system
+from policyengine_us.tools.calculate_chunked import calculate_chunked
 from policyengine_us.tools.per_capita_uprating import (
     check_per_capita_series_is_current,
     derived_per_capita_series,
+    per_capita_path,
     stale_per_capita_series,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 BASE_YEAR = 2024
@@ -31,6 +38,7 @@ LAST_YEAR = 2036
 SOI_SS = "calibration.gov.irs.soi.social_security"
 CBO_AGI = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 SSA_UPRATING = "gov.ssa.uprating"
+SSA_ZERO_2026 = {SSA_UPRATING: {"2026-01-01.2026-12-31": 0}}
 POPULATION = "calibration.gov.census.populations.total"
 WEIGHTS = ("household_weight", "tax_unit_weight", "spm_unit_weight")
 # Columns that age on a national total, through its per-capita series.
@@ -499,22 +507,38 @@ def test_reformed_simulations_leave_the_shared_system_untouched():
     assert system.can_derive_reform_systems()
 
 
-def test_a_zero_in_the_last_stored_year_recovers_after_it():
-    """An uprating index that is zero in the last year asked for and nonzero
-    after it still recovers. Core uprates a later year from the latest stored
-    one and keeps the stored value where the index is zero there, so the
-    extension stores through the first year the index is nonzero again, aged
-    from the last nonzero year, and core grows the years after it from
-    there. That year stores only the columns on the index. ``rent``, a
-    formula variable the dataset stores, is computed by its formula there,
-    as when storage ends in 2026: with housing assistance covering the whole
-    pre-subsidy rent, it is zero, not the stored rent aged a year."""
+def _assert_recovery_social_security(sim, base_person):
+    """The public formulas run on the exact-year legacy and reported inputs."""
+    index = sim.tax_benefit_system.parameters.get_child(per_capita_path(SOI_SS))
+    growth = index("2027-01-01") / index("2024-01-01")
+    sim.set_input(
+        "social_security_across_the_board_factor", 2027, np.full(len(base_person), 0.5)
+    )
+    for public, source in (
+        ("social_security_retirement", "social_security_retirement"),
+        ("social_security_disability", "social_security_disability_reported"),
+    ):
+        expected = base_person[source].to_numpy() * growth
+        assert sim.get_array(public, 2027) is None
+        np.testing.assert_allclose(
+            sim.get_array(f"{public}_reported", 2027), expected, rtol=1e-6
+        )
+        np.testing.assert_allclose(
+            sim.calculate(public, 2027, use_weights=False), expected * 0.5, rtol=1e-6
+        )
+
+
+def test_recovery_year_preserves_structural_ids(tmp_path):
+    """A recovery year keeps population IDs and yields formula-based rent."""
     dataset = _dataset()
+    dataset.person["parent_1_id"] = [2, 0, 0]
     dataset.person["pre_subsidy_rent"] = [0.0, 0.0, 12_000.0]
+    dataset.person["social_security_disability"] = [0.0, 0.0, 7_000.0]
+    dataset.person["social_security_disability_reported"] = [0.0, 0.0, 3_000.0]
     sim = Microsimulation(
         dataset=dataset,
         dataset_end_year=2026,
-        reform={SSA_UPRATING: {"2026-01-01.2026-12-31": 0}},
+        reform=SSA_ZERO_2026,
     )
     index = sim.tax_benefit_system.parameters.get_child(SSA_UPRATING)
     assert index("2026-01-01") == 0
@@ -527,14 +551,61 @@ def test_a_zero_in_the_last_stored_year_recovers_after_it():
         ), year
     added = sim.dataset[2027].person
     assert "rent" not in added
-    # Identifiers that are inputs are kept; ``person_id`` has a formula.
-    assert "person_household_id" in added
-    assert "person_id" not in added
+    assert added.person_id.tolist() == [1, 2, 3]
+    np.testing.assert_array_equal(sim.calculate("person_id", 2027).values, [1, 2, 3])
+    first_parent, _ = co_resident_parent_indices(sim.persons, period(2027))
+    assert first_parent[0] == 1
+    _assert_recovery_social_security(sim, dataset.person)
     # The renter is the only member of the second SPM unit.
     sim.set_input("housing_assistance", 2027, np.array([0.0, 1_000_000.0]))
     assert sim.calculate("rent", 2026).values[2] > 0
     assert sim.calculate("pre_subsidy_rent", 2027).values[2] > 0
     assert not sim.calculate("rent", 2027).values.any()
+
+    ages = {year: sim.calculate("age", year).values.copy() for year in (2024, 2027)}
+    extended = sim.dataset
+    policy = sim.tax_benefit_system
+    # The chunks can borrow the reform policy without retaining the full model.
+    policy.simulation = None
+    del sim
+    gc.collect()
+
+    path = tmp_path / "recovery.h5"
+    extended.save(path)
+
+    def factory(dataset):
+        assert dataset.years == [2024, 2025, 2026, 2027]
+        return Microsimulation(dataset=dataset, tax_benefit_system=policy)
+
+    for source in (extended, path):
+        for year, expected in ages.items():
+            result = calculate_chunked(factory, "age", year, 1, dataset=source)
+            np.testing.assert_array_equal(result.entities["person"].age, expected)
+
+
+def test_recovery_year_preserves_required_input_semantics():
+    dataset = _dataset()
+    dataset.person["is_female"] = [True, False, True]
+    policy = system.derive_reform_system(SSA_ZERO_2026)
+    policy.auto_carry_over_input_variables = False
+
+    def values(end_year):
+        sim = Microsimulation(
+            dataset=dataset, dataset_end_year=end_year, tax_benefit_system=policy
+        )
+        assert sim.dataset.years == [2024, 2025, 2026, 2027]
+        assert not sim.tax_benefit_system.auto_carry_over_input_variables
+        return (
+            sim.calculate(
+                "medicaid_ltss_age_explicit_marker", 2027, use_weights=False
+            ).tolist(),
+            sim.calculate("is_female", 2027, use_weights=False).tolist(),
+        )
+
+    fully_stored = values(2027)
+    gc.collect()
+    assert fully_stored == ([True, True, True], [True, False, True])
+    assert values(2026) == fully_stored
 
 
 def test_with_no_zero_the_stored_years_end_where_asked():
