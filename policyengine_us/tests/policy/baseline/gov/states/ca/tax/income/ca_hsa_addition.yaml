@@ -34,3 +34,53 @@
         state_code: OR
   output:
     ca_hsa_addition: 0
+
+- name: California adds back payroll HSA contributions uprated by the projected family limit.
+  # 26 U.S.C. 223(g)(1)–(2), 1997 base year and nearest-$50 rounding:
+  # https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec223.pdf#page=6
+  # Rev. Proc. 2026-24, section 2.01, sets the 2027 family limit at $9,000:
+  # https://www.irs.gov/pub/irs-drop/rp-26-24.pdf#page=2
+  # IRS Notice 2004-2, Q&A 19, excludes cafeteria plan HSA contributions
+  # from federal income and FICA wages: https://www.irs.gov/irb/2004-02_IRB#NOT-2004-2
+  # California FTB Publication 1005, Health Savings Accounts:
+  # https://www.ftb.ca.gov/forms/2025/2025-1005-publication.pdf#page=10
+  # From the model's BLS observations and CBO forecasts, the denominator is
+  # 157.991667 * (135.617750 / 237.651250) = 90.159317.
+  # April–August 2026 total 925.981. Interpolation from 185.739 in August to
+  # 187.2 at mid-2027 adds about 1,304.0609 for September through March.
+  # The average is 185.8368. For 2028, $4,500 * 185.8368 / 90.159317
+  # is about $9,275.42, rounding to $9,300. Payroll contributions and the addback
+  # are $9,000 * $9,300 / $9,000 = $9,300. Wages are $50,000 - $9,300 = $40,700.
+  # For 2032, the April–June 2030 interpolated average from 194.9 to 198.8
+  # is 198.3084. The July–March average from 198.8 to 202.7 is 200.2558.
+  # The weighted average (3 * 198.3084 + 9 * 200.2558) / 12 = 199.76895.
+  # $4,500 * 199.76895 / 90.159317 = $9,970.80, rounding to $9,950.
+  # Payroll contributions and the addback are $9,000 * $9,950 / $9,000 = $9,950.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        employment_income: 50_000
+        health_savings_account_payroll_contributions:
+          2027: 9_000
+    tax_units:
+      tax_unit:
+        members: [worker]
+    households:
+      household:
+        members: [worker]
+        state_code:
+          2028: CA
+          2032: CA
+  output:
+    health_savings_account_payroll_contributions:
+      2027: 9_000
+      2028: 9_300
+      2032: 9_950
+    pre_tax_contributions: 9_300
+    irs_employment_income: 40_700
+    payroll_tax_gross_wages: 40_700
+    ca_hsa_addition:
+      2028: 9_300
+      2032: 9_950

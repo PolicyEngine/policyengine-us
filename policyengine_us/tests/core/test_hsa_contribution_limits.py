@@ -9,9 +9,8 @@ Invariants:
 1. Transcription: the parameters hold the self-only and family limits the IRS
    published for each year.
 2. Differential: an independent implementation of 223(g), written here from
-   the monthly BLS values in ``gov.bls.cpi`` with every index averaged over
-   the 12 months ending March 31 (223(g)(1) applies 1(f)(4) "by substituting
-   'March 31' for 'August 31'"), reproduces 15 of the 18 limits published
+   the monthly BLS values in ``gov.bls.cpi`` with the model's matching March
+   windows, reproduces 15 of the 18 limits published
    for 2019 to 2027: the 2019 and 2023 family limits and the 2025 self-only
    limit come out $50 lower. Taking only the 1(f)(3)(B) ratio for 2016 over
    the 12 months ending August 31 reproduces all 18. The published limits
@@ -23,7 +22,8 @@ Invariants:
    window is observed.
 3. Extension rule: every year after the last IRS publication equals the
    statutory base plus the adjustment applied to it, rounded to the nearest
-   $50.
+   $50. Fixed expectations exercise both coverage amounts on the forecast
+   series.
 4. Bounds and order (Hypothesis): both limits are positive multiples of $50,
    never fall from one year to a later one, a projected limit never falls
    while the index it reads doesn't, the family limit is at least the
@@ -32,8 +32,10 @@ Invariants:
 """
 
 import math
+from pathlib import Path
 
 import pytest
+import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
@@ -84,6 +86,11 @@ LAST_PUBLISHED_YEAR = max(PUBLISHED)
 # Years the C-CPI-U-based 223(g) (after Pub. L. 115-97) governs.
 CHAINED_YEARS = range(2018, LAST_PUBLISHED_YEAR + 1)
 REV_PROC_2018_18 = (3_450, 6_850)
+PROJECTION_CASES = yaml.safe_load(
+    Path(__file__)
+    .with_name("hsa_contribution_limit_projections.yaml")
+    .read_text(encoding="utf-8")
+)
 
 
 def _limit(name, year):
@@ -147,8 +154,7 @@ def test_march_recipe_against_the_published_limits(year):
 
 @pytest.mark.parametrize("year", CHAINED_YEARS)
 def test_august_ratio_variant_reproduces_the_published_limits(year):
-    # Not the model's recipe: recorded so a change in either variant's fit
-    # shows up.
+    # Measure the historical fit of the August pair.
     cola = _independent_cola(year, ratio_window_end=8)
     computed = tuple(_statutory_limit(BASES[name], cola) for name in BASES)
     expected = REV_PROC_2018_18 if year == 2018 else PUBLISHED[year]
@@ -167,6 +173,11 @@ def test_projected_limits_follow_the_statute(year):
     cola = get_hsa_cola(system.parameters, year)
     for name, base in BASES.items():
         assert _limit(name, year) == _statutory_limit(base, cola)
+
+
+@pytest.mark.parametrize("year, self_only, family", PROJECTION_CASES)
+def test_hsa_contribution_limit_projections(year, self_only, family):
+    assert (_limit("self_only", year), _limit("family", year)) == (self_only, family)
 
 
 @given(
