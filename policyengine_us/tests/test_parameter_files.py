@@ -250,6 +250,15 @@ def test_mi_2026_income_tax_rate_uses_official_annual_determination():
     )
 
 
+def test_nm_aca_spending_matches_legislative_finance_committee_report():
+    path = PARAMETERS_DIR / "gov/aca/spending/state.yaml"
+    values = yaml.safe_load(path.read_text())["NM"]
+
+    # New Mexico Legislative Finance Committee, Chart 28 and accompanying text.
+    assert values.get(date(2025, 1, 1)) == 443_000_000
+    assert values.get(date(2026, 1, 1)) == 494_400_000
+
+
 def test_mt_capital_gains_thresholds_follow_hb_337():
     path = PARAMETERS_DIR / "gov/states/mt/tax/income/main/capital_gains/threshold.yaml"
     thresholds = yaml.safe_load(path.read_text())
