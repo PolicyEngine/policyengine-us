@@ -34,7 +34,7 @@ class ms_ui_weekly_payable(Variable):
         # $100 weekly benefit amount, $140 is the statutory cutoff: a week
         # with wages of $140 or more is not a week of unemployment under
         # § 71-5-11 Q(1) and cannot serve as the § 71-5-505(1) waiting week.
-        # Rounding makes the payment zero below that cutoff: wages of $139.50
+        # Rounding can make the payment zero just below that cutoff: wages of $139.50
         # leave $0.50, which rounds down to $0, yet an otherwise eligible week
         # of less than full-time work at that wage is still a week of
         # unemployment and can serve as the waiting week. Hours are not tested
