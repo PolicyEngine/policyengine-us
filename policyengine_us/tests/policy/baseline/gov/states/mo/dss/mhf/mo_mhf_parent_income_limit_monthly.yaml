@@ -1,0 +1,28 @@
+# Missouri MAGI Appendix A gives the following monthly MHF Adult / MHF limits
+# for a three-person household in 2021:
+# https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
+# November 2020 revision: $392 through March 31, 2021.
+# April 2021 revision: $393 from April 1 through June 30.
+# September 2021 revision: $301 from July 1, when AEG took effect.
+# Divide the ceiling annualized by the 2021 federal guideline of $21,960.
+
+- name: Missouri MHF parent threshold follows the April and July 2021 transitions
+  period: 2021
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    mo_mhf_parent_income_limit_monthly:
+      2021-01: [0.2142076503, 0.2142076503, 0.2142076503]
+      2021-03: [0.2142076503, 0.2142076503, 0.2142076503]
+      2021-04: [0.2147540984, 0.2147540984, 0.2147540984]
+      2021-06: [0.2147540984, 0.2147540984, 0.2147540984]
+      2021-07: [0.1644808743, 0.1644808743, 0.1644808743]
+      2021-12: [0.1644808743, 0.1644808743, 0.1644808743]
