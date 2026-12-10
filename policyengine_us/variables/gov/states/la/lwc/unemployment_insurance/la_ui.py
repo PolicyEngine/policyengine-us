@@ -9,7 +9,9 @@ class la_ui(Variable):
     Extended Benefits and training extensions; work sharing; wage-definition
     exclusions; the average-weekly-wage cap (source amount unavailable); and
     claim-date-specific selection between 2026's pre- and post-August partial
-    benefit rules and January/July duration determinations.
+    benefit rules and January/July duration determinations. Annual values use
+    the partial benefit rule in force in August and the duration for claims
+    filed in July. Parameters start in 2025; earlier years are not modeled.
 
     Microsimulation limitation: wage and quarter inputs default to 0 and are
     not imputed, so this program is inert in dataset runs unless users provide

@@ -58,3 +58,24 @@
         la_ui_weekly_benefit_amount: 282
         la_ui_maximum_benefit_amount: 3384
         la_ui: 3384
+
+- name: 2025 maximum claimant capped by MBA
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 19000
+        la_ui_base_period_wages: 30000
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $275 * 19 payable weeks exceeds $275 * 12 = $3,300 MBA.
+        la_ui_weekly_benefit_amount: 275
+        la_ui_maximum_benefit_amount: 3300
+        la_ui: 3300

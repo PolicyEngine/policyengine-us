@@ -15,3 +15,21 @@
       claimant:
         # 4.433% <= 5%, so 12 weeks.
         la_ui_max_weeks: 12
+
+- name: 2025 July claim month
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # March-May 2025 average 4.433% <= 5%, so 12 weeks.
+        la_ui_max_weeks: 12

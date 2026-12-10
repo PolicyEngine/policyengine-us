@@ -15,8 +15,9 @@ class la_ui_max_weeks(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.la.lwc.unemployment_insurance
-        # Annual modeling uses the July semiannual determination, the present-law
-        # determination in force for claims filed in the second half of the year.
+        # Annual modeling uses the rate for claims filed in July: from 2026, the
+        # July semiannual determination under Act 184; for 2025, the rates
+        # published before July.
         july = period.first_month.offset(6, "month")
         rate = parameters(
             july
