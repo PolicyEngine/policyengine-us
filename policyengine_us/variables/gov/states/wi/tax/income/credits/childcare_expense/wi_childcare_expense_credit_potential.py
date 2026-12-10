@@ -42,7 +42,7 @@ class wi_childcare_expense_credit_potential(Variable):
             # Schedule WI-2441 line 2 includes expenses paid with excluded
             # dependent care benefits; line 5 then subtracts the line 4
             # benefits from the line 3 expenses before the line 6 cap.
-            benefits = tax_unit("wi_childcare_expense_dependent_care_benefits", period)
+            benefits = tax_unit("wi_dependent_care_assistance_exclusion", period)
             net_expenses = max_(raw_expenses - benefits, 0)
             # Cap to WI limit, then also cap to min head/spouse earned (§21(d))
             wi_capped_expenses = min_(net_expenses, wi_expense_limit)

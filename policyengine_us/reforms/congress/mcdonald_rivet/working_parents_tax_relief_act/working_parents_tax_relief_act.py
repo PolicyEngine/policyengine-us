@@ -3,7 +3,6 @@ from policyengine_core.periods import period as period_
 
 
 def create_working_parents_tax_relief_act() -> Reform:
-
     class eitc_young_child_count(Variable):
         value_type = int
         entity = TaxUnit

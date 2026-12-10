@@ -134,7 +134,7 @@
     # Federal: min($7,500 benefits, $12,000, $7,500 cap, $50,000) = $7,500.
     dependent_care_assistance_exclusion: 7_500
     # Line 4: min($7,500, $5,000) = $5,000.
-    wi_childcare_expense_dependent_care_benefits: 5_000
+    wi_dependent_care_assistance_exclusion: 5_000
     # Line 5: $12,000 - $5,000 = $7,000; line 6: min($7,000, $10,000);
     # line 9: min($7,000, $52,500, $50,000) = $7,000.
     # Line 11: AGI $102,500, joint, over $43,000 to $150,000: 0.35.
@@ -168,7 +168,7 @@
   output:
     # Line 4: federal Form 2441 line 25 = min($5,000, $12,000, $5,000,
     # $50,000) = $5,000.
-    wi_childcare_expense_dependent_care_benefits: 5_000
+    wi_dependent_care_assistance_exclusion: 5_000
     # Line 5: $12,000 - $5,000 = $7,000 = line 9.
     # Line 11: AGI $105,000 ($110,000 less $5,000 benefits), over $43,000: 0.20.
     # Line 12: $7,000 x 0.20 = $1,400.
@@ -197,7 +197,7 @@
         state_code: WI
   output:
     # Line 4: $3,000; line 5: $8,000 - $3,000 = $5,000.
-    wi_childcare_expense_dependent_care_benefits: 3_000
+    wi_dependent_care_assistance_exclusion: 3_000
     # Line 7: W-2 box 1 wages $40,000 - $3,000 = $37,000; line 9: $5,000.
     # Line 11: AGI $37,000, over $35,000 to $37,000: 0.39.
     # Line 12: $5,000 x 0.39 = $1,950.

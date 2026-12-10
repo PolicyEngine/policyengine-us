@@ -10,7 +10,7 @@
     cdcc_treated_as_unmarried: false
     state_code: WI
   output:
-    wi_childcare_expense_dependent_care_benefits: 5_000
+    wi_dependent_care_assistance_exclusion: 5_000
 
 - name: 2026 exclusion below the cap is entered in full
   period: 2026
@@ -20,7 +20,7 @@
     cdcc_treated_as_unmarried: false
     state_code: WI
   output:
-    wi_childcare_expense_dependent_care_benefits: 3_000
+    wi_dependent_care_assistance_exclusion: 3_000
 
 - name: 2026 separate filer who enters the spouse's earnings uses the $2,500 cap
   period: 2026
@@ -30,7 +30,7 @@
     cdcc_treated_as_unmarried: false
     state_code: WI
   output:
-    wi_childcare_expense_dependent_care_benefits: 2_500
+    wi_dependent_care_assistance_exclusion: 2_500
 
 - name: 2026 separate filer treated as unmarried uses the $5,000 cap
   period: 2026
@@ -40,4 +40,4 @@
     cdcc_treated_as_unmarried: true
     state_code: WI
   output:
-    wi_childcare_expense_dependent_care_benefits: 5_000
+    wi_dependent_care_assistance_exclusion: 5_000
