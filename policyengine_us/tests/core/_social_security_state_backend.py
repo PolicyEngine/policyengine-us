@@ -47,6 +47,7 @@ import warnings
 from contextlib import ExitStack, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass
+from datetime import date, timedelta
 from enum import Enum
 from functools import lru_cache, wraps
 from pathlib import Path
@@ -793,8 +794,12 @@ class Backend:
         )
         # The hook module imports the data-year projection's switch reader;
         # run that module's unmodified source too, so the country stays
-        # unimported. This tree has no switch, which reads as off.
+        # unimported. This tree has no switch, which reads as off. The
+        # gate's own imports are supplied here, since only its definitions
+        # run.
         gate = {
+            "date": date,
+            "timedelta": timedelta,
             "ParameterNotFoundError": ParameterNotFoundError,
             "to_period": as_period,
             "_untraced": core_simulation._untraced,
@@ -815,7 +820,9 @@ class Backend:
             to_period=as_period,
             NpEncoder=core_simulation.NpEncoder,
             STAGE1_WATCHED=gate["WATCHED"],
+            STAGE1_SWITCH_READERS=gate["SWITCH_READERS"],
             projection_on_at_start=gate["projection_on_at_start"],
+            switch_change_after_january_1=gate["switch_change_after_january_1"],
         )
         self.stack.enter_context(
             patch.dict(sys.modules, {hook_module.__name__: hook_module})

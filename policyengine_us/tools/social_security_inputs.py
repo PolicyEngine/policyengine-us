@@ -28,8 +28,10 @@ from policyengine_core.periods import period as to_period
 from policyengine_core.simulations.simulation import NpEncoder
 
 from policyengine_us.tools.social_security.stage1_gate import (
+    SWITCH_READERS as STAGE1_SWITCH_READERS,
     WATCHED as STAGE1_WATCHED,
     projection_on_at_start,
+    switch_change_after_january_1,
 )
 
 
@@ -1283,26 +1285,37 @@ def _install_stage1_check(CoreSimulation):
     """With the data-year projection's switch on, check its input contract as
     a watched variable is calculated (``check_stage1_contract``). Installed
     outside the compound-period rule, so a request for several years is
-    checked as requested. With the switch off this is one set-membership
-    test, and for a watched name one read of the switch."""
+    checked as requested. For any variable whose formula reads the switch, a
+    switch that changes value on a day other than January 1, in a calendar
+    year the request covers, is refused first, whatever its value at the
+    request's start. With the switch off this is one set-membership test,
+    and for those names a read of the switch's dates and, for a watched name,
+    of its value at the request's start."""
     inner = CoreSimulation._calculate
 
     @wraps(inner)
     def calculate(simulation, name, period=None):
         if (
-            name in STAGE1_WATCHED
+            name in STAGE1_SWITCH_READERS
             and period is not None
             and _enabled(simulation)
             # A loader routes public amounts to their source after storing
             # them; nothing is checked until they have moved.
             and _initial_social_security_writes.get() is None
-            and projection_on_at_start(simulation, period)
         ):
-            from policyengine_us.tools.social_security.data_year_projection import (
-                check_stage1_contract,
-            )
+            change = switch_change_after_january_1(simulation, period)
+            if change is not None:
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    refuse_switch_change,
+                )
 
-            check_stage1_contract(simulation, period, arrays=False)
+                refuse_switch_change(change)
+            if name in STAGE1_WATCHED and projection_on_at_start(simulation, period):
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    check_stage1_contract,
+                )
+
+                check_stage1_contract(simulation, period, arrays=False)
         return inner(simulation, name, period)
 
     CoreSimulation._calculate = calculate

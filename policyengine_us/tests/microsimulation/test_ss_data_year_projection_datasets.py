@@ -146,7 +146,8 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     # Extended years are not reweighted, so extension never marks them; the
     # test marks 2026 here, as a reweighted year file would.
     sim.set_input("projected_year_reweighted", 2026, np.ones(len(AGES)))
-    # Extension carries each data-year input bitwise into every generated year.
+    # Extension carries the data year and the data-year amount bitwise into
+    # every generated year.
     for name in DATA_YEAR_COLUMNS:
         holder = sim.get_holder(name)
         stored = holder.get_array(2024).tobytes()

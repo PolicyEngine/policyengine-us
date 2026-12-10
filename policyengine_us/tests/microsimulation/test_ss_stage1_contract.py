@@ -148,6 +148,7 @@ REFUSED = {
     "two years": ([record()], "year:2029:2", None),
     "three months": ([record()], "month:2029-01:3", None),
     "a day": ([record()], "day:2029-01-01", None),
+    "a month from its fifteenth day": ([record()], "month:2029-07-15", None),
     # Keys row.
     "data year for twelve months from July": (
         [record(**{DATA_YEAR: {2029: 2024, "year:2029-07": 2024}})],
@@ -225,6 +226,25 @@ def test_a_refused_household_shape_raises(case, switched_system):
     people, request, after = REFUSED[case]
     with pytest.raises(Stage1InputError):
         calculate(switched_system, people, request, after)
+
+
+def test_the_absent_list_holds_each_lever_input_and_factor():
+    """Named here, not read from the list: each component's first COLA
+    month, entitlement month and withheld COLA, and the four lever factors
+    the retirement amount reads."""
+    components = ("retirement", "survivors", "dependents", "disability")
+    fields = ("first_cola_month", "entitlement_month", "cola_withheld")
+    named = {
+        f"social_security_{component}_{field}"
+        for component in components
+        for field in fields
+    } | {
+        "social_security_retirement_joint_cola_factor",
+        "social_security_across_the_board_factor",
+        "social_security_retirement_payable_factor",
+        "social_security_payable_factor",
+    }
+    assert named <= set(ABSENT)
 
 
 @pytest.mark.parametrize("name", ABSENT)
@@ -428,3 +448,257 @@ def test_policyengine_py_set_input_route_is_refused(switched_system):
         simulation.calculate("social_security_retirement", 2026)
     del simulation
     gc.collect()
+
+
+# The scoring years run from 2001 through 2100, on a system whose switch is
+# on from 2000 through 2101. A record reported at $20,000 at age 70, in 2000
+# for 2001 and in 2024 for 2100, its age held fixed.
+@pytest.fixture(scope="module")
+def wide_system():
+    return dated_switch("2000-01-01.2101-12-31")
+
+
+@pytest.mark.parametrize("year", [2000, 2001, 2100, 2101])
+def test_the_switch_accepts_scoring_years_from_2001_through_2100(wide_system, year):
+    person = {
+        "age": {year: 70},
+        DATA_YEAR: {year: 2000 if year <= 2001 else 2024},
+        AMOUNT: {year: 20_000},
+    }
+    if year in (2000, 2101):
+        with pytest.raises(Stage1InputError, match="scoring year from 2001"):
+            calculate(wide_system, [person], year)
+    else:
+        paid = calculate(wide_system, [person], year)
+        assert np.all(np.isfinite(paid)) and np.all(paid > 0)
+
+
+# The switch changes value only on January 1. Core answers a month from its
+# calendar year, whose formulas read the switch on January 1, so a switch
+# that changes on another day raises for every calculation in that year of a
+# variable whose formula reads it.
+MID_YEAR = {
+    "turns on July 1": "2029-07-01.2100-12-31",
+    "turns off July 1": "2024-01-01.2029-06-30",
+}
+JANUARY = "2029-01-01.2100-12-31"
+# A covered record in both forms: its data-year amount and the public amount
+# for 2029 that the reported route pays.
+BOTH_FORMS_2029 = record(social_security_retirement_reported={2029: 26_390.27})
+
+
+def dated_switch(*periods, off=()):
+    """A system whose switch is on for ``periods`` and then off for ``off``,
+    each set in turn."""
+    from policyengine_core.reforms import Reform
+    from policyengine_us.system import CountryTaxBenefitSystem, system
+
+    values = {period: True for period in periods}
+    values.update({period: False for period in off})
+    reform = Reform.from_dict(
+        {"gov.simulation.project_reported_social_security_retirement": values},
+        country_id="us",
+    )
+    if system.can_derive_reform_systems():
+        return system.derive_reform_system(reform)
+    return CountryTaxBenefitSystem(reform=reform)
+
+
+@pytest.fixture(scope="module")
+def dated_systems():
+    systems = {change: dated_switch(period) for change, period in MID_YEAR.items()}
+    systems["turns on January 1"] = dated_switch(JANUARY)
+    return systems
+
+
+# Each way a run reaches the retirement amount for 2029: every one passes
+# through the hook on calculate.
+ENTRY_POINTS = {
+    "the year": lambda simulation: simulation.calculate(PREFIX, 2029),
+    "July": lambda simulation: simulation.calculate(PREFIX, "2029-07"),
+    "July divided from the year": lambda simulation: simulation.calculate_divide(
+        PREFIX, "2029-07"
+    ),
+    "two years added": lambda simulation: simulation.calculate_add(
+        PREFIX, "year:2029:2"
+    ),
+    "two years": lambda simulation: simulation.calculate(PREFIX, "year:2029:2"),
+}
+
+
+def run(system, people, request, after=None):
+    """``request(simulation)`` on a household of ``people``."""
+    from policyengine_us import Simulation
+
+    simulation = Simulation(situation=situation(*people), tax_benefit_system=system)
+    if after is not None:
+        after(simulation)
+    try:
+        return np.asarray(request(simulation))
+    finally:
+        del simulation
+        gc.collect()
+
+
+@pytest.mark.parametrize("entry", ENTRY_POINTS)
+def test_each_entry_point_reaches_the_contract_with_the_switch_constant(
+    switched_system, entry
+):
+    """A claim age stored after loading is on the absent list. A request for
+    two years meets the request row first."""
+    claim_age = f"{PREFIX}_claim_age_months"
+    match = "a request for a calendar year" if entry == "two years" else claim_age
+    with pytest.raises(Stage1InputError, match=match):
+        run(switched_system, [record()], ENTRY_POINTS[entry], store(claim_age))
+
+
+@pytest.mark.parametrize("entry", ENTRY_POINTS)
+@pytest.mark.parametrize("change", MID_YEAR)
+def test_a_switch_that_changes_after_january_1_raises(dated_systems, change, entry):
+    with pytest.raises(Stage1InputError, match="only on January 1"):
+        run(dated_systems[change], [BOTH_FORMS_2029], ENTRY_POINTS[entry])
+
+
+def test_a_request_for_several_years_raises_where_the_switch_changes_in_one(
+    dated_systems,
+):
+    """The switch is off in 2028, the request's first year, and turns on on
+    July 1, 2029, a year the request also covers."""
+    with pytest.raises(Stage1InputError, match="only on January 1"):
+        run(
+            dated_systems["turns on July 1"],
+            [BOTH_FORMS_2029],
+            lambda simulation: simulation.calculate(PREFIX, "year:2028:2"),
+        )
+
+
+def test_a_calculation_that_reads_no_switch_runs_where_the_switch_changes(
+    dated_systems,
+):
+    """Only a variable whose formula reads the switch is checked: an input
+    is answered as stored."""
+    age = run(
+        dated_systems["turns on July 1"],
+        [BOTH_FORMS_2029],
+        lambda simulation: simulation.calculate("age", 2029),
+    )
+    assert list(age) == [70]
+
+
+@pytest.mark.parametrize(
+    "periods, off",
+    [
+        # The control: a January 1 change raises nothing.
+        ((JANUARY,), ()),
+        # Set on again on July 1: a date that keeps the value is no change.
+        ((JANUARY, "2029-07-01.2100-12-31"), ()),
+        # Off for a range whose stop precedes its start: core lists the value
+        # it restores the day after the stop ahead of the one set, so it reads
+        # the switch on throughout 2029.
+        ((JANUARY,), ("2029-07-02.2029-07-01",)),
+    ],
+    ids=[
+        "turns on January 1",
+        "turns on January 1, set on again July 1",
+        "turns on January 1, off for a reversed range in July",
+    ],
+)
+def test_a_switch_that_changes_only_on_january_1_projects_a_divided_month(
+    dated_systems, periods, off
+):
+    """Each case keeps the switch on for all of 2029 as core reads it; the
+    second kills a scan that counts a date without a change, the third one
+    that reads a date's entries in an order core does not."""
+    system = (
+        dated_systems["turns on January 1"]
+        if (periods, off) == ((JANUARY,), ())
+        else dated_switch(*periods, off=off)
+    )
+    switch = (
+        system.parameters.gov.simulation.project_reported_social_security_retirement
+    )
+    dates = {entry.instant_str for entry in switch.values_list}
+    assert {period[:10] for period in (*periods, *off)} <= dates
+    july = run(
+        system,
+        [BOTH_FORMS_2029],
+        lambda simulation: simulation.calculate_divide(PREFIX, "2029-07"),
+    )
+    assert list(july) == pytest.approx([EXPECTED_2029 / 12], abs=0.01)
+
+
+def test_a_direct_request_of_a_switch_reader_raises_where_the_switch_changes(
+    dated_systems,
+):
+    """The retirement PIA-ratio factor reads the switch too, and with the
+    switch off on January 1 its formula calls no watched name."""
+    with pytest.raises(Stage1InputError, match="only on January 1"):
+        run(
+            dated_systems["turns on July 1"],
+            [BOTH_FORMS_2029],
+            lambda simulation: simulation.calculate(
+                "social_security_retirement_pia_ratio_factor", 2029
+            ),
+        )
+
+
+# A request for 2028 and 2029, with the switch off in 2028 and on from
+# January 1, 2029: a record aged 70 in both years, in both forms.
+SPANNING = record(
+    age={2028: 70, 2029: 70},
+    social_security_retirement_reported={2024: 20_000},
+)
+
+
+def test_a_request_for_two_years_from_a_year_the_switch_is_off(dated_systems):
+    """With no input for the two years, core raises its error for a period
+    longer than a year, as on main. With a reported amount stored for
+    exactly the two years, the multi-year rule calculates each year's
+    factors, and in 2029 the PIA-ratio factor runs the projection's checks,
+    which refuse the stored period; main pays it. With that factor stored
+    for 2029, its formula does not run and the period pays as on main, and
+    so does a public amount stored for the two years after loading, a final
+    override. ``calculate_add`` answers each year on its own: 2028 as on
+    main and 2029 projected."""
+    from policyengine_us.system import system as main
+
+    on = dated_systems["turns on January 1"]
+
+    def two_years(simulation):
+        return simulation.calculate(PREFIX, "year:2028:2")
+
+    for tree in (on, main):
+        with pytest.raises(
+            ValueError, match="must be computed for a whole year"
+        ) as error:
+            run(tree, [SPANNING], two_years)
+        assert not isinstance(error.value, Stage1InputError)
+
+    stored = {
+        "age": {2028: 70, 2029: 70},
+        f"{PREFIX}_reported": {"year:2028:2": 40_000},
+    }
+    with pytest.raises(Stage1InputError, match="calendar years only"):
+        run(on, [stored], two_years)
+    paid = run(main, [stored], two_years)
+    assert np.all(np.isfinite(paid)) and np.all(paid > 0)
+    factor = {**stored, f"{PREFIX}_pia_ratio_factor": {2029: 1}}
+    for tree in (on, main):
+        assert list(run(tree, [factor], two_years)) == list(paid)
+
+    def public(simulation):
+        simulation.set_input(PREFIX, "year:2028:2", np.array([40_000.0]))
+
+    for tree in (on, main):
+        paid_public = run(tree, [{"age": {2028: 70, 2029: 70}}], two_years, public)
+        assert list(paid_public) == [40_000]
+
+    added = run(
+        on,
+        [SPANNING],
+        lambda simulation: simulation.calculate_add(PREFIX, "year:2028:2"),
+    )
+    reported_2028 = run(
+        main, [SPANNING], lambda simulation: simulation.calculate(PREFIX, 2028)
+    )
+    assert list(added) == pytest.approx([reported_2028[0] + EXPECTED_2029], abs=0.02)

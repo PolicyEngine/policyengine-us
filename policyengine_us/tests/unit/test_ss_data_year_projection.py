@@ -1,10 +1,10 @@
 """Data-year projection of reported retirement benefits: what YAML cannot test.
 
 The YAML cases in tests/policy/baseline/gov/ssa/ss check projected amounts
-against an independent calculation, tests/unit/test_ss_stage1_contract.py
-checks the input contract, and
-tests/microsimulation/test_ss_data_year_projection_datasets.py checks the
-dataset routes. These tests check what none of those can:
+against an independent calculation,
+tests/microsimulation/test_ss_stage1_contract.py checks the input contract,
+and tests/microsimulation/test_ss_data_year_projection_datasets.py checks
+the dataset routes. These tests check what none of those can:
 
 - Under current law, the forward claiming factor built from the full
   retirement age and delayed-credit parameters equals the statutory factor
@@ -16,6 +16,8 @@ dataset routes. These tests check what none of those can:
 - A record's result does not depend on another person's inputs.
 - The benefit levers read their inputs in one order with either switch
   setting, so a reform's ``requires_computation_after`` holds as on main.
+- In every scoring year the switch accepts, the projection and the COLA
+  lever read the same COLA schedule.
 """
 
 from fractions import Fraction
@@ -91,6 +93,128 @@ def test_the_switch_is_not_read_where_no_date_can_hold_the_period():
     tree = SimpleNamespace(gov=SimpleNamespace(simulation=switch))
     assert projection_on(lambda period: tree, 9_999)
     assert projection_on(lambda period: tree, "day:9999-12-31:2")
+
+
+def test_a_switch_change_counts_off_january_1_where_the_value_changes():
+    """In every calendar year a request covers, a date other than January 1
+    that changes the switch's value; a date that keeps it is no change, and
+    a tree without the switch has none."""
+    from types import SimpleNamespace
+
+    from policyengine_core.parameters import Parameter
+
+    from policyengine_us.tools.social_security.stage1_gate import (
+        switch_change_after_january_1 as change,
+    )
+
+    def simulation(*dates, node=True):
+        # A core parameter, read with core's own lookup.
+        switch = Parameter("switch", dict(dates))
+        held = SimpleNamespace(project_reported_social_security_retirement=switch)
+        tree = SimpleNamespace(
+            gov=SimpleNamespace(simulation=held if node else SimpleNamespace())
+        )
+        return SimpleNamespace(tax_benefit_system=SimpleNamespace(parameters=tree))
+
+    off = ("0000-01-01", False)
+    july = simulation(off, ("2029-07-01", True), ("2101-01-01", False))
+    for period in (
+        2029,
+        "2029-07",
+        "2029-01",
+        "year:2028:2",
+        "year:2029:2",
+        "month:2028-12:2",
+    ):
+        assert change(july, period) == "2029-07-01", period
+    for period in (2028, 2030, "2028-12", 10_000, 0):
+        assert change(july, period) is None, period
+    july_off = simulation(off, ("2024-01-01", True), ("2029-07-01", False))
+    assert change(july_off, 2029) == "2029-07-01"
+    january = simulation(off, ("2029-01-01", True), ("2101-01-01", False))
+    assert change(january, "year:2028:3") is None
+    kept = simulation(
+        off, ("2029-01-01", True), ("2029-07-01", True), ("2101-01-01", False)
+    )
+    assert change(kept, 2029) is None
+    assert change(simulation(off, ("2029-07-01", False)), 2029) is None
+    late = simulation(off, ("9999-07-01", True))
+    assert change(late, "day:9999-12-31:2") == "9999-07-01"
+    assert change(late, "year:9999:2") == "9999-07-01"
+    assert change(simulation(node=False), 2029) is None
+    bare = SimpleNamespace(
+        tax_benefit_system=SimpleNamespace(parameters=SimpleNamespace(gov=None))
+    )
+    assert change(bare, 2029) is None
+
+
+def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
+    """Outside the gate and the hook, only variables in ``SWITCH_READERS``
+    read the switch (through a gate function under any name it is imported
+    as, or by attribute, name or path), so the hook checks every formula
+    that reads it for a change off January 1. In the gate, only its three
+    functions read it; in the hook, only the wrapped ``calculate``; the
+    projection names it in a module constant its messages use."""
+    import ast
+
+    from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS
+
+    package = PARAMETERS.parent
+    name = "project_reported_social_security_retirement"
+    gate = ("projection_on", "projection_on_at_start", "switch_change_after_january_1")
+    named = (name, f"gov.simulation.{name}")
+    variables, modules = set(), {}
+
+    def reads(tree, aliases):
+        """Each read, with the function it is in."""
+        stack = [(tree, "<module>")]
+        while stack:
+            node, function = stack.pop()
+            for child in ast.iter_child_nodes(node):
+                inner = (
+                    child.name
+                    if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    else function
+                )
+                callee = isinstance(child, ast.Call) and getattr(
+                    child.func, "id", getattr(child.func, "attr", None)
+                )
+                if (
+                    callee in aliases
+                    or (isinstance(child, ast.Attribute) and child.attr == name)
+                    or (isinstance(child, ast.Constant) and child.value in named)
+                ):
+                    yield inner
+                stack.append((child, inner))
+
+    for path in package.rglob("*.py"):
+        relative = path.relative_to(package)
+        if relative.parts[0] == "tests":
+            continue
+        text = path.read_text()
+        if not any(word in text for word in (*gate, name)):
+            continue
+        tree = ast.parse(text)
+        aliases = set(gate) | {
+            alias.asname
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+            if alias.name in gate and alias.asname
+        }
+        functions = set(reads(tree, aliases))
+        if not functions:
+            continue
+        if relative.parts[0] == "variables":
+            variables.add(path.stem)
+        else:
+            modules[relative.as_posix()] = functions
+    assert variables == SWITCH_READERS
+    assert modules == {
+        "tools/social_security/stage1_gate.py": set(gate),
+        "tools/social_security_inputs.py": {"calculate"},
+        "tools/social_security/data_year_projection.py": {"<module>"},
+    }
 
 
 def switch_on():
@@ -235,3 +359,45 @@ def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     extra = ("social_security_retirement_projected_from_data_year",) if switch else ()
     assert person.reads == _lever_reads("retirement", extra)
     assert list(benefit) == ([16.0, 32.0] if switch else [32.0, 32.0])
+
+
+def test_the_projection_and_the_cola_lever_read_one_schedule():
+    """For each scoring year t from 2001 through 2100, the COLAs paid from
+    1984 through t: the same payment months both ways, each at the rate the
+    projection values at December of t equal to the lever's rate. In 2000 the
+    projection values the December 1999 COLA at the 2.4 percent first paid
+    and the lever at the corrected 2.5 percent, which is why the scoring
+    years start in 2001."""
+    from policyengine_us.system import system
+    from policyengine_us.tools.social_security.cola import read_parameter_events
+    from policyengine_us.tools.social_security.data_year_projection import (
+        FIRST_SCORING_YEAR,
+        LAST_SCORING_YEAR,
+    )
+    from policyengine_us.tools.social_security_benefit_levers import cola_events
+
+    parameters = system.parameters
+
+    def schedules(t):
+        projection = {
+            (int(event.payment_month[:4]), int(event.payment_month[5:])): float(
+                event.rate_at_valuation(f"{t}-12")
+            )
+            for event in read_parameter_events(parameters, t)
+            if 1984 <= int(event.payment_month[:4]) <= t
+        }
+        lever = {
+            (event["payment_year"], event["payment_month"]): event["rate"]
+            for event in cola_events(parameters, t)
+            if event["payment_year"] >= 1984
+        }
+        return projection, lever
+
+    assert (FIRST_SCORING_YEAR, LAST_SCORING_YEAR) == (2001, 2100)
+    for t in range(FIRST_SCORING_YEAR, LAST_SCORING_YEAR + 1):
+        projection, lever = schedules(t)
+        assert projection.keys() == lever.keys(), t
+        for month, rate in projection.items():
+            assert rate == pytest.approx(lever[month], abs=1e-12), (t, month)
+    projection, lever = schedules(2000)
+    assert (projection[2000, 1], lever[2000, 1]) == pytest.approx((0.024, 0.025))

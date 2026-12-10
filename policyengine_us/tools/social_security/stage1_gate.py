@@ -2,11 +2,19 @@
 
 With ``gov.simulation.project_reported_social_security_retirement`` off, a
 run is main's run, and this module holds the only code the projection adds
-to it: a read of the switch (none for a period whose first day no date can
-hold), and a lookup of whether any data-year input is stored. Nothing in
-``data_year_projection`` runs then, except its check of stored data-year
-inputs (``check_switch_off_inputs``), and only where one is stored.
+to it: for a variable whose formula reads the switch, the hook's read of the
+switch at its dates over the calendar years a request covers and, for a
+watched name, at the request's start (neither for a period whose first day
+no date can hold); each of those formulas' read of its value
+(``projection_on``); and a lookup of whether any data-year input is stored.
+Nothing in ``data_year_projection`` runs then, except its check of stored
+data-year inputs (``check_switch_off_inputs``), and only where one is
+stored. A switch that changes value on a day other than January 1, in a year
+a run calculates, is neither off nor on for that year, and the hook refuses
+the calculation.
 """
+
+from datetime import date, timedelta
 
 from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import period as to_period
@@ -28,6 +36,11 @@ WATCHED = frozenset(
         "social_security_retirement_data_year_pia",
     }
 )
+# Every variable whose formula reads the switch: the watched names and the
+# retirement PIA-ratio factor, which reads it to set the factor to one for
+# projected records. The hook refuses a switch that changes value off
+# January 1 as any of them is calculated.
+SWITCH_READERS = WATCHED | {"social_security_retirement_pia_ratio_factor"}
 
 
 def projection_on(parameters, period):
@@ -58,6 +71,49 @@ def projection_on_at_start(simulation, period):
     return projection_on(
         lambda request: _untraced(tree(to_period(request).start)), period
     )
+
+
+def switch_change_after_january_1(simulation, period):
+    """The first day other than a January 1 on which the switch changes
+    value, in any calendar year ``period`` covers, or None.
+
+    Core answers a month from its calendar year, whose formulas read the
+    switch on January 1, so a switch that changes value on another day would
+    answer part of a year with the other value. Read with core's own lookup
+    on each of the switch's dates and the day before it, so a change on any
+    day counts, and neither a date that sets the value already in effect nor
+    an entry core never reads (one another entry for the same date shadows)
+    does. A tree without the switch, and a period whose first day no date can
+    hold, have no change.
+    """
+    period = to_period(period)
+    try:
+        first_year = period.start.date.year
+    except (ValueError, OverflowError):
+        return None
+    try:
+        last_year = min(period.stop.year, 9999)
+    except (ValueError, OverflowError):
+        last_year = 9999
+    try:
+        switch = simulation.tax_benefit_system.parameters.gov.simulation
+        switch = switch.project_reported_social_security_retirement
+    except (AttributeError, ParameterNotFoundError):
+        return None
+    first = f"{first_year:04d}-01-01"
+    last = f"{last_year:04d}-12-31"
+    days = sorted(
+        {
+            entry.instant_str
+            for entry in switch.values_list
+            if first <= entry.instant_str <= last and entry.instant_str[5:] != "01-01"
+        }
+    )
+    for day in days:
+        before = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
+        if bool(switch(day)) != bool(switch(before)):
+            return day
+    return None
 
 
 def stores_data_year_input(simulation):

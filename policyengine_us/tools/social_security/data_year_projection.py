@@ -15,12 +15,14 @@ does:
     b_t    = 12 * PIA(AIME_t; E_t, t) * C(E_t, t) * f_t
 
 E = year - age + 62 is the year the record reaches 62, read separately in d
-and in t. b_d is read as twelve full months at the data year's benefit level,
-so a record whose entitlement began during d, or whose benefits the earnings
-test withheld, gets a PIA equivalent below its PIA; under current law with
-ages held fixed this cancels in b_t / b_d. C(E, y) multiplies the COLAs
-effective each December from E through y - 1, the COLAs in a year-y payment
-(42 USC 415(i)). f is the claiming factor
+and in t. Stage 1 takes each age in whole years (its floor) when it decides
+which records it projects, and refuses a record it projects whose age in t
+is not a whole number, so E is a whole year for every record it projects.
+b_d is read as twelve full months at the data year's benefit level, so a record whose entitlement began during d, or
+whose benefits the earnings test withheld, gets a PIA equivalent below its
+PIA; under current law with ages held fixed this cancels in b_t / b_d.
+C(E, y) multiplies the COLAs effective each December from E through y - 1,
+the COLAs in a year-y payment (42 USC 415(i)). f is the claiming factor
 (42 USC 402(q), 402(w)). Bend points index to the national average wage
 index NAWI(E - 2) (42 USC 415(a)(1)(B)). Earnings through the indexing year
 E - 2 index to it too, but later earnings enter average indexed monthly
@@ -45,17 +47,22 @@ cohort. The size of that error depends on the ages behind the top code and
 is not measured here.
 
 Input contract. With the switch on, ``check_stage1_contract`` judges input
-shape, with the two checks it shares with the projection: the arrays check,
-made on each array as Stage 1 reads it, and the marker row, judged once the
+shape and the policy the projection cannot carry, with the checks it shares
+with the projection: the arrays check, made on each array as Stage 1 reads
+it, and the projected records' ages and the marker row, judged once the
 projection knows which records it projects. Nothing else does. It accepts
 the shapes below and refuses any other with one error, ``Stage1InputError``.
 It never decodes, unmasks, casts or aliases a value or a period. It runs as
 the retirement amount, its base or a Stage 1 output is calculated (the
-request and absent rows), and at the start of ``projection_basis`` (every
-other row).
+request, absent and levers rows), and at the start of ``projection_basis``
+(every other row).
 
-- Request: a calendar year, or one month, which core answers from its
-  calendar year.
+- Request: a calendar year, or one month from its first day, which core
+  answers from its calendar year, in a scoring year from 2001 through 2100.
+  In 2000 the projection values the December 1999 COLA at the 2.4 percent
+  first paid, where the COLA lever reads the corrected 2.5 percent, and the
+  indexing series the projection reads (third-quarter CPI-W and NAWI,
+  extended through 2100) end in 2100.
 - Loaders: a dataset loaded through ``Microsimulation(dataset=...)`` (a
   single-year file extended by the engine, a ``USMultiYearDataset``, or an
   annual family loaded as one), or a household situation. Both route each
@@ -68,7 +75,10 @@ other row).
   the four reported amounts and ``age``) is stored for calendar years only.
 - Arrays: every array Stage 1 reads is an exact ``numpy.ndarray`` of
   floats, finite and nonnegative. The data year and data-year age are whole
-  numbers below 10,000.
+  numbers below 10,000, and so is ``age`` in t for every record the
+  projection projects, judged once it knows which (it decides on each age
+  in whole years): the levers read a record's cohort from its age as
+  stored. A fractional age elsewhere, such as an infant's, is accepted.
 - Data-year inputs: each one stored at all is stored for t itself, so core
   never carries one into t. On a dataset, each is stored for every year the
   dataset stores ``age`` for, with the same values in all of them: one past
@@ -84,12 +94,31 @@ other row).
   the total), which would pay as a final override; of any benefit base or
   source; of the retirement worker link or claim age
   (``social_security_retirement_worker_id``,
-  ``social_security_retirement_claim_age_months``); of ``birth_year``; or of the
-  calendar-year and date inputs the levers read. Only presence is checked.
+  ``social_security_retirement_claim_age_months``); of ``birth_year``; of the
+  calendar-year and date inputs the levers read; of any component's first
+  COLA month, entitlement month or withheld COLAs
+  (``social_security_{component}_first_cola_month``, ``_entitlement_month``,
+  ``_cola_withheld``), since the projection includes every COLA from the
+  cohort's eligibility year and has no receipt date; or of a factor the
+  retirement amount multiplies the projection by, which its formula sets from
+  the levers' parameters (``social_security_retirement_joint_cola_factor``,
+  ``social_security_across_the_board_factor``,
+  ``social_security_retirement_payable_factor``,
+  ``social_security_payable_factor``). The retirement formula sets the
+  PIA-ratio factor to one for a projected record, whatever is stored. Only
+  presence is checked.
+- Levers: the COLA lever's means test, and with it its pre-receipt index,
+  is off on every date through the end of t, as the lever itself reads the
+  parameter's history (``means_test_ever_enabled``). The test dates COLAs
+  from a receipt date, and a projected record has none: an unknown date
+  reads as already in payment, while the projection's claiming convention
+  dates a fixed-age record below its full retirement age to January of t.
+  A tree without the parameter has the test off.
 
 Then, per record: a data-year amount or age without a data year raises;
-where d is no later than t, so does a data-year age above the age in t, or
-below it by more than t - d + 1 (other than the age in t when d = t); so
+where d is no later than t, so does a data-year age above the age in t in
+whole years, or below it by more than t - d + 1 (other than that age when
+d = t); so
 does a covered record
 with a public amount for t and no data year, since projecting nothing for
 it would be a silent no-op; and so does a record stored only in data-year
@@ -99,14 +128,23 @@ data-year amount. Where the simulation holds an input for d, its public
 amount there must equal its data-year amount; elsewhere the two are not
 compared, and the switch decides which form pays.
 
+The switch itself is a parameter, not an input, and the hook on
+``calculate`` checks it before the contract runs: as any variable whose
+formula reads it is calculated (``stage1_gate.SWITCH_READERS``), a switch
+that changes value on a day other than January 1, in a calendar year that
+calculation covers, raises ``Stage1InputError``, whichever way it changes and
+whatever its value at the request's start. Core answers a month from its
+calendar year, whose formulas read the switch on January 1. A date that
+sets the value already in effect is not a change.
+
 t is each year the run calculates the retirement amount for, not only the
-year requested. With the COLA lever's means test on, that includes the
-prior tax years whose income the test reads, so such a run stores the
-data-year inputs, and on a dataset the marker, for those years too.
+year requested.
 
 With the switch off, a run is main's run. A request whose first day no date
 can hold, such as the year 10000, reads the switch as off without reading
-it, as main reads no parameter there. Only where a data-year input is
+it, as main reads no parameter there. A switch that changes value on a day
+other than January 1, in a year a run calculates, is not off for that year:
+the hook refuses the calculation. Only where a data-year input is
 stored does ``check_switch_off_inputs`` run: it checks those inputs' keys and
 arrays and refuses a data-year amount or age without a data year, a record
 with a positive data-year amount and no positive public amount for t, which
@@ -117,10 +155,15 @@ Limits, stated here and handled nowhere:
 - values core changes before storing them: it keeps a float input to 32
   bits, so a data year of 2024.00001 is stored, and read, as 2024;
 - inputs or parameters changed after the first calculation: a root keeps
-  its results, unless the change comes through ``apply_reform``; a branch
-  drops what it calculated after the switch-on checks looked up which
-  inputs it holds, but the switch-off check records no lookup, so it runs
-  only on a calculation made after the data-year inputs are stored;
+  its results, unless the change comes through ``apply_reform`` on that
+  simulation (one through a branch that shares its system leaves the root's
+  results); a branch drops what it calculated after the checks looked up
+  which inputs it holds. With the switch off, the lookup that decides
+  whether the switch-off check runs (whether any data-year input is stored)
+  records nothing, so data-year inputs stored on a branch after a
+  calculation made without any are checked only on a calculation, made after
+  them, of a period not already calculated on that branch; once that check
+  has run, its own lookups are recorded like the switch-on checks';
 - row order: on a multi-year dataset core sets each year's arrays by row
   position, so such a dataset keeps one row order in every year;
 - a household situation whose inputs are keyed to one year and scored in a
@@ -137,12 +180,22 @@ Limits, stated here and handled nowhere:
   check with it, never runs, and covered records with a public amount keep
   the reported route.
 
-With the switch on, four paths pay as on main: a stored
-``social_security`` total where no retirement variable is calculated; a
-request for several years whose first year has the switch off; an input
-stored on a root after the first calculation; and a month of a calendar
-year whose switch turns on after January 1, since core answers a month
-from its calendar year, whose formulas read the switch on January 1.
+With the switch on, these paths do not run the projection: a stored
+``social_security`` total where no retirement variable is calculated, which
+pays as on main; an input stored on a root after the first calculation,
+whose earlier results stand; the abolition of both projection outputs and
+a parameter changed after the first calculation, in the limits above; and a
+request whose first day no date can hold, which reads the switch as off. A
+request that spans calendar years, with the switch off at its start and on
+from a later January 1, is answered as on main: core's error for a period
+longer than a year, or a public amount stored for exactly that period as a
+final override. Where a reported amount is stored for exactly that period,
+main's multi-year rule calculates each calendar year's factors; in a year
+the switch is on, the PIA-ratio factor's formula runs the projection's
+checks, which refuse the stored multi-year period, but where that factor is
+stored or abolished for the year its formula does not run, and the period
+pays as on main. ``calculate_add`` answers each calendar year on its own,
+projecting those in which the switch is on.
 
 Coverage and mixing read the scoring year; other benefits are read in t,
 and their reported amounts in d too where the simulation holds an input for
@@ -156,11 +209,17 @@ Under current law b_t equals b_d when t equals d. Reforms move b_t through:
   once. Under a formula reform that is not proportional this is an
   approximation: annual receipt does not identify the PIA level the reform
   acts on;
-- the full retirement age (FRA) and delayed-credit rate parameters at t, for
-  the forward claiming factor. The data-year factor uses the statutory FRA and
-  credit rate, because the data-year amount was paid under the law of d;
+- the full retirement age (FRA) and delayed-credit rate parameters at t, read
+  by birth cohort, for the forward claiming factor. A reform that changes the
+  FRA of a cohort past its claim date reaches it. The claim months stop at
+  the cohort's statutory FRA, so a delayed-credit reform alone moves no
+  record: credits apply only where a reform lowers the FRA below the claim
+  months. The data-year factor uses the statutory FRA and credit rate,
+  because the data-year amount was paid under the law of d;
 - COLA, across-the-board and payable-share levers, which
-  ``social_security_retirement`` still applies after this projection.
+  ``social_security_retirement`` still applies after this projection: the
+  COLA lever's rates, not its means test or withheld COLAs, which the
+  contract refuses.
 
 Claiming convention. Stage 1 needs a convention, not an imputed claim age.
 The statute fixes the factor for a claim month, not the month a later cohort
@@ -197,7 +256,8 @@ Records outside Stage 1 stay on the reported route. There every component
 keeps the benefits-per-capita growth that dataset extension applies to all
 four; nothing re-solves that factor against a smaller total. Outside Stage 1:
 
-- records whose age in d or t is under 62, or that reach 62 before 1983;
+- records whose age in d or t, in whole years, is under 62, or by which
+  they reach 62 before 1983;
 - records whose data year is later than the scoring year;
 - records with a reported survivor, dependent or disability amount, or a
   calculated source, in t, or a reported amount in d where the simulation
@@ -238,6 +298,7 @@ from fractions import Fraction
 
 import numpy as np
 from policyengine_core.data_storage.store_history import next_sequence_number
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import MONTH, YEAR
 from policyengine_core.periods import period as to_period
 
@@ -259,6 +320,7 @@ from policyengine_us.tools.social_security.pia import compute_pia, has_active_re
 from policyengine_us.tools.social_security.stage1_gate import DATA_YEAR_INPUTS
 from policyengine_us.tools.social_security_benefit_levers import (
     SocialSecurityBenefitSource,
+    means_test_ever_enabled,
 )
 
 PREFIX = "social_security_retirement"
@@ -267,6 +329,13 @@ EARLIEST_CLAIM_MONTHS = 744
 LATEST_CLAIM_MONTHS = 840
 FACTORS = (0.9, 0.32, 0.15)
 SWITCH = "gov.simulation.project_reported_social_security_retirement"
+# The scoring years the switch accepts. 2001 is the first whose December
+# valuation reads the corrected December 1999 COLA (2.5 percent), the rate
+# the COLA lever reads; in 2000 the projection reads the 2.4 percent first
+# paid. The indexing series the projection reads (third-quarter CPI-W and
+# NAWI, extended in uprating_extensions) end in 2100.
+FIRST_SCORING_YEAR = 2001
+LAST_SCORING_YEAR = 2100
 
 DATA_YEAR = f"{PREFIX}_data_year"
 DATA_YEAR_AMOUNT = f"{PREFIX}_data_year_reported"
@@ -298,6 +367,25 @@ CALENDAR_DATE_INPUTS = (
     "ss_calculator_death_date",
 )
 CALENDAR_INPUTS = ("birth_year", *CALENDAR_YEAR_INPUTS, *CALENDAR_DATE_INPUTS)
+# Other inputs the COLA lever reads for each component: the first COLA month
+# and entitlement month, and the COLAs withheld by hand. Stage 1 includes
+# every COLA from the projected cohort's eligibility year and has no receipt
+# date, so it reads none of them.
+LEVER_INPUTS = tuple(
+    f"social_security_{component}_{field}"
+    for component in COMPONENTS
+    for field in ("first_cola_month", "entitlement_month", "cola_withheld")
+)
+# Factors the retirement amount multiplies the projection by, which their
+# formulas set from the levers' parameters. A stored one would replace the
+# lever. The PIA-ratio factor is not among them: the retirement formula sets
+# it to one for a projected record, whatever is stored.
+LEVER_FACTORS = (
+    f"{PREFIX}_joint_cola_factor",
+    "social_security_across_the_board_factor",
+    f"{PREFIX}_payable_factor",
+    "social_security_payable_factor",
+)
 # Inputs that must be absent with the switch on. A loader moves each public
 # amount to its reported source; one left visible pays as a final override.
 ABSENT = (
@@ -309,6 +397,8 @@ ABSENT = (
     f"{PREFIX}_worker_id",
     f"{PREFIX}_claim_age_months",
     *CALENDAR_INPUTS,
+    *LEVER_INPUTS,
+    *LEVER_FACTORS,
 )
 # Inputs Stage 1 reads, each stored for calendar years only.
 READ_INPUTS = (*DATA_YEAR_INPUTS, MARKER, *REPORTED, "age")
@@ -318,11 +408,22 @@ class Stage1InputError(ValueError):
     """An input shape the data-year projection's contract does not accept."""
 
 
-def _refuse(accepted, differs, *, switch_on=True):
+def refuse_switch_change(day):
+    """The hook's check of the switch: it changes value only on January 1."""
+    raise Stage1InputError(
+        f"Stage 1 accepts {SWITCH} changing value only on January 1, since "
+        "core answers a month from its calendar year, whose formulas read the "
+        f"switch on January 1; it changes value on {day}, in a year this run "
+        "calculates. Date the change January 1."
+    )
+
+
+def _refuse(accepted, differs, *, switch_on=True, policy=False):
     remedy = "turn the switch off" if switch_on else "remove the data-year inputs"
+    shape = "Set the policy that way" if policy else "Store the inputs in that shape"
     raise Stage1InputError(
         f"With {SWITCH} {'on' if switch_on else 'off'}, Stage 1 accepts "
-        f"{accepted}; {differs}. Store the inputs in that shape, or {remedy}."
+        f"{accepted}; {differs}. {shape}, or {remedy}."
     )
 
 
@@ -387,26 +488,46 @@ def _read(simulation, name, period, *, whole=False, switch_on=True):
 
 
 def _check_request(period):
-    """The request row: a calendar year or one month."""
+    """The request row: a calendar year or one month from its first day, in
+    a scoring year from 2001 through 2100."""
     period = to_period(period)
-    if _calendar_year(period) or (period.unit == MONTH and period.size == 1):
-        return
-    _refuse(
-        "a request for a calendar year or one month",
-        f"the request is for {period}",
-    )
+    one_month = period.unit == MONTH and period.size == 1 and period.start.day == 1
+    if not (_calendar_year(period) or one_month):
+        _refuse(
+            "a request for a calendar year or one month from its first day",
+            f"the request is for {period}",
+        )
+    if not FIRST_SCORING_YEAR <= period.start.year <= LAST_SCORING_YEAR:
+        _refuse(
+            f"a scoring year from {FIRST_SCORING_YEAR} through "
+            f"{LAST_SCORING_YEAR}: in 2000 it values the December 1999 COLA at "
+            "the 2.4 percent first paid, where the COLA lever reads the "
+            "corrected 2.5 percent, and the indexing series it reads end in "
+            f"{LAST_SCORING_YEAR}",
+            f"the request is for {period.start.year}",
+        )
 
 
 def _check_absent(simulation, names, *, switch_on=True):
     """The absent row: no input stored for any period of ``names``. Presence
-    only; no value is read."""
+    only; no value is read. With the switch off it is called for the
+    calendar inputs alone, and names only those."""
     stored = [name for name in names if _input_periods(simulation, name)]
     if stored:
         _refuse(
-            "no stored input of a Stage 1 output, a public Social Security "
-            "amount left visible after loading, a benefit base or source, a "
-            "worker link, a claim age, birth_year, or a calendar-year or date "
-            "input the Social Security levers read",
+            (
+                "no stored input of a Stage 1 output, a public Social Security "
+                "amount left visible after loading, a benefit base or source, a "
+                "worker link, a claim age, birth_year, a calendar-year or date "
+                "input the Social Security levers read, a first COLA month, an "
+                "entitlement month, a withheld COLA, or a lever factor the "
+                "retirement amount reads"
+            )
+            if switch_on
+            else (
+                "no stored birth_year, or calendar-year or date input the "
+                "Social Security levers read, beside data-year inputs"
+            ),
             f"this simulation stores {', '.join(stored)}",
             switch_on=switch_on,
         )
@@ -488,16 +609,39 @@ def _check_ages(simulation, period, year, supplied_age):
             )
 
 
+def _check_levers(simulation, period):
+    """The levers row: the COLA lever's means test, and with it its
+    pre-receipt index, not enabled on any date through the end of t, by the
+    lever's own reading of its parameter's history. A tree without the
+    parameter has it off."""
+    t = to_period(period).start.year
+    try:
+        policy = simulation.tax_benefit_system.parameters.gov.contrib.ssa
+        policy = policy.benefit_levers.cola
+        policy.means_test.enabled.values_list
+    except (AttributeError, ParameterNotFoundError):
+        return
+    if means_test_ever_enabled(policy, t):
+        _refuse(
+            "the COLA lever's means test off on every date through the end of "
+            "the scoring year: the test reads a receipt date, which a "
+            "projected record does not have",
+            f"it is enabled on or before December 31, {t}",
+            policy=True,
+        )
+
+
 def check_stage1_contract(simulation, period, *, arrays):
     """Judge the simulation's inputs against Stage 1's input contract (the
     module docstring) and raise ``Stage1InputError`` for anything else.
 
     With ``arrays`` false, as each watched variable is calculated, only the
-    request and the absent rows. With it true, every row the projection's
+    request, absent and levers rows. With it true, every row the projection's
     arrays need, returning the three data-year inputs for the scoring year.
     """
     _check_request(period)
     _check_absent(simulation, ABSENT)
+    _check_levers(simulation, period)
     if not arrays:
         return None
     period = to_period(period)
@@ -749,6 +893,15 @@ def projection_basis(person, period):
         & (age_then >= 62)
         & (eligibility_then >= FIRST_ELIGIBILITY_YEAR)
     )
+    # The levers read a record's cohort from its age as stored, so a record
+    # the projection projects has a whole-number age in t.
+    age = _read(simulation, "age", period)
+    fractional = modeled & (age != np.floor(age))
+    if np.any(fractional):
+        _refuse(
+            f"a whole-number age in {t} for every record it projects",
+            f"{int(fractional.sum())} records it would project hold another",
+        )
     _check_marker(simulation, period, modeled & (year < t))
     return dict(
         modeled=modeled,
