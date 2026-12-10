@@ -50,10 +50,12 @@
       claimant:
         va_ui: 11_180
 
-# § 60.2-602(C): January, $1,500 + $1,500 gives $112, and $3,000 of
-# base-period wages gives 12 weeks, so § 60.2-607 caps the year at
-# $112 × 12 = $1,344. § 60.2-603(A): $111 - $100 = $11, so $112 - $11 =
-# $101 payable. § 60.2-612(A)(9): 14 - 1 = 13 weeks paid, and the dollar
+# § 60.2-602(C): January, $1,500 + $1,500 gives $112. The first printed
+# 12-week cell starts at $3,000.01, so $3,000.00 of base-period wages sits
+# one cent below it, and the code gives the table's 12-week minimum.
+# § 60.2-607 caps the year at $112 × 12 = $1,344. § 60.2-603(A):
+# $111 - $100 = $11, so $112 - $11 = $101 payable.
+# § 60.2-612(A)(9): 14 - 1 = 13 weeks paid, and the dollar
 # cap lets the reduced payments run past 12 weeks:
 # min($101 × 13, $1,344) = min($1,313, $1,344) = $1,313.
 - name: Partial claimant draws reduced payments past the maximum weeks

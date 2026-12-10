@@ -43,7 +43,9 @@ class va_ui_max_weeks(Variable):
             # Candidate: us-va:ui-january-2026-duration-misprint
             meets_threshold = base_wages[in_month, None] >= thresholds
             extra_weeks = np.max(where(meets_threshold, additional_weeks, 0), axis=1)
-            # At exactly the first Column A minimum, VEC awards 12 weeks.
+            # The first printed 12-week cell starts at $3,000.01, so
+            # base-period wages of exactly $3,000.00 sit one cent below it;
+            # the code gives them the table's 12-week minimum.
             max_weeks[in_month] = where(
                 base_wages[in_month] >= p.eligibility.min_two_quarter_wages,
                 min_weeks + extra_weeks,
