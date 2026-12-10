@@ -45,13 +45,31 @@ def eceap_has_prior_income(person, prior_year, parameters):
     return False
 
 
+def eceap_income_excluding_unrelated_children(
+    person, income_year, parameters, unrelated
+):
+    spm_unit = person.spm_unit
+    sources = parameters(income_year).gov.states.wa.dcyf.eceap.income_sources
+    income = 0
+    for name in sources:
+        variable = person.entity.get_variable(name, check_existence=True)
+        if variable.entity.is_person:
+            amount = spm_unit.sum(
+                where(unrelated, 0, add(person, income_year, [name]))
+            )
+        else:
+            amount = add(spm_unit, income_year, [name])
+        income = income + amount
+    return income.astype(np.float32)
+
+
 def eceap_income_and_basis(person, period, parameters, uses_fpg):
     year = period.this_year
     spm_unit = person.spm_unit
     prior_year = year.offset(-1, YEAR)
     # PAO-45(1) permits either the prior calendar year or the 12 months before
-    # application. Where history is unavailable, use the application year's
-    # reported annual income as a proxy for the lookback.
+    # application. With no detected prior-year inputs in the simulation, use
+    # the application year's reported annual income as a proxy for the lookback.
     income_year = (
         prior_year
         if eceap_has_prior_income(person, prior_year, parameters)
@@ -75,13 +93,30 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
             & person("is_in_foster_care", period)
         )
         unrelated_kinship = care == WAECEAPCareArrangement.UNRELATED_KINSHIP_CARE
+        unrelated = unrelated_foster | unrelated_kinship
         family_of_one = (
-            unrelated_foster
-            | unrelated_kinship
+            unrelated
             | (care == WAECEAPCareArrangement.RELATED_FOSTER_CARE)
             | (care == WAECEAPCareArrangement.KINSHIP_CARE)
             | (care == WAECEAPCareArrangement.ADOPTED_FROM_CARE)
         )
+        unrelated_children = spm_unit.sum(unrelated)
+        # PAO-43 and PAO-44(1): income belonging to an unrelated placement
+        # is outside the ordinary family assessment. Supplied family totals
+        # already represent countable income.
+        needs_adjusted_income = (
+            (unrelated_children > 0) & ~family_of_one & ~has_exact_income
+        )
+        if needs_adjusted_income.any() and not has_input_for_period(
+            person.simulation, "wa_eceap_family_income", income_year
+        ):
+            income = where(
+                needs_adjusted_income,
+                eceap_income_excluding_unrelated_children(
+                    person, income_year, parameters, unrelated
+                ),
+                income,
+            )
         grant = (
             person("wa_eceap_care_grant_cents", period) / 100
             if policy.count_care_grant
@@ -89,7 +124,6 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         )
         income = where(family_of_one, grant, income)
         has_exact_income = has_exact_income | family_of_one
-        unrelated_children = spm_unit.sum(unrelated_foster | unrelated_kinship)
         size = where(family_of_one, 1, max_(1, spm_size - unrelated_children))
 
     if uses_fpg:
@@ -127,16 +161,18 @@ class wa_eceap_income_eligible(Variable):
     documentation = (
         "Monthly application income test. Use a verified lookback income if "
         "provided, otherwise read the previous calendar year when historical "
-        "inputs are available. With one year of data, the application year's "
-        "income proxies for the lookback. Apply the care arrangement in the "
-        "application month and compare at cents precision."
+        "inputs exist in the simulation. With one year of data, the application "
+        "year's income proxies for the lookback. Apply the care arrangement in "
+        "the application month. Verified income and care grants use exact "
+        "cents, while legacy income uses float32 precision."
     )
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",
         # PDF pages 5-6 and 8.
         "https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=5",
         "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/State-Median-Income-Chart.pdf#page=1",
-        "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49",
+        # PDF pages 48-49.
+        "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48",
     )
 
     def formula(person, period, parameters):

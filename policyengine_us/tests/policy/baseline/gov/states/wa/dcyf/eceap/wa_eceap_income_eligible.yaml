@@ -842,6 +842,23 @@
     wa_eceap:
       2026-10: [0, 0, 0, 0, 0, 0, 0, 0]
 
+- name: October 2026 family of eight exceeds the ECEAP limit at $72,939.
+  period: 2026
+  input:
+    <<: *wa_eceap_october_family_of_eight
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        tanf: 0
+        wa_eceap_family_income: 72_939
+  output:
+    # $72,939 > $146,816 × 138% × 36% = $72,938.1888, rounded to $72,938.19.
+    wa_eceap_income_eligible:
+      2026-10: [false, false, false, false, false, false, false, false]
+    # Without income, categorical, or risk eligibility, the slot value is $0.
+    wa_eceap:
+      2026-10: [0, 0, 0, 0, 0, 0, 0, 0]
+
 - name: ECEAP evaluates a foster child separately from a sibling in the same home.
   period: 2026
   input:
@@ -917,6 +934,30 @@
     # The foster child's $0 grant is below $139,313 × 52% × 36% = $26,079.39.
     wa_eceap_income_eligible:
       2026-01: [false, true, false]
+
+- name: An unrelated foster child's investment income does not count for the biological applicant.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 30, employment_income: 30_000}
+      foster_child:
+        age: 4
+        is_in_foster_care: {2026-01: true}
+        interest_income: 8_000
+      biological_child: {age: 4}
+    spm_units:
+      unit: {members: [caregiver, foster_child, biological_child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, foster_child, biological_child]}
+    households:
+      home: {members: [caregiver, foster_child, biological_child], state_code: WA}
+  output:
+    # PAO-43 and PAO-44(1), 2025–26 DCYF standards, PDF p. 48.
+    # $30,000 + $8,000 = $38,000 before excluding the unrelated child's income.
+    # $30,000 <= $139,313 × 68% × 36% = $34,103.8224 for the two-person family.
+    # The foster child's $0 grant is below $139,313 × 52% × 36% = $26,079.3936.
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
 
 - name: ECEAP counts applicable foster grants through June 2026.
   period: 2026
