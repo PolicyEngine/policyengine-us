@@ -25354,6 +25354,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
     prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
     - https://github.com/PolicyEngine/policyengine-us/pull/12077
   state: open
   note: 'PolicyEngine follows CS15: Mississippi''s CHIP value is 0 from 2014, and Case 4 of chip_household_size.yaml pins
@@ -25403,6 +25404,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
     prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
     - https://github.com/PolicyEngine/policyengine-us/pull/12077
   state: open
   note: 'PolicyEngine follows CS15 and the rule: Texas''s CHIP value is 0 from 2014, and Case 1 of chip_household_size.yaml
@@ -25447,6 +25449,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
     prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
     - https://github.com/PolicyEngine/policyengine-us/pull/12077
   state: open
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
