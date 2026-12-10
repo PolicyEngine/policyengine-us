@@ -69,7 +69,7 @@ unemployment_compensation under gov/states/<st>/<agency>/. Each variable
 <prefix> there that starts with <st>_ and has a <prefix>_monetarily_eligible
 (or else <prefix>_eligible) variable beside it is a program. Its inputs are
 the variables <prefix><suffix> for the suffixes below, so older programs
-(pa_uc, nj_unemployment_insurance) are covered too; weeks claimed fall back to
+(nj_unemployment_insurance) are covered too; weeks claimed fall back to
 the shared weeks_unemployed. A test runs only for the programs that have its
 input. Every id in KNOWN_PROGRAMS must be found. PROGRAMS_WITHOUT lists the
 programs that lack each common input, and PROGRAMS_WITH the programs that
@@ -424,7 +424,7 @@ KNOWN_PROGRAMS = set(
     """
     ak_ui al_ui ar_ui az_ui ca_ui co_ui dc_ui fl_ui ga_ui ia_ui id_ui il_ui
     in_ui ks_ui ky_ui la_ui ma_ui md_ui me_ui mi_ui mn_ui mo_ui nc_ui nd_ui
-    ne_ui nh_ui nj_unemployment_insurance nm_ui ny_ui oh_ui ok_ui or_ui pa_uc
+    ne_ui nh_ui nj_unemployment_insurance nm_ui ny_ui oh_ui ok_ui or_ui pa_ui
     ri_ui sc_ui sd_ui tn_ui tx_ui ut_ui va_ui vt_ui wa_ui wi_ui wy_ui
     """.split()
 )
@@ -451,7 +451,7 @@ PROGRAMS_WITH = {
     "allowances": set(
         """
         ak_ui ct_ui ia_ui il_ui ma_ui md_ui me_ui mi_ui
-        nj_unemployment_insurance nm_ui oh_ui pa_uc ri_ui
+        nj_unemployment_insurance nm_ui oh_ui pa_ui ri_ui
         """.split()
     ),
 }
@@ -605,6 +605,12 @@ PARTIAL_CAP_CLAIMS = {
 DURATION_DEFINED_CAPS = {
     "mi_ui": "mi_ui_maximum_benefit_amount is mi_ui_max_weeks times the WBA.",
     "nc_ui": "nc_ui_maximum_benefit_amount is the WBA times nc_ui_max_weeks.",
+    "pa_ui": (
+        "pa_ui_maximum_benefit_amount is the WBA times pa_ui_max_weeks, the "
+        "account its weekly charges draw down; pa_ui pays each week less the "
+        "solvency reduction, so it stops short of the maximum "
+        "(43 P.S. § 804(e)(4)(ii))."
+    ),
 }
 HIGH_BASE_PERIOD_WAGES = 100_000
 # Fixed weekly earnings, with fractional cents, beside the WBA-relative grid.
