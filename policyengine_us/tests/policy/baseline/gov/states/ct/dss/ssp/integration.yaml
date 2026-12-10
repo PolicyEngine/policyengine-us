@@ -343,11 +343,10 @@
   output:
     # Both are married, so PNA = $198.55 each
     ct_ssp_personal_needs_allowance: [198.55, 198.55]
-    # Shelter: person1 = min(1000, 400) = $400; person2 = min(0, 400) = $0
-    ct_ssp_shelter_allowance: [400, 0]
-    ct_ssp_need_standard: [598.55, 198.55]
-    # person1: $400 + $198.55 = $598.55
-    # person2: $0 + $198.55 = $198.55
+    # Both spouses: min(($12,000 / 12) / 2, $200) = $200 each.
+    ct_ssp_shelter_allowance: [200, 200]
+    # Both spouses: $200 + $198.55 = $398.55 each.
+    ct_ssp_need_standard: [398.55, 398.55]
 
     # Resource check: combined $1,600 <= $2,400 couple limit
     ct_ssp_resource_eligible: [true, true]
@@ -494,12 +493,11 @@
     # --- Need Standard ---
     # Both married -> PNA = $198.55 each
     ct_ssp_personal_needs_allowance: [198.55, 198.55]
-    ct_ssp_shelter_allowance: [400, 0]
-    # person1: min(1000, 400) = $400; person2: min(0, 400) = $0
+    # Both spouses: min(($12,000 / 12) / 2, $200) = $200 each.
+    ct_ssp_shelter_allowance: [200, 200]
     ct_ssp_special_needs: [0, 0]
-    ct_ssp_need_standard: [598.55, 198.55]
-    # person1: $400 + $198.55 = $598.55
-    # person2: $0 + $198.55 = $198.55
+    # Both spouses: $200 + $198.55 = $398.55 each.
+    ct_ssp_need_standard: [398.55, 398.55]
 
     # --- Income ---
     ct_ssp_unearned_income_disregard: [562, 562]
@@ -512,14 +510,12 @@
     ct_ssp_resource_eligible: [true, true]
     # Combined $1,200 <= $2,400 couple limit
     ct_ssp_income_eligible: [true, true]
-    # person1: countable $167.25 <= need $598.55 -> eligible
-    # person2: countable $167.25 <= need $198.55 -> eligible (with real SSI!)
+    # Both spouses: countable $167.25 <= need $398.55.
     ct_ssp_eligible_person: [true, true]
 
     # --- Benefit ---
-    # person1: max(0, 598.55 - 167.25) = $431.30
-    # person2: max(0, 198.55 - 167.25) = $31.30
-    ct_ssp_person: [431.30, 31.30]
+    # Both spouses: $398.55 - $167.25 = $231.30 each.
+    ct_ssp_person: [231.30, 231.30]
     ct_ssp: 462.60
 
 - name: Case 10, disregard exactly covers all unearned income.
