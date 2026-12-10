@@ -201,15 +201,20 @@
         nj_ui_weekly_benefit_amount: 303
         nj_ui_weekly_payable: 262
 
-- name: The five dollar floor applies when twenty percent is smaller.
+# The $5 minimum disregard exceeds 20% of the rate only for a rate below $25.
+# No consistent 2026 record that qualifies has one: through base weeks, each
+# base week pays at least $310, so the rate is at least floor(0.6 x $310) =
+# $186; through the alternative amount with any base weeks, the average weekly
+# wage is at least $15,500 / 19 = $815.79. Only a record with no base weeks,
+# whose rate is $0, reaches the floor, and it pays nothing either way.
+- name: With no base weeks the rate is zero, so the five dollar floor leaves nothing to pay.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
-        # Wages below the base-week amount, chosen only to test the floor.
-        nj_ui_base_weeks: 20
-        nj_ui_base_period_wages: 700
+        nj_ui_base_weeks: 0
+        nj_ui_base_period_wages: 15_500
         nj_ui_gross_weekly_earnings: 10
     households:
       household:
@@ -218,10 +223,11 @@
   output:
     people:
       claimant:
-        # 700 / 20 = 35; 0.6 x 35 = 21; disregard max(floor(4.2), 5) = 5;
-        # 21 - (10 - 5) = 16.
-        nj_ui_weekly_benefit_amount: 21
-        nj_ui_weekly_payable: 16
+        # $15,500 >= $15,500 and $15,500 >= 0 x $310, so the record qualifies.
+        # With 0 base weeks the rate is $0; max(floor(0.2 x $0), $5) = $5.
+        # max($0 - ($10 - $5), $0) = $0.
+        nj_ui_weekly_benefit_amount: 0
+        nj_ui_weekly_payable: 0
 
 - name: An ineligible claimant has no weekly payment.
   period: 2026
@@ -230,7 +236,7 @@
     people:
       claimant:
         nj_ui_base_weeks: 19
-        nj_ui_base_period_wages: 5_000
+        nj_ui_base_period_wages: 5_890
     households:
       household:
         members: [claimant]
@@ -238,5 +244,5 @@
   output:
     people:
       claimant:
-        # 19 < 20 and 5,000 < 15,500: not monetarily eligible.
+        # 5,890 = 19 x 310, but 19 < 20 and 5,890 < 15,500: ineligible.
         nj_ui_weekly_payable: 0

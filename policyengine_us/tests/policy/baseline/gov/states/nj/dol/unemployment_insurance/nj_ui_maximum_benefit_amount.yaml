@@ -160,7 +160,7 @@
     people:
       claimant:
         nj_ui_base_weeks: 19
-        nj_ui_base_period_wages: 5_000
+        nj_ui_base_period_wages: 5_890
     households:
       household:
         members: [claimant]
@@ -168,5 +168,5 @@
   output:
     people:
       claimant:
-        # 19 < 20 and 5,000 < 15,500: not monetarily eligible.
+        # 5,890 = 19 x 310, but 19 < 20 and 5,890 < 15,500: ineligible.
         nj_ui_maximum_benefit_amount: 0

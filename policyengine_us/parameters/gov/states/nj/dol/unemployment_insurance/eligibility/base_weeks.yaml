@@ -3,10 +3,7 @@ description: New Jersey requires at least this many base weeks in the base year 
 values:
   # N.J.S.A. 43:21-4(e)(4)(A), for benefit years commencing on or after
   # January 7, 2001: "Established at least 20 base weeks as defined in
-  # paragraphs (2) and (3) of subsection (t) of R.S.43:21-19". A base week
-  # under 43:21-19(t)(3) pays at least 20 times the minimum wage in effect on
-  # October 1 of the prior year, rounded up to a dollar ($310 in 2026, $319 in
-  # 2027).
+  # paragraphs (2) and (3) of subsection (t) of R.S.43:21-19".
   2001-01-07: 20
 
 metadata:
