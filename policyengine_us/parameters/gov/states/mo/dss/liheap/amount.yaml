@@ -10,8 +10,8 @@ description: Missouri provides this Energy Assistance amount for the selected fu
 # the fuel to be paid, which may be its electric account (mo_liheap).
 NATURAL_GAS:
   2023-10-01: 326
-# Tank propane. The schedule also pays $177 for cylinder propane, which is not
-# reachable because heating_type has a single propane value.
+# Tank propane. Cylinder propane has its own amount (cylinder_propane_amount),
+# applied when mo_liheap_cylinder_propane is true.
 PROPANE:
   2023-10-01: 495
 ELECTRICITY:

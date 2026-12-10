@@ -1,0 +1,71 @@
+description: North Carolina limits Medicaid parent and caretaker relative income to these monthly MAF dollar standards.
+metadata:
+  propagate_metadata_to_children: true
+  economy: false
+  household: false
+amount:
+  description: North Carolina limits Medicaid parent and caretaker relative income to this monthly MAF dollar standard by household size, before the five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: North Carolina Medicaid parent income limit
+    breakdown:
+      - range(1, 11)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, revised effective April 1, 2018 - MAF-C/N row
+        href: https://medicaid.ncdhhs.gov/documents/medicaid/provider/2018-magi-medicaid-nchc-income-limits/open#page=1
+      - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2020 - MAF-C/N row
+        href: https://medicaid.ncdhhs.gov/documents/county/magi-medicaid-nchc-income-limits/open#page=1
+      - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2022 - MAF-C/N row
+        href: https://policies.ncdhhs.gov/wp-content/uploads/ma-3321.pdf#page=1
+      - title: Medicaid Eligibility chart (updated April 2024) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, sizes 1-5
+        href: https://policies.ncdhhs.gov/wp-content/uploads/MEDICAID-ELIGIBILITY.pdf#page=2
+  # The MAF-C/N row is the same in the April 2018, 2020 and 2022 tables, and
+  # sizes 1-5 are the same in the April 2019 and April 2024 charts. The first
+  # date is the earliest table checked, not enactment.
+  1:
+    2018-04-01: 434
+  2:
+    2018-04-01: 569
+  3:
+    2018-04-01: 667
+  4:
+    2018-04-01: 744
+  5:
+    2018-04-01: 824
+  6:
+    2018-04-01: 901
+  7:
+    2018-04-01: 975
+  8:
+    2018-04-01: 1_036
+  9:
+    2018-04-01: 1_096
+  10:
+    2018-04-01: 1_169
+additional_person:
+  description: North Carolina adds this monthly amount to the parent and caretaker relative MAF standard for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: North Carolina Medicaid parent income limit additional person amount
+    reference:
+      - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, revised effective April 1, 2018 - MAF-C/N row, Add'l column
+        href: https://medicaid.ncdhhs.gov/documents/medicaid/provider/2018-magi-medicaid-nchc-income-limits/open#page=1
+      - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2022 - MAF-C/N row, Add'l column
+        href: https://policies.ncdhhs.gov/wp-content/uploads/ma-3321.pdf#page=1
+  values:
+    2018-04-01: 78
+max_household_size:
+  description: North Carolina lists the parent and caretaker relative MAF standard through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: North Carolina Medicaid parent income limit maximum household size
+    reference:
+      - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2022 - MAF-C/N row
+        href: https://policies.ncdhhs.gov/wp-content/uploads/ma-3321.pdf#page=1
+  values:
+    2018-04-01: 10

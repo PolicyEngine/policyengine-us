@@ -503,7 +503,7 @@
     ssi_countable_resources: 130_000
     state_code: CA
   output:
-    # 26,400 is over the Aged and Disabled FPL limit (138% FPL, 22,024.80) and the
+    # 26,400 is over the Aged and Disabled FPL limit (138% FPL, 22,032) and the
     # SSI and SSP payment level. Limit 600 x 12 = 7,200; 26,400 - 19,500 = 6,900.
     # Assets equal the 130,000 limit.
     is_in_medicaid_medically_needy_category: true

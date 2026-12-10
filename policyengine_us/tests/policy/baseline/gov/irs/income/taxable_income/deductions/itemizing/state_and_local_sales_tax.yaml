@@ -1,0 +1,70 @@
+# Schedule A, line 5a: a filer who elects to deduct sales taxes uses either
+# actual sales taxes paid or the optional sales tax tables plus sales taxes on
+# specified items (sales tax deduction worksheet, line 8 = lines 1 + 6 + 7).
+# 26 U.S.C. 164(b)(5)(A) and (H).
+# https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=3
+# https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=4
+
+- name: Case 1, actual receipts above the table amount.
+  period: 2025
+  input:
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+    actual_state_and_local_sales_tax: 2_000
+  output:
+    # max(1,000 + 200, 2,000).
+    state_and_local_sales_tax: 2_000
+
+- name: Case 2, actual receipts below the table amount.
+  period: 2025
+  input:
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+    actual_state_and_local_sales_tax: 900
+  output:
+    # max(1,000 + 200, 900).
+    state_and_local_sales_tax: 1_200
+
+- name: Case 3, table amount plus sales tax on a car purchase.
+  period: 2025
+  input:
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+    major_purchase_sales_tax: 1_500
+  output:
+    # Worksheet line 8: 1,000 + 200 + 1,500.
+    state_and_local_sales_tax: 2_700
+
+- name: Case 4, major purchases are not added to actual receipts.
+  period: 2025
+  input:
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+    major_purchase_sales_tax: 1_500
+    actual_state_and_local_sales_tax: 3_000
+  output:
+    # max(1,000 + 200 + 1,500, 3,000).
+    state_and_local_sales_tax: 3_000
+
+- name: Case 5, without receipts or major purchases the table amount applies.
+  period: 2025
+  input:
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+  output:
+    state_and_local_sales_tax: 1_200
+
+- name: Case 6, Alabama table amount plus a major purchase.
+  period: 2023
+  input:
+    state_code: AL
+    tax_unit_size: 1
+    state_sales_tax_income_bracket: 1
+    local_sales_tax: 0
+    major_purchase_sales_tax: 1_000
+  output:
+    # 2023 Optional State Sales Tax Table, Alabama, family size 1, first
+    # income row: 365.
+    # https://www.irs.gov/pub/irs-prior/i1040sca--2023.pdf#page=13
+    # Worksheet line 8: 365 + 0 + 1,000.
+    state_and_local_sales_tax: 1_365

@@ -23,6 +23,19 @@ class mt_agi_joint(Variable):
         on_return = person("is_tax_unit_head_or_spouse", period)
         additions = tax_unit.sum(person("mt_additions", period) * on_return)
         subtractions = tax_unit.sum(person("mt_subtractions", period) * on_return)
+        subtraction_list = parameters(period).gov.states.mt.tax.income.subtractions
+        if "mt_tuition_subtraction_person" in subtraction_list.subtractions:
+            # The return's tuition subtraction replaces the per-spouse amounts,
+            # since a joint return caps the spouses' combined contributions
+            # (MCA 15-30-2120(5)(a); before 2025, through the spouses'
+            # election to treat half of the total as made by each spouse).
+            subtractions = (
+                subtractions
+                + tax_unit("mt_tuition_subtraction", period)
+                - tax_unit.sum(
+                    person("mt_tuition_subtraction_person", period) * on_return
+                )
+            )
         # A joint return claims the partial pension, annuity, and IRA income
         # exemption once, reduced by the joint federal AGI.
         subtractions += tax_unit("mt_pension_exemption_joint", period)
