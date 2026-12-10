@@ -1,3 +1,11 @@
+## [2.203.1] - 2026-12-10
+
+### Changed
+
+- Align the agent instructions' source-conflict rule with CONTRIBUTING.md: a regulation is not overridden on statute-first grounds, and one that flatly contradicts its statute goes to the project lead.
+- Restore the note that Alaska's SNAP good-faith exemption window rests on the state FAQ, and what to change if FNS ends it early.
+
+
 ## [2.203.0] - 2026-12-10
 
 ### Added
