@@ -17753,7 +17753,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12126
   state: ruled
-  note: The claimant's source of earnings is not in PolicyEngine's data, so wv_ui_accepted_part_time_wages is a direct input for the weekly wages from the accepted part-time job, defaulting to zero. By default the model applies the §21A-6-11 reduction to all weekly earnings, as the FAQ describes. When a user enters those wages, the model leaves them undeducted if they are below the weekly benefit rate and still deducts other wages and any bonus paid above $60, since §21A-6-1d(g) waives the reduction only "for those wages". part_time_exception_in_effect dates the exception from July 1, 2024 under §21A-6-1d(k); a YEAR run reads it on January 1, so it applies from 2025. DOL's Significant Provisions, July 2026, reads the statute the same way in footnote 9 to West Virginia's $60 earnings disregard ("For part-time employment there is no deduction if wages earned are less than the WBA."). Cases 8, 9, 16 and 17 in wv_ui_weekly_payable.yaml and integration case 3 test the statute's reading.
+  note: The claimant's source of earnings is not in PolicyEngine's data, so wv_ui_accepted_part_time_wages is a direct input for the weekly wages from the accepted part-time job, that job's bonuses for the week included (§21A-1A-28(a) counts bonuses as wages), defaulting to zero. By default the model applies the §21A-6-11 reduction to all weekly earnings, as the FAQ describes. When a user enters those wages, the model leaves them undeducted if they are below the weekly benefit rate and still deducts other wages and any bonus paid for earlier weeks above $60, since §21A-6-1d(g) waives the reduction only "for those wages". part_time_exception_in_effect dates the exception from July 1, 2024 under §21A-6-1d(k); a YEAR run reads it on January 1, so it applies from 2025. DOL's Significant Provisions, July 2026, reads the statute the same way in footnote 9 to West Virginia's $60 earnings disregard ("For part-time employment there is no deduction if wages earned are less than the WBA."). Cases 8, 9, 16, 17 and 20 in wv_ui_weekly_payable.yaml and integration case 3 test the statute's reading.
 - id: us-wv:ui-rate-table-class-1-upper-bound
   program: unemployment-insurance
   years:
@@ -17781,7 +17781,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12126
   state: unreviewed
-  note: Every other class in the enrolled table spans $150 and starts where the previous class ends, which the agency's reading keeps. The rate table follows the agency tables, with class 2 starting at $2,350.
+  note: Apart from class 1, class 226 (us-wv:ui-rate-table-class-226-upper-bound), the "and above" class 254 row (us-wv:ui-rate-table-duplicate-class-254) and the open-ended class 404, each class in the enrolled table spans $150 and starts $150 above the start of the class before it; the agency's reading makes class 1 fit that pattern. The rate table follows the agency tables, with class 2 starting at $2,350.
 - id: us-wv:ui-rate-table-class-226-upper-bound
   program: unemployment-insurance
   years:
@@ -17790,7 +17790,7 @@ candidates:
   question: Do West Virginia base period wages of $36,100.00 to $36,999.99 fall in wage class 226, with a $381 weekly benefit rate, or in the class among 227 to 232 whose $150 range holds them?
   sources:
   - kind: statute
-    citation: W. Va. Code §21A-6-10 benefit table, classes 226 to 233, Enrolled Committee Substitute for SB 841 (2024), PDF page 19
+    citation: W. Va. Code §21A-6-10 benefit table, classes 226 to 233, Enrolled Committee Substitute for SB 841 (2024), PDF pages 19-20
     url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=19
   - kind: guidance
     citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, page 1

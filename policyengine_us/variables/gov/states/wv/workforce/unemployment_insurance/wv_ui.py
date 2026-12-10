@@ -16,11 +16,13 @@ class wv_ui(Variable):
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers. weeks_unemployed counts weeks of total or partial
-    unemployment as §21A-1A-27 defines them, weekly earnings are the same in
-    every such week, and the claim starts from the full maximum benefit
-    amount. A benefit year runs 52 or 53 weeks from the week the claim is
-    effective (§21A-1A-8), so it often spans two calendar years, but no
-    remaining balance, prior payments or waiting week served before
+    unemployment as §21A-1A-27 defines them, including weeks that §21A-6-10
+    post-table (b) (odd jobs, non-payrolled jobs and non-covered work) or
+    §21A-6-1d(g) (accepted part-time employment) pays; weekly earnings are
+    the same in every such week, and the claim starts from the full maximum
+    benefit amount. A benefit year runs 52 or 53 weeks from the week the
+    claim is effective (§21A-1A-8), so it often spans two calendar years,
+    but no remaining balance, prior payments or waiting week served before
     January 1 carries into the year: each year's run subtracts a waiting week
     and caps payments at a fresh maximum. A claim crossing January 1 can
     therefore be paid less (a second waiting week) or more (a second
@@ -71,11 +73,9 @@ class wv_ui(Variable):
     definition_period = YEAR
     defined_for = "wv_ui_monetarily_eligible"
     reference = (
-        # PDF pages 6 (§21A-6-1) and 10 (§21A-6-10)
+        # PDF pages 6 (§21A-6-1), 9 (§21A-6-1d(g)), 10 (§21A-6-10) and 27
+        # (§21A-6-10 post-table (b), (c) and (g), effective July 1, 2024)
         "https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=6",
-        # PDF page 27 (§21A-6-10 post-table (b) and (c), and (g), effective
-        # July 1, 2024)
-        "https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=27",
         "https://code.wvlegislature.gov/21A-6-2/",
         "https://code.wvlegislature.gov/21A-6-13/",
         "https://code.wvlegislature.gov/21A-1A-8/",

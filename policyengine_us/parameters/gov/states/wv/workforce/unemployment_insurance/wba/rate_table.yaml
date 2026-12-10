@@ -2876,10 +2876,10 @@ metadata:
       href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
     - title: W. Va. Code §21A-6-10
       href: https://code.wvlegislature.gov/21A-6-10/
-    - title: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, classes 1-63, 102-164, 203-265 and 304-366
+    # WVUC-B-59 page 1 holds classes 1-63, 102-164, 203-265 and 304-366;
+    # page 2 holds classes 64-101, 165-202, 266-303 and 367-404.
+    - title: "WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table #page 1-2"
       href: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
-    - title: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table continued, classes 64-101, 165-202, 266-303 and 367-404
-      href: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=2
     - title: WV Bureau of Employment Programs, Benefit Table (WorkForce West Virginia, Rev. 5.23)
       href: https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
     - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, effective January 2024, West Virginia row
