@@ -1,0 +1,46 @@
+# SDCL 61-6-1(4) removes one waiting week; § 61-6-8 caps total dollars at MBA.
+- name: Waiting week is unpaid
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 10_000, sd_ui_quarters_with_wages: 2, weeks_unemployed: 1}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # max(1 - 1, 0) = 0 payable weeks.
+        sd_ui: 0
+
+- name: Partial claimant can claim beyond 26 weeks until MBA is exhausted
+  period: 2026
+  input:
+    people:
+      claimant:
+        sd_ui_high_quarter_wages: 5_200
+        sd_ui_base_period_wages: 15_600
+        sd_ui_quarters_with_wages: 2
+        sd_ui_gross_weekly_earnings: 125
+        weeks_unemployed: 35
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # WBA $200; payable = floor(200 - .75 * 100) = $125.
+        # MBA = min(15,600 / 3, 26 * 200) = $5,200.
+        # 34 payable claimed weeks * $125 = $4,250, below MBA despite >26 weeks.
+        sd_ui: 4_250
+
+- name: Maximum benefit amount caps annual benefit
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 15_600, sd_ui_quarters_with_wages: 2, weeks_unemployed: 30}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # 29 paid weeks * $200 = $5,800, capped at MBA = 26 * $200 = $5,200.
+        sd_ui: 5_200

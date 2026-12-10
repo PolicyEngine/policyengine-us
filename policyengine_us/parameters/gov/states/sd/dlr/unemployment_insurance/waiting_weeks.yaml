@@ -1,0 +1,13 @@
+description: South Dakota requires this many unpaid waiting weeks under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 1
+
+metadata:
+  unit: week
+  label: South Dakota UI waiting weeks
+  reference:
+    - title: SDCL § 61-6-1(4)
+      href: https://sdlegislature.gov/api/Statutes/Statute/61-6-1
+    - title: South Dakota DLR Reemployment Assistance Claimant Handbook
+      href: http://web.archive.org/web/20250830030754id_/https://dlr.sd.gov/ra/publications/ra-claimant-handbook.pdf#page=8

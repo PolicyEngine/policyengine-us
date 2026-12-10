@@ -1,0 +1,13 @@
+description: South Dakota limits the maximum benefit amount to this share of base-period wages under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 0.3333333333333333
+
+metadata:
+  unit: /1
+  label: South Dakota UI maximum benefit base-period wage share
+  reference:
+    - title: SDCL § 61-6-8
+      href: https://sdlegislature.gov/api/Statutes/Statute/61-6-8
+    - title: South Dakota DLR Benefit Amount/Wage Requirements
+      href: http://web.archive.org/web/20260814155613/https://dlr.sd.gov/ra/individuals/wage_requirements.aspx/

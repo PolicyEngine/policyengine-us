@@ -1,0 +1,11 @@
+description: South Dakota requires wages in at least this many base-period quarters under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 2
+
+metadata:
+  unit: /1
+  label: South Dakota UI minimum quarters with wages
+  reference:
+    - title: South Dakota DLR Benefit Amount/Wage Requirements
+      href: http://web.archive.org/web/20260814155613/https://dlr.sd.gov/ra/individuals/wage_requirements.aspx/
