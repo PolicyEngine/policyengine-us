@@ -1,0 +1,14 @@
+description: Colorado disregards weekly earnings up to this share of the weekly benefit amount before reducing partial benefits under the Unemployment Insurance program.
+values:
+  2022-05-25: 0.5
+metadata:
+  unit: /1
+  period: week
+  label: Colorado UI partial benefit earnings disregard rate
+  reference:
+    - title: C.R.S. § 8-73-103(1)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1325
+    - title: Colorado Senate Bill 22-234
+      href: https://content.leg.colorado.gov/sites/default/files/2022a_234_signed.pdf#page=3
+    - title: CDLE Eligibility and Work Search Requirements
+      href: https://cdle.nxt-dev.colorado.gov/eligibility-and-work-search-requirements

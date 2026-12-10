@@ -1,0 +1,89 @@
+# C.R.S. §§ 8-73-103(1), 8-73-107(1)(f): disregard half of WBA,
+# subtract earnings exceeding that amount, round down to the dollar,
+# and pay nothing if weekly earnings equal or exceed WBA.
+
+# CDLE Working and Collecting worked example:
+# https://cdle.test.colorado.gov/working-and-collecting
+# WBA = $100; disregard = $100 * 0.5 = $50.
+# Earnings $20 -> full $100; earnings $60 -> $100 - ($60 - $50) = $90;
+# earnings $110 >= WBA -> $0.
+# Additional boundaries: $50 exactly -> $100; $50.50 -> floor($99.50)
+# = $99; $99 -> $51; $100 exactly -> $0.
+- name: Agency example and earnings disregard boundaries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      week1:
+        age: 35
+        co_ui_weekly_benefit_amount: 100
+        co_ui_base_period_wages: 5_000
+        co_ui_gross_weekly_earnings: 20
+      week2:
+        age: 35
+        co_ui_weekly_benefit_amount: 100
+        co_ui_base_period_wages: 5_000
+        co_ui_gross_weekly_earnings: 60
+      week3:
+        age: 35
+        co_ui_weekly_benefit_amount: 100
+        co_ui_base_period_wages: 5_000
+        co_ui_gross_weekly_earnings: 110
+      at_disregard:
+        age: 35
+        co_ui_weekly_benefit_amount: 100
+        co_ui_base_period_wages: 5_000
+        co_ui_gross_weekly_earnings: 50
+      above_disregard:
+        age: 35
+        co_ui_weekly_benefit_amount: 100
+        co_ui_base_period_wages: 5_000
+        co_ui_gross_weekly_earnings: 50.50
+      below_wba:
+        age: 35
+        co_ui_weekly_benefit_amount: 100
+        co_ui_base_period_wages: 5_000
+        co_ui_gross_weekly_earnings: 99
+      at_wba:
+        age: 35
+        co_ui_weekly_benefit_amount: 100
+        co_ui_base_period_wages: 5_000
+        co_ui_gross_weekly_earnings: 100
+    households:
+      week1_household:
+        members: [week1]
+        state_code: CO
+      week2_household:
+        members: [week2]
+        state_code: CO
+      week3_household:
+        members: [week3]
+        state_code: CO
+      disregard_household:
+        members: [at_disregard]
+        state_code: CO
+      above_household:
+        members: [above_disregard]
+        state_code: CO
+      below_wba_household:
+        members: [below_wba]
+        state_code: CO
+      at_wba_household:
+        members: [at_wba]
+        state_code: CO
+  output:
+    people:
+      week1:
+        co_ui_weekly_payable: 100
+      week2:
+        co_ui_weekly_payable: 90
+      week3:
+        co_ui_weekly_payable: 0
+      at_disregard:
+        co_ui_weekly_payable: 100
+      above_disregard:
+        co_ui_weekly_payable: 99
+      below_wba:
+        co_ui_weekly_payable: 51
+      at_wba:
+        co_ui_weekly_payable: 0

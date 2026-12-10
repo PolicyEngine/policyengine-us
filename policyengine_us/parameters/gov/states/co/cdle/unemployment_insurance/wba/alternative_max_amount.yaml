@@ -1,0 +1,23 @@
+description: Colorado limits the alternative weekly benefit amount to this amount under the Unemployment Insurance program.
+values:
+  # 55% of statewide average weekly earnings ($1,534.94).
+  2025-07-01: 844
+  # Statewide average weekly earnings ($1,608.91) effective July 2026.
+  2026-07-01: 884
+metadata:
+  unit: currency-USD
+  period: week
+  label: Colorado UI alternative maximum weekly benefit amount
+  reference:
+    - title: C.R.S. § 8-73-102(2)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1320
+    - title: CDLE 2025 Maximum Benefits Order
+      href: https://assets.ctfassets.net/gau1nv66ynug/1w8ozKyHQf0IpP6UjLjJse/98b43344f57cafc939548827e83835fc/2025_Max_Benefits_Order.pdf#page=2
+    - title: CDLE July 2025 compliance bulletin (2025-26 average weekly wage)
+      href: https://content.govdelivery.com/accounts/CODLE/bulletins/3ea292c
+    - title: CDLE Unemployment Insurance Trust Fund Status Report 2025
+      href: https://spl.cde.state.co.us/artemis/lbeserials/lbe515014internet/lbe5150142025internet.pdf
+    - title: CDLE 2026 Maximum Benefits Order
+      href: https://codwc.box.com/index.php?rm=box_download_shared_file&shared_name=umfzy5opa7i8fmout9l71d6v6wminw1g&file_id=f_2258257463637#page=2
+    - title: CDLE Unemployment Insurance Benefits Estimator
+      href: https://uibestimator.coworkforce.com/
