@@ -462,7 +462,6 @@ def get_hsa_cola_denominator(parameters: ParameterNode) -> float:
     for missing future months. See ``get_hsa_cola`` for the historical fit.
     """
     cpi = parameters.gov.bls.cpi
-    # Candidate: us:hsa-limit-indexing-windows
     ratio_2016 = get_average_for_12_months_ending_march(
         cpi.c_cpi_u, 2016
     ) / get_average_for_12_months_ending_march(cpi.cpi_u, 2016)
@@ -488,9 +487,11 @@ def get_hsa_cola(
     ``get_hsa_cola_denominator``. The March recipe fits 15 of the 18 limits
     the IRS published for 2019 through 2027. The 2019 and 2023 family limits
     and the 2025 self-only limit come out $50 lower. An August window for
-    both 2016 series fits all 18. Both fit Rev. Proc. 2018-18's 2018 limits
-    using the BLS data in ``gov.bls.cpi``. The procedures give amounts, and
-    the model uses those amounts for their published years. ``denominator``
+    both 2016 series fits all 18. Both recipes reconstruct Rev. Proc.
+    2018-18's revised 2018 limits, including $6,850 for family coverage,
+    using the BLS data in ``gov.bls.cpi``. The model encodes the originally
+    published $6,900 family amount as permitted by Rev. Proc. 2018-27.
+    The model uses published amounts for published years. ``denominator``
     lets a caller computing many years pass it once.
     """
     if denominator is None:

@@ -47,14 +47,15 @@
   # From the model's BLS observations and CBO forecasts, the denominator is
   # 157.991667 * (135.617750 / 237.651250) = 90.159317.
   # April–August 2026 total 925.981. Interpolation from 185.739 in August to
-  # 187.2 at mid-2027 adds about 1,304.0609 for September through March.
-  # The average is 185.8368. For 2028, $4,500 * 185.8368 / 90.159317
+  # 187.2 at mid-2027 adds about 1,304.06101 for September through March.
+  # The average is 185.83683. For 2028, $4,500 * 185.83683 / 90.159317
   # is about $9,275.42, rounding to $9,300. Payroll contributions and the addback
   # are $9,000 * $9,300 / $9,000 = $9,300. Wages are $50,000 - $9,300 = $40,700.
   # For 2032, the April–June 2030 interpolated average from 194.9 to 198.8
-  # is 198.3084. The July–March average from 198.8 to 202.7 is 200.2558.
-  # The weighted average (3 * 198.3084 + 9 * 200.2558) / 12 = 199.76895.
-  # $4,500 * 199.76895 / 90.159317 = $9,970.80, rounding to $9,950.
+  # is about 198.3084441. The July–March average from 198.8 to 202.7 is
+  # about 200.2553778. The weighted average (3 * 198.3084441 + 9 *
+  # 200.2553778) / 12 is about 199.768644.
+  # $4,500 * 199.768644 / 90.159317 = $9,970.78, rounding to $9,950.
   # Payroll contributions and the addback are $9,000 * $9,950 / $9,000 = $9,950.
   period: 2028
   absolute_error_margin: 0.01

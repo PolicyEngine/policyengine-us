@@ -924,6 +924,9 @@ def test_hsa_limit_indexing_candidate_records_the_march_ruling():
     candidate = next(item for item in _candidates() if item["id"] == global_id)
     assert candidate["state"] == "ruled"
     assert candidate["pe_us"]["follows"] == "statute"
+    # The first register pin uses cites_entry: false and checks the file text.
+    implementation = REPO_ROOT / "policyengine_us/parameters/uprating_extensions.py"
+    assert global_id not in implementation.read_text(encoding="utf-8")
 
 
 def test_co_amt_capture_preserves_the_instruction_and_page_context():
