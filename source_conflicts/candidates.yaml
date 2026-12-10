@@ -10360,6 +10360,38 @@ candidates:
   state: unreviewed
   note: PE-US follows state rules from October 1, 2017; obtain historical versions because the supplied manual is
     a 2026 revision.
+- id: us-nc:ui-regular-duration-above-12-weeks
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a North Carolina claimant get more than 12 weeks of regular benefits when the average statewide unemployment
+    rate exceeds 5.5%, as the G.S. 96-14.3(a) schedule provides, although the DES FAQ says only federal Extended Benefits
+    can raise the 12-week maximum?
+  sources:
+  - kind: statute
+    citation: N.C. Gen. Stat. § 96-14.3(a), duration schedule
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.3.html
+  - kind: guidance
+    citation: North Carolina DES, Unemployment Benefits FAQs, answer on exhausted benefits
+    url: https://www.des.nc.gov/need-help/faqs/ui
+  readings:
+    statute: The number of weeks "depends on the seasonal adjusted statewide unemployment rate". The schedule gives 12 weeks
+      at "Less than or equal to 5.5%", one more week for each half-point band above that, and 20 weeks at "Greater than 9%".
+    other: The FAQ says "In North Carolina, the maximum number of weeks you can get benefits is 12 weeks. This number can increase
+      only if the unemployment rate is high enough to activate the federal Extended Benefits program."
+  example: At a 6.2% average rate, a claimant with a $350 weekly benefit gets 14 weeks and $4,900 under the statute, or 12
+    weeks and $4,200 under the FAQ.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nc/des/unemployment_insurance/duration/weeks.yaml
+    - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12111
+  state: ruled
+  note: PE-US applies the statutory schedule. The rates in the code for claims filed from January 2026, July 2026 and January
+    2027 (3.7%, 3.7667% and 3.5%) all give 12 weeks, so the readings agree until the average rate exceeds 5.5%.
 - id: us-nd:liheap-child-earnings-exclusion
   program: liheap
   years:
