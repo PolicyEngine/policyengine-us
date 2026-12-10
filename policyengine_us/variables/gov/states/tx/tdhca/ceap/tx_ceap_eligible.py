@@ -8,7 +8,9 @@ class tx_ceap_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.TX
     reference = (
-        "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=9",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap94-subchapII-sec8624.pdf#page=1",
+        # FY 2024 State Plan, PDF pages 7 and 9.
+        "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=7",
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/docs/25-LIHEAP-Plan-DRAFT_0.pdf",
         "https://liheapch.acf.gov/docs/2026/state-plans/TX_Plan_2026.pdf#page=9",
         "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=9",
@@ -36,7 +38,15 @@ class tx_ceap_eligible(Variable):
         # Categorical eligibility per 42 USC 8624(b)(2)(A)
         # and FY 2024 State Plan Section 1.4
         tanf = spm_unit("is_tanf_enrolled", period.first_month)
-        snap = spm_unit("is_snap_eligible", period)
+        # Annual CEAP counts SNAP payments or reported receipt during the year.
+        snap_payment = spm_unit("snap", period, options=[ADD]) > 0
+        snap_reported = np.any(
+            [
+                spm_unit("receives_snap", month)
+                for month in period.get_subperiods(MONTH)
+            ],
+            axis=0,
+        )
         # SSI categorical eligibility means receipt of SSI payments, so use
         # the computed benefit or the reported-receipt flag. is_ssi_eligible
         # omits the SSI income test and would qualify high-income households.
@@ -53,6 +63,6 @@ class tx_ceap_eligible(Variable):
         reported_any_month = np.any(monthly_receipt, axis=0)
         receives_ssi = (add(person, period, ["ssi"]) > 0) | reported_any_month
         ssi = spm_unit.any(receives_ssi)
-        categorically_eligible = tanf | snap | ssi
+        categorically_eligible = tanf | snap_payment | snap_reported | ssi
 
         return income_eligible | categorically_eligible
