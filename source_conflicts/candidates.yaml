@@ -10617,6 +10617,73 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the specific unit-size rule. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ne:ui-wba-rounding-order
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Nebraska round a claimant's weekly benefit amount down to an even dollar after halving the average
+    weekly wage, or halve the average weekly wage after rounding it down to an even dollar?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 48-624(1) and (2)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=48-624
+  - kind: guidance
+    citation: Nebraska Department of Labor, How Are Benefit Amounts Calculated?
+    url: https://dol.nebraska.gov/UIBenefits/UIBenefitsOverview/BenefitAmounts
+  readings:
+    statute: 'Section 48-624(1) sets the weekly benefit amount at "one-half of his or her average weekly wage rounded
+      down to the nearest even whole dollar amount", and (2) sets the average weekly wage at high quarter wages divided
+      by thirteen. Read with "rounded down" attached to the average weekly wage, the benefit is half of that wage after
+      it is rounded down to an even dollar, a whole dollar that can be odd.'
+    other: 'NDOL divides high quarter wages "by 13 - then divided by 2 and rounded down to the next even dollar
+      amount", so the rounding follows the halving and the weekly benefit amount is always an even dollar.'
+  example: High quarter wages of $1,850 give an average weekly wage of $142.31. NDOL's order pays $70 a week ($71.15
+    rounded down to an even dollar); rounding the average weekly wage first pays $71 (half of $142).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ne/dol/unemployment_insurance/ne_ui_weekly_benefit_amount.py
+    prs: []
+  state: ruled
+  note: The statute's words allow either reading, and the canons do not settle which amount "rounded down" modifies,
+    so the model follows the administering agency's reading. The case "Minimum eligible high-quarter wages produce
+    $70" in ne_ui_weekly_benefit_amount.yaml pins it.
+- id: us-ne:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Can a Nebraska claimant paid partial benefits draw regular benefits for more than 26 weeks in a benefit
+    year, until the maximum benefit amount runs out, or do benefits stop after 26 weeks?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 48-626(1) and (3)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=48-626
+  - kind: guidance
+    citation: Nebraska Department of Labor, Payment Information frequently asked questions
+    url: https://dol.nebraska.gov/UIBenefits/Claims/FAQ/PaymentInformation
+  readings:
+    statute: 'Section 48-626(3) entitles an eligible individual during any benefit year to "a total amount of benefits
+      equal to whichever is the lesser of (a) twenty-six times his or her weekly benefit amount or (b) one-third of his
+      or her wages in the employment of each employer per calendar quarter of his or her base period"; (1) says the
+      same for benefit years beginning before July 21, 2022. The limit is a dollar total and sets no number of weeks,
+      so a claimant whose earnings reduce the weekly payment can draw for more than 26 weeks until that total runs out.'
+    other: 'NDOL''s payment FAQ says "You may be eligible for up to 26 weeks of benefits during a 12-month period that
+      begins with your claim''s effective date."'
+  example: In 2026 a claimant with a $200 weekly benefit amount, four $5,200 base period quarters and $150 of weekly
+    earnings is paid $100 a week against a $5,200 maximum benefit amount. Over 40 claimed weeks (39 paid after the
+    waiting week) the statute's dollar limit pays $3,900; a 26-week limit pays $2,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/dol/unemployment_insurance/ne_ui.py
+    prs: []
+  state: ruled
+  note: Statute first. The model caps total benefits at the maximum benefit amount and sets no week limit; the case
+    "Partial claimant beyond 26 weeks is capped only by dollar MBA" in ne_ui.yaml pins it. NDOL's benefit amount page
+    states the total as the statute does ("26 times your weekly benefit amount, or one - third of your total base
+    period wages, whichever is less"). The model does not end the benefit year after 12 months.
 
 - id: us-nh:fanf-resource-limit-equality
   program: tanf

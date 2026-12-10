@@ -14,6 +14,10 @@ class ne_ui(Variable):
 
     Microsimulation limitation: the wage and weekly-earnings inputs default
     to zero and are not imputed, so this program is inert in dataset runs.
+
+    Coverage starts in 2025: the maximum weekly benefit amount and minimum
+    base period wages hold values only from 2025 on, so earlier years have
+    no parameter values.
     """
 
     value_type = float
