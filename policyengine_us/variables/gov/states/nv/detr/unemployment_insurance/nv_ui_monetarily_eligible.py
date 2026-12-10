@@ -5,13 +5,14 @@ from policyengine_us.model_api import *
 
 def _cent_range(amount):
     """Lowest and highest whole cents that float32 stores as this amount,
-    or the cents on either side when it stores no whole cent as it.
+    or the nearest cent when it stores no whole cent as it.
 
-    PolicyEngine Core stores every float variable as float32. Rounding a
-    float32 wage to the cent recovers its exact cents below $131,072, but
-    above that float32 cannot always tell adjacent cents apart: it stores both
-    $150,000.23 and $150,000.24 as $150,000.234375. Below $131,072 the range
-    holds one amount, the exact cents.
+    PolicyEngine Core stores every float variable as float32. For a whole-cent
+    amount entered directly, the range holds exactly that amount below
+    $131,072. Above $131,072 float32 cannot always tell adjacent cents apart:
+    it stores both $150,000.23 and $150,000.24 as $150,000.234375, and the
+    range holds both. An amount that is not a whole cent, such as imputed
+    microdata or a total summed in float32, is read as its nearest cent.
     """
     stored = np.asarray(amount, dtype=np.float32)
     below = np.nextafter(stored, np.float32(-np.inf)).astype(np.float64)
@@ -26,10 +27,11 @@ def _cent_range(amount):
     low = np.where((low / 100).astype(np.float32) != stored, low + 1, low)
     high = np.where((high / 100).astype(np.float32) != stored, high - 1, high)
     # When float32 stores no whole cent as this value (an amount between two
-    # cents, such as $31,000.004), the range is the cents on either side.
+    # cents, such as $31,000.004), read it as its nearest cent.
     between = low > high
-    low = np.where(between, np.floor(exact * 100), low)
-    high = np.where(between, np.ceil(exact * 100), high)
+    nearest = np.round(exact * 100)
+    low = np.where(between, nearest, low)
+    high = np.where(between, nearest, high)
     return low.astype(np.int64), high.astype(np.int64)
 
 
@@ -64,11 +66,14 @@ class nv_ui_monetarily_eligible(Variable):
     either monetary test receive a $16 weekly benefit amount under
     NRS 612.340(1).
 
-    Wages are compared in whole cents. Above $131,072, float32 storage cannot
-    always tell adjacent cents apart, so each wage stands for the range of
-    cents float32 stores as its value, and the test passes when a compatible
-    pair of cent amounts meets the 1 1/2 times line. A claimant within a cent
-    or two of the line at those wage levels can therefore pass.
+    Wages are compared in whole cents. Enter each wage total directly in
+    dollars and cents: a total summed in float32 before it is entered can be
+    a cent off, which the model cannot detect, and an amount that is not a
+    whole cent is read as its nearest cent. Above $131,072, float32 storage
+    cannot always tell adjacent cents apart, so each wage stands for the range
+    of cents float32 stores as its value, and the test passes when a
+    compatible pair of cent amounts meets the 1 1/2 times line. A claimant
+    within a cent or two of the line at those wage levels can therefore pass.
 
     The model computes this only for people in Nevada households. A claim
     filed from another state against Nevada wages (an interstate claim with
