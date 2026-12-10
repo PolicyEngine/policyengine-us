@@ -1,0 +1,16 @@
+description: Maryland sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  2012-03-04: 50
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Maryland UI minimum weekly benefit amount
+  reference:
+    - title: Md. Code, Labor and Employment § 8-803(b), line 1
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+    - title: "Maryland Department of Labor, Unemployment Insurance in Maryland: A Guide to Reemployment"
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=17
+    - title: "2010 Md. Laws ch. 2, §§ 4 and 12 #page 11,25"
+      href: https://mgaleg.maryland.gov/2010rs/chapters_noln/ch_2_sb0107t.pdf#page=11
