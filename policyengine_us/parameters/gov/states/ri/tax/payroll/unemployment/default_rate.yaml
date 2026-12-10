@@ -1,7 +1,7 @@
 description: Rhode Island assigns new employers this unemployment insurance contribution rate, which excludes the Job Development Fund assessment and adjustment.
 values:
   2015-01-01: 0.0274
-  # Candidate: us-ri:ui-2016-new-employer-rate
+  # The Rhode Island Division of Taxation published 2.27% for 2016.
   2016-01-01: 0.0227
   2017-01-01: 0.0183
   2018-01-01: 0.015
