@@ -45,3 +45,20 @@
     spm_unit_size: 2
   output:
     dc_ccsp_first_child_copay: 9.8
+
+- name: First-child part-time care costs $7.30 per day in the 351–360% band.
+  period: 2024-11
+  absolute_error_margin: 0.001
+  input:
+    state_code:
+      2024: DC
+    spm_unit_size:
+      2024: 2
+    dc_ccsp_countable_income: 73_000 / 12
+    childcare_attending_days_per_month:
+      2024: 1
+    dc_ccsp_is_youngest_child: true
+    dc_ccsp_is_full_time: false
+  output:
+    # Sliding Fee Scale p. 2: 1 day × $7.30 = $7.30.
+    dc_ccsp_first_child_copay: 7.30
