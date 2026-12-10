@@ -1,0 +1,1 @@
+Apply South Dakota Child Care Assistance's March poverty guideline and October state median income updates. Use the annual income ceiling before the copayment disregard. Preserve assigned fees during certification and cap graduated phase-out copayments below 2% of gross family income at redetermination.
