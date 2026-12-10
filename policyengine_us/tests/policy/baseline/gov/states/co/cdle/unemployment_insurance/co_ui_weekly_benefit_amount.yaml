@@ -168,6 +168,49 @@
       alternative:
         co_ui_weekly_benefit_amount: 884
 
+# Claims established January-June 2025 use the maxima in force since
+# July 1, 2024 ($1,471.34 average weekly earnings): standard $735,
+# alternative $809. floor(0.6 * 40,000 / 26) = $923 -> $735; the
+# alternative $45,000 / 104 floors to $432, lower than standard.
+# floor(0.6 * 50,000 / 26) = $1,153 -> $735; $100,000 / 104 floors to
+# $961, capped at $809. A July 2025 claim uses the $844 alternative cap.
+- name: Claims before July 2025 use the July 2024 maximum amounts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      standard:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_base_period_wages: 45_000
+      alternative:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_base_period_wages: 100_000
+      july_alternative:
+        age: 35
+        co_ui_claim_start_month: 7
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_base_period_wages: 100_000
+    households:
+      standard_household:
+        members: [standard]
+        state_code: CO
+      alternative_household:
+        members: [alternative]
+        state_code: CO
+      july_household:
+        members: [july_alternative]
+        state_code: CO
+  output:
+    people:
+      standard:
+        co_ui_weekly_benefit_amount: 735
+      alternative:
+        co_ui_weekly_benefit_amount: 809
+      july_alternative:
+        co_ui_weekly_benefit_amount: 844
+
 # For quarter wages $8,000, $1,000, $9,000, $2,000 the highest two
 # quarters are separated. The highest consecutive sum is $11,000,
 # not $17,000; floor(0.6 * $11,000 / 26) = $253.

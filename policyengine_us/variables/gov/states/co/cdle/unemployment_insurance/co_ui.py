@@ -19,6 +19,9 @@ class co_ui(Variable):
     The model represents one benefit year, with constant weekly earnings
     and the claim beginning in the modeled year; it does not track
     individual claim weeks or claims established in prior years.
+    Weekly benefit maxima start July 1, 2024, so benefit years beginning
+    earlier are not supported; for claims established before the waiting
+    week's repeal, the model does not deduct the waiting week.
 
     Microsim limitation: the wage inputs feeding this program default to
     zero and are not imputed in the national dataset, so the program is

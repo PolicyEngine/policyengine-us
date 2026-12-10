@@ -3,7 +3,7 @@
 # and pay nothing if weekly earnings equal or exceed WBA.
 
 # CDLE Working and Collecting worked example:
-# https://cdle.test.colorado.gov/working-and-collecting
+# https://cdle.colorado.gov/working-and-collecting
 # WBA = $100; disregard = $100 * 0.5 = $50.
 # Earnings $20 -> full $100; earnings $60 -> $100 - ($60 - $50) = $90;
 # earnings $110 >= WBA -> $0.

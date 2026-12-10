@@ -140,3 +140,40 @@
         co_ui_maximum_benefit_amount: 7_314.6667
       july:
         co_ui_maximum_benefit_amount: 7_661.3333
+
+# A June 2025 claim uses the maxima in force since July 1, 2024. For
+# $40,000 in one quarter the first formula floors to $923 and is capped
+# at $735; floor($40,000 / 104) = $384 is lower. Wage credit cap
+# = 26 * $809 = $21,034; MBA = $21,034 / 3 = $7,011.3333 (below
+# 26 * $735 = $19,110). A July 2025 claim uses the $844 maximum:
+# 26 * $844 = $21,944; MBA = $21,944 / 3 = $7,314.6667.
+- name: Credit cap before and after July 1 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      june:
+        age: 35
+        co_ui_claim_start_month: 6
+        co_ui_base_period_wages: 40_000
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_high_quarter_wages: 40_000
+      july:
+        age: 35
+        co_ui_claim_start_month: 7
+        co_ui_base_period_wages: 40_000
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_high_quarter_wages: 40_000
+    households:
+      june_household:
+        members: [june]
+        state_code: CO
+      july_household:
+        members: [july]
+        state_code: CO
+  output:
+    people:
+      june:
+        co_ui_maximum_benefit_amount: 7_011.3333
+      july:
+        co_ui_maximum_benefit_amount: 7_314.6667
