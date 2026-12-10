@@ -1,0 +1,29 @@
+description: Tennessee determines this seasonally adjusted statewide unemployment rate to set maximum benefit duration under the Unemployment Insurance program.
+# § 50-7-301(d)(4) calls for a biannual determination using US DOL's
+# seasonally adjusted rate but does not specify observation or effective dates.
+# The agency's exact determinations could not be verified. As a 2026 proxy,
+# use the latest BLS-published rate available at the start of each calendar
+# half-year. The actual 2026 maximum duration is 12 weeks, the same bracket
+# as these rates.
+values:
+  # September 2025, published December 11, 2025 (government shutdown delay).
+  2026-01-01: 0.036
+  # May 2026, published in June 2026.
+  2026-07-01: 0.036
+metadata:
+  unit: /1
+  period: year
+  label: Tennessee UI seasonally adjusted unemployment rate proxy
+  reference:
+    - title: Tenn. Code Ann. § 50-7-301(d)(4)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+    - title: Tennessee Department of Labor and Workforce Development, Employment Security
+      href: https://www.tn.gov/workforce/divisions/employmentsecurity.html
+    - title: Tennessee Department of Labor and Workforce Development, September 2025 unemployment rate (December 11, 2025)
+      href: https://comptroller.aem.tn.extglb.tn.gov/workforce/general-resources/news/2025/12/11/tennessee-unemployment-rate-holds-steady-in-september.html
+    - title: Tennessee Department of Labor and Workforce Development, May 2026 unemployment rate (June 18, 2026)
+      href: https://www.tn.gov/workforce/general-resources/news/2026/6/18/statewide-unemployment-holds-firm-for-fourth-straight-month.html
+    - title: US Bureau of Labor Statistics, September 2025 seasonally adjusted unemployment rates (December 17, 2025)
+      href: https://www.bls.gov/opub/ted/2025/18-states-had-unemployment-rate-increases-from-september-2024-to-september-2025.htm
+    - title: US Bureau of Labor Statistics, May 2026 seasonally adjusted unemployment rates (June 29, 2026)
+      href: https://www.bls.gov/opub/ted/2026/unemployment-rates-were-lower-in-6-states-over-the-year-ended-may-2026.htm

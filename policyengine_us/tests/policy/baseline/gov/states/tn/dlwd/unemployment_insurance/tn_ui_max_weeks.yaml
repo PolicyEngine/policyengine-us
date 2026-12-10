@@ -1,0 +1,58 @@
+# Tenn. Code Ann. § 50-7-301(d)(2), (4). Test the minimum, incomplete
+# increment, completed increment and cap with four distinct parameter overrides.
+# Published rates have one decimal percentage point precision.
+# At 5.5%, no additional weeks apply: 12 + 0 = 12.
+- name: Rate exactly at 5.5 percent retains 12 weeks
+  period: 2026
+  input:
+    state_code: TN
+    gov.states.tn.dlwd.unemployment_insurance.duration.state_unemployment_rate: 0.055
+  output:
+    tn_ui_max_weeks: 12
+
+# 5.9% has not completed a full 0.5-point increment above 5.5%: 12.
+- name: Rate at 5.9 percent does not complete the first increment
+  period: 2026
+  input:
+    state_code: TN
+    gov.states.tn.dlwd.unemployment_insurance.duration.state_unemployment_rate: 0.059
+  output:
+    tn_ui_max_weeks: 12
+
+# (6.0 - 5.5) / 0.5 = 1; 12 + 1 = 13 weeks.
+- name: Rate exactly at 6 percent gets 13 weeks
+  period: 2026
+  input:
+    state_code: TN
+    gov.states.tn.dlwd.unemployment_insurance.duration.state_unemployment_rate: 0.06
+  output:
+    tn_ui_max_weeks: 13
+
+# The explicit cap tier applies when the rate exceeds 9.0%.
+- name: Rate at 9.1 percent reaches the 20-week cap
+  period: 2026
+  input:
+    state_code: TN
+    gov.states.tn.dlwd.unemployment_insurance.duration.state_unemployment_rate: 0.091
+  output:
+    tn_ui_max_weeks: 20
+
+# September 2025 and May 2026 BLS published rates were both 3.6% <= 5.5%.
+- name: Claims starting either calendar half receive 12 weeks in 2026
+  period: 2026
+  input:
+    people:
+      first_half_claimant:
+        tn_ui_claim_start_month: 6
+      second_half_claimant:
+        tn_ui_claim_start_month: 7
+    households:
+      household:
+        members: [first_half_claimant, second_half_claimant]
+        state_code: TN
+  output:
+    people:
+      first_half_claimant:
+        tn_ui_max_weeks: 12
+      second_half_claimant:
+        tn_ui_max_weeks: 12

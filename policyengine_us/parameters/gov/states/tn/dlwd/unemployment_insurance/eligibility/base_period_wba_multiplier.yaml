@@ -1,0 +1,16 @@
+description: Tennessee requires base period wages to equal or exceed this multiple of the weekly benefit amount for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  2023-12-01: 40
+
+metadata:
+  unit: /1
+  period: year
+  label: Tennessee UI base period wages multiplier
+  reference:
+    - title: Tenn. Code Ann. § 50-7-301(d)(3)(B)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+    - title: Tennessee Department of Labor and Workforce Development - Do I Qualify?
+      href: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
+    - title: 2021 Senate Amendment SA0415 to HB1039
+      href: https://capitol.tn.gov/Bills/112/Amend/SA0415.pdf#page=12

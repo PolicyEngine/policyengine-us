@@ -1,0 +1,56 @@
+description: Tennessee provides this maximum number of weeks of regular benefits based on the state's average unemployment rate under the Unemployment Insurance program.
+
+# Each completed 0.5-percentage-point increment above 5.5% adds one week.
+# The separate cap above 9.0% starts at 9.1% because BLS reports rates
+# to one decimal place in percentage points.
+brackets:
+  - threshold:
+      2023-12-01: 0
+    amount:
+      2023-12-01: 12
+  - threshold:
+      2023-12-01: 0.06
+    amount:
+      2023-12-01: 13
+  - threshold:
+      2023-12-01: 0.065
+    amount:
+      2023-12-01: 14
+  - threshold:
+      2023-12-01: 0.07
+    amount:
+      2023-12-01: 15
+  - threshold:
+      2023-12-01: 0.075
+    amount:
+      2023-12-01: 16
+  - threshold:
+      2023-12-01: 0.08
+    amount:
+      2023-12-01: 17
+  - threshold:
+      2023-12-01: 0.085
+    amount:
+      2023-12-01: 18
+  - threshold:
+      2023-12-01: 0.09
+    amount:
+      2023-12-01: 19
+  - threshold:
+      2023-12-01: 0.091
+    amount:
+      2023-12-01: 20
+
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Tennessee UI maximum weeks by unemployment rate
+  reference:
+    - title: Tenn. Code Ann. § 50-7-301(d)(2)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+    - title: Tennessee Department of Labor and Workforce Development, Apply for Benefits
+      href: https://www.tn.gov/workforce/unemployment/apply-for-benefits.html
+    - title: Tennessee Department of Labor and Workforce Development, Employment Security
+      href: https://www.tn.gov/workforce/divisions/employmentsecurity.html
