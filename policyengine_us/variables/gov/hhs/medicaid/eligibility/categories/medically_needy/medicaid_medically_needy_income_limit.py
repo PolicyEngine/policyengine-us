@@ -1,4 +1,3 @@
-from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
@@ -28,7 +27,10 @@ class medicaid_medically_needy_income_limit(Variable):
         dollar_limit = where(uses_couple_limit, p.couple[state], p.individual[state])
         unit_size = where(uses_couple_limit, 2, 1)
         in_michigan = state == "MI"
-        if in_michigan.any() and period.start >= instant("2024-12-01"):
+        # MDHHS RFT 210 makes the new standard effective December 1, 2024.
+        # An annual period reads the value in effect on January 1, so this
+        # rule first applies in 2025; the model does not prorate annual limits.
+        if in_michigan.any() and p.mi.in_effect:
             county = person.household("county_str", period)
             shelter_areas = p.mi.shelter_areas
             areas = [shelter_areas[area] for area in shelter_areas]

@@ -655,6 +655,23 @@
       2025: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_004]
       2026: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_400]
 
+- name: Michigan annual limit applies the December 2024 rule starting in 2025.
+  period: 2025
+  input:
+    people:
+      person: {age: 70}
+    households:
+      household:
+        members: [person]
+        state_code: {2024: MI, 2025: MI}
+        county: {2024: ALGER_COUNTY_MI, 2025: ALGER_COUNTY_MI}
+  output:
+    # The annual variable reads parameters on January 1 without proration.
+    # Thus 2024 uses $1,012 monthly, while 2025 uses the $363 FIP floor.
+    medicaid_medically_needy_income_limit:
+      2024: 12_144
+      2025: 4_356
+
 - name: Michigan married applicants use the two-person shelter-area limit and FIP floor.
   period: 2026
   input:
