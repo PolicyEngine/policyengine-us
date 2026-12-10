@@ -7,8 +7,17 @@ class ok_tanf_dependent_care_deduction(Variable):
     label = "Oklahoma TANF dependent care deduction"
     unit = USD
     definition_period = MONTH
-    # PDF pages 565-566
-    reference = "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=565"
+    documentation = (
+        "Child care for excluded assistance unit members is not deductible. "
+        "With only unit-level net expenses, the model uses the share of "
+        "pre-subsidy expenses attributed to included members; without any "
+        "such attribution, it uses the aggregate net expense."
+    )
+    reference = (
+        # PDF pages 565-566
+        "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=565",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=45",
+    )
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
@@ -35,6 +44,18 @@ class ok_tanf_dependent_care_deduction(Variable):
         # Cap at actual care expenses.
         childcare_expenses = spm_unit("childcare_expenses", period)
         # OAC 340:10-3-57(h)(1) prohibits diverting income to nonmembers.
+        person_childcare_expenses = person("pre_subsidy_childcare_expenses", period)
+        total_childcare_expenses = spm_unit.sum(person_childcare_expenses)
+        included_childcare_expenses = spm_unit.sum(person_childcare_expenses * member)
+        # Subsidies are modeled at the SPM-unit level. Apportion net expenses
+        # using pre-subsidy shares, retaining unattributed aggregate inputs.
+        included_share = np.divide(
+            included_childcare_expenses,
+            total_childcare_expenses,
+            out=np.ones_like(total_childcare_expenses),
+            where=total_childcare_expenses > 0,
+        )
+        childcare_expenses = childcare_expenses * included_share
         adult_care_expenses = spm_unit.sum(
             person("care_expenses", period) * member * incapacitated_adult
         )
