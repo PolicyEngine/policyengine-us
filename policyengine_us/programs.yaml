@@ -2490,17 +2490,6 @@ programs:
     variable: dc_gac
     parameter_prefix: gov.states.dc.dhc.gac
 
-  - id: ga_ui
-    name: Georgia UI
-    full_name: Georgia Unemployment Insurance
-    category: Benefits
-    agency: Georgia Department of Labor
-    status: partial
-    coverage: GA
-    variable: ga_ui
-    parameter_prefix: gov.states.ga.dol.unemployment_insurance
-    verified_years: "2026"
-
   - id: md_premium_assistance
     name: Maryland Premium Assistance
     full_name: Maryland State-Based Health Insurance Subsidies Program
