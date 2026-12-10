@@ -22561,6 +22561,71 @@ candidates:
     POMS SI 01310.140 A lists only the couple's children and is not followed. The code finds a sibling through a parent
     id the claimant and the child share, and a step-sibling when the claimant's parent and that parent's spouse both
     live in the household. It applies this scope in every year; the 1987 final rule is the earliest text checked.
+- id: us:ssi-state-supplement-section-1619a-recipients
+  program: ssi-state-supplement
+  years:
+    from: 2025
+    type: calendar
+  question: Do Florida's Optional State Supplementation, Maryland's Public Assistance to Adults, Ohio's Residential
+    State Supplement and Louisiana's Optional State Supplement cover a person who is SSI disabled only through section
+    1619(a), as each state's own rule reads, or exclude that person, as POMS SI 02302.010 B.2.b lists these states?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382h(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1382h#a_1
+  - kind: regulation
+    citation: 20 CFR 416.261
+    url: https://www.law.cornell.edu/cfr/text/20/416.261
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-2.033(1)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-2-033
+  - kind: regulation
+    citation: COMAR 07.03.07.03(A)(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/07.03.07.03
+  - kind: regulation
+    citation: OAC 5160:1-5-01(A), (C)(1) and (E)(4)(a)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01
+  - kind: manual
+    citation: Louisiana Medicaid Eligibility Manual J-300 (J-0000, page 2 of 4, reissued July 21, 2025)
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/J-0000.pdf#page=2
+  - kind: manual
+    citation: POMS SI 02302.010 B.2.b
+    url: https://secure.ssa.gov/poms.nsf/lnx/0502302010#b
+  readings:
+    statute: 'Section 1382h(a)(1) pays a section 1619(a) benefit "in lieu of" regular SSI and treats the person as
+      "receiving supplemental security income benefits" for title XIX, and 20 CFR 416.261 makes a supplement SSA
+      administers optional for the State. Each state''s own rule reaches the group. Florida''s 65A-2.033(1) covers a
+      person "eligible for and receiving a check from the Supplemental Security Income (SSI) Program". Maryland''s
+      07.03.07.03(A)(2) covers a person who "Is receiving a federal benefit for age, blindness, or disability". Ohio''s
+      5160:1-5-01 pays aged, blind or disabled adults "who are eligible for medical assistance" and makes SSI
+      "countable income in the RSS program", not a condition. Louisiana''s J-300 lists the people the payment "is not
+      available to" and does not name section 1619(a) recipients.'
+    other: 'POMS SI 02302.010 B.2 says States "have the option of making supplementary payments to individuals eligible
+      under section 1619(a)", and B.2.b lists "States not supplementing 1619(a) payments": Arkansas, Florida,
+      Louisiana, Maryland, Mississippi, Montana, Nevada and Ohio.'
+  example: 'A disabled 40-year-old continuing recipient earns $1,800 a month, so countable earned income is ($1,800 -
+    $20 - $65) / 2 = $857.50. In a Florida Redesign assisted living facility in January 2025, SSI is $967 - $857.50 =
+    $109.50, and OSS is $991.40 + $160 - $857.50 = $293.90, capped at $184.40, under the rule and $0 under POMS. In a
+    Maryland CARE Home Level B, PAA is $875 + $102 - ($857.50 + $109.50) = $10 under COMAR and $0 under POMS. In Ohio
+    in January 2026, SSI is $994 - $857.50 = $136.50 and RSS is $1,600 + $200 - ($857.50 + $136.50) = $806 under the
+    rules and $0 under POMS. In Louisiana the payment is $0 either way, because countable income exceeds the personal
+    care needs allowance.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/oss/fl_oss_eligible.py
+    - policyengine_us/variables/gov/states/md/dhs/fia/paa/md_paa_eligible.py
+    - policyengine_us/variables/gov/states/oh/dbh/rss/oh_rss_eligible.py
+    - policyengine_us/variables/gov/states/la/hhs/oss/la_oss_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11782
+  state: ruled
+  note: 'PE-US follows each state''s own rule and does not apply the POMS list to these state-administered programs;
+    fl_oss_eligible.yaml Case 8, md_paa_eligible.yaml Case 19, oh_rss.yaml Case 24 and la_oss_eligible.yaml Case 9
+    pin it. Montana keeps the exclusion, because SSA administers its supplement and POMS SI DEN01415.010 B.1 says
+    "Montana does not supplement 1619(a) benefits". Nevada pays no supplement to disabled recipients, and Arkansas
+    and Mississippi have no supplement in the model. Ruled in review, 2026-12-09:
+    https://github.com/PolicyEngine/policyengine-us/pull/11782#pullrequestreview-6265984945'
 - id: us:standard-plan-minimum-consolidated
   program: student-loans
   years:
