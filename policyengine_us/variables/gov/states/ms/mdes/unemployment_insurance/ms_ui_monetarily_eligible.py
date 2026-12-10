@@ -13,8 +13,8 @@ class ms_ui_monetarily_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.MS
     reference = (
+        # PDF pages 84, 88
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=84",
-        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88",
         "https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/",
     )
 

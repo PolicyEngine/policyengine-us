@@ -1,7 +1,8 @@
 # Tests for the Mississippi UI weekly payable amount (Miss. Code Ann. § 71-5-505(1)).
 # Payable = floor(max(WBA - max(gross weekly earnings - $40, 0), 0)).
-# The payment reaches $0 when earnings reach WBA + $40, the part-total
-# unemployment limit in MDES Regulation 313.00.
+# Wages of WBA + $40 or more fail the § 71-5-11 Q(1) unemployment test and
+# the § 71-5-505(1) waiting-week test; rounding down already makes the payment
+# $0 for wages above WBA + $39 (Case 10).
 # Unless noted: HQW $2,600, BPW $10,400, 4 quarters -> WBA = floor($2,600 / 26)
 # = $100; eligible (BPW $10,400 >= 40 x $100 = $4,000; HQW >= $780; 4 quarters).
 
@@ -188,4 +189,26 @@
         # WBA $100; BPW $2,600 < 40 x $100 = $4,000 and 1 quarter < 2 -> ineligible.
         ms_ui_monetarily_eligible: false
         # defined_for ms_ui_monetarily_eligible -> $0.
+        ms_ui_weekly_payable: 0
+
+- name: Case 10, earnings 50 cents below the weekly benefit amount plus $40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 139.50
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # $100 - ($139.50 - $40) = $0.50, rounded down to $0. The wages are
+        # below the $140 cutoff, so an otherwise eligible week of less than
+        # full-time work at this wage can still serve as the waiting week.
         ms_ui_weekly_payable: 0

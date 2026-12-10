@@ -16,8 +16,8 @@ class ms_ui_maximum_benefit_amount(Variable):
     definition_period = YEAR
     defined_for = "ms_ui_monetarily_eligible"
     reference = (
+        # PDF pages 86, 88
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=86",
-        "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88",
         "https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/",
     )
 

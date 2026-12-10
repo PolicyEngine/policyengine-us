@@ -5,8 +5,10 @@ values:
   # quarters of his base period" both "For weeks beginning on or before July 1,
   # 1982" and "For benefit years beginning after July 1, 1982", so the test
   # predates that transition and its original effective date is unverified.
-  # July 2, 1982 marks the start of model coverage, aligned with the other
-  # § 71-5-511(e) parameters.
+  # July 2, 1982 marks the start of parameter coverage, aligned with the
+  # other § 71-5-511(e) parameters. The first full YEAR run is 2010, the
+  # first January 1 after the $235 maximum dated July 1, 2009
+  # (wba/max_amount.yaml).
   1982-07-02: 2
 
 metadata:
