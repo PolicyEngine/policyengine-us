@@ -50,6 +50,7 @@ from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
+    SOCIAL_SECURITY_COMPONENTS,
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
@@ -3941,6 +3942,29 @@ system = CountryTaxBenefitSystem()
 mark_tree_shared(system.parameters)
 
 
+_STATE_CODE_BACKFILL = ("state_code_str", "state_code")
+
+
+def _constructor_input_sources(columns):
+    """Dataset columns that supply an input through a constructor move.
+
+    Pre-response moves always run. Social Security uses a public component
+    as the reported source in the absence of its reported twin. Geography
+    backfills from strings only when no state code was supplied. The base
+    year keeps every supplied column, so the state code wins if present.
+    """
+    sources = set(PRE_RESPONSE_INPUTS)
+    sources.update(
+        component
+        for component in SOCIAL_SECURITY_COMPONENTS
+        if f"{component}_reported" not in columns
+    )
+    state_source, state_target = _STATE_CODE_BACKFILL
+    if state_target not in columns:
+        sources.add(state_source)
+    return sources
+
+
 def _move_inputs_to_pre_response_variables(simulation):
     """Store aggregate inputs on the pre-response variables they derive from."""
     for aggregate, pre_response in PRE_RESPONSE_INPUTS.items():
@@ -3964,8 +3988,7 @@ def _sync_input_variables(simulation):
     moved = (
         *PRE_RESPONSE_INPUTS,
         *PRE_RESPONSE_INPUTS.values(),
-        "state_code_str",
-        "state_code",
+        *_STATE_CODE_BACKFILL,
     )
 
     def holds_input(variable):
@@ -4040,17 +4063,17 @@ def _backfill_state_code_from_str(simulation):
     does, encode the strings into ``state_code`` and drop the
     ``state_code_str`` arrays so derivation is canonical (``state_code_str``
     re-derives from ``state_code``). An explicitly set ``state_code`` always
-    wins, and datasets are unaffected because they carry ``state_fips`` rather
-    than ``state_code_str``.
+    wins. The same backfill runs for dataset and situation inputs.
     """
-    state_code = simulation.get_holder("state_code")
+    source, target = _STATE_CODE_BACKFILL
+    state_code = simulation.get_holder(target)
     if state_code.get_known_periods():
         # An explicit state_code (e.g. from a dataset or situation) wins.
         return
-    state_code_str = simulation.get_holder("state_code_str")
+    state_code_str = simulation.get_holder(source)
     for known_period in state_code_str.get_known_periods():
         array = state_code_str.get_array(known_period)
-        simulation.set_input("state_code", known_period, StateCode.encode(array))
+        simulation.set_input(target, known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)
 
 
@@ -6799,12 +6822,18 @@ class Microsimulation(
         to the last year of the shipped ``gov.bls.cpi.cpi_u`` file. If a
         reform makes an uprating index zero in that year and nonzero later,
         storage can continue through recovery, at most ten years on, so
-        later years uprate from a nonzero year. Added years store the same
-        data as a requested year, including population identifiers,
-        memberships, roles, inputs, and columns the constructor moves onto
-        inputs. Other formula columns, such as ``rent``, are left to their
-        formulas. This option applies only to the default dataset,
-        entity-level HDFStore paths, and USSingleYearDataset instances.
+        later years uprate from a nonzero year. The extension checks each
+        added year for more recoveries within the same ten-year limit.
+        An undefined index or a finite zero that cannot recover within the
+        limit stops added storage only for the columns aged on that index.
+        Added years store population identifiers, memberships and roles with
+        their base-year values. They age inputs and constructor sources as
+        requested years do, including pre-response aggregates, legacy Social
+        Security components without a reported twin, and ``state_code_str``
+        when a state code was not supplied. Other formula columns, such as
+        ``rent``, are left to their formulas. This option applies only to the
+        default dataset, entity-level HDFStore paths, and USSingleYearDataset
+        instances.
     """
 
     default_tax_benefit_system = CountryTaxBenefitSystem
@@ -6908,9 +6937,7 @@ class Microsimulation(
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        # Geography backfill: state_code_str-only input -> state_code enum.
-        # Datasets carry state_fips, so this only fires for situations that
-        # explicitly supply state_code_str.
+        # Geography backfill for datasets or situations with state_code_str.
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)

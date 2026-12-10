@@ -141,9 +141,11 @@ def extend_single_year_dataset(
     If ``end_year`` is not provided, it defaults to the latest year
     covered by the shipped CPI-U parameter file (gov.bls.cpi.cpi_u). Years
     past ``end_year`` can be stored when an uprating index is zero in
-    ``end_year`` and nonzero later. They hold the same columns as other
-    generated years except non-structural formula columns that would
-    override their formulas (``_storage_plan``).
+    ``end_year`` and nonzero within ten years. Added years hold structural
+    columns and age input data, including the sources US Microsimulation
+    moves or backfills onto inputs, just as requested years do. Other
+    non-structural formula columns are left to their formulas. Each index
+    can stop storage for its own columns (``_storage_plan``).
 
     Variables without an uprating parameter are carried forward unchanged,
     except the four component COLA overrides and ``ss_calculator_cola_override``
@@ -166,15 +168,15 @@ def extend_single_year_dataset(
         raise ValueError(
             f"end_year ({end_year}) must be >= dataset base year ({start_year})."
         )
-    last_year, added_year_columns = _storage_plan(dataset, end_year, system)
+    added_years = _storage_plan(dataset, end_year, system)
     # Copy the base year too, so the returned multi-year dataset never
     # holds the caller's DataFrames directly. ``deep=False`` shares
     # base-year buffers under pandas copy-on-write; uprating's whole-column
     # assignments then materialize only the columns they replace.
     datasets = [dataset.copy(deep=False)]
-    for year in range(start_year + 1, last_year + 1):
-        if year > end_year:
-            next_year = _only_columns(dataset, added_year_columns)
+    for year in range(start_year + 1, max(added_years, default=end_year) + 1):
+        if year in added_years:
+            next_year = _only_columns(dataset, added_years[year])
         else:
             next_year = dataset.copy(deep=False)
         next_year.time_period = str(year)
@@ -322,55 +324,40 @@ def _uprating_parameter(column, system):
 
 
 def _storage_plan(dataset, end_year, system):
-    """The last year to store, and the columns stored in the years after
-    ``end_year``.
+    """Map each year added after ``end_year`` to the columns it stores.
 
-    Core uprates an input variable in a year after the stored ones from the
-    latest stored year, by its index's growth since then, and keeps the
-    stored value where the index is zero in that stored year. A column whose
-    index is zero in ``end_year`` would then keep its ``end_year`` value in
-    every later year, however the index recovers. So such a column is stored
-    past ``end_year``, through the first later year at which each such index
-    is nonzero: the extension ages those years from the last year each index
-    was nonzero, as within the stored years, and core uprates the years
-    after them from there. Each added year is checked again, since any
-    index used by a kept column can be zero there.
+    Core uprates from a column's latest stored input and holds its value if
+    the index was zero there. Store through a zero's recovery so Core has a
+    nonzero anchor. Start with the indices zero in ``end_year`` and check
+    every remaining index in each added year for further zeros.
 
-    An added year stores and ages the same columns as a year requested
-    explicitly, except that a non-structural formula column is left to its
-    formula unless Microsimulation moves it onto an input
-    (``_read_as_data``). An index used only by omitted columns does not
-    affect the search. Identifiers (including ``person_id``), memberships
-    and role columns keep their base-year values.
+    Stop storing a column at an undefined index or at the start of a zero
+    that neither recovers by the ten-year limit nor stays zero for good.
+    Earlier stored years remain available to Core. A permanent zero can be
+    stored and needs no further year. Requested years always use the usual
+    aging rules, which raise on undefined indices.
 
-    An index that is zero for good (through its last listed value, from
-    which it never changes) needs no added year, wherever its zero starts:
-    its columns are zero in every later year either way. A zero in
-    ``end_year`` that reaches an undefined value first, or still lasts
-    ``_MAX_YEARS_PAST_END`` years after ``end_year``, is treated the same
-    way. The extension stores through ``end_year`` only, as when no index is
-    zero, when one of the indices it searches is undefined in a year it
-    would add, a year it would add ends more than ``_MAX_YEARS_PAST_END``
-    years after ``end_year``, or one of those indices starts in an added
-    year a zero that is not for good and does not end within that bound:
-    storing that year would hold its columns at zero after the index
-    recovers.
-
-    Returns ``(last_year, columns)``, the columns the added years keep, with
-    none when ``last_year`` is ``end_year``.
+    Added years keep structural columns with their base-year values and
+    carry or age data as in requested years, including sources moved or
+    backfilled onto inputs. Other formula columns are left to their formulas,
+    and their indices play no part in the search.
     """
+    from policyengine_us.system import _constructor_input_sources
+
     names = {column for table in dataset.tables for column in table.columns}
-    columns = frozenset(
+    input_sources = _constructor_input_sources(names)
+    columns = {
         column
         for column in names
         if column not in _EXACT_YEAR_DERIVED_COLUMNS
         and (
             column in _STRUCTURAL_COLUMNS
             or column not in system.variables
-            or _read_as_data(column, system.variables[column], names)
+            or column in input_sources
+            or system.variables[column].is_input_variable()
         )
-    )
-    params = {}
+    }
+    indices = {}
     for column in columns:
         try:
             param = _uprating_parameter(column, system)
@@ -378,66 +365,34 @@ def _storage_plan(dataset, end_year, system):
             # A column whose index cannot be resolved fails when it is aged.
             continue
         if param is not None:
-            params[id(param)] = param
-    indices = params.values()
-    at_end = f"{end_year}-01-01"
-    settled = {
-        id(param)
-        for param in indices
-        if param(at_end) == 0 and _first_nonzero_year_after(param, end_year) is None
-    }
+            _, indexed_columns = indices.setdefault(id(param), (param, set()))
+            indexed_columns.add(column)
+
+    added_years = {}
     limit = end_year + _MAX_YEARS_PAST_END
-    last = end_year
-    while True:
-        ends = []
-        for param in indices:
-            if id(param) in settled or param(f"{last}-01-01") != 0:
+    last_year = end_year
+    year = end_year
+    while year <= last_year:
+        blocked = []
+        for key, (param, indexed_columns) in indices.items():
+            value = param(f"{year}-01-01")
+            if value == 0:
+                recovery = _first_nonzero_year_after(param, year, limit)
+                if recovery is not None:
+                    last_year = max(last_year, recovery)
+                    continue
+                if _zero_for_good(param, year):
+                    continue
+            elif value is not None:
                 continue
-            end = _first_nonzero_year_after(param, last)
-            if end is not None:
-                ends.append(end)
-            elif _zero_for_good(param, last):
-                settled.add(id(param))
-            else:
-                return end_year, frozenset()
-        if not ends:
-            break
-        later = max(ends)
-        if later > limit or any(
-            param(f"{year}-01-01") is None
-            for param in indices
-            for year in range(last, later + 1)
-        ):
-            return end_year, frozenset()
-        last = later
-    if last == end_year:
-        return end_year, frozenset()
-    return last, columns
-
-
-def _read_as_data(column, variable, names):
-    """Whether ``column`` supplies input data in US ``Microsimulation``.
-
-    An input variable has no formula, ``adds`` or ``subtracts``. The
-    constructor also moves a pre-response aggregate
-    (``PRE_RESPONSE_INPUTS``) onto its pre-response variable and a Social
-    Security component onto its reported source. If the dataset also holds
-    the component's ``_reported`` twin, the stored public component would
-    override the formula. Core likewise uses other stored formula columns
-    as overrides in their stored years.
-    """
-    if variable.is_input_variable():
-        return True
-    from policyengine_us.tools.social_security_inputs import (
-        SOCIAL_SECURITY_COMPONENTS,
-    )
-    from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (  # noqa: E501
-        PRE_RESPONSE_INPUTS,
-    )
-
-    if column in PRE_RESPONSE_INPUTS:
-        return True
-    return column in SOCIAL_SECURITY_COMPONENTS and f"{column}_reported" not in names
+            blocked.append(key)
+            columns.difference_update(indexed_columns)
+        for key in blocked:
+            del indices[key]
+        if year > end_year:
+            added_years[year] = frozenset(columns)
+        year += 1
+    return added_years
 
 
 def _only_columns(dataset, columns):
@@ -467,20 +422,18 @@ def _zero_for_good(param, year):
     )
 
 
-def _first_nonzero_year_after(param, year):
+def _first_nonzero_year_after(param, year, limit):
     """The first year after ``year`` whose January 1 value of ``param`` is
     nonzero, or None.
 
-    The search stops at an undefined value, after ``_MAX_YEARS_PAST_END``
-    years, and after the year following ``param``'s last listed value, from
-    which its value never changes. A parameter that lists no values is not
-    searched.
+    The search stops at an undefined value, ``limit``, or the year following
+    ``param``'s last listed value, from which its value never changes.
     """
     listed = getattr(param, "values_list", None)
     if not listed:
         return None
     last_listed = max(int(entry.instant_str[:4]) for entry in listed)
-    stop = min(year + _MAX_YEARS_PAST_END, last_listed + 1)
+    stop = min(limit, last_listed + 1)
     for later in range(year + 1, stop + 1):
         value = param(f"{later}-01-01")
         if value is None:

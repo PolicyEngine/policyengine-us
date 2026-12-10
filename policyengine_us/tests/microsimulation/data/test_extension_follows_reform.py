@@ -608,6 +608,27 @@ def test_recovery_year_preserves_required_input_semantics():
     assert values(2026) == fully_stored
 
 
+def test_recovery_preserves_constructor_migrated_state():
+    dataset = _dataset()
+    dataset.household["state_code_str"] = ["NY", "TX"]
+    policy = system.derive_reform_system(SSA_ZERO_2026)
+    policy.auto_carry_over_input_variables = False
+
+    def states(end_year):
+        sim = Microsimulation(
+            dataset=dataset, dataset_end_year=end_year, tax_benefit_system=policy
+        )
+        assert sim.dataset.years == [2024, 2025, 2026, 2027]
+        assert not sim.tax_benefit_system.auto_carry_over_input_variables
+        state_codes = sim.calculate("state_code", 2027, use_weights=False)
+        return state_codes.decode_to_str().tolist()
+
+    fully_stored = states(2027)
+    gc.collect()
+    assert fully_stored == ["NY", "TX"]
+    assert states(2026) == fully_stored
+
+
 def test_with_no_zero_the_stored_years_end_where_asked():
     multi = extend_single_year_dataset(_dataset(), end_year=2026, system=system)
     assert multi.years == [2024, 2025, 2026]
