@@ -1,0 +1,12 @@
+description: Kentucky deducts this share of weekly earnings from the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2026-01-01: 0.8
+metadata:
+  unit: /1
+  period: week
+  label: Kentucky UI partial benefit earnings deduction rate
+  reference:
+    - title: KRS 341.390
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=32298#page=1
+    - title: Kentucky Unemployment Insurance Claimant Guide, PAM-400 #page 13-14,22,29
+      href: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=13

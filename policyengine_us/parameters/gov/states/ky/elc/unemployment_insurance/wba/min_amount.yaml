@@ -1,0 +1,12 @@
+description: Kentucky limits the weekly benefit amount to no less than this amount under the Unemployment Insurance program.
+values:
+  2026-01-01: 39
+metadata:
+  unit: currency-USD
+  period: week
+  label: Kentucky UI minimum weekly benefit amount
+  reference:
+    - title: KRS 341.380
+      href: https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=53243#page=1
+    - title: Kentucky Unemployment Insurance Claimant Guide, PAM-400 #page 13-14,22,29
+      href: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=13

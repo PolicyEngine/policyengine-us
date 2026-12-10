@@ -1,0 +1,14 @@
+- name: Eligible full unemployment household
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 10_000, ky_ui_base_period_wages: 30_000, ky_ui_last_two_quarters_wages: 10_000, weeks_unemployed: 10}
+  output: {ky_ui: 3_580}
+- name: Ineligible household
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_499, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 312, weeks_unemployed: 10}
+  output: {ky_ui: 0}
+- name: Eligible partial unemployment household
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 10_000, ky_ui_base_period_wages: 30_000, ky_ui_last_two_quarters_wages: 10_000, ky_ui_gross_weekly_earnings: 100, weeks_unemployed: 10}
+  output:
+    # 10 * ($358 - round(80% * $100)) = $2,780.
+    ky_ui: 2_780

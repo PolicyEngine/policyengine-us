@@ -1,0 +1,31 @@
+description: Kentucky provides this maximum number of weeks of regular benefits based on the state average unemployment rate under the Unemployment Insurance program.
+brackets:
+  - threshold: {2026-01-01: 0}
+    amount: {2026-01-01: 16}
+  - threshold: {2026-01-01: 0.0650000001}
+    amount: {2026-01-01: 17}
+  - threshold: {2026-01-01: 0.0700000001}
+    amount: {2026-01-01: 18}
+  - threshold: {2026-01-01: 0.0750000001}
+    amount: {2026-01-01: 19}
+  - threshold: {2026-01-01: 0.0800000001}
+    amount: {2026-01-01: 20}
+  - threshold: {2026-01-01: 0.0850000001}
+    amount: {2026-01-01: 21}
+  - threshold: {2026-01-01: 0.0900000001}
+    amount: {2026-01-01: 22}
+  - threshold: {2026-01-01: 0.0950000001}
+    amount: {2026-01-01: 23}
+  - threshold: {2026-01-01: 0.1000000001}
+    amount: {2026-01-01: 24}
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Kentucky UI maximum weeks by state average unemployment rate
+  reference:
+    - title: KRS 341.385
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54211#page=1
+    - title: Kentucky Career Center, 2026 Eligible Weeks Update
+      href: https://kcc.ky.gov/career/resources/Documents/Flyers/2026%20Eligible%20Weeks%20Flyer-Digital.pdf#page=1

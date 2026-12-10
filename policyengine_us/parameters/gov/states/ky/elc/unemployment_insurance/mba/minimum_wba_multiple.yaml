@@ -1,0 +1,12 @@
+description: Kentucky sets the maximum benefit amount to no less than this multiple of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2026-01-01: 12
+metadata:
+  unit: /1
+  period: year
+  label: Kentucky UI maximum benefit minimum weekly-benefit multiple
+  reference:
+    - title: KRS 341.380
+      href: https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=53243#page=1
+    - title: Kentucky Unemployment Insurance Claimant Guide, PAM-400 #page 13-14,22,29
+      href: https://kcc.ky.gov/career/individuals/Documents/PAM400.pdf#page=13
