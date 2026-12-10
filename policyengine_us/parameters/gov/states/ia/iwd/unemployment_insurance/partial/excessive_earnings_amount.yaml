@@ -5,6 +5,8 @@ metadata:
   period: week
   label: Iowa UI excessive earnings amount
   reference:
+    - title: Iowa Code §96.1A(37)(b)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.1A.pdf#page=10
     - title: Iowa Code §96.3(3)
       href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
     - title: Iowa Workforce Development Claimant Handbook - Continued Eligibility

@@ -9,10 +9,16 @@ metadata:
       href: https://www.legis.iowa.gov/docs/code/2026/96.4.pdf
     - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
       href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+    - title: Iowa Workforce Development Unemployment Insurance Claimant Handbook 2023-2024
+      href: https://workforce.iowa.gov/media/1908/download#page=11
     - title: Iowa Workforce Development - Iowans' Unemployment Benefits To Increase Starting July 7 (2024)
       href: https://workforce.iowa.gov/announcement/2024-07-05/iowans-unemployment-benefits-increase-starting-july-7
 
 values:
+  # Half of $2,001.17 (3.5% of the 2022 average annual wage of $57,176.40)
+  # is $1,000.59, rounded to the nearest $10. IWD's 2023-2024 claimant
+  # handbook lists $1,000.
+  2023-07-02: 1_000
   # Half of $2,069.71 (3.5% of the 2023 average annual wage of $59,134.62)
   # is $1,034.86, rounded to the nearest $10. IWD's claimant handbook steps
   # page lists the same $2,070 and $1,030 pair.

@@ -22,11 +22,21 @@
   input:
     ia_ui_high_quarter_wages: 2_140
     ia_ui_second_high_quarter_wages: 1_070
-    ia_ui_base_period_wages: 3_000
+    ia_ui_base_period_wages: 3_300
     state_code: IA
   output:
     # floor($2,140 / 23) = $93.
     ia_ui_weekly_benefit_amount: 93
+- name: Minimum WBA boundary in 2024
+  period: 2024
+  input:
+    ia_ui_high_quarter_wages: 2_000
+    ia_ui_second_high_quarter_wages: 1_000
+    ia_ui_base_period_wages: 3_000
+    state_code: IA
+  output:
+    # floor($2,000 / 23) = $86, the FY2024 minimum.
+    ia_ui_weekly_benefit_amount: 86
 
 - name: Maximum WBA boundary
   period: 2026
@@ -48,3 +58,13 @@
   output:
     # floor($20,000 / 23) = $869 exceeds the FY2025 $602 cap.
     ia_ui_weekly_benefit_amount: 602
+- name: Maximum WBA boundary in 2024
+  period: 2024
+  input:
+    ia_ui_high_quarter_wages: 20_000
+    ia_ui_second_high_quarter_wages: 10_000
+    ia_ui_base_period_wages: 30_000
+    state_code: IA
+  output:
+    # floor($20,000 / 23) = $869 exceeds the FY2024 $582 cap.
+    ia_ui_weekly_benefit_amount: 582

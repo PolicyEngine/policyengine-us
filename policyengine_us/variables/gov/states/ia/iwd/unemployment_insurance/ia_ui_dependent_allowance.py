@@ -8,6 +8,14 @@ class ia_ui_dependent_allowance(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "ia_ui_monetarily_eligible"
+    documentation = (
+        "Reporting output for comparing states' dependent increases, not an "
+        "Iowa statutory amount: the weekly benefit amount minus the "
+        "zero-dependent weekly benefit amount. Iowa pays no separate "
+        "dependents' allowance; dependents change the high-quarter wage "
+        "fraction and the maximum weekly benefit amount. No other variable "
+        "reads this one."
+    )
     reference = ("https://www.legis.iowa.gov/docs/code/2026/96.3.pdf",)
 
     def formula(person, period, parameters):

@@ -9,6 +9,10 @@ metadata:
       href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
     - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
       href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+    - title: U.S. Department of Labor - Significant Provisions of State Unemployment Insurance Laws, July 2023
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=2
+    - title: Iowa Workforce Development Unemployment Insurance Claimant Handbook 2023-2024
+      href: https://workforce.iowa.gov/media/1908/download#page=11
     - title: Iowa Workforce Development - Iowans' Unemployment Benefits To Increase Starting July 7 (2024)
       href: https://workforce.iowa.gov/announcement/2024-07-05/iowans-unemployment-benefits-increase-starting-july-7
     - title: Iowa Workforce Development - Iowans' Unemployment Benefits to Increase Starting July 6 (2025)
@@ -17,6 +21,8 @@ metadata:
       href: https://workforce.iowa.gov/announcement/2026-06-30/iowans-unemployment-benefits-increase-starting-july-5
 
 values:
+  # 2023-07-02: floor($2,000 high-quarter minimum / 21) = floor($95.24) = $95.
+  2023-07-02: 95
   2024-07-07: 98
   2025-07-06: 101
   2026-07-05: 105

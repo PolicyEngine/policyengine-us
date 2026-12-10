@@ -53,4 +53,8 @@ class ia_ui_weekly_benefit_amount(Variable):
                 ),
             ),
         )
+        # §96.3(4)(b) rounds only the maximum WBA down to a whole dollar.
+        # Flooring the WBA itself is inferred: every IWD minimum equals
+        # floor(high-quarter minimum / divisor), e.g. $2,140 / 21 = $101.90
+        # -> $101.
         return clip(np.floor(high / divisor), minimum, maximum)
