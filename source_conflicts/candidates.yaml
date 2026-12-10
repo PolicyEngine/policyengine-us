@@ -25058,3 +25058,29 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-wa:ui-requalification-trigger
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington apply the six-times requalification test to every claimant whose prior benefit year has expired, or only when the new base year includes wages earned before the prior benefit year began?
+  sources:
+  - kind: statute
+    citation: RCW 50.04.030
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=50.04.030
+  - kind: regulation
+    citation: WAC 192-110-110
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=192-110-110
+  readings:
+    statute: A benefit year cannot be established without wages since the relevant separation of "not less than six times the weekly benefit amount computed for the individual's new benefit year", but only "if the base year wages include wages earned prior to the establishment of a prior benefit year".
+    other: The rule says "Once your current benefit year expires, you are not eligible for a new benefit year unless you have returned to work and earned at least six times the weekly benefit amount on your new claim", with no condition on when the base-year wages were earned.
+  example: A claimant files a claim in January 2025 while still working reduced hours, separates in December 2025 and files again in July 2026. The new base year runs from April 2025 through March 2026, after the prior benefit year began. With 1,000 base-year hours, a $540 weekly benefit and no work since December, the statute allows the new claim, while the rule, read literally, requires $3,240 (6 × $540) of new earnings and denies it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_base_period_includes_pre_claim_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12092
+  state: ruled
+  note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
