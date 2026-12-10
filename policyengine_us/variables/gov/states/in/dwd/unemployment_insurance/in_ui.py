@@ -5,13 +5,15 @@ class in_ui(Variable):
     """Indiana regular Unemployment Insurance for one benefit claim.
 
     Not modeled
-    Alternate and extended base periods, non-monetary eligibility (including
-    work hours and reasons for unemployment), disqualifications, offsets
-    such as pensions, severance and workers' compensation, child support
-    withholding, Extended Benefits, training extensions, work sharing and
-    combined-wage claims. The annual calculation uses constant earnings
-    across payable weeks and treats weeks unemployed as the weeks claimed
-    for one benefit period, including its waiting week.
+    The worker's compensation base period (IC 22-4-2-12.5), non-monetary
+    eligibility (including work hours and reasons for unemployment), the
+    one-third weekly benefit reduction for each normal work day the
+    claimant is unable to work or unavailable for work (IC 22-4-12-3),
+    disqualifications, offsets such as pensions and severance, child
+    support withholding, Extended Benefits and combined-wage claims. The
+    annual calculation uses constant earnings across payable weeks and
+    treats weeks unemployed as the weeks claimed for one benefit period,
+    including its waiting week.
 
     Microsimulation limitation
     Wage inputs default to zero and are not imputed in the national dataset,
