@@ -33,6 +33,7 @@ only. Other omitted sub-county parts include:
   Camden city; and Nevada's 12 reservation areas and colonies. The New
   York, Oregon, and Wisconsin FY2026 approvals cover reservation areas
   only, so they add no county.
+- FY2027 Michigan waiver: Detroit, Eastpointe, Flint, Jackson, and Saginaw.
 
 List entries must be exact `County` enum names, because
 `is_in_snap_abawd_waived_area` matches them against `county_str`. A misspelled
@@ -66,11 +67,11 @@ Two county-grain approximations remain:
   - Alaska falls back to the Aleutians East Borough, which is waived. The
     Municipality of Anchorage (about 40 percent of the state, 2020 Census)
     is therefore treated as waived, the same direction as Delaware.
-  - Michigan falls back to Alcona County, which is waived under the FY2024,
-    FY2025, and FY2026 lists, so a Michigan household without county
-    information is treated as waived from 2024-11 through 2026-10.
-    Coverage is overstated, most of all from 2026-03 through 2026-10, when
-    the FY2026 waiver covers 15 of 83 counties.
+  - Michigan falls back to Alcona County, which is waived under the
+    FY2024 through FY2027 lists modeled here. A Michigan household
+    without county information is treated as waived from 2024-11
+    through 2027-10. Coverage is overstated, especially from 2026-11
+    through 2027-10, when the FY2027 waiver covers seven of 83 counties.
   - Kentucky (Adair County), New Jersey (Atlantic County), Oregon (Baker
     County), and Washington (Adams County) fall back to counties waived
     under their FY2024 and FY2025 lists but outside any FY2026 list, so
@@ -126,21 +127,18 @@ From 2025-11-01 through 2026-10-31 two FNS approvals cover Alaska:
   national rate; FNS response, October 23, 2025); and
 - a 7 U.S.C. 2015(o)(7) good-faith exemption, which the Alaska Division of
   Public Assistance describes as covering every borough and census area
-  except the Municipality of Anchorage.
+  except the Municipality of Anchorage through 2027-10-31.
 
-`ak.yaml` keeps all 29 non-Anchorage areas for that period and marks the
-nine that only the good-faith exemption covers. The same approval supplies
-the retained pre-HR1 exceptions in the `good_faith_exemption` parameters
-(for example, the 56-to-64 age band).
+`ak.yaml` keeps all 29 non-Anchorage areas through 2027-10-31 and marks the
+nine that qualify through the good-faith exemption alone during the overlap.
+From 2026-11-01 the good-faith exemption covers all 29 areas on its own.
+The same approval supplies the retained pre-HR1 exceptions in the
+`good_faith_exemption` parameters (for example, the 56-to-64 age band).
 
-Limitation: FNS has posted no approval document for Alaska's good-faith
-exemption, so the geographic scope rests on the Alaska Division of Public
-Assistance FAQ. The nine marked entries follow that FAQ (all areas except
-Anchorage), although FNS Q&A #1
-(June 11, 2026, question 17) describes (o)(7) exemptions as applying to
-individuals rather than to areas. If FNS terminates the exemption early
-(7 U.S.C. 2015(o)(7)(D)(ii)), remove the nine marked entries from that
-date.
+The Alaska Division of Public Assistance FAQ specifies which residents
+the exemption covers. USDA's November 2026 proposed rule explains that
+good-faith exemptions can cover individuals in specified geographic
+areas. [91 FR 72445](https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22944.htm)
 
 ## Pre-P.L. 119-21 waiver geography
 
