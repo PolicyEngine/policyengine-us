@@ -1,0 +1,44 @@
+description: North Dakota uses these base-period-to-high-quarter wage ratio thresholds to determine benefit duration under the Unemployment Insurance program.
+brackets:
+  - threshold:
+      2025-01-01: 1.5
+    amount:
+      2025-01-01: 12
+  - threshold:
+      2025-01-01: 2.3
+    amount:
+      2025-01-01: 14
+  - threshold:
+      2025-01-01: 2.45
+    amount:
+      2025-01-01: 16
+  - threshold:
+      2025-01-01: 2.6
+    amount:
+      2025-01-01: 18
+  - threshold:
+      2025-01-01: 2.75
+    amount:
+      2025-01-01: 20
+  - threshold:
+      2025-01-01: 2.9
+    amount:
+      2025-01-01: 22
+  - threshold:
+      2025-01-01: 3.05
+    amount:
+      2025-01-01: 24
+  - threshold:
+      2025-01-01: 3.2
+    amount:
+      2025-01-01: 26
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  label: North Dakota UI duration schedule
+  reference:
+    - title: North Dakota Century Code § 52-06-05
+      href: https://ndlegis.gov/cencode/t52c06.pdf#page=9
+    - title: Job Service North Dakota Unemployment Benefit Chart, Benefit Schedule 7/5/2026 - 7/3/2027, page 4
+      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/2026%20WBA%20Benefit%20Chart.pdf#page=4

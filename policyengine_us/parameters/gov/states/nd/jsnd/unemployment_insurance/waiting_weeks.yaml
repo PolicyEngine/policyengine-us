@@ -1,0 +1,11 @@
+description: North Dakota requires this many unpaid waiting weeks under the Unemployment Insurance program.
+values:
+  2025-01-01: 1
+metadata:
+  unit: week
+  label: North Dakota UI waiting weeks
+  reference:
+    - title: North Dakota Century Code § 52-06-01(4)
+      href: https://ndlegis.gov/cencode/t52c06.pdf#page=1
+    - title: Job Service North Dakota Unemployment Insurance Claimant Guide, page 22
+      href: https://www.jobsnd.com/sites/default/files/documents/UI/uiclaimantguidejsnd4003_0824%202026%20(1).pdf#page=22

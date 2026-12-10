@@ -1,0 +1,11 @@
+description: North Dakota disregards this share of the weekly benefit amount from weekly earnings under the Unemployment Insurance program.
+values:
+  2025-01-01: 0.6
+metadata:
+  unit: /1
+  label: North Dakota UI weekly earnings disregard rate
+  reference:
+    - title: North Dakota Century Code § 52-06-06
+      href: https://ndlegis.gov/cencode/t52c06.pdf#page=9
+    - title: Job Service North Dakota Unemployment Insurance Claimant Guide, page 25
+      href: https://www.jobsnd.com/sites/default/files/documents/UI/uiclaimantguidejsnd4003_0824%202026%20(1).pdf#page=25

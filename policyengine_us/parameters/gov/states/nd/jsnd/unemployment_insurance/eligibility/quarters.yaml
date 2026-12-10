@@ -1,0 +1,9 @@
+description: North Dakota requires wages in at least this many base-period quarters under the Unemployment Insurance program.
+values:
+  2025-01-01: 2
+metadata:
+  unit: quarter
+  label: North Dakota UI minimum quarters with wages
+  reference:
+    - title: North Dakota Century Code § 52-06-04(2)
+      href: https://ndlegis.gov/cencode/t52c06.pdf#page=7
