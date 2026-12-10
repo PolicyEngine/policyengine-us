@@ -19,6 +19,8 @@ class nd_liheap_share(Variable):
         "https://www.law.cornell.edu/uscode/text/42/8622",
         # PDF pages 2, 5
         "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=2",
+        # PDF pages 2, 5
+        "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=2",
     )
     defined_for = StateCode.ND
 
@@ -40,7 +42,8 @@ class nd_liheap_share(Variable):
         # the greater of 150% of the poverty guideline and 60% of the state
         # median income, which 8622(11) defines as HHS's size-adjusted figure.
         # HHS LIHEAP IM 2025-02 Attachment 4 (pages 2 and 5) prints North
-        # Dakota's FY2026 60% amounts, which liheap_smi_limit reproduces. The
+        # Dakota's FY2026 60% amounts, which liheap_smi_limit reproduces; the
+        # FY2027 Attachment 4 (pages 2 and 5) does the same for FY2027. The
         # FY2026 table's 60% column exceeds them by $2 to $12 at sizes 2-9, 11
         # and 12, where 60% of SMI is the greater amount, so no band extends
         # above this federal maximum.
@@ -48,27 +51,22 @@ class nd_liheap_share(Variable):
             liheap_smi_limit(size, state, p_hhs.smi_limit, period, parameters),
             guideline * p_hhs.fpg_limit,
         )
-        # Without a published band, the limit is the band's share of the
-        # size-adjusted SMI (manual 415-30-10). Manual 415-25-05-10 divides the
-        # annual amount by 12 and rounds to the nearest dollar; the annual limit
-        # is 12 times that monthly limit. This reproduces every FY2027 60% limit
-        # ND HHS publishes for sizes 1-12. The FY2027 plan (page 9) sets 60% of
-        # SMI for all household sizes. Applying the same rounding to the lower
-        # bands is an inference; ND publishes no FY2027 band table.
-        smi_band_limits = [
-            np.floor(state_median_income * rate / MONTHS_IN_YEAR + 0.5) * MONTHS_IN_YEAR
-            for rate in p.smi_band_limits
-        ]
+        # Beyond the published table, statutory SMI percentages are an
+        # approximation with unverified state rounding, not a size exclusion.
+        # FY2027 has no published band table. The FY2027 plan (page 9) sets
+        # 60% of SMI for all household sizes, and HHS's FY2027 60% amounts
+        # divided by 12 and rounded (manual 415-25-05-10) give every monthly
+        # limit ND HHS publishes for sizes 1-12.
         limits = [
             min_(
                 where(
                     size <= p.maximum_published_size,
                     published_limits[str(index)],
-                    smi_band_limit,
+                    state_median_income * rate,
                 ),
                 federal_maximum,
             )
-            for index, smi_band_limit in enumerate(smi_band_limits, start=1)
+            for index, rate in enumerate(p.smi_band_limits, start=1)
         ]
         share = select(
             [income <= limit for limit in limits],
