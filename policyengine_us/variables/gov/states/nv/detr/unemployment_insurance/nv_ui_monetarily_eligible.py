@@ -12,8 +12,9 @@ class nv_ui_monetarily_eligible(Variable):
     quarter wages no greater than base period wages. Inputs that break this
     (high quarter wages of zero, or above base period wages) are treated as
     incomplete and fail both routes. NRS 612.375 sets no high quarter dollar
-    minimum, so valid high quarter wages below $400 still qualify and get the
-    $16 weekly floor of NRS 612.340(1).
+    minimum, so claimants with valid high quarter wages below $400 who pass
+    either monetary test receive a $16 weekly benefit amount under
+    NRS 612.340(1).
 
     The model computes this only for people in Nevada households. A claim
     filed from another state against Nevada wages (an interstate claim with

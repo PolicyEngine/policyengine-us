@@ -10,12 +10,13 @@ class nv_ui_gross_weekly_earnings(Variable):
     Stored at the annual definition period but holds a single WEEKLY figure:
     the remuneration in a representative week of the weeks_unemployed, which
     count weeks of unemployment as NRS 612.185(1) defines them. The model
-    applies it to every week claimed. NRS 612.350 computes each week's benefit
-    from that week's remuneration and floors it, so weeks with different
-    earnings can sum to a different total than their average gives: with a
-    $400 weekly benefit amount, weeks with $0 and $151 of earnings pay
-    $400 + $299 = $699, while two weeks at the $75.50 average pay
-    2 x $349 = $698. Week-by-week earnings and work status are not modeled.
+    applies it to each week included in the annual calculation. NRS 612.350
+    computes each week's benefit from that week's remuneration and floors it,
+    so weeks with different earnings can sum to a different total than their
+    average gives: with a $400 weekly benefit amount, weeks with $0 and $151
+    of earnings pay $400 + $299 = $699, while two weeks at the $75.50 average
+    pay 2 x $349 = $698. Week-by-week earnings and work status are not
+    modeled.
 
     PolicyEngine cannot derive weekly earnings during a claim from annual
     data, so this is a direct input rather than a computed value; populate it

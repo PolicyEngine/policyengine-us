@@ -10,15 +10,15 @@ class nv_ui(Variable):
     (NRS 612.030(1)).
 
     The annual benefit is the weekly payable amount times the weeks paid,
-    capped by the maximum benefit amount. Weeks paid are the weeks claimed,
-    up to the 52 weeks of the benefit year; no waiting week is charged.
-    NRS 612.355(1) entitles a person "during any benefit year to a total
-    amount of benefits equal to whichever is the lesser of" 26 times the
-    weekly benefit amount or one-third of base period wages. That limits the
-    dollar total, not the count of weeks paid, so a partial claimant keeps
-    drawing reduced payments past 26 weeks until the maximum benefit amount
-    is used up or the benefit year ends; 26 enters only as the multiplier in
-    the dollar cap.
+    capped by the maximum benefit amount. Weeks paid are weeks_unemployed
+    bounded to 0-52, the weeks of the benefit year; no waiting week is
+    charged. NRS 612.355(1) entitles a person "during any benefit year to a
+    total amount of benefits equal to whichever is the lesser of" 26 times
+    the weekly benefit amount or one-third of base period wages. That limits
+    the dollar total, not the count of weeks paid, so a partial claimant
+    keeps drawing reduced payments past 26 weeks until the maximum benefit
+    amount is used up or the benefit year ends; 26 enters only as the
+    multiplier in the dollar cap.
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, with constant weekly earnings, starting from the
@@ -61,22 +61,29 @@ class nv_ui(Variable):
     pension offset (NRS 612.375(3)-(4)); the exclusions for self-employment,
     temporary disability and rehabilitation payments (NRS 612.185(3)); the
     wage-counting rule for new employers (NRS 612.355(2)); the details of the
-    wages definition (NRS 612.190), such as the reported-tips rules; the NAC
-    612.090 categories of total, part-total and partial unemployment, which
-    use earnings below the weekly benefit amount, and its 30-hour rule for
-    commission-only workers (NRS 612.185(1), which sets the limit at 1 1/2
-    times the weekly benefit amount, is applied instead); emergency
-    (COVID-era) waivers; Extended Benefits (NRS 612.377 to 612.3786) and
-    other programs outside regular state UI; training and work sharing. No
-    waiting week is deducted: neither NRS 612 nor NAC 612 has a waiting-week
-    provision, and the U.S. DOL Comparison of State UI Laws (2023, Table 3-7)
-    lists a one-week period that becomes compensable after the later of one
-    week or when issues preventing payment are resolved and the initial
-    payment is made. No $400 high quarter wage minimum is applied: DETR's
-    claimant handbook lists one for the three-quarter route and DOL's
-    Significant Provisions for both routes, but NRS 612.375 has none, and the
-    $16 weekly floor of NRS 612.340(1) applies instead. NRS 612 has no
-    dependents' allowance for regular benefits.
+    wages definition (NRS 612.190), such as the reported-tips rules; the
+    coverage rules for special classes of workers in the definition of
+    employment (NRS 612.065 to 612.145), such as those for service on
+    American and foreign vessels and aircraft (NRS 612.070(2), 612.100); the
+    NAC 612.090 categories of total, part-total and partial unemployment and
+    its 30-hour rule for commission-only workers; emergency (COVID-era)
+    waivers; Extended Benefits (NRS 612.377 to 612.3786) and other programs
+    outside regular state UI; training and work sharing. For a week of less
+    than full-time work the model applies the NRS 612.185(1) limit of 1 1/2
+    times the weekly benefit amount, not the part-total threshold of
+    NAC 612.090(1)(b), remuneration less than the weekly benefit amount;
+    NAC 612.090(1)(c) also lists, as an alternative to earning less than the
+    weekly benefit amount in (1)(c)(3), working less than customary full-time
+    hours for a regular employer because of lack of full-time work in
+    (1)(c)(4). No waiting week is deducted: neither NRS 612 nor NAC 612 has a
+    waiting-week provision, and the U.S. DOL Comparison of State UI Laws
+    (2023, Table 3-7) lists a one-week period that becomes compensable after
+    the later of one week or when issues preventing payment are resolved and
+    the initial payment is made. No $400 high quarter wage minimum is
+    applied: DETR's claimant handbook lists one for the three-quarter route
+    and DOL's Significant Provisions for both routes, but NRS 612.375 has
+    none, and the $16 weekly floor of NRS 612.340(1) applies instead. NRS 612
+    has no dependents' allowance for regular benefits.
 
     Microsim limitation: the wage and quarter inputs feeding this program
     (high quarter wages, base period wages, quarters with wages and weekly

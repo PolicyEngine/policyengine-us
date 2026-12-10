@@ -1,6 +1,6 @@
 # Tests for the annual Nevada UI benefit.
 # nv_ui = min(weekly payable x weeks paid, maximum benefit amount), where
-# weeks paid = weeks claimed, at most the 52 weeks of the benefit year
+# weeks paid = weeks_unemployed bounded to 0-52, the weeks of the benefit year
 # (NRS 612.030(1)). NRS 612.355(1) limits the "total amount of benefits" in a
 # benefit year, not the number of weeks paid, so 26 enters only the dollar
 # cap. No waiting week is deducted (no NRS 612 or NAC 612 provision).

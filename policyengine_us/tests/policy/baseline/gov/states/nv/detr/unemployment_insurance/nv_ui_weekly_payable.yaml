@@ -1,10 +1,12 @@
 # Tests for the Nevada UI weekly payable amount.
 # NRS 612.350: weekly benefit amount less 66 2/3 percent of the remuneration
 # payable for the week, computed to the next lower multiple of $1. The model
-# applies the exact 2/3 ratio and floors once, after the reduction.
+# applies the exact 2/3 ratio in float64 and subtracts the reduction rounded
+# up to a whole dollar, which equals flooring once, after the reduction, for
+# a whole-dollar weekly benefit amount.
 # NRS 612.185(1): a week of less than full-time work counts as unemployment
 # only if remuneration is less than 1 1/2 times the weekly benefit amount.
-# Cases 1-10, 12 and 13: high quarter wages $10,000 -> WBA = $10,000 / 25 = $400;
+# Cases 1-10 and 12-14: high quarter wages $10,000 -> WBA = $10,000 / 25 = $400;
 # earnings limit = 1.5 x $400 = $600.
 
 - name: Case 1, no earnings pays the full weekly benefit amount.
@@ -272,4 +274,27 @@
         # 2/3 x $150.005 = $100.00333; $400 - $100.00333 = $299.99667
         # -> rounded down = $299. Rounding the reduction to $100.00 first
         # would pay $300.
+        nv_ui_weekly_payable: 299
+
+- name: Case 14, earnings one float32 step above $150 pay $299.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 150.00001
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # float32 stores $150.00001 as $150.0000153, the next value above $150.
+        # 2/3 x $150.0000153 = $100.0000102; $400 - $100.0000102 = $299.99999
+        # -> rounded down = $299. A float32 subtraction rounds $299.99999 to
+        # $300 before the floor.
         nv_ui_weekly_payable: 299
