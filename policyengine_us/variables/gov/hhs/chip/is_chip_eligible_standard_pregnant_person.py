@@ -61,7 +61,7 @@ class is_chip_eligible_standard_pregnant_person(Variable):
 
         # Check if family income is below CHIP threshold
         income_eligible = medicaid_income_eligible(
-            person, period, parameters, income_limit
+            person, period, parameters, income_limit, chip=True
         )
 
         # A targeted low-income pregnant woman must not be covered under a

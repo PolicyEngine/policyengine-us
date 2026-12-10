@@ -1,0 +1,1 @@
+Count a pregnant household member in the CHIP household size of the other members under each state's own CHIP state plan election, which differs from the Medicaid election in Georgia, Mississippi, Pennsylvania, Texas and West Virginia.

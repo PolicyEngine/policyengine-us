@@ -1,0 +1,306 @@
+description: The Children's Health Insurance Program counts at most this number of a pregnant woman's expected children in the household size of each other member of her household, under the state's election in 42 CFR 435.603(b).
+metadata:
+  unit: person
+  period: year
+  label: CHIP MAGI household cap on a pregnant member's expected children
+  breakdown:
+    - state_code
+  reference:
+    - title: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+      href: https://www.law.cornell.edu/cfr/text/42/457.315
+    - title: 42 CFR 435.603(b), family size
+      href: https://www.law.cornell.edu/cfr/text/42/435.603#b
+    - title: Alabama CHIP State Plan Amendment AL-14-0016-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/AL/AL-14-0016-MC1.pdf#page=9
+    - title: Alabama CHIP State Plan Amendment AL-20-0019, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/AL-20-0019.pdf#page=3
+    - title: Arkansas CHIP State Plan Amendment AR-13-0022-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/AR/AR-13-0022-MC1.pdf#page=6
+    - title: Arizona CHIP State Plan Amendment AZ-13-0004-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/AZ/AZ-13-0004-MC1.pdf#page=8
+    - title: Colorado CHIP State Plan Amendment CO-13-0015-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/CO/CO-13-0015-MC1.pdf#page=19
+    - title: Colorado CHIP State Plan Amendment CO-17-0026, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/CO/CO-17-0026.pdf#page=5
+    - title: Connecticut CHIP State Plan Amendment CT-14-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/CT/CT-14-0001-MC1.pdf#page=6
+    - title: Delaware CHIP State Plan Amendment DE-13-0013, CS15 MAGI-Based Income Methodologies (page DE-13-0012)
+      href: https://www.medicaid.gov/CHIP/Downloads/DE/DE-13-0013.pdf#page=6
+    - title: Florida CHIP State Plan Amendment FL-13-0001, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/FL/FL-13-0001.pdf#page=7
+    - title: Georgia CHIP State Plan Amendment GA-13-0016-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/GA/GA-13-0016-MC1.pdf#page=5
+    - title: Iowa CHIP State Plan Amendment IA-13-0018-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/IA/IA-13-0018-MC1.pdf#page=8
+    - title: Idaho CHIP State Plan Amendment ID-13-0016, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/ID/ID-13-0016.pdf#page=10
+    - title: Illinois CHIP State Plan Amendment IL-14-0006-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/IL/IL-14-0006-MC1.pdf#page=9
+    - title: Indiana CHIP State Plan Amendment IN-13-001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/IN/IN-13-001-MC1.pdf#page=8
+    - title: Indiana CHIP State Plan Amendment IN-20-012, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/IN-20-012-CHIP.pdf#page=3
+    - title: Kansas CHIP State Plan Amendment KS-14-0009, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/KS/KS-14-0009-MC1.pdf#page=6
+    - title: Kansas CHIP State Plan Amendment KS-25-0014, superseding pages table naming KS-15-0005 as the CS15 in force
+      href: https://www.medicaid.gov/CHIP/Downloads/KS-25-0014.pdf#page=12
+    - title: "Kansas Medicaid State Plan Amendment 15-0003, approval letter and S10 MAGI-Based Income Methodologies #page 2,4"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+    - title: Kentucky CHIP State Plan Amendment KY-13-0013, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/KY/KY-13-0013.pdf#page=13
+    - title: Louisiana CHIP State Plan Amendment LA-14-0002-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/LA/LA-14-0002-MC1.pdf#page=6
+    - title: Massachusetts CHIP State Plan Amendment MA-14-0013-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/MA/MA-14-0013-MC1.pdf#page=5
+    - title: Maryland CHIP State Plan Amendment MD-23-0002, 23-0003 and 23-0004, CS15 MAGI-Based Income Methodologies (page MD-23-0003)
+      href: https://www.medicaid.gov/CHIP/Downloads/MD-23-0002-0003-0004-CHIP.pdf#page=175
+    - title: Maine CHIP State Plan Amendment ME-13-0021-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/ME/ME-13-0021-MC1.pdf#page=8
+    - title: Michigan CHIP State Plan Amendment MI-13-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/MI/MI-13-0001-MC1.pdf#page=8
+    - title: Minnesota CHIP State Plan Amendment MN-13-0006-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/MN/MN-13-0006-MC1.pdf#page=7
+    - title: Missouri CHIP State Plan Amendment MO-14-0018-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/MO/MO-14-0018-MC1.pdf#page=6
+    - title: Mississippi CHIP State Plan Amendment MS-13-0009, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/MS/MS-13-0009.pdf#page=8
+    - title: 23 Miss. Code R. 105-1.1(B), Budgeting Rules for FCC Programs
+      href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-105-1-1
+    - title: 23 Miss. Code R. 104-11.1(A), Income Rules
+      href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-104-11-1
+    - title: Montana CHIP State Plan Amendment MT-13-0010-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/MT/MT-13-0010-MC1.pdf#page=12
+    - title: North Carolina CHIP State Plan Amendment NC-13-008-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/NC/NC-13-008-MC1.pdf#page=8
+    - title: North Dakota CHIP State Plan Amendment ND-20-0014, superseding pages table naming ND-13-0100 as the CS15
+      href: https://www.medicaid.gov/CHIP/Downloads/ND-20-0014.pdf#page=10
+    - title: Nebraska CHIP State Plan Amendment NE-13-008-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/NE/NE-13-008-MC1.pdf#page=6
+    - title: New Jersey CHIP State Plan Amendment NJ-13-0020-MC3, CS15 MAGI-Based Income Methodologies (page NJ-13-0018)
+      href: https://www.medicaid.gov/CHIP/Downloads/NJ/NJ-13-0020-MC3.pdf#page=13
+    - title: Nevada CHIP State Plan Amendment NV-13-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/NV/NV-13-0001-MC1.pdf#page=8
+    - title: New York CHIP State Plan Amendment NY-14-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/NY/NY-14-0001-MC1.pdf#page=6
+    - title: Oklahoma CHIP State Plan Amendment OK-14-0002-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/OK/OK-14-0002-MC1.pdf#page=8
+    - title: Oregon CHIP State Plan Amendment OR-13-0120-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/OR/OR-13-0120-MC1.pdf#page=6
+    - title: Pennsylvania CHIP State Plan Amendment PA-14-0001-MC, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/PA/PA-14-0001-MC.pdf#page=4
+    - title: Pennsylvania CHIP Eligibility and Benefits Handbook, section 7.5.1
+      href: https://web.archive.org/web/20240218020148/https://prddhs.pwpca.pa.gov/CHIP/Eligibility-and-Benefits/Documents/CHIP%20Eligibility%20and%20Benefits%20Handbook%202017_May2021.pdf#page=39
+    - title: Rhode Island CHIP State Plan Amendment RI-13-023-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/RI/RI-13-023-MC1.pdf#page=6
+    - title: South Dakota CHIP State Plan Amendment SD-13-0016, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/SD/SD-13-0016.pdf#page=8
+    - title: Tennessee CHIP State Plan Amendment TN-14-0006-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/TN/TN-14-0006-MC1.pdf#page=8
+    - title: Texas CHIP State Plan Amendment TX-14-0032-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/TX/TX-14-0032-MC1.pdf#page=4
+    - title: 1 Tex. Admin. Code 370.807(h), Determination of Household Composition
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+    - title: Texas Works Handbook A-241.1.5, MAGI household composition
+      href: https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-240-medical-programs
+    - title: Texas Works Handbook D-321, CHIP budget group
+      href: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+    - title: Utah CHIP State Plan Amendment UT-14-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/UT/UT-14-0001-MC1.pdf#page=6
+    - title: Utah CHIP State Plan Amendment UT-17-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/UT/UT-17-0001-MC1.pdf#page=5
+    - title: Virginia CHIP State Plan Amendment VA-13-0015-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/VA/VA-13-0015-MC1.pdf#page=5
+    - title: Washington CHIP State Plan Amendment WA-14-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/WA/WA-14-0001-MC1.pdf#page=7
+    - title: Wisconsin CHIP State Plan Amendment WI-13-0028-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/WI/WI-13-0028-MC1.pdf#page=8
+    - title: Wisconsin CHIP State Plan Amendment WI-24-0011, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/WI-24-0011.pdf#page=4
+    - title: West Virginia CHIP State Plan Amendment WV-13-0001-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/WV/WV-13-0001-MC1.pdf#page=12
+    - title: West Virginia Income Maintenance Manual 7.10, WV CHIP
+      href: https://web.archive.org/web/20260109205421/https://dhhr.wv.gov/bcf/Services/familyassistance/PolicyManual/Documents/Chapter%207/ch7_10.pdf#page=4
+    - title: Wyoming CHIP State Plan Amendment WY-13-0011-MC1, CS15 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/CHIP/Downloads/WY/WY-13-0011-MC1.pdf#page=7
+
+AK:
+  # Medicaid expansion CHIP only, so no CS15: the Medicaid page S10 value.
+  2014-01-01: 0
+AL:
+  # CS15 (AL-14-0016-MC1 and AL-20-0019): herself plus her expected children.
+  2014-01-01: .inf
+AR:
+  # CS15 (AR-13-0022-MC1): herself plus her expected children.
+  2014-01-01: .inf
+AZ:
+  # CS15 (AZ-13-0004-MC1): just herself.
+  2014-01-01: 0
+CA:
+  # No CS15 is posted for California: the Medicaid page S10 value.
+  2014-01-01: .inf
+CO:
+  # CS15 (CO-13-0015-MC1 and CO-17-0026): herself plus her expected children.
+  2014-01-01: .inf
+CT:
+  # CS15 (CT-14-0001-MC1): just herself.
+  2014-01-01: 0
+DC:
+  # No CS15 is posted for the District of Columbia: the Medicaid page S10 value.
+  2014-01-01: .inf
+DE:
+  # CS15 (DE-13-0013): herself plus her expected children.
+  2014-01-01: .inf
+FL:
+  # CS15 (FL-13-0001): herself plus her expected children.
+  2014-01-01: .inf
+GA:
+  # CS15 (GA-13-0016-MC1): herself plus her expected children.
+  # The Medicaid page S10 marks herself plus one.
+  2014-01-01: .inf
+HI:
+  # Medicaid expansion CHIP only, so no CS15: the Medicaid page S10 value.
+  2014-01-01: .inf
+  2015-04-01: 0
+IA:
+  # CS15 (IA-13-0018-MC1): herself plus her expected children.
+  2014-01-01: .inf
+ID:
+  # CS15 (ID-13-0016): herself plus her expected children.
+  2014-01-01: .inf
+IL:
+  # CS15 (IL-14-0006-MC1): herself plus her expected children.
+  2014-01-01: .inf
+IN:
+  # CS15 (IN-13-001-MC1 and IN-20-012): just herself.
+  2014-01-01: 0
+KS:
+  # The first CS15 (KS-14-0009) marked herself plus her expected children.
+  # KS-15-0005 replaced it from 2014-07-01 and is not posted. Kansas corrected
+  # the same mark on its Medicaid page S10 in 2015 (KS-15-0003), where CMS
+  # recorded that the state counted her as one member from the start, so the
+  # value is the Medicaid one until KS-15-0005 can be read.
+  # Candidate: us-ks:chip-pregnant-member-family-size until registered.
+  2014-01-01: 0
+KY:
+  # CS15 (KY-13-0013): herself plus her expected children.
+  2014-01-01: .inf
+LA:
+  # CS15 (LA-14-0002-MC1): just herself.
+  2014-01-01: 0
+MA:
+  # CS15 (MA-14-0013-MC1): herself plus her expected children.
+  2014-01-01: .inf
+MD:
+  # CS15 (MD-23-0002, 23-0003 and 23-0004): herself plus her expected children.
+  # The page is effective 2023-07-01. The Medicaid page S10 marks the same option
+  # for the earlier years.
+  2014-01-01: .inf
+ME:
+  # CS15 (ME-13-0021-MC1): just herself.
+  2014-01-01: 0
+MI:
+  # CS15 (MI-13-0001-MC1): herself plus her expected children.
+  2014-01-01: .inf
+MN:
+  # CS15 (MN-13-0006-MC1): herself plus her expected children.
+  2014-01-01: .inf
+MO:
+  # CS15 (MO-14-0018-MC1): just herself.
+  2014-01-01: 0
+MS:
+  # CS15 (MS-13-0009): just herself. The count is a state option under 42 CFR
+  # 435.603(b), and CS15 is the approved plan page that records Mississippi's
+  # CHIP election.
+  # The Medicaid page S10 marks herself plus her expected children, and 23
+  # Miss. Code R. 105-1.1(B), "Budgeting Rules for FCC Programs", reads the same
+  # way: "the pregnant woman is counted as herself plus the number of children
+  # she is expected to deliver." That rule's scope includes CHIP: 23 Miss. Code
+  # R. 104-11.1(A) says "MAGI methodology and rules are required in determining
+  # eligibility for Medicaid or CHIP", and 105-1.1(F) sets a CHIP rule. So the
+  # conflict is between the CHIP plan page and CHIP's own regulation.
+  # Candidate: us-ms:chip-pregnant-member-family-size until registered.
+  2014-01-01: 0
+MT:
+  # CS15 (MT-13-0010-MC1): herself plus her expected children.
+  2014-01-01: .inf
+NC:
+  # CS15 (NC-13-008-MC1): just herself.
+  2014-01-01: 0
+ND:
+  # North Dakota's CS15 (ND-13-0100) is not posted, and its separate CHIP ended
+  # 2020-01-01: the Medicaid page S10 value.
+  2014-01-01: .inf
+NE:
+  # CS15 (NE-13-008-MC1): herself plus her expected children.
+  2014-01-01: .inf
+NH:
+  # Medicaid expansion CHIP only, so no CS15: the Medicaid page S10 value.
+  2014-01-01: .inf
+NJ:
+  # CS15 (NJ-13-0020-MC3): herself plus her expected children.
+  2014-01-01: .inf
+NM:
+  # Medicaid expansion CHIP only, so no CS15: the Medicaid page S10 value.
+  2014-01-01: .inf
+NV:
+  # CS15 (NV-13-0001-MC1): just herself.
+  2014-01-01: 0
+NY:
+  # CS15 (NY-14-0001-MC1): herself plus her expected children.
+  2014-01-01: .inf
+OH:
+  # Medicaid expansion CHIP only, so no CS15: the Medicaid page S10 value.
+  2014-01-01: .inf
+OK:
+  # CS15 (OK-14-0002-MC1): herself plus her expected children.
+  2014-01-01: .inf
+OR:
+  # CS15 (OR-13-0120-MC1): herself plus her expected children.
+  2014-01-01: .inf
+PA:
+  # CS15 (PA-14-0001-MC): just herself.
+  # The Medicaid page S10 marks herself plus her expected children. The CHIP
+  # Eligibility and Benefits Handbook, section 7.5.1, reads as CS15 does.
+  2014-01-01: 0
+RI:
+  # CS15 (RI-13-023-MC1): herself plus her expected children.
+  2014-01-01: .inf
+SC:
+  # Medicaid expansion CHIP only, so no CS15: the Medicaid page S10 value.
+  2014-01-01: 0
+SD:
+  # CS15 (SD-13-0016): herself plus her expected children.
+  2014-01-01: .inf
+TN:
+  # CS15 (TN-14-0006-MC1): just herself.
+  2014-01-01: 0
+TX:
+  # CS15 (TX-14-0032-MC1): just herself.
+  # The Medicaid page S10 marks herself plus her expected children. 1 Tex. Admin.
+  # Code 370.807(h) reads as CS15 does; Texas Works Handbook A-241.1.5 and D-321
+  # apply the Medicaid count to CHIP.
+  # Candidate: us-tx:chip-pregnant-member-family-size until registered.
+  2014-01-01: 0
+UT:
+  # CS15 (UT-14-0001-MC1 and UT-17-0001-MC1): herself plus her expected children.
+  2014-01-01: .inf
+VA:
+  # CS15 (VA-13-0015-MC1): just herself.
+  2014-01-01: 0
+VT:
+  # Medicaid expansion CHIP only, so no CS15: the Medicaid page S10 value.
+  2014-01-01: .inf
+WA:
+  # CS15 (WA-14-0001-MC1): herself plus her expected children.
+  2014-01-01: .inf
+WI:
+  # CS15 (WI-13-0028-MC1 and WI-24-0011): herself plus her expected children.
+  2014-01-01: .inf
+WV:
+  # CS15 (WV-13-0001-MC1): herself plus her expected children.
+  # The Medicaid page S10 marks just herself. Income Maintenance Manual 7.10
+  # reads as CS15 does.
+  2014-01-01: .inf
+WY:
+  # CS15 (WY-13-0011-MC1): just herself.
+  2014-01-01: 0

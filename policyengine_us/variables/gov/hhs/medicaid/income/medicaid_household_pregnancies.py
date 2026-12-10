@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicaid.income._household_sum import (
-    medicaid_household_sum,
+from policyengine_us.variables.gov.hhs.medicaid.income._household_expected_children import (
+    expected_children_from_other_members,
 )
 
 
@@ -27,33 +27,9 @@ class medicaid_household_pregnancies(Variable):
         expected = person("current_pregnancies", period)
         # What each pregnant member adds to the other members' households.
         counted = min_(expected, p.pregnant_member_expected_children_cap[state])
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        head_spouse_count = person.tax_unit("head_spouse_count", period)
-        joint = head_or_spouse & (head_spouse_count == 2)
-        same_unit_spouse = joint * (
-            person.tax_unit.sum(head_or_spouse * counted) - counted
+        from_other_members = expected_children_from_other_members(
+            person, period, counted
         )
-        cohabitating_separate = person.tax_unit("cohabitating_spouses", period) & (
-            head_spouse_count == 1
-        )
-        separate_spouse = where(
-            cohabitating_separate
-            & (
-                head_or_spouse
-                | person("claimed_as_dependent_on_another_return", period)
-            ),
-            person.marital_unit.sum(counted) - counted,
-            0,
-        )
-        household = medicaid_household_sum(
-            person,
-            period,
-            counted,
-            same_unit_spouse + separate_spouse,
-            person.tax_unit.sum(head_or_spouse * separate_spouse),
-        )
-        # The household sum includes the person's own capped count.
-        from_other_members = household - counted
         tx = parameters(period).gov.states.tx.hhs.medicaid.household
         if not tx.other_adults_count_expected_children:
             # 1 Tex. Admin. Code 366.1107(h) then counted an unborn child only
