@@ -3,15 +3,13 @@ from policyengine_us.model_api import *
 
 def _table_b_tax(taxable_income, schedule, p):
     tax = schedule.calc(taxable_income)
-    if len(schedule.thresholds) < 5:
-        return tax
-
     # N.J.S.A. 54A:2-1(a) specifies a base tax for the fourth bracket.
-    lower, upper = schedule.thresholds[3:5]
+    lower = schedule.thresholds[3]
+    tax_at_lower = schedule.calc(taxable_income * 0 + lower)
+    base_tax_correction = p.table_b_fourth_bracket_base_tax - tax_at_lower
     return where(
-        (taxable_income > lower) & (taxable_income <= upper),
-        p.table_b_fourth_bracket_base_tax
-        + (taxable_income - lower) * schedule.rates[3],
+        taxable_income > lower,
+        tax + base_tax_correction,
         tax,
     )
 

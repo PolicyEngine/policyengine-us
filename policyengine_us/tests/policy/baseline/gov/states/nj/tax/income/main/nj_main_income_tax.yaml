@@ -38,15 +38,15 @@
     # $805 + .0245 * (56,000-50,000) = 952
     nj_main_income_tax: 952
 
-- name: Surviving spouse filer, taxable income is $1,100,000 in 2022 then tax is $83,407.50.
+- name: Surviving spouse filer, taxable income is $1,100,000 in 2022 then tax is $83,408.
   period: 2022
   input:
     nj_taxable_income: 1_100_000
     filing_status: SURVIVING_SPOUSE
     state_code: NJ
   output:
-    # $72,657.60 + .1075 * (1,100,000-1,000,000) = 83,407.50
-    nj_main_income_tax: 83_407.50
+    # Table B: $72,658 + .1075 * (1,100,000-1,000,000) = $83,408.
+    nj_main_income_tax: 83_408
 
 - name: Single filer, outside of NJ then tax is $0.
   period: 2022
@@ -136,5 +136,49 @@
     filing_status: SURVIVING_SPOUSE
     state_code: NJ
   output:
-    # N.J.S.A. 54A:2-1(a)(7) - $1,645 + .05525 * $1.
-    nj_main_income_tax: 1_645.05525
+    # Table B: $1,645.50 + .05525 * ($80,001 - $80,000).
+    nj_main_income_tax: 1_645.55525
+
+- name: Joint filer in the $80,000 to $150,000 Table B bracket
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 100_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # Table B: $1,645.50 + .05525 * ($100,000 - $80,000).
+    nj_main_income_tax: 2_750.50
+
+- name: Joint filer in the $150,000 to $500,000 Table B bracket
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 200_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # Table B: $5,513 + .0637 * ($200,000 - $150,000).
+    nj_main_income_tax: 8_698
+
+- name: Joint filer in the $500,000 to $1,000,000 Table B bracket
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 600_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # Table B: $27,808 + .0897 * ($600,000 - $500,000).
+    nj_main_income_tax: 36_778
+
+- name: Joint filer above the $1,000,000 Table B threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 1_100_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # Table B: $72,658 + .1075 * ($1,100,000 - $1,000,000).
+    nj_main_income_tax: 83_408
