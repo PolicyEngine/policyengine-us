@@ -14153,6 +14153,32 @@ candidates:
   note: The model computes the couple jointly at $90, which the couple.yaml comment derives from the per-individual
     allowance in §40-6-27(a)(3); ri_ssp.yaml Case 18 pins [45, 45] for a couple with no income. SSA administered
     Category E only through December 31, 2010.
+- id: us-ri:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Rhode Island end a claimant's regular benefits after 26 paid weeks, or only when payments reach the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 28-44-9
+    url: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-9.htm
+  - kind: guidance
+    citation: RI DLT, 2026 UI and TDI Quick Reference (effective July 1, 2026), Maximum duration
+    url: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2026-06/7.1.26%20UI%20%26%20TDI%20Quick%20Reference.pdf#page=1
+  readings:
+    statute: 'Section 28-44-9 provides that "no individual shall be paid total benefits in any benefit year that exceed twenty-six (26) times his or her weekly benefit rate". It caps the dollar total and sets no number of paid weeks, so reduced partial payments continue until they reach the cap or the benefit year ends.'
+    other: 'The Quick Reference gives the "MAXIMUM DURATION" for unemployment insurance as "26 weeks". Read as a limit on paid weeks, it ends payments after 26 paid weeks even when partial payments leave part of the maximum benefit amount unpaid.'
+  example: Two $5,200 high quarters give a $200 weekly benefit, and $20,000 of base-period wages gives a $5,200 maximum benefit amount (the lesser of $6,600 and 26 × $200). With $150 in weekly earnings, each paid week pays $200 − ($150 − $100) = $150. Over 40 claimed weeks, 39 after the waiting week, the statute pays $5,200 (39 × $150 = $5,850, capped at the maximum benefit amount), while a 26-week limit stops payments at 26 × $150 = $3,900.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui.py
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12130
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. DOL's Significant Provisions, July 2026, gives Rhode Island's benefit weeks payable as "17-26". integration.yaml ("Partial claimant exceeds maximum weeks but is capped only by dollars") pays a partial claimant for more than 26 weeks.
 - id: us-sc:2021-survivor-offset-surviving-spouse
   program: income-tax
   years:
