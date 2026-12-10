@@ -489,3 +489,45 @@
     ca_tanf_assistance_unit_size: 3
     ca_tanf_exempt: false
     ca_tanf_maximum_payment: 1_175 * 12
+
+# The annual cash model uses the MAP at the start of its yearly period.
+# CDSS ACL 26-66, PDF pages 7-8, supplies the October 2026 MAP schedule.
+- name: 2027 Region 1 exempt two-person assistance unit.
+  period: 2027
+  input:
+    state_code: CA
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_region1: true
+    ca_tanf_exempt: true
+  output:
+    ca_tanf_maximum_payment: 1_058 * 12
+
+- name: 2027 Region 1 non-exempt three-person assistance unit.
+  period: 2027
+  input:
+    state_code: CA
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf_region1: true
+    ca_tanf_exempt: false
+  output:
+    ca_tanf_maximum_payment: 1_196 * 12
+
+- name: 2027 Region 2 exempt assistance unit of eleven (ten-or-more MAP).
+  period: 2027
+  input:
+    state_code: CA
+    ca_tanf_assistance_unit_size: 11
+    ca_tanf_region1: false
+    ca_tanf_exempt: true
+  output:
+    ca_tanf_maximum_payment: 3_109 * 12
+
+- name: 2027 Region 2 non-exempt four-person assistance unit.
+  period: 2027
+  input:
+    state_code: CA
+    ca_tanf_assistance_unit_size: 4
+    ca_tanf_region1: false
+    ca_tanf_exempt: false
+  output:
+    ca_tanf_maximum_payment: 1_370 * 12
