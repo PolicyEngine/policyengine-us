@@ -11559,7 +11559,8 @@ candidates:
     - policyengine_us/variables/gov/states/nm/dws/unemployment_insurance/nm_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/nm/dws/unemployment_insurance/nm_ui_weekly_benefit_amount.py
     - policyengine_us/parameters/gov/states/nm/dws/unemployment_insurance/wba/min_amount.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12138
   state: ruled
   note: 'PE-US follows the agency''s reading under the 2026-10-20 tie-break rule, because the text does not settle
     whether the minimum is a floor or a bar: a computed WBA below the minimum makes the claimant monetarily ineligible
