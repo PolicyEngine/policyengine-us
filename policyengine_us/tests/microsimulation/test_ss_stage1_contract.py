@@ -15,6 +15,7 @@ import gc
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.periods import period as core_period
 
 from policyengine_us.tools.social_security.data_year_projection import (
     ABSENT,
@@ -683,6 +684,11 @@ UNALIGNED = {
     "a year from July, added": (
         lambda simulation: simulation.calculate_add(PREFIX, "year:2029-07:1")
     ),
+    "a year from July, added by keyword as a Period": (
+        lambda simulation: simulation.calculate_add(
+            variable_name=PREFIX, period=core_period("year:2029-07:1")
+        )
+    ),
 }
 # A record aged 70 in 2029 and 71 in 2030, each year from its 2024 report.
 TWO_YEARS = record(
@@ -695,8 +701,7 @@ PUBLIC_2029 = {"age": {2029: 70}, f"{PREFIX}_reported": {2029: 26_390.27}}
 @pytest.mark.parametrize("entry", UNALIGNED)
 def test_a_divide_or_add_of_another_period_raises(switched_system, entry):
     """Core would answer each from the calendar year 2029, which the hook on
-    calculate accepts: the divided month paid a twelfth of 2029's amount
-    where caching allowed it."""
+    calculate accepts."""
     with pytest.raises(Stage1InputError, match="whole calendar months"):
         run(switched_system, [record()], UNALIGNED[entry])
 
@@ -717,8 +722,9 @@ def test_an_add_from_july_raises_where_the_switch_changes_in_the_next_year():
 def test_a_calendar_month_divided_and_calendar_years_added_match_calculate(
     switched_system,
 ):
-    """Twelve calendar months added pass the request row too; core refuses a
-    monthly sum of a yearly variable itself, as with the switch off."""
+    """Also by keyword with a Period. Twelve calendar months added pass the
+    request row too; core refuses a monthly sum of a yearly variable itself,
+    as with the switch off."""
     from policyengine_us.system import system as main
 
     def requests(simulation):
@@ -727,11 +733,17 @@ def test_a_calendar_month_divided_and_calendar_years_added_match_calculate(
             simulation.calculate(PREFIX, 2030),
             simulation.calculate_divide(PREFIX, "month:2029-07:1"),
             simulation.calculate_add(PREFIX, "year:2029:2"),
+            simulation.calculate_divide(
+                variable_name=PREFIX, period=core_period("month:2029-07:1")
+            ),
         ]
 
-    year, next_year, july, both = run(switched_system, [TWO_YEARS], requests)
+    year, next_year, july, both, by_keyword = run(
+        switched_system, [TWO_YEARS], requests
+    )
     assert list(year) == pytest.approx([EXPECTED_2029], abs=0.01)
     assert list(july) == pytest.approx(list(year / 12))
+    assert list(by_keyword) == pytest.approx(list(july))
     assert list(both) == pytest.approx(list(year + next_year))
     for system, person in ((switched_system, TWO_YEARS), (main, PUBLIC_2029)):
         with pytest.raises(ValueError, match="year-long periods") as error:
