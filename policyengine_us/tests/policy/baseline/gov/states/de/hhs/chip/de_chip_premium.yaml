@@ -1,4 +1,8 @@
-- name: Delaware tier 1 tax unit pays 15 dollars monthly.
+# The CMS waiver covers January through June 2024, and the CMS-approved
+# state plan removes the premium from July 2024 onward.
+# https://www.medicaid.gov/CHIP/Downloads/DE-23-0001-DRAL.pdf#page=1
+# https://www.medicaid.gov/CHIP/Downloads/DE-24-0003-DE-24-0003-CHIP.pdf#page=2
+- name: Delaware family at 160 percent FPL owes no CHIP premium in 2024
   period: 2024
   input:
     people:
@@ -14,9 +18,9 @@
         members: [child]
         state_code: DE
   output:
-    de_chip_premium: 180
+    de_chip_premium: 0
 
-- name: Delaware tier 2 tax unit pays 25 dollars monthly.
+- name: Delaware family at 200 percent FPL owes no CHIP premium in 2024
   period: 2024
   input:
     people:
@@ -32,9 +36,9 @@
         members: [child]
         state_code: DE
   output:
-    de_chip_premium: 300
+    de_chip_premium: 0
 
-- name: Delaware below premium threshold owes no premium.
+- name: Delaware family at 130 percent FPL owes no CHIP premium in 2024
   period: 2024
   input:
     people:
@@ -45,6 +49,46 @@
       tax_unit:
         members: [child]
         tax_unit_medicaid_income_level: 1.30
+    households:
+      household:
+        members: [child]
+        state_code: DE
+  output:
+    de_chip_premium: 0
+
+# The CMS-approved disaster relief amendment waived every monthly premium.
+# https://www.medicaid.gov/CHIP/Downloads/DE/DE-20-0003_0.pdf#page=2
+- name: Delaware family at 160 percent FPL owes no CHIP premium in 2021
+  period: 2021
+  input:
+    people:
+      child:
+        age: 4
+        is_chip_eligible: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.60
+    households:
+      household:
+        members: [child]
+        state_code: DE
+  output:
+    de_chip_premium: 0
+
+# The permanent removal applies for all 12 months of 2026.
+# https://www.medicaid.gov/CHIP/Downloads/DE-24-0003-DE-24-0003-CHIP.pdf#page=2
+- name: Delaware family at 160 percent FPL owes no CHIP premium in 2026
+  period: 2026
+  input:
+    people:
+      child:
+        age: 4
+        is_chip_eligible: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.60
     households:
       household:
         members: [child]
