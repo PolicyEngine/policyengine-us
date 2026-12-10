@@ -25,6 +25,14 @@ DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
 }
 
 
+def positive_capital_gains(person, period):
+    # Count gains in either category without netting losses. Also preserve a
+    # positive net capital_gains amount supplied directly as an input.
+    long_term_gains = max_(0, person("long_term_capital_gains", period))
+    short_term_gains = max_(0, person("short_term_capital_gains", period))
+    return max_(long_term_gains + short_term_gains, person("capital_gains", period))
+
+
 class dependent_gross_income(Variable):
     value_type = float
     entity = Person
@@ -61,15 +69,7 @@ class dependent_gross_income(Variable):
                 gross_income += max_(0, add(person, period, [component]))
 
         if "capital_gains" in sources:
-            # Long-term and short-term gains are each floored at zero instead
-            # of being netted. The floored parts never sum to less than their
-            # net, so taking the larger of the two changes nothing when
-            # capital_gains is computed from its parts, and keeps a net
-            # capital_gains value supplied directly as an input.
-            long_term_gains = max_(0, person("long_term_capital_gains", period))
-            short_term_gains = max_(0, person("short_term_capital_gains", period))
-            net_capital_gains = person("capital_gains", period)
-            gross_income += max_(long_term_gains + short_term_gains, net_capital_gains)
+            gross_income += positive_capital_gains(person, period)
 
         if "taxable_social_security" in sources:
             gross_income += person("dependent_taxable_social_security", period)
