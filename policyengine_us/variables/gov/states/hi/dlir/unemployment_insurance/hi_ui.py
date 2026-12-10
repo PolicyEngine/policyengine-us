@@ -52,7 +52,8 @@ class hi_ui(Variable):
     claimants on claims beginning March 1, 2020, and DLIR reinstated it for
     regular-claim certifications filed from September 11, 2021. Historical
     results for claims under that waiver overstate the waiting week: they
-    withhold one week of benefits that Hawaii paid.
+    withhold one week of benefits that Hawaii paid, unless the claim reaches
+    the 26-times dollar maximum either way.
 
     Microsimulation limitation: the wage inputs (high-quarter and base-period
     wages, quarters with wages, and weekly earnings) default to 0 and are not
