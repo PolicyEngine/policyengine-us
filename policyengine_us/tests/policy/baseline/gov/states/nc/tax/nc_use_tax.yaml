@@ -1,39 +1,62 @@
-- name: NC use tax with agi 3500
+- name: NC use tax with $3,500 of NC taxable income
   period: 2021
   input:
-    adjusted_gross_income: 3_500
+    nc_taxable_income: 3_500
     state_code: NC
   output:
     nc_use_tax: 2
 
-- name: NC use tax with agi 15000
+- name: NC use tax with $15,000 of NC taxable income
   period: 2021
   input:
-    adjusted_gross_income: 15_000
+    nc_taxable_income: 15_000
     state_code: NC
   output:
     nc_use_tax: 10
 
-- name: NC use tax with agi 1500
+- name: NC use tax with $1,500 of NC taxable income
   period: 2021
   input:
-    adjusted_gross_income: 15_00
+    nc_taxable_income: 1_500
     state_code: NC
   output:
     nc_use_tax: 1
 
-- name: NC use tax with agi 60000
+- name: NC use tax with $60,000 of NC taxable income
   period: 2021
   input:
-    adjusted_gross_income: 60_000
+    nc_taxable_income: 60_000
     state_code: NC
   output:
     nc_use_tax: 40.5
 
-- name: NC use tax with agi 82000
+- name: NC use tax with $82,000 of NC taxable income
   period: 2021
   input:
-    adjusted_gross_income: 82_000
+    nc_taxable_income: 82_000
     state_code: NC
   output:
     nc_use_tax: 55.35
+
+# The 2025 D-401 uses a $12,750 single standard deduction (p. 14).
+# The use tax table (p. 26) gives $29 at $42,250 of NC taxable income.
+- name: NC use tax uses taxable income to select the flat amount
+  period: 2025
+  input:
+    employment_income: 55_000
+    state_code: NC
+  output:
+    adjusted_gross_income: 55_000
+    nc_taxable_income: 42_250
+    nc_use_tax: 29
+
+# The table applies 0.0675% to $60,000 of NC taxable income for $40.50.
+- name: NC use tax applies the top rate to North Carolina taxable income
+  period: 2025
+  input:
+    employment_income: 72_750
+    state_code: NC
+  output:
+    adjusted_gross_income: 72_750
+    nc_taxable_income: 60_000
+    nc_use_tax: 40.5
