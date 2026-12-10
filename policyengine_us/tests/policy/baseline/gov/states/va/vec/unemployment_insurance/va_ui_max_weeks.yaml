@@ -1,0 +1,74 @@
+# First row: $3,214.00 is the last cent in the 12-week column.
+- name: Below the first 13-week threshold
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_500
+    va_ui_second_high_quarter_wages: 1_500
+    va_ui_quarters_with_wages: 3
+    va_ui_base_period_wages: 3_214
+  output:
+    va_ui_max_weeks: 12
+
+# First row: $3,214.01 is the first cent in the 13-week column.
+- name: First 13-week threshold
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_500
+    va_ui_second_high_quarter_wages: 1_500
+    va_ui_quarters_with_wages: 3
+    va_ui_base_period_wages: 3_214.01
+  output:
+    va_ui_max_weeks: 13
+
+# First row, $1,500 + $1,500; $6,000.00 is the last cent of 25 weeks.
+- name: Below the first 26-week threshold
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_500
+    va_ui_second_high_quarter_wages: 1_500
+    va_ui_quarters_with_wages: 4
+    va_ui_base_period_wages: 6_000
+  output:
+    va_ui_max_weeks: 25
+
+# Row $3,050.01–$3,100.00, $1,525.01 + $1,525; $6,100.01 gives 26 weeks.
+- name: Second wage band at its 26-week threshold
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_525.01
+    va_ui_second_high_quarter_wages: 1_525
+    va_ui_quarters_with_wages: 4
+    va_ui_base_period_wages: 6_100.01
+  output:
+    va_ui_max_weeks: 26
+
+# January's $390 row ($8,500 + $8,425 = $16,925) lists 25 weeks from
+# $23,593.01, overlapping 17 weeks. Use the larger qualifying award.
+- name: January printed 25-week threshold overlapping shorter durations
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 8_500
+    va_ui_second_high_quarter_wages: 8_425
+    va_ui_quarters_with_wages: 3
+    va_ui_base_period_wages: 23_593.01
+    va_ui_claim_effective_month: 6
+  output:
+    va_ui_max_weeks: 25
+
+# July's corresponding $438 row uses $22,936.01–$24,143.00 for 17 weeks.
+- name: July duration at the same base-period wages
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 8_500
+    va_ui_second_high_quarter_wages: 8_425
+    va_ui_quarters_with_wages: 3
+    va_ui_base_period_wages: 23_593.01
+    va_ui_claim_effective_month: 7
+  output:
+    va_ui_max_weeks: 17

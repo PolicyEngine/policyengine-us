@@ -1,0 +1,14 @@
+description: Virginia requires claimants to serve this many unpaid waiting weeks in each benefit year under the Unemployment Insurance program.
+values:
+  1991-01-06: 1
+metadata:
+  unit: week
+  period: year
+  label: Virginia UI waiting weeks
+  reference:
+    - title: Code of Virginia § 60.2-612(A)(9)
+      href: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-612/
+    - title: Virginia Employment Commission, Major Legislative Changes 1991 to 2019
+      href: https://vec.vi-vn.virginia.gov/sites/default/files/documents/Major%20Legislative%20Changes%201991%20to%202019.pdf#page=4
+    - title: Virginia Employment Commission, Claimant Handbook
+      href: https://www.vec.virginia.gov/sites/default/files/documents/VEC%20Claimant%20Handbook.pdf#page=8
