@@ -1,0 +1,10 @@
+description: Florida Temporary Cash Assistance uses this exclusive age limit for a minor child who is a full-time secondary student.
+values:
+  2010-01-01: 19
+metadata:
+  unit: year
+  period: year
+  label: Florida TCA secondary student age limit
+  reference:
+    - title: 2009 Florida Statutes § 414.0252(8) - Definition of minor child
+      href: https://www.flsenate.gov/Laws/Statutes/2009/414.0252

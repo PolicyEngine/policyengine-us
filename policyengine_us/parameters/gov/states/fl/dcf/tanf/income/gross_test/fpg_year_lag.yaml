@@ -1,0 +1,12 @@
+description: Florida uses the federal poverty guideline from this many years before the current year for the Temporary Cash Assistance gross income test.
+values:
+  1992-01-01: 0
+  2026-01-01: 1
+  2026-04-01: 0
+metadata:
+  unit: year
+  period: month
+  label: Florida TCA gross income poverty guideline year lag
+  reference:
+    - title: Florida DCF ESS Program Policy Manual, Appendix A-5 - Temporary Cash Assistance Income Standards
+      href: https://ffic.myflfamilies.com/manual/essfiles/30441.pdf#page=1

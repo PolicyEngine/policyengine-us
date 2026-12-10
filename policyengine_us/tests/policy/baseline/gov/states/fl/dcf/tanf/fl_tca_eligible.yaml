@@ -189,3 +189,130 @@
   output:
     fl_tca_eligible: false
     # No dependent child -> demographic ineligible
+
+- name: Pregnancy alone qualifies in the ninth month
+  period: 2026-04
+  input:
+    people:
+      month_two:
+        age: {"2026": 30}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month: 2
+        pre_subsidy_rent: {"2026": 12_000}
+      month_nine:
+        age: {"2026": 30}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month: 9
+        pre_subsidy_rent: {"2026": 12_000}
+    spm_units:
+      early:
+        members: [month_two]
+      last_month:
+        members: [month_nine]
+    households:
+      early:
+        members: [month_two]
+        state_code: {"2026": FL}
+      last_month:
+        members: [month_nine]
+        state_code: {"2026": FL}
+  output:
+    spm_units:
+      early:
+        # Month 2 is before month 9, so the grant is zero.
+        fl_tca_eligible: false
+        fl_tca: 0
+      last_month:
+        # $12,000 / 12 = $1,000 shelter cost. Appendix A-5 tier I
+        # for one person is $180, so $180 - $0 income = $180.
+        fl_tca_eligible: true
+        fl_tca: 180
+
+- name: A verified physician work restriction qualifies from month seven
+  period: 2026
+  input:
+    state_code: FL
+    age: 30
+    is_pregnant: true
+    pre_subsidy_rent: 12_000
+    current_pregnancy_month:
+      2026-01: 6
+      2026-02: 7
+      2026-03: 8
+      2026-04: 8
+      2026-05: 9
+    fl_tca_has_verified_pregnancy_work_restriction:
+      2026-01: true
+      2026-02: true
+      2026-04: true
+  output:
+    # An accepted order qualifies in months 7 and 8. Without it,
+    # the grant starts in month 9. Tier I pays $180 - $0 = $180.
+    fl_tca_eligible:
+      2026-01: false
+      2026-02: true
+      2026-03: false
+      2026-04: true
+      2026-05: true
+    fl_tca:
+      2026-01: 0
+      2026-02: 180
+      2026-03: 0
+      2026-04: 180
+      2026-05: 180
+
+- name: The pregnancy month and verified restriction must belong to the pregnant person
+  period: 2026-04
+  input:
+    people:
+      applicant:
+        age: {"2026": 30}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month: 8
+      other_adult:
+        age: {"2026": 30}
+        current_pregnancy_month: 9
+        fl_tca_has_verified_pregnancy_work_restriction: true
+    spm_units:
+      unit:
+        members: [applicant, other_adult]
+    households:
+      home:
+        members: [applicant, other_adult]
+        state_code: {"2026": FL}
+  output:
+    # The applicant is in month 8 without an order and has no eligible child.
+    fl_tca_eligible: false
+    fl_tca: 0
+
+- name: Ninth-month pregnancy qualifies in January 2010
+  period: 2010-01
+  input:
+    state_code: {"2010": FL}
+    age: {"2010": 30}
+    is_pregnant: {"2010": true}
+    current_pregnancy_month: 9
+    pre_subsidy_rent: {"2010": 12_000}
+  output:
+    # Month 9 qualifies and $12,000 / 12 = $1,000 shelter costs.
+    # Tier I pays $180 - $0 = $180.
+    fl_tca_eligible: true
+    fl_tca: 180
+
+- name: January 2010 pregnancy eligibility still counts earned and unearned income
+  period: 2010-01
+  input:
+    state_code: {"2010": FL}
+    age: {"2010": 30}
+    is_pregnant: {"2010": true}
+    current_pregnancy_month: 9
+    pre_subsidy_rent: {"2010": 12_000}
+    employment_income_before_lsr: {"2010": 12_000}
+    interest_income: {"2010": 1_200}
+  output:
+    # $12,000 / 12 + $1,200 / 12 = $1,100 gross income.
+    # $1,100 - $90 = $1,010 exceeds the $180 payment standard.
+    fl_tca_gross_income: 1_100
+    fl_tca_countable_income: 1_010
+    fl_tca_eligible: false
+    fl_tca: 0
