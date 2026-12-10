@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from functools import lru_cache, wraps
 from inspect import signature
 from pathlib import Path
+from policyengine_core.reforms import Reform as CoreReform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
@@ -69,9 +70,13 @@ from .tools.ltss_mn_inputs import (
     preprocess_ltss_mn_situation,
 )
 from .tools.per_capita_uprating import (
+    NATIONAL_TOTAL_MARKER,
     DerivedSeriesWriteError,
+    ScoringOnlyUpratingError,
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
+    carries_marker_itself,
+    check_no_scoring_only_uprating,
     derived_per_capita_series,
     derived_series_path,
     detached_copy,
@@ -110,6 +115,7 @@ from policyengine_us.spm import (
     mark_tree_shared,
     holds_own_tree,
     own_installed_tree,
+    parameters_without_detaching as _tree_without_detaching,
     refuse_tree_after_failure,
     refuse_unowned_tree,
     plain_policy_copy,
@@ -212,9 +218,15 @@ def _resolve_param_node(parameters, param_path):
     return node
 
 
-def _core_uprating_factor(parameters, uprating_path, src_start, dst_start):
+def _core_uprating_factor(
+    parameters, uprating_path, src_start, dst_start, user="A variable"
+):
     if not uprating_path or parameters is None:
         return 1.0
+    # Outside the try below, which turns any failure into no uprating. Core
+    # sets ``uprating`` as a string; anything else fails in the try, as before.
+    if isinstance(uprating_path, str):
+        check_no_scoring_only_uprating(parameters, {user: uprating_path})
     try:
         from policyengine_core.simulations import simulation as _pe_sim_mod
 
@@ -2512,6 +2524,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         ltci_v.uprating,
                                         win_p.start,
                                         tm.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                             if win_p is None and ltci_can_carry:
                                 carry_cands = [
@@ -3167,7 +3180,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         total_uprated_variables = {
             name: variable.clone()
             for name, variable in variables_before_reforms.items()
-            if is_national_total_path(variable.uprating)
+            if is_national_total_path(variable.uprating, self.parameters)
         }
         series_before = derived_per_capita_series(self.parameters)
         series_copies = {
@@ -3351,13 +3364,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         Edits written directly into this system's objects, bypassing the
         methods that mark parameters modified, carry over into the derived
-        system (see ``can_derive_reform_systems``).
+        system (see ``can_derive_reform_systems``). The exception is a
+        per-capita series the build added or refreshed: derivation removes or
+        restores it, so a ``national_total: false`` marker written onto it
+        would not reach the derived system. Such a system raises instead of
+        deriving, whatever the reform, since what the reform uprates by is
+        not known before it is applied. A marker on the series' total, or on
+        a node above, stays in the copied tree, where the per-capita step
+        judges it against what the reformed system uprates by.
         """
         if not self.can_derive_reform_systems():
             raise ValueError(
                 "Only a system built without a reform, and unchanged since, "
                 "can derive reform systems; build CountryTaxBenefitSystem("
                 "reform=...) instead."
+            )
+        build = self._unreformed_build
+        # Derivation removes or restores these series below, before
+        # ``add_per_capita_uprating`` checks them, so check a marker on the
+        # series themselves here. One on a total or a node above stays in the
+        # copy, for the per-capita step to check.
+        current = _tree_without_detaching(self)
+        marked = sorted(
+            path
+            for path in build.per_capita_series_added
+            | build.per_capita_series_replaced.keys()
+            if carries_marker_itself(current, path)
+        )
+        if marked:
+            raise ScoringOnlyUpratingError(
+                f"{', '.join(marked)}: a per-capita series this system built "
+                f"now carries '{NATIONAL_TOTAL_MARKER}: false'. Nothing may "
+                "uprate by a series so marked, and deriving a reform system "
+                "would remove or replace the series before the per-capita step "
+                "checks it. Mark its total instead."
             )
         derived = plain_policy_copy(self)
         derived._unreformed_build = None
@@ -3368,7 +3408,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # that another system reads this tree and any tracer a traced request
         # wrote there. A tree loaded from files has no mark (which reads as
         # unshared) and no tracer.
-        build = self._unreformed_build
         parameters = self.parameters.clone()
         parameters.__dict__.pop(SHARED_TREE_MARK, None)
         parameters.trace = False
@@ -3406,6 +3445,17 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return derived
 
     def modify_parameters(self, modifier_function):
+        """Apply a modifier on an owned tree and rebuild derived per-capita
+        series, deferring the rebuild to the enclosing reform if any.
+
+        A modifier the per-capita step rejects (``ScoringOnlyUpratingError``)
+        has already changed the tree. As with other refused reforms, the
+        rejected policy is neither the policy before the reform nor the
+        reform: build a new simulation. A simulation that borrowed the
+        shared default tree gets a private copy as the reform first writes,
+        so the shared tree is not changed, and fresh calculations still check
+        their variable's uprating (``ScoringOnlyUpratingCheck``).
+        """
         tree = _tree_without_detaching(self)
         # Core installs whatever tree the modifier returns. Unless that is
         # the tree core handed it, refuse it before any series is rebuilt on
@@ -3497,28 +3547,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return result
 
     def load_variable(self, variable_class, update=False):
+        """Register a variable, rejecting scoring-only uprating paths and
+        retargeting a new input to its existing per-capita series.
+
+        Every registration passes through here, including a variable-only
+        reform on a built system that requires no rebuild of a shared tree.
+        Read the tree without taking a private copy. A rejected variable
+        leaves the registry as it was.
+        """
+        name = variable_class.__name__
+        replaced = self.variables.get(name)
         variable = super().load_variable(variable_class, update=update)
-        # Every reform declares its variables through here. On a built
-        # system, point a new input on a national total at the total's
-        # per-capita series, as construction does, rather than scan every
-        # variable after each reform.
-        if getattr(self, "_per_capita_uprating_built", False):
-            _retarget_declared_input(self, variable)
+        if not variable.uprating:
+            return variable
+        parameters = _tree_without_detaching(self)
+        if parameters is None:
+            # Variables load before parameters during construction;
+            # ``add_per_capita_uprating`` checks them at the end of the build.
+            return variable
+        try:
+            check_no_scoring_only_uprating(
+                parameters, {f"Variable {name}": variable.uprating}
+            )
+            if getattr(self, "_per_capita_uprating_built", False):
+                _retarget_declared_input(self, variable)
+        except ValueError:
+            if replaced is None:
+                del self.variables[name]
+            else:
+                self.variables[name] = replaced
+            raise
         return variable
 
     def clone(self):
         return clone_spm_system(self)
-
-
-def _tree_without_detaching(policy):
-    """``policy``'s parameter tree, read without taking a private copy.
-
-    Reading ``parameters`` on a system that borrows a tree takes a private
-    copy while a reform is being applied.
-    """
-    if isinstance(policy, SharedParameterPolicy):
-        return policy.__dict__.get("shared_parameters")
-    return getattr(policy, "parameters", None)
 
 
 def _own_retargeted_variables(policy) -> None:
@@ -3528,7 +3590,7 @@ def _own_retargeted_variables(policy) -> None:
     It retargets those variables in place, and a system that borrows another
     system's policy shares that system's variable objects.
     """
-    for name in total_uprated_inputs(policy.variables):
+    for name in total_uprated_inputs(policy.variables, _tree_without_detaching(policy)):
         policy.variables[name] = policy.variables[name].clone()
 
 
@@ -3544,9 +3606,10 @@ def _retarget_declared_input(policy, variable) -> None:
     onto a copy only while the parent applies a reform.
     """
     total = variable.uprating
-    if not is_national_total_path(total) or not variable.is_input_variable():
+    tree = _tree_without_detaching(policy)
+    if not is_national_total_path(total, tree) or not variable.is_input_variable():
         return
-    series = derived_series_path(_tree_without_detaching(policy), total)
+    series = derived_series_path(tree, total)
     if series is not None:
         variable.uprating = series
 
@@ -3779,7 +3842,7 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
         if not isinstance(policy, CountryTaxBenefitSystem):
             # A core ``Reform`` instance's class has no ``load_variable``
             # hook, so point the inputs its reforms declare here.
-            _retarget_inputs_in_place(policy, total_uprated_inputs(policy.variables))
+            _retarget_inputs_in_place(policy, total_uprated_inputs(policy.variables, tree))
         # A policyengine-us system's inputs were pointed at the per-capita
         # series as they loaded (``load_variable``).
         return False
@@ -3852,7 +3915,9 @@ def refresh_stale_per_capita_series(policy) -> bool:
         # A supplied system can hold inputs on a national total that no
         # ``load_variable`` hook saw (a core ``Reform`` instance's), or that
         # loaded before the tree had the total's series.
-        left = _retarget_inputs_in_place(policy, total_uprated_inputs(policy.variables))
+        left = _retarget_inputs_in_place(
+            policy, total_uprated_inputs(policy.variables, _tree_without_detaching(policy))
+        )
         # It can also hold an input already pointed at a series its tree
         # lacks: core applies a ``reform=`` passed with a core ``Reform``
         # instance after this check first ran, and core's
@@ -4628,6 +4693,53 @@ def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, perio
     _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
 
 
+def _check_calculated_uprating(policy, variable_name):
+    """Raise if ``variable_name`` uprates by a scoring-only series.
+
+    Reads the tree without the copy-on-write barrier, so it clones nothing.
+    Core sets ``uprating`` as a string; anything else is left to core.
+    """
+    uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+    if isinstance(uprating, str) and uprating:
+        check_no_scoring_only_uprating(
+            _tree_without_detaching(policy),
+            {f"Variable {variable_name}": uprating},
+        )
+
+
+def _check_ltci_uprating_before_writing(simulation, variable_name):
+    """Raise before ``set_input`` writes long-term care insurance income if
+    the variable uprates by a scoring-only series. The sync after the write
+    uprates later months by that path outside ``_calculate``, in a handler
+    that swallows every error, so the check runs first, leaving the input as
+    it was."""
+    if variable_name == "medicaid_ltss_long_term_care_insurance_income":
+        _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
+
+
+class ScoringOnlyUpratingCheck:
+    """Check a variable's ``uprating`` each time core's ``_calculate`` runs
+    for it.
+
+    Core reads ``uprating`` only in ``_calculate``, so this check holds
+    whatever registered the variable or set its ``uprating``. Registration
+    through ``CountryTaxBenefitSystem.load_variable`` is checked already, but
+    a core ``Reform`` instance, such as the one ``apply_reform`` returns for a
+    reform's import path, registers variables through core's own loader, and
+    a simulation accepts that system. The check runs as ``_calculate``
+    starts, so a holder or macro-cache read inside it is checked; a result
+    core's fast cache already holds is returned by ``calculate`` before
+    ``_calculate`` runs, unchecked, as for any change to a variable after
+    calculation.
+    Core's own simulation classes get the same check from
+    ``_install_scoring_only_uprating_check``.
+    """
+
+    def _calculate(self, variable_name, *args, **kwargs):
+        _check_calculated_uprating(self.tax_benefit_system, variable_name)
+        return super()._calculate(variable_name, *args, **kwargs)
+
+
 def _primes_tracing(simulation, policy, tree_before, error) -> bool:
     """Whether a traced simulation should prime the tree a failed reform
     left on ``policy`` in place of ``tree_before``.
@@ -4786,7 +4898,11 @@ def _refuse_series_written_in_core_replay(policy, before) -> None:
 
 
 class Simulation(
-    TobCalculationMixin, SPMSimulationMixin, PerCapitaReformMixin, CoreSimulation
+    ScoringOnlyUpratingCheck,
+    TobCalculationMixin,
+    SPMSimulationMixin,
+    PerCapitaReformMixin,
+    CoreSimulation,
 ):
     """
     A simulation of the tax-benefit system for the United States,
@@ -4860,6 +4976,7 @@ class Simulation(
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -5437,6 +5554,9 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
     # set_input, matching Core's natural carry-forward and uprating on isolated rows.
     ltci_key = "medicaid_ltss_long_term_care_insurance_income"
     if variable_name == ltci_key:
+        # The sync below uprates by the variable's ``uprating`` and swallows
+        # every error; ``set_input`` checked that path before writing
+        # (``_check_ltci_uprating_before_writing``).
         try:
             import numpy as np
 
@@ -5569,6 +5689,7 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
                                         ltci_v.uprating,
                                         src_p.start,
                                         lp.start,
+                                        user=f"Variable {ltci_v.name}",
                                     )
                                     if (
                                         can_upr
@@ -6041,6 +6162,7 @@ def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
                         ltci_v.uprating,
                         kp.start,
                         period.start,
+                        user=f"Variable {ltci_v.name}",
                     )
                     out = np.where(
                         take, np.asarray(kp_vals, dtype=np.float64) * fac, out
@@ -6799,6 +6921,7 @@ def _is_hdfstore_format(file_path):
 
 
 class Microsimulation(
+    ScoringOnlyUpratingCheck,
     TobCalculationMixin,
     SPMSimulationMixin,
     PerCapitaReformMixin,
@@ -6948,6 +7071,7 @@ class Microsimulation(
         if _is_ignored_ltss_set_input(self, variable_name, period):
             super().set_input(variable_name, period, value)
             return
+        _check_ltci_uprating_before_writing(self, variable_name)
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -7176,6 +7300,45 @@ def _install_ltss_core_delete_hook():
 
 
 _install_ltss_core_delete_hook()
+
+
+def _is_us_system(system):
+    """Whether ``system`` is this package's system or a core ``Reform`` of one."""
+    while isinstance(system, CoreReform):
+        system = system.baseline
+    return isinstance(system, CountryTaxBenefitSystem)
+
+
+def _install_scoring_only_uprating_check():
+    """Check ``uprating`` on core's own simulation classes too.
+
+    Core's ``SimulationBuilder`` (which the YAML test runner uses), its
+    ``Simulation`` and ``Microsimulation`` and ``IndividualSim`` calculate a
+    US system, or a core ``Reform`` of one, without
+    ``ScoringOnlyUpratingCheck``. This runs the same check for them, and
+    skips this package's classes, which run it already. Installed after the
+    package's other ``_calculate`` patches, so it runs before them.
+    """
+    original = CoreSimulation._calculate
+    if getattr(original, "_checks_scoring_only_uprating", False):
+        return
+
+    @wraps(original)
+    def _calculate(self, variable_name, *args, **kwargs):
+        if not isinstance(self, ScoringOnlyUpratingCheck):
+            policy = self.tax_benefit_system
+            uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+            # Most variables have no uprating: test the system only for one
+            # that does, since this runs on every fresh calculation.
+            if isinstance(uprating, str) and uprating and _is_us_system(policy):
+                _check_calculated_uprating(policy, variable_name)
+        return original(self, variable_name, *args, **kwargs)
+
+    _calculate._checks_scoring_only_uprating = True
+    CoreSimulation._calculate = _calculate
+
+
+_install_scoring_only_uprating_check()
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated

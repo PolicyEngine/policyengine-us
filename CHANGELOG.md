@@ -1,3 +1,173 @@
+## [2.205.0] - 2026-12-10
+
+### Added
+
+- Add California unemployment insurance benefits.
+- Add Maryland unemployment insurance benefits.
+- Add Wisconsin unemployment insurance benefits.
+
+
+## [2.204.0] - 2026-12-10
+
+### Added
+
+- Add Michigan unemployment insurance benefits.
+- Add Ohio unemployment insurance benefits.
+
+
+## [2.203.1] - 2026-12-10
+
+### Changed
+
+- Align the agent instructions' source-conflict rule with CONTRIBUTING.md: a regulation is not overridden on statute-first grounds, and one that flatly contradicts its statute goes to the project lead.
+- Restore the note that Alaska's SNAP good-faith exemption window rests on the state FAQ, and what to change if FNS ends it early.
+
+
+## [2.203.0] - 2026-12-10
+
+### Added
+
+- Add Texas unemployment insurance benefits.
+
+### Fixed
+
+- Base Alabama's unemployment insurance duration on the previous July-September average unemployment rate, as Ala. Code § 25-4-74(d) directs, instead of the January rate.
+
+
+## [2.202.1] - 2026-12-10
+
+### Fixed
+
+- Cap New Jersey's unemployment insurance average weekly wage divisor at 52 base weeks.
+- Apply the renewed SNAP ABAWD county waivers in California and Michigan and extend Alaska's good-faith exemption through October 2027.
+- Apply Vermont's single-person ACA premium to each covered child in child-only units, and calculate 2014 family-tier premiums without New York's Age 29 factor.
+
+
+## [2.202.0] - 2026-12-10
+
+### Added
+
+- Add CBO's February 2026 Social Security baseline tables by beneficiary type (OASI outlays, beneficiaries and average monthly benefits; DI outlays, beneficiaries, disabled-worker awards and exits, and average monthly benefits, 2025-2036) as calibration parameters under calibration.gov.cbo.oasdi, for scoring only. Counts, averages and flows are marked national_total: false, and nothing may uprate by a series so marked: building the system rejects a parameter that uprates by one, reading relative and self references as core does; registering a variable that uprates by one raises, including a variable a reform registers after the build; calculating one raises, whichever simulation class core or this package builds, unless core's fast cache already holds the result; building the system rejects a variable or dataset column that would grow by, refresh or build a marked per-capita series; deriving a reform system raises if a per-capita series the default build made has since been marked itself, and checks a marker on its total as it applies the reform; and dataset extension rejects a column that uprates by a marked series, or by a national total whose per-capita series is marked. Nothing reads them yet.
+
+### Fixed
+
+- Correct the source notes in calibration.gov.cbo.social_security: values through 2023 are SSA calendar-year payments, and 2024 and 2025 are CBO fiscal-year actuals, not SSA actuals and CBO projections. Drop the June 2024 CBO workbook citation, which no value comes from. Values are unchanged.
+- Count SSI, child support, veterans benefits and Social Security of household members aged 18 and older, and TAFDC and EAEDC grants, in full as Massachusetts LIHEAP income, in place of IRS gross income. Capital gains, estate and trust income and miscellaneous income no longer count.
+
+
+## [2.201.4] - 2026-12-10
+
+### Changed
+
+- For a borrower claimed as a tax dependent, compute the payment under the Repayment Assistance Plan (RAP) from the borrower's own adjusted gross income, not their family size, and under Income-Based Repayment (IBR), Pay As You Earn (PAYE), Income-Contingent Repayment (ICR) and the SAVE counterfactual from their own adjusted gross income and family size, instead of treating them as ineligible. Apply the small payment adjustments to the unrounded payment, and stop treating borrowers with a Direct Loan made on or after July 1, 2026 as eligible for IBR, PAYE and ICR.
+
+### Fixed
+
+- Sourced the Medicaid adult group child coverage age limit for every state, raising it from 19 to 21 in Alaska, Connecticut, the District of Columbia, Iowa, Maine, Maryland, Minnesota, New York, North Carolina, North Dakota, Ohio, Pennsylvania, Vermont and Virginia, and in Hawaii through 2016.
+
+
+## [2.201.3] - 2026-12-10
+
+### Fixed
+
+- Count SSI, TANF, Aid to the Aged, Blind or Disabled and veterans benefits, and Social Security and Railroad Retirement net of the Medicare premium, as Illinois LIHEAP income under 47 Ill. Adm. Code 100.30 and DCEO's plan and procedures manual, in place of IRS gross income.
+
+
+## [2.201.2] - 2026-12-10
+
+### Fixed
+
+- Count SSI, TANF, child support, veterans benefits and Social Security net of the Medicare premium as District of Columbia LIHEAP income, in place of IRS gross income, and make households with a SNAP, TANF or SSI recipient categorically eligible.
+- Count Washington LIHEAP veterans benefits as income from fiscal year 2027.
+
+
+## [2.201.1] - 2026-12-10
+
+### Fixed
+
+- Describe the Rest Python shard planner's per-shard bound as it works, and test that it stops at the first count within bounds, honors max_shards and keeps the old plan when no process passes the target.
+
+
+## [2.201.0] - 2026-12-10
+
+### Added
+
+- Record every state's Medicaid and CHIP coverage of undocumented residents, adding state-funded children's coverage in Colorado, Connecticut, Maine, Rhode Island, Vermont and Oregon (2018 to 2023), Vermont's pregnancy coverage, and Oregon's coverage at age 65 or older before July 2023. Vermont's coverage applies only to residents with no other health coverage. A child whom CHIP covers through a state-funded route gets no federal match.
+
+### Fixed
+
+- Medicaid's income limit for aged, blind, and disabled people who do not receive SSI now uses the whole-dollar monthly standard in Massachusetts (rounded up by regulation), Virginia, Florida and California from 2021 (rounded up as published), and Illinois from 2025 (cents dropped). Other states at 100% of the poverty guideline keep the exact amount.
+- Correct a test comment and two IT-653-I references in the New York pass-through entity tax credits.
+- Update Delaware LIHEAP heating maximums and minimums and the subsidized-housing flat benefit and rent ceiling to program year 2027 values.
+- Sourced every state's Medicaid parent group elections for the 18-year-old full-time student option and the any-adult caretaker relative option from its approved state plan page S25, turning the student option on in 28 states and the any-adult option on in 7.
+
+
+## [2.200.1] - 2026-12-09
+
+### Fixed
+
+- Fix Medicaid LTSS input precedence and restore published federal spousal allowances.
+- Correct units, labels, descriptions and statute references of state income tax parameters in Delaware, Michigan, Minnesota, Colorado, New York, South Carolina and Oregon.
+
+
+## [2.200.0] - 2026-12-09
+
+### Added
+
+- Add ACA annual cost-sharing limits for self-only and other than self-only coverage from 2018 through 2027.
+
+
+## [2.199.0] - 2026-12-09
+
+### Added
+
+- Add qualified Medicaid waiver (IHSS live-in) payments, the part of employment income excluded from federal and California gross income under IRS Notice 2014-7 and still taxed by Pennsylvania, with per-person elections to count them as earned income for the federal EITC, the additional child tax credit, the child and dependent care credit and the CalEITC.
+- Reduce the entire Maryland Temporary Cash Assistance grant by 25% when a recipient does not cooperate with child support requirements, and deny such applicants, behind a new input that defaults to cooperation.
+
+
+## [2.198.0] - 2026-12-09
+
+### Added
+
+- Compute Pell Grant total income and allowances (income tax paid, payroll tax, income protection and employment expense allowances) under the Student Aid Index formula, floor the dependent student's contribution from income, base the allowance for the parents' negative income on their adjusted available income, and pay the award under 20 U.S.C. 1070a(b)(1): the maximum less the SAI, the guaranteed minimum award, and the high-SAI limit from 2026-27.
+
+
+## [2.197.0] - 2026-12-09
+
+### Added
+
+- Add Medicare Advantage mandatory in-network maximum out-of-pocket limits from 2018 through 2027.
+
+
+## [2.196.1] - 2026-12-09
+
+### Fixed
+
+- Apply Montana's tuition (529) subtraction cap per joint return from 2025 and index the caps to CPI-U under HB 845.
+
+
+## [2.196.0] - 2026-12-09
+
+### Added
+
+- Model New York's state and New York City pass-through entity tax credits and their addition modifications.
+- Add inputs for actual state and local sales taxes paid and sales taxes on specified major purchases, and use the larger of actual receipts or the optional table amount plus major purchases in the federal and state SALT deductions.
+
+
+## [2.195.2] - 2026-12-09
+
+### Fixed
+
+- Use dollar-standard conversions for the 2021-2023 Medicaid parent and caretaker income limits in Florida, North Carolina, South Dakota, Tennessee, Texas and Wyoming, carry South Dakota's standard through 2026, apply North Carolina's (2021-2023) and South Dakota's (2021 onward) dollar standards for each household size, apply Tennessee's dollar schedule through May 2024 and its 100% FPL standard from June 2024, and add the Texas two-parent income standard for married parents in one Medicaid household.
+
+
+## [2.195.1] - 2026-12-09
+
+### Fixed
+
+- Apply the Denver Property Tax Relief sliding scale from the $372 base to the maximum, rounded to the whole dollar through tax year 2024, and cap each rebate at the property taxes or rent paid.
+
+
 ## [2.195.0] - 2026-12-09
 
 ### Removed

@@ -9,6 +9,7 @@ from policyengine_us.data.dataset_schema import (
 from policyengine_us.tools.per_capita_uprating import (
     DERIVED_FROM,
     PER_CAPITA_SUFFIX,
+    check_no_scoring_only_uprating,
     check_per_capita_series_is_current,
     is_national_total_path,
     per_capita_path,
@@ -320,7 +321,9 @@ def _uprating_parameter(column, system):
     )
     if uprating_path is None:
         return None
-    return _resolve_uprating_parameter(system.parameters, uprating_path)
+    return _resolve_uprating_parameter(
+        system.parameters, uprating_path, user=f"Dataset column {column}"
+    )
 
 
 def _storage_plan(dataset, end_year, system):
@@ -453,7 +456,7 @@ def _recovery_anchor(param, history):
     return None
 
 
-def _resolve_uprating_parameter(parameters, path):
+def _resolve_uprating_parameter(parameters, path, user="A dataset column"):
     """Resolve an uprating path, using the per-capita series for a national
     total.
 
@@ -461,11 +464,17 @@ def _resolve_uprating_parameter(parameters, path):
     uses the total's per-capita sibling (see ``per_capita_uprating``). The
     overrides above name national totals and resolve through here. A tree
     that holds the total but not its sibling raises: falling back to the
-    total would quietly count population growth twice.
+    total would quietly count population growth twice. A series marked
+    ``national_total: false``, a count or an average kept for scoring, raises
+    too: the column would otherwise grow with a head count or an average. So
+    does a national total whose per-capita sibling, the series the column
+    grows by, is so marked. ``user`` names the column in that error.
     """
-    if is_national_total_path(path):
+    check_no_scoring_only_uprating(parameters, {user: path})
+    if is_national_total_path(path, parameters):
         if _resolve_parameter(parameters, path) is None:
             return None
+        check_no_scoring_only_uprating(parameters, {user: per_capita_path(path)})
         per_capita = _resolve_parameter(parameters, per_capita_path(path))
         if per_capita is None:
             raise ValueError(
@@ -475,7 +484,7 @@ def _resolve_uprating_parameter(parameters, path):
             )
         return per_capita
     if path.endswith(PER_CAPITA_SUFFIX) and is_national_total_path(
-        path[: -len(PER_CAPITA_SUFFIX)]
+        path[: -len(PER_CAPITA_SUFFIX)], parameters
     ):
         # An input already pointed at a derived series. If the total is in
         # the tree but the series is not, refuse rather than skip the column.

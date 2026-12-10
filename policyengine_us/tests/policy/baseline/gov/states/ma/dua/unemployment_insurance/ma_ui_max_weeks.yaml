@@ -1,0 +1,37 @@
+# § 30(a) allows 26 weeks only when every designated area's trailing
+# rate is at most 5.1%. Springfield's 2026 observations exceed 5.1%.
+- name: The observed metropolitan unemployment rate allows 30 weeks
+  period: 2026
+  input:
+    state_code: MA
+  output:
+    ma_ui_max_weeks: 30
+
+# At equality, 5.1% <= 5.1%, so the reduced 26-week period applies.
+- name: Exactly 5.1 percent allows 26 weeks
+  period: 2026
+  input:
+    state_code: MA
+    gov.states.ma.dua.unemployment_insurance.duration.highest_metro_unemployment_rate: 0.051
+  output:
+    ma_ui_max_weeks: 26
+
+# One area at 5.11% > 5.1% is enough for the statewide 30-week cap.
+- name: Just above 5.1 percent allows 30 weeks
+  period: 2026
+  input:
+    state_code: MA
+    gov.states.ma.dua.unemployment_insurance.duration.highest_metro_unemployment_rate: 0.0511
+  output:
+    ma_ui_max_weeks: 30
+
+# At this hypothetical 5.6% threshold, the filing rate of 5.6% would put the
+# claim at 26 weeks. The January 11 rate of 5.8% restores 30 weeks for the
+# benefit year, including after the observed rate returns to 5.6% in May.
+- name: A later month restores 30 weeks to an open claim
+  period: 2026
+  input:
+    state_code: MA
+    gov.states.ma.dua.unemployment_insurance.duration.low_unemployment_rate_threshold: 0.056
+  output:
+    ma_ui_max_weeks: 30

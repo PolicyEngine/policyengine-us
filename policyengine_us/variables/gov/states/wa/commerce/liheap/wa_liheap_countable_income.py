@@ -17,7 +17,8 @@ class wa_liheap_countable_income(Variable):
         "net of the Medicare Part B premium; SSI counts in full. TANF, State "
         "Family Assistance, Refugee Cash Assistance and the state supplement to "
         "SSI count as cash assistance. Child support and alimony paid by "
-        "members are deducted, with countable income floored at zero. Exempt "
+        "members are deducted, with countable income floored at zero. Veterans "
+        "benefits count from fiscal year 2027 and are excluded before it. Exempt "
         "subtypes and receipts without existing inputs are not reconstructed. "
         "Supply adjusted countable income directly when the detailed program "
         "amount is known."
@@ -25,6 +26,8 @@ class wa_liheap_countable_income(Variable):
     reference = (
         # Section 1.9, PDF pages 5-7.
         "https://liheapch.acf.gov/docs/2026/state-plans/WA_Plan_2026.pdf#page=5",
+        # Section 1.9, PDF pages 5-7. The FY2027 plan adds VA benefits.
+        "https://liheapch.acf.gov/docs/2027/state-plans/WA_Plan_2027.pdf#page=5",
         # FY2025-26 application, PDF pages 1-2,13.
         "https://drive.google.com/file/d/18fvR5CL8UKpTj4Vsm7KlkitKUJclAvkR/view#page=1",
         # Policies 1.1.1-1.1.2 incorporate LIHEAP income rules; Exhibit 1.3.1A

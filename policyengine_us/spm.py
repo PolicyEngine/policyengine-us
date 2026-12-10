@@ -766,6 +766,17 @@ def plain_policy_copy(system):
     return copy(system)
 
 
+def parameters_without_detaching(system):
+    """The tree ``system`` reads, without tripping the copy-on-write barrier.
+
+    For reads only: a write must go through ``parameters``, so that a shared
+    tree is cloned first.
+    """
+    if isinstance(system, SharedParameterPolicy):
+        return system.__dict__.get("shared_parameters")
+    return getattr(system, "parameters", None)
+
+
 def with_parameter_barrier(system):
     """Give ``system`` a copy-on-write parameter tree, in place.
 
