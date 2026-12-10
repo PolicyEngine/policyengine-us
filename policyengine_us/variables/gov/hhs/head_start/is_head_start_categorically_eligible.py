@@ -28,7 +28,12 @@ class is_head_start_categorically_eligible(Variable):
             add(
                 person.spm_unit,
                 period,
-                ["receives_tanf", "receives_ssi", "receives_snap"],
+                [
+                    "receives_tanf",
+                    "receives_ssi",
+                    "receives_snap",
+                    "de_tanf_zero_grant_recipient",
+                ],
             )
             > 0
         )
