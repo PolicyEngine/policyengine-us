@@ -32,9 +32,12 @@ jobs:
           version: "0.13.4"
       - name: Install dependencies
         run: uv sync --locked --extra dev
-      # A successful release run on main has every shard's JUnit and GNU time
-      # reports; a failed one can lack a lost runner's, which would skew the
-      # estimates. Without any, the plan counts each file the same.
+      # A release run on main whose Rest shards all succeeded has every
+      # shard's JUnit and GNU time reports; a shard that failed or timed out
+      # can lack a lost runner's, which would skew the estimates. A later job
+      # such as Publish can fail without touching them, so the run's own
+      # conclusion does not decide. Without any, the plan counts each file
+      # the same.
       - name: Download recent Rest Python timings
         id: timings
         shell: bash
@@ -43,10 +46,17 @@ jobs:
         run: |
           set -uo pipefail
           runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow push.yaml \
-            --branch main --status success --limit 40 \
+            --branch main --status completed --limit 100 \
             --json databaseId,displayTitle \
             --jq '.[] | select(.displayTitle == "Update PolicyEngine US") | .databaseId') || runs=""
-          for run in $(echo "$runs" | head -n 3); do
+          tried=0
+          for run in $runs; do
+            [ "$tried" -lt 3 ] || break
+            shards=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.name | test("Full Suite - Rest \\(Python shard"))
+                | .conclusion] | if length > 0 and all(. == "success") then "ok" else "no" end') || shards=no
+            [ "$shards" = ok ] || continue
+            tried=$((tried + 1))
             if gh run download "$run" --repo "$GITHUB_REPOSITORY" \
               --dir "rest-timings/$run" \
               --pattern 'rest-python-test-timings-*' \
