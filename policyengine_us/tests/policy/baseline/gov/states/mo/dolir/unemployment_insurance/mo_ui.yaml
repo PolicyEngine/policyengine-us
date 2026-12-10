@@ -1,0 +1,39 @@
+# RSMo §§ 288.030.1(3), 288.040.1(4), and 288.060.4.
+
+# min($100 x 0 weeks, $2,000) = $0.
+- name: Zero weeks claimed
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_monetarily_eligible: true
+    mo_ui_weekly_payable: 100
+    mo_ui_maximum_benefit_amount: 2_000
+    weeks_unemployed: 0
+  output:
+    mo_ui: 0
+
+# Twenty payments of $45 would total $900. Wage credits of $1,920 cap
+# the benefit at $1,920 / 3 = $640.
+- name: Wage credit cap limits total payments
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_monetarily_eligible: true
+    mo_ui_weekly_payable: 45
+    mo_ui_maximum_benefit_amount: 640
+    weeks_unemployed: 20
+  output:
+    mo_ui: 640
+
+# The 53rd week begins 364 days into the benefit year. 8 CSR 10-3.010(9)
+# assigns the whole week to that year. min($40 x 53, $4,000) = $2,120.
+- name: Partial payments end at the end of the benefit year
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_monetarily_eligible: true
+    mo_ui_weekly_payable: 40
+    mo_ui_maximum_benefit_amount: 4_000
+    weeks_unemployed: 54
+  output:
+    mo_ui: 2_120
