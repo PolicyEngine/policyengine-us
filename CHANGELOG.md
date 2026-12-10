@@ -1,3 +1,13 @@
+## [2.211.2] - 2026-12-10
+
+### Fixed
+
+- Update Alaska Child Care Assistance Program reimbursement rates for licensed and military centers effective December 1, 2026.
+- Update New York’s 2025 and 2026 couple resource limits for the optional senior or disabled Medicaid pathway and allow countable resources equal to the limit.
+- Correct New York’s 2025 and 2026 individual Medicaid resource limits for seniors and people with disabilities, including eligibility at the limit.
+- Apply the full federal qualified business income deduction in Iowa starting in 2023.
+
+
 ## [2.211.1] - 2026-12-10
 
 ### Fixed
