@@ -20,6 +20,10 @@ metadata:
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ct.html
     - title: SSA State Assistance Programs for SSI Recipients, January 2005 - Connecticut
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2005/ct.html
+    - title: "DSS UP-11-10 - Facility State Supplement payment #page 1-2"
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Policy-Transmittals/2011/11-10.pdf#page=1
+    - title: DSS UP-12-07 - Disregarding unearned income, P-5030.15 item 9
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2012/12-07.pdf?rev=1a8b5ae3dffd422da2bd7d8cd06a0a72#page=13
 
 COMMUNITY_ALONE:
   2005-01-01: 183
@@ -44,7 +48,6 @@ BOARDING_HOME:
 
 MEDICAID_FACILITY:
   2005-01-01: 183
-  2011-01-01: 278
-  2022-07-01: 409
-  2025-10-01: 535
-  2026-01-01: 562
+  # SSA's January 2011 table counts SSI against the full allowance.
+  # DSS P-5030.15 item 9 excludes long-term care AABD from the general disregard.
+  2011-01-01: 0
