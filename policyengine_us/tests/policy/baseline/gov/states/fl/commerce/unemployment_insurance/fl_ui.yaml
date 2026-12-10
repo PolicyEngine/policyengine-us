@@ -64,8 +64,8 @@
     fl_ui: 3_300
 
 # Partial WBA = 275 - (100 - 58) = 233; 20 claimed less 1 waiting
-# capped at 12 paid weeks; 12 × 233 = 2,796 < $3,300 MBA.
-- name: Partial benefits also respect maximum weeks
+# = 19 paid weeks; 19 × 233 = 4,427, capped at the $3,300 MBA.
+- name: Partial benefits continue until the maximum benefit amount is exhausted
   period: 2026
   input:
     state_code: FL
@@ -75,7 +75,7 @@
     fl_ui_gross_weekly_earnings: 100
     weeks_unemployed: 20
   output:
-    fl_ui: 2_796
+    fl_ui: 3_300
 
 # WBA = floor(2,000/26) = 76. MBA = min(3,400/4, 6,325, 12×76)
 # = 850; 13 weeks less one = 12; min(12×76, 850) = 850.

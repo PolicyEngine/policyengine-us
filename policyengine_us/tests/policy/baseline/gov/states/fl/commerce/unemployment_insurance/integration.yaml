@@ -4,7 +4,7 @@
 # Eligible: 4 >= 2 wage quarters; 20,000 >= max(3,400, 1.5×7,150).
 # WBA = 7,150/26 = 275. 2026 duration = 12 weeks.
 # MBA = min(20,000/4, 6,325, 12×275) = 3,300.
-# No earnings; 20 - 1 = 19 weeks, capped at 12; 12×275 = 3,300.
+# No earnings; 20 - 1 = 19 weeks; 19×275 = 5,225, capped at MBA 3,300.
 - name: Full benefit subject to 2026 duration cap
   period: 2026
   input:

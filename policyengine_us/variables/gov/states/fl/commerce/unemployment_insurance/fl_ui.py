@@ -36,8 +36,9 @@ class fl_ui(Variable):
     def formula_2026_01_01(person, period, parameters):
         p = parameters(period).gov.states.fl.commerce.unemployment_insurance
         weekly_payable = person("fl_ui_weekly_payable", period)
-        max_weeks = person("fl_ui_max_weeks", period)
         mba = person("fl_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        weeks_paid = clip(weeks_unemployed - p.duration.waiting_weeks, 0, max_weeks)
+        # § 443.111(5)(b): weekly payments continue until the maximum benefit
+        # amount, which already embeds WBA times maximum weeks, is paid out.
+        weeks_paid = max_(weeks_unemployed - p.duration.waiting_weeks, 0)
         return min_(weeks_paid * weekly_payable, mba)
