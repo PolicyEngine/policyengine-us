@@ -2229,6 +2229,39 @@ candidates:
   state: ruled
   note: 'The October 2026 statute-first ruling requires changing the $250 result if the complete-dependent reading
     is confirmed; resolve whether the statute itself permits the exception. Code not yet on main: co_low_income_cdcc.'
+- id: us-co:ctc-2026-inflation-adjusted-income-limits
+  program: income-tax
+  years:
+    from: 2026
+    to: 2026
+    type: tax
+  question: Which AGI limits apply to the regular Colorado child tax credit for tax year 2026?
+  sources:
+  - kind: statute
+    citation: C.R.S. 39-22-129(4.5) and (8), HB23-1112 section 2
+    url: https://leg.colorado.gov/sites/default/files/2023a_1112_signed.pdf#page=6
+  - kind: guidance
+    citation: Colorado DOR Income Tax Topics, Child Tax Credit, November 2026, PDF page 3
+    url: https://tax.colorado.gov/sites/default/files/2026-11/ITT_Child_Tax_Credit_Nov_2026.pdf#page=3
+  - kind: guidance
+    citation: Colorado DOR Child Tax Credit and Earned Income Tax Credit FAQs, Upcoming Changes
+    url: https://tax.colorado.gov/ctc-eitc-faqs
+  readings:
+    statute: Subsection (8) requires inflation adjustments. DOR's November 2026 schedule publishes non-joint
+      limits of $27,000, $52,000 and $79,000 and joint limits of $37,000, $62,000 and $89,000.
+    other: The FAQ on upcoming 2026 changes repeats the 2025 maximum AGI figures of $77,000 and $87,000.
+  example: A married separate filer with one eligible child and $79,000 of AGI receives $200 under the
+    published 2026 schedule. Applying the FAQ cutoff gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/head_of_household.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/joint.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/separate.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/single.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/ctc/amount/surviving_spouse.yaml
+    prs: []
+  state: ruled
 - id: us-co:deduction-addback-agi-boundary
   program: income-tax
   years:
@@ -5116,6 +5149,62 @@ candidates:
   state: ruled
   note: 'Code not yet on main: ia_ssa_smme_countable_income. Iowa determines SMME income according to SSI income
     criteria (6-B p.77), and 20 CFR 416.1112(c)(3) also has no marital test.'
+- id: us-ia:ui-partial-benefit-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does Iowa round a partially unemployed claimant's payment down to the dollar after deducting earnings, or round the earnings down to the dollar before deducting them?
+  sources:
+  - kind: statute
+    citation: Iowa Code § 96.3(3)
+    url: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 871—24.14(96), PDF page 16
+    url: https://www.legis.iowa.gov/docs/iac/chapter/871.24.pdf#page=16
+  readings:
+    statute: 'Pay the weekly benefit less "that part of wages payable to the individual with respect to that week in excess of one-fourth of the individual’s weekly benefit amount." Then "The benefits shall be rounded to the lower multiple of one dollar."'
+    other: 'The rule deducts "that part of wages, payable to the individual with respect to that week and rounded to the lower multiple of one dollar, in excess of one-fourth of the individual’s weekly benefit amount." It rounds the wages down before the deduction and says nothing about rounding the payment.'
+  example: A claimant with a $400 weekly benefit earns $370.60. The statute pays $400 − ($370.60 − $100) = $129.40, rounded down to $129. The rule rounds the earnings to $370, deducts $370 − $100 = $270 and pays $130.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/iwd/unemployment_insurance/ia_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12136
+  state: ruled
+  note: The readings agree whenever both the earnings and one-fourth of the weekly benefit are whole dollars, as in the example in IWD's claimant handbook (a $400 weekly benefit and $370 in earnings, paying $130).
+- id: us-ia:ui-dependents-prior-year-return
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does Iowa count as a claimant's dependents everyone who meets the Internal Revenue Code definition as if the claimant were a taxpayer, or only those the claimant claimed on the preceding year's income tax return?
+  sources:
+  - kind: statute
+    citation: Iowa Code § 96.3(4)(b)
+    url: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+  - kind: statute
+    citation: Iowa Code § 422.12(1)(a)
+    url: https://www.legis.iowa.gov/docs/code/2026/422.12.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 871—24.2(1)(b)(9)(2), PDF page 5
+    url: https://www.legis.iowa.gov/docs/iac/chapter/871.24.pdf#page=5
+  - kind: manual
+    citation: Iowa Workforce Development, Unemployment Insurance Claimant Handbook, Monetary Eligibility
+    url: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+  readings:
+    statute: 'Section 96.3(4)(b) defines a dependent by § 422.12(1)(a) "as if the individual claimant was a taxpayer", and § 422.12(1)(a) gives the term "the same meaning as provided by the Internal Revenue Code." Neither section requires a filed return or names a tax year.'
+    other: 'The rule says "“Dependent” means an individual who has been claimed for the preceding tax year on the claimant’s income tax return." The handbook says "A dependent is anyone claimed on your previous year’s income tax return."'
+  example: A claimant with one child, who filed no 2025 return, claims in 2026 with high-quarter wages of $4,600, second-quarter wages of $2,000 and base-period wages of $8,000. Counting the child as the statute does gives $4,600 ÷ 22 = $209.09, a $209 weekly benefit. The rule counts no dependents and gives $4,600 ÷ 23 = $200.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/iwd/unemployment_insurance/ia_ui_dependents.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12136
+  state: ruled
+  note: The statute names no tax year, so the model counts the tax unit's dependents in the year it computes. It therefore also counts a child born in the claim year before the claim, whom no preceding-year return could have claimed. The readings agree for a claimant who claimed the same dependents on the preceding year's return.
 - id: us-id:grocery-credit-claimability-before-2023
   program: income-tax
   years:
