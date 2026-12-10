@@ -10,7 +10,8 @@ description: PolicyEngine projects each covered reported Social Security retirem
 # components keep per-capita growth. Without that reweighting, projected
 # retired-worker benefits from 2024 would grow about 9 percent less than CBO's
 # total Social Security benefits by 2029 and 17 percent less by 2036 (inferred,
-# not a model run: Census total population growth 1.031 x Stage 1 mean growth
+# not a model run: CBO's projected total population growth 1.031
+# (calibration.gov.census.populations.total) x Stage 1 mean growth
 # 1.198, with the claiming factor held at each age, = 1.235 against CBO's
 # 1.3604, and 1.053 x 1.496 = 1.575 against 1.8884).
 values:

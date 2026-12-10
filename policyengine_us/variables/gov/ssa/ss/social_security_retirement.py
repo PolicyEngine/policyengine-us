@@ -15,7 +15,7 @@ class social_security_retirement(Variable):
 
     def formula(person, period, parameters):
         def adjust_pia_ratio(pia_ratio):
-            if not projection_on(parameters(period)):
+            if not projection_on(parameters, period):
                 return pia_ratio
             # A projected base already applies the PIA formula path, so a
             # stored factor does not apply to it either.

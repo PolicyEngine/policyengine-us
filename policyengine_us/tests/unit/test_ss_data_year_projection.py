@@ -75,6 +75,24 @@ def test_the_projection_switch_is_off_at_every_date():
     assert not any(entry.value for entry in switch.values_list)
 
 
+def test_the_switch_is_not_read_where_no_date_can_hold_the_period():
+    """No parameter has a value on a day no date can hold, and main reads
+    none there, so the switch reads as off without a read."""
+    from types import SimpleNamespace
+
+    from policyengine_us.tools.social_security.stage1_gate import projection_on
+
+    def unreadable(period):
+        raise AssertionError(f"read the parameters for {period}")
+
+    assert not projection_on(unreadable, 10_000)
+    assert not projection_on(unreadable, 0)
+    switch = SimpleNamespace(project_reported_social_security_retirement=True)
+    tree = SimpleNamespace(gov=SimpleNamespace(simulation=switch))
+    assert projection_on(lambda period: tree, 9_999)
+    assert projection_on(lambda period: tree, "day:9999-12-31:2")
+
+
 def switch_on():
     from policyengine_core.reforms import Reform
 

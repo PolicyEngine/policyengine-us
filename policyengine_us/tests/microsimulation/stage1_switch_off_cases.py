@@ -8,9 +8,11 @@ policyengine.py's loading order, a household situation) with six policies
 to reported records; a Core reform that requires the PIA-ratio factor to
 follow the joint COLA factor; the retirement base abolished; the base
 neutralized) and six requests (a calendar year, one month, two years, year
-9999, two years from 9999, and two days from December 31, 9999). In the
-household situation the first person also stores the public amount and its
-reported twin for the two years from 9999, which pays as a final override.
+9999, two years from 9999, and two days from December 31, 9999); the
+differential adds the year 10000 as an integer, which core takes as a year
+whose first day no date can hold. In the household situation the first
+person also stores the public amount and its reported twin for the two
+years from 9999, which pays as a final override.
 Each loader can add the inputs only the projection reads: the three
 data-year inputs, the reweighting marker and a stored projection output.
 
@@ -45,6 +47,7 @@ REQUESTS = (
     "year:9999:2",
     "day:9999-12-31:2",
 )
+DIFFERENTIAL_REQUESTS = (*REQUESTS, 10_000)
 TARGETS = (
     "social_security_retirement",
     "social_security_retirement_base",
@@ -274,7 +277,7 @@ POLICIES = {
 }
 
 
-def run_case(loader, policy, *, new, names, system=None):
+def run_case(loader, policy, *, new, names, system=None, requests=REQUESTS):
     """Each name for each request, in a fixed order: an array, or the
     exception's type and message."""
     import gc
@@ -282,7 +285,7 @@ def run_case(loader, policy, *, new, names, system=None):
     simulation = LOADERS[loader](POLICIES[policy](), new, system)
     results = {}
     try:
-        for request in REQUESTS:
+        for request in requests:
             for name in names:
                 try:
                     values = simulation.calculate(name, request)
@@ -328,9 +331,16 @@ def dump(path):
     cases.append(("extended", "baseline", "switchless"))
     for loader, policy, variant in cases:
         tree = _switchless_system() if variant else None
-        results = run_case(loader, policy, new=False, names=names, system=tree)
+        results = run_case(
+            loader,
+            policy,
+            new=False,
+            names=names,
+            system=tree,
+            requests=DIFFERENTIAL_REQUESTS,
+        )
         for (request, name), value in results.items():
-            key = "|".join((loader, policy, variant or "full", request, name))
+            key = "|".join((loader, policy, variant or "full", str(request), name))
             if isinstance(value, tuple):
                 errors[key] = value
             else:

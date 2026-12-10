@@ -23,6 +23,6 @@ class social_security_retirement_projected_from_data_year(Variable):
     )
 
     def formula(person, period, parameters):
-        if not projection_on(parameters(period)):
+        if not projection_on(parameters, period):
             return np.zeros(person.count, dtype=bool)
         return projection_basis(person, period)["modeled"]

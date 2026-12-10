@@ -173,6 +173,11 @@ REFUSED = {
         2029,
         None,
     ),
+    "negative age, public amount only": (
+        [{"age": {2029: -1}, "social_security_retirement_reported": {2029: 20_000}}],
+        2029,
+        None,
+    ),
     # Data-year row: inputs keyed to one year and scored in a later one.
     "data-year inputs for an earlier year only": (
         [{"age": {2029: 70}, DATA_YEAR: {2024: 2024}, AMOUNT: {2024: 20_000}}],
@@ -204,6 +209,11 @@ REFUSED = {
     ),
     "both forms, different in the data year": (
         [record(social_security_retirement_reported={2024: 19_000})],
+        2029,
+        None,
+    ),
+    "both forms, different in the data year, none for t": (
+        [record(social_security_retirement_reported={2024: 19_000, 2029: 0})],
         2029,
         None,
     ),

@@ -22,7 +22,7 @@ class social_security_retirement_pia_ratio_factor(Variable):
 
     def formula(person, period, parameters):
         rows = None
-        if projection_on(parameters(period)):
+        if projection_on(parameters, period):
             projected = person(
                 "social_security_retirement_projected_from_data_year", period
             )

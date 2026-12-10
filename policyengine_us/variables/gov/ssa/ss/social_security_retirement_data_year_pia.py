@@ -18,6 +18,6 @@ class social_security_retirement_data_year_pia(Variable):
     )
 
     def formula(person, period, parameters):
-        if not projection_on(parameters(period)):
+        if not projection_on(parameters, period):
             return np.zeros(person.count)
         return project_reported_retirement(person, period, parameters)[1]

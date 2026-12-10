@@ -45,11 +45,14 @@ cohort. The size of that error depends on the ages behind the top code and
 is not measured here.
 
 Input contract. With the switch on, ``check_stage1_contract`` judges input
-shape, and nothing else does. It accepts the shapes below and refuses any
-other with one error, ``Stage1InputError``. It never decodes, unmasks,
-casts or aliases a value or a period. It runs as the retirement amount, its
-base or a Stage 1 output is calculated (the request and absent rows), and
-at the start of ``projection_basis`` (every row).
+shape, with the two checks it shares with the projection: the arrays check,
+made on each array as Stage 1 reads it, and the marker row, judged once the
+projection knows which records it projects. Nothing else does. It accepts
+the shapes below and refuses any other with one error, ``Stage1InputError``.
+It never decodes, unmasks, casts or aliases a value or a period. It runs as
+the retirement amount, its base or a Stage 1 output is calculated (the
+request and absent rows), and at the start of ``projection_basis`` (every
+other row).
 
 - Request: a calendar year, or one month, which core answers from its
   calendar year.
@@ -57,7 +60,10 @@ at the start of ``projection_basis`` (every row).
   single-year file extended by the engine, a ``USMultiYearDataset``, or an
   annual family loaded as one), or a household situation. Both route each
   public amount to its reported source. A marker stored with ``set_input``
-  after loading, before the first calculation, counts.
+  after loading, before the first calculation, counts on the root and on
+  branches that keep later inputs. Branches that keep only construction
+  inputs, as the marginal-tax-rate branches do, drop it, so a run that
+  calculates them carries the marker in its dataset.
 - Keys: every input Stage 1 reads (the three data-year inputs, the marker,
   the four reported amounts and ``age``) is stored for calendar years only.
 - Arrays: every array Stage 1 reads is an exact ``numpy.ndarray`` of
@@ -70,45 +76,73 @@ at the start of ``projection_basis`` (every row).
 - Ages: on a dataset, a record whose data year d is earlier than t and held
   by the dataset has an ``age`` in d equal to its data-year age where it
   supplies one, and to its age in t otherwise.
-- Marker: ``projected_year_reweighted`` is 0 or 1. A dataset run that
-  projects any record from d < t stores it for t, 1 for every household.
+- Marker: ``projected_year_reweighted`` is 0 or 1 where stored for t. A
+  dataset run that projects any record from d < t stores it for t, 1 for
+  every household.
 - Absent: no input stored, for any period, of a Stage 1 output; of a public
   Social Security amount left visible after routing (any of the four, or
   the total), which would pay as a final override; of any benefit base or
-  source; of a worker link or claim age; of ``birth_year``; or of the
+  source; of the retirement worker link or claim age
+  (``social_security_retirement_worker_id``,
+  ``social_security_retirement_claim_age_months``); of ``birth_year``; or of the
   calendar-year and date inputs the levers read. Only presence is checked.
 
-Then, per record: a data-year amount or age without a data year raises; so
-does a data-year age above the age in t, or below it by more than
-t - d + 1 (other than the age in t when d = t); so does a covered record
+Then, per record: a data-year amount or age without a data year raises;
+where d is no later than t, so does a data-year age above the age in t, or
+below it by more than t - d + 1 (other than the age in t when d = t); so
+does a covered record
 with a public amount for t and no data year, since projecting nothing for
 it would be a silent no-op; and so does a record stored only in data-year
 form that Stage 1 does not project (``social_security_retirement_base``). A
-record may store both forms. Where the simulation holds an input for d, its
-public amount there must equal its data-year amount; elsewhere the two are
-not compared, and the switch decides which form pays.
+record may store both forms: a public amount for t or for d beside its
+data-year amount. Where the simulation holds an input for d, its public
+amount there must equal its data-year amount; elsewhere the two are not
+compared, and the switch decides which form pays.
 
-With the switch off, a run is main's run. Only where a data-year input is
+t is each year the run calculates the retirement amount for, not only the
+year requested. With the COLA lever's means test on, that includes the
+prior tax years whose income the test reads, so such a run stores the
+data-year inputs, and on a dataset the marker, for those years too.
+
+With the switch off, a run is main's run. A request whose first day no date
+can hold, such as the year 10000, reads the switch as off without reading
+it, as main reads no parameter there. Only where a data-year input is
 stored does ``check_switch_off_inputs`` run: it checks those inputs' keys and
 arrays and refuses a data-year amount or age without a data year, a record
 with a positive data-year amount and no positive public amount for t, which
 nothing would pay, and any stored calendar-year input the levers read.
 
-Limits, stated here and handled nowhere: values core changes before storing
-them (it keeps a float input to 32 bits, so a data year of 2024.00001 is
-stored, and read, as 2024); inputs stored after the first calculation (core
-keeps results on a root; a branch drops what it calculated after the checks
-looked up which inputs it holds); row order (on a multi-year dataset core
-sets each year's arrays by row position, so such a dataset keeps one row
-order in every year); a household situation whose inputs are keyed to one
-year and scored in a later one, which the data-year row refuses; and
-policyengine.py's loader, which sets public amounts after building the
-simulation, where they stay final overrides, so Stage 1 refuses that route
-until it routes them (with the switch off, so does the check of stored
-data-year inputs, since no public amount reaches a reported source). With the switch on, three paths pay as on main: a
-stored ``social_security`` total where no retirement variable is
-calculated; a request for several years whose first year has the switch
-off; and an input stored on a root after the first calculation.
+Limits, stated here and handled nowhere:
+
+- values core changes before storing them: it keeps a float input to 32
+  bits, so a data year of 2024.00001 is stored, and read, as 2024;
+- inputs or parameters changed after the first calculation: a root keeps
+  its results, unless the change comes through ``apply_reform``; a branch
+  drops what it calculated after the switch-on checks looked up which
+  inputs it holds, but the switch-off check records no lookup, so it runs
+  only on a calculation made after the data-year inputs are stored;
+- row order: on a multi-year dataset core sets each year's arrays by row
+  position, so such a dataset keeps one row order in every year;
+- a household situation whose inputs are keyed to one year and scored in a
+  later one, which the data-year row refuses;
+- policyengine.py's loader, which sets public amounts after building the
+  simulation, where they stay final overrides, so Stage 1 refuses that
+  route until it routes them. With the switch off, the check of stored
+  data-year inputs refuses it too wherever the retirement base is
+  calculated, since no public amount reaches a reported source; where only
+  a stored public amount is read, it pays as on main;
+- a reform that abolishes or neutralizes both
+  ``social_security_retirement_projected_from_data_year`` and
+  ``social_security_retirement_projected``: the projection, and its full
+  check with it, never runs, and covered records with a public amount keep
+  the reported route.
+
+With the switch on, four paths pay as on main: a stored
+``social_security`` total where no retirement variable is calculated; a
+request for several years whose first year has the switch off; an input
+stored on a root after the first calculation; and a month of a calendar
+year whose switch turns on after January 1, since core answers a month
+from its calendar year, whose formulas read the switch on January 1.
 
 Coverage and mixing read the scoring year; other benefits are read in t,
 and their reported amounts in d too where the simulation holds an input for
@@ -554,7 +588,7 @@ def _data_year_age(person, period, supplied_age):
     ``age`` inputs for d: in a household situation, a person without one
     would read the default age that another person's input there fills in.
     """
-    age_now = np.floor(person("age", period)).astype(int)
+    age_now = np.floor(_read(person.simulation, "age", period)).astype(int)
     return age_now, np.where(supplied_age > 0, supplied_age, age_now)
 
 
@@ -694,13 +728,13 @@ def projection_basis(person, period):
             "year; for a record mixed in its data year, store the data year "
             "alone",
         )
-    both = stored & public
-    held = _input_years(simulation, f"{PREFIX}_reported") if np.any(both) else ()
-    for d in np.unique(year[both]):
+    held = _input_years(simulation, f"{PREFIX}_reported") if np.any(stored) else ()
+    for d in np.unique(year[stored]):
         if int(d) not in held:
             continue
         then = _read(simulation, f"{PREFIX}_reported", to_period(int(d)))
-        differs = both & (year == d) & (then != amount)
+        # A record in both forms: a public amount for t or for d.
+        differs = stored & (year == d) & (public | (then > 0)) & (then != amount)
         if np.any(differs):
             _refuse(
                 "a record in both forms whose public amount in its data year "

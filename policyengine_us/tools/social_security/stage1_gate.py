@@ -2,10 +2,10 @@
 
 With ``gov.simulation.project_reported_social_security_retirement`` off, a
 run is main's run, and this module holds the only code the projection adds
-to it: a read of the switch, and a lookup of whether any data-year input is
-stored. Nothing in ``data_year_projection`` runs then, except its check of
-stored data-year inputs (``check_switch_off_inputs``), and only where one is
-stored.
+to it: a read of the switch (none for a period whose first day no date can
+hold), and a lookup of whether any data-year input is stored. Nothing in
+``data_year_projection`` runs then, except its check of stored data-year
+inputs (``check_switch_off_inputs``), and only where one is stored.
 """
 
 from policyengine_core.errors import ParameterNotFoundError
@@ -30,12 +30,22 @@ WATCHED = frozenset(
 )
 
 
-def projection_on(parameters):
-    """The switch in a parameter tree at one instant. A tree without it, such
-    as a reduced test tree, has it off."""
+def projection_on(parameters, period):
+    """The switch for ``period``, read from ``parameters`` (a formula's
+    ``parameters``, or a function of the same kind). A tree without it, such
+    as a reduced test tree, has it off. So does a period whose first day no
+    date can hold, such as the year 10000: no parameter has a value there and
+    main reads none, so the switch is not read and the request is answered as
+    on main."""
+    try:
+        to_period(period).start.date
+    except (ValueError, OverflowError):
+        return False
     try:
         return bool(
-            parameters.gov.simulation.project_reported_social_security_retirement
+            parameters(
+                period
+            ).gov.simulation.project_reported_social_security_retirement
         )
     except (AttributeError, ParameterNotFoundError):
         return False
@@ -44,8 +54,10 @@ def projection_on(parameters):
 def projection_on_at_start(simulation, period):
     """The switch on the first day of ``period``, read once and untraced: a
     check of the run, not a read by the formula being traced."""
-    instant = to_period(period).start
-    return projection_on(_untraced(simulation.tax_benefit_system.parameters(instant)))
+    tree = simulation.tax_benefit_system.parameters
+    return projection_on(
+        lambda request: _untraced(tree(to_period(request).start)), period
+    )
 
 
 def stores_data_year_input(simulation):

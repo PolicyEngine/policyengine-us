@@ -20,7 +20,7 @@ class social_security_retirement_base(Variable):
     label = "Selected Social Security retirement benefit base"
 
     def formula(person, period, parameters):
-        if not projection_on(parameters(period)):
+        if not projection_on(parameters, period):
             if stores_data_year_input(person.simulation):
                 check_switch_off_inputs(person, period)
             return selected_reported_benefit(person, period, "retirement")
