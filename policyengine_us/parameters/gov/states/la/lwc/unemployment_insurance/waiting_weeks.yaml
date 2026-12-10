@@ -1,0 +1,14 @@
+description: Louisiana excludes this many initial weeks from payment under Unemployment Insurance.
+
+values:
+  2022-08-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Louisiana UI waiting weeks
+  reference:
+    - title: Louisiana Revised Statutes § 23:1600(4)-(5)
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83614
+    - title: Louisiana Works, Unemployment Benefits Rights and Information (Rev. 08/2026), pages 2-5
+      href: https://www.laworks.net/Downloads/UI/UIBenefitRightsInformation.pdf#page=2

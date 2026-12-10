@@ -1,0 +1,56 @@
+- name: Earnings at disregard
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 17.5
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # 50% of $35 = $17.50 disregarded; payable $35.
+        la_ui_weekly_payable: 35
+
+- name: Earnings above disregard
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $35 - ($20 - $17.50) = $32.50, rounded down to $32.
+        la_ui_weekly_payable: 32
+
+- name: Earnings at WBA
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 35
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # Earnings equal WBA, so no benefit under R.S. 23:1472(19).
+        la_ui_weekly_payable: 0

@@ -1,0 +1,14 @@
+description: Louisiana requires base period wages to equal at least this multiple of high quarter wages for Unemployment Insurance.
+
+values:
+  2022-08-01: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Louisiana UI high quarter wage multiplier
+  reference:
+    - title: Louisiana Revised Statutes § 23:1600(4)-(5)
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83614
+    - title: Louisiana Works, Unemployment Benefits Rights and Information (Rev. 08/2026), pages 2-5
+      href: https://www.laworks.net/Downloads/UI/UIBenefitRightsInformation.pdf#page=2

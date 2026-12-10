@@ -1,0 +1,15 @@
+description: Louisiana uses this average of the three most recently published seasonally adjusted state unemployment rates to determine maximum regular Unemployment Insurance weeks.
+
+values:
+  2026-01-01: 0.042
+  2026-07-01: 0.0443333333
+
+metadata:
+  unit: /1
+  period: half-year
+  label: Louisiana UI three-month average unemployment rate
+  reference:
+    - title: Louisiana Revised Statutes § 23:1595(B)(1), as amended by Act 184
+      href: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1475235#page=18
+    - title: U.S. BLS LAUS series LASST220000000000003, extracted December 9, 2026
+      href: https://data.bls.gov/timeseries/LASST220000000000003

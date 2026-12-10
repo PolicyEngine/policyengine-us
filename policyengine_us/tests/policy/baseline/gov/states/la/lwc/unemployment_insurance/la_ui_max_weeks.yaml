@@ -1,0 +1,17 @@
+- name: 2026 July determination
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # 4.433% <= 5%, so 12 weeks.
+        la_ui_max_weeks: 12
