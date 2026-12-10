@@ -40,8 +40,8 @@ class ca_ui(Variable):
     defined_for = "ca_ui_monetarily_eligible"
     reference = (
         "https://www.leginfo.ca.gov/pub/07-08/bill/asm/ab_0751-0800/ab_798_bill_20071005_chaptered.html",
-        "https://law.justia.com/codes/california/code-uic/division-1/part-1/chapter-5/article-1/section-1253/",
-        "https://law.justia.com/codes/california/code-uic/division-1/part-1/chapter-5/article-2/section-1276/",
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1253.",
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1276.",
         "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=3",
     )
 

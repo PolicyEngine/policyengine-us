@@ -8,7 +8,7 @@ metadata:
   label: California UI benefit year weeks
   reference:
     - title: California Unemployment Insurance Code Section 1276
-      href: https://law.justia.com/codes/california/code-uic/division-1/part-1/chapter-5/article-2/section-1276/
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1276.
     - title: EDD Benefit Determination Guide MI 15
       href: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_15
     - title: California Employer's Guide (DE 44 Rev. 52, 4-26)

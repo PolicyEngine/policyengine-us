@@ -8,7 +8,7 @@ metadata:
   label: California UI unpaid waiting weeks
   reference:
     - title: California Unemployment Insurance Code Section 1253(d)
-      href: https://law.justia.com/codes/california/code-uic/division-1/part-1/chapter-5/article-1/section-1253/
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1253.
     - title: EDD Benefit Determination Guide MI 20
       href: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_20
     - title: For Your Benefit (DE 2320 Rev. 67, 1-24)
