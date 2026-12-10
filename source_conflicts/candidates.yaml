@@ -6881,6 +6881,763 @@ candidates:
     plan and records the state''s own text beside it; no ruling names this item. The manual''s lead-in limits the
     list to relatives by blood, adoption or marriage, and its definitions chapter omits the item, so the item may
     add no one. Only the current manual was read, and the model applies the same reading to every year from 2014.'
+- id: us-ar:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Arkansas cover every medically needy child under 19, as state plan amendment AR-26-0009 selects from August
+    1, 2026, or only under 18, as the Medical Services Policy Manual says?
+  sources:
+  - kind: plan
+    citation: Arkansas state plan amendment AR-26-0009, Medically Needy Reasonable Classifications of Individuals under Age
+      21 (approved July 14, 2026, effective August 1, 2026; supersedes AR 00-07)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=74
+  - kind: manual
+    citation: Arkansas DHS Medical Services Policy Manual, MS O-420 and O-450 (pages dated 01/27/16, in the edition of August
+      25, 2026)
+    url: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
+  - kind: plan
+    citation: Arkansas Medicaid state plan, Attachment 2.2-A pages 24 and 25 as posted by Arkansas DHS, the paper pages the
+      amendment replaced (PDF pages 36 and 37)
+    url: https://humanservices.arkansas.gov/wp-content/uploads/2.2-Attach.pdf#page=36
+  - kind: regulation
+    citation: 016.20.96 Ark. Code R. 021, Changes to the Medical Services Policy Regarding Children Under the Age of 19 (filed
+      9/13/1996), an example of the manual filed as a rule
+    url: https://www.law.cornell.edu/regulations/arkansas/016-20-96-Ark-Code-R-021
+  readings:
+    statute: No statute is supplied; the state plan selects 'All children under a specified age limit' with 'iii. Under age
+      19'.
+    other: The manual says '1. Age Requirement - under 18 years old.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: the approved plan''s election governs. PE-US uses 19 from August 1, 2026, which a model year first
+    reads in 2027, and 18 before. For the earlier period the manual and the paper plan agree: item C.3 on page 24 covers ''Individuals
+    under age 18'', and item 5.a on page 25 marks no higher age for all children. The manual pages dated 01/27/16 still say
+    under 18 in the edition created August 25, 2026, so the plan and the manual differ from August 1, 2026. CMS''s approval
+    letter of July 14, 2026 gives the amendment''s purpose as applying the resource disregard for Independence Accounts to
+    all non-MAGI eligibility groups.'
+- id: us-ar:medicaid-medically-needy-caretaker-deprivation
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Arkansas's medically needy parent and caretaker relative group require a child deprived of parental support,
+    as the Medical Services Policy Manual says, or not, as state plan amendment AR-26-0009 implies by adopting the mandatory
+    group's definition from August 1, 2026?
+  sources:
+  - kind: plan
+    citation: Arkansas state plan amendment AR-26-0009, Medically Needy Parents and Other Caretaker Relatives (effective August
+      1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=79
+  - kind: plan
+    citation: Arkansas state plan page S25 (AR 13-15, effective January 1, 2014)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-15-MM1.pdf#page=12
+  - kind: guidance
+    citation: CMS MACPro implementation guide, Medically Needy Parents and Other Caretaker Relatives
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-medically-needy-parents-and-other-caretaker-relatives.pdf#page=3
+  - kind: manual
+    citation: Arkansas DHS Medical Services Policy Manual, MS O-420 (page dated 01/27/16) and O-421 (page dated 01/01/23),
+      in the edition of August 25, 2026
+    url: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
+  readings:
+    statute: No statute is supplied; the state plan says members of the group 'Meet the definition of parent or caretaker
+      relative, as described in the mandatory Parents and Other Caretaker Relatives eligibility group', and page S25 eliminated
+      the deprivation requirement for that group.
+    other: The manual lists '6. Deprivation of Parental Care and Support Requirement (deprived by reason of death, continued
+      absence from the home, or physical or mental incapacity). For UP-MN, refer to MS O-421.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: the approved amendment imports the mandatory group''s caretaker definition, so PE-US requires no
+    deprived child from August 1, 2026, which a model year first reads in 2027. The manual keeps its deprivation pages in
+    the edition created August 25, 2026, so the plan and the manual differ from that date. The period before August 1, 2026
+    is the entry us-ar:medicaid-medically-needy-caretaker-deprivation-before-2026-08.'
+- id: us-ar:medicaid-medically-needy-caretaker-deprivation-before-2026-08
+  program: medicaid
+  years:
+    from: 2014
+    to: 2026
+    type: calendar
+  question: Before August 1, 2026, did Arkansas's medically needy caretaker relative group require a deprived child, as the
+    Medical Services Policy Manual says, or not, as CMS guidance implies by applying the mandatory parent group's definitions,
+    which state plan page S25 set without deprivation from 2014?
+  sources:
+  - kind: plan
+    citation: Arkansas state plan page S25 (AR 13-15, effective January 1, 2014)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-15-MM1.pdf#page=12
+  - kind: guidance
+    citation: CMS MACPro implementation guide, Medically Needy Parents and Other Caretaker Relatives
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-medically-needy-parents-and-other-caretaker-relatives.pdf#page=3
+  - kind: manual
+    citation: Arkansas DHS Medical Services Policy Manual, MS O-420 (page dated 01/27/16) and O-421 (page dated 01/01/23),
+      in the edition of August 25, 2026
+    url: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
+  - kind: plan
+    citation: Arkansas Medicaid state plan, Attachment 2.2-A page 26 as posted by Arkansas DHS (March 1, 2005), item 6, Caretaker
+      relatives (PDF page 39)
+    url: https://humanservices.arkansas.gov/wp-content/uploads/2.2-Attach.pdf#page=39
+  readings:
+    statute: No statute is supplied; CMS's implementation guide says the state's definitions of 'caretaker relative' and 'dependent
+      child' 'apply to this group as well', and state plan page S25 eliminated deprivation for the mandatory group from January
+      1, 2014. The paper medically needy page marks '6. Caretaker relatives' and states no definition.
+    other: The manual (page dated 01/27/16) lists '6. Deprivation of Parental Care and Support Requirement (deprived by reason
+      of death, continued absence from the home, or physical or mental incapacity).'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: open
+  note: 'Pick 2026-12-09, pending: keep the manual''s requirement before August 1, 2026, as the dated instruction to eligibility
+    workers. The predecessor plan page was read and states no caretaker definition, so it does not settle the question.'
+- id: us-ca:medicaid-medically-needy-caretaker-deprivation
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does California's medically needy parent and caretaker relative group still require a deprived child, as its 1987
+    regulation says, or not, as a 2014 county letter and the state plan say?
+  sources:
+  - kind: regulation
+    citation: Cal. Code Regs. tit. 22, § 50205 (last amended operative July 3, 1987)
+    url: https://www.law.cornell.edu/regulations/california/22-CCR-50205
+  - kind: guidance
+    citation: California DHCS All County Welfare Directors Letter 14-28 (July 7, 2014)
+    url: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/c14-28.pdf#page=1
+  - kind: plan
+    citation: California state plan page S25 (CA-13-0021-MM1)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0021.pdf#page=12
+  readings:
+    statute: No statute is supplied; the regulation says 'Linkage to AFDC exists if a child is living with a relative and
+      deprived of parental support or care.'
+    other: The county letter and state plan page S25 end the deprivation requirement from January 1, 2014.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: no deprivation; the All County Welfare Directors Letter covers medically needy families. PE-US
+    does not require deprivation.'
+- id: us-ct:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Connecticut cover every medically needy child under 21, as its Uniform Policy Manual says, under 18, as its
+    state plan lists, or under 19, as a 2018 agency guide says?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 17b-10(a)
+    url: https://www.cga.ct.gov/current/pub/chap_319o.htm
+  - kind: manual
+    citation: Connecticut DSS Uniform Policy Manual 2540.57 (1-1-01)
+    url: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2540_57.doc?rev=30b7729bb17c46a7848f622ae9787337
+  - kind: plan
+    citation: Connecticut state plan amendment CT-26-0022, Medically Needy Options for Coverage
+    url: https://www.medicaid.gov/medicaid/spa/downloads/CT-26-0022.pdf#page=9
+  - kind: guidance
+    citation: Connecticut DSS Spend-Down Expense Support Process and Procedure Guide v1.0 (10/01/2018)
+    url: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/DSS-RFPs/HBPO/Spend-DownExpenseSupportPPGuideV1-0.pdf#page=6
+  - kind: guidance
+    citation: Connecticut DSS medical coverage groups guide (June 2021), F99 HUSKY A Medically Needy Children under 21 and
+      Caretaker Relatives over the medically needy income limit (PDF page 6)
+    url: https://portal.ct.gov/-/media/departments-and-agencies/dss/hit/medcoveragegroupsold.pdf#page=6
+  readings:
+    statute: The statute construes the department's policy manuals as adopted regulations, and the manual covers a child 'less
+      than twenty-one (21) years of age'.
+    other: The state plan lists only 'Children under Age 18' and has no unit for individuals under 21; the agency guide says
+      'a child under 19 years'.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: open
+  note: 'Pick 2026-12-09, provisional: 21, because the operating sources are clearer than the approved plan history. The DSS
+    coverage groups guide (June 2021) lists the spend-down group as ''children who are under 21 years of age''. PE-US uses
+    21. Not checked: whether the manual''s 2001 pages went through formal adoption as regulations.'
+- id: us-ct:medicaid-medically-needy-caretaker-deprivation
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Connecticut's medically needy caretaker relative group require a deprived child, as a 1987 procedure page
+    says, or not, as the manual's policy page and the state plan say?
+  sources:
+  - kind: manual
+    citation: Connecticut DSS Uniform Policy Manual 2540.68
+    url: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2540_68.doc?rev=e4f20399efa14a6089f347ac4b7aa989
+  - kind: plan
+    citation: Connecticut state plan page S25 (CT-14-0001-MM1)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-14-0001-MM1.pdf#page=14
+  - kind: manual
+    citation: Connecticut DSS Uniform Policy Manual procedure page P-2540.68 (UP-87-2, July 1, 1987)
+    url: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2540_68p.doc?rev=a9ee27093b9b47d9a26355fc583b5c82
+  - kind: guidance
+    citation: Connecticut DSS medical coverage groups guide (June 2021), F99 HUSKY A Medically Needy Children under 21 and
+      Caretaker Relatives over the medically needy income limit (PDF page 6)
+    url: https://portal.ct.gov/-/media/departments-and-agencies/dss/hit/medcoveragegroupsold.pdf#page=6
+  readings:
+    statute: No statute is supplied; the manual's policy page says 'Deprivation is not a factor of eligibility.', and state
+      plan page S25 eliminates the requirement.
+    other: The procedure page says 'in a two-parent assistance unit, you must establish deprivation by unemployment or incapacity,
+      using AFDC rules.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: no deprivation. The DSS coverage groups guide (June 2021) lists ''No deprivation requirement''
+    for the spend-down group. PE-US does not require deprivation. The procedure page predates the policy page and was not
+    reissued.'
+- id: us-ga:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does Georgia cover every medically needy child under 18, as its 1991 state plan page says, or under 19, as its
+    Medicaid manual says?
+  sources:
+  - kind: plan
+    citation: Georgia Medicaid state plan, Attachment 2.2-A pages 24-25 (TN 91-31)
+    url: https://medicaid.georgia.gov/document/document/posted-state-georgiamedicaid-state-plan-final0/download#page=295
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual §§ 2196 and 2255 (Manual Transmittal 47, January 17, 2014)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2196/
+  readings:
+    statute: No statute is supplied; the paper state plan page covers 'Individuals under age 18' and leaves item 5.a blank.
+    other: The manual covers 'children under 19 years of age'.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 19. PE-US follows the manual, as it does where a state plan and a manual disagree: the age limit
+    is 19.'
+- id: us-hi:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2013
+    type: calendar
+  question: Does Hawaii cover every medically needy child under 19, as its 2013 regulation says, or under 18, as its 1991
+    state plan page says?
+  sources:
+  - kind: regulation
+    citation: Haw. Admin. Rules § 17-1730.1-1 (effective September 30, 2013)
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1730.1-MEDICALLY-NEEDY-SPENDDOWN-06.06.13-Final-kmney.pdf#page=2
+  - kind: plan
+    citation: Hawaii Medicaid state plan, Attachment 2.2-A pages 24-25 (TN 91-21, effective October 1, 1991)
+    url: https://medquest.hawaii.gov/content/dam/formsanddocuments/med-quest/hawaii-state-plan/hawaii-medicaid-state-plan-attachments/Attachment_2_Rev.%2006.2026je06.30.26.pdf#page=49
+  readings:
+    statute: No statute is supplied; the regulation covers 'children under age nineteen years'.
+    other: The paper state plan page covers 'Individuals under age 18' and leaves item 5.a blank.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 19. PE-US follows the regulation: the age limit is 19.'
+- id: us-ia:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: From January 1, 2026, does Iowa cover every medically needy child under 19, as its replaced rule chapter says,
+    or under 21, as state plan amendment IA-19-0006 still selects?
+  sources:
+  - kind: regulation
+    citation: Iowa Admin. Code 441-75.8(2)"b" (effective January 1, 2026)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+  - kind: rulemaking
+    citation: Iowa Administrative Rules ARC 9763C, chapter 75 rescinded and replaced effective January 1, 2026
+    url: https://www.legis.iowa.gov/docs/aco/arc/9763C.pdf#page=2
+  - kind: plan
+    citation: Iowa state plan amendment IA-19-0006, Medically Needy Reasonable Classifications of Individuals under Age 21
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-19-0006.pdf#page=35
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 8-J (revised May 22, 2026)
+    url: https://hhs.iowa.gov/media/4016/download#page=9
+  readings:
+    statute: No statute is supplied; the rule covers 'Persons under the age of 19 who would be eligible for a family-related
+      coverage group pursuant to rule 441—75.3(249A) except for excess income.'
+    other: The state plan selects 'All children under a specified age limit' with 'Under age 21'; the manual says 'Children
+      under age 19.' on one page and 'a child under age 21' on the next.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 21 through 2025 and 19 from January 2026. The adopted rule confirms 19, although the older approved
+    plan still says 21. PE-US follows the rule: 21 until ARC 9763C replaced chapter 75 on January 1, 2026, then 19. Not checked:
+    whether Iowa has submitted a state plan amendment to match the new rule.'
+- id: us-ks:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    to: 2025
+    type: calendar
+  question: Before July 1, 2025, did Kansas cover every medically needy child under 18, as its paper state plan pages said,
+    or under 19, as a 2014 policy memo and its manual say?
+  sources:
+  - kind: plan
+    citation: Kansas state plan amendment KS-25-0019, Medically Needy Reasonable Classifications of Individuals under Age
+      21 (under age 19 from July 1, 2025; the paper pages it replaced said under 18)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=38
+  - kind: policy
+    citation: Kansas KDHE-DHCF Policy Memo 2014-01-01 (April 4, 2014)
+    url: null
+  - kind: manual
+    citation: Kansas Family Medical Assistance Manual §§ 2212 and 2350.01
+    url: https://khap.kdhe.ks.gov/kfmam/main.asp
+  - kind: manual
+    citation: Kansas Economic and Employment Services Manual § 2610 (revision 01-15)
+    url: https://web.archive.org/web/20150301151840/http://content.dcf.ks.gov:80/EES/KEESM/current/keesm2610.htm
+  readings:
+    statute: No statute is supplied; until KS-25-0019 selected under 19 from July 1, 2025, the paper state plan pages covered
+      'Individuals under age 18'.
+    other: The policy memo covers 'children under age 19' and manual section 2350.01 says 'under the age of 19', while manual
+      section 2212 says '(2) - Children up to age 18' and the 2015 KEESM said 'Children up to age 18 or age 18 and working
+      toward the attainment of a high school diploma or its equivalent'.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: open
+  note: 'Pick 2026-12-09, provisional: 19 before July 2025, because the operating sources are clearer than the approved plan
+    history. PE-US uses 19 from 2015, following the memo and manual section 2350.01. Following the paper plan would give 18
+    until July 1, 2025.'
+- id: us-ky:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Kentucky's medically needy child group stop at 18, as its state plan says, or also reach 18-year-old full-time
+    students, as its regulation and manual say?
+  sources:
+  - kind: plan
+    citation: Kentucky state plan amendment KY-25-0001, Medically Needy Children under Age 18
+    url: https://www.chfs.ky.gov/agencies/dms/Documents/250001NonMAGI.pdf#page=88
+  - kind: regulation
+    citation: 907 KAR 20:001 Section 1(19)
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/001/
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual Volume IVB, MS 1070
+    url: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=13
+  readings:
+    statute: No statute is supplied; the regulation's definition of a child reaches a person under 19 who is a full-time student
+      in a secondary school or equivalent training and expected to complete it before 19, and the manual says 'Medicaid includes
+      children under the age of 19. Individuals age 18 must be attending school'.
+    other: The state plan covers children who '1. Are under age 18.'
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 18 as the universal cutoff, with the qualifying student class at age 18 a separate class. A blanket
+    cutoff of 19 would include 18-year-olds who fail the student rule. PE-US uses 18 for every child, which all three sources
+    support, and does not cover the 18-year-old student class the regulation and manual add.'
+- id: us-la:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Louisiana cover every medically needy child under 19, as its eligibility manual says, or under 18 with 18-year-old
+    full-time students, as its 1997 state plan page says?
+  sources:
+  - kind: plan
+    citation: Louisiana Medicaid state plan, Attachment 2.2-A page 25 (approved December 12, 1997)
+    url: https://ldh.la.gov/assets/medicaid/StatePlan/Sec2/Attachment2.2A.pdf#page=54
+  - kind: manual
+    citation: Louisiana Medicaid Eligibility Manual H-1021.2
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1020m.pdf#page=1
+  readings:
+    statute: No statute is supplied; the paper state plan page marks '18 or under age 19 who are full-time students in a secondary
+      school or in the equivalent level of vocational or technical training'.
+    other: The manual says 'Categorical requirements must have been established in the Parents and Caretaker Relatives Group,
+      Pregnant Women Group or Children Under Age 19 Group.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: open
+  note: 'Pick 2026-12-09, provisional: 19, because the operating sources are clearer than the approved plan history. PE-US
+    follows the manual, as it does where a state plan and a manual disagree: the age limit is 19.'
+- id: us-md:medicaid-medically-needy-caretaker-deprivation
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does Maryland's medically needy caretaker relative group require a deprived child, as the regulation's definition
+    of a caretaker relative says, or not, as state plan page S25 says?
+  sources:
+  - kind: regulation
+    citation: COMAR 10.09.24.03E, persons covered as Medically Needy
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+  - kind: regulation
+    citation: COMAR 10.09.24.02B(10)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.02
+  - kind: plan
+    citation: Maryland state plan, Attachment 2.2-A page 26, item 6, Caretaker relatives (PDF page 59), and page S25 (MD-13-0020-MM1,
+      PDF page 86)
+    url: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=59
+  - kind: guidance
+    citation: CMS MACPro implementation guide, Medically Needy Parents and Other Caretaker Relatives (PDF page 3)
+    url: https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-medically-needy-parents-and-other-caretaker-relatives.pdf#page=3
+  readings:
+    statute: No statute is supplied; COMAR 10.09.24.03E covers 'A caretaker relative (and spouse)' as medically needy, and
+      10.09.24.02B(10)(a) defines a caretaker relative as caring for 'an unmarried child younger than 21 years old who is
+      deprived of parental support due to death, continued absence from the home, incapacitation of a parent, or unemployment
+      of the principal wage earner parent'.
+    other: State plan page S25 eliminates the deprivation requirement for the mandatory parent group from January 1, 2014,
+      and CMS's implementation guide says the state's definitions of 'caretaker relative' and 'dependent child' 'apply to
+      this group as well'. The medically needy plan page marks '6. Caretaker relatives' on a 1991 form and states no definition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: open
+  note: 'Pick 2026-12-09, provisional: deprivation is required, because the medically needy regulation uses the caretaker
+    definition in the same chapter. The pick changes if Maryland''s medically needy plan page confirms that the mandatory
+    group''s definition carries over; the posted page is the 1991 form, which does not say. PE-US tests death or absence and
+    incapacity, and does not test the unemployment of the principal wage earner parent.'
+- id: us-mn:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Minnesota cover every medically needy child under 21, as its statute and manual say, although its state plan
+    page selects classifications of children and no age for all children?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. § 256B.055, subdivisions 9 and 16
+    url: https://www.revisor.mn.gov/statutes/cite/256B.055
+  - kind: manual
+    citation: Minnesota Health Care Programs Eligibility Policy Manual 2.2.3.6
+    url: https://hcopub.dhs.state.mn.us/epm/2_2_3_6.htm
+  - kind: plan
+    citation: Minnesota state plan amendment MN-24-0036, Medically Needy Reasonable Classifications of Individuals under Age
+      21
+    url: https://www.medicaid.gov/medicaid/spa/downloads/MN-24-0036.pdf#page=68
+  readings:
+    statute: The statute says 'Medical assistance may be paid for a person who is under 21 years of age and in need of medical
+      care', and the manual lists 'Child age birth through 20' as a basis for a medical spenddown.
+    other: The state plan page selects classifications of children and no age for all children.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 21. PE-US follows the statute and manual: the age limit is 21.'
+- id: us-mt:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2022
+    type: calendar
+  question: Does Montana cover every medically needy child under 19, as its regulation and manual say, or under 21, as state
+    plan amendment MT-22-0002 selects?
+  sources:
+  - kind: regulation
+    citation: Mont. Admin. R. 37.82.701(1)(l)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.82.701
+  - kind: manual
+    citation: Montana DPHHS Family Medicaid Manual FMA 201-10 (July 1, 2016)
+    url: https://dphhs.mt.gov/assets/hcsd/fmamanual/FMA201-10July012016.pdf#page=1
+  - kind: plan
+    citation: Montana state plan amendment MT-22-0002, Medically Needy Reasonable Classifications of Individuals under Age
+      21
+    url: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=24
+  readings:
+    statute: No statute is supplied; the regulation covers a child 'through the month of the child's 19th birthday', and the
+      manual says 'Child must be under age 19'.
+    other: The state plan selects 'Under age 21' with no classifications.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 19. PE-US follows the regulation and manual: the age limit is 19.'
+- id: us-nd:medicaid-medically-needy-child-age-2015-2018
+  program: medicaid
+  years:
+    from: 2015
+    to: 2018
+    type: calendar
+  question: From April 2015 to March 2018, did North Dakota cover medically needy children under 19, as its rule then read,
+    or under 21, as its manual said?
+  sources:
+  - kind: rulemaking
+    citation: N.D. Admin. Code Supplement 353, § 75-02-02.1-05 amended to under nineteen effective January 1, 2014
+    url: https://ndlegis.gov/admcode/arc201407353.pdf#page=166
+  - kind: rulemaking
+    citation: N.D. Admin. Code Supplement 368, § 75-02-02.1-05 amended to under twenty-one effective April 1, 2018
+    url: https://ndlegis.gov/admcode/arc201804368.pdf#page=336
+  - kind: manual
+    citation: North Dakota Medicaid Manual Letter 3441 (510-03-30-05 revised June 1, 2015)
+    url: https://www.nd.gov/dhs/policymanuals/51003/Content/ML/2022%20and%20older/ML%203441%20-%20ACA%20Medicaid%20510-03.pdf#page=106
+  readings:
+    statute: No statute is supplied; N.D. Admin. Code 75-02-02.1-05(3)(a) read under nineteen from January 1, 2014 and under
+      twenty-one from April 1, 2018.
+    other: The manual said 'Children under age 21 who qualify' from its June 1, 2015 revision, with tables headed 'Effective
+      April 1, 2015'.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 19 through March 2018 and 21 from April 2018. The specific rule controls, and the manual''s earlier
+    age change is a documented difference in administration. PE-US follows the rule''s dates: 19 until April 1, 2018, then
+    21 from model year 2019. Following the manual would change model years 2016 to 2018.'
+- id: us-nd:medicaid-medically-needy-caretaker-deprivation
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: Does North Dakota's medically needy parent and caretaker relative group require a deprived child, as its rule
+    and state plan say, although a manual table lists a medically needy parent of a non-deprived child?
+  sources:
+  - kind: regulation
+    citation: N.D. Admin. Code § 75-02-02.1-19.1(2)
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=25
+  - kind: plan
+    citation: North Dakota state plan page S25 (ND-13-0017-MM1)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=13
+  - kind: manual
+    citation: North Dakota Medicaid Manual 510-03-30-15
+    url: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-30-15.htm
+  readings:
+    statute: No statute is supplied; the rule says the parent or caretaker relative 'must be living with a child who is deprived
+      of a biological or adoptive parent's support or care.', and state plan page S25 elects no change.
+    other: 'The manual table lists a medically needy parent code 10P: ''Has at least one child residing with them who is non-deprived
+      (intact household)''.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: deprivation stays required. The specific rule controls. PE-US follows the rule and the state plan:
+    deprivation is required.'
+- id: us-ne:medicaid-medically-needy-caretaker-deprivation
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Did Nebraska's deprivation requirement for medically needy parents end on November 1, 2015, as the eligibility
+    system's release notice says, on March 13, 2018, when the regulation that stated it was replaced, or not at all, as state
+    plan page S25 implies by electing no change?
+  sources:
+  - kind: guidance
+    citation: Nebraska DHHS N-FOCUS Major Release (MLTC), November 8, 2015, Deprivation Requirements Removed for Medicaid
+      (PDF page 26)
+    url: https://dhhs.ne.gov/NFOCUS%20Documents/MajRel_15_Nov_MLTC.pdf#page=26
+  - kind: regulation
+    citation: 477 NAC 24-005.04 (text of January 1, 2014)
+    url: https://web.archive.org/web/20151116184351id_/http://www.sos.ne.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-477/Chapter-24.pdf#page=9
+  - kind: regulation
+    citation: 477 NAC 27-005.03 (as amended March 13, 2018)
+    url: https://web.archive.org/web/20190923071915id_/https://sos.nebraska.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-477/Chapter-27.pdf#page=11
+  - kind: plan
+    citation: Nebraska state plan page S25 (NE 15-0009-MM1, effective July 1, 2015)
+    url: https://dhhs.ne.gov/Medicaid%20State%20Plan/S25%20-%20Mandatory%20Coverage%20-%20Parents%20and%20Other%20Caretaker%20Relatives.pdf#page=1
+  readings:
+    statute: No statute is supplied; the regulation covered two-parent families only with an incapacitated parent or under
+      a hundred-hour rule until March 13, 2018, and has had no deprivation rule since.
+    other: The release notice says 'Effective November 1, 2015, deprivation is no longer a requirement for Medicaid. This
+      means workers will no longer have to select a deprivation type for a MAGI PC or ADC/MN participants.' State plan page
+      S25 leaves the dependent child options unchecked, and 42 CFR 435.4 keeps the deprivation requirement unless the state
+      plan drops it.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: the dated notice to eligibility workers includes medically needy cases, so PE-US ends the requirement
+    on November 1, 2015, which a model year first reads in 2016. The regulation adopted on March 13, 2018 corroborates the
+    removal but comes later; following the regulation''s text alone would keep the requirement through model year 2018, and
+    following the plan would keep it throughout.'
+- id: us-nh:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does New Hampshire cover every medically needy child under 19, as its manual says, or under 18 with 18-year-old
+    full-time students, as the statute's base age reads?
+  sources:
+  - kind: statute
+    citation: N.H. Rev. Stat. § 167:6, V and VII
+    url: https://gc.nh.gov/rsa/html/XII/167/167-6.htm
+  - kind: manual
+    citation: New Hampshire Medical Assistance Manual 223 (03/24)
+    url: https://www.dhhs.nh.gov/mam_htm/html/223_childrens_medicaid_and_expanded_childrens_medicaid_mam.htm
+  readings:
+    statute: Paragraph V covers 'a needy child 17 years of age or under or 18 years of age, a full-time student in a secondary
+      school', and paragraph VII ties medically needy eligibility to that age or to optional groups the commissioner defines
+      by rule.
+    other: The manual lists the medically needy children's group as 'Under age 19'.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: open
+  note: 'Pick 2026-12-09, provisional: 19, because the operating sources are clearer than the approved plan history. PE-US
+    uses 19, reading the manual''s group as an optional group under paragraph VII. Not found: the rule that defines that group
+    and the state plan page that lists the classes.'
+- id: us-ri:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Rhode Island cover every medically needy child under 19, by the rule's reference to its children's group,
+    or under 18, as its paper state plan page says?
+  sources:
+  - kind: regulation
+    citation: 210-RICR-40-05-2 § 2.1(A)(2)
+    url: https://rules.sos.ri.gov/Regulations/part/210-40-05-2
+  - kind: regulation
+    citation: 210-RICR-30-00-1 § 1.6(A)(3)(b)
+    url: https://rules.sos.ri.gov/Regulations/part/210-30-00-1
+  - kind: plan
+    citation: Rhode Island Medicaid state plan, Attachment 2.2-A pages 24-25 (TN 92-02 and TN 93-004)
+    url: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/Att.%202.1-A%20and%202.2-A%20w_Supplements.pdf#page=49
+  readings:
+    statute: No statute is supplied; the medically needy rule covers 'Children with income above the MACC limit', and the
+      rule it refers to defines that group as 'All children, including all non-citizen children not legally present, up to
+      the age of nineteen (19)'.
+    other: The paper state plan page covers 'Individuals under age 18 who, but for income and/or resources, would be eligible'
+      and leaves item 5.a blank.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 19. PE-US uses 19 by the rule''s cross-reference. Low confidence: the medically needy rule states
+    no age itself.'
+- id: us-wi:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Wisconsin cover every medically needy child under 19, as its statute and handbook say, although its 1991
+    state plan page marks both 21 and 19?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 49.471(1)(c) and (7)(b)2.
+    url: https://docs.legis.wisconsin.gov/document/statutes/49.471
+  - kind: manual
+    citation: Wisconsin BadgerCare Plus Handbook 17.1
+    url: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.1.htm
+  - kind: plan
+    citation: Wisconsin Medicaid state plan, Attachment 2.2-A page 25 (1991)
+    url: https://dhs.wisconsin.gov/mandatoryreports/mastateplan/2-2a.pdf#page=53
+  - kind: plan
+    citation: Wisconsin state plan amendment WI-26-0001-A, Medically Needy Options for Coverage (approved May 4, 2026, effective
+      January 1, 2026)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WI-26-0001-A.pdf#page=9
+  readings:
+    statute: The statute defines a child as a person under the age of 19 years, and the handbook's deductible rule follows
+      it.
+    other: The paper state plan page marks both 21 and 19 at item 5.a. The 2026 amendment lists 'Medically Needy Reasonable
+      Classifications of Individuals under Age 21' as covered and includes no page that gives an age.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 19. PE-US follows the statute: the age limit is 19.'
+- id: us-wv:medicaid-medically-needy-child-age
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does West Virginia cover every medically needy child under 18, as its state plan and manual section 3.3.1.B say,
+    or under 19, as manual section 23.10.7 says?
+  sources:
+  - kind: plan
+    citation: West Virginia state plan amendment WV-25-0003, Medically Needy Children under Age 18
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=77
+  - kind: manual
+    citation: 'West Virginia Income Maintenance Manual 3.3.1.B and 23.10.7 #page 334,1863'
+    url: https://bfa.wv.gov/media/40020/download?inline#page=334
+  readings:
+    statute: No statute is supplied; the state plan covers children who '1. Are under age 18.', and manual section 3.3.1.B
+      says 'Children must be under the age of 18, whether or not they are attending school or training.'
+    other: Manual section 23.10.7 says 'Only children under 19, who would be eligible for Medicaid except that countable income/assets
+      are too high, are required to be covered under AFDC-Related Medicaid.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11894
+  state: ruled
+  note: 'Ruled 2026-12-09: 18. PE-US uses 18, following the state plan and the manual''s eligibility section.'
 - id: us-ks:snap-crop-share-farm-rent-classification
   program: snap
   years:
@@ -10198,6 +10955,156 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
+- id: us-ms:ui-part-total-unemployment-hours
+  program: unemployment-insurance
+  years:
+    from: 2021
+    type: calendar
+  question: Is a Mississippi claimant who works a full-time week for wages below the weekly benefit amount plus $40 part totally unemployed, as Regulation 313.00's "or if they work less than full time" allows, or must the week also be one of less than full-time work, as Miss. Code Ann. § 71-5-11 Q(1) requires?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-11 Q(1), MDES compilation of the Mississippi Employment Security Law, PDF page 21
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=21
+  - kind: regulation
+    citation: MDES Regulation 313.00, Total Unemployment Definition, MDES compilation, PDF page 157
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=157
+  - kind: regulation
+    citation: MDES Regulation 313.00, earlier MDES compilation of the law and regulations (PDF created November 2021), PDF page 151
+    url: https://mdes.ms.gov/media/332119/mdes_lawsandregulation_web.pdf#page=151
+  - kind: guidance
+    citation: MDES, UI Claimant Handbook, claimant responsibilities
+    url: https://mdes.ms.gov/unemployment-claims/benefit-information/ui-claimant-handbook/
+  readings:
+    statute: 'An individual is unemployed "in any week during which he or she performs no services and with respect to which no wages are payable to him or her, or in any week of less than full-time work if the wages payable to him or her with respect to such week are less than his or her weekly benefit amount as computed and adjusted in Section 71-5-505." A week with work counts only if it is both less than full-time work and paid below that amount. The claimant handbook pairs the two conditions: working "less than full time because of lack of work and your earnings are less than your weekly benefit amount plus $40.00".'
+    other: 'Regulation 313.00 makes a claimant part totally unemployed "if wages are less than their weekly benefit amount plus forty dollars ($ 40.00) or if they work less than full time", and says "Employment less than thirty-five (35) hours per week will not be considered full time, unless industry standards are considered. Such consideration will be at the discretion of the Agency."'
+  example: A claimant with a $235 weekly benefit works 36 hours at $7.25 an hour and earns $261, and 36 hours is full time for that job. Under the statute the week is full-time work, so it is not a week of unemployment and pays nothing. Under the regulation's first condition $261 is below $275, so the week is part-total unemployment and pays $235 - ($261 - $40) = $14.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: open
+  note: The code follows the statute until PolicyEngine rules on the regulation. weeks_unemployed counts only weeks of unemployment as § 71-5-11 Q defines them; for the full-time week Regulation 313.00 addresses, that is Q(1)'s test. The earnings input describes one such week, and ms_ui_weekly_payable does not test hours. A week that meets only the regulation's second condition (less than full-time work with wages at or above the weekly benefit amount plus $40) pays nothing under § 71-5-505(1) and cannot serve as the waiting week, so the readings differ only for a full-time week paid below that amount. Whether a given schedule is full time can turn on the Agency's discretion to consider industry standards, so the example stipulates it. The earlier MDES compilation carries the same § 71-5-11 Q(1) text (PDF page 21) and Regulation 313.00, so the conflict was present by 2021. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling.
+- id: us-ms:ui-reportable-earnings-exclusions
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do bonuses and severance pay payable with respect to a claimed week reduce a Mississippi partial benefit, as the statutory definition of wages implies, or do claimants leave them out of reported earnings, as MDES's earnings instructions say?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-11 R(1), MDES compilation of the Mississippi Employment Security Law, PDF pages 22-23
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=22
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-505(1), MDES compilation, PDF page 85
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+  - kind: regulation
+    citation: MDES Regulation 322.00, Vacation and Holiday Pay, MDES compilation, PDF page 164
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=164
+  - kind: regulation
+    citation: MDES Regulations 401.00, Reporting Earnings While Filing for Benefits, and 402.00, Criteria for Determining Overpayments, MDES compilation, PDF page 165
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=165
+  - kind: instructions
+    citation: MDES, Properly Report Earnings
+    url: https://mdes.ms.gov/unemployment-claims/benefit-information/properly-report-earnings/
+  readings:
+    statute: '§ 71-5-505(1) reduces the weekly benefit by "that part of his wages, if any, payable to him with respect to such week which is in excess of Forty Dollars ($40.00)". § 71-5-11 R(1) defines wages as "all remuneration for personal services, including commissions and bonuses", includes payments "in lieu of the employee''s regular wages", and of severance excludes only "Dismissal payments which the employer is not legally required to make". Regulation 401.00 says "For purposes of determining entitlement to benefits, an individual must report wages as defined by the Law payable to him or her in any week". Regulation 322.00 keeps vacation and holiday pay from reducing benefits.'
+    other: 'The earnings page tells claimants to exclude "Bonus, holiday, vacation, severance pay, loans, cash advances, and retroactive earnings" from the gross earnings they report.'
+  example: A claimant with a $200 weekly benefit earns $60 of part-time wages and a $100 bonus payable with respect to the same week. Under the statute the $160 of wages leave $200 - $120 = $80. Reporting only the $60 leaves $200 - $20 = $180.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_gross_weekly_earnings.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: ms_ui_gross_weekly_earnings is a direct input. Its docstring tells callers to count wages payable with respect to the week as § 71-5-11 R(1) defines them, bonuses, commissions and legally required dismissal payments included, and to leave out vacation and holiday pay (Regulation 322.00) and reserve training and jury duty pay (§ 71-5-505(1)). Regulation 402.00 says the Agency "will not consider holiday pay, vacation pay, severance pay, bonus pay" and other items "in the computation of unreported earnings overpayments"; that rule governs overpayments for unreported earnings, while Regulation 401.00 governs the earnings reported for entitlement.
+- id: us-ms:ui-earnings-week-shift-start
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Are a Mississippi claimant's earnings from a shift that spans two claim weeks deducted in the week the shift began, as Miss. Code Ann. § 71-5-505(1) provides, or split by the hours worked within each week, as MDES's earnings instructions say?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-505(1), MDES compilation of the Mississippi Employment Security Law, PDF page 85
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+  - kind: instructions
+    citation: MDES, Properly Report Earnings
+    url: https://mdes.ms.gov/unemployment-claims/benefit-information/properly-report-earnings/
+  readings:
+    statute: '"In determining whether an eligible individual is unemployed during a week, the date of commencing a shift shall determine the week for which the earnings are deducted."'
+    other: 'The earnings page says each week "starts at 12:01 a.m. on Sunday and ends at midnight on the following Saturday", tells claimants "to only report your gross wages for the physical (actual) hours worked within the dates in question for the week you''re filing", and computes earnings from "the total number of hours worked for the week in question" times the rate of pay.'
+  example: A claimant who has served the waiting week and has a $200 weekly benefit works one 8-hour shift at $15 an hour, from 8 p.m. Saturday to 4 a.m. Sunday, and no other hours in either week. Under the statute $120 of earnings is allocated to the week the shift began, and $80 is deducted after the $40 disregard, paying $200 - ($120 - $40) = $120 that week and $200 the next, $320 in all. Split by hours, each week carries $60 and pays $200 - ($60 - $40) = $180, $360 in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_gross_weekly_earnings.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: ms_ui_gross_weekly_earnings is a direct input describing one representative week. Its docstring tells callers to allocate earnings to the week in which the shift began, as § 71-5-505(1) directs, whenever they are paid. The model does not track individual shifts.
+- id: us-ms:ui-partial-earnings-two-thirds
+  program: unemployment-insurance
+  years:
+    from: 2023
+    to: 2024
+    type: calendar
+  question: Does Mississippi reduce a partial benefit by the claimant's weekly wages above $40, as Miss. Code Ann. § 71-5-505(1) provides, or by two-thirds of gross weekly earnings, as MDES's 2023 Rapid Response guide says?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-505(1), MDES compilation of the Mississippi Employment Security Law, PDF page 85
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (June 2023), Filing for Benefits while Working Part-Time, PDF page 21
+    url: https://mdes.ms.gov/media/409515/rapidresponseresourcebookv42_06012023_web.pdf#page=21
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (January 2025), part-time earnings, PDF pages 20-21
+    url: https://mdes.ms.gov/media/444391/rapidresponseresourcebook_web.pdf#page=21
+  readings:
+    statute: 'Each eligible individual is paid "his weekly benefit amount less that part of his wages, if any, payable to him with respect to such week which is in excess of Forty Dollars ($40.00)", computed to the next lower dollar.'
+    other: 'The 2023 guide says partial benefits are figured "by taking two-thirds of your gross earnings for the week claimed and deducting that amount from your Weekly Benefit Rate", and its example deducts $40 from a $200 rate for $60 of earnings.'
+  example: With a $200 weekly benefit and $60 of earnings, the statute pays $200 - ($60 - $40) = $180, and the 2023 guide's method pays $200 - $40 = $160.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: The guide MDES links now, dated January 2025, says "Any earnings over $40 will be deducted from your weekly benefit amount" (PDF page 21), as do the MDES FAQ and earnings page, so the two-thirds method appears only in the 2023 guide, which remains online. ms_ui_weekly_payable applies the $40 disregard.
+- id: us-ms:ui-alternate-base-period
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: Does Mississippi test monetary eligibility only on the standard base period that Miss. Code Ann. § 71-5-11 A defines, or may a claimant without enough wages in it use the alternate base period MDES's Rapid Response guide describes?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-11 A, MDES compilation of the Mississippi Employment Security Law, PDF page 9
+    url: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=9
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (January 2025), Monetary Eligibility, PDF page 23
+    url: https://mdes.ms.gov/media/444391/rapidresponseresourcebook_web.pdf#page=23
+  - kind: guidance
+    citation: MDES, Rapid Response Resource Book (June 2023), Monetary Eligibility, PDF page 22
+    url: https://mdes.ms.gov/media/409515/rapidresponseresourcebookv42_06012023_web.pdf#page=22
+  readings:
+    statute: '"Base period" means "the first four (4) of the last five (5) completed calendar quarters immediately preceding the first day of an individual''s benefit year." No other provision in MDES''s compilation, current with laws from the 2023 regular session, defines an alternate base period.'
+    other: 'Both guides describe an "Alternate Base Period" that "can ONLY be used to file a UI claim when there are not enough wages earned in the Standard Base Period to file a monetarily valid UI claim"; neither says which quarters it uses.'
+  example: A claimant files a claim effective Sunday, April 5, 2026, with covered wages of $3,900 in each of October-December 2025 and January-March 2026 and none earlier. The standard base period, calendar 2025, has wages in one quarter, so the claim fails the two-quarter test and pays nothing. If the alternate base period were the last four completed quarters (the guides do not say), both quarters would count, giving a $150 weekly benefit ($3,900 / 26), base-period wages of $7,800 against the $6,000 test (40 x $150), and a $2,600 maximum (one-third of $7,800).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_base_period_wages.py
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_high_quarter_wages.py
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui_quarters_with_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12124
+  state: unreviewed
+  note: The wage inputs describe the standard base period, and ms_ui lists the alternate base period as not modeled.
 - id: us-mt:529-joint-cap-single-contributor
   program: income-tax
   years:
@@ -19346,6 +20253,124 @@ candidates:
     wv_dependent_exemption_reform.py). The repeal reform gives it to every claimable filer, since it repeals the
     dependent exemptions (repeal_state_dependent_exemptions.py). 16(d) applies to taxable years beginning after December
     31, 1986. Returns whose dependents add exemptions are a separate item (us-wv:claimable-filer-exemption-with-dependents).'
+- id: us-wv:ui-part-time-employment-earnings-reduction
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does West Virginia reduce a claimant's weekly benefit by wages over $60 from part-time employment the claimant accepts while receiving benefits, when those wages are less than the weekly benefit rate?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1d(g), Enrolled Committee Substitute for SB 841 (2024), PDF page 9; effective July 1, 2024 under §21A-6-1d(k), PDF page 10
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9
+  - kind: statute
+    citation: W. Va. Code §21A-6-11
+    url: https://code.wvlegislature.gov/21A-6-11/
+  - kind: guidance
+    citation: WorkForce West Virginia, Claimant Frequently Asked Questions, How does working affect my benefits?
+    url: https://workforcewv.org/unemployment-insurance-benefits/unemployment-resources/frequently-asked-questions/
+  readings:
+    statute: Section 21A-6-1d(g) says individuals receiving benefits who "accept part-time employment for which the wages are less than his or her weekly benefit rate, shall continue to receive unemployment benefits without reduction for those wages for the duration of his or her benefits period." Section 21A-6-11 reduces the weekly benefit rate by the part of wages from any source that is "in excess of $60".
+    other: The FAQ says "Earnings over $60 are deducted dollar for dollar from your weekly benefit amount." Its answer on part-time jobs asks only that claimants report gross earnings each week and gives no exception for accepted part-time work.
+  example: A claimant with $30,000 of base-period wages in four quarters has a $317 weekly benefit. If the claimant accepts a part-time job paying $300 a week, the statute pays $317 and the FAQ's rule pays $317 - ($300 - $60) = $77, a difference of $240 a week.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_accepted_part_time_wages.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_accepted_part_time_bonus_paid.py
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/partial/part_time_exception_in_effect.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: ruled
+  note: The claimant's source of earnings is not in PolicyEngine's data, so two direct inputs, defaulting to zero, describe the accepted part-time job; wv_ui_accepted_part_time_wages holds its wages other than bonuses payable for the week, and wv_ui_accepted_part_time_bonus_paid holds the bonuses it pays in the week. By default the model applies the §21A-6-11 reduction to all weekly earnings, as the FAQ describes. Since §21A-1A-28(a) counts bonuses as wages, the model compares the rate with the sum of the two inputs, the amounts it would deduct from the job under §21A-6-11, counting each bonus once, in the week it is paid. Below the rate it leaves both undeducted and still deducts wages and bonuses from other sources above $60, since §21A-6-1d(g) waives the reduction only "for those wages". The sources do not say which week a bonus belongs to for the §21A-6-1d(g) test, so the result stays unsettled where assigning a bonus to the week it is payable for, instead of the week it is paid, would change whether the job qualifies, as a one-time bonus for earlier weeks can. With constant weekly amounts, a recurring weekly bonus paid in arrears gives the job the same weekly wages under either timing. part_time_exception_in_effect dates the exception from July 1, 2024 under §21A-6-1d(k); a YEAR run reads it on January 1, so it applies from 2025. DOL's Significant Provisions, July 2026, reads the statute the same way in footnote 9 to West Virginia's $60 earnings disregard ("For part-time employment there is no deduction if wages earned are less than the WBA."). Cases 8, 9, 16, 17, 20 and 22 in wv_ui_weekly_payable.yaml and integration case 3 test the statute's reading; case 24 records the model's treatment of a one-time bonus for earlier weeks.
+- id: us-wv:ui-rate-table-class-1-upper-bound
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Do West Virginia base period wages of $2,350.00 to $2,359.99 fall in wage class 1, with a $24 weekly benefit rate, or in wage class 2, with $25?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 benefit table, classes 1 and 2, Enrolled Committee Substitute for SB 841 (2024), PDF page 10
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  - kind: guidance
+    citation: WV Bureau of Employment Programs, Benefit Table (WorkForce West Virginia, Rev. 5.23)
+    url: https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
+  readings:
+    statute: The enrolled table prints class 1 as "$2,200.00 - 2,359.99" at $24.00 and class 2 as "2,350.00 - 2,499.99" at $25.00, so wages of $2,350.00 to $2,359.99 fall within both rows.
+    other: Both agency tables print class 1 as "$2,200.00 - 2,349.99", so wages from $2,350.00 are in class 2.
+  example: Base period wages of $2,355 get $25 a week and a $650 maximum benefit under the agency tables; read as class 1 under the statute's print, they get $24 and $624.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/wba/rate_table.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: unreviewed
+  note: Apart from class 1, class 226 (us-wv:ui-rate-table-class-226-upper-bound), the "and above" class 254 row (us-wv:ui-rate-table-duplicate-class-254) and the open-ended class 404, each class in the enrolled table spans $150 and starts $150 above the start of the class before it; the agency's reading makes class 1 fit that pattern. The rate table follows the agency tables, with class 2 starting at $2,350.
+- id: us-wv:ui-rate-table-class-226-upper-bound
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Do West Virginia base period wages of $36,100.00 to $36,999.99 fall in wage class 226, with a $381 weekly benefit rate, or in the class among 227 to 232 whose $150 range holds them?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 benefit table, classes 226 to 233, Enrolled Committee Substitute for SB 841 (2024), PDF pages 19-20
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=19
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  - kind: guidance
+    citation: WV Bureau of Employment Programs, Benefit Table (WorkForce West Virginia, Rev. 5.23)
+    url: https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
+  readings:
+    statute: The enrolled table prints class 226 as "35,950.00 - 36,999.99" at $381.00, while classes 227 to 232 cover $36,100.00 to $36,999.99 in $150 steps and class 233 starts at $37,000.00.
+    other: Both agency tables print class 226 as "$35,950.00 - 36,099.99", so wages from $36,100.00 are in class 227 or above.
+  example: Base period wages of $36,500 get $385 a week under the agency tables (class 229, "36,400.00 - 36,549.99"); read as class 226 under the statute's print, they get $381.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/wba/rate_table.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: unreviewed
+  note: The rate table follows the agency tables, ending class 226 at $36,099.99.
+- id: us-wv:ui-rate-table-duplicate-class-254
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Do West Virginia base period wages from $40,150.00 to $40,299.99 get the $425 weekly benefit rate, and do higher wages move up the table, when the enrolled benefit table also prints a class 254 row of $424 for $40,150.00 "and above"?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 benefit table, class 254, Enrolled Committee Substitute for SB 841 (2024), PDF page 20
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=20
+  - kind: statute
+    citation: W. Va. Code §21A-6-10 post-table (a), Enrolled Committee Substitute for SB 841 (2024), PDF page 27
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=27
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), benefit rate table, page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  - kind: guidance
+    citation: WV Bureau of Employment Programs, Benefit Table (WorkForce West Virginia, Rev. 5.23)
+    url: https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
+  readings:
+    statute: The enrolled table prints two class 254 rows, "40,150.00 - and above" at $424.00 with an $11,024.00 maximum and "40,150.00 - 40,299.99" at $425.00 with an $11,050.00 maximum, followed by classes 255 to 404; post-table (a) gives $662 for base period wages of $62,650 or more.
+    other: Both agency tables print one class 254 row, "$40,150.00 - 40,299.99" at $425.00 with an $11,050.00 maximum.
+  example: Base period wages of $40,200 get $425 a week under the agency tables and the second class 254 row, and $424 under the "and above" row; read literally, that row would also hold wages of $62,650 at $424 against the $662 of post-table (a).
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/wv/workforce/unemployment_insurance/wba/rate_table.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12126
+  state: unreviewed
+  note: The "and above" row is the top row of the §21A-6-10 table as SB 246 (2009) enacted it ("40,150.00 - and above 424.00 11,024.00"), which SB 841 extended to class 404. The rate table keeps the $425 row, which fits classes 255 to 404, post-table (a) and both agency tables.
 - id: us-wy:ccap-continuing-eligibility-employment-condition
   program: child-care-assistance
   years:
@@ -20230,35 +21255,56 @@ candidates:
   years:
     from: 2018
     type: tax
-  question: Does section 223(g)'s March 31 substitution apply throughout the indexing calculation, or does IRS practice
-    retain an August-window 2016 ratio?
+  question: Which 2016 windows should be used to convert the March 1997 CPI base to chained CPI-U when projecting HSA contribution limits?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 223(g)
-    url: https://www.law.cornell.edu/uscode/text/26/223#g
+    citation: 26 U.S.C. 223(g)(1)-(2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec223.pdf#page=6
+  - kind: statute
+    citation: 26 U.S.C. 1(f)(3)-(6)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partI-sec1.pdf#page=2
   - kind: guidance
-    citation: IRS-published HSA limits (Rev. Procs. for 2019-2027)
-    url: null
+    citation: Rev. Proc. 2018-30, sec. 2 (2019 limits)
+    url: https://www.irs.gov/pub/irs-drop/rp-18-30.pdf#page=1
+  - kind: guidance
+    citation: Rev. Proc. 2022-24, sec. 2 (2023 limits)
+    url: https://www.irs.gov/pub/irs-drop/rp-22-24.pdf#page=1
+  - kind: guidance
+    citation: Rev. Proc. 2024-25, sec. 2 (2025 limits)
+    url: https://www.irs.gov/pub/irs-drop/rp-24-25.pdf#page=1
   readings:
-    statute: The literal March-window method matches 7 of 16 published 2019-2026 limits; its precise scope is not
-      settled.
-    other: Mixed March and August windows match all 18 published 2019-2027 limits.
-  example: The method projected 2027 limits of $4,500 and $9,000 before those amounts were published.
+    statute: >-
+      Use March for both CPI windows under 223(g)(1)'s substitution in 1(f)(4). Read the June 1 deadline as support
+      for using March for the preceding year's C-CPI-U, and compare the two 2016 series over the same March months.
+      This reconstruction matches 15 of 18 published 2019-2027 limits.
+    other: >-
+      Use the August window for both 2016 series, the general 1(f)(3)(B) convention, and use March for the 1997 CPI
+      and the preceding year's C-CPI-U. This reconstruction matches all 18 published 2019-2027 limits.
+    split-2016: >-
+      Apply the express March substitution to the two CPI windows and keep August under the separate 1(f)(6)(B)
+      definition for the fixed 2016 chained index. Use March for the preceding year's C-CPI-U to meet the June deadline.
+  # April 2017–March 2018 C-CPI-U sums to 1675.716, averaging 139.643.
+  # March: $4,500 * 139.643 / 90.159317 = $6,969.81, nearest $50 is $6,950.
+  # August pair: $4,500 * 139.643 / 90.030801 = $6,979.76, nearest $50 is $7,000.
+  example: >-
+    The March reconstruction rounds the 2019 family limit to $6,950. The August-pair reconstruction and Rev. Proc.
+    2018-30 give $7,000. The parameter uses the published $7,000 for 2019.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/uprating_extensions.py
     - policyengine_us/parameters/gov/irs/gross_income/health_savings_account_contributions/limit/self_only.yaml
     - policyengine_us/parameters/gov/irs/gross_income/health_savings_account_contributions/limit/family.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10097
-  state: unreviewed
-  note: 'PE-US follows IRS practice: projections after the published limits use 12-month windows ending March 31,
-    except the 2016 C-CPI-U-to-CPI ratio, which keeps the window ending August 31, and the docstring says these
-    windows reproduce every published 2019-2027 limit (get_hsa_cola and set_hsa_c_cpi_u_index in uprating_extensions.py,
-    limit/self_only.yaml, limit/family.yaml). The statute-first rule requires changing conflicting projections;
-    verify the statutory window substitution first, and preserve the distinction from published limits fixed through
-    2027.'
+    - https://github.com/PolicyEngine/policyengine-us/pull/10327
+  state: ruled
+  note: >-
+    The October 20, 2026 ruling uses March throughout the HSA projection. The August 2016 chained index was already
+    available when chained indexing took effect, so the deadline does not resolve that fixed observation. The ruling
+    treats the 2016 ratio as a conversion over matching months. The separate vintage cutoff in 1(f)(6)(A) is tied to
+    the preceding year's initial August release; the projection uses the vintages in the model inputs. The procedures
+    state dollar amounts without identifying their windows. Published limits are encoded through 2027.
 - id: us:idr-10-year-cap-before-spousal-proration
   program: student-loans
   years:
@@ -20448,8 +21494,10 @@ candidates:
       Exchange, or otherwise enrolled in minimum essential coverage". CMS called the rule "consistent with the
       statutory requirements at sections 1902(k)(3)" and wrote that "if a child''s pending application is denied for
       all insurance affordability programs ... the child must be enrolled in other minimum essential coverage for the
-      custodial parent or other caretaker relative to be covered". The project lead ruled on 2026-11-15 to follow
-      this reading.'
+      custodial parent or other caretaker relative to be covered". On residence CMS wrote that the "requirements are
+      limited to custodial parents and other caretaker relatives who live with dependent children, because
+      non-custodial parents are not taken into account in determining a child''s Medicaid eligibility". The project
+      lead ruled on 2026-11-15 to follow this reading, and on 2026-12-10 that the ruling covers residence.'
   example: A New Jersey parent earning $24,000 in 2026, 111% of the two-person poverty guideline, lives with an
     undocumented, uninsured 19-year-old full-time student who is eligible for none of Medicaid, CHIP or the
     Marketplace. Under the regulation and S32 the parent is not in the adult group; under the statute, which reaches
@@ -20458,8 +21506,10 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/adult/meets_medicaid_adult_group_child_coverage_requirement.py
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/adult/meets_medicaid_adult_group_child_coverage_requirement.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11012
+    - https://github.com/PolicyEngine/policyengine-us/pull/12044
   state: ruled
   ruling:
     by: PolicyEngine
@@ -20469,9 +21519,14 @@ candidates:
     https://github.com/PolicyEngine/policyengine-us/pull/11012#issuecomment-6927858400. PE-US follows 42 CFR
     435.119(c) and the state plan S32 page over 42 U.S.C. 1396a(k)(3), so every child under the age limit who lacks
     Medicaid, CHIP, Marketplace or other minimum essential coverage bars the parent or caretaker relative from the
-    adult group. The readings differ only for an uninsured child who is not eligible for Medicaid, such as an
+    adult group. The readings differ for an uninsured child who is not eligible for Medicaid, such as an
     undocumented child above a state''s age limit for coverage regardless of immigration status, or a CHIP-eligible
-    child whose family does not take up CHIP.'
+    child whose family does not take up CHIP. They also differ on residence: the statute reaches "the parent of a
+    child" wherever the child lives, while 42 CFR 435.119(c)(1), the state plan S32 page and CMS (77 FR 17146)
+    limit the requirement to a parent or caretaker relative living with the child. Ruled 2026-12-10 by the project
+    lead (https://github.com/PolicyEngine/policyengine-us/pull/12044): the 2026-11-15 ruling covers residence, so
+    an uninsured child who lives in another household does not bar the parent, even when the child is eligible
+    for Medicaid. Case 17 of meets_medicaid_adult_group_child_coverage_requirement.yaml pins that reading.'
 - id: us:long-term-care-premium-index-adjustment
   program: income-tax
   years:
@@ -26817,6 +27872,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/adult/child_coverage/age_limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11891
+    - https://github.com/PolicyEngine/policyengine-us/pull/12044
   state: ruled
   note: 'Ruled by the project lead, 2026-12-09: https://github.com/PolicyEngine/policyengine-us/pull/11891. PE-US applies the state''s age to children who live with the
     adult and are in the adult''s care, and does not import the parent group''s school attendance or deprivation
@@ -26824,8 +27880,10 @@ candidates:
     taken on 2026-11-15 with us:medicaid-adult-group-child-coverage-requirement, which records the statute''s narrower
     wording on a Medicaid-eligible child as its own entry. PE-US identifies the child in care as a tax-unit dependent
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
-    adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
-    reach a child who lives with the adult and files their own return.'
+    adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US also reaches
+    a child who lives with the adult and names the adult through parent_1_id or parent_2_id, whoever claims the child
+    (https://github.com/PolicyEngine/policyengine-us/pull/12044). A child who files their own return and names no
+    parent is not reached.'
 - id: us-tx:ui-benefit-rounding
   program: unemployment-insurance
   years:
@@ -26879,3 +27937,125 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12084
   state: ruled
+- id: us-nd:medicaid-medically-needy-parents
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does North Dakota cover parents and other caretaker relatives as a medically needy group, as state
+    plan amendment ND-23-0034 and the ACA Medicaid manual read, although N.D.A.C. 75-02-02.1-05(3) lists no such
+    group?
+  sources:
+  - kind: regulation
+    citation: N.D.A.C. 75-02-02.1-05, opening paragraph and subsection 3, and 75-02-02.1-19.1 (PDF pages 11 and
+      25)
+    url: https://www.ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=11
+  - kind: plan
+    citation: North Dakota state plan amendment ND-14-0017, Attachment 2.6-A, page 14a
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-14-017.pdf#page=5
+  - kind: plan
+    citation: North Dakota state plan amendment ND-23-0034, Medically Needy Options for Coverage
+    url: https://www.medicaid.gov/medicaid/spa/downloads/ND-23-0034.pdf#page=9
+  - kind: manual
+    citation: North Dakota ACA Medicaid Manual 510-03-30-05, Groups Covered under ACA Medicaid
+    url: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-30-05.htm
+  readings:
+    statute: No statute is supplied. Subsection 3 of the rule lists five medically needy groups (individuals
+      under twenty-one, pregnant women, postpartum women, newborns, and aged, blind or disabled individuals) and
+      no parent or caretaker relative group. The rule's opening paragraph lets the department "provide benefits to
+      coverage groups described in the approved Medicaid state plan in effect at the time those benefits are
+      sought".
+    other: ND-14-0017, effective October 1, 2014, applies MAGI-based income methodologies to "medically needy
+      eligibility for" pregnant women, children and "Caretaker Relatives". ND-23-0034 marks "Medically Needy
+      Parents and Other Caretaker Relatives" as covered, and the manual's Medically Needy Group lists "Parents and
+      caretaker relatives of deprived children and their spouses". N.D.A.C. 75-02-02.1-19.1 covers parents and
+      caretaker relatives "who meet the medically needy technical requirements" and live with a deprived child.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11817
+  state: ruled
+  note: Ruled 2026-12-09. The approved plan decides which groups a state elects, so PolicyEngine sets North
+    Dakota's medically needy parent flag to true from 2015. The rule has listed no caretaker group in subsection
+    3 since its amendment of January 1, 2014; its latest amendment took effect January 1, 2024. The flag names a group only; final medically needy
+    eligibility in the model still requires an aged, blind or disabled person. Case 6 of is_in_medicaid_medically_needy_category.yaml pins this reading.
+- id: us-ky:medicaid-medically-needy-parents
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Kentucky cover parents and other caretaker relatives as a medically needy group, as state plan
+    amendment KY-25-0001 lists and the Operation Manual applies for the retroactive quarter only, although 907 KAR
+    20:020 keeps its spend-down provisions to groups whose eligibility does not use modified adjusted gross income?
+  sources:
+  - kind: regulation
+    citation: 907 KAR 20:020, Section 9
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+  - kind: plan
+    citation: Kentucky state plan amendment KY-25-0001, medically needy eligibility groups (PDF pages 45 and 101)
+    url: https://www.chfs.ky.gov/agencies/dms/Documents/250001NonMAGI.pdf#page=101
+  - kind: manual
+    citation: DCBS Operation Manual Volume IVB, MS 2700, MAGI Spend Down Process (PDF page 91)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=91
+  readings:
+    statute: No statute is supplied. Section 9 applies the regulation to a child in foster care, an aged, blind
+      or disabled individual and a supplemental security income recipient, and not to "an individual whose
+      Medicaid eligibility is determined" using "the modified adjusted gross income standard pursuant to 907 KAR
+      20:100".
+    other: KY-25-0001 lists "Medically Needy Parents and Other Caretaker Relatives" among the covered groups. MS
+      2700 gives a spend down "to individuals in all MAGI categories, except Low Income Adults", including a
+      Parent/Caretaker Relative over the income limit, and adds that "MAGI Spend Down eligibility may only be
+      established in the RETROACTIVE quarter".
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11817
+  state: ruled
+  note: Ruled 2026-12-09. The plan and the manual establish that the coverage exists, for the retroactive
+    period only, and the regulation's exclusion of MAGI determinations from its spend-down provisions is
+    consistent with that. PolicyEngine keeps Kentucky's medically needy parent flag at true. The model has no
+    retroactive quarter, so the flag describes the group as covered in every month. The flag
+    names a group only; final medically needy eligibility in the model still requires an aged, blind or disabled
+    person. Case 27 of is_in_medicaid_medically_needy_category.yaml pins this reading.
+- id: us-ma:medicaid-medically-needy-family-groups
+  program: medicaid
+  years:
+    from: 2015
+    type: calendar
+  question: Does Massachusetts cover pregnant women, children and parents as medically needy groups, as state plan
+    amendment MA-19-0026 marks, although its regulations give a deductible only to people 65 and over and to
+    disabled adults?
+  sources:
+  - kind: regulation
+    citation: 130 CMR 520.028 (PDF page 35)
+    url: https://www.sec.state.ma.us/reg_pub/pdf/100/130520.pdf#page=35
+  - kind: regulation
+    citation: 130 CMR 505 (PDF page 10)
+    url: https://www.sec.state.ma.us/reg_pub/pdf/100/130505.pdf#page=10
+  - kind: plan
+    citation: Massachusetts state plan amendment MA-19-0026, Medically Needy Options for Coverage
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-19-0026.pdf#page=34
+  readings:
+    statute: No statute is supplied. The regulations give a deductible to people 65 and over (130 CMR 520.028)
+      and to disabled adults (130 CMR 505), and to no family group.
+    other: MA-19-0026 marks pregnant women, children and parents as covered medically needy groups.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/parent.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/child.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/pregnant.yaml
+    - policyengine_us/tests/policy/baseline/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11817
+  state: ruled
+  note: Ruled 2026-12-09. The approved plan elects the three groups, so PolicyEngine keeps the three
+    Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
+    demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
+    model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.

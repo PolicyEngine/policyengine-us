@@ -447,18 +447,24 @@ HSA_CONTRIBUTION_LIMIT_BASE_YEAR = 1997
 def get_hsa_cola_denominator(parameters: ParameterNode) -> float:
     """Denominator of the 26 U.S.C. 223(g)(1) cost-of-living adjustment.
 
-    The CPI for 1997, the base year 223(g)(1)(B)(i) substitutes for calendar
-    year 2016, averaged over the 12 months ending March 31 as 223(g)(1)
-    applies 1(f)(4), times the 1(f)(3)(B) ratio of the C-CPI-U to the CPI for
-    calendar year 2016. That ratio keeps its 12 months ending August 31, as
-    for every other 1(f)(3) amount; see ``get_hsa_cola``.
+    Multiply the 1997 CPI by the 1(f)(3)(B) ratio of the 2016 C-CPI-U to the
+    2016 CPI. Section 223(g)(1) substitutes March 31 in 1(f)(4), so both
+    ordinary CPI windows end in March. Section 1(f)(6)(B) separately sets
+    an August window for C-CPI-U. Section 223(g)(1)'s June 1 deadline
+    supports using the March window for the recurring prior-year C-CPI-U.
+    The fixed August 2016 data were already available when chained indexing
+    took effect. For that conversion, the model uses the same March window
+    for both 2016 series to compare their levels over the same months.
+
+    Section 1(f)(6)(A) separately sets the vintage as of the initial August
+    release. That preceding-year release comes after the HSA deadline. The
+    model uses the vintages in its input series and interpolates forecasts
+    for missing future months. See ``get_hsa_cola`` for the historical fit.
     """
     cpi = parameters.gov.bls.cpi
-    ratio_2016 = get_average_for_12_months_ending_august(
-        cpi.c_cpi_u, 2016, cpi.tax_year_projection.c_cpi_u
-    ) / get_average_for_12_months_ending_august(
-        cpi.cpi_u, 2016, cpi.tax_year_projection.cpi_u
-    )
+    ratio_2016 = get_average_for_12_months_ending_march(
+        cpi.c_cpi_u, 2016
+    ) / get_average_for_12_months_ending_march(cpi.cpi_u, 2016)
     return (
         get_average_for_12_months_ending_march(
             cpi.cpi_u, HSA_CONTRIBUTION_LIMIT_BASE_YEAR
@@ -478,13 +484,15 @@ def get_hsa_cola(
     1(f)(4) applied by substituting March 31 for August 31: the percentage
     (if any) by which the C-CPI-U for the calendar year before ``tax_year``,
     averaged over the 12 months ending March 31, exceeds
-    ``get_hsa_cola_denominator``. These windows reproduce every self-only and
-    family limit the IRS published for 2019 through 2027, and Rev. Proc.
-    2018-18's limits for 2018, from the BLS series in ``gov.bls.cpi``
-    (``tests/core/test_hsa_contribution_limits.py``). Taking the 2016 ratio
-    over the 12 months ending March 31 as well misses 3 of the 18 values for
-    2019 to 2027. ``denominator`` lets a caller computing many years pass it
-    once.
+    ``get_hsa_cola_denominator``. The March recipe fits 15 of the 18 limits
+    the IRS published for 2019 through 2027. The 2019 and 2023 family limits
+    and the 2025 self-only limit come out $50 lower. An August window for
+    both 2016 series fits all 18. Both recipes reconstruct Rev. Proc.
+    2018-18's revised 2018 limits, including $6,850 for family coverage,
+    using the BLS data in ``gov.bls.cpi``. The model encodes the originally
+    published $6,900 family amount as permitted by Rev. Proc. 2018-27.
+    The model uses published amounts for published years. ``denominator``
+    lets a caller computing many years pass it once.
     """
     if denominator is None:
         denominator = get_hsa_cola_denominator(parameters)
