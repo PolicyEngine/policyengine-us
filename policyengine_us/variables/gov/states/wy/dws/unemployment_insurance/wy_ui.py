@@ -1,0 +1,36 @@
+from policyengine_us.model_api import *
+
+
+class wy_ui(Variable):
+    """Annual Wyoming regular Unemployment Insurance benefits.
+
+    Implements monetary eligibility under W.S. 27-3-306(d), weekly and partial
+    benefits under W.S. 27-3-303(a), (c), and the benefit-year dollar cap under
+    W.S. 27-3-304. W.S. 27-3-306(c) is repealed, so no waiting week is deducted.
+
+    Not modeled: alternate and extended base periods, the workers' compensation
+    base period, non-monetary eligibility, disqualifications, pension, severance,
+    workers' compensation and self-employment offsets, Extended Benefits,
+    training extensions, work sharing, the 35-hour full-time rule, combined-wage
+    claims, and the contingent fund-solvency reduction because the source pack
+    does not establish that a gubernatorial certification applies in 2026.
+
+    Microsimulation limitation: the claim-level wage, quarter, prior-claim,
+    weekly-earnings, and weeks-unemployed inputs default to zero and are not
+    imputed, so this program is inert in dataset runs.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Wyoming Unemployment Insurance"
+    unit = USD
+    definition_period = YEAR
+    defined_for = "wy_ui_monetarily_eligible"
+    # PDF pages 37-40
+    reference = ("https://wyoleg.gov/statutes/compress/title27.pdf#page=37",)
+
+    def formula(person, period, parameters):
+        weekly_payable = person("wy_ui_weekly_payable", period)
+        weeks_paid = max_(person("weeks_unemployed", period), 0)
+        maximum_benefit_amount = person("wy_ui_maximum_benefit_amount", period)
+        return min_(weekly_payable * weeks_paid, maximum_benefit_amount)

@@ -1,0 +1,21 @@
+# W.S. 27-3-304: lesser of 26 WBA or 30% BPW, rounded up to a WBA multiple.
+- name: Base wage limit rounds up to a WBA multiple
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 15_392
+    wy_ui_base_period_wages: 42_624
+  output:
+    # WBA=floor(4%*$15,392)=$615; 30%*$42,624=$12,787.20.
+    # ceil($12,787.20/$615)=21; 21*$615=$12,915 (less than 26*$615).
+    wy_ui_maximum_benefit_amount: 12_915
+
+- name: Twenty-six-WBA limit applies in DWS cook example
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 6_825
+    wy_ui_base_period_wages: 27_300
+  output:
+    # WBA=$273; min(26*$273=$7,098, 30%*$27,300=$8,190)=$7,098.
+    wy_ui_maximum_benefit_amount: 7_098

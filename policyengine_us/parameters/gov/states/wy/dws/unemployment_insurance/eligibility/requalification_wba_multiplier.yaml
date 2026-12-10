@@ -1,0 +1,10 @@
+description: Wyoming requires a repeat claimant to earn this multiple of their weekly benefit amount after the prior benefit year began under the Unemployment Insurance program.
+values:
+  1993-01-01: 8
+metadata:
+  unit: /1
+  period: year
+  label: Wyoming UI repeat claimant requalification multiplier
+  reference:
+    - title: W.S. 27-3-306(d)(iv)
+      href: https://wyoleg.gov/statutes/compress/title27.pdf#page=39

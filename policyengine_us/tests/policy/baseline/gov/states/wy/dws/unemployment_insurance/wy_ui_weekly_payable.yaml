@@ -1,0 +1,39 @@
+# W.S. 27-3-303(c): disregard 50% WBA, then floor reported earnings/payment.
+- name: Earnings at disregard leave full WBA
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_statewide_average_annual_wage: 61_250
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_quarters_with_wages: 2
+    wy_ui_gross_weekly_earnings: 200
+  output:
+    # WBA=$400; earnings=$200=50%*$400, so payable=$400.
+    wy_ui_weekly_payable: 400
+
+- name: Earnings above disregard reduce benefit
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_statewide_average_annual_wage: 61_250
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_quarters_with_wages: 2
+    wy_ui_gross_weekly_earnings: 250
+  output:
+    # $400 - ($250 - 50%*$400) = $350.
+    wy_ui_weekly_payable: 350
+
+- name: Earnings at WBA produce half WBA under statutory formula
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_statewide_average_annual_wage: 61_250
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_quarters_with_wages: 2
+    wy_ui_gross_weekly_earnings: 400
+  output:
+    # $400 - ($400 - $200 disregard) = $200.
+    wy_ui_weekly_payable: 200
