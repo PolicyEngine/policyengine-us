@@ -250,3 +250,40 @@
     ma_ccfa_copay_level: 3
     ma_ccfa_base_copay: 21.32
     # (2700 - 2221) * 0.0445
+
+- name: A family below the exact federal poverty guideline owes zero.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_ccfa_countable_income: {2026-10: 1_803.30}
+  output:
+    # $1,803.30 is below $21,640 / 12 and above the chart's $1,803 anchor.
+    ma_ccfa_copay_level: {2026-10: 1}
+    ma_ccfa_base_copay: {2026-10: 0}
+
+- name: The poverty exemption covers families above the largest charted size.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MA
+    spm_unit_size: 13
+    ma_ccfa_countable_income: {2026-10: 6_800, 2026-11: 7_010}
+  output:
+    # ($15,960 + 12 * $5,680) / 12 = $7,010, inclusive.
+    ma_ccfa_copay_level: {2026-10: 1, 2026-11: 1}
+    ma_ccfa_base_copay: {2026-10: 0, 2026-11: 0}
+
+- name: The size twelve level two ceiling is inclusive.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MA
+    spm_unit_size: 12
+    ma_ccfa_countable_income: {2026-10: 6_971, 2026-11: 6_972}
+  output:
+    # The chart anchor is $6,537 and the level 2 width is $434.
+    ma_ccfa_copay_level: {2026-10: 2, 2026-11: 3}
+    # $434 * 0.04 = $17.36. $435 * 0.0445 = $19.3575.
+    ma_ccfa_base_copay: {2026-10: 17.36, 2026-11: 19.3575}

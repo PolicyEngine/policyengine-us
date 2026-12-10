@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
 class ma_ccfa_income_eligible(Variable):
@@ -30,8 +31,19 @@ class ma_ccfa_income_eligible(Variable):
             initial_smi_rate,
         )
         countable_income = spm_unit("ma_ccfa_countable_income", period)
-        smi = spm_unit("hhs_smi", period)
-        income_limit = smi * smi_rate
+        if p.use_fiscal_year_smi:
+            fiscal_year_start = period.start.year - (period.start.month < 10)
+            size = spm_unit("spm_unit_size", period.this_year)
+            state = spm_unit.household("state_code_str", period.this_year)
+            annual_smi = smi(size, state, f"{fiscal_year_start}-10-01", parameters)
+            # The EEC workbook rounds 100% SMI and the annual limit to
+            # whole dollars, then rounds the monthly limit to a dime.
+            annual_smi = np.floor(annual_smi + 0.5)
+            annual_limit = np.floor(annual_smi * smi_rate + 0.5)
+            income_limit = np.floor(annual_limit * 10 / MONTHS_IN_YEAR + 0.5) / 10
+            income_limit = income_limit.astype(countable_income.dtype)
+        else:
+            income_limit = spm_unit("hhs_smi", period) * smi_rate
         meets_income_limit = countable_income <= income_limit
         is_homeless = spm_unit.household("is_homeless", period.this_year)
         homeless_exempt = p.homeless_exemption_in_effect & is_homeless

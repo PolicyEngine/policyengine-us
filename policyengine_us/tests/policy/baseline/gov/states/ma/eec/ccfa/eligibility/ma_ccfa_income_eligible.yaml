@@ -127,3 +127,25 @@
   output:
     ma_ccfa_income_eligible:
       2020-01: true
+
+- name: January 2025 three-person applicant limit includes the boundary.
+  period: 2025
+  input:
+    state_code: MA
+    spm_unit_size: 3
+    ma_ccfa_enrolled: false
+    ma_ccfa_countable_income: {2025-01: 5_518.80, 2025-02: 5_518.81}
+  output:
+    # $157,680 * 0.84 * 0.50 / 12 = $5,518.80.
+    ma_ccfa_income_eligible: {2025-01: true, 2025-02: false}
+
+- name: October 2026 two-person limit includes the published boundary.
+  period: 2026
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_ccfa_countable_income: {2026-10: 8_272.60, 2026-11: 8_272.61}
+  output:
+    # Round $171,749 * 0.68 to $116,789, then 85% to $99,271.
+    # $99,271 / 12 rounds to the chart's monthly $8,272.60.
+    ma_ccfa_income_eligible: {2026-10: true, 2026-11: false}
