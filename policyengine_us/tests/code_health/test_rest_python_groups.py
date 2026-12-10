@@ -4,7 +4,8 @@ The Rest CI job used to run every Python test outside contrib, microsimulation
 and the SPM files in one pytest process. That process peaked at 15.7 GB RSS on
 the 16 GB runner (CI run 37198184683), and later runs lost the runner partway
 through the step. `make test-other-python-rest` now runs the same files as one
-pytest process per group in REST_PYTHON_GROUPS. In CI, rest_python_shards.py
+pytest process per group in REST_PYTHON_GROUPS, two for social-security-inputs
+(its compatibility and PIA-ratio files). In CI, rest_python_shards.py
 plans those groups' files over parallel shards from a recent run's times,
 splitting a long group into chunks. A process runs files of one group only,
 and Rest, which runs no tests, fails unless every shard succeeded.
@@ -296,6 +297,94 @@ def test_a_long_group_splits_and_its_longest_file_runs_alone():
     assert processes["remaining"]["files"] == groups["remaining"]
 
 
+def process_seconds(plan, groups, seconds, overhead=None):
+    """Each planned process's estimate, as make_plan counts it."""
+    overhead = shards.DEFAULT_PROCESS_SECONDS if overhead is None else overhead
+    cost = shards.estimates(groups, seconds)
+    return {
+        p["name"]: overhead + sum(cost[f] for f in p["files"])
+        for shard in plan
+        for p in shard["processes"]
+    }
+
+
+def names_of(shard):
+    return [process["name"] for process in shard["processes"]]
+
+
+def within_bounds(contents, weights, target_minutes=shards.TARGET_MINUTES):
+    """Whether each shard's processes run within MAKESPAN_TOLERANCE times the
+    target, or times the shard's own longest process when that is longer."""
+    target = target_minutes * 60
+    return all(
+        sum(weights[name] for name in names)
+        <= shards.MAKESPAN_TOLERANCE * max([target, *map(weights.get, names)])
+        for names in contents
+    )
+
+
+def counts_out_of_bounds(groups, seconds, plan, **options):
+    """Whether every count from MIN_SHARDS to one below the plan's own fails
+    within_bounds, each laid out as make_plan lays out that fixed count. A
+    count may meet the bounds and the next one fail, so the plan uses the
+    fewest shards only if every smaller count fails."""
+    weights = process_seconds(plan, groups, seconds, options.get("overhead"))
+    target_minutes = options.get("target_minutes", shards.TARGET_MINUTES)
+    for count in range(shards.MIN_SHARDS, len(plan)):
+        fixed = shards.make_plan(
+            groups, seconds, **options, min_shards=count, max_shards=count
+        )
+        contents = [names_of(shard) for shard in fixed]
+        if within_bounds(contents, weights, target_minutes):
+            return False
+    return True
+
+
+def old_rule_plan(
+    groups,
+    seconds,
+    overhead=None,
+    variables=None,
+    target_minutes=shards.TARGET_MINUTES,
+    min_shards=shards.MIN_SHARDS,
+    max_shards=shards.MAX_SHARDS,
+):
+    """The plan of the rule before December 2026, which bounded every shard by
+    the longest process anywhere. It tries counts from min_shards up to the
+    cap, as make_plan does, and keeps the first whose longest shard is within
+    MAKESPAN_TOLERANCE times the target, or times the longest process when
+    that is longer. Only the shard count differs between the rules;
+    make_plan lays out a given count the same way under both."""
+    # Every count plans the same processes; one shard lists them.
+    one = shards.make_plan(
+        groups,
+        seconds,
+        overhead,
+        variables,
+        target_minutes,
+        min_shards=1,
+        max_shards=1,
+    )
+    weights = process_seconds(one, groups, seconds, overhead)
+    bound = shards.MAKESPAN_TOLERANCE * max(target_minutes * 60, max(weights.values()))
+    upper = max(1, min(max_shards, len(weights)))
+    count = min(min_shards, upper)
+    while count < upper:
+        _, loads = shards.longest_first(list(weights), count, weights.get)
+        if max(loads) <= bound:
+            break
+        count = count + 1
+    return shards.make_plan(
+        groups,
+        seconds,
+        overhead,
+        variables,
+        target_minutes,
+        min_shards=count,
+        max_shards=count,
+    )
+
+
 def rest_shaped_groups():
     """Groups and times shaped like the October 2026 Rest reports."""
     sizes = {
@@ -323,46 +412,38 @@ def rest_shaped_groups():
 def test_the_plan_uses_the_fewest_shards_that_keep_each_shard_near_its_bound():
     groups, seconds = rest_shaped_groups()
     plan = shards.make_plan(groups, seconds, overhead=60, variables=70)
-    cost = shards.estimates(groups, seconds)
-    weights = {
-        p["name"]: 60 + sum(cost[f] for f in p["files"])
-        for shard in plan
-        for p in shard["processes"]
-    }
-
-    def within(contents, loads):
-        # Each shard keeps to the target, or to its own longest process.
-        return all(
-            load
-            <= shards.MAKESPAN_TOLERANCE
-            * max(shards.TARGET_MINUTES * 60, max(weights[name] for name in names))
-            for names, load in zip(contents, loads)
-        )
-
-    contents = [[p["name"] for p in shard["processes"]] for shard in plan]
-    loads = [sum(weights[name] for name in names) for names in contents]
-    assert within(contents, loads)
-    # One shard fewer cannot meet the bounds, so the plan uses no extra runner.
-    fewer_contents, fewer = shards.longest_first(
-        list(weights), len(plan) - 1, weights.get
-    )
-    assert not within(fewer_contents, fewer)
+    weights = process_seconds(plan, groups, seconds, overhead=60)
+    contents = [names_of(shard) for shard in plan]
+    assert within_bounds(contents, weights)
+    # No smaller count keeps every shard near its bound, so the plan uses no
+    # extra runner.
+    assert counts_out_of_bounds(groups, seconds, plan, overhead=60, variables=70)
     assert len(plan) == 6
     # The variables YAML goes to the least-loaded shard.
+    loads = [sum(map(weights.get, names)) for names in contents]
     (marked,) = [i for i, shard in enumerate(plan) if shard["variables"]]
     assert loads[marked] == min(loads)
     assert plan[marked]["minutes"] == round((loads[marked] + 70) / 60, 1)
+
+
+def one_long_file_groups():
+    """A 63-minute file and 300 files of 30 seconds, which split into six
+    chunks of 25 minutes."""
+    groups = {
+        "long": ["long/test_long.py"],
+        "rest": [f"rest/test_{i:03d}.py" for i in range(300)],
+    }
+    seconds = {"long/test_long.py": 63 * 60} | {f: 30 for f in groups["rest"]}
+    return groups, seconds
 
 
 def test_a_process_past_the_target_runs_alone_and_the_rest_keep_the_target():
     # On 2026-12-09 one 63-minute file let every shard run 63 minutes. Here
     # that bound would put the six 26-minute chunks two to a shard, at 52
     # minutes each.
-    groups = {
-        "long": ["long/test_long.py"],
-        "rest": [f"rest/test_{i:03d}.py" for i in range(300)],
-    }
-    seconds = {"long/test_long.py": 63 * 60} | {f: 30 for f in groups["rest"]}
+    groups, seconds = one_long_file_groups()
+    old = old_rule_plan(groups, seconds, overhead=60, variables=70)
+    assert sorted(shard["minutes"] for shard in old) == [52.0, 52.0, 53.2, 64.0]
     plan = shards.make_plan(groups, seconds, overhead=60, variables=70)
     (alone,) = [
         shard for shard in plan if any(p["group"] == "long" for p in shard["processes"])
@@ -376,6 +457,181 @@ def test_a_process_past_the_target_runs_alone_and_the_rest_keep_the_target():
     others = [shard for shard in plan if shard is not alone]
     assert len(others) == 6
     assert sorted(shard["minutes"] for shard in others) == [26.0] * 5 + [27.2]
+    # No smaller count keeps the other shards near the target.
+    assert counts_out_of_bounds(groups, seconds, plan, overhead=60, variables=70)
+
+
+def test_a_plan_capped_short_of_the_bound_stops_at_max_shards_and_stays_complete():
+    groups, seconds = one_long_file_groups()
+    plan = shards.make_plan(groups, seconds, overhead=60, variables=70, max_shards=6)
+    assert len(plan) == 6
+    shards.check_plan(groups, plan)
+    files = sorted(f for shard in plan for p in shard["processes"] for f in p["files"])
+    assert files == sorted(f for group in groups.values() for f in group)
+    # Six shards cannot keep the seven processes near their bounds: the cap,
+    # not the bound, ended the count.
+    weights = process_seconds(plan, groups, seconds, overhead=60)
+    assert not within_bounds([names_of(shard) for shard in plan], weights)
+
+
+def test_a_short_process_can_share_the_shard_of_a_process_past_the_target():
+    # Eight one-file groups. The 1,560-second process's shard may run 1.05
+    # times as long, 1,638 seconds, so a 61-second process joins it there
+    # and four shards meet every bound.
+    groups = {f"g{i}": [f"g{i}/test_0.py"] for i in range(8)}
+    times = [1500, 1440, 1440, 1440, 1, 1, 1, 1]
+    seconds = {files[0]: time for files, time in zip(groups.values(), times)}
+    plan = shards.make_plan(groups, seconds, overhead=60, variables=0)
+    weights = process_seconds(plan, groups, seconds, overhead=60)
+    contents = [names_of(shard) for shard in plan]
+    loads = [sum(map(weights.get, names)) for names in contents]
+    assert loads == [1621, 1561, 1561, 1561]
+    assert contents[0] == ["g0", "g7"]
+    assert within_bounds(contents, weights)
+
+
+def one_file_groups(times):
+    """One group of one file per time, in order, as g0, g1 and so on."""
+    groups = {f"g{i}": [f"g{i}/test_0.py"] for i in range(len(times))}
+    seconds = {files[0]: time for files, time in zip(groups.values(), times)}
+    return groups, seconds
+
+
+def test_a_plan_with_fewer_processes_than_min_shards_gives_each_its_own_shard():
+    # Three processes, under MIN_SHARDS: the count starts at three, the cap,
+    # not at four, which would leave a shard empty for check_plan to refuse.
+    groups, seconds = one_file_groups([100, 100, 100])
+    plan = shards.make_plan(groups, seconds, overhead=0, variables=0)
+    assert [names_of(shard) for shard in plan] == [["g0"], ["g1"], ["g2"]]
+
+
+def two_file_group_at_400_seconds():
+    """g0 holds two 400-second files; g1 to g4 hold one each."""
+    groups = {"g0": ["g0/test_0.py", "g0/test_1.py"]} | {
+        f"g{i}": [f"g{i}/test_0.py"] for i in range(1, 5)
+    }
+    seconds = {file: 400 for files in groups.values() for file in files}
+    return groups, seconds
+
+
+def test_the_target_sets_both_the_chunks_and_the_shard_count():
+    # At ten minutes g0's 800 seconds split into two chunks, so six
+    # 400-second processes need six shards within 630 seconds each. At the
+    # default target g0 stays whole, and its 800-second process and four
+    # 400-second ones fit four shards within 1,575 seconds.
+    groups, seconds = two_file_group_at_400_seconds()
+    for target_minutes, processes, count in ((10, 6, 6), (25, 5, 4)):
+        plan = shards.make_plan(
+            groups, seconds, overhead=0, variables=0, target_minutes=target_minutes
+        )
+        assert sum(len(shard["processes"]) for shard in plan) == processes
+        assert len(plan) == count
+
+
+def test_zero_second_files_can_leave_a_chunk_bin_empty():
+    # Three bins for 4,500 seconds against 1,500, but both zero-second files
+    # tie onto the second bin, so the group runs as two chunks.
+    files = ["g/a.py", "g/b.py", "g/c.py"]
+    cost = {"g/a.py": 4500, "g/b.py": 0, "g/c.py": 0}
+    chunks = shards.chunk_group("g", files, cost, 1500)
+    assert chunks == [("g-1", ["g/a.py"]), ("g-2", ["g/b.py", "g/c.py"])]
+
+
+def test_max_shards_of_zero_still_plans_one_shard():
+    groups, seconds = one_file_groups([1500, 1500])
+    plan = shards.make_plan(groups, seconds, overhead=0, variables=0, max_shards=0)
+    assert len(plan) == 1
+    assert names_of(plan[0]) == ["g0", "g1"]
+
+
+def test_the_variables_yaml_can_take_its_shard_past_the_bound():
+    # Four shards meet every bound: the 60-second process joins the first
+    # 1,500-second one at 1,560 seconds, within 1,575. The variables YAML's 90
+    # seconds then go to the least-loaded shard, the second, for 1,590.
+    groups, seconds = one_file_groups([1500, 1500, 1500, 1500, 60])
+    plan = shards.make_plan(groups, seconds, overhead=0, variables=90)
+    weights = process_seconds(plan, groups, seconds, overhead=0)
+    contents = [names_of(shard) for shard in plan]
+    assert contents == [["g0", "g4"], ["g1"], ["g2"], ["g3"]]
+    assert within_bounds(contents, weights)
+    assert [shard["variables"] for shard in plan] == [False, True, False, False]
+    assert [shard["minutes"] for shard in plan] == [26.0, 26.5, 25.0, 25.0]
+    bound = shards.MAKESPAN_TOLERANCE * shards.TARGET_MINUTES * 60
+    assert sum(map(weights.get, contents[1])) + 90 > bound
+
+
+def same_rule_cases():
+    """Inputs in which no process runs past the target, so the rule before
+    December 2026 and the current one must plan alike. Each leaves the rule
+    more than one count to try."""
+    october, october_seconds = rest_shaped_groups()
+    october_seconds["core/test_050.py"] = 20 * 60
+    tiny = {file: 0.1 for file in october_seconds}
+    even = {"a": [f"a/test_{i:03d}.py" for i in range(280)], "b": ["b/test_0.py"]}
+    spread = {
+        f"g{group}": [f"g{group}/test_{i:03d}.py" for i in range(40)]
+        for group in range(6)
+    }
+    spread_seconds = {
+        file: stable_seconds(file, 1, 45) for files in spread.values() for file in files
+    }
+    # With the default 60-second process start, processes of 960, 960, 960
+    # and 160 seconds: two shards break the bound and three meet it.
+    four, four_seconds = one_file_groups([900, 900, 900, 100])
+    # Five 400-second processes: four shards meet the default target's bound,
+    # 1,575 seconds, but break the ten-minute target's, 630.
+    five, five_seconds = one_file_groups([400] * 5)
+    two_file = two_file_group_at_400_seconds()
+    october_options = {"overhead": 60, "variables": 70}
+    return {
+        "october, long file at 20 minutes": (october, october_seconds, october_options),
+        "october, capped at 5 shards": (
+            october,
+            october_seconds,
+            october_options | {"max_shards": 5},
+        ),
+        "october, tiny times": (october, tiny, {}),
+        "no times": (even, {}, {}),
+        "spread times": (spread, spread_seconds, {"overhead": 90}),
+        "two-shard minimum": (four, four_seconds, {"min_shards": 2}),
+        "ten-minute target": (
+            five,
+            five_seconds,
+            {"overhead": 0, "variables": 0, "target_minutes": 10},
+        ),
+        # The two-file group splits only at the ten-minute target, so a plan
+        # that dropped the target from chunking would differ here.
+        "ten-minute target, two-file group": (
+            *two_file,
+            {"overhead": 0, "variables": 0, "target_minutes": 10},
+        ),
+    }
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "october, long file at 20 minutes",
+        "october, capped at 5 shards",
+        "october, tiny times",
+        "no times",
+        "spread times",
+        "two-shard minimum",
+        "ten-minute target",
+        "ten-minute target, two-file group",
+    ],
+)
+def test_without_a_process_past_the_target_the_plan_is_unchanged(case):
+    groups, seconds, options = same_rule_cases()[case]
+    plan = shards.make_plan(groups, seconds, **options)
+    weights = process_seconds(plan, groups, seconds, options.get("overhead"))
+    target_minutes = options.get("target_minutes", shards.TARGET_MINUTES)
+    assert max(weights.values()) <= target_minutes * 60
+    # The count starts below its cap, so the rule picks among several counts
+    # and the comparison below tests where it stops.
+    cap = min(options.get("max_shards", shards.MAX_SHARDS), len(weights))
+    assert min(options.get("min_shards", shards.MIN_SHARDS), cap) < cap
+    assert plan == old_rule_plan(groups, seconds, **options)
 
 
 def test_plans_without_times_count_files_evenly_and_stay_complete():
