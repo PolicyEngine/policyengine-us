@@ -19,6 +19,14 @@ def dependent_taxable_social_security_amount(person, period, parameters, modifie
         p.threshold.adjusted_base.separate_cohabitating,
         p.threshold.adjusted_base.main["SINGLE"],
     )
+    return taxable_social_security_amount(
+        gross_ss, combined_income, base_amount, adjusted_base_amount, p
+    )
+
+
+def taxable_social_security_amount(
+    gross_ss, combined_income, base_amount, adjusted_base_amount, p
+):
     # IRC 86(a)(1): the lesser of half the benefits or half the excess of
     # combined income over the base amount.
     amount_under_paragraph_1 = min_(
