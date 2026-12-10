@@ -1,7 +1,7 @@
 Source: https://pfd.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2023-pfd-annual-report.pdf#page=4
 Retrieved: 2026-12-10 UTC
 Permanent Fund Dividend Division Annual Report 2023, PDF p. 4. Manually transcribed from the official PDF text presented by web document retrieval; table structure flattened to plain text, line breaks normalized.
-The same report is cited in the candidate as https://dor.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2023-pfd-annual-report.pdf?sfvrsn=6f6d9c6c_1#page=4; the issuing PFD Division's annual-reports index lists the PFD Division URL above.
+The same report is cited in the candidate as https://dor.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2023-pfd-annual-report.pdf?sfvrsn=6f6d9c6c_1#page=4; the issuing PFD Division's annual-reports index links to the same PDF with a version query (?sfvrsn=6f6d9c6c_1).
 
 DIVIDEND SUMMARY
 DIVIDEND CALCULATION
