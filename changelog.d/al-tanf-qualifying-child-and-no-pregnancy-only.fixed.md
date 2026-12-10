@@ -1,0 +1,1 @@
+Required a qualifying child for Alabama Family Assistance, applied the monthly age and school rules and the noncitizen waiting period, and excluded immigration-ineligible members from the payment standard.
