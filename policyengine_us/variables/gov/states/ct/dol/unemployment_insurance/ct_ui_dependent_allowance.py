@@ -22,7 +22,15 @@ class ct_ui_dependent_allowance(Variable):
     in Regs., Conn. State Agencies § 31-222-15, is the other head or spouse of
     a married tax unit who is pregnant, is disabled, or had no employment
     income; zero annual employment income stands in for "not gainfully
-    employed for hire" in the three months before the benefit year.
+    employed for hire" in the three months before the benefit year. The
+    regulation lists the three conditions as alternatives, so a working
+    spouse who is pregnant or disabled counts. CT DOL's benefits guide also
+    requires the spouse to be unemployed at the start of the benefit year
+    ("your spouse is unemployed, lives in the same household with you and
+    either has not worked during the past three months or is pregnant or has
+    a mental or physical disability"); the model follows the regulation,
+    which § 31-234 incorporates ("nonworking spouse, as defined by
+    regulation"), and does not apply that extra condition.
 
     A person receives benefits when monetarily eligible, unemployed for at
     least one week (weeks_unemployed) and owed a payable weekly benefit

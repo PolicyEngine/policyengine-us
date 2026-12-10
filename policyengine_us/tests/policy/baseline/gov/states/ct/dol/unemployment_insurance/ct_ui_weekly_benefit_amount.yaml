@@ -2,7 +2,8 @@
 # Conn. Gen. Stat. § 31-231a: floor(average of the two highest base-period
 # quarters / 26), or floor(highest quarter / 26) for a construction worker,
 # held between the 2026 minimum of $44 and the maximum of $721 ($685 on
-# January 1, 2022).
+# January 1, 2022). Earlier cases use the 2024 minimum of $40 and the 2021
+# minimum of $15 and maximum of $667.
 # Reference: CGS § 31-231a; CT DOL benefits guide, Appendix C.
 
 - name: Case 1, CT DOL Appendix C example rounds $152.08 down to $152.
@@ -189,3 +190,56 @@
     # $685 maximum in force on January 1, 2022 (U.S. DOL Significant
     # Provisions, January 2022; $703 only from October 2, 2022) -> $685.
     ct_ui_weekly_benefit_amount: 685
+
+- name: Case 12, in 2024 low wages are raised to the $40 minimum.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 2_000
+        ct_ui_second_high_quarter_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($2,000 + $0) / 2 = $1,000; / 26 = $38.46 -> $38, below the $40
+    # minimum CT DOL applies to calendar year 2024 (Appendix C, 2024 row)
+    # -> $40. With the $15 floor of § 31-231a(b)(1) instead, the rate would
+    # stay $38.
+    ct_ui_weekly_benefit_amount: 40
+
+- name: Case 13, in 2021 high wages are capped at the $667 maximum.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
+    # $667 maximum (U.S. DOL Significant Provisions, January 2021) -> $667.
+    ct_ui_weekly_benefit_amount: 667
+
+- name: Case 14, in 2021 low wages are raised to the $15 minimum.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 600
+        ct_ui_second_high_quarter_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($600 + $0) / 2 = $300; / 26 = $11.54 -> $11, below the $15 minimum
+    # (§ 31-231a(b)(1)) -> $15.
+    ct_ui_weekly_benefit_amount: 15

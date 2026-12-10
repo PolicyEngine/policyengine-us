@@ -5,13 +5,16 @@ values:
   # all workers in the state, rising by no more than $18 a year, with each
   # increase effective the first Sunday in October; no increase for benefit
   # years beginning from the first Sunday in October 2024 until the first
-  # Sunday in October 2028. U.S. DOL's Significant Provisions table effective
-  # January 2022 lists Connecticut's maximum as $685. CT DOL raised it by $18
-  # to $703 for new benefit years beginning on or after October 2, 2022, and
-  # from $703 to $721 for claims effective on or after October 1, 2023 (the
-  # first Sunday in October 2023). Under the first-Sunday-in-October timing,
-  # $685 most likely took effect on October 3, 2021; no CT DOL notice of that
-  # date was found, so $685 is dated from January 1, 2022.
+  # Sunday in October 2028. U.S. DOL's Significant Provisions tables list
+  # Connecticut's maximum as $667 effective January 2021 and $685 effective
+  # January 2022. CT DOL raised it by $18 to $703 for new benefit years
+  # beginning on or after October 2, 2022, and from $703 to $721 for claims
+  # effective on or after October 1, 2023 (the first Sunday in October 2023).
+  # Under the first-Sunday-in-October timing, $667 and $685 most likely took
+  # effect in October 2020 and on October 3, 2021; no CT DOL notice of those
+  # dates was found, so each is dated from January 1 of its U.S. DOL table.
+  # The model has no maximum before 2021.
+  2021-01-01: 667
   2022-01-01: 685
   2022-10-02: 703
   2023-10-01: 721
@@ -23,6 +26,8 @@ metadata:
   reference:
     - title: Conn. Gen. Stat. § 31-231a(a)(4), (b)(4)
       href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231a
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, Effective January 2021
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2021.pdf#page=1
     - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, Effective January 2022
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2022.pdf#page=1
     - title: CT DOL press release, Updates on Weekly Benefit Rate Increase and Resources for Job Seekers (October 3, 2022)

@@ -122,7 +122,9 @@
   output:
     people:
       person1:
-        # § 31-222-15 counts a pregnant spouse -> $15.
+        # § 31-222-15 counts a pregnant spouse even with earnings -> $15.
+        # CT DOL's benefits guide also requires an unemployed spouse, which
+        # would give $0; the model follows the regulation.
         ct_ui_dependent_allowance: 15
 
 - name: Case 5, claimant with two children under 18.

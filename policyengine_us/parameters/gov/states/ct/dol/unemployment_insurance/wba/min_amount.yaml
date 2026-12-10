@@ -1,14 +1,24 @@
 description: Connecticut sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
 
 values:
-  # Sec. 31-231a(b)(1) sets a $15 floor. P.A. 21-200 (effective January 1,
-  # 2022) added Sec. 31-231a(b)(2), a $40 floor for 2024, and Sec.
-  # 31-231a(b)(3), which from January 1, 2025 raises the prior year's floor by
-  # the 12-month change to June 30 in the employment cost index for wages and
-  # salaries of all civilian workers, rounded to the nearest dollar. CT DOL
-  # lists the floor by calendar year: $40 (2024), $42 (2025), $44 (2026). No
-  # 2027 amount was published as of 2026-12-10.
-  2022-01-01: 15
+  # Sec. 31-231a(b)(1) sets a $15 floor for benefit years commencing after
+  # September 30, 1967. Its history note lists no amendment to that floor, and
+  # U.S. DOL's Significant Provisions tables list a $15 minimum in January 2000
+  # and January 2021. The $15 is dated from July 1, 1994, when P.A. 93-243's
+  # two-quarter formula took effect, to match the divisor.
+  # P.A. 21-200 (effective January 1, 2022) added Sec. 31-231a(b)(2), a $40
+  # floor for "the individual's benefit year commencing on January 1, 2024",
+  # and Sec. 31-231a(b)(3), which from January 1, 2025 raises the prior year's
+  # floor by the 12-month change to June 30 in the employment cost index for
+  # wages and salaries of all civilian workers, rounded to the nearest dollar.
+  # A benefit year begins with the week of the claim and runs through the
+  # Saturday of the 51st week after it (Sec. 31-230(a)), so it begins on a
+  # Sunday; January 1, 2024 was a Monday. CT DOL lists the floor by
+  # calendar year, $40 (2024), $42 (2025) and $44 (2026), and the values below
+  # apply those amounts to every benefit year that begins in the year. The
+  # backlog file candidates.yaml records the 2024 date question.
+  # No 2027 amount was published as of 2026-12-10.
+  1994-07-01: 15
   2024-01-01: 40
   2025-01-01: 42
   2026-01-01: 44
@@ -20,7 +30,13 @@ metadata:
   reference:
     - title: Conn. Gen. Stat. § 31-231a(a)(1)-(3), (b)(1)-(3)
       href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231a
+    - title: Conn. Gen. Stat. § 31-230(a)
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-230
     - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Appendix C
       href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
     - title: CT DOL, Employer's Guide to Unemployment Compensation (April 2026)
       href: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=28
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, Effective January 2000
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2000-2009/January2000.pdf#page=1
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, Effective January 2021
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2021.pdf#page=1
