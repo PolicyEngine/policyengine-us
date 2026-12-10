@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.tax.income._separate_filers import (
+    separate_filer_income_limits,
+    separate_filers,
+)
 
 
 class ia_is_tax_exempt(Variable):
@@ -42,3 +46,15 @@ class ia_is_tax_exempt(Variable):
         # Iowa return; the statute governs.
         disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
         return exempt & ~disqualified
+
+    def formula_2023(tax_unit, period, parameters):
+        exempt = ia_is_tax_exempt.formula(tax_unit, period, parameters)
+        separate, spouse = separate_filers(tax_unit, period)
+        income, individual_limit, combined_qualifies = separate_filer_income_limits(
+            tax_unit, period, parameters, spouse
+        )
+        disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
+        separate_exempt = (
+            combined_qualifies & (income <= individual_limit) & ~disqualified
+        )
+        return where(separate, separate_exempt, exempt)
