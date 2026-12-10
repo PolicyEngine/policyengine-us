@@ -7,7 +7,8 @@ class ok_tanf_dependent_care_deduction(Variable):
     label = "Oklahoma TANF dependent care deduction"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-33"
+    # PDF pages 565-566
+    reference = "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=565"
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
@@ -17,6 +18,7 @@ class ok_tanf_dependent_care_deduction(Variable):
         # incapacitated adult included in the TANF assistance unit
         p = parameters(period).gov.states.ok.dhs.tanf.income
         person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
 
         # Get dependent status and age in years
         dependent = person("is_tax_unit_dependent", period)
@@ -26,12 +28,15 @@ class ok_tanf_dependent_care_deduction(Variable):
         age = person("monthly_age", period)  # Returns true age in years
 
         # Calculate maximum deduction per care recipient based on age
-        care_recipient = dependent | incapacitated_adult
+        care_recipient = member & (dependent | incapacitated_adult)
         max_deduction_per_person = p.deductions.dependent_care.calc(age)
         total_max_deduction = spm_unit.sum(max_deduction_per_person * care_recipient)
 
         # Cap at actual care expenses.
         childcare_expenses = spm_unit("childcare_expenses", period)
-        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
+        # OAC 340:10-3-57(h)(1) prohibits diverting income to nonmembers.
+        adult_care_expenses = spm_unit.sum(
+            person("care_expenses", period) * member * incapacitated_adult
+        )
 
         return min_(childcare_expenses + adult_care_expenses, total_max_deduction)
