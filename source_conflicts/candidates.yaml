@@ -2779,6 +2779,9 @@ candidates:
   - kind: guidance
     citation: CT DOL, A Guide to Collecting Benefits in Connecticut, Appendix C, weekly benefit rate
     url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  - kind: guidance
+    citation: CT DOL, Getting to Unemployment Trust Fund Solvency, UI benefit changes effective January 1, 2024
+    url: https://portal.ct.gov/dol/Getting-to-Unemployment-Trust-Fund-Solvency
   readings:
     statute: 'Subdivisions (a)(2) and (b)(2) set the $40 floor for "the individual''s benefit year commencing on January
       1, 2024". Section 31-230(a) starts a benefit year "with the beginning of the week" of the claim and runs it
@@ -2877,7 +2880,8 @@ candidates:
   state: unreviewed
   note: When the dependent has parent ids, PE-US counts the dependent only if an id names the tax-unit head or spouse
     (ct_ui_dependent_allowance.yaml Case 15). A dependent without parent ids counts when younger than the older filer
-    and not marked as a filer's parent or grandparent, which includes a child in the claimant's guardianship.
+    and not marked as a filer's parent or grandparent, which includes a child in the claimant's guardianship, so without
+    parent ids the model follows the guide's reading.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:
