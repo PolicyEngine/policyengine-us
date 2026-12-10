@@ -12,10 +12,12 @@ class wy_ui(Variable):
     base period, non-monetary eligibility, disqualifications, pension, severance,
     workers' compensation and self-employment offsets, Extended Benefits,
     training extensions, work sharing, the 35-hour full-time rule, combined-wage
-    claims, and the contingent fund-solvency reduction because the source pack
-    does not establish that a gubernatorial certification applies in 2026.
+    claims, the July change in the minimum and maximum weekly benefit and the
+    minimum base period wages (annual periods use the amounts in force on
+    January 1), and the contingent fund-solvency reduction because no
+    published certification for 2026 was found.
 
-    Microsimulation limitation: the claim-level wage, quarter, prior-claim,
+    Microsimulation limitation: the claim-level wage, prior-claim,
     weekly-earnings, and weeks-unemployed inputs default to zero and are not
     imputed, so this program is inert in dataset runs.
     """

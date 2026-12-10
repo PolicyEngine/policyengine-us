@@ -1,47 +1,40 @@
-# W.S. 27-3-306(d); DWS memo EG-25-030 (two-quarter administration).
-- name: Base wages one dollar below the 8 percent floor
+# W.S. 27-3-306(d); DWS memo EG-25-030 gives the $4,900 minimum for 2025-26.
+- name: Base wages one dollar below the minimum
   period: 2026
   input:
     state_code: WY
-    wy_ui_statewide_average_annual_wage: 61_250
     wy_ui_base_period_wages: 4_899
     wy_ui_high_quarter_wages: 3_000
-    wy_ui_quarters_with_wages: 2
   output:
-    # floor_to_$50(8% * $61,250) = $4,900; $4,899 fails.
+    # $4,899 is below the $4,900 minimum (8% of the statewide average annual wage).
     wy_ui_monetarily_eligible: false
 
 - name: Meets the wage floor and high-quarter multiplier exactly
   period: 2026
   input:
     state_code: WY
-    wy_ui_statewide_average_annual_wage: 61_250
     wy_ui_base_period_wages: 4_900
     wy_ui_high_quarter_wages: 3_500
-    wy_ui_quarters_with_wages: 2
   output:
-    # $4,900 = 8% * $61,250 and $4,900 = 1.4 * $3,500.
+    # $4,900 equals the minimum and $4,900 = 1.4 * $3,500.
     wy_ui_monetarily_eligible: true
 
-- name: One quarter fails the agency two-quarter test
+- name: Wages in one quarter fail the high-quarter multiplier
   period: 2026
   input:
     state_code: WY
-    wy_ui_statewide_average_annual_wage: 61_250
-    wy_ui_base_period_wages: 7_000
+    wy_ui_base_period_wages: 5_000
     wy_ui_high_quarter_wages: 5_000
-    wy_ui_quarters_with_wages: 1
   output:
+    # $5,000 < 1.4 * $5,000 = $7,000, so one-quarter earners never qualify.
     wy_ui_monetarily_eligible: false
 
 - name: Repeat claimant meets eight-WBA requalification exactly
   period: 2026
   input:
     state_code: WY
-    wy_ui_statewide_average_annual_wage: 61_250
     wy_ui_base_period_wages: 9_555
     wy_ui_high_quarter_wages: 6_825
-    wy_ui_quarters_with_wages: 2
     wy_ui_received_benefits_in_prior_benefit_year: true
     wy_ui_wages_since_prior_benefit_year: 2_184
   output:

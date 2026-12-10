@@ -1,6 +1,7 @@
 description: Wyoming limits the minimum weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
-  2026-01-01: 47
+  2024-07-07: 45
+  2025-07-06: 47
   2026-07-05: 48
 metadata:
   unit: currency-USD
@@ -11,5 +12,7 @@ metadata:
       href: https://wyoleg.gov/statutes/compress/title27.pdf#page=37
     - title: Wyoming DWS Unemployment Insurance claimant FAQ
       href: https://dws.wyo.gov/dws-division/unemployment-insurance/claimants/faq2/
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2025
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf#page=5
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2026
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2026.pdf#page=5

@@ -19,3 +19,14 @@
   output:
     # WBA=$273; min(26*$273=$7,098, 30%*$27,300=$8,190)=$7,098.
     wy_ui_maximum_benefit_amount: 7_098
+
+- name: Thirty percent of wages equal to an exact WBA multiple
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 6_825
+    wy_ui_base_period_wages: 13_650
+  output:
+    # WBA=$273; 30%*$13,650=$4,095=15*$273, below 26*$273=$7,098.
+    # No round-up is needed, so MBA=$4,095.
+    wy_ui_maximum_benefit_amount: 4_095

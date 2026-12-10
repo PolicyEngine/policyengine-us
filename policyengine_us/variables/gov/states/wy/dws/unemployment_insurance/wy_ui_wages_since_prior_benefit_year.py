@@ -15,4 +15,5 @@ class wy_ui_wages_since_prior_benefit_year(Variable):
     definition_period = YEAR
     default_value = 0
     defined_for = StateCode.WY
-    reference = ("https://wyoleg.gov/statutes/compress/title27.pdf#page=39",)
+    # PDF pages 40-41
+    reference = ("https://wyoleg.gov/statutes/compress/title27.pdf#page=40",)

@@ -14,7 +14,9 @@ class wy_ui_maximum_benefit_amount(Variable):
         p = parameters(period).gov.states.wy.dws.unemployment_insurance.mba
         weekly_benefit_amount = person("wy_ui_weekly_benefit_amount", period)
         base_period_wages = max_(person("wy_ui_base_period_wages", period), 0)
-        wage_limit = base_period_wages * p.base_period_wage_rate
+        # Round to cents so float32 error cannot push an exact WBA multiple
+        # past the next ceiling.
+        wage_limit = np.round(base_period_wages * p.base_period_wage_rate, 2)
         week_limit = weekly_benefit_amount * p.max_weeks
         lower_limit = min_(wage_limit, week_limit)
         # W.S. 27-3-304 rounds the result up to a multiple of the WBA.
