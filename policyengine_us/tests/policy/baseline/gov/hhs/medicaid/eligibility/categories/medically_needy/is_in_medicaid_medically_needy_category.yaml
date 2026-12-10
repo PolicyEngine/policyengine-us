@@ -90,3 +90,1158 @@
     # KFF 2026 lists no medically needy pathway for older adults or people
     # with disabilities in Arizona (likewise ID, IN, NM and NV).
     is_in_medicaid_medically_needy_category: [false, false]
+
+- name: Case 5, pregnant women without children in Arkansas, Iowa, Illinois, North Dakota and New Jersey are in a medically needy category.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        is_pregnant: true
+      person2:
+        age: 30
+        is_pregnant: true
+      person3:
+        age: 30
+        is_pregnant: true
+      person4:
+        age: 30
+        is_pregnant: true
+      person5:
+        age: 30
+        is_pregnant: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+      tax_unit4:
+        members: [person4]
+      tax_unit5:
+        members: [person5]
+    households:
+      household1:
+        members: [person1]
+        state_code: AR
+      household2:
+        members: [person2]
+        state_code: IA
+      household3:
+        members: [person3]
+        state_code: IL
+      household4:
+        members: [person4]
+        state_code: ND
+      household5:
+        members: [person5]
+        state_code: NJ
+  output:
+    # Arkansas state plan amendment AR-26-0009, Iowa 441 IAC 75.8(2)"a",
+    # 89 Ill. Adm. Code 120.10(e), North Dakota state plan amendment
+    # ND-23-0034 and N.J.A.C. 10:70-1.1(b) cover pregnant women.
+    is_in_medicaid_medically_needy_category: [true, true, true, true, true]
+
+- name: Case 6, single parents and their children in Arkansas, Connecticut, Iowa, Maine, North Dakota, Vermont and West Virginia are in a medically needy category.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+      person3:
+        age: 35
+        is_tax_unit_head: true
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+      person5:
+        age: 35
+        is_tax_unit_head: true
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+      person7:
+        age: 35
+        is_tax_unit_head: true
+      person8:
+        age: 8
+        is_tax_unit_dependent: true
+      person9:
+        age: 35
+        is_tax_unit_head: true
+      person10:
+        age: 8
+        is_tax_unit_dependent: true
+      person11:
+        age: 35
+        is_tax_unit_head: true
+      person12:
+        age: 8
+        is_tax_unit_dependent: true
+      person13:
+        age: 35
+        is_tax_unit_head: true
+      person14:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+      tax_unit3:
+        members: [person5, person6]
+      tax_unit4:
+        members: [person7, person8]
+      tax_unit5:
+        members: [person9, person10]
+      tax_unit6:
+        members: [person11, person12]
+      tax_unit7:
+        members: [person13, person14]
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: AR
+      household2:
+        members: [person3, person4]
+        state_code: CT
+      household3:
+        members: [person5, person6]
+        state_code: IA
+      household4:
+        members: [person7, person8]
+        state_code: ME
+      household5:
+        members: [person9, person10]
+        state_code: ND
+      household6:
+        members: [person11, person12]
+        state_code: VT
+      household7:
+        members: [person13, person14]
+        state_code: WV
+  output:
+    # These states cover medically needy parents and other caretaker
+    # relatives as well as children: state plan amendments AR-26-0009,
+    # CT-26-0022, ME-24-0029, ND-23-0034, VT-24-0004 and WV-25-0003, and
+    # Iowa 441 IAC 75.8(2)"b" and "d".
+    is_in_medicaid_medically_needy_category: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+
+- name: Case 7, single parents in Georgia, Illinois, Kansas, Montana, New Jersey, Virginia and Wisconsin are not in a medically needy category, while their children are.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+      person3:
+        age: 35
+        is_tax_unit_head: true
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+      person5:
+        age: 35
+        is_tax_unit_head: true
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+      person7:
+        age: 35
+        is_tax_unit_head: true
+      person8:
+        age: 8
+        is_tax_unit_dependent: true
+      person9:
+        age: 35
+        is_tax_unit_head: true
+      person10:
+        age: 8
+        is_tax_unit_dependent: true
+      person11:
+        age: 35
+        is_tax_unit_head: true
+      person12:
+        age: 8
+        is_tax_unit_dependent: true
+      person13:
+        age: 35
+        is_tax_unit_head: true
+      person14:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+      tax_unit3:
+        members: [person5, person6]
+      tax_unit4:
+        members: [person7, person8]
+      tax_unit5:
+        members: [person9, person10]
+      tax_unit6:
+        members: [person11, person12]
+      tax_unit7:
+        members: [person13, person14]
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: GA
+      household2:
+        members: [person3, person4]
+        state_code: IL
+      household3:
+        members: [person5, person6]
+        state_code: KS
+      household4:
+        members: [person7, person8]
+        state_code: MT
+      household5:
+        members: [person9, person10]
+        state_code: NJ
+      household6:
+        members: [person11, person12]
+        state_code: VA
+      household7:
+        members: [person13, person14]
+        state_code: WI
+  output:
+    # Each adult is a parent for Medicaid, so only the state's parent flag
+    # keeps them out. Georgia, Kansas and Wisconsin also require a single
+    # parent.
+    is_parent_for_medicaid_nfc: [true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+    # These states cover medically needy children but not parents and
+    # other caretaker relatives: the Georgia and Wisconsin state plans,
+    # 89 Ill. Adm. Code 120.10(e), state plan amendments KS-25-0019,
+    # MT-22-0002 and VA-24-0004, and N.J.A.C. 10:70-1.1(b).
+    is_in_medicaid_medically_needy_category: [false, true, false, true, false, true, false, true, false, true, false, true, false, true]
+
+- name: Case 8, pregnant single mothers and their children in Arizona, Idaho, Indiana, New Mexico and Nevada are not in a medically needy category.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_pregnant: true
+        is_tax_unit_head: true
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+      person3:
+        age: 35
+        is_pregnant: true
+        is_tax_unit_head: true
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+      person5:
+        age: 35
+        is_pregnant: true
+        is_tax_unit_head: true
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+      person7:
+        age: 35
+        is_pregnant: true
+        is_tax_unit_head: true
+      person8:
+        age: 8
+        is_tax_unit_dependent: true
+      person9:
+        age: 35
+        is_pregnant: true
+        is_tax_unit_head: true
+      person10:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+      tax_unit3:
+        members: [person5, person6]
+      tax_unit4:
+        members: [person7, person8]
+      tax_unit5:
+        members: [person9, person10]
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: AZ
+      household2:
+        members: [person3, person4]
+        state_code: ID
+      household3:
+        members: [person5, person6]
+        state_code: IN
+      household4:
+        members: [person7, person8]
+        state_code: NM
+      household5:
+        members: [person9, person10]
+        state_code: NV
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false, true, false, true, false, true, false]
+    # These states' Medicaid state plans do not cover the medically needy,
+    # so neither pregnancy, parenthood nor a child's age puts anyone in a
+    # medically needy category.
+    is_in_medicaid_medically_needy_category: [false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 9, each state's own age limit decides whether an 18- to 21-year-old is a medically needy child.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 17
+      person2:
+        age: 18
+      person3:
+        age: 18
+      person4:
+        age: 19
+      person5:
+        age: 18
+      person6:
+        age: 19
+      person7:
+        age: 20
+      person8:
+        age: 21
+    households:
+      household1:
+        members: [person1]
+        state_code: AR
+      household2:
+        members: [person2]
+        state_code: AR
+      household3:
+        members: [person3]
+        state_code: IL
+      household4:
+        members: [person4]
+        state_code: IL
+      household5:
+        members: [person5]
+        state_code: IA
+      household6:
+        members: [person6]
+        state_code: IA
+      household7:
+        members: [person7]
+        state_code: ND
+      household8:
+        members: [person8]
+        state_code: ND
+  output:
+    # Arkansas covers children under 18 (Medical Services Policy Manual
+    # O-450), Illinois under 19 (89 Ill. Adm. Code 120.31(a)), Iowa under 19
+    # from January 1, 2026 (441 IAC 75.8(2)"b") and North Dakota under 21
+    # (N.D.A.C. 75-02-02.1-05(3)(a)).
+    is_in_medicaid_medically_needy_category: [true, false, true, false, true, false, true, false]
+
+- name: Case 10, a 20-year-old in Iowa is a medically needy child in 2025, before Iowa lowered its age limit to 19.
+  period: 2025
+  input:
+    age: 20
+    state_code: IA
+  output:
+    # 441 IAC 75.1(35)"a"(3) covered persons under 21 until ARC 9763C
+    # replaced chapter 75 on January 1, 2026.
+    is_in_medicaid_medically_needy_category: true
+
+- name: Case 11, in 2018 North Dakota covers children under 19 and Nebraska covers married working parents.
+  period: 2018
+  input:
+    people:
+      person1:
+        age: 20
+      person2:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3, person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: ND
+      household2:
+        members: [person2, person3, person4]
+        state_code: NE
+  output:
+    # N.D.A.C. 75-02-02.1-05(3)(a) read "nineteen" until April 1, 2018, and
+    # the model reads the rule on January 1. Nebraska ended its deprivation
+    # requirement for Medicaid on November 1, 2015.
+    is_in_medicaid_medically_needy_category: [false, true, true, true]
+
+- name: Case 12, in 2019 North Dakota covers children under 21 and Nebraska covers married working parents.
+  period: 2019
+  input:
+    people:
+      person1:
+        age: 20
+      person2:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3, person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: ND
+      household2:
+        members: [person2, person3, person4]
+        state_code: NE
+  output:
+    # N.D.A.C. 75-02-02.1-05(3)(a) reads "twenty-one" from April 1, 2018,
+    # and Nebraska has required no deprived child since November 1, 2015.
+    is_in_medicaid_medically_needy_category: [true, true, true, true]
+
+- name: Case 13, married working parents are not medically needy caretakers in North Dakota, which requires a deprived child, but are in Florida, and a single North Dakota parent is.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person5:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+      person7:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person8:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+      tax_unit3:
+        members: [person7, person8]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: ND
+      household2:
+        members: [person4, person5, person6]
+        state_code: FL
+      household3:
+        members: [person7, person8]
+        state_code: ND
+  output:
+    # The parent and caretaker relative group has its own deprivation
+    # parameter, which is false for both North Dakota and Florida.
+    is_parent_for_medicaid_nfc: [true, true, false, true, true, false, true, false]
+    # N.D.A.C. 75-02-02.1-19.1(2) covers caretakers of a child deprived of
+    # a parent's support or care, and a single parent stands for an absent
+    # parent. Florida's ESS Policy Manual 1430.0005 has no deprivation
+    # requirement.
+    is_in_medicaid_medically_needy_category: [false, false, true, true, true, true, true, true]
+
+- name: Case 14, a disabled parent deprives the child in North Dakota, and a parent 65 or over does so in North Dakota but not in New Hampshire.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_disabled: true
+      person2:
+        age: 38
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 66
+        is_tax_unit_head: true
+      person5:
+        age: 45
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person6:
+        age: 10
+        is_tax_unit_dependent: true
+      person7:
+        age: 66
+        is_tax_unit_head: true
+      person8:
+        age: 45
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person9:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+      tax_unit3:
+        members: [person7, person8, person9]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: ND
+      household2:
+        members: [person4, person5, person6]
+        state_code: ND
+      household3:
+        members: [person7, person8, person9]
+        state_code: NH
+  output:
+    # N.D.A.C. 75-02-02.1-01(11) counts a child with an incapacitated,
+    # disabled or aged parent as deprived, and both spouses are then
+    # caretakers. N.H. Admin. Rules He-W 828 lists death, continued
+    # absence, incapacity and unemployment, so the 66-year-old is in New
+    # Hampshire's aged group while the 45-year-old spouse is in no group.
+    is_in_medicaid_medically_needy_category: [true, true, true, true, true, true, true, false, true]
+
+- name: Case 15, a parent who usually works under 100 hours a month deprives the child in Utah but not in Arkansas.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+        hours_worked_last_week: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+        hours_worked_last_week: 0
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person5:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 20
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+      person7:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person8:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 20
+      person9:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+      tax_unit3:
+        members: [person7, person8, person9]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: UT
+      household2:
+        members: [person4, person5, person6]
+        state_code: UT
+      household3:
+        members: [person7, person8, person9]
+        state_code: AR
+  output:
+    # Usual hours of 40 a week are 40 x 52 / 12 = 173.3 hours a month and
+    # 20 a week are 86.7. Utah's Medicaid Policy Manual 345-2 counts a child
+    # as deprived when at least one parent works or expects to work under
+    # 100 hours in the month, and counts paid leave as hours worked. So the
+    # second parent in the first family, a full-time worker with no hours
+    # last week, does not deprive the child. Arkansas manual O-421 tests the
+    # principal wage earner, who works full time in the third family.
+    is_in_medicaid_medically_needy_category: [false, false, true, true, true, true, false, false, true]
+
+- name: Case 16, in 2015 a part-time parent does not deprive the child in Utah, which then tested the primary wage earner.
+  period: 2015
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 20
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # Utah's Medicaid Policy Manual counted either parent's hours only from
+    # March 1, 2015; the model reads the rule on January 1.
+    is_in_medicaid_medically_needy_category: [false, false, true]
+
+- name: Case 17, a Kansas mother between 60 days and 12 months after giving birth stays in the medically needy pregnancy group, and her infant is a medically needy child.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 28
+        is_tax_unit_head: true
+        under_12_months_postpartum: true
+      person2:
+        age: 0
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # Kansas's 12-month postpartum period keeps her in the pregnancy group.
+    is_pregnant_for_medicaid_nfc: [true, false]
+    # 42 CFR 435.301(b)(1)(iii) continues medically needy coverage through
+    # the postpartum period for a woman who was medically needy on the day
+    # her pregnancy ended. No input records that, so the model assumes it.
+    # Kansas does not cover medically needy parents, so only the pregnancy
+    # group puts her in the category.
+    is_in_medicaid_medically_needy_category: [true, true]
+
+- name: Case 18, Arkansas continues coverage for 60 days after a pregnancy, so a woman within 60 days of its end is in the medically needy pregnancy group and a woman past 60 days is not.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 28
+        under_60_days_postpartum: true
+      person2:
+        age: 28
+        under_12_months_postpartum: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: AR
+      household2:
+        members: [person2]
+        state_code: AR
+  output:
+    # Arkansas has not extended its postpartum period past the 60 days of
+    # 42 U.S.C. 1396a(e)(5). Neither woman lives with a child, so neither
+    # is in the parent group.
+    is_pregnant_for_medicaid_nfc: [true, false]
+    is_in_medicaid_medically_needy_category: [true, false]
+
+- name: Case 19, in Utah a child's parent ids decide whether an unmarried filer's child has an absent parent.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 36
+        is_tax_unit_head: true
+        employment_income_before_lsr: 35_000
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        person_id: 2
+        age: 34
+        is_tax_unit_head: true
+        employment_income_before_lsr: 33_000
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+      person4:
+        person_id: 4
+        age: 36
+        is_tax_unit_head: true
+        employment_income_before_lsr: 35_000
+        weekly_hours_worked_before_lsr: 40
+      person5:
+        person_id: 5
+        age: 34
+        is_tax_unit_head: true
+        is_blind: true
+      person6:
+        person_id: 6
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 4
+        parent_2_id: 5
+      person7:
+        person_id: 7
+        age: 36
+        is_tax_unit_head: true
+        employment_income_before_lsr: 35_000
+        weekly_hours_worked_before_lsr: 40
+      person8:
+        person_id: 8
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 7
+        parent_2_id: 9
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person4, person6]
+      tax_unit4:
+        members: [person5]
+      tax_unit5:
+        members: [person7, person8]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+      marital_unit5:
+        members: [person5]
+      marital_unit6:
+        members: [person6]
+      marital_unit7:
+        members: [person7]
+      marital_unit8:
+        members: [person8]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: UT
+      household2:
+        members: [person4, person5, person6]
+        state_code: UT
+      household3:
+        members: [person7, person8]
+        state_code: UT
+  output:
+    # Utah's Medicaid Policy Manual 345-2 tests the parents a child lives
+    # with, married or not. In the first household the child's ids name two
+    # parents in the home, both working full time, so no parent is absent
+    # and the parent who claims the child is not a caretaker of a deprived
+    # child. In the second the parent who files apart from the child is
+    # blind and does not work, which deprives the child, and that parent is
+    # in Utah's blind and disabled group. In the third the second id names
+    # nobody in the home, so that parent is absent.
+    is_in_medicaid_medically_needy_category: [false, false, true, true, true, true, true, true]
+
+- name: Case 20, a Utah child without parent ids is not deprived by a blind adult in another household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 50
+        is_tax_unit_head: true
+        is_blind: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: UT
+      household2:
+        members: [person4]
+        state_code: UT
+  output:
+    # Both parents work full time, so the child is not deprived and the
+    # parents are not in the parent group. The blind adult lives elsewhere
+    # and is in Utah's blind and disabled group. Without parent ids the
+    # child's parents are only the head and spouse of its own tax unit.
+    is_in_medicaid_medically_needy_category: [false, false, true, true]
+
+- name: Case 21, in North Dakota a parent who has reached 65 deprives the child and a 64-year-old parent does not.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 64
+        is_tax_unit_head: true
+      person2:
+        age: 45
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 65
+        is_tax_unit_head: true
+      person5:
+        age: 45
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person6:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: ND
+      household2:
+        members: [person4, person5, person6]
+        state_code: ND
+  output:
+    # N.D.A.C. 75-02-02.1-15(2) lets a parent establish incapacity by having
+    # "reached age sixty-five". The 45-year-old spouse of the 65-year-old is
+    # a caretaker of a deprived child; the 65-year-old is also in North
+    # Dakota's aged group. The 64-year-old and spouse are in no group.
+    is_in_medicaid_medically_needy_category: [false, false, true, true, true, true]
+
+- name: Case 22, in Utah a parent id that names nobody in the home marks an absent parent, whoever claims the child.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 62
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        person_id: 2
+        age: 60
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 11
+        parent_2_id: 12
+      person4:
+        person_id: 4
+        age: 36
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person5:
+        person_id: 5
+        age: 38
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person6:
+        person_id: 6
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 4
+        parent_2_id: 13
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: UT
+      household2:
+        members: [person4, person5, person6]
+        state_code: UT
+  output:
+    # In the first household married grandparents, both working full time,
+    # care for a grandchild whose ids name two parents who live elsewhere.
+    # In the second the child lives with a parent and a step-parent, both
+    # working full time, and the second id names a parent who lives
+    # elsewhere. Each child has an absent parent, so each couple cares for
+    # a deprived child. Without the ids, Case 20 shows that a married
+    # couple working full time is not in the parent group.
+    is_in_medicaid_medically_needy_category: [true, true, true, true, true, true]
+
+- name: Case 23, in 2015 Nebraska requires a deprived child, so married working parents are not medically needy caretakers.
+  period: 2015
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NE
+  output:
+    # 477 NAC 24-005.04 covered two-parent families only with an
+    # incapacitated or unemployed parent. Nebraska ended the requirement on
+    # November 1, 2015, and the model reads the rule on January 1.
+    is_in_medicaid_medically_needy_category: [false, false, true]
+
+- name: Case 24, in 2016 Nebraska no longer requires a deprived child.
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NE
+  output:
+    # The N-FOCUS release notice of November 8, 2015: "Effective November
+    # 1, 2015, deprivation is no longer a requirement for Medicaid."
+    is_in_medicaid_medically_needy_category: [true, true, true]
+
+- name: Case 25, in 2027 Arkansas covers children under 19 and no longer requires a deprived child.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 18
+      person2:
+        age: 19
+      person3:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person4:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person5:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3, person4, person5]
+    households:
+      household1:
+        members: [person1]
+        state_code: AR
+      household2:
+        members: [person2]
+        state_code: AR
+      household3:
+        members: [person3, person4, person5]
+        state_code: AR
+  output:
+    # State plan amendment AR-26-0009 selects "Under age 19" and defines a
+    # caretaker by the mandatory parent group's definition, which has no
+    # deprivation requirement, from August 1, 2026. The model first reads
+    # both on January 1, 2027.
+    is_in_medicaid_medically_needy_category: [true, false, true, true, true]
+
+- name: Case 26, Maryland requires a deprived child, so married working parents are not medically needy caretakers and the spouse of a disabled parent is.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 40
+        is_tax_unit_head: true
+        is_disabled: true
+      person5:
+        age: 38
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5, person6]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: MD
+      household2:
+        members: [person4, person5, person6]
+        state_code: MD
+  output:
+    # COMAR 10.09.24.02B(10)(a) defines a caretaker relative by a child
+    # deprived of parental support by death, continued absence,
+    # incapacitation or unemployment of the principal wage earner parent.
+    # The disabled parent is in Maryland's disabled group, and the
+    # incapacity makes the working spouse a caretaker.
+    is_in_medicaid_medically_needy_category: [false, false, true, true, true, true]
+
+- name: Case 27, a single parent and child in Kentucky are in a medically needy category.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KY
+  output:
+    # The parent is neither pregnant, a child, aged, blind nor disabled, so
+    # only Kentucky's medically needy parent flag puts the parent in a
+    # category. State plan amendment KY-25-0001 and DCBS Operation Manual
+    # Volume IVB MS 2700 cover medically needy parents and other caretaker
+    # relatives.
+    is_in_medicaid_medically_needy_category: [true, true]
+
+- name: Case 28, a single parent and child in Massachusetts are in a medically needy category.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    # Only Massachusetts's medically needy parent flag puts the parent in
+    # a category, and only its child flag puts the child in one. State
+    # plan amendment MA-19-0026 marks parents and children as covered
+    # medically needy groups.
+    is_in_medicaid_medically_needy_category: [true, true]
+
+- name: Case 29, a pregnant woman without children in Massachusetts is in a medically needy category.
+  period: 2026
+  input:
+    age: 25
+    is_pregnant: true
+    state_code: MA
+  output:
+    # This person has no child and is neither aged, blind nor disabled,
+    # so only Massachusetts's medically needy pregnancy flag applies.
+    # State plan amendment MA-19-0026 marks pregnant women as a covered
+    # medically needy group.
+    is_in_medicaid_medically_needy_category: true
