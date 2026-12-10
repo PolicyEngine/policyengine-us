@@ -6572,6 +6572,47 @@ candidates:
   state: unreviewed
   note: PE-US applies the floor to the guideline ma_liheap_fpg already lags, rounded to cents, with the strict "less
     than" (ma_liheap_income_eligible.py).
+- id: us-ma:medicaid-abd-income-standard-round-up
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Is MassHealth's monthly income standard for aged and disabled people at 100 percent of the poverty line 1/12
+    of the annual guideline rounded up to the next whole dollar, as 130 CMR 520.009(B) directs, or 1/12 of the guideline
+    to the cent, the cap of 42 U.S.C. 1396a(m)(2)(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
+  - kind: regulation
+    citation: 130 CMR 520.009(B)
+    url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19
+  readings:
+    statute: 'The income level "may not exceed a percentage (not more than 100 percent) of the official poverty line ...
+      applicable to a family of the size involved". Read to the cent, the monthly standard at a 100 percent share is
+      1/12 of the annual guideline, $1,304.17 for one person in 2025.'
+    other: '130 CMR 520.009(B) has the MassHealth agency "(1) Divide the annual federal poverty level income standard as
+      it appears in the Federal Register by 12. (2) Multiply the unrounded monthly income standard by the applicable
+      federal poverty level percentage. (3) Round up to the next whole dollar to arrive at the monthly income standards."
+      The standard for one person in 2025 is $1,305.'
+  example: In 2025, a single person aged 70 in Massachusetts with $1,304.50 of countable income a month ($15,654 a
+    year) is within the regulation's $1,305 standard and over 1/12 of the $15,650 guideline ($1,304.17).
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_up.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11890
+  state: open
+  note: 'PE-US follows the regulation: Massachusetts is true in rounds_monthly_limit_up.yaml, the one state at a 100
+    percent share that rounds up. Pick of 2026-12-09: accept the written round-up rule to model MassHealth as
+    administered, and record the federal-cap question for this exception. The question stays open. Following the statute
+    to the cent would set Massachusetts to false in that file. The chart-only states at a 100 percent share are ruled
+    in us:medicaid-abd-monthly-limit-whole-dollar-rounding. Pinning case: the 2025 one-person case in
+    medicaid_optional_senior_or_disabled_income_limit.yaml, where Massachusetts gets $15,660 and the eight chart-only
+    states $15,650.'
 - id: us-ma:pfml-cap-swap-effective-date
   program: paid-family-medical-leave
   years:
@@ -12561,6 +12602,56 @@ candidates:
   note: PE-US applies no resource test to winter heating or summer cooling (ok_liheap_eligible.py,
     ok_liheap_cooling_eligible.py), and the heating comment records that the September 15, 2026 amendment removed
     both provisions. Verify agency practice while the rules were in force.
+- id: us-ok:medicaid-abd-income-at-schedule-vi-standard
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Is an aged, blind or disabled Oklahoman whose countable income equals the OKDHS Appendix C-1, Schedule VI
+    standard eligible for full Medicaid, as OAC 317:35-7-40(1) and the schedule's heading read, or ineligible, as OAC
+    317:35-7-38(b) reads?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(1)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+  - kind: regulation
+    citation: OAC 317:35-7-40(1)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/eligibility-as-qualified-medicare-beneficiary-plus.html
+  - kind: regulation
+    citation: OAC 317:35-7-38(a)(5) and (b)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/financial-eligibility-of-categorically-needy-individuals-related.html
+  - kind: manual
+    citation: OKDHS Appendix C-1, Schedule VI (edition 7/1/2026)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=2
+  readings:
+    statute: 'Section 1396a(m)(1)(B) describes people "whose income ... does not exceed an income level established by
+      the State". OAC 317:35-7-40(1) (revised 09-14-20) says income and resources "do not exceed the standard as shown on
+      OKDHS Appendix C-1, Schedule VI" and that total countable income "must be equal to or less than the QMBP standards";
+      the version revised 05-11-01 said "do not exceed the standards". Schedule VI is headed "Monthly countable income and
+      resources must be equal to or less than the following income". Income equal to the standard qualifies.'
+    other: 'OAC 317:35-7-38(b) (revised 7-11-05): "Individuals whose income and resources are at or above the SSP
+      standard but less than the standards on OKDHS Appendix C-1, Schedule VI. are considered categorically needy." Income
+      equal to the standard does not qualify. Subsection (a)(5) of the same section refers to subsection (b) for the
+      Qualified Medicare Beneficiary Plus group and describes the test as whether income and resources "are within
+      standards on OKDHS Appendix C-1, Schedule VI."'
+  example: In 2026, a married couple, both aged 67, with $21,880 of Social Security has $21,640 a year of countable
+    income after the $20 disregard, equal to the model's limit (1/12 of the guideline, $1,803.33 a month). The first
+    reading covers both spouses and the second covers neither.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/requires_income_below_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_optional_senior_or_disabled_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11890
+  state: ruled
+  note: 'PE-US keeps Oklahoma false in requires_income_below_limit.yaml, so income equal to the limit qualifies. Ruled
+    2026-12-09: 317:35-7-40 is the specific Qualified Medicare Beneficiary Plus eligibility rule, Schedule VI expressly
+    uses an inclusive threshold, and the model already uses that pathway''s budgeting and resource rules, so the
+    "less than" of 317:35-7-38(b) does not set the comparison. The readings differ only when income equals the standard.
+    Pinning case: "Threshold case, Oklahoma couple with countable income exactly at the 2026 couple limit is eligible."
+    in is_optional_senior_or_disabled_income_eligible.yaml.'
 - id: us-ok:ssp-ineligible-child-allocation
   program: ssi-state-supplement
   years:
@@ -18391,6 +18482,65 @@ candidates:
     Massachusetts, Maryland, Michigan, Nebraska, Vermont and Wisconsin in medically needy. The stricter result arises
     only in a narrow band, for example a spouse''s income between $473 and $497 a month against poverty-level
     standards. Ruled by the project lead, 2026-11-10: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6812820779'
+- id: us:medicaid-abd-monthly-limit-whole-dollar-rounding
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Where a state sets its Medicaid income level for aged, blind and disabled people at 100 percent of the
+    poverty line, the cap of 42 U.S.C. 1396a(m)(2)(A), and has no written rounding rule, is the monthly limit 1/12 of
+    the annual guideline to the cent, or the whole-dollar standard the state publishes, which is above that amount
+    when it is rounded up or to the nearest dollar?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA615, SSI-MAO Standards, 100% of FPL
+    url: https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_600_Income_Eligibility/MA0615.htm
+  - kind: manual
+    citation: Pennsylvania DHS Medical Assistance Eligibility Handbook, 319 Appendix A, Income and Resource Limits for
+      Healthy Horizons, 100% of the Federal Poverty Guidelines
+    url: null
+  readings:
+    statute: 'The income level "may not exceed a percentage (not more than 100 percent) of the official poverty line ...
+      applicable to a family of the size involved". At a 100 percent share the monthly limit is 1/12 of the annual
+      guideline to the cent. A standard rounded up to the whole dollar is up to 99 cents a month above it, and one
+      rounded to the nearest dollar is above it whenever the cents reach 50.'
+    other: 'Arizona''s MA615 prints $1,305.00 for one person from February 2025, and Pennsylvania''s 319 Appendix A
+      prints $1,305.00 from January 2025, where 1/12 of $15,650 is $1,304.17. DC (from 2025), Hawaii (from 2025), Indiana,
+      Maine, Nebraska, North Carolina, Oklahoma (2020 and from 2024), South Carolina and Utah also publish a rounded-up
+      standard at a 100 percent share, as California did in 2020. DC (2023 and 2024), Hawaii (through 2024), Illinois
+      (through 2024) and Oklahoma (2021 to 2023) published it to the nearest dollar. None of them has a written
+      rounding rule.'
+  example: In 2025, a single aged person in Arizona with $1,304.50 of countable income a month ($15,654 a year) is
+    within the $1,305.00 standard that MA615 prints and over 1/12 of the $15,650 guideline ($1,304.17).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_up.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_to_nearest.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_down.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11890
+  state: ruled
+  note: 'PE-US keeps these states false in rounds_monthly_limit_up.yaml and rounds_monthly_limit_to_nearest.yaml, so
+    their limit is the share of the annual guideline to the cent. Ruled 2026-12-09: the exact cap is the default where a
+    published standard is the only basis for a higher amount. The comment in rounds_monthly_limit_down.yaml records what
+    each state publishes and the years checked. Outside this entry: New Jersey rounds down by regulation (ruled entry
+    us-nj:medicaid-abd-income-limit-rounding); Massachusetts rounds up by regulation at a 100 percent share (candidate
+    us-ma:medicaid-abd-income-standard-round-up, open). Read as not reached by the ruling, and following the published
+    dollars: Virginia (80 percent) and Florida (88 percent), whose standards are under the cap; California from December
+    2020, where Welfare and Institutions Code 14005.40(c) sets the level at 100 percent and disregards income up to 138
+    percent under 42 U.S.C. 1396a(r)(2); and Illinois from 2025, whose Workers'' Action Guide drops the cents, which is
+    within the cap. DC''s page for the public dropped the cents in 2022; it is not an instruction to eligibility workers
+    and the limit keeps the cents in every year. Missouri''s standard for blind people is at 100 percent and rounds up
+    under us-mo:medicaid-published-dollar-limit-rounding; pull request 11890 does not change it. Pinning cases in
+    medicaid_optional_senior_or_disabled_income_limit.yaml: the 2025 one-person case for AZ, IN, ME, NC, NE, PA, SC and
+    UT, the Illinois case (2021) and the California case (2020). Pennsylvania''s handbook is served only over http, at
+    http://services.dpw.state.pa.us/oimpolicymanuals/ma/319_Healthy_Horizons/319_Appendix_A.htm.'
 - id: us:medicaid-adult-group-child-coverage-requirement
   program: medicaid
   years:
