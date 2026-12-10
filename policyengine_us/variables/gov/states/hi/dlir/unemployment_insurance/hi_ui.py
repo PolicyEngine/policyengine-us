@@ -18,8 +18,9 @@ class hi_ui(Variable):
     calendar year covers. Under HRS § 383-1 a benefit year begins on the
     first day of the week a new valid claim is filed and normally lasts 52
     weeks; it lasts 53 weeks if filing would overlap any quarter of the base
-    year of a previously filed new claim. The claim starts from the full maximum benefit amount, with the
-    same weekly earnings in every week claimed. weeks_unemployed counts the
+    year of a previously filed new claim. The claim starts from the full
+    maximum benefit amount, with the same weekly earnings in every week
+    claimed. weeks_unemployed counts the
     otherwise eligible weeks of unemployment, as § 383-1 defines it, claimed
     in that benefit year, waiting week included. A benefit year that crosses
     January 1 is not carried across years: a remaining balance, benefits
@@ -79,6 +80,8 @@ class hi_ui(Variable):
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0001.htm",
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0003.htm",
         "https://dod.hawaii.gov/hiema/supplementary-proclamation-covid-19/",
+        # DLIR COVID-19 fact sheet (August 10, 2020), 7-day waiting-period waiver
+        "https://web.archive.org/web/20240315042736/https://labor.hawaii.gov/wp-content/uploads/2020/08/COVID-19-Labor-Benefits-Fact-Sheet-08.10.20.pdf#page=1",
         "https://web.archive.org/web/20250623005634/https://labor.hawaii.gov/state-announces-end-of-all-federal-unemployment-insurance-and-assistance-programs/",
     )
 
