@@ -13,7 +13,7 @@ table must agree. The YAML cases pin single families; these draw incomes and
 charges across the steps.
 """
 
-from hypothesis import assume, example, given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 import pytest
 
@@ -34,15 +34,6 @@ def rule_cost_share(annual_income):
     if annual_income * 100 <= FPG * 138:
         return 5
     return annual_income / 12 * 0.07 / 4.33
-
-
-def outside_boundary_slivers(annual_income):
-    # The parameters place the steps at 1.0001 and 1.3801 of the guideline, so a
-    # family inside those slivers takes the lower step.
-    # Integer cross-products keep 138% of the guideline, $29,187, out of the sliver.
-    in_first = FPG * 10_000 < annual_income * 10_000 < FPG * 10_001
-    in_second = FPG * 13_800 < annual_income * 10_000 < FPG * 13_801
-    return not (in_first or in_second)
 
 
 def cost_share_and_payment(annual_income, annual_charge):
@@ -81,7 +72,8 @@ def cost_share_and_payment(annual_income, annual_charge):
 @example(annual_income=0, annual_charge=18_720)
 @example(annual_income=FPG, annual_charge=18_720)
 @example(annual_income=FPG * 138 // 100, annual_charge=18_720)
-@example(annual_income=29_200, annual_charge=18_720)
+@example(annual_income=FPG + 1, annual_charge=18_720)
+@example(annual_income=FPG * 138 // 100 + 1, annual_charge=18_720)
 @example(annual_income=48_000, annual_charge=18_720)
 @example(annual_income=80_000, annual_charge=1_000)
 @given(
@@ -89,7 +81,6 @@ def cost_share_and_payment(annual_income, annual_charge):
     annual_charge=st.integers(min_value=1, max_value=40_000),
 )
 def test_cost_share_and_payment_follow_the_rule(annual_income, annual_charge):
-    assume(outside_boundary_slivers(annual_income))
     share, payment = cost_share_and_payment(annual_income, annual_charge)
     expected_share = rule_cost_share(annual_income)
     assert share == pytest.approx(expected_share, abs=TOLERANCE)

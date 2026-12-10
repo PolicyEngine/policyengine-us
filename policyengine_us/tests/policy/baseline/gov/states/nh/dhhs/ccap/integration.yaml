@@ -1,17 +1,17 @@
 # Integration tests for NH Child Care Scholarship Program (CCAP)
 # He-C 6910, NH DHHS
 #
-# 2025 reference values:
-# FPG family of 3: 15,650 + 5,500*2 = $26,650/yr = $2,220.83/mo
-# FPG family of 2: 15,650 + 5,500 = $21,150/yr = $1,762.50/mo
-# FPG family of 4: 15,650 + 5,500*3 = $32,150/yr = $2,679.17/mo
+# January 2025 reference values:
+# 2024 FPG family of 3: 15,060 + 5,380*2 = $25,820/yr = $2,151.67/mo
+# 2024 FPG family of 2: 15,060 + 5,380 = $20,440/yr = $1,703.33/mo
+# 2024 FPG family of 4: 15,060 + 5,380*3 = $31,200/yr = $2,600/mo
 # NH SMI (eff 2024-10-01): $146,582/yr
 # SMI family of 3: 146,582 * 0.84 = $123,128.88/yr
 # 85% SMI family of 3: $104,659.55/yr = $8,721.63/mo
 # SMI family of 2: 146,582 * 0.68 = $99,675.76/yr
 # 85% SMI family of 2: $84,724.40/yr = $7,060.37/mo
-# 100% FPG monthly (fam 3): $2,220.83
-# 138% FPG monthly (fam 3): $3,064.75
+# 100% FPG monthly (fam 3): $2,151.67
+# 138% FPG monthly (fam 3): $2,969.30
 
 - name: Case 1, basic eligible family, income below 100% FPG, $0 cost share.
   period: 2025-01
@@ -22,7 +22,7 @@
         age: 28
         weekly_hours_worked_before_lsr: 40
         employment_income: 20_400
-        # $20,400/yr = $1,700/mo < $1,762.50 (100% FPG for 2)
+        # $20,400/yr = $1,700/mo < $1,703.33 (100% FPG for 2)
       person2:
         age: 4
         is_tax_unit_dependent: true
@@ -48,7 +48,7 @@
     nh_ccap_income_eligible: true
     nh_ccap_eligible: true
 
-    # Cost share: $1,700/mo < $1,762.50 (100% FPG for 2) → Step 1 → $0/week
+    # Cost share: $1,700/mo < $1,703.33 (100% FPG for 2) → Step 1 → $0/week
     nh_ccap_cost_share: 0
 
 - name: Case 2, income between 100-138% FPG, $5 weekly cost share.
@@ -61,8 +61,8 @@
         weekly_hours_worked_before_lsr: 40
         employment_income: 24_000
         # $24,000/yr = $2,000/mo
-        # Family of 2: 100% FPG = $1,762.50; 138% FPG = $2,432.25
-        # $2,000 > $1,762.50 and < $2,432.25 → Step 2
+        # Family of 2: 100% FPG = $1,703.33; 138% FPG = $2,350.60
+        # $2,000 > $1,703.33 and < $2,350.60 → Step 2
       person2:
         age: 2
         is_tax_unit_dependent: true
@@ -99,7 +99,7 @@
         age: 35
         weekly_hours_worked_before_lsr: 40
         employment_income: 60_000
-        # $60,000/yr = $5,000/mo > $3,064.75 (138% FPG for 3)
+        # $60,000/yr = $5,000/mo > $2,969.30 (138% FPG for 3)
         # Step 3: 7% * $5,000 / 4.33 = $80.83/week
       person2:
         age: 35
@@ -142,8 +142,8 @@
         weekly_hours_worked_before_lsr: 40
         employment_income: 24_000
         # $24,000/yr = $2,000/mo
-        # Family of 4: 100% FPG = $2,679.17/mo
-        # $2,000 < $2,679.17 → Step 1 → $0
+        # Family of 4: 100% FPG = $2,600/mo
+        # $2,000 < $2,600 → Step 1 → $0
       person2:
         age: 35
         weekly_hours_worked_before_lsr: 40
@@ -180,7 +180,7 @@
     nh_ccap_income_eligible: true
     nh_ccap_eligible: true
 
-    # Cost share: $2,000/mo < $2,679.17 (100% FPG for 4) → $0/week
+    # Cost share: $2,000/mo < $2,600 (100% FPG for 4) → $0/week
     nh_ccap_cost_share: 0
 
 - name: Case 5, TANF enrolled bypasses income test.
@@ -260,7 +260,7 @@
         age: 28
         weekly_hours_worked_before_lsr: 40
         employment_income: 20_400
-        # $20,400/yr = $1,700/mo < $1,762.50 (100% FPG for 2)
+        # $20,400/yr = $1,700/mo < $1,703.33 (100% FPG for 2)
       person2:
         age: 4
         is_tax_unit_dependent: true
@@ -302,8 +302,8 @@
         weekly_hours_worked_before_lsr: 40
         employment_income: 24_000
         # $24,000/yr = $2,000/mo
-        # Family of 3: 100% FPG = $2,220.83
-        # $2,000 < $2,220.83 → Step 1 → $0 cost share
+        # Family of 3: 100% FPG = $2,151.67
+        # $2,000 < $2,151.67 → Step 1 → $0 cost share
       person2:
         age: 35
         weekly_hours_worked_before_lsr: 40
@@ -389,9 +389,8 @@
         age: 28
         weekly_hours_worked_before_lsr: 40
         employment_income: 48_000
-        # $48,000/yr = $4,000/mo, above 138% of the 2024 poverty guideline for 2 ($2,350.60),
-        # which He-C 6910.18(e) applies until July 2025, and of the 2025 guideline ($2,432.25),
-        # which the model applies from January. Below 85% SMI for 2 ($7,060.37).
+        # $48,000/yr = $4,000/mo, above 138% of the 2024 guideline for 2 ($2,350.60).
+        # The 2024 guideline applies until July 2025. Income is below the SMI limit ($7,060.37/mo).
       person2:
         age: 4
         is_tax_unit_dependent: true

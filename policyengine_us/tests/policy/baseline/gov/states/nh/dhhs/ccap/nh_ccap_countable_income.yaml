@@ -1,0 +1,50 @@
+- name: A dependent full-time secondary student's wages are excluded.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        tax_unit_role_input: {2026: HEAD}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 24_000}
+        child_support_received: {2026: 1_200}
+      spouse:
+        age: {2026: 29}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 6_000}
+      child:
+        age: {2026: 4}
+        tax_unit_role_input: {2026: DEPENDENT}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 20}
+        nh_ccap_provider_type: {2026: LICENSED_CENTER}
+        pre_subsidy_childcare_expenses: {2026: 6_240}
+      student:
+        age: {2026: 16}
+        tax_unit_role_input: {2026: DEPENDENT}
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 12_000}
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, child, student]
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child, student]
+    households:
+      household:
+        members: [parent, spouse, child, student]
+        state_code: {2026: NH}
+  output:
+    # The spouse's 20 hours are the lower of the two parents' hours.
+    nh_ccap_authorized_activity_hours: 20
+    nh_ccap_service_level: HALF_TIME
+    # ($24,000 + $6,000 + $1,200) / 12 = $2,600 a month.
+    nh_ccap_countable_income: 2_600
+    # Annual countable income of $31,200 is below the four-person $33,000 guideline.
+    nh_ccap_cost_share: 0
+    # $6,240 / 52 = $120 a week, below the half-time licensed-center rate.
+    # $120 * 52 / 12 = $520 a month.
+    nh_ccap: 520
