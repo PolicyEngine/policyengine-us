@@ -45,7 +45,8 @@ class mt_medical_expense_deduction_joint(Variable):
                 # premiums, so do not take them out of line 1 again.
                 schedule_a = tax_unit("itemized_medical_expenses_is_schedule_a", period)
                 filer_only = (
-                    tax_unit("itemized_medical_expenses_filer_only", period) | schedule_a
+                    tax_unit("itemized_medical_expenses_filer_only", period)
+                    | schedule_a
                 )
                 all_premiums = add(
                     tax_unit, period, ["medical_expense_health_insurance_premiums"]
