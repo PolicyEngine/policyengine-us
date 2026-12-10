@@ -61,8 +61,8 @@ the cap test lifts the maximum benefit amount.
    DURATION_DEFINED_CAPS names programs whose maximum is the duration times the
    weekly benefit amount, so only the upper bound is checked. A 52-week claim
    with the fixture's own wages and earnings, and no dependents, must also stay
-   within the maximum. New York and New Jersey have no maximum benefit amount
-   variable. PARTIAL_CAP_CLAIMS lists partial claims whose reduced weekly
+   within the maximum. New York has no maximum benefit amount variable.
+   PARTIAL_CAP_CLAIMS lists partial claims whose reduced weekly
    payments continue past the duration that sets the maximum; each must reach
    the maximum, and exceed it with the maximum lifted.
 7. Claim length. With zero weekly earnings, zero weeks claimed pays nothing
