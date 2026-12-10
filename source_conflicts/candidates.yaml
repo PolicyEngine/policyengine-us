@@ -8370,6 +8370,35 @@ candidates:
     records DOR''s contrary guidance (income/disallowed_deductions.yaml, read by ma_scb_total_income.py). Verify
     the guidance''s years; the earliest year comes from the parameter, and the demonstrated opposing guidance concerns
     SNAP.'
+- id: us-ma:ccfa-fy26-relative-home-part-day-rate
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: state-fiscal
+  question: What daily rate applies to FY 2026 part-day informal care in a relative's home?
+  sources:
+  - kind: instructions
+    citation: EEC FY 2026 Child Care Financial Assistance Daily Reimbursement Rates, original chart, page 2
+    url: https://www.mass.gov/doc/eecfy26-rate-increase-rate-chart/download#page=2
+  - kind: policy
+    citation: Board of Early Education and Care Motion FY 2026-08, page 1
+    url: https://www.mass.gov/doc/fy26-motion-to-approve-fy27-rate-increases-to-informal-child-care-rates/download#page=1
+  - kind: guidance
+    citation: EEC July 2026 Informal Child Care Financial Assistance Reimbursement Rates advisory, page 1
+    url: https://www.mass.gov/doc/ccfa-26-07informal-care-fy26-rate-increaseadvisory/download#page=1
+  readings:
+    rate_chart: The original FY 2026 chart sets the part-day rate at $14.74 in a relative's home.
+    board_motion: The motion lists $14.47 as the prior rate in its July 2026 increase to $16.68.
+  example: Twenty five-hour days in a relative's home in June 2026 total $294.80 at the chart rate or $289.40 at the motion's prior rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/reimbursement_rates/informal_child_care/relative_home_part_day.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11453
+  state: ruled
+  note: The July advisory directs providers to use FY 2026 rates for services before July 1, 2026. The original chart publishes the rate for those services. The motion sets the new rate beginning July 1, 2026.
 - id: us-ma:claim-of-right-federal-deduction-eligibility
   program: income-tax
   years:
