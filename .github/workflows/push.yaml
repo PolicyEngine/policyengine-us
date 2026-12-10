@@ -359,9 +359,13 @@ jobs:
           version: "0.13.4"
       - name: Install dependencies
         run: uv sync --locked --extra dev
-      # A successful release run on main has every shard's JUnit and GNU time
-      # reports; a failed one can lack a lost runner's, which would skew the
-      # estimates. Without any, the plan counts each file the same.
+      # A release run on main has every shard's JUnit and GNU time reports
+      # when each of its Rest shard jobs succeeded and the download returns
+      # one report artifact per shard plus the variables YAML's. A later job
+      # such as Publish can fail without touching them, so the run's own
+      # conclusion does not decide. A run short of any report is skipped,
+      # since a missing report would skew the estimates. Without any, the
+      # plan counts each file the same.
       - name: Download recent Rest Python timings
         id: timings
         shell: bash
@@ -370,16 +374,28 @@ jobs:
         run: |
           set -uo pipefail
           runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow push.yaml \
-            --branch main --status success --limit 40 \
+            --branch main --status completed --limit 100 \
             --json databaseId,displayTitle \
             --jq '.[] | select(.displayTitle == "Update PolicyEngine US") | .databaseId') || runs=""
-          for run in $(echo "$runs" | head -n 3); do
+          tried=0
+          for run in $runs; do
+            [ "$tried" -lt 3 ] || break
+            # The run's Rest shard count, or 0 unless every shard succeeded.
+            shards=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.name | test("Full Suite - Rest \\(Python shard"))
+                | .conclusion] | if length > 0 and all(. == "success") then length else 0 end') || shards=0
+            [ "$shards" -gt 0 ] 2>/dev/null || continue
+            tried=$((tried + 1))
             if gh run download "$run" --repo "$GITHUB_REPOSITORY" \
               --dir "rest-timings/$run" \
               --pattern 'rest-python-test-timings-*' \
               --pattern rest-variables-test-timings; then
-              echo "source=release run $run" >> "$GITHUB_OUTPUT"
-              exit 0
+              found=$(find "rest-timings/$run" -mindepth 1 -maxdepth 1 -type d \
+                -name 'rest-python-test-timings-shard-*' | wc -l | tr -d ' ')
+              if [ "$found" -eq "$shards" ] && [ -d "rest-timings/$run/rest-variables-test-timings" ]; then
+                echo "source=release run $run" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
             fi
             rm -rf "rest-timings/$run"
           done

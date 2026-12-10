@@ -929,22 +929,55 @@ def test_ci_plans_from_recent_reports_then_runs_and_uploads_each_shard(workflow)
         assert "needs" not in plan_job
 
 
-STUB_GH = """#!/bin/sh
+# The stub serves each run's job list through the step's own jq filter
+# (with the jq binary, as `gh --jq` does with its built-in one) and writes
+# the artifacts a download returns.
+STUB_GH = r"""#!/bin/sh
 echo "$*" >> "$STUB_CALLS"
+lookup() {
+  for entry in $2; do
+    case "$entry" in "$1="*) echo "${entry#*=}"; return ;; esac
+  done
+  echo "$3"
+}
 case "$1 $2" in
   "run list")
     [ "$STUB_LIST" = fail ] && exit 1
-    printf '%s\\n' $STUB_RUNS
+    printf '%s\n' $STUB_RUNS
     ;;
   "run download")
     for good in $STUB_GOOD; do
       if [ "$3" = "$good" ]; then
-        mkdir -p "rest-timings/$3/rest-python-test-timings-shard-1"
+        n=$(lookup "$3" "$STUB_ARTIFACTS" 2)
+        i=0
+        while [ "$i" -lt "$n" ]; do
+          i=$((i + 1))
+          mkdir -p "rest-timings/$3/rest-python-test-timings-shard-$i"
+        done
+        case " $STUB_NO_VARIABLES " in
+          *" $3 "*) ;;
+          *) mkdir -p "rest-timings/$3/rest-variables-test-timings" ;;
+        esac
         exit 0
       fi
     done
     mkdir -p "rest-timings/$3/partial"
     exit 1
+    ;;
+  api\ *)
+    run=$(echo "$2" | sed 's#.*/runs/\([0-9]*\)/jobs.*#\1#')
+    shards=$(lookup "$run" "$STUB_JOBS" success,success)
+    [ "$shards" = fail ] && exit 1
+    {
+      printf '{"jobs": [{"name": "Publish", "conclusion": "failure"}'
+      i=0
+      for conclusion in $(echo "$shards" | tr , ' '); do
+        i=$((i + 1))
+        [ "$conclusion" = null ] || conclusion="\"$conclusion\""
+        printf ', {"name": "Full Suite - Rest (Python shard %s)", "conclusion": %s}' "$i" "$conclusion"
+      done
+      printf ']}\n'
+    } | jq -r "$4"
     ;;
 esac
 """
@@ -952,18 +985,90 @@ esac
 
 @pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda path: path.name)
 @pytest.mark.parametrize(
-    "runs, good, listing, source, tried",
+    "runs, good, listing, source, tried, jobs, artifacts, no_variables",
     [
-        ("101 102", "101 102", "ok", "release run 101", ["101"]),
-        ("101 102", "102", "ok", "release run 102", ["101", "102"]),
-        ("101 102 103 104", "104", "ok", None, ["101", "102", "103"]),
-        ("", "", "ok", None, []),
-        ("101", "101", "fail", None, []),
+        # Every run's two Rest shards passed and Publish failed.
+        ("101 102", "101 102", "ok", "release run 101", ["101"], "", "", ""),
+        ("101 102", "102", "ok", "release run 102", ["101", "102"], "", "", ""),
+        ("101 102 103 104", "104", "ok", None, ["101", "102", "103"], "", "", ""),
+        ("", "", "ok", None, [], "", "", ""),
+        ("101", "101", "fail", None, [], "", "", ""),
+        # A run with a Rest shard that did not succeed is never downloaded,
+        # and does not count toward the three tries.
+        *[
+            ("101 102", "101 102", "ok", "release run 102", ["102"], jobs, "", "")
+            for jobs in (
+                "101=success,failure",
+                "101=success,cancelled",
+                "101=success,timed_out",
+                "101=success,skipped",
+                "101=success,null",
+                "101=",
+                "101=fail",
+            )
+        ],
+        (
+            "101 102 103 104 105",
+            "105",
+            "ok",
+            None,
+            ["102", "103", "104"],
+            "101=failure,success",
+            "",
+            "",
+        ),
+        # A download short of a shard's or the variables YAML's reports is
+        # dropped for the next run.
+        (
+            "101 102",
+            "101 102",
+            "ok",
+            "release run 102",
+            ["101", "102"],
+            "",
+            "101=1",
+            "",
+        ),
+        ("101 102", "101 102", "ok", "release run 102", ["101", "102"], "", "", "101"),
+        # Three shards need three shard artifacts.
+        (
+            "101 102",
+            "101 102",
+            "ok",
+            "release run 101",
+            ["101"],
+            "101=success,success,success",
+            "101=3",
+            "",
+        ),
+        (
+            "101 102",
+            "101 102",
+            "ok",
+            "release run 102",
+            ["101", "102"],
+            "101=success,success,success",
+            "",
+            "",
+        ),
     ],
 )
 def test_the_timing_download_never_fails_the_plan(
-    tmp_path, workflow, runs, good, listing, source, tried
+    tmp_path,
+    workflow,
+    runs,
+    good,
+    listing,
+    source,
+    tried,
+    jobs,
+    artifacts,
+    no_variables,
 ):
+    if shutil.which("jq") is None:
+        if os.environ.get("CI"):
+            pytest.fail("the timing download's stub needs the jq binary")
+        pytest.skip("the timing download's stub needs the jq binary")
     download = single(
         workflow_jobs(workflow)["RestPlan"]["steps"],
         lambda step: step.get("id") == "timings",
@@ -985,6 +1090,9 @@ def test_the_timing_download_never_fails_the_plan(
         STUB_RUNS=runs,
         STUB_GOOD=good,
         STUB_LIST=listing,
+        STUB_JOBS=jobs,
+        STUB_ARTIFACTS=artifacts,
+        STUB_NO_VARIABLES=no_variables,
     )
     result = subprocess.run(
         ["bash", "-e", "-c", download["run"]],
@@ -1000,7 +1108,7 @@ def test_the_timing_download_never_fails_the_plan(
         line.split()[2] for line in calls.read_text().splitlines() if "download" in line
     ]
     assert downloads == tried
-    # A failed download leaves nothing for the plan to read.
+    # A failed or incomplete download leaves nothing for the plan to read.
     kept = sorted(p.name for p in (tmp_path / "rest-timings").glob("*"))
     assert kept == ([source.split()[-1]] if source else [])
     if not source:
