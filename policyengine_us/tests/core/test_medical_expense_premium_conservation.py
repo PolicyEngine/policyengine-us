@@ -446,6 +446,8 @@ def _state_simulation(cases, reference_system, with_se_deduction):
             }
             if supplied:
                 tax_unit["itemized_medical_expenses"] = {PERIOD: case["subtotal"]}
+                if state == "ND":
+                    tax_unit["itemized_medical_expenses_is_schedule_a"] = {PERIOD: True}
             tax_units[unit_name] = tax_unit
             households[unit_name] = {"members": names, "state_code": {PERIOD: state}}
             accounting["filer_base"].append(filer_base)
