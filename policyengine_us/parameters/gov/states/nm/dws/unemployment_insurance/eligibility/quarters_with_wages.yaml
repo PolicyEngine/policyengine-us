@@ -6,7 +6,5 @@ metadata:
   period: year
   label: New Mexico UI required quarters with wages
   reference:
-    - title: NMSA 1978 § 51-1-4(B)(1)
+    - title: "NMSA 1978 §§ 51-1-4(B)(1), 51-1-5(A)(5) #page 8,15"
       href: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=8
-    - title: NMSA 1978 § 51-1-5(A)(5)
-      href: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=14

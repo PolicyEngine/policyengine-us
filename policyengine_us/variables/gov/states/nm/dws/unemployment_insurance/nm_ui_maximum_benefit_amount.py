@@ -17,4 +17,5 @@ class nm_ui_maximum_benefit_amount(Variable):
         base_period_wages = person("nm_ui_base_period_wages", period)
         weekly_amount_cap = p.mba.max_weeks * (wba + allowance)
         wage_cap = p.mba.base_period_wages_share * base_period_wages
-        return np.floor(min_(weekly_amount_cap, wage_cap))
+        # § 51-1-4(F) rounds only Subsection B and C benefits, not this total.
+        return min_(weekly_amount_cap, wage_cap)

@@ -10,13 +10,14 @@
     # min(26 * $123, .60 * $20,000) = min($3,198, $12,000).
     nm_ui_maximum_benefit_amount: 3_198
 
-- name: Base-period wage branch binds and rounds down
+- name: Base-period wage branch binds without rounding
   period: 2026
+  absolute_error_margin: 0.01
   input:
     nm_ui_quarters_with_wages: 2
     nm_ui_high_quarter_wages: 3_000
     nm_ui_base_period_wages: 5_001
     state_code: NM
   output:
-    # min($3,198, .60 * $5,001 = $3,000.60), rounded down = $3,000.
-    nm_ui_maximum_benefit_amount: 3_000
+    # min($3,198, .60 * $5,001 = $3,000.60) = $3,000.60.
+    nm_ui_maximum_benefit_amount: 3_000.60

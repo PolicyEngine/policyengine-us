@@ -1,12 +1,33 @@
-# § 51-1-4(B)(1),(F): floor(clamp(HQW / 13 * 53.5%, $116, $624)).
-- name: Minimum WBA applies when formula is below minimum
+# § 51-1-4(B)(1),(F): floor(min(HQW / 13 * 53.5%, $624)); a computed amount
+# below the $116 minimum makes the claimant ineligible.
+- name: Computed WBA below the minimum is ineligible
   period: 2026
   input:
     nm_ui_quarters_with_wages: 2
     nm_ui_high_quarter_wages: 2_000
     state_code: NM
   output:
-    # 2,000 / 13 * .535 = 82.30; max(82.30, 116) = 116.
+    # 2,000 / 13 * .535 = 82.31 < $116, so not monetarily eligible.
+    nm_ui_weekly_benefit_amount: 0
+
+- name: One cent below the minimum qualifying wage is ineligible
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 2_818.69
+    state_code: NM
+  output:
+    # 2,818.69 / 13 * .535 = 115.9999 < $116.
+    nm_ui_weekly_benefit_amount: 0
+
+- name: Minimum qualifying wage gives the minimum WBA
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 2_818.70
+    state_code: NM
+  output:
+    # 2,818.70 / 13 * .535 = 116.0003; round down = 116.
     nm_ui_weekly_benefit_amount: 116
 
 - name: Formula and downward rounding

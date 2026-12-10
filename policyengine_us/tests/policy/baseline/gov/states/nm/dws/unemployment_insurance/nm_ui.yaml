@@ -21,6 +21,7 @@
     weeks_unemployed: 30
     state_code: NM
   output:
-    # 29 payable weeks * $47.60 = $1,380.40, below $3,198 MBA.
+    # Weekly: $123 - ($100 - $24.60) = $123 - $75.40 = $47.60, rounded down
+    # to $47. 29 payable weeks * $47 = $1,363, below $3,198 MBA.
     # No 26-week count cap: § 51-1-4(E) limits the total amount of benefits.
-    nm_ui: 1_380.40
+    nm_ui: 1_363

@@ -12,6 +12,9 @@ class nm_ui(Variable):
     wage-base question; and benefit-year expiration. The sources do not specify
     how the dependent allowance interacts with partial-week earnings, so this
     model adds the allowance after reducing the claimant's base weekly benefit.
+    Following the DWS minimum qualifying wage, a computed weekly benefit amount
+    below the statutory minimum makes the claimant ineligible rather than
+    rising to the minimum.
 
     Microsimulation limitation: the wage and quarter inputs default to zero and
     are not imputed, so this program is inert in dataset runs unless users
@@ -25,8 +28,8 @@ class nm_ui(Variable):
     definition_period = YEAR
     defined_for = "nm_ui_monetarily_eligible"
     reference = (
+        # PDF pages 8, 10, 14
         "https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=8",
-        "https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=14",
         "https://nmonesource.com/nmos/nmac/en/18046/1/document.do#page=267",
     )
 

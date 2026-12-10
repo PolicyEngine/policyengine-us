@@ -11524,6 +11524,47 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:ui-minimum-weekly-benefit-amount
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does New Mexico raise a computed weekly benefit amount below the statutory minimum to that minimum, or does
+    a claimant whose computed amount falls below the minimum fail to qualify?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 § 51-1-4(B)(1)
+    url: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=8
+  - kind: agency-practice
+    citation: New Mexico Department of Workforce Solutions, UI Tax Information, Weekly Benefit Amount (WBA) section, in
+      a commented-out block of the page source
+    url: https://www.dws.nm.gov/UI-Tax-Information
+  - kind: guidance
+    citation: U.S. DOL ETA, Significant Provisions of State UI Laws, July 2026, New Mexico row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=4
+  readings:
+    statute: 'Subsection (B)(1) computes the weekly benefit amount as 53.5% of the high-quarter average weekly wage and
+      says "No benefit as so computed may be less than ten percent or more than fifty-three and one-half percent of the
+      state''s average weekly wage". It does not say whether a lower computed amount rises to the minimum or leaves no
+      benefit; its only other monetary test is wages in at least two base-period quarters.'
+    other: DWS pairs each year's minimum WBA with a minimum qualifying wage equal to the minimum times 13 divided by 53.5%
+      ($86 and $2,089.72 for 2020). DOL lists New Mexico's 2026 qualifying requirement as "$2,818.70 in HQW and wages in
+      at least 1 other qtr", which is $116 x 13 / 0.535.
+  example: In 2026 a claimant with $2,000 of high-quarter wages and wages in two quarters computes $82.31 a week. The
+    claimant receives $116 a week, up to $3,016 in the benefit year, if the minimum is a floor, and nothing if it is a
+    bar.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nm/dws/unemployment_insurance/nm_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nm/dws/unemployment_insurance/nm_ui_weekly_benefit_amount.py
+    prs: []
+  state: ruled
+  note: 'PE-US follows the agency''s reading under the 2026-10-20 tie-break rule, because the text does not settle
+    whether the minimum is a floor or a bar: a computed WBA below the minimum makes the claimant monetarily ineligible
+    (nm_ui_monetarily_eligible.py), and the WBA formula applies only the maximum (nm_ui_weekly_benefit_amount.py).
+    Pinning cases: the $2,818.69 and $2,818.70 high-quarter wage cases in nm_ui_weekly_benefit_amount.yaml and
+    nm_ui_monetarily_eligible.yaml. The years start at 2025, the first year the model computes nm_ui.'
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:

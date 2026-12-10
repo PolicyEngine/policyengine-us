@@ -29,7 +29,31 @@
         # min(2, 2) * $25 = $50; less than 50% of $123.
         nm_ui_dependent_allowance: 50
 
-- name: Half-WBA cap is rounded down
+- name: One qualifying child at the minimum WBA
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 2_818.70
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: NM
+  output:
+    people:
+      claimant:
+        # WBA = floor(2,818.70 / 13 * .535) = $116; min($25, 50% * $116) = $25.
+        nm_ui_dependent_allowance: 25
+
+- name: Claimant below the minimum qualifying wage gets no allowance
   period: 2026
   input:
     people:
@@ -50,5 +74,5 @@
   output:
     people:
       claimant:
-        # min($25, 50% * $116) = $25.
-        nm_ui_dependent_allowance: 25
+        # 2,000 / 13 * .535 = 82.31 < $116, so not monetarily eligible.
+        nm_ui_dependent_allowance: 0
