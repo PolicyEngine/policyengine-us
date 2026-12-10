@@ -730,6 +730,43 @@
     mt_premium_deduction_joint: 0
     mt_medical_expense_deduction_joint: [7_000, 0]
 
+- name: Montana recognizes a supplied Schedule A subtotal on the joint worksheet
+  # 2022 Form 2 instructions, PDF pages 32-33:
+  # https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=32
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        health_insurance_premiums: 6_000
+        long_term_health_insurance_premiums: 400
+        self_employed_health_insurance_ald_person: 6_400
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 1_000
+    tax_units:
+      family:
+        members: [head, child]
+        # $10,000 other expenses; no ordinary or long-term care premiums
+        # remain in the subtotal after the filer's $6,400 exclusion.
+        itemized_medical_expenses: 10_000
+        itemized_medical_expenses_is_schedule_a: true
+        itemized_medical_expenses_applied_exclusion: 6_400
+        mt_agi_joint: 40_000
+    households:
+      home:
+        members: [head, child]
+        state_code: MT
+  output:
+    # Lines 2 and 3: (6,000 + 400) - 6,400 = 0. The dependent's own 1,000
+    # premium does not qualify. Line 1: 10,000 - 7.5% * 40,000 = 7,000.
+    # Deduction reported on the head only; dependent receives 0.
+    mt_premium_deduction_joint: 0
+    mt_medical_expense_deduction_joint: [7_000, 0]
+
 - name: A partial self-employed deduction leaves part of the long-term care premiums in the subtotal
   period: 2022
   absolute_error_margin: 0.01

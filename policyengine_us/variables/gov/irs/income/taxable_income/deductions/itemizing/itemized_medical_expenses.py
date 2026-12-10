@@ -56,10 +56,10 @@ class itemized_medical_expenses(Variable):
         "the legacy state adjustments by default, treating a supplied "
         "subtotal as including dependent-paid health premiums. Set "
         "itemized_medical_expenses_filer_only when the supplied subtotal "
-        "excludes dependent-paid health premiums. North Dakota and New "
-        "Jersey also recognize itemized_medical_expenses_is_schedule_a for "
-        "a supplied Schedule A subtotal. For Montana, use the filer-only "
-        "flag. These flags do not change the supplied federal value."
+        "excludes dependent-paid health premiums. All three state "
+        "adjustments also recognize itemized_medical_expenses_is_schedule_a "
+        "for a supplied Schedule A subtotal. These flags do not change "
+        "the supplied federal value."
     )
 
     def formula(tax_unit, period, parameters):
