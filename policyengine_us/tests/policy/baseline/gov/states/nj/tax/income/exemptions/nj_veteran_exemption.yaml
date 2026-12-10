@@ -34,7 +34,7 @@
   output:
     nj_veteran_exemption: 0
 
-- name: Joint return on which both spouses are veterans gets two exemptions.
+- name: Joint return on which both spouses are veterans gets one exemption, for the head (N.J.S.A. 54A:3-1(b)(7) names only the taxpayer).
   period: 2026
   absolute_error_margin: 0
   input:
@@ -54,9 +54,9 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    nj_veteran_exemption: 12_000
+    nj_veteran_exemption: 6_000
 
-- name: Joint return on which only the spouse is a veteran gets one exemption.
+- name: Joint return on which only the spouse is a veteran gets no exemption.
   period: 2026
   absolute_error_margin: 0
   input:
@@ -78,7 +78,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    nj_veteran_exemption: 6_000
+    nj_veteran_exemption: 0
 
 - name: Separate return cannot claim the exemption for a veteran spouse.
   period: 2026

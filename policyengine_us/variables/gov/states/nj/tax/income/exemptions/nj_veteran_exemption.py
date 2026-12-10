@@ -26,14 +26,10 @@ class nj_veteran_exemption(Variable):
         # ending other than dishonorably, 38 U.S.C. 101(2)) proxies for it.
         veteran = person("is_veteran", period)
         head = person("is_tax_unit_head", period)
-        spouse = person("is_tax_unit_spouse", period)
 
-        filing_status = tax_unit("filing_status", period)
-        joint = filing_status == filing_status.possible_values.JOINT
-
-        # NJ-1040 line 9: the spouse can also take the exemption, but only on
-        # a joint return; it cannot be claimed for dependents.
-        head_eligible = tax_unit.any(veteran & head)
-        spouse_eligible = tax_unit.any(veteran & spouse) & joint
-
-        return (head_eligible.astype(int) + spouse_eligible.astype(int)) * p.amount
+        # N.J.S.A. 54A:3-1(b) gives the taxpayer's spouse separate exemptions
+        # for age (item 4) and blindness or disability (item 6), but item 7
+        # names only the "taxpayer who is a veteran", so a veteran spouse adds
+        # no exemption. The NJ-1040 instructions also allow a veteran spouse
+        # on a joint return; the statute governs.
+        return tax_unit.any(veteran & head) * p.amount

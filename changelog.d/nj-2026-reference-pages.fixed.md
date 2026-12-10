@@ -1,1 +1,1 @@
-Point New Jersey income tax references at each year's archived NJ-1040 instructions, correct page numbers, add 2026 references and fix the 529 deduction citations.
+Correct New Jersey's Table B base tax, 1996-2003 joint-table rate, college-student age limit, spouse exemptions, special retirement exclusion age, Worksheet D, partnership and S corporation loss netting, gambling losses, early-withdrawal penalty, and Stay NJ and ANCHOR years and limits, and point its income tax references at each year's NJ-1040 instructions.

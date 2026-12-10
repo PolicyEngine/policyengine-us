@@ -82,5 +82,6 @@
     nj_blind_or_disabled_exemption: 2_000
     nj_dependents_exemption: 3_000
     nj_dependents_attending_college_exemption: 1_000
-    nj_veteran_exemption: 12_000
-    nj_total_exemptions: 21_000
+    # Only the head's veteran exemption counts (N.J.S.A. 54A:3-1(b)(7)).
+    nj_veteran_exemption: 6_000
+    nj_total_exemptions: 15_000
