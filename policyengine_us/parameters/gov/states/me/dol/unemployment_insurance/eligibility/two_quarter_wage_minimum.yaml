@@ -1,5 +1,6 @@
 description: Maine requires wages in each of two base-period quarters to meet this amount under the Unemployment Insurance program.
 values:
+  2023-06-01: 2_207.42
   2024-06-01: 2_289.34
   2025-06-01: 2_397.68
   2026-06-01: 2_498.24

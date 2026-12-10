@@ -31,6 +31,7 @@
         me_ui_second_high_quarter_wages: 8_800
         me_ui_base_period_wages: 20_000
         me_ui_gross_weekly_earnings: 522
+        weeks_unemployed: 10
       child1:
         age: 5
         is_tax_unit_dependent: true
@@ -58,6 +59,7 @@
         me_ui_second_high_quarter_wages: 8_800
         me_ui_base_period_wages: 20_000
         me_ui_gross_weekly_earnings: 523
+        weeks_unemployed: 10
       child1:
         age: 5
         is_tax_unit_dependent: true
@@ -73,4 +75,61 @@
         state_code: ME
   output:
     # $523 >= $400 + $123, so the week is not partial unemployment: $0.
+    me_ui_weekly_payable: [0, 0, 0]
+- name: June 2026 disregard and excess earnings cap of $128
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        me_ui_gross_weekly_earnings: 527
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # Period 2027 reads the June 2026 values: WBA $400, disregard and cap $128.
+    # $527 < $400 + $128; $400 - ($527 - $128) = $1, plus 2 * $25 = $51.
+    me_ui_weekly_payable: [51, 0, 0]
+- name: Excess earnings at the June 2026 cap leave nothing payable
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        me_ui_gross_weekly_earnings: 528
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # $528 >= $400 + $128, so the week is not partial unemployment: $0.
     me_ui_weekly_payable: [0, 0, 0]

@@ -1,5 +1,6 @@
 description: Maine requires total base-period wages to meet this amount under the Unemployment Insurance program.
 values:
+  2023-06-01: 6_622.26
   2024-06-01: 6_868.02
   2025-06-01: 7_193.04
   2026-06-01: 7_494.72

@@ -15,7 +15,7 @@
     state_code: ME
     me_ui_high_quarter_wages: 2_397.68
     me_ui_second_high_quarter_wages: 2_397.67
-    me_ui_base_period_wages: 10_000
+    me_ui_base_period_wages: 9_000
     weeks_unemployed: 10
   output:
     me_ui: 0
@@ -25,8 +25,49 @@
     state_code: ME
     me_ui_high_quarter_wages: 8_800
     me_ui_second_high_quarter_wages: 8_800
-    me_ui_base_period_wages: 12_000
+    me_ui_base_period_wages: 17_600
     weeks_unemployed: 20
   output:
-    # 19 * $400 = $7,600, capped at round($12,000 / 3) = $4,000.
-    me_ui: 4_000
+    # 19 * $400 = $7,600, capped at round($17,600 / 3) = round($5,866.67)
+    # = $5,867.
+    me_ui: 5_867
+- name: Partial claimant under the June 2026 disregard
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_gross_weekly_earnings: 228
+    weeks_unemployed: 10
+  output:
+    # Period 2027 reads the June 2026 values (disregard $128). Weekly
+    # $400 - ($228 - $128) = $300; 9 payable weeks = $2,700, below the
+    # MBA min(26 * $400, round($20,000 / 3)) = $6,667.
+    me_ui: 2_700
+- name: Partial claimant under the June 2024 disregard
+  period: 2025
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_gross_weekly_earnings: 228
+    weeks_unemployed: 10
+  output:
+    # Period 2025 reads the June 2024 values (disregard $118). Weekly
+    # $400 - ($228 - $118) = $290; 9 payable weeks = $2,610.
+    me_ui: 2_610
+- name: Partial claimant under the June 2023 disregard
+  period: 2024
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_gross_weekly_earnings: 228
+    weeks_unemployed: 10
+  output:
+    # Period 2024 reads the June 2023 values (disregard $114). Weekly
+    # $400 - ($228 - $114) = $286; 9 payable weeks = $2,574.
+    me_ui: 2_574

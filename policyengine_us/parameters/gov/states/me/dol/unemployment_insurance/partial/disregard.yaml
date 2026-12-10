@@ -1,5 +1,6 @@
 description: Maine disregards this amount of weekly earnings under the Unemployment Insurance program.
 values:
+  2023-06-04: 114
   2024-06-02: 118
   2025-06-01: 123
   2026-06-07: 128
@@ -14,6 +15,8 @@ metadata:
       href: https://www.maine.gov/unemployment/claimsfaq/
     - title: Maine DOL Working Part Time Calculator
       href: https://www.maine.gov/unemployment/docs/UnemploymentPartTimeWorkCalculator.xlsx
+    - title: US DOL Significant Provisions of State UI Laws, January 2024, Maine
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf
     - title: US DOL Significant Provisions of State UI Laws, January 2025, Maine
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf
     - title: Maine DOL Unemployment Claims FAQ, archived December 1, 2024
