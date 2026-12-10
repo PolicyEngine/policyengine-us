@@ -4,7 +4,10 @@ from policyengine_us.model_api import *
 class fl_ui(Variable):
     """Annual Florida Unemployment Insurance (Reemployment Assistance).
     Implements monetary eligibility, regular weekly benefits, partial
-    benefits, the waiting week and the benefit-year amount and duration caps.
+    benefits, the waiting week and the benefit-year maximum benefit amount
+    (MBA), min(BPW / 4, $6,325, maximum weeks x WBA). The maximum weeks
+    enter only through the MBA: no separate week count limits payments, so
+    weekly payments continue until the MBA is paid out.
 
     Not modeled: alternate and extended base periods; non-monetary
     eligibility (including the less-than-full-time requirement for partial

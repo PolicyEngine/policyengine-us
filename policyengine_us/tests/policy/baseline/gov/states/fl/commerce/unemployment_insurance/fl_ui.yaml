@@ -1,7 +1,7 @@
 # Fla. Stat. §§ 443.091(1)(f), 443.111(4)-(5).
 
-# WBA $275, 12-week cap, one waiting week, claimed 0:
-# $275 × max(0, 0 - 1) = 0.
+# WBA $275; MBA = min(20,000/4, 6,325, 12×275) = 3,300; one waiting
+# week, claimed 0: $275 × max(0, 0 - 1) = 0.
 - name: No unemployment weeks
   period: 2026
   input:
