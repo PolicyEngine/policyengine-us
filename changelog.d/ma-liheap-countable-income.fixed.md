@@ -1,1 +1,1 @@
-Count SSI, TAFDC, EAEDC, child support, veterans benefits and Social Security in full as Massachusetts LIHEAP income, in place of IRS gross income.
+Count SSI, child support, veterans benefits and Social Security of household members aged 18 and older, and TAFDC and EAEDC grants, in full as Massachusetts LIHEAP income, in place of IRS gross income. Capital gains, estate and trust income and miscellaneous income no longer count.

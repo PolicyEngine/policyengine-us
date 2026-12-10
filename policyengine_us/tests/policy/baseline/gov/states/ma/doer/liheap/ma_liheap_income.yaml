@@ -174,3 +174,34 @@
     employment_income: 24_000
   output:
     ma_liheap_income: 0
+
+# Executive Office of Housing and Livable Communities, 10/02/2024:
+# eligibility uses "the combined gross annual income of residents 18 and
+# older".
+- name: Case 11, a child's SSI and state supplement are not counted.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 20_000
+      person2:
+        age: 10
+        # 2026 federal benefit rate: 12 * 994.
+        ssi: 11_928
+        # Disabled individual, full cost of living: 12 * 114.39.
+        ma_state_supplement: 1_372.68
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ma_tafdc: 0
+        ma_eaedc: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    # Only the parent's 20,000 of wages counts. The child's SSI and state
+    # supplement are left out.
+    ma_liheap_income: 20_000
