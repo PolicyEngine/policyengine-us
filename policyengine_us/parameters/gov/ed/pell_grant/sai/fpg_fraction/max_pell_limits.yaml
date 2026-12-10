@@ -1,4 +1,4 @@
-description: The Department of Eduction limits the Pell Grant to filers with adjust gross income blow this fraction of federal poverty guidelines, based on filing and dependent status.
+description: Adjusted gross income must be at or below this share of the federal poverty guideline to qualify for the maximum Pell Grant under the income test.
 
 DEPENDENT_SINGLE:
   2024-01-01: 2.25
@@ -16,5 +16,7 @@ metadata:
   breakdown:
     - pell_grant_household_type
   reference:
+    - title: 20 U.S.C. § 1070a(a)(2)(D)(ii) and (b)(1)(A)(ii)–(iii)
+      href: https://uscode.house.gov/us/usc/119-136/t20/s1070a/
     - title: FAFSA® Pell Eligibility and SAI Guide | Step 1
       href: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=9
