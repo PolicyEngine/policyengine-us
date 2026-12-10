@@ -27,11 +27,13 @@ class ct_ui_dependent_allowance(Variable):
     treated as a child when younger than the older of the head and spouse
     and not marked as a parent or grandparent of either
     (is_parent_of_filer_or_spouse, is_grandparent_of_filer_or_spouse). So a
-    single mother's child whose only id names the absent father counts. The
-    fallback also counts a younger dependent who is not a child, such as a
-    grandchild, niece or nephew, when its ids are incomplete and share no
-    parent id with a filer; supply both parent ids to exclude such a
-    dependent. CT DOL's benefits guide also accepts a child for whom the
+    single mother's child whose only id names the absent father counts. A
+    dependent whose id names another member of the tax unit, such as a
+    grandchild whose parent is the claimant's dependent daughter, does not
+    fall back. The fallback still counts a younger dependent who is not a
+    child, such as a grandchild, niece or nephew, when its ids are
+    incomplete, share no parent id with a filer and name no other member of
+    the tax unit; supply both parent ids to exclude such a dependent. CT DOL's benefits guide also accepts a child for whom the
     claimant acts "as a legal guardian" or "in the place of a mother or
     father"; when both ids name other parents, the model follows § 31-234's
     "children or stepchildren" and does not count such a child.
@@ -123,13 +125,20 @@ class ct_ui_dependent_allowance(Variable):
                     & (own_id != 0)
                     & ((own_id == parent_1[safe]) | (own_id == parent_2[safe]))
                 )
-        # With one id or none, and no parent shared with a filer, a dependent
-        # younger than the older filer and not marked as a filer's parent or
-        # grandparent stands in for a child.
+        # An id that names another member of the tax unit identifies a parent
+        # who is present and is not a filer, such as a dependent daughter of
+        # the claimant, so the dependent is not the filers' child.
+        names_other_member = np.where(
+            first >= 0, ~head_or_spouse[first], False
+        ) | np.where(second >= 0, ~head_or_spouse[second], False)
+        # With one id or none, no parent shared with a filer and no parent in
+        # the tax unit, a dependent younger than the older filer and not
+        # marked as a filer's parent or grandparent stands in for a child.
         filer_age = tax_unit.max(where(head_or_spouse, age, 0))
         unlinked_child = (
             ~both_parents_known
             & ~shares_filer_parent
+            & ~names_other_member
             & (age < filer_age)
             & ~person("is_parent_of_filer_or_spouse", period)
             & ~person("is_grandparent_of_filer_or_spouse", period)

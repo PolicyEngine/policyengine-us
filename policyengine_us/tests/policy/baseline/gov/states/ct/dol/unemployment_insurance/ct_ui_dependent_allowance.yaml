@@ -637,3 +637,42 @@
         # so the niece is not a child or stepchild under § 31-234 -> $0.
         # Without ids the fallback would count her ($15).
         ct_ui_dependent_allowance: 0
+
+- name: Case 18, a grandchild whose only parent id names the claimant's dependent daughter does not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+      person3:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The daughter's id names the claimant, so she is a child, but at 20
+        # she is neither under 18 nor shown as a full-time student or
+        # disabled, so she does not qualify. The grandchild's only id names
+        # the daughter, a member of the tax unit who is not a filer, so the
+        # fallback does not apply. No qualifying dependents: $0.
+        ct_ui_dependent_allowance: 0

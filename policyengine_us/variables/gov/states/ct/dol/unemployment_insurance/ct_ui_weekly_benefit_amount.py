@@ -12,7 +12,7 @@ class ct_ui_weekly_benefit_amount(Variable):
     "weekly benefit amount" equal to this rate plus that allowance.
 
     The minimum and maximum are those in force on January 1 of the period.
-    CT DOL changes the minimum on January 1 ($45 from 2027). Under
+    CT DOL applies each new minimum from January 1 ($45 from 2027). Under
     § 31-231a(b)(4)(A), any increase in the maximum takes effect on the first
     Sunday in October, and the maximum does not increase for benefit years
     beginning from the first Sunday in October 2024 until the first Sunday in

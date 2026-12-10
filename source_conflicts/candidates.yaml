@@ -2880,9 +2880,9 @@ candidates:
   state: unreviewed
   note: PE-US counts a dependent whose parent ids name the tax-unit head or spouse and, following the statute, does not
     count one whose two ids name other parents (ct_ui_dependent_allowance.yaml Case 17, the niece in the example) or
-    who carries a filer's parent id (Case 15). A dependent with one id or none falls back to a test of age and
-    relationship and counts when younger than the older filer and not marked as a filer's parent or grandparent
-    (Case 16). That fallback can count the niece in the example and other younger tax dependents without verifying
+    who carries a filer's parent id (Case 15) or whose id names another member of the tax unit (Case 18). Any other
+    dependent, with one id or none, falls back to a test of age and relationship and counts when younger than the
+    older filer and not marked as a filer's parent or grandparent (Case 16). That fallback can count the niece in the example and other younger tax dependents without verifying
     guardianship, acting in place of a parent, or actual support.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
