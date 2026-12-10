@@ -150,10 +150,23 @@
       household:
         members: [parent, child]
         state_code: AK
+        county_str: ALEUTIANS_EAST_BOROUGH_AK
   output:
-    child_care_subsidies: 9_432
-    # 14,000 - 9,432.
-    spm_unit_capped_work_childcare_expenses: 4_568
+    # The monthly bill (14,000 / 12) exceeds both full-month preschool rates.
+    # Monthly copay: 4% * (30,000 / 12) = 100.
+    # https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+    ak_ccap:
+      # 2021 schedule: 886 - 100.
+      # https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1
+      2026-11: 786
+      # July 2026 schedule effective December 1: 1,087 - 100.
+      # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
+      2026-12: 987
+    # 11 * 786 + 987 = 9,633.
+    child_care_subsidies: 9_633
+    # min(0 + (14,000 - 9,633), 30,000) = 4,367.
+    # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
+    spm_unit_capped_work_childcare_expenses: 4_367
 
 - name: Washington, a subsidy the SPM counted as a resource before
   period: 2026
