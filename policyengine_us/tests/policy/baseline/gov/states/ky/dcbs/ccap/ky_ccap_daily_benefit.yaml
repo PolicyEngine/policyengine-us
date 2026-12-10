@@ -210,3 +210,147 @@
   output:
     # min(30 + 5, 100) = 35.
     ky_ccap_daily_benefit: 35
+
+- name: Case 8, a family bill follows the children with care days and still has a rate cap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      capped_parent:
+        <<: &parent
+          age: 30
+          employment_income: 12_000
+          weekly_hours_worked_before_lsr: 30
+        childcare_attending_days_per_month: 20
+      capped_child: &attending_child
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        ky_ccap_daily_rate: 30
+      capped_sibling: &non_attending_child
+        age: 8
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 0
+      both_parent: *parent
+      both_child: *attending_child
+      both_sibling:
+        <<: *attending_child
+        age: 8
+      neither_parent: *parent
+      neither_child:
+        <<: *attending_child
+        childcare_attending_days_per_month: 0
+      neither_sibling: *non_attending_child
+    tax_units:
+      capped:
+        members: &capped [capped_parent, capped_child, capped_sibling]
+      both:
+        members: &both [both_parent, both_child, both_sibling]
+      neither:
+        members: &neither [neither_parent, neither_child, neither_sibling]
+    spm_units:
+      capped:
+        members: *capped
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+      both:
+        members: *both
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      neither:
+        members: *neither
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+    households:
+      capped:
+        members: *capped
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      both:
+        members: *both
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      neither:
+        members: *neither
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    ky_ccap_daily_benefit:
+      # One child attends. The parent's days do not count. min(12_000 / 12 / 20, 30) = $30.
+      - 0
+      - 30
+      - 0
+      # Both attend. 5_760 / 12 / 2 / 20 = $12 per child per day.
+      - 0
+      - 12
+      - 12
+      # Neither attends, so there is no daily benefit.
+      - 0
+      - 0
+      - 0
+    # With zero copay, the families get 30 x 20, 2 x 12 x 20, and 0.
+    ky_ccap: [600, 480, 0]
+
+- name: Case 9, each attending child keeps their own bill and gets an equal part of an unused share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      shared_parent: &parent_with_person_bill
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      shared_child: &child
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        ky_ccap_daily_rate: 30
+        pre_subsidy_childcare_expenses: 1_440
+      shared_sibling: &sibling
+        <<: *child
+        age: 8
+        pre_subsidy_childcare_expenses: 2_880
+      shared_non_attending_child: &non_attending_child_with_person_bill
+        age: 10
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 0
+        pre_subsidy_childcare_expenses: 1_440
+      separate_parent: *parent_with_person_bill
+      separate_child: *child
+      separate_sibling: *sibling
+      separate_non_attending_child:
+        <<: *non_attending_child_with_person_bill
+        pre_subsidy_childcare_expenses: 0
+    tax_units:
+      shared:
+        members: &shared [shared_parent, shared_child, shared_sibling, shared_non_attending_child]
+      separate:
+        members: &separate [separate_parent, separate_child, separate_sibling, separate_non_attending_child]
+    spm_units:
+      shared:
+        members: *shared
+      separate:
+        members: *separate
+    households:
+      shared:
+        members: *shared
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      separate:
+        members: *separate
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    ky_ccap_daily_benefit:
+      # Move 1_440 / 12 / 2 = $60 per month to each attending child.
+      # Their daily charges are (120 + 60) / 20 = $9 and (240 + 60) / 20 = $15.
+      - 0
+      - 9
+      - 15
+      - 0
+      # With bills only for children in care, 120 / 20 = $6 and 240 / 20 = $12.
+      - 0
+      - 6
+      - 12
+      - 0
+    # With zero copay, (9 + 15) x 20 = $480 and (6 + 12) x 20 = $360.
+    ky_ccap: [480, 360]

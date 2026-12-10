@@ -9,8 +9,10 @@ class ky_ccap_daily_benefit(Variable):
     definition_period = MONTH
     defined_for = "ky_ccap_eligible_child"
     reference = (
+        # PDF pages 10-11.
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/10239/document.engrossed.pdf#page=10",
         "https://apps.legislature.ky.gov/law/kar/registers/49Ky_R_2022-23/02_Aug.pdf#page=70",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=11",
         "https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc300kymaxpaymentchart.pdf#page=1",
     )
 
@@ -49,11 +51,27 @@ class ky_ccap_daily_benefit(Variable):
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        mask = monthly_care_days > 0
+        has_care_days = monthly_care_days > 0
+        # Keep each attending child's share and split the unused shares evenly.
+        # CCAP can also cover eligible 18-year-olds.
+        attending_child = has_care_days & (
+            person("is_child", period.this_year)
+            | person("ky_ccap_eligible_child", period)
+        )
+        spm_unit = person.spm_unit
+        attending_count = spm_unit.sum(attending_child)
+        unused_expenses = spm_unit.sum(where(attending_child, 0, pre_subsidy))
+        additional_share = unused_expenses / max_(attending_count, 1)
+        pre_subsidy = where(
+            attending_count > 0,
+            where(attending_child, pre_subsidy + additional_share, 0),
+            pre_subsidy,
+        )
+
         daily_charge = np.divide(
             pre_subsidy,
             monthly_care_days,
             out=np.zeros_like(pre_subsidy, dtype=float),
-            where=mask,
+            where=has_care_days,
         )
         return max_(min_(total_rate, daily_charge), 0)
