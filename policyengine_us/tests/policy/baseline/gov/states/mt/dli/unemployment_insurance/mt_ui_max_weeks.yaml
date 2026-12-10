@@ -199,3 +199,35 @@
         state_code: MT
   output:
     mt_ui_max_weeks: 24
+
+# Cents: $6,000.84 / $2,000.28 = 600,084 / 200,028 cents = 3.00 exactly ->
+# line 3.00 and over -> 24 weeks. A float32 ratio fell just below 3.00 and
+# gave 22 weeks.
+- name: Case 14, ratio of exactly 3.00 with cents gives 24 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000.28
+        mt_ui_base_period_wages: 6_000.84
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 24
+
+# One cent less: $6,000.83 / $2,000.28 = 2.999995 < 3.00 -> 22 weeks.
+- name: Case 15, ratio one cent below 3.00 with cents stays at 22 weeks.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000.28
+        mt_ui_base_period_wages: 6_000.83
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_max_weeks: 22

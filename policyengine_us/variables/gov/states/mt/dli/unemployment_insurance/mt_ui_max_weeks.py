@@ -20,11 +20,17 @@ class mt_ui_max_weeks(Variable):
         p = parameters(period).gov.states.mt.dli.unemployment_insurance.mba
         base_period_wages = person("mt_ui_base_period_wages", period)
         high_quarter_wages = person("mt_ui_high_quarter_wages", period)
-        has_high_quarter_wages = high_quarter_wages > 0
+        # Recover whole cents from the float32 inputs and divide in float64.
+        # A float32 ratio can fall just below a line: $6,000.84 / $2,000.28 is
+        # exactly 3. In float64 a ratio of whole cents lands exactly on each
+        # quarter-step line it reaches and never rounds up onto one.
+        base_cents = np.round(base_period_wages.astype(np.float64) * 100)
+        high_cents = np.round(high_quarter_wages.astype(np.float64) * 100)
+        has_high_quarter_wages = high_cents > 0
         wage_ratio = np.divide(
-            base_period_wages,
-            high_quarter_wages,
-            out=np.zeros_like(base_period_wages),
+            base_cents,
+            high_cents,
+            out=np.zeros_like(base_cents),
             where=has_high_quarter_wages,
         )
         # Without high quarter wages there is no ratio and no table line.

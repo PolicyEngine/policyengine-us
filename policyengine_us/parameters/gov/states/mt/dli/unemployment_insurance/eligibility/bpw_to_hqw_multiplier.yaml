@@ -3,9 +3,9 @@ description: Montana requires base period wages of at least this multiple of hig
 values:
   # MCA 39-51-2105(1): "not less than 1 1/2 times the wages earned in the
   # calendar quarter in which wages were the highest during the base period".
-  # The 1999 MCA prints the same text (last amended Sec. 1, Ch. 485, L. 1991);
-  # dated from October 1, 1999, the earliest date checked.
-  1999-10-01: 1.5
+  # Sec. 1, Ch. 485, L. 1991 (HB 256) set this text; the act "is effective
+  # July 7, 1991" (enrolled bill, Sec. 4).
+  1991-07-07: 1.5
 
 metadata:
   unit: /1
@@ -14,5 +14,7 @@ metadata:
   reference:
     - title: MCA 39-51-2105(1)
       href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
-    - title: MCA 1999, 39-51-2105
-      href: https://mca.legmt.gov/bills/1999/mca/39/51/39-51-2105.htm
+    - title: Montana HB 256 (1991), enrolled, Sec. 1
+      href: https://courts.mt.gov/external/leg/bills/1991/house/HB0256.pdf#page=15
+    - title: Montana HB 256 (1991), enrolled, Sec. 4 (effective date)
+      href: https://courts.mt.gov/external/leg/bills/1991/house/HB0256.pdf#page=16

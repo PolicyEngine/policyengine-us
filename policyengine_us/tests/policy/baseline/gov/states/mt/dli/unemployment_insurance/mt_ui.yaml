@@ -168,9 +168,10 @@
     mt_ui_monetarily_eligible: false
     mt_ui: 0
 
-# Same wages as case 1 but living in Oklahoma: Montana UI is defined only for
-# Montana residents -> $0.
-- name: Case 9, non-Montana resident receives no Montana benefit.
+# Same wages as case 1 in an Oklahoma household: the model computes Montana
+# UI only for people in Montana households, using residence in place of the
+# liable state; interstate claims are not modeled -> $0.
+- name: Case 9, the model computes Montana UI only for people in Montana households.
   period: 2026
   absolute_error_margin: 0.01
   input:

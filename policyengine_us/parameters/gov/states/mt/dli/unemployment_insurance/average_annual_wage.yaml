@@ -3,29 +3,35 @@ description: Montana sets the state average annual wage at this amount for monet
 values:
   # MCA 39-51-2201(2): by May 31 each year the department divides the prior
   # calendar year's total covered wages by average monthly employment; the
-  # result is the average annual wage, and that wage divided by 52 is the
-  # average weekly wage. MCA 39-51-2105 sets the qualifying-wage floors as
-  # shares of this wage. The statute does not date its use for qualifying
-  # wages; DLI updates it together with the minimum and maximum weekly benefit
-  # amounts, which apply to benefit years beginning on or after July 1
-  # (39-51-2201(3)), so each value is dated July 1.
-  # 2023-07-01: $53,793.28, the constant in the estimator's earliest block,
-  # now commented out above its "2025 UPDATES" block. $53,793.28 / 52 = $1,034.49, the LMI
-  # average weekly wage for state fiscal year 2024; DLI's UI Quick Facts
-  # 10-year review shows the matching average annual wage rounded to $53,793.
+  # result is the average annual wage, and that wage divided by 52, "rounded
+  # to the nearest cent, is the average weekly wage". MCA 39-51-2105 sets the
+  # qualifying-wage floors as shares of this wage. The statute does not date
+  # its use for qualifying wages; DLI updates it together with the minimum and
+  # maximum weekly benefit amounts, which apply to benefit years commencing on
+  # or after July 1 (39-51-2201(3)), so each value is dated July 1. A YEAR
+  # run reads the value in force on January 1, so a July value applies from
+  # the next calendar year (see mt_ui).
+  # Precision: DLI publishes the July 2024 and July 2025 values to the cent
+  # in its rate flyers. The July 2023 and July 2026 values to the cent come
+  # only from DLI's benefits estimator; DLI's published records round them to
+  # whole dollars, and the LMI average weekly wage bounds each to a 52-cent
+  # range ($53,793.22 to $53,793.74; $61,986.86 to $61,987.38).
+  # 2023-07-01: the 2022 average annual wage, $53,793.28, the constant in the
+  # estimator's earliest (commented-out) block; $53,793.28 / 52 = $1,034.49,
+  # the LMI average weekly wage for state fiscal year 2024. DLI's UI Quick
+  # Facts show $53,793.
   2023-07-01: 53_793.28
-  # 2024-07-01: derived from the LMI average weekly wage for state fiscal
-  # year 2025: $1,084.49 x 52 = $56,393.48. DLI's UI Quick Facts 10-year
-  # review shows the matching average annual wage rounded to $56,393; no DLI
-  # source found gives it to the cent. 39-51-2201(2) rounds the weekly wage
-  # to the cent, so the exact annual wage lies within $0.26 of this value,
-  # which moves the 7% floor by under $0.02 and the 50% floor by under $0.14.
-  2024-07-01: 56_393.48
+  # 2024-07-01: the 2023 average annual wage, $56,393.42 (DLI 2025 rate
+  # flyer: "80% of the 2023 average annual wage in Montana ($56,393.42)");
+  # $56,393.42 / 52 = $1,084.49, the LMI average weekly wage for state fiscal
+  # year 2025.
+  2024-07-01: 56_393.42
   # 2025-07-01: the 2024 average annual wage, $59,106.64 (DLI 2026 rate
-  # explanation; estimator "2025 UPDATES"). $59,106.64 / 52 = $1,136.67, the
-  # LMI average weekly wage for state fiscal year 2026.
+  # flyer; estimator "2025 UPDATES"). $59,106.64 / 52 = $1,136.67, the LMI
+  # average weekly wage for state fiscal year 2026.
   2025-07-01: 59_106.64
-  # 2026-07-01: estimator "2026 UPDATES" constant. $61,987.12 / 52 =
+  # 2026-07-01: the 2025 average annual wage, $61,987.12 (estimator "2026
+  # UPDATES"; DLI's employer page gives $61,987). $61,987.12 / 52 =
   # $1,192.06, the LMI average weekly wage for state fiscal year 2027.
   2026-07-01: 61_987.12
 
@@ -38,11 +44,15 @@ metadata:
       href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
     - title: MCA 39-51-2105
       href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+    - title: Montana DLI, Unemployment Insurance Contribution Taxable Wage Base & Rates for 2025 (archived)
+      href: https://web.archive.org/web/20250304203430/https://uid.dli.mt.gov/_docs/contributions-bureau/rate-insert.pdf#page=1
     - title: Montana DLI, Unemployment Insurance Contribution Taxable Wage Base & Rates for 2026
       href: https://uid.dli.mt.gov/_docs/contributions-bureau/Rate-Explanation.pdf#page=1
+    - title: Montana DLI, Employer Resources, Annual Taxable Wage Base
+      href: https://uid.dli.mt.gov/employers/
     - title: Montana DLI, Benefits Estimator calculator script
       href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
     - title: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance Benefits
       href: https://lmi.mt.gov/qcewWkWage
     - title: Montana DLI, UI Quick Facts, 10-year review
-      href: https://uid.dli.mt.gov/_docs/news/quick-facts-10yr.pdf
+      href: https://uid.dli.mt.gov/_docs/news/quick-facts-10yr.pdf#page=1

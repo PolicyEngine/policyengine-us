@@ -2,9 +2,14 @@ from policyengine_us.model_api import *
 
 
 class mt_ui_second_high_quarter_wages(Variable):
-    """Wages paid in the base period quarter with the second-highest wages.
-    MCA 39-51-2201(1) sets one weekly benefit computation at 1.9% of the
-    wages paid in the 2 calendar quarters in which wages were highest.
+    """Wages paid in the quarter of the claim's applicable base period
+    (standard or alternate; see mt_ui_base_period_wages) with the
+    second-highest wages. MCA 39-51-2201(1) sets one weekly benefit
+    computation at 1.9% of the wages paid in the 2 calendar quarters in which
+    wages were highest. It must be no more than the high quarter, and base
+    period wages must lie between the two quarters' sum and the high quarter
+    plus three times this amount; otherwise the weekly benefit amount is
+    zero. Enter zero when all base period wages fall in one quarter.
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input rather than a computed value; populate via test fixtures or
     reform. Defaults to zero, so it is inert in microsimulation until

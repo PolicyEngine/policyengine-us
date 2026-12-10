@@ -22,6 +22,7 @@ class mt_ui_weekly_payable(Variable):
         # above one-fourth of the weekly benefit amount, with the wages and the
         # one-fourth amount each rounded down to a whole dollar. The statute
         # does not round the resulting payment, so half dollars are kept.
+        # Candidate: us-mt:ui-partial-payment-rounding
         rounded_earnings = np.floor(gross_weekly_earnings)
         disregard = np.floor(weekly_benefit_amount * p.disregard_rate)
         reduction = p.reduction_rate * max_(rounded_earnings - disregard, 0)

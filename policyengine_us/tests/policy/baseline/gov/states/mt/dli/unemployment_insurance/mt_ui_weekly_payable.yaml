@@ -138,12 +138,13 @@
   output:
     mt_ui_weekly_payable: 0
 
-# Cases 8-10 use the $227 minimum WBA (BPW $5,000; HQW $2,000; second $1,500):
-#   one-fourth WBA = $56.75 -> rounded down to $56.
+# Case 8 uses the $228 minimum WBA (BPW $5,000; HQW $2,000; second $1,500):
+#   one-fourth WBA = $57.
 # DLI's partial benefit calculator example ($106 WBA, $150.80 earnings ->
 # $44: $150 - $26 = $124; 50% = $62; $106 - $62 = $44) uses a WBA below the
-# current $227 minimum, so case 8 applies its $150.80 earnings to $227.
-# Earnings $150.80 -> $150; excess $150 - $56 = $94 -> reduction $47 -> $180.
+# current $228 minimum, so case 8 applies its $150.80 earnings to $228.
+# Earnings $150.80 -> $150; excess $150 - $57 = $93 -> reduction $46.50 ->
+# $181.50.
 - name: Case 8, DLI example earnings applied to the minimum weekly benefit amount.
   period: 2026
   absolute_error_margin: 0.01
@@ -159,44 +160,47 @@
         members: [person1]
         state_code: MT
   output:
-    mt_ui_weekly_benefit_amount: 227
-    mt_ui_weekly_payable: 180
+    mt_ui_weekly_benefit_amount: 228
+    mt_ui_weekly_payable: 181.5
 
-# Earnings $56.99 -> $56; excess $56 - $56 = $0 -> $227.
-- name: Case 9, earnings at the rounded-down one-fourth of a minimum benefit.
+# Cases 9-10 use WBA $229 (BPW $22,900; HQW $6,000; second $6,000:
+# 1% = $229 > 1.9% x $12,000 = $228): one-fourth WBA = $57.25 -> $57.
+# Earnings $57.99 -> $57; excess $57 - $57 = $0 -> $229.
+- name: Case 9, earnings at the rounded-down one-fourth of the weekly benefit amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        mt_ui_high_quarter_wages: 2_000
-        mt_ui_second_high_quarter_wages: 1_500
-        mt_ui_base_period_wages: 5_000
-        mt_ui_gross_weekly_earnings: 56.99
+        mt_ui_high_quarter_wages: 6_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 22_900
+        mt_ui_gross_weekly_earnings: 57.99
     households:
       household:
         members: [person1]
         state_code: MT
   output:
-    mt_ui_weekly_payable: 227
+    mt_ui_weekly_benefit_amount: 229
+    mt_ui_weekly_payable: 229
 
-# Earnings $57 -> excess $57 - $56 = $1 -> reduction $0.50 -> $226.50.
-- name: Case 10, one dollar above the rounded-down one-fourth of a minimum benefit.
+# Earnings $58 -> excess $58 - $57 = $1 -> reduction $0.50 -> $228.50.
+- name: Case 10, one dollar above the rounded-down one-fourth of the weekly benefit amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        mt_ui_high_quarter_wages: 2_000
-        mt_ui_second_high_quarter_wages: 1_500
-        mt_ui_base_period_wages: 5_000
-        mt_ui_gross_weekly_earnings: 57
+        mt_ui_high_quarter_wages: 6_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 22_900
+        mt_ui_gross_weekly_earnings: 58
     households:
       household:
         members: [person1]
         state_code: MT
   output:
-    mt_ui_weekly_payable: 226.5
+    mt_ui_weekly_payable: 228.5
 
 # Ineligible ($14,999 < $15,000 and < $29,553.32) -> $0.
 - name: Case 11, monetarily ineligible claimant has no weekly payable amount.
@@ -214,3 +218,24 @@
         state_code: MT
   output:
     mt_ui_weekly_payable: 0
+
+# Countable earnings only: $80 of covered wages plus $100 of National Guard
+# weekend drill pay, which DLI says need not be reported, is entered as $80.
+# $80 < one-fourth WBA $100 -> $400. Entering $180 would pay
+# $400 - 50% x ($180 - $100) = $360.
+- name: Case 12, excluded drill pay is left out of countable earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        mt_ui_gross_weekly_earnings: 80
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_payable: 400

@@ -3,9 +3,11 @@ description: Montana requires this number of unpaid waiting weeks before benefit
 values:
   # MCA 39-51-2104(1)(c): a waiting period of 1 week of total unemployment
   # before the first week paid. No provision pays the waiting week later.
-  # 39-51-2104 was last amended by Sec. 12, Ch. 88, L. 2009 (SB 150), which
-  # took effect January 1, 2010 (2009 Legislative Review).
-  2010-01-01: 1
+  # Coverage start, not an effective date: the 1995 MCA, the earliest edition
+  # checked, prints the same one-week waiting period (section last amended by
+  # Sec. 1, Ch. 404, L. 1993), so the value is dated October 1, 1995. Later
+  # amendments, through Sec. 12, Ch. 88, L. 2009, kept it.
+  1995-10-01: 1
 
 metadata:
   unit: week
@@ -14,7 +16,7 @@ metadata:
   reference:
     - title: MCA 39-51-2104(1)(c)
       href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0040/0390-0510-0210-0040.html
-    - title: "Montana Legislative Review 2009 #page 107,154,188"
-      href: https://archive.legmt.gov/content/Publications/sales/2009-legislative-review.pdf#page=107
+    - title: MCA 1995, 39-51-2104
+      href: https://mca.legmt.gov/bills/1995/mca/39/51/39-51-2104.htm
     - title: "Montana DLI, Claimant Handbook #page 7,25"
       href: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=7

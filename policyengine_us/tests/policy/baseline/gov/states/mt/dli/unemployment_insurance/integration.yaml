@@ -1,7 +1,7 @@
 # Integration tests for Montana Unemployment Insurance (MT UI).
 # End-to-end households checking mt_ui with its intermediate variables.
 # 2026 values: AAW $59,106.64 (7% = $4,137.4648; 50% = $29,553.32);
-# minimum WBA $227; maximum WBA $767; one unpaid waiting week.
+# minimum WBA $228; maximum WBA $767; one unpaid waiting week.
 # References: MCA 39-51-2101, 39-51-2104, 39-51-2105, 39-51-2201,
 # 39-51-2202, 39-51-2204; DLI benefits estimator and partial benefit
 # calculator.
@@ -41,8 +41,9 @@
 # Part-time earnings $250.40 < 2 x $323 = $646 -> $250; one-fourth WBA
 # $80.75 -> $80; excess $170; reduction $85; payable $323 - $85 = $238.
 # 26 - 1 = 25 paid weeks x $238 = $5,950 < $7,106.
-# Spouse works and has no UI wage inputs (BPW $0) -> ineligible -> $0;
-# with no high quarter wages there is no table line, so 0 weeks.
+# Spouse works and has no UI wage inputs (BPW $0, no high quarter) ->
+# ineligible -> $0; with no high quarter wages there is no table line, so
+# 0 weeks.
 - name: Case 2, married couple with one partially employed claimant.
   period: 2026
   absolute_error_margin: 0.01
@@ -87,9 +88,9 @@
 
 # Quarters $3,000 / $2,000 / $1,000 / $500 -> BPW $6,500.
 # Eligible: $6,500 >= 1.5 x $3,000 = $4,500 and >= $4,137.4648.
-# WBA: 1% x $6,500 = $65 vs 1.9% x $5,000 = $95 -> $95 -> minimum $227.
-# Ratio $6,500 / $3,000 = 2.17 -> 16 weeks; MBA = $227 x 16 = $3,632.
-# 20 - 1 = 19 paid weeks x $227 = $4,313 -> capped at $3,632.
+# WBA: 1% x $6,500 = $65 vs 1.9% x $5,000 = $95 -> $95 -> minimum $228.
+# Ratio $6,500 / $3,000 = 2.17 -> 16 weeks; MBA = $228 x 16 = $3,648.
+# 20 - 1 = 19 paid weeks x $228 = $4,332 -> capped at $3,648.
 - name: Case 3, low-wage single parent at the minimum benefit.
   period: 2026
   absolute_error_margin: 0.01
@@ -115,10 +116,10 @@
     people:
       person1:
         mt_ui_monetarily_eligible: true
-        mt_ui_weekly_benefit_amount: 227
+        mt_ui_weekly_benefit_amount: 228
         mt_ui_max_weeks: 16
-        mt_ui_maximum_benefit_amount: 3_632
-        mt_ui: 3_632
+        mt_ui_maximum_benefit_amount: 3_648
+        mt_ui: 3_648
       person2:
         mt_ui_monetarily_eligible: false
         mt_ui: 0
