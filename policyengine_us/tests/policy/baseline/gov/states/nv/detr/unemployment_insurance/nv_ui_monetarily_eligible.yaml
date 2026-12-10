@@ -197,3 +197,41 @@
         # The high quarter is part of the base period, so $10,000 > $9,000
         # fails both routes, even though 3 quarters >= 3.
         nv_ui_monetarily_eligible: false
+
+- name: Case 11, base period wages exactly 1 1/2 times the high quarter pass the multiple test.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000.04
+        nv_ui_base_period_wages: 15_000.06
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $15,000.06 is exactly 1.5 x $10,000.04, so the multiple test passes (float32 stores
+        # the total as $15,000.0595703125; whole cents restore 1,500,006 >= 1,500,006).
+        nv_ui_monetarily_eligible: true
+
+- name: Case 12, base period wages one cent below 1 1/2 times the high quarter fail.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000.04
+        nv_ui_base_period_wages: 15_000.05
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $15,000.05 is one cent below 1.5 x $10,000.04 = $15,000.06, and 2 quarters
+        # fall short of 3, so both routes fail.
+        nv_ui_monetarily_eligible: false

@@ -112,7 +112,7 @@ class nv_ui(Variable):
         weekly_payable = person("nv_ui_weekly_payable", period)
         maximum_benefit_amount = person("nv_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        # Nevada charges no waiting week, so every week of unemployment within
-        # the benefit year is paid until the maximum benefit amount runs out.
+        # Count up to 52 weeks of unemployment without deducting a waiting
+        # week.
         weeks_paid = clip(weeks_unemployed, 0, p.benefit_year_weeks)
         return min_(weekly_payable * weeks_paid, maximum_benefit_amount)

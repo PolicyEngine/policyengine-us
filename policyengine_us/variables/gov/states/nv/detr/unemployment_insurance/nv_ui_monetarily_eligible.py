@@ -39,8 +39,12 @@ class nv_ui_monetarily_eligible(Variable):
         has_valid_wages = (high_quarter_wages > 0) & (
             high_quarter_wages <= base_period_wages
         )
-        meets_multiple_test = (
-            base_period_wages >= p.bpw_to_hqw_multiple * high_quarter_wages
-        )
+        # Compare whole cents in float64. float32 storage can leave a total
+        # of exactly 1 1/2 times the high quarter a fraction of a cent below
+        # the float32 product; below $131,072 every float32 input rounds back
+        # to its exact cent.
+        base_cents = np.round(np.asarray(base_period_wages, dtype=np.float64) * 100)
+        high_cents = np.round(np.asarray(high_quarter_wages, dtype=np.float64) * 100)
+        meets_multiple_test = base_cents >= p.bpw_to_hqw_multiple * high_cents
         meets_quarters_test = quarters_with_wages >= p.quarters_with_wages
         return has_valid_wages & (meets_multiple_test | meets_quarters_test)
