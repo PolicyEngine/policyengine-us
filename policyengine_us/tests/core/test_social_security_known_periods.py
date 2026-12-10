@@ -1,6 +1,5 @@
-"""Keep reported source periods compatible with both Core holder APIs."""
-
-import inspect
+"""Reported Social Security sources in Holder.get_known_periods, with and
+without a branch."""
 
 import numpy as np
 import pytest
@@ -9,13 +8,6 @@ from policyengine_core.periods import period
 
 import test_social_security_real_core as real_core
 from test_social_security_real_core import installed_hooks as installed_hooks
-
-
-@pytest.fixture
-def branch_aware_core():
-    physical = real_core.hooks._PHYSICAL["get_known_periods"]
-    if "branch_name" not in inspect.signature(physical).parameters:
-        pytest.skip("Core master Holder.get_known_periods accepts no branch argument")
 
 
 @pytest.mark.parametrize("public", real_core.COMPONENTS)
@@ -29,7 +21,6 @@ def test_known_periods_without_branch_keeps_reported_sources(public):
     assert {str(known) for known in holder.get_known_periods(None)} == {"2024", "2026"}
 
 
-@pytest.mark.usefixtures("branch_aware_core")
 @pytest.mark.parametrize("public", real_core.COMPONENTS)
 def test_known_periods_lists_only_sources_readable_by_requested_branch(public):
     reported = f"{public}_reported"
@@ -50,7 +41,6 @@ def test_known_periods_lists_only_sources_readable_by_requested_branch(public):
     assert holder.get_known_periods("unrelated") == []
 
 
-@pytest.mark.usefixtures("branch_aware_core")
 def test_known_periods_forwards_branch_to_fallback_check(monkeypatch):
     simulation = real_core.fresh()
     holder = simulation.get_holder(f"{real_core.PUBLIC}_reported")

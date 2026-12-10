@@ -702,6 +702,24 @@ def set_ut_taxpayer_credit_cpi(parameters: ParameterNode, end_year: int) -> None
     _set_annual_index(index, values, end_year)
 
 
+def set_mt_tuition_subtraction_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the Montana tuition subtraction index, MCA 15-30-2120(11).
+
+    For tax year Y, the CPI-U (MCA 15-30-2101(1)) for June of Y - 1; the 2025
+    value, the base for the statutory amounts, is the June 2024 index. So
+    index(Y) / index(2025) is the inflation factor that (11) applies to the
+    15-30-2120(5)(a) caps. An unobserved June is interpolated toward CBO's
+    projections (``get_projected_cpi_u_for_month``).
+    """
+    index = parameters.gov.states.mt.tax.income.subtractions.tuition.cpi
+    cpi_u = parameters.gov.bls.cpi.cpi_u
+    values = {
+        year: get_projected_cpi_u_for_month(cpi_u, instant(f"{year - 1}-06-01"))
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
@@ -1203,9 +1221,12 @@ def get_cms_spousal_impoverishment_multiplier(
 
     The statutory CSRA and MMMNA bases are adjusted by CPI-U growth from
     September 1988 to September before the eligibility year. CMS's annual
-    bulletins round this cumulative percentage to one decimal place before
-    applying it: the 2026 increase is 171.1%, giving a multiplier of 2.711.
-    This cumulative calculation avoids compounding rounded annual increases.
+    bulletins state this cumulative percentage to one decimal place: the 2026
+    increase is 171.1%, giving a multiplier of 2.711. This function serves only
+    the years after the last published standard, and rounds the percentage
+    only when federal.indexing.percentage_rounding_interval is positive (it is
+    0). This cumulative calculation avoids compounding rounded annual
+    increases.
 
     Published not-seasonally-adjusted Septembers take precedence. Beyond the
     last publication, the model's projected CPI-U growth is applied to that
@@ -3110,5 +3131,11 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # the tax-year CPI projection extension above so projected windows are
     # available.
     set_ut_taxpayer_credit_cpi(parameters, end_year=END_YEAR)
+
+    # The Montana tuition subtraction index under MCA 15-30-2120(11) (CPI-U
+    # for June of the previous tax year over June 2024), which the caps follow
+    # from their 2025 amounts in base mode. Must run after the CPI-U extension
+    # above so projected Junes are available.
+    set_mt_tuition_subtraction_cpi(parameters, end_year=END_YEAR)
 
     return parameters

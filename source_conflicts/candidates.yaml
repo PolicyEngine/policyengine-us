@@ -561,6 +561,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
   state: unreviewed
   note: 'PE-US follows the administrative code: Alabama''s age limit is 19 from 2014 with no student condition,
     and the file''s comment records the S25 conflict (age_limit.yaml). Verify overlapping effective dates and any
@@ -5406,8 +5407,9 @@ candidates:
     plan, or any child under 19 under its manual?
   sources:
   - kind: plan
-    citation: SPA KS 14-0002-MM1, S25 student-option election
-    url: null
+    citation: Kansas approved state plan S25 (KS-14-0021-MM1, effective 12/01/2014; unchanged from KS 14-0002-MM1),
+      student option checked
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0021.pdf#page=4
   - kind: manual
     citation: KFMAM § 02100
     url: https://khap.kdhe.ks.gov/kfmam/main.asp?tier1=02000&tier2=02100
@@ -5422,10 +5424,436 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
   state: unreviewed
   note: 'PE-US follows the manual: Kansas''s age limit is 19 from 2014 and its student option is off, and the age-limit
     comment records the S25 student-option election (age_limit.yaml, student_option.yaml). Verify applicable versions
     of the state-plan/manual conflict, for which no statute is supplied.'
+- id: us-ga:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Georgia's parent and caretaker relative group, as the DFCS manual
+    reads, or under 18, as the approved state plan indicates?
+  sources:
+  - kind: plan
+    citation: Georgia approved state plan S25 (GA-13-0020-MM1), effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual, section 2255, Age (Family Medicaid)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2255/
+  readings:
+    statute: No statute or state regulation is supplied; S25 covers the parents and caretaker relatives of dependent
+      children under 18 and leaves the option for 18-year-old full-time students unchecked.
+    other: Section 2255 of the manual requires "a child in the assistance unit under the age of 19", with no student
+      condition.
+  example: A Georgia parent whose only child is 18 is in the parent group under the manual and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: unreviewed
+  note: 'PolicyEngine follows the manual: Georgia''s age limit is 19 from 2014 and its student option is off (age_limit.yaml,
+    student_option.yaml). The S25 page was read for pull request 11889. Only the current manual was read, and the
+    model applies 19 from 2014.'
+- id: us-hi:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Hawaii's parent and caretaker relative group, as HAR 17-1717-10 reads,
+    or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: regulation
+    citation: HAR 17-1717-10(a), amended 11/10/2016, PDF page 3
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1717-PARENTCARETAKER-RELATIVE-Final-10-31-16-1.pdf#page=3
+  - kind: plan
+    citation: Hawaii approved state plan S25 (HI-13-0007-MM1), approved 09/13/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=14
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; HAR 17-1717-10(a) requires a caretaker "to have primary responsibility for
+      the care and control of a child under age nineteen years with whom the individual is living", with no student
+      condition.
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training".
+  example: A Hawaii parent whose only child is an 18-year-old who has left school is in the parent group under HAR
+    17-1717-10 and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: ruled
+  note: 'From pull request 11889 PolicyEngine sets Hawaii''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
+    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
+    year from 2014.'
+- id: us-il:medicaid-parent-student-option
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does Illinois's parent and caretaker relative group count an 18-year-old full-time high school senior
+    as a dependent child, as 89 Ill. Adm. Code 120.312(d) reads, or only a child under 18, as the approved state
+    plan and the DHS manual read?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.312(d), amended effective July 5, 1983, with 120.32(a) and 120.390(a)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.312
+  - kind: plan
+    citation: Illinois approved state plan S25 (IL-14-0003-MM1), approved 06/03/2016, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-14-0003-MM1.pdf#page=26
+  - kind: manual
+    citation: Illinois DHS Policy Manual PM 03-05-01
+    url: https://www.dhs.state.il.us/page.aspx?Item=13286
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; 120.312(d) reads "To be included in an AFDC-MANG case as a dependent child,
+      a child must be under age 18 or age 18 and a full time high school senior (or equivalent level) and will finish
+      school before reaching age 19." Section 120.32(a), the parent group, covers "A caretaker relative (see Section
+      120.390)", and 120.390(a) builds the assistance unit from eligible children.
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and leaves the option for
+      18-year-old full-time students unchecked. PM 03-05-01 reads "A dependent child is defined as a child less
+      than 18 years old. For example, a parent whose only child is 18 years old would not qualify for the FamilyCare
+      program as a parent/caretaker relative."
+  example: An Illinois parent whose only child is an 18-year-old full-time high school senior is in the parent group
+    under 120.312(d) and moves to the adult group under S25 and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: ruled
+  note: 'Ruled 2026-12-09 by the project lead: the student option stays off, because S25 and the current manual
+    for the group agree and the older rule addresses AFDC-related cases. PolicyEngine follows S25 and the manual:
+    Illinois''s student option is off. The state elects the 42 CFR 435.4 option through its state plan, and 120.312(d)
+    was last amended in 1983 for AFDC cases with no grant.'
+- id: us-ky:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Kentucky's parent and caretaker relative group, as 907 KAR 20:001
+    and the DCBS manual read, or under 18, as the approved state plan indicates?
+  sources:
+  - kind: regulation
+    citation: 907 KAR 20:001, Section 1(17) and (19), effective 03/10/2022
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/001/
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual Volume IVB, MS 1050 and MS 1070, revised 07/01/2024, PDF pages 8 and
+      13
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=13
+  - kind: plan
+    citation: Kentucky approved state plan S25 (KY-13-0008-MM1), approved 11/18/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=14
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; 907 KAR 20:001, Section 1(19)(b), counts as a child a person who "Has not attained
+      the age of nineteen (19) years in accordance with 42 U.S.C. 1396a(l)(1)(D)", and Section 1(17) defines a caretaker
+      relative as a listed relative "Who is the caregiver of a child". MS 1070 reads "This category includes individuals
+      who are either the parents of, or a relative providing care for, a child under the age of 19."
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and leaves the option for
+      18-year-old full-time students unchecked.
+  example: A Kentucky parent whose only child is 18 is in the parent group under 907 KAR 20:001 and the manual and
+    is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: 'PolicyEngine follows S25: Kentucky''s age limit is 18 and its student option is off, so no 18-year-old
+    counts. Only the current regulation and manual were read, and the model applies the same reading to every year
+    from 2014. The plain age is open. The project lead''s provisional pick, of 2026-12-09, is 19, pending confirmation
+    of the cutoff in the regular caretaker group; MS 1070, paragraph C, is the manual''s Parents and Caretaker Relatives
+    category.'
+- id: us-ma:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Massachusetts's parent and caretaker relative group, as 130 CMR 505.002
+    reads, or under 18 with 18-year-old full-time students added, as the state plan page approved in 2014 elects?
+  sources:
+  - kind: regulation
+    citation: 130 CMR 505.002(C)(1), revised 02/13/2026
+    url: https://www.mass.gov/doc/130-cmr-505000-masshealth-coverage-types-6/download
+  - kind: plan
+    citation: Massachusetts state plan S25 as approved in 2014 (MA-13-0024-MM1), approved 03/27/2014, effective
+      01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=12
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; 130 CMR 505.002(C)(1) reads "A parent or caretaker relative of a child younger
+      than 19 years old is eligible for MassHealth Standard coverage if" the listed conditions are met, with no
+      student condition.
+    other: The S25 approved in 2014 covers the parents and caretaker relatives of dependent children under 18 and
+      checks the option for 18-year-olds who "are full-time students in a secondary school or the equivalent level
+      of vocational or technical training". A later page replaced it between 12/12/2019 and 06/01/2023 and was not
+      found, so its election is unread.
+  example: A Massachusetts parent whose only child is an 18-year-old who has left school is in the parent group
+    under 130 CMR 505.002 and is not under the 2014 page.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: unreviewed
+  note: 'PolicyEngine follows the regulation: Massachusetts''s age limit is 19 from 2014 and its student option
+    is off because the higher age makes it moot (age_limit.yaml, student_option.yaml). The page in force was searched
+    for under pull request 11889 and not found. Only the current regulation was read, and the model applies 19 from
+    2014.'
+- id: us-md:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 21 for Maryland's parent and caretaker relative group, as COMAR 10.09.24.02
+    reads, or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: regulation
+    citation: COMAR 10.09.24.02B(10)(a) and B(13)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.02
+  - kind: plan
+    citation: Maryland approved state plan S25 (MD-18-0005), approved 03/15/2019, effective 07/01/2018
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-18-0005.pdf#page=14
+  - kind: guidance
+    citation: Guide to Maryland Medical Assistance Coverage Groups, April 2025, PDF pages 3 and 6
+    url: https://health.maryland.gov/mmcp/Coverage%20Groups/coverage-group-guide.pdf#page=6
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; COMAR 10.09.24.02B(10)(a) reads "“Caretaker relative” means a parent or other
+      person related by blood, marriage, or adoption and living with and caring for an unmarried child younger than
+      21 years old who is deprived of parental support", and B(13) reads "“Child” means an unmarried person younger
+      than 21 years old."
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training", and eliminates the deprivation requirement. The coverage group guide describes the parent group
+      as "parents or primary caretakers" with no age.
+  example: A Maryland parent whose only child is 19 or 20, or is an 18-year-old who has left school, is a caretaker
+    relative under COMAR 10.09.24.02 and is not in the parent group under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: 'From pull request 11889 PolicyEngine sets Maryland''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age is open. The project lead holds the wider age until COMAR''s general under-21
+    definition is reconciled with the group''s approved election. Only the current texts were read, and the model
+    applies the same reading to every year from 2014. 42 CFR 435.4 ends the dependent child definition at an 18-year-old
+    full-time student, and the COMAR definition still requires deprivation, which the page approved in 2019 eliminates.'
+- id: us-mn:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Minnesota's parent and caretaker relative group, as Minn. Stat. 256B.055
+    reads, or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256B.055, subdivision 3a
+    url: https://www.revisor.mn.gov/statutes/cite/256B.055
+  - kind: manual
+    citation: Minnesota Health Care Programs Eligibility Policy Manual 2.2.2.1, published 06/03/2026
+    url: https://hcopub.dhs.state.mn.us/epm/2_2_2_1.htm
+  - kind: plan
+    citation: Minnesota approved state plan S25 (MN-13-0027-MM1), approved 12/27/2013, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM1.pdf#page=12
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: Subdivision 3a reads "Medical assistance may be paid for a person who is a child under the age of 19;
+      the parent or stepparent of a child under the age of 19, including a pregnant woman; or a caretaker relative
+      of a child under the age of 19." The manual reads "Living with a child younger than age 19".
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training".
+  example: A Minnesota parent whose only child is an 18-year-old who has left school is in the parent group under
+    subdivision 3a and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: ruled
+  note: 'From pull request 11889 PolicyEngine sets Minnesota''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
+    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
+    year from 2014.'
+- id: us-mt:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Montana's parent and caretaker relative group, as ARM 37.82.701 and
+    the Family Medicaid Manual read, or under 18 with 18-year-old full-time students added, as the approved state
+    plan elects?
+  sources:
+  - kind: regulation
+    citation: ARM 37.82.701(1)(k)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-R-37-82-701
+  - kind: manual
+    citation: Montana Family Medicaid Manual FMA 201-1, effective 07/01/2016
+    url: https://www.dphhs.mt.gov/assets/hcsd/mamanual/FMA201.1.pdf
+  - kind: plan
+    citation: Montana approved state plan S25 (MT-17-0010), approved 05/22/2017, effective 07/01/2017
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-17-0010.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: No statute is supplied; ARM 37.82.701(1)(k) covers caretaker relatives "who have in their care an individual
+      under age 19", and FMA 201-1 reads "An eligible child is a child under age 19 who is within the 5th degree
+      of kinship of the caretaker relative".
+    other: S25 covers the parents and caretaker relatives of dependent children under 18 and checks the option for
+      18-year-olds who "are full-time students in a secondary school or the equivalent level of vocational or technical
+      training". MT-13-0042-MM, effective 01/01/2014, and MT-15-0025 carry the same election.
+  example: A Montana parent whose only child is an 18-year-old who has left school is in the parent group under
+    ARM 37.82.701 and is not under S25.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: ruled
+  note: 'From pull request 11889 PolicyEngine sets Montana''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age follows the state text, 19, in a separate change that has not been made yet,
+    so the code still holds 18. Only the current texts were read, and the model applies the same reading to every
+    year from 2014.'
+- id: us-nv:medicaid-parent-dependent-child-age
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is a dependent child under 19 for Nevada's parent and caretaker relative group, as the Medical Assistance
+    Manual reads, or under 18 with 18-year-old full-time students added, as the approved state plan elects?
+  sources:
+  - kind: plan
+    citation: Nevada approved state plan S25 (NV-15-0002-MM1), approved 05/07/2015, effective 01/01/2015
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (1)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: manual
+    citation: Nevada Medical Assistance Manual A-200, November 2024, PDF page 3
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/A-200_Definitions_and_Acronyms_Nov_24_ADA.pdf#page=3
+  - kind: manual
+    citation: Nevada Medical Assistance Manual B-110, MTL 05/25 (April 2025), PDF page 2
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-100_MAGI_Medical_Categories_Mar_17.pdf#page=2
+  - kind: form
+    citation: Transmittal form CMS-179 for NV-15-0002-MM1, box 10, PDF page 3
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=3
+  readings:
+    statute: No statute or state regulation is supplied; S25 covers the parents and caretaker relatives of dependent
+      children under 18 and checks the option for 18-year-olds who "are full-time students in a secondary school
+      or the equivalent level of vocational or technical training".
+    other: Manual A-200 reads "Dependent Child/Children - a child or dependent child up to the age of 19. A dependent
+      child is used in determining relationship and eligibility for the parent/caretaker group." Manual B-110, the
+      group's own section, covers "A relative of a dependent child" and sets no age. The amendment's transmittal
+      form reads "Removed the first option under 'Parents and Other Caretaker Relatives' regarding the requirement
+      for the child(ren) to be enrolled in school full-time", yet the approved page shows the option checked.
+  example: A Nevada parent whose only child is an 18-year-old who has left school is in the parent group under Manual
+    A-200 and is not under S25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/age_limit.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: 'From pull request 11889 PolicyEngine sets Nevada''s student option to true, as S25 elects it, and keeps
+    the age limit at 18, so an 18-year-old full-time student counts and an 18-year-old who is not a student does
+    not. An 18-year-old full-time student counts under either text. Ruled 2026-12-09 by the project lead: the student
+    option follows S25. The plain age is open. The project lead''s provisional pick is 19, pending confirmation
+    of the cutoff in the regular caretaker group. A-200''s definition names that group, and B-110 sets no age of
+    its own. Only the current texts were read, and the model applies the same reading to every year from 2014.'
+- id: us-nv:medicaid-caretaker-relative-any-adult
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Is an adult who lives with and cares for an unrelated child, such as a foster child, a caretaker relative
+    for Nevada's parent and caretaker relative group, as the last item of the Medical Assistance Manual's list reads,
+    or only a relative or a relative's domestic partner, as the approved state plan elects?
+  sources:
+  - kind: plan
+    citation: Nevada approved state plan S25 (NV-15-0002-MM1), approved 05/07/2015, effective 01/01/2015
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+  - kind: regulation
+    citation: 42 CFR 435.4, caretaker relative, paragraph (3)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  - kind: manual
+    citation: Nevada Medical Assistance Manual B-110, MTL 05/25 (April 2025), PDF page 2
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-100_MAGI_Medical_Categories_Mar_17.pdf#page=2
+  - kind: manual
+    citation: Nevada Medical Assistance Manual A-200, MTL 10/24 (November 2024), PDF page 2
+    url: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/A-200_Definitions_and_Acronyms_Nov_24_ADA.pdf#page=2
+  readings:
+    statute: No statute or state regulation is supplied; 42 CFR 435.4 paragraph (3) lets a state include "an adult
+      with whom the child is living and who assumes primary responsibility for the dependent child's care", and
+      S25 leaves that option unchecked while checking the domestic partner and other relatives options.
+    other: Manual B-110 covers "A relative of a dependent child by blood, adoption, or marriage with whom the child
+      is living, who assumes primary responsibility for the child's care, and who is one of the following", and
+      the list ends "An adult with whom the child is living and who assumes primary responsibility for the dependent
+      child's care." Manual A-200, MTL 10/24 (November 2024), defines a caretaker relative with the same lead-in
+      and no such item.
+  example: A Nevada adult who lives with and cares for an unrelated 8-year-old foster child is a caretaker under
+    the last item of Manual B-110's list and is not a caretaker relative under S25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/caretaker_relative/any_adult_option.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11889
+  state: open
+  note: 'PolicyEngine follows S25: Nevada''s any-adult option is off, as on main before pull request 11889, which
+    read the manual. The project lead''s general rule of 2026-12-09 takes a state''s election from its approved
+    plan and records the state''s own text beside it; no ruling names this item. The manual''s lead-in limits the
+    list to relatives by blood, adoption or marriage, and its definitions chapter omits the item, so the item may
+    add no one. Only the current manual was read, and the model applies the same reading to every year from 2014.'
 - id: us-ks:snap-crop-share-farm-rent-classification
   program: snap
   years:
@@ -6144,6 +6572,47 @@ candidates:
   state: unreviewed
   note: PE-US applies the floor to the guideline ma_liheap_fpg already lags, rounded to cents, with the strict "less
     than" (ma_liheap_income_eligible.py).
+- id: us-ma:medicaid-abd-income-standard-round-up
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Is MassHealth's monthly income standard for aged and disabled people at 100 percent of the poverty line 1/12
+    of the annual guideline rounded up to the next whole dollar, as 130 CMR 520.009(B) directs, or 1/12 of the guideline
+    to the cent, the cap of 42 U.S.C. 1396a(m)(2)(A)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
+  - kind: regulation
+    citation: 130 CMR 520.009(B)
+    url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19
+  readings:
+    statute: 'The income level "may not exceed a percentage (not more than 100 percent) of the official poverty line ...
+      applicable to a family of the size involved". Read to the cent, the monthly standard at a 100 percent share is
+      1/12 of the annual guideline, $1,304.17 for one person in 2025.'
+    other: '130 CMR 520.009(B) has the MassHealth agency "(1) Divide the annual federal poverty level income standard as
+      it appears in the Federal Register by 12. (2) Multiply the unrounded monthly income standard by the applicable
+      federal poverty level percentage. (3) Round up to the next whole dollar to arrive at the monthly income standards."
+      The standard for one person in 2025 is $1,305.'
+  example: In 2025, a single person aged 70 in Massachusetts with $1,304.50 of countable income a month ($15,654 a
+    year) is within the regulation's $1,305 standard and over 1/12 of the $15,650 guideline ($1,304.17).
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_up.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11890
+  state: open
+  note: 'PE-US follows the regulation: Massachusetts is true in rounds_monthly_limit_up.yaml, the one state at a 100
+    percent share that rounds up. Pick of 2026-12-09: accept the written round-up rule to model MassHealth as
+    administered, and record the federal-cap question for this exception. The question stays open. Following the statute
+    to the cent would set Massachusetts to false in that file. The chart-only states at a 100 percent share are ruled
+    in us:medicaid-abd-monthly-limit-whole-dollar-rounding. Pinning case: the 2025 one-person case in
+    medicaid_optional_senior_or_disabled_income_limit.yaml, where Massachusetts gets $15,660 and the eight chart-only
+    states $15,650.'
 - id: us-ma:pfml-cap-swap-effective-date
   program: paid-family-medical-leave
   years:
@@ -8517,6 +8986,101 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual from October 1, 2025; verify the checklist's meaning and the manual's administrative-code
     status.
+- id: us-mt:529-joint-cap-single-contributor
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a Montana joint return subtract up to the $9,000 joint cap when only one spouse contributes from
+    separate funds, as MCA 15-30-2120(5)(a) and the Form 2 instructions say, or only when both spouses contribute or
+    the contributions come from joint funds, as the Department's family education savings account page says?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(5)(a)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: statute
+    citation: HB 845, 2025 Mont. Laws ch. 734, sections 1 and 5 (enrolled bill, PDF pages 5 and 7)
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=5
+  - kind: instructions
+    citation: 2025 Montana Form 2 instructions, line 16, PDF page 26
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
+  - kind: guidance
+    citation: Montana Department of Revenue, Family Education Savings Account page, Montana Income Tax Deduction
+    url: https://revenue.mt.gov/taxes/individual-income-tax/family-education-savings-account
+  readings:
+    statute: '(5)(a) as HB 845 amended it: "Married taxpayers who file a joint return are entitled to a reduction, not
+      in excess of $9,000, for their contributions to the accounts." HB 845 struck the earlier rule that each spouse
+      is entitled to a reduction of up to $3,000 and the spouses'' election to treat half of the total as made by each
+      spouse, and it applies to tax years beginning after December 31, 2024 (section 5). The 2025 Form 2
+      instructions, line 16, print "up to $4,500 ($9,000 if married filing jointly)" with no condition.'
+    other: 'The Department''s page says HB 845 "increased the maximum deduction to $4,500 ($9,000 for joint filers if
+      both contribute or the contributions come from joint funds)", and gives "$4,600 ($9,200 for joint filers if both
+      contribute or the contributions come from joint funds)" for 2026.'
+  example: A 2025 joint couple with $100,000 of wages, where one spouse contributes $9,000 from separate funds,
+    subtracts $9,000 under the statute and $4,500 under the Department page's condition. Montana tax is $3,004.10
+    against $3,269.60, a difference of $265.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/tuition/mt_tuition_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/tuition/joint_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11802
+  state: ruled
+  note: The statute sets the joint cap with no condition on who contributes or from which funds, and the Form 2
+    instructions agree, so the statute-first rule applies. PolicyEngine caps the spouses' combined contributions on a
+    joint return at the joint cap. The model also has no input for whether contributions come from joint funds, so it
+    could not apply the Department page's condition in full. The YAML case "Joint return where one spouse
+    contributes the full joint cap in 2025" in mt_tuition_subtraction.yaml pins the statutory reading.
+- id: us-mt:529-pre-2025-spousal-split-election
+  program: income-tax
+  years:
+    from: 2017
+    to: 2024
+    type: tax
+  question: Before HB 845, does a Montana joint return subtract up to $6,000 when only one spouse contributes, because
+    the spouses may elect to treat half of their total contributions as made by each spouse, or only $3,000, as the
+    2024 Form 2 instructions limit the $6,000 to returns where both spouses separately make deposits?
+  sources:
+  - kind: statute
+    citation: Former MCA 15-30-2110(11)(a), 2017
+    url: https://leg.mt.gov/bills/2017/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html
+  - kind: statute
+    citation: HB 845, 2025 Mont. Laws ch. 734, section 1, struck text of 15-30-2120(5)(a) (enrolled bill, PDF page 5)
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=5
+  - kind: instructions
+    citation: 2024 Montana Form 2 instructions, line 18, PDF page 27
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27
+  - kind: instructions
+    citation: 2023 Montana Form 2 instructions, line 17, PDF page 31
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=31
+  readings:
+    statute: 'Former 15-30-2110(11)(a) (2017) and 15-30-2120(5)(a) before HB 845: "In the case of married taxpayers,
+      each spouse is entitled to a reduction, not in excess of $3,000, for the spouses'' contributions to the accounts.
+      Spouses may jointly elect to treat half of the total contributions made by the spouses as being made by each
+      spouse." With the election, each spouse is treated as contributing half of the total, so a joint return
+      subtracts the smaller of the total and $6,000. HB 845 strikes the election sentence for tax years beginning
+      after December 31, 2024.'
+    other: 'The 2024 Form 2 instructions, line 18: "Eligible taxpayers can deduct up to $3,000 ($6,000 if married
+      filing jointly and both spouses separately make deposits)". The 2017, 2022 and 2023 instructions say "both you
+      and your spouse can exclude up to $3,000 for contributions that you made" and do not mention the election.'
+  example: A 2024 joint couple with $100,000 of wages, where one spouse contributes $6,000, subtracts $6,000 under
+    the statute and $3,000 under the 2024 instructions. Montana tax is $3,331.20 against $3,508.20, a difference of
+    $177.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/tuition/mt_tuition_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/tuition/joint_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11802
+  state: ruled
+  note: The statute gives the spouses the election, and the instructions add a condition the statute does not have,
+    so the statute-first rule applies. PolicyEngine gives a joint return the smaller of the spouses' combined
+    contributions and the $6,000 joint cap from 2017 through 2024, the result of the election. The 2019 code
+    has the same sentence in 15-30-2110(11)(a). The YAML case "Before HB 845 the spousal election lets one spouse's
+    contributions reach twice the individual cap in 2024" in mt_tuition_subtraction.yaml pins the statutory
+    reading. Separate returns still cap each spouse on that spouse's own contributions.
 - id: us-mt:abd-spouse-deeming-threshold
   program: medicaid
   years:
@@ -10400,6 +10964,58 @@ candidates:
     coverage is state-funded. N.J.A.C. 10:79 governs the NJ FamilyCare-Children's Program under N.J.S.A. 30:4D and
     P.L.1997, c.272, so its citizenship rule reaches children at Medicaid and CHIP income levels. Both chapters were
     read as published through 57 N.J.R. (June 16, 2025).
+- id: us-me:medicaid-noncitizen-children-chip-band
+  program: medicaid
+  years:
+    from: 2022
+    to: 2023
+    type: calendar
+  question: Does Maine's state-funded coverage of noncitizen children under 21 reach a child whose family income is in the
+    separate children's health insurance program band, or only a child who would be eligible for Medicaid?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. 3174-FFF, subsection 1, enacted by P.L. 2021, c. 398, part DDD, section 1
+    url: https://legislature.maine.gov/statutes/22/title22sec3174-FFF-1.html
+  - kind: manual
+    citation: MaineCare Eligibility Manual, 10-144 C.M.R. chapter 332, part 3, section 2.1(V)(A), as amended effective October
+      1, 2026
+    url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+  - kind: guidance
+    citation: Maine Office of MaineCare Services, provider bulletin of July 1, 2022, New MaineCare Coverage for Federally
+      Non-Qualified Children Under 21 and Pregnant People
+    url: https://www.maine.gov/dhhs/oms/providers/provider-bulletins/new-mainecare-coverage-federally-non-qualified-children-under-21-and-pregnant-people-2022
+  readings:
+    statute: Subsection 1 makes eligible "a child under 21 years of age who would be eligible for assistance under the federal
+      Medicaid program under Title XIX of the federal Social Security Act but for the person's immigration status". Its next
+      sentence directs the State to fund "state-funded medical assistance through the MaineCare program and the children's
+      health insurance program" "for noncitizen individuals who reside in the State and are ineligible for coverage due to
+      federal restrictions relating to immigration status in the federal Medicaid program and the children's health insurance
+      program".
+    other: The manual covers "individuals under the age of 21 who would be eligible for assistance under federal Medicaid
+      programs listed in Section 2.1(I)-(IV) of this part, but for their noncitizen status". The bulletin says the Department
+      established MaineCare eligibility groups for "children under 21 years of age who would be otherwise eligible for federal
+      Medicaid benefits but are not eligible due to their immigration status". Neither names the children's health insurance
+      program for children.
+  example: In 2023 an undocumented 12-year-old in a Maine family of four with income at 191% of the poverty guideline is above
+    the Medicaid limit for the child's age (162%) and inside the separate children's health insurance program band (213%).
+    PE-US passes the child on the CHIP immigration test and gives the coverage no federal match, which follows the statute's
+    funding sentence. Under its eligibility sentence, the manual and the bulletin the child would not be covered.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/regardless_of_immigration_status/child_age_limit.yaml
+    - policyengine_us/variables/gov/hhs/chip/chip_federal_share.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11893
+  state: ruled
+  note: 'Ruled 2026-12-09 for the statute''s funding sentence by the project lead for the Medicaid fixes: the 2023 children''s
+    health insurance program band stays open, with state-only funding. The statute provides the assistance through both MaineCare
+    and the children''s health insurance program for residents excluded because of immigration status. PE-US sets Maine''s
+    child_age_limit to 21 from 2022-07-01. Both is_medicaid_immigration_status_eligible.py and is_chip_immigration_status_eligible.py
+    read it, and chip_federal_share.py gives no federal share to a child in the CHIP child category who fails the federal
+    immigration test. The question affects model year 2023 only: Maine''s separate band in gov.hhs.chip.child.income_limit
+    ends on 2023-03-28. chip_federal_share.yaml Case 10 and is_chip_immigration_status_eligible.yaml Cases 26 to 28 hold this
+    reading. A 2022 edition of the manual was not found.'
 - id: us-nj:school-meals-income-limit-carryforward
   program: school-meals
   years:
@@ -12038,6 +12654,56 @@ candidates:
   note: PE-US applies no resource test to winter heating or summer cooling (ok_liheap_eligible.py,
     ok_liheap_cooling_eligible.py), and the heating comment records that the September 15, 2026 amendment removed
     both provisions. Verify agency practice while the rules were in force.
+- id: us-ok:medicaid-abd-income-at-schedule-vi-standard
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Is an aged, blind or disabled Oklahoman whose countable income equals the OKDHS Appendix C-1, Schedule VI
+    standard eligible for full Medicaid, as OAC 317:35-7-40(1) and the schedule's heading read, or ineligible, as OAC
+    317:35-7-38(b) reads?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(1)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_B
+  - kind: regulation
+    citation: OAC 317:35-7-40(1)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/eligibility-as-qualified-medicare-beneficiary-plus.html
+  - kind: regulation
+    citation: OAC 317:35-7-38(a)(5) and (b)
+    url: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/medical-services/determination-of-eligibility-for-medical-services/financial-eligibility-of-categorically-needy-individuals-related.html
+  - kind: manual
+    citation: OKDHS Appendix C-1, Schedule VI (edition 7/1/2026)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=2
+  readings:
+    statute: 'Section 1396a(m)(1)(B) describes people "whose income ... does not exceed an income level established by
+      the State". OAC 317:35-7-40(1) (revised 09-14-20) says income and resources "do not exceed the standard as shown on
+      OKDHS Appendix C-1, Schedule VI" and that total countable income "must be equal to or less than the QMBP standards";
+      the version revised 05-11-01 said "do not exceed the standards". Schedule VI is headed "Monthly countable income and
+      resources must be equal to or less than the following income". Income equal to the standard qualifies.'
+    other: 'OAC 317:35-7-38(b) (revised 7-11-05): "Individuals whose income and resources are at or above the SSP
+      standard but less than the standards on OKDHS Appendix C-1, Schedule VI. are considered categorically needy." Income
+      equal to the standard does not qualify. Subsection (a)(5) of the same section refers to subsection (b) for the
+      Qualified Medicare Beneficiary Plus group and describes the test as whether income and resources "are within
+      standards on OKDHS Appendix C-1, Schedule VI."'
+  example: In 2026, a married couple, both aged 67, with $21,880 of Social Security has $21,640 a year of countable
+    income after the $20 disregard, equal to the model's limit (1/12 of the guideline, $1,803.33 a month). The first
+    reading covers both spouses and the second covers neither.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/requires_income_below_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_optional_senior_or_disabled_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11890
+  state: ruled
+  note: 'PE-US keeps Oklahoma false in requires_income_below_limit.yaml, so income equal to the limit qualifies. Ruled
+    2026-12-09: 317:35-7-40 is the specific Qualified Medicare Beneficiary Plus eligibility rule, Schedule VI expressly
+    uses an inclusive threshold, and the model already uses that pathway''s budgeting and resource rules, so the
+    "less than" of 317:35-7-38(b) does not set the comparison. The readings differ only when income equals the standard.
+    Pinning case: "Threshold case, Oklahoma couple with countable income exactly at the 2026 couple limit is eligible."
+    in is_optional_senior_or_disabled_income_eligible.yaml.'
 - id: us-ok:ssp-ineligible-child-allocation
   program: ssi-state-supplement
   years:
@@ -17868,6 +18534,65 @@ candidates:
     Massachusetts, Maryland, Michigan, Nebraska, Vermont and Wisconsin in medically needy. The stricter result arises
     only in a narrow band, for example a spouse''s income between $473 and $497 a month against poverty-level
     standards. Ruled by the project lead, 2026-11-10: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6812820779'
+- id: us:medicaid-abd-monthly-limit-whole-dollar-rounding
+  program: medicaid
+  years:
+    from: 2018
+    to: 2026
+    type: calendar
+  question: Where a state sets its Medicaid income level for aged, blind and disabled people at 100 percent of the
+    poverty line, the cap of 42 U.S.C. 1396a(m)(2)(A), and has no written rounding rule, is the monthly limit 1/12 of
+    the annual guideline to the cent, or the whole-dollar standard the state publishes, which is above that amount
+    when it is rounded up or to the nearest dollar?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(m)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
+  - kind: manual
+    citation: AHCCCS Eligibility Policy Manual MA615, SSI-MAO Standards, 100% of FPL
+    url: https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_600_Income_Eligibility/MA0615.htm
+  - kind: manual
+    citation: Pennsylvania DHS Medical Assistance Eligibility Handbook, 319 Appendix A, Income and Resource Limits for
+      Healthy Horizons, 100% of the Federal Poverty Guidelines
+    url: null
+  readings:
+    statute: 'The income level "may not exceed a percentage (not more than 100 percent) of the official poverty line ...
+      applicable to a family of the size involved". At a 100 percent share the monthly limit is 1/12 of the annual
+      guideline to the cent. A standard rounded up to the whole dollar is up to 99 cents a month above it, and one
+      rounded to the nearest dollar is above it whenever the cents reach 50.'
+    other: 'Arizona''s MA615 prints $1,305.00 for one person from February 2025, and Pennsylvania''s 319 Appendix A
+      prints $1,305.00 from January 2025, where 1/12 of $15,650 is $1,304.17. DC (from 2025), Hawaii (from 2025), Indiana,
+      Maine, Nebraska, North Carolina, Oklahoma (2020 and from 2024), South Carolina and Utah also publish a rounded-up
+      standard at a 100 percent share, as California did in 2020. DC (2023 and 2024), Hawaii (through 2024), Illinois
+      (through 2024) and Oklahoma (2021 to 2023) published it to the nearest dollar. None of them has a written
+      rounding rule.'
+  example: In 2025, a single aged person in Arizona with $1,304.50 of countable income a month ($15,654 a year) is
+    within the $1,305.00 standard that MA615 prints and over 1/12 of the $15,650 guideline ($1,304.17).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_up.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_to_nearest.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_down.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11890
+  state: ruled
+  note: 'PE-US keeps these states false in rounds_monthly_limit_up.yaml and rounds_monthly_limit_to_nearest.yaml, so
+    their limit is the share of the annual guideline to the cent. Ruled 2026-12-09: the exact cap is the default where a
+    published standard is the only basis for a higher amount. The comment in rounds_monthly_limit_down.yaml records what
+    each state publishes and the years checked. Outside this entry: New Jersey rounds down by regulation (ruled entry
+    us-nj:medicaid-abd-income-limit-rounding); Massachusetts rounds up by regulation at a 100 percent share (candidate
+    us-ma:medicaid-abd-income-standard-round-up, open). Read as not reached by the ruling, and following the published
+    dollars: Virginia (80 percent) and Florida (88 percent), whose standards are under the cap; California from December
+    2020, where Welfare and Institutions Code 14005.40(c) sets the level at 100 percent and disregards income up to 138
+    percent under 42 U.S.C. 1396a(r)(2); and Illinois from 2025, whose Workers'' Action Guide drops the cents, which is
+    within the cap. DC''s page for the public dropped the cents in 2022; it is not an instruction to eligibility workers
+    and the limit keeps the cents in every year. Missouri''s standard for blind people is at 100 percent and rounds up
+    under us-mo:medicaid-published-dollar-limit-rounding; pull request 11890 does not change it. Pinning cases in
+    medicaid_optional_senior_or_disabled_income_limit.yaml: the 2025 one-person case for AZ, IN, ME, NC, NE, PA, SC and
+    UT, the Illinois case (2021) and the California case (2020). Pennsylvania''s handbook is served only over http, at
+    http://services.dpw.state.pa.us/oimpolicymanuals/ma/319_Healthy_Horizons/319_Appendix_A.htm.'
 - id: us:medicaid-adult-group-child-coverage-requirement
   program: medicaid
   years:
@@ -20984,20 +21709,32 @@ candidates:
   years:
     from: 1990
     type: calendar
-  question: For federal spousal impoverishment standards indexed under 42 U.S.C. section 1396r-5(g) for service years after 1989 (including 2020, 2026, and 2027), do the direct statutory BLS September-to-September CPI-U formula values without extra-statutory 0.1% intermediate percentage rounding ($25,718.76/$128,593.82/$3,214.85 in 2020; $32,534.22/$162,671.12/$4,066.78 in 2026; $33,750.25/$168,751.25/$4,218.78 in 2027) or CMS Informational Bulletin figures applying 0.1% intermediate rounding ($25,728/$128,640/$3,216.00 in 2020; $32,532/$162,660/$4,066.50 in 2026; $33,744/$168,720/$4,218.00 in 2027) govern?
+  question: For the federal spousal impoverishment standards indexed under 42 U.S.C. section 1396r-5(g) for calendar years after 1989 (including 2020, 2026, and 2027), do the amounts from the direct ratio of the BLS September CPI-U to the September 1988 index, with no intermediate rounding of the percentage ($25,718.76/$128,593.82/$3,214.85 in 2020; $32,534.22/$162,671.12/$4,066.78 in 2026; $33,750.25/$168,751.25/$4,218.78 in 2027), or the CMS Informational Bulletin amounts, which apply a cumulative percentage stated to one-tenth of a percentage point ($25,728/$128,640/$3,216.00 in 2020; $32,532/$162,660/$4,066.50 in 2026; $33,744/$168,720/$4,218.00 in 2027), govern?
   sources:
   - kind: statute
-    citation: 42 U.S.C. section 1396r-5(g) (indexing CSRA minimum/maximum and MMMNA maximum by direct BLS CPI-U percentage increase from Sept. 1988 to Sept. of preceding year without intermediate rounding)
-    url: https://uscode.house.gov/us/usc/119-120/t42/s1396r-5/
+    citation: 42 U.S.C. section 1396r-5(g) (the $1,500 MMMNA cap in (d)(3)(C) and the $12,000 and $60,000 CSRA amounts in (f)(2)(A) are "increased by the same percentage as the percentage increase" in the CPI-U for all urban consumers between September 1988 and the September before the calendar year)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm
   - kind: guidance
-    citation: CMS Informational Bulletins, SSI and Spousal Impoverishment Standards (June 24, 2020, p. 2; April 27, 2026, p. 2; November 24, 2026, p. 3)
+    citation: CMS CMCS Informational Bulletin, Updated 2020 SSI and Spousal Impoverishment Standards (June 24, 2020), p. 2 (CPI increase since September 1988 of 114.4%)
+    url: https://www.medicaid.gov/sites/default/files/Federal-Policy-Guidance/Downloads/cib062420-new.pdf#page=2
+  - kind: guidance
+    citation: CMS CMCS Informational Bulletin, Updated 2026 SSI and Spousal Impoverishment Standards (April 27, 2026), p. 2 (CPI increase since September 1988 of 171.1%)
+    url: https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2
+  - kind: guidance
+    citation: CMS CMCS Informational Bulletin, 2027 SSI, Spousal Impoverishment, and Medicare Savings Program Resource Standards (November 24, 2026), p. 3 (CPI increase since September 1988 of 181.2%)
     url: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook section 18.4.3, Calculate the Community Spouse Asset Share (maximum community spouse asset share of $162,660)
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/18/18.4.htm
+  - kind: manual
+    citation: Wisconsin Medicaid Eligibility Handbook section 39.4.4 (community spouse income allocation maximum of $4,066.50, effective January 1, 2026)
+    url: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm#39.4.4
   readings:
-    statute: 42 U.S.C. section 1396r-5(g) increases the $12,000 minimum CSRA, $60,000 maximum CSRA, and $1,500 maximum MMMNA by the exact BLS CPI-U (CUUR0000SA0) ratio between September 1988 (119.8) and September of the preceding year without extra-statutory intermediate percentage rounding; rounding final dollar amounts to cents yields $25,718.76/$128,593.82/$3,214.85 in 2020 (256.759 / 119.8), $32,534.22/$162,671.12/$4,066.78 in 2026 (324.800 / 119.8), and $33,750.25/$168,751.25/$4,218.78 in 2027 (336.940 / 119.8), and the same direct unrounded ratio applies to projected years 2028+.
-    other: CMS Informational Bulletins round the cumulative CPI-U percentage increase to one-tenth of a percentage point (0.1%) before multiplying statutory bases (and published 181.2% for 2027 despite 181.252...%), yielding $25,728/$128,640/$3,216.00 (2020), $32,532/$162,660/$4,066.50 (2026), and $33,744.00/$168,720.00/$4,218.00 (2027).
-  example: For a 2026 initial couple in Arizona, Tennessee, or New Mexico with a $400,000 onset snapshot and $164,665 combined countable resources ($2,000 own + $162,665 community spouse), direct 42 U.S.C. section 1396r-5(g) yields a $162,671.12 CSRA cap (limit $164,671.12 -> eligible, while $164,675 fails), whereas CMS's 0.1%-rounded bulletin yields $162,660 (limit $164,660 -> ineligible); similarly, in 2027 direct statute yields $33,750.25/$168,751.25/$4,218.78 vs CMS $33,744/$168,720/$4,218.00, and in 2020 direct statute yields $25,718.76/$128,593.82 vs CMS $25,728/$128,640.
+    statute: 42 U.S.C. section 1396r-5(g) increases the $12,000 minimum CSRA, $60,000 maximum CSRA, and $1,500 maximum MMMNA by the same percentage as the increase in the BLS CPI-U (CUUR0000SA0) from September 1988 (119.8) to September of the preceding year. Read as the exact index ratio, with no intermediate rounding of the percentage and the final amounts rounded to cents, it yields $25,718.76/$128,593.82/$3,214.85 in 2020 (256.759 / 119.8), $32,534.22/$162,671.12/$4,066.78 in 2026 (324.800 / 119.8), and $33,750.25/$168,751.25/$4,218.78 in 2027 (336.940 / 119.8); the same ratio gives the amounts for years CMS has not published.
+    other: CMS Informational Bulletins state the cumulative CPI increase since September 1988 to one-tenth of a percentage point (114.4% for 2020, 171.1% for 2026, and 181.2% for 2027, where the September index ratios give 114.32%, 171.12%, and 181.25%) and publish amounts equal to the statutory bases increased by that stated percentage, $25,728/$128,640/$3,216.00 (2020), $32,532/$162,660/$4,066.50 (2026), and $33,744/$168,720/$4,218.00 (2027). The stated percentage is not always the ratio rounded to the nearest tenth, since 114.4% for 2020 is above 114.3% and 181.2% for 2027 is below 181.3%.
+  example: For a 2026 initial couple in Arizona, Tennessee, or New Mexico with a $400,000 onset snapshot and $164,665 combined countable resources ($2,000 own + $162,665 community spouse), the direct ratio yields a $162,671.12 CSRA cap (limit $164,671.12 -> eligible, while $164,675 fails), whereas the CMS bulletin yields $162,660 (limit $164,660 -> ineligible); similarly, in 2027 the direct ratio yields $33,750.25/$168,751.25/$4,218.78 vs CMS $33,744/$168,720/$4,218.00, and in 2020 the direct ratio yields $25,718.76/$128,593.82 vs CMS $25,728/$128,640.
   pe_us:
-    follows: statute
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/minimum.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/maximum.yaml
@@ -21006,8 +21743,9 @@ candidates:
     - policyengine_us/parameters/uprating_extensions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
+    - https://github.com/PolicyEngine/policyengine-us/pull/12027
   state: ruled
-  note: Direct statutory 42 U.S.C. section 1396r-5(g) BLS September CPI-U indexing from September 1988 (119.8) without extra-statutory 0.1% intermediate percentage rounding governs uniformly across all post-1989 service years (1990-2027+, including 2020 $25,718.76/$128,593.82, 2026 $32,534.22/$162,671.12/$4,066.78, and 2027 $33,750.25/$168,751.25/$4,218.78) over CMS Informational Bulletins' 0.1%-rounded schedules.
+  note: PolicyEngine uses the published federal standards for 1990 through 2027 and projects later years from the statutory CPI-U ratio until CMS publishes their standards. Section 1396r-5(g) increases the amounts "by the same percentage as the percentage increase" in the CPI-U and does not say to what precision that percentage is computed. The text and the canons do not settle that, so under the repository's source-conflict rule the model follows the administering agency's reading, the standards CMS publishes, which state manuals apply (Wisconsin MEH sections 18.4.3 and 39.4.4 use the $162,660 and $4,066.50 maximums for 2026). PR 11754 used the direct ratio for every year; PR 12027 uses the published amounts for each year they exist.
 - id: us-az:medicaid-ltss-imd-age-21-continuation-exception
   program: medicaid-ltss
   years:
@@ -23792,6 +24530,146 @@ candidates:
     in the gross amount and the manual counts them. Interest and dividends from a resource excluded under 42 U.S.C.
     1382b(a) can stay countable, and the inputs do not identify those resources. Only the 2026 texts were read, and
     the formula applies the same reading to every year it runs.
+- id: us-md:tca-child-support-sanction-full-unit
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: From July 2021, does a Maryland Temporary Cash Assistance recipient who does not cooperate with child
+    support requirements without good cause lose 25% of the entire grant, or does the entire assistance unit become
+    ineligible?
+  sources:
+  - kind: statute
+    citation: Md. Code, Human Services § 5-312(e)(2) (Chapter 457 of 2020, effective July 1, 2021)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-312&enactments=false
+  - kind: regulation
+    citation: COMAR 07.03.03.10 D and 07.03.03.19 B(1)
+    url: https://dsd.maryland.gov/regulations/Pages/07.03.03.10.aspx
+  - kind: manual
+    citation: Maryland TCA Manual, Section 1004 (rev. November 2022)
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/1000-Non-Compliance/1004%20Child%20Support%20Sanctions%20rev%2011.22.doc
+  - kind: guidance
+    citation: FIA Action Transmittal 21-19 (amended December 14, 2021), page 4
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2021/21-19%20AT%20-%20Amended%20TCA%20Sanction%20(HB1313).pdf#page=4
+  readings:
+    statute: '"The local department shall impose a 25% reduction of the entire grant amount if an adult member or
+      minor parent is found to be in noncompliance without adequate reason or good cause with child support
+      requirements."'
+    other: COMAR 07.03.03.10 D still says noncooperation without good cause or adequate reason "shall result in
+      ineligibility of the entire assistance unit", and 07.03.03.19 B(1) makes the entire unit ineligible for an
+      adult's noncompliance. The TCA Manual and FIA Action Transmittal 21-19 apply the 25% reduction.
+  example: In January 2024 a noncooperating recipient with a $575 grant receives $431.25 under the statute and $0
+    under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/in_effect.yaml
+    - policyengine_us/parameters/gov/states/md/tca/child_support/sanction/rate.yaml
+    - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_eligible.py
+    - policyengine_us/variables/gov/states/md/tca/child_support/md_tca_child_support_sanction_rate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11750
+  state: unreviewed
+  note: The regulation predates Chapter 457 of 2020 and has not been amended. The administering agency applies the
+    statute. Before July 2021 the model makes the entire unit ineligible, as the regulation provides.
+- id: us-ia:health-insurance-deduction-retirement-add-backs
+  program: income-tax
+  years:
+    from: 2023
+    to: 2023
+    type: tax
+  question: For the 2023 health insurance deduction income test, does Iowa add back the Social Security benefits and military retirement pay it subtracts, or only Iowa reportable Social Security and the Schedule 1 line 7 pension exclusion that the 2023 worksheet lists?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.7(18)(b)(1)
+    url: https://www.legis.iowa.gov/docs/code/422.7.pdf#page=6
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, Health Insurance Taxable Income Worksheet, lines 2d-2e
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=71
+  readings:
+    statute: Subsection 18(b)(1) adds back "any amount of pensions or other retirement income received from any source which is not taxable under this subchapter, including but not limited to amounts deductible under subsections 8, 19, 20, and 21." Subsection 8 subtracts Social Security benefits taxable under section 86, and subsection 20 subtracts military retirement pay.
+    other: The 2023 worksheet adds back Iowa reportable Social Security (a 50% computation) on line 2d and only Schedule 1 line 7 pensions on line 2e. The 2024 and 2025 worksheets add back federal Form 1040 line 6b and Schedule 1 lines 4 and 7, which covers the subsections the statute names but not Social Security benefits that are not federally taxable.
+  example: A single filer aged 70 in 2023 with $70,000 of wages and $40,000 of Social Security has $34,000 of taxable benefits. The statute's test income is $104,000, so no deduction; the worksheet's is $90,000, so the deduction applies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ia/tax/income/subtractions/health_insurance/income_add_backs.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11765
+  state: unreviewed
+  note: PolicyEngine adds back taxable Social Security, military retirement pay and the pension exclusion in every year from 2023. The statute's "including but not limited to" could also reach Social Security benefits that are not federally taxable; PolicyEngine takes the Department's narrower reading from the 2024 and 2025 worksheets and adds back only the federally taxable amount. The example's outcome is the same under either reading.
+- id: us-ia:health-insurance-deduction-itemizer-2023
+  program: income-tax
+  years:
+    from: 2023
+    to: 2023
+    type: tax
+  question: For 2023, does an itemizer subtract the share of health insurance premiums on federal Schedule A line 1 that the 7.5% medical expense floor disallowed, or nothing for premiums reported on Schedule A line 1?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.7(18)(a)
+    url: https://www.legis.iowa.gov/docs/code/2023/422.7.pdf#page=6
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, Schedule 1, line 15
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=71
+  readings:
+    statute: Subsection 18(a) subtracts premiums "to the extent not otherwise deducted in computing federal taxable income." Premiums that the 7.5% floor disallowed were not deducted, so an itemizer subtracts that share. The 2024 and 2025 instructions compute it with a ratio of premiums to total Schedule A line 1 medical expenses.
+    other: 'The 2023 instructions direct: "Do not include any amount of health insurance that was used as a deduction in the computation of federal taxable income, this includes amounts reported on federal 1040, Schedule A, line 1." They give no ratio method, so an itemizer who reports premiums on Schedule A line 1 subtracts nothing.'
+  example: A single filer aged 65 in 2023 with $26,000 of wages reports $10,000 of medical expenses on Schedule A line 1, of which $8,000 are premiums. The 7.5% floor disallows $1,950. The statute's reading subtracts $1,950 x $8,000 / $10,000 = $1,560; the 2023 instructions' reading subtracts $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/subtractions/ia_health_insurance_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11765
+  state: unreviewed
+  note: The 2024 instructions (pages 68-69) and 2025 instructions (pages 72-73) use the ratio method and give $1,560 for the same household.
+- id: us:medicaid-waiver-payments-section-131-exclusion
+  program: income-tax
+  years:
+    from: 2014
+    type: tax
+  question: Are qualified Medicaid waiver payments, including California In-Home Supportive Services pay, for caring for a person who lives in the provider's home excludable from gross income as difficulty of care payments under IRC section 131?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 131(b) and (c), as the Tax Court read them in Feigh v. Commissioner, 152 T.C. No. 15 (2019)
+    url: https://www.law.cornell.edu/uscode/text/26/131
+  - kind: guidance
+    citation: IRS Notice 2014-7, 2014-4 I.R.B. 445
+    url: https://www.irs.gov/pub/irs-drop/n-14-07.pdf
+  - kind: guidance
+    citation: IRS Action on Decision 2020-02 (Feigh v. Commissioner), pages 1 and 2
+    url: https://www.irs.gov/pub/irs-aod/aod-2020-02.pdf#page=1
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(2)(A)(i), earned income
+    url: https://www.law.cornell.edu/uscode/text/26/32#c_2_A_i
+  - kind: statute
+    citation: 26 U.S.C. 24(d)(1)(B)(i), earned income for the refundable child tax credit
+    url: https://www.law.cornell.edu/uscode/text/26/24#d_1_B_i
+  - kind: guidance
+    citation: 'IRS, Certain Medicaid Waiver Payments May Be Excludable From Income, Q&A 4, 9 and 18'
+    url: https://www.irs.gov/individuals/certain-medicaid-waiver-payments-may-be-excludable-from-income
+  - kind: guidance
+    citation: 'California Franchise Tax Board, In-Home Supportive Services'
+    url: https://www.ftb.ca.gov/file/personal/income-types/in-home-support-services.html
+  readings:
+    statute: Section 131 excludes payments to a foster care provider for caring for a qualified foster individual placed in the provider's home. In Feigh the Tax Court held that Medicaid waiver payments for the care of the taxpayers' own disabled adult children in their home "are not excludable from income under I.R.C. section 131" (AOD 2020-02, page 1), so the pay is taxable wages. If the pay were excluded, the statute would not count it as earned income, since IRC 32(c)(2)(A)(i) counts employee compensation "only if such amounts are includible in gross income for the taxable year", and IRC 24(d)(1)(B)(i) uses earned income "which is taken into account in computing taxable income".
+    other: Notice 2014-7 treats qualified Medicaid waiver payments to a provider who lives with the care recipient as difficulty of care payments excludable under section 131, whether or not the recipient is related to the provider. The IRS acquiesced in Feigh "in result only" and keeps allowing the exclusion under the Notice (AOD 2020-02, page 2). California follows the federal treatment through federal AGI, and the FTB lets filers elect separately whether the pay counts as CalEITC earned income (FTB 3514 lines 13-14). The IRS lets filers elect to count the excluded pay as earned income for the EITC and the additional child tax credit (Q&A 9), which IRC 32(c)(2)(A)(i) and 24(d)(1)(B)(i) would not allow for pay left out of gross income.
+  example: In tax year 2024, a single filer in Texas with $20,000 of live-in Medicaid waiver pay and one child has $0 of AGI under the Notice and $20,000 under the section 131 reading in Feigh. Under the Notice without the earned income election, the filer gets no EITC or refundable child tax credit; with it, $4,213 and $1,700.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/household/income/person/misc/qualified_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/irs_gross_income.py
+    - policyengine_us/variables/gov/irs/credits/earned_income/eitc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/credits/ctc/refundable/actc_excluded_medicaid_waiver_payments.py
+    - policyengine_us/variables/gov/irs/income/adjusted_earnings.py
+    - policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc_excluded_medicaid_waiver_payments.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11788
+  state: open
+  note: PolicyEngine follows Notice 2014-7 and excludes the pay from federal gross income, which carries it out of California AGI. The cases at the end of policyengine_us/tests/policy/baseline/gov/irs/credits/earned_income/eitc_earned_income.yaml and policyengine_us/tests/policy/baseline/gov/states/ca/tax/income/credits/earned_income/ca_eitc_earned_income.yaml pin that reading. Left open for the project lead to rule on.
 - id: us-nd:medicaid-medically-needy-parents
   program: medicaid
   years:

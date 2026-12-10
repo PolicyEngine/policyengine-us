@@ -6,4 +6,29 @@ class pell_grant_head_allowances(Variable):
     entity = Person
     unit = USD
     label = "Pell Grant head allowances"
+    documentation = (
+        "Allowances against the total income of a dependent student's "
+        "parents, or of an independent student and spouse, under the Student "
+        "Aid Index formula (line 8 of Formulas A, B and C): income tax paid, "
+        "the payroll tax allowance, the income protection allowance and the "
+        "employment expense allowance. Before the Student Aid Index applies, "
+        "it is an input."
+    )
     definition_period = YEAR
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/20/1087oo#c",
+        "https://www.law.cornell.edu/uscode/text/20/1087pp#b",
+        "https://www.law.cornell.edu/uscode/text/20/1087qq#b",
+        "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=11",
+    )
+
+    def formula(person, period, parameters):
+        if not parameters(period).gov.ed.pell_grant.uses_sai:
+            return 0
+        income_tax = person.tax_unit("pell_grant_head_income_tax_paid", period)
+        payroll_tax = person.tax_unit("pell_grant_head_payroll_tax_allowance", period)
+        ipa = person("pell_grant_head_income_protection_allowance", period)
+        employment_expense = person(
+            "pell_grant_head_employment_expense_allowance", period
+        )
+        return income_tax + payroll_tax + ipa + employment_expense

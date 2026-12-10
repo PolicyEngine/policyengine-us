@@ -1397,7 +1397,7 @@ def test_batch4_round19_az_reform_regressions():
     ):
         assert float(
             sim_nm_iso.calculate("medicaid_ltss_csra", "2027-03")[0]
-        ) == pytest.approx(162_671.12, abs=0.01)
+        ) == pytest.approx(162_660, abs=0.01)
         assert not bool(
             sim_nm_iso.calculate("medicaid_ltss_csra_resource_eligible", "2027-03")[0]
         )
@@ -1528,7 +1528,7 @@ def test_batch4_round19_az_reform_regressions():
     )
     assert float(
         nm_branch.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(162_671.12, abs=0.01)
+    ) == pytest.approx(162_660, abs=0.01)
     del nm_branch
 
     nm_axes_sit = {
@@ -1567,7 +1567,7 @@ def test_batch4_round19_az_reform_regressions():
     sim_axes = _batch4_sim(situation=nm_axes_sit)
     np.testing.assert_allclose(
         sim_axes.calculate("medicaid_ltss_csra", "2027-03"),
-        [162_671.12, 162_671.12, 162_671.12],
+        [162_660, 162_660, 162_660],
         atol=0.01,
     )
     del sim_axes
@@ -1635,7 +1635,7 @@ def test_batch4_round19_az_reform_regressions():
     ):
         assert float(
             sim_nm_2027.calculate("medicaid_ltss_csra", "2027-03")[0]
-        ) == pytest.approx(168_751.25, abs=0.01)
+        ) == pytest.approx(168_720, abs=0.01)
 
 
 def test_batch4_round22_regressions():
@@ -1684,24 +1684,24 @@ def test_batch4_round22_regressions():
     # Warm the cache first BEFORE setting absent 2026-12 on branch.
     assert float(
         nm_base.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(168_751.25, abs=0.01)
+    ) == pytest.approx(168_720, abs=0.01)
     b_parent = nm_base.get_branch("parent_dec")
     del nm_base
     assert float(
         b_parent.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(168_751.25, abs=0.01)
+    ) == pytest.approx(168_720, abs=0.01)
     b_parent.set_input(
         "medicaid_ltss_is_initial_eligibility_determination", "2026-12", [True]
     )
     assert float(
         b_parent.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(162_671.12, abs=0.01)
+    ) == pytest.approx(162_660, abs=0.01)
     # Nested child branch inherits parent branch's 2026-12=True determination.
     b_child = b_parent.get_branch("child_inherits_dec")
     del b_parent
     assert float(
         b_child.calculate("medicaid_ltss_csra", "2027-03")[0]
-    ) == pytest.approx(162_671.12, abs=0.01)
+    ) == pytest.approx(162_660, abs=0.01)
     del b_child
 
     # 1b (Round-22 P1 #1b): Axes sweeping Dec 2026 timing flag from False -> True.
@@ -1751,7 +1751,7 @@ def test_batch4_round22_regressions():
     sim_timing_axes = _batch4_sim(situation=nm_timing_axes_sit)
     np.testing.assert_allclose(
         sim_timing_axes.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_751.25, 162_671.12],
+        [168_720, 162_660],
         atol=0.01,
     )
     del sim_timing_axes
@@ -2000,7 +2000,7 @@ def test_batch4_round23_regressions():
         }
 
     # 1a (Round-23 P1). Two-person Dec axis sweep where only p2 has a Dec input:
-    # p1 swept [0, 1] -> [$168,780, $168,780, $162,660, $168,780].
+    # p1 swept [0, 1] -> [$168,720, $168,720, $162,660, $168,720].
     sit_axis_p2 = _two_nm_people(p2_has_dec=True)
     sit_axis_p2["axes"] = [
         [
@@ -2016,7 +2016,7 @@ def test_batch4_round23_regressions():
     ]
     np.testing.assert_allclose(
         _batch4_sim(situation=sit_axis_p2).calculate("medicaid_ltss_csra", "2027-03"),
-        [168_751.25, 168_751.25, 162_671.12, 168_751.25],
+        [168_720, 168_720, 162_660, 168_720],
         atol=0.01,
     )
 
@@ -2028,23 +2028,23 @@ def test_batch4_round23_regressions():
         _batch4_sim(situation=sit_axis_neither).calculate(
             "medicaid_ltss_csra", "2027-03"
         ),
-        [168_751.25, 168_751.25, 162_671.12, 168_751.25],
+        [168_720, 168_720, 162_660, 168_720],
         atol=0.01,
     )
 
     # 1c (Round-23 P1). Warm branch writing [True, False] (same inherited values as parent)
-    # must immediately invalidate cached $168,780 -> [$162,660, $168,780] and stay consistent
+    # must immediately invalidate cached $168,720 -> [$162,660, $168,720] and stay consistent
     # after drop_computed_arrays().
     sim_warm = _batch4_sim(situation=_two_nm_people(p2_has_dec=True))
     np.testing.assert_allclose(
         sim_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_751.25, 168_751.25],
+        [168_720, 168_720],
         atol=0.01,
     )
     b_warm = sim_warm.get_branch("explicit_same_vals")
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [168_751.25, 168_751.25],
+        [168_720, 168_720],
         atol=0.01,
     )
     b_warm.set_input(
@@ -2052,13 +2052,13 @@ def test_batch4_round23_regressions():
     )
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [162_671.12, 168_751.25],
+        [162_660, 168_720],
         atol=0.01,
     )
     b_warm.drop_computed_arrays()
     np.testing.assert_allclose(
         b_warm.calculate("medicaid_ltss_csra", "2027-03"),
-        [162_671.12, 168_751.25],
+        [162_660, 168_720],
         atol=0.01,
     )
 
@@ -2175,8 +2175,8 @@ def test_batch4_round24_regressions():
                         "2027-01": 2_000,
                     },
                     "medicaid_ltss_community_spouse_countable_resources": {
-                        "2026-12": 168_751.25,
-                        "2027-01": 168_751.25,
+                        "2026-12": 168_720,
+                        "2027-01": 168_720,
                     },
                 },
                 "b": {
@@ -2208,8 +2208,8 @@ def test_batch4_round24_regressions():
                         "2027-01": 2_000,
                     },
                     "medicaid_ltss_community_spouse_countable_resources": {
-                        "2026-12": 162_671.12,
-                        "2027-01": 162_671.12,
+                        "2026-12": 162_660,
+                        "2027-01": 162_660,
                     },
                 },
             },
@@ -2226,7 +2226,7 @@ def test_batch4_round24_regressions():
     child_nm = sim_nm.get_branch("child_nm_iso")
     assert float(
         child_nm.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_751.25, abs=0.01)
+    ) == pytest.approx(168_720, abs=0.01)
     assert bool(
         child_nm.calculate("medicaid_ltss_csra_resource_eligible", "2027-01")[0]
     )
@@ -2236,7 +2236,7 @@ def test_batch4_round24_regressions():
     child_nm.drop_computed_arrays()
     assert float(
         child_nm.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_751.25, abs=0.01)
+    ) == pytest.approx(168_720, abs=0.01)
     assert bool(
         child_nm.calculate("medicaid_ltss_csra_resource_eligible", "2027-01")[0]
     )
@@ -2317,9 +2317,9 @@ def test_batch4_round24_regressions():
         )
         csra_2027 = sim_tup.calculate("medicaid_ltss_csra", "2027-01")
         # Axis point 1 has a=True in Dec 2026 -> $162,660 persists in Jan 2027;
-        # b never had Dec True -> $168,780 in Jan 2027.
-        assert float(csra_2027[2]) == pytest.approx(162_671.12, abs=0.01)
-        assert float(csra_2027[3]) == pytest.approx(168_751.25, abs=0.01)
+        # b never had Dec True -> $168,720 in Jan 2027.
+        assert float(csra_2027[2]) == pytest.approx(162_660, abs=0.01)
+        assert float(csra_2027[3]) == pytest.approx(168_720, abs=0.01)
 
     # 3. AZ TaxUnit -> Person -> Household chain excludes full $200/mo -> $2,980 passes.
     class AzTuPersonHhReform(Reform):
@@ -2566,8 +2566,8 @@ def test_batch4_round25_regressions():
         sb_np = SimulationBuilder().build_from_entities(system, sit_np_ax)
         csra_2027 = sb_np.calculate("medicaid_ltss_csra", "2027-01")
         # Axes expands [swept(False), other, swept(True), other] -> index 2 is swept(True) = $162,660.
-        assert float(csra_2027[2]) == pytest.approx(162_671.12, abs=0.01)
-        expected_other = 162_671.12 if second_has_dec else 168_751.25
+        assert float(csra_2027[2]) == pytest.approx(162_660, abs=0.01)
+        expected_other = 162_660 if second_has_dec else 168_720
         assert float(csra_2027[1]) == pytest.approx(expected_other, abs=0.01)
         assert float(csra_2027[3]) == pytest.approx(expected_other, abs=0.01)
 
@@ -2607,21 +2607,21 @@ def test_batch4_round25_regressions():
     )
     assert float(
         base_branch_sim.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(168_751.25, abs=0.01)
+    ) == pytest.approx(168_720, abs=0.01)
     branch_sim = base_branch_sim.get_branch("explicit_dec")
     branch_sim.set_input(
         "medicaid_ltss_is_initial_eligibility_determination", "2026-12", [True]
     )
     assert float(
         branch_sim.calculate("medicaid_ltss_csra", "2027-01")[0]
-    ) == pytest.approx(162_671.12, abs=0.01)
+    ) == pytest.approx(162_660, abs=0.01)
     with tempfile.TemporaryDirectory() as dump_dir:
         branch_sim.drop_computed_arrays()
         dump_simulation(branch_sim, dump_dir)
         restored = restore_simulation(dump_dir, branch_sim.tax_benefit_system)
         assert float(
             restored.calculate("medicaid_ltss_csra", "2027-01")[0]
-        ) == pytest.approx(162_671.12, abs=0.01)
+        ) == pytest.approx(162_660, abs=0.01)
 
     # 3. AZ top-level ssi_unearned_income reform with defined_for + adds still excludes interest ($2,980 passes).
     class AzDefinedForSsiReform(Reform):
@@ -2876,7 +2876,7 @@ def test_batch4_round26_regressions(tmp_path):
     )
     assert float(
         core_branch.calculate("medicaid_ltss_csra", "2026-01")[0]
-    ) == pytest.approx(157_913.69, abs=0.01)
+    ) == pytest.approx(157_920, abs=0.01)
     dump_dir = tmp_path / "core_branch_dump"
     core_branch.drop_computed_arrays()
     dump_simulation(core_branch, str(dump_dir))
@@ -2885,7 +2885,7 @@ def test_batch4_round26_regressions(tmp_path):
     restored.delete_arrays("medicaid_ltss_csra")
     assert float(
         restored.calculate("medicaid_ltss_csra", "2026-01")[0]
-    ) == pytest.approx(157_913.69, abs=0.01)
+    ) == pytest.approx(157_920, abs=0.01)
 
     # 3. AZ January-only monthly wrapper ($120 in Jan OR explicit $120 override directly on wrapper in Feb) + $35,760 annual pension = $2,990/mo -> False.
     class AzJanMonthlyPaymentReform(Reform):
@@ -3754,7 +3754,7 @@ def test_batch4_round33_regressions():
                         "2026-01": False,
                         "2026-02": False,
                     },
-                    "tn_medicaid_ltss_declined_csrma": {"2026-01": 32_534.222},
+                    "tn_medicaid_ltss_declined_csrma": {"2026-01": 32_532.002},
                     "medicaid_ltss_csra": {"2026-02": 100_000},
                     "medicaid_ltss_csra_resources_awaiting_transfer": {
                         "2026-02": 67_468
