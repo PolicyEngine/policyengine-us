@@ -1,3 +1,11 @@
+## [2.201.2] - 2026-12-10
+
+### Fixed
+
+- Count SSI, TANF, child support, veterans benefits and Social Security net of the Medicare premium as District of Columbia LIHEAP income, in place of IRS gross income, and make households with a SNAP, TANF or SSI recipient categorically eligible.
+- Count Washington LIHEAP veterans benefits as income from fiscal year 2027.
+
+
 ## [2.201.1] - 2026-12-10
 
 ### Fixed
