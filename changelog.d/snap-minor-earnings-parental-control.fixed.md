@@ -1,0 +1,1 @@
+Counted the earnings of a school student under 18 for SNAP when no adult lives in their household, since 7 CFR 273.9(c)(7) excludes them only for a student who lives with a parent or under another member's parental control.
