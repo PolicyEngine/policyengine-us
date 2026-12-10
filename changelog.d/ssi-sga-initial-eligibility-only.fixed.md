@@ -1,0 +1,1 @@
+Keep SSI disability status for section 1619(a) continuing recipients who earn above the substantial gainful activity amount, through a new input that defaults to false, and keep that group out of the Montana state supplement, which does not supplement section 1619(a) payments.

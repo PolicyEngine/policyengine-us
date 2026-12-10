@@ -1,0 +1,40 @@
+from policyengine_us.model_api import *
+
+
+class nv_ui_weekly_benefit_amount(Variable):
+    """Nevada UI weekly benefit amount: one twenty-fifth of high quarter
+    wages, not less than $16 and not more than the maximum weekly benefit
+    amount (NRS 612.340(1)). NRS 612.200 defines the weekly benefit amount as
+    the benefit for one week of total unemployment, and NRS 612.350(2)
+    computes that benefit to the next lower multiple of $1, so the amount is
+    rounded down to a whole dollar.
+
+    NRS 612.340(2) applies each maximum to benefit years beginning July 1
+    through the following June 30, and the parameter dates each maximum at its
+    true July 1 effective date. This YEAR variable reads the maximum in force
+    on January 1 of the period, which is the one for benefit years beginning
+    January 1 through June 30 of that year; a July change applies from the
+    next year's run. A 2026 run caps the weekly benefit amount at $631 (the
+    maximum effective July 1, 2025), even for a benefit year beginning
+    July 5, 2026, which the law pays up to $657; the July 2026 maximum of $657
+    applies from 2027 runs. The earliest maximum stored is the one effective
+    July 1, 2024, so periods before 2025 are unsupported.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Nevada UI weekly benefit amount"
+    unit = USD
+    definition_period = YEAR
+    defined_for = "nv_ui_monetarily_eligible"
+    reference = (
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec200",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec350",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.nv.detr.unemployment_insurance.wba
+        high_quarter_wages = max_(person("nv_ui_high_quarter_wages", period), 0)
+        unrounded_amount = high_quarter_wages / p.divisor
+        return min_(max_(np.floor(unrounded_amount), p.min_amount), p.max_amount)

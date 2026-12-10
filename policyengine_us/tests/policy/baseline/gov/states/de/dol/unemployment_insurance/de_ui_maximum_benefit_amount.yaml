@@ -1,0 +1,90 @@
+# Delaware UI maximum benefit amount (MBA), 19 Del. C. § 3313(o):
+# lesser of 26 x the weekly benefit amount (WBA) or 50% of base-period wages
+# (BPW), rounded down to the next whole dollar.
+
+- name: Case 1, 26 times the weekly benefit amount binds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+  output:
+    # WBA = floor(9,200 / 46) = 200.
+    # min(26 x 200 = 5,200, 0.5 x 15,000 = 7,500) = 5,200.
+    de_ui_maximum_benefit_amount: 5_200
+
+- name: Case 2, half of base-period wages binds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 9_200
+  output:
+    # WBA = 200 (36 x 200 = 7,200 <= 9,200).
+    # min(5,200, 0.5 x 9,200 = 4,600) = 4,600.
+    de_ui_maximum_benefit_amount: 4_600
+
+- name: Case 3, half of base-period wages rounded down to a whole dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 9_201
+  output:
+    # WBA = 200; min(5,200, 0.5 x 9,201 = 4,600.50) = 4,600.50 -> floor = 4,600.
+    de_ui_maximum_benefit_amount: 4_600
+
+- name: Case 4, maximum weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 16_000
+    de_ui_second_high_quarter_wages: 15_500
+    de_ui_base_period_wages: 60_000
+  output:
+    # WBA = 450; min(26 x 450 = 11,700, 0.5 x 60,000 = 30,000) = 11,700.
+    de_ui_maximum_benefit_amount: 11_700
+
+- name: Case 5, minimum weekly benefit amount and minimum base-period wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 220
+    de_ui_base_period_wages: 720
+  output:
+    # WBA = 20; min(26 x 20 = 520, 0.5 x 720 = 360) = 360.
+    de_ui_maximum_benefit_amount: 360
+
+- name: Case 6, reduced weekly benefit amount after a $180 shortfall.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    # Below the two-quarter total, to isolate the § 3315(6)a. reduction.
+    de_ui_base_period_wages: 7_020
+  output:
+    # WBA = 200 - 5 = 195; min(26 x 195 = 5,070, 0.5 x 7,020 = 3,510) = 3,510.
+    de_ui_maximum_benefit_amount: 3_510
+
+- name: Case 7, monetarily ineligible claimant has no maximum benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 219
+    de_ui_base_period_wages: 719
+  output:
+    # Ineligible (719 < 720) -> WBA = 0; min(26 x 0, 359.50) = 0.
+    de_ui_maximum_benefit_amount: 0
