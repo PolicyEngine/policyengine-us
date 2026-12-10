@@ -1,0 +1,22 @@
+# § 51-1-4(B)(2): subtract earnings above one-fifth of the WBA.
+- name: Earnings at disregard do not reduce benefit
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_000
+    nm_ui_gross_weekly_earnings: 24.60
+    state_code: NM
+  output:
+    # WBA $123; disregard .2 * 123 = $24.60; payable = $123.
+    nm_ui_weekly_payable: 123
+
+- name: Earnings above disregard reduce benefit dollar for dollar
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_000
+    nm_ui_gross_weekly_earnings: 100
+    state_code: NM
+  output:
+    # $123 - ($100 - $24.60) = $47.60.
+    nm_ui_weekly_payable: 47.60

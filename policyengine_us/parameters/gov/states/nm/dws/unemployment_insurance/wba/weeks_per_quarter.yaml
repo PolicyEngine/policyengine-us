@@ -1,0 +1,12 @@
+description: New Mexico uses this number of weeks to convert high-quarter wages to average weekly wages under the Unemployment Insurance program.
+values:
+  2009-11-04: 13
+metadata:
+  unit: week
+  period: year
+  label: New Mexico UI weeks per quarter
+  reference:
+    - title: NMSA 1978 § 51-1-4(B)(1)
+      href: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=8
+    - title: New Mexico DWS Your Unemployment Insurance claimant handbook
+      href: https://www.dws.nm.gov/Portals/0/DM/UI/Unemployment_Insurance_Handbook.pdf#page=6

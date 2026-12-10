@@ -1,0 +1,22 @@
+# § 51-1-4(E): lesser of 26 weekly amounts including dependency or 60% BPW.
+- name: Twenty-six-week branch binds
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_000
+    nm_ui_base_period_wages: 20_000
+    state_code: NM
+  output:
+    # min(26 * $123, .60 * $20,000) = min($3,198, $12,000).
+    nm_ui_maximum_benefit_amount: 3_198
+
+- name: Base-period wage branch binds and rounds down
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_000
+    nm_ui_base_period_wages: 5_001
+    state_code: NM
+  output:
+    # min($3,198, .60 * $5,001 = $3,000.60), rounded down = $3,000.
+    nm_ui_maximum_benefit_amount: 3_000

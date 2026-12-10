@@ -1,0 +1,12 @@
+description: New Mexico requires this many unpaid waiting weeks under the Unemployment Insurance program.
+values:
+  2003-01-01: 1
+metadata:
+  unit: week
+  period: year
+  label: New Mexico UI waiting weeks
+  reference:
+    - title: NMSA 1978 § 51-1-5(A)(4) #page 14-15
+      href: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=14
+    - title: 11.3.300.301 NMAC
+      href: https://nmonesource.com/nmos/nmac/en/18046/1/document.do#page=267

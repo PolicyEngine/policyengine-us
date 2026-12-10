@@ -1,0 +1,26 @@
+# NMSA 1978 §§ 51-1-4(B)(1), 51-1-5(A)(5): wages in at least two quarters.
+- name: Just below the two-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    nm_ui_monetarily_eligible: false
+
+- name: At the two-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    nm_ui_monetarily_eligible: true

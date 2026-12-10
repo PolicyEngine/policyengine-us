@@ -1,0 +1,54 @@
+# § 51-1-4(C)-(D): $25 per child under 18, at most two, capped at 50% WBA.
+- name: Two qualifying dependent children receive fifty dollars
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 3_000
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
+      child2:
+        age: 17
+        is_tax_unit_dependent: true
+      child3:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3]
+    households:
+      household:
+        members: [claimant, child1, child2, child3]
+        state_code: NM
+  output:
+    people:
+      claimant:
+        # min(2, 2) * $25 = $50; less than 50% of $123.
+        nm_ui_dependent_allowance: 50
+
+- name: Half-WBA cap is rounded down
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: NM
+  output:
+    people:
+      claimant:
+        # min($25, 50% * $116) = $25.
+        nm_ui_dependent_allowance: 25
