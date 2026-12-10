@@ -2946,6 +2946,35 @@ candidates:
   note: The statutory dependent definition controls the actual-claim wording in the confirmed 2021, 2022 and 2025
     instructions. The same statutory definition applies in 2026. The federal exception for claiming one's own
     dependents does not remove the claimant's dependent status. Either eligible spouse may claim for the couple.
+- id: us-dc:ui-weekly-benefit-rounding
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: When high-quarter wages divided by 26 is not a whole dollar, does the District round the weekly benefit amount up, as D.C. Code § 51-107(b)(1) says, or down, as § 51-107(h) says and DOES's published threshold implies?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(b)(1) and (h)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Law 21-160 § 2112(b)(2) (rewrote § 51-107(b), applicable October 1, 2016)
+    url: https://code.dccouncil.gov/us/dc/council/laws/21-160
+  - kind: guidance
+    citation: DOES, FAQs for Claimants, January 2020 Maximum Weekly Benefit Amount Increase, question 4
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/2020%20New%20Maximum%20Weekly%20Benefit%20Amount%20FAQ%20OPA.pdf#page=1
+  readings:
+    statute: Subsection (b)(1), as rewritten by D.C. Law 21-160 in 2016, sets the weekly benefit at one twenty-sixth of high-quarter wages "computed to the next higher multiple of $1". Subsection (h), in force since October 1, 1983, says that in calculating the weekly benefit amount "all amounts shall be rounded down to the next lower dollar".
+    other: DOES says high-quarter wages "must be $11,544 or higher" to receive the $444 maximum. That is 26 × $444, which fits rounding down; rounding up would give $444 for any high-quarter wages above $11,518. DOL's Comparison of State UI Laws 2023, Table 3-5, lists DC's rounding as "Lower $".
+  example: High-quarter wages of $2,613 (with base-period wages of $3,920) give $100.50. Rounding down gives a $100 weekly benefit and a $2,600 maximum benefit amount; rounding up gives $101 and $2,626.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12121
+  state: ruled
+  note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
