@@ -23,7 +23,7 @@ the cap test lifts the maximum benefit amount.
    the fixture's values. A base period can span two calendar years, so its
    aggregate taxable wages can exceed one year's taxable wage base. The test
    checks for zero payment, not ineligibility: the
-   Missouri and Utah models can stay eligible but pay nothing.
+   Missouri model can stay eligible but pay nothing.
    KNOWN_HIGH_QUARTER_DEFECTS lists the cases that still pay, with the reason.
    Those cases raise KnownPositivePayment and are strict expected failures, so
    fixing one fails the test until its entry is removed, and any other failure
@@ -444,7 +444,7 @@ PROGRAMS_WITHOUT = {
 # Programs that have each input few programs have, or a dependency allowance,
 # which a test reads only where it is found.
 PROGRAMS_WITH = {
-    "weekly_hours": {"ut_ui"},
+    "weekly_hours": set(),
     "base_period_hours": {"or_ui", "wa_ui"},
     "dependents": {"nj_ui"},
     "allowances": set(
@@ -457,13 +457,7 @@ PROGRAMS_WITH = {
 # Benefit variables that gate monetary eligibility other than through
 # defined_for, with the reason. Read the formula before adding one; the
 # behavioural gate test still requires a zero benefit for them.
-ALTERNATIVE_GATES = {
-    "ut_ui": (
-        "ut_ui_weekly_benefit_amount multiplies by ut_ui_monetarily_eligible, "
-        "and ut_ui is the lesser of the weekly payable amount times weeks and "
-        "the weekly benefit amount times duration, so both are zero."
-    ),
-}
+ALTERNATIVE_GATES = {}
 FIXTURE_WAGES = "fixture_wages"
 HIGH_WAGES = "high_wages"
 BOTH = (FIXTURE_WAGES, HIGH_WAGES)
