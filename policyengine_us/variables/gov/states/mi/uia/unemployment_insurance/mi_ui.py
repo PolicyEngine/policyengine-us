@@ -42,5 +42,6 @@ class mi_ui(Variable):
         weekly_payable = person("mi_ui_weekly_payable", period)
         max_weeks = person("mi_ui_max_weeks", period)
         maximum_benefit_amount = person("mi_ui_maximum_benefit_amount", period)
+        # MCL 421.27(c)(4): "balance of weeks of benefit payments is reduced by 1 week"
         weeks_paid = clip(person("weeks_unemployed", period), 0, max_weeks)
         return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
