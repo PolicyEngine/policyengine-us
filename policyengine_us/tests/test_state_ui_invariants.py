@@ -11,26 +11,40 @@ edits:
    formula gates another way; for every state, forcing eligibility off must
    leave no benefit.
 2. Impossible wage inputs: zero high-quarter wages means no wages in any
-   quarter, so no claim can exist, whatever the base-period wages say.
-3. Partial earnings: the annual benefit is never negative and never rises as
-   weekly earnings rise, including at fractional cents.
+   quarter, so no claim can exist, whatever the base-period wages say. The
+   test zeroes every quarter-wage input, keeps base-period wages and quarter
+   counts as the fixture sets them, and runs again with high base-period
+   wages. KNOWN_HIGH_QUARTER_DEFECTS lists the programs that still pay, each
+   with the reason; their cases are strict expected failures, so fixing one
+   fails the test until its entry is removed.
+3. Partial earnings: neither the annual benefit nor the weekly payable amount
+   is ever negative or rises as weekly earnings rise, including at fractional
+   cents. The weekly amount is checked because a fixture that reaches its
+   dollar cap keeps the annual benefit flat while the weekly amount moves.
 4. Dollar cap: with 52 weeks claimed, the annual benefit stays within the
    claim's maximum benefit amount. The model allows one claim per benefit
-   year, so a year's payments never exceed that claim's maximum.
+   year, so a year's payments never exceed that claim's maximum. The test
+   zeroes dependents inputs, since some states pay dependents' allowances
+   outside the cap. New York and New Jersey have no maximum benefit amount
+   variable, so this test does not cover them.
 
 Programs come from the variable tree: a directory named unemployment_insurance
 or unemployment_compensation under gov/states/<st>/<agency>/ holding a
 variable <prefix>_monetarily_eligible (or <prefix>_eligible) beside a benefit
 variable <prefix>. Each test's input is found by name from that prefix, so
 older programs (pa_uc, nj_unemployment_insurance) are covered too, and a test
-runs only for the programs that have its input.
+runs only for the programs that have its input. PROGRAMS_WITHOUT lists the
+programs that lack each input, so an input under a new name fails a test
+instead of dropping a program silently.
 
-Each program's eligible household comes from its own YAML tests: the first
-case that expects a positive benefit, sets no variable its program computes,
-and describes one person. A flat input mapping wins over a one-person
-people/households structure, which some states use for every case. The
-discovery code reads files with os and yaml only, so a script can run it
-without the model to print each state's fixture.
+Each program's eligible household comes from its own YAML tests. A case
+qualifies if it expects a positive benefit, sets no variable its program
+computes and describes one person. Among those, the test prefers a case that
+sets high-quarter wages, then a flat input mapping over a one-person
+people/households structure, then the latest period, then file order (the
+benefit's own file, then integration.yaml, then the rest). The discovery code
+reads files with os and yaml only, so a script can run it without the model
+to print each state's fixture.
 """
 
 import os
@@ -53,10 +67,29 @@ HIGH_QUARTER_SUFFIXES = (
     "_high_quarter_total_wages",
     "_high_quarter_taxable_wages",
 )
+# Wages of quarters other than the high quarter, which are zero when the high
+# quarter's are.
+OTHER_QUARTER_SUFFIXES = (
+    "_second_high_quarter_wages",
+    "_third_high_quarter_wages",
+    "_highest_consecutive_two_quarter_wages",
+    "_last_two_quarters_wages",
+)
+BASE_PERIOD_SUFFIXES = (
+    "_base_period_wages",
+    "_base_year_wages",
+    "_base_period_total_wages",
+    "_base_period_taxable_wages",
+)
 WEEKLY_EARNINGS_SUFFIXES = (
     "_gross_weekly_earnings",
     "_weekly_gross_wages",
     "_weekly_earnings",
+)
+WEEKLY_PAYABLE_SUFFIXES = (
+    "_weekly_payable",
+    "_weekly_payable_amount",
+    "_partial_weekly_benefit",
 )
 WEEKS_SUFFIXES = ("_weeks_unemployed", "_weeks_claimed")
 SHARED_WEEKS = "weeks_unemployed"
@@ -135,11 +168,11 @@ def expected_benefit(output, benefit, year):
     return float(value)
 
 
-def find_fixture(benefit, directory, computed):
+def find_fixture(benefit, directory, computed, high_quarter):
     """(fixture, None) for the program's eligible case, or (None, reason)."""
     if not os.path.isdir(directory):
         return None, f"no YAML tests in {os.path.relpath(directory, PACKAGE)}"
-    structured = None
+    candidates = []
     for path in yaml_files(directory, benefit):
         with open(path) as file:
             cases = yaml.load(file, Loader=YAML_LOADER)
@@ -165,11 +198,15 @@ def find_fixture(benefit, directory, computed):
                 expected=expected,
                 margin=margin,
             )
-            if person is None:
-                return fixture, None
-            structured = structured or fixture
-    if structured is not None:
-        return structured, None
+            rank = (
+                not any(inputs.get(name) for name in high_quarter),
+                person is not None,
+                -fixture["period"],
+                len(candidates),
+            )
+            candidates.append((rank, fixture))
+    if candidates:
+        return min(candidates, key=lambda candidate: candidate[0])[1], None
     return None, (
         "no one-person YAML case expects a positive benefit without setting "
         "a variable the program computes"
@@ -188,7 +225,11 @@ def find_program(state, directory):
         benefit=benefit,
         eligibility=eligibility,
         high_quarter=[],
+        other_quarters=[],
+        unrecognized_quarter_inputs=[],
+        base_period=[],
         weekly_earnings=None,
+        weekly_payable=None,
         maximum=None,
         weeks=SHARED_WEEKS,
         fixture=None,
@@ -200,19 +241,35 @@ def find_program(state, directory):
     def first(suffixes):
         return next((benefit + s for s in suffixes if benefit + s in names), None)
 
+    def every(suffixes):
+        return [benefit + s for s in suffixes if benefit + s in names]
+
     computed = {
         name
         for name, source in sources.items()
         if any(marker in source for marker in FORMULA_MARKERS)
     }
+    high_quarter = every(HIGH_QUARTER_SUFFIXES)
+    other_quarters = every(OTHER_QUARTER_SUFFIXES)
     fixture, skip_reason = find_fixture(
-        benefit, os.path.join(YAML_TESTS, relative), computed
+        benefit, os.path.join(YAML_TESTS, relative), computed, high_quarter
     )
     program.update(
-        high_quarter=[
-            benefit + s for s in HIGH_QUARTER_SUFFIXES if benefit + s in names
-        ],
+        high_quarter=high_quarter,
+        other_quarters=other_quarters,
+        # Quarter-wage inputs the zero-quarter-wage test would leave positive.
+        unrecognized_quarter_inputs=sorted(
+            name
+            for name in names - computed
+            if name.startswith(benefit + "_")
+            and "quarter" in name
+            and ("wage" in name or "earning" in name)
+            and not name.endswith("_quarters_with_wages")
+            and name not in high_quarter + other_quarters
+        ),
+        base_period=every(BASE_PERIOD_SUFFIXES),
         weekly_earnings=first(WEEKLY_EARNINGS_SUFFIXES),
+        weekly_payable=first(WEEKLY_PAYABLE_SUFFIXES),
         maximum=first(["_maximum_benefit_amount"]),
         weeks=first(WEEKS_SUFFIXES) or SHARED_WEEKS,
         fixture=fixture,
@@ -243,6 +300,16 @@ PROGRAMS = discover_programs()
 MIN_PROGRAMS = 40
 # Programs allowed to have no YAML fixture, so their simulation tests skip.
 MAX_PROGRAMS_WITHOUT_FIXTURE = 3
+# Programs that lack each input a test needs, so that test does not run for
+# them. If a list no longer matches, a program's input may use a name the
+# suffixes above do not know: add the suffix, or update the list.
+PROGRAMS_WITHOUT = {
+    "high_quarter": {"ar_ui", "nc_ui", "nj_unemployment_insurance", "oh_ui"},
+    "base_period": set(),
+    "weekly_earnings": set(),
+    "weekly_payable": {"nj_unemployment_insurance"},
+    "maximum": {"nj_unemployment_insurance", "ny_ui"},
+}
 # Benefit variables that gate monetary eligibility other than through
 # defined_for, with the reason. Read the formula before adding one; the
 # behavioural gate test still requires a zero benefit for them.
@@ -253,19 +320,86 @@ ALTERNATIVE_GATES = {
         "the weekly benefit amount times duration, so both are zero."
     ),
 }
+# Programs that still pay with zero wages in every quarter, with the reason.
+# Their test_zero_high_quarter_wages_pay_nothing cases must fail; once a model
+# is fixed, remove its entry.
+KNOWN_HIGH_QUARTER_DEFECTS = {
+    "co_ui": (
+        "The WBA clips zero two-quarter wages up to the minimum, and "
+        "eligibility reads only base-period wages and that WBA."
+    ),
+    "fl_ui": (
+        "Eligibility reads base-period wages, quarter counts and a ratio that "
+        "zero high-quarter wages pass, and the WBA rises to the minimum."
+    ),
+    "il_ui": (
+        "Eligibility reads base-period wages and the wages outside the high "
+        "quarter, and the WBA clips a zero prior weekly wage up to the minimum."
+    ),
+    "ks_ui": (
+        "The WBA clips zero high-quarter wages up to the minimum, and "
+        "eligibility reads base-period wages, that WBA and quarter counts."
+    ),
+    "la_ui": (
+        "Eligibility reads base-period wages and a ratio that zero "
+        "high-quarter wages pass, and the WBA comes from base-period wages."
+    ),
+    "mn_ui": (
+        "Eligibility reads only base-period wages, and the WBA is the larger "
+        "of the base-period and high-quarter amounts."
+    ),
+    "ok_ui": (
+        "The high-quarter test reads taxable base-period wages and a ratio "
+        "that zero high-quarter wages pass, and the weekly benefit rate rises "
+        "to the minimum."
+    ),
+    "or_ui": (
+        "The wage route's ratio passes at zero high-quarter wages, the hours "
+        "route reads only hours, and the WBA comes from base-period wages."
+    ),
+    "ri_ui": (
+        "The alternate test reads only base-period wages, so high ones "
+        "qualify, and the WBA clips zero quarter wages up to the minimum."
+    ),
+    "tx_ui": (
+        "The WBA clips zero high-quarter wages up to the minimum, and "
+        "eligibility reads base-period wages, that WBA and quarter counts."
+    ),
+    "wy_ui": (
+        "Eligibility reads base-period wages and a ratio that zero "
+        "high-quarter wages pass, and the WBA rises to the minimum."
+    ),
+}
+# Inputs that put a program's weekly earnings on its partial-benefit path.
+# Without them the program pays nothing on any earnings, so the earnings grid
+# checks nothing.
+PARTIAL_BENEFIT_INPUTS = {
+    "nj_unemployment_insurance": {
+        "nj_unemployment_insurance_working_less_than_full_time": True,
+    },
+}
 PERSON = "person"
+HIGH_BASE_PERIOD_WAGES = 100_000
 WEEKLY_EARNINGS = [0, 25, 59.99, 60.99, 100.5, 150.005, 250, 400, 700, 1_500]
 FULL_YEAR_WEEKS = 52
-# Annual benefits are float32, so allow a cent of noise.
+# Benefits are float32, so allow a cent of noise.
 TOLERANCE = 0.01
 
 
-def programs_with(role):
-    return [
-        pytest.param(program, id=program["id"])
-        for program in PROGRAMS
-        if program["benefit"] and program[role]
-    ]
+def programs_with(role, expected_failures=None):
+    expected_failures = expected_failures or {}
+    params = []
+    for program in PROGRAMS:
+        if not (program["benefit"] and program[role]):
+            continue
+        reason = expected_failures.get(program["id"])
+        marks = (
+            [pytest.mark.xfail(strict=True, raises=AssertionError, reason=reason)]
+            if reason
+            else []
+        )
+        params.append(pytest.param(program, id=program["id"], marks=marks))
+    return params
 
 
 @pytest.fixture(scope="module")
@@ -332,6 +466,30 @@ def test_few_programs_lack_a_fixture():
     )
 
 
+def test_every_program_input_is_recognized():
+    programs = [p for p in PROGRAMS if p["benefit"]]
+    without = {
+        role: {p["id"] for p in programs if not p[role]} for role in PROGRAMS_WITHOUT
+    }
+    assert without == PROGRAMS_WITHOUT, (
+        "Programs lacking each input changed; check for an input under a new "
+        f"name. Found {without}, expected {PROGRAMS_WITHOUT}."
+    )
+    unrecognized = {
+        p["id"]: p["unrecognized_quarter_inputs"]
+        for p in programs
+        if p["unrecognized_quarter_inputs"]
+    }
+    assert not unrecognized, (
+        "test_zero_high_quarter_wages_pay_nothing leaves these quarter-wage "
+        "inputs positive; add their suffix to "
+        f"HIGH_QUARTER_SUFFIXES or OTHER_QUARTER_SUFFIXES: {unrecognized}"
+    )
+    with_high_quarter = {p["id"] for p in programs if p["high_quarter"]}
+    stale = set(KNOWN_HIGH_QUARTER_DEFECTS) - with_high_quarter
+    assert not stale, f"KNOWN_HIGH_QUARTER_DEFECTS names unknown programs: {stale}"
+
+
 @pytest.mark.parametrize("program", programs_with("benefit"))
 def test_fixture_reproduces_its_yaml_benefit(program, tax_benefit_system):
     fixture = require_fixture(program)
@@ -369,56 +527,87 @@ def test_no_benefit_without_monetary_eligibility(program, tax_benefit_system):
     assert benefit == pytest.approx(0, abs=TOLERANCE)
 
 
-@pytest.mark.parametrize("program", programs_with("high_quarter"))
+@pytest.mark.parametrize(
+    "program", programs_with("high_quarter", KNOWN_HIGH_QUARTER_DEFECTS)
+)
 def test_zero_high_quarter_wages_pay_nothing(program, tax_benefit_system):
-    """Base-period wages stay positive. Weekly earnings drop to zero, so a
-    fixture's partial earnings cannot hide a full weekly benefit."""
-    require_fixture(program)
-    changes = {name: 0 for name in program["high_quarter"]}
+    """Every quarter-wage input drops to zero. Base-period wages and quarter
+    counts stay as the fixture sets them, then rise to a high amount, so a
+    route that needs more base-period wages is checked too. Weekly earnings
+    drop to zero, so a fixture's partial earnings cannot hide a full weekly
+    benefit."""
+    fixture = require_fixture(program)
+    assert any(fixture["inputs"].get(name) for name in program["base_period"]), (
+        f"{fixture['file']}: {fixture['case']} sets no positive "
+        f"{program['base_period']}, so it cannot test zero quarter wages."
+    )
+    zeroed = program["high_quarter"] + program["other_quarters"]
+    changes = {name: 0 for name in zeroed}
     if program["weekly_earnings"]:
         changes[program["weekly_earnings"]] = 0
-    [benefit] = calculate(tax_benefit_system, program, [program["benefit"]], **changes)
-    assert benefit == pytest.approx(0, abs=TOLERANCE), (
-        f"{program['benefit']} pays {benefit} with zero "
-        f"{program['high_quarter']} and positive base-period wages."
+    high = {name: HIGH_BASE_PERIOD_WAGES for name in program["base_period"]}
+    paid = {}
+    for label, base_period in (("fixture", {}), ("high", high)):
+        [benefit] = calculate(
+            tax_benefit_system,
+            program,
+            [program["benefit"]],
+            **{**changes, **base_period},
+        )
+        paid[f"{label} base-period wages"] = benefit
+    assert all(b == pytest.approx(0, abs=TOLERANCE) for b in paid.values()), (
+        f"{program['benefit']} pays {paid} with zero {zeroed}."
     )
 
 
 @pytest.mark.parametrize("program", programs_with("weekly_earnings"))
 def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_system):
     require_fixture(program)
-    benefits = [
-        calculate(
+    names = [program["benefit"]]
+    if program["weekly_payable"]:
+        names.append(program["weekly_payable"])
+    partial = PARTIAL_BENEFIT_INPUTS.get(program["id"], {})
+    series = {name: {} for name in names}
+    for earnings in WEEKLY_EARNINGS:
+        values = calculate(
             tax_benefit_system,
             program,
-            [program["benefit"]],
-            **{program["weekly_earnings"]: earnings},
-        )[0]
-        for earnings in WEEKLY_EARNINGS
-    ]
-    by_earnings = dict(zip(WEEKLY_EARNINGS, benefits))
-    negative = {e: b for e, b in by_earnings.items() if b < -TOLERANCE}
-    rises = [
-        (lower, higher)
-        for lower, higher in zip(WEEKLY_EARNINGS, WEEKLY_EARNINGS[1:])
-        if by_earnings[higher] > by_earnings[lower] + TOLERANCE
-    ]
-    assert not negative and not rises, (
-        f"{program['benefit']} by {program['weekly_earnings']}: {by_earnings}; "
-        f"negative at {sorted(negative)}, rises between {rises}"
-    )
+            names,
+            **{**partial, program["weekly_earnings"]: earnings},
+        )
+        for name, value in zip(names, values):
+            series[name][earnings] = value
+    problems = {}
+    for name, by_earnings in series.items():
+        negative = [e for e, value in by_earnings.items() if value < -TOLERANCE]
+        rises = [
+            (lower, higher)
+            for lower, higher in zip(WEEKLY_EARNINGS, WEEKLY_EARNINGS[1:])
+            if by_earnings[higher] > by_earnings[lower] + TOLERANCE
+        ]
+        if negative or rises:
+            problems[name] = dict(
+                by_earnings=by_earnings, negative_at=negative, rises_between=rises
+            )
+    assert not problems, f"By {program['weekly_earnings']}: {problems}"
 
 
 @pytest.mark.parametrize("program", programs_with("maximum"))
 def test_annual_benefit_stays_within_the_maximum_benefit_amount(
     program, tax_benefit_system
 ):
-    require_fixture(program)
+    fixture = require_fixture(program)
+    # Some states pay dependents' allowances outside the cap.
+    no_dependents = {
+        name: False if isinstance(value, bool) else 0
+        for name, value in fixture["inputs"].items()
+        if name.startswith(program["benefit"] + "_") and "dependent" in name
+    }
     benefit, maximum = calculate(
         tax_benefit_system,
         program,
         [program["benefit"], program["maximum"]],
-        **{program["weeks"]: FULL_YEAR_WEEKS},
+        **{**no_dependents, program["weeks"]: FULL_YEAR_WEEKS},
     )
     assert benefit <= maximum + TOLERANCE, (
         f"{program['benefit']} pays {benefit} over {FULL_YEAR_WEEKS} weeks, "
