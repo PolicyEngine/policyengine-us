@@ -17366,7 +17366,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/wi/dwd/unemployment_insurance/wi_ui_weekly_payable.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12100
   state: ruled
   note: 'PE-US subtracts the exact product under the statute-first rule in CONTRIBUTING.md#source-conflicts: paragraph
     (3)(a) sets the reduction at 67 percent of the remaining amount, and subsection (9) rounds only the resulting
