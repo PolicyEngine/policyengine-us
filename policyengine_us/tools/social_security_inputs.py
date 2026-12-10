@@ -26,6 +26,7 @@ from policyengine_core.data_storage.store_history import (
 )
 from policyengine_core.periods import period as to_period
 from policyengine_core.simulations.simulation import NpEncoder
+from policyengine_us.tools.sc_oss_inputs import preserve_sc_oss_inputs
 
 
 SOCIAL_SECURITY_COMPONENTS = (
@@ -1065,6 +1066,7 @@ def install_social_security_input_compatibility():
             )
             if not getattr(system, "_social_security_input_compatibility", False):
                 return original(first, *args, **kwargs)
+            outermost = not _initial_social_security_ingress.get()
             metadata = None
             if not dataset:
                 input_dict = args[1] if len(args) > 1 else kwargs["input_dict"]
@@ -1073,11 +1075,14 @@ def install_social_security_input_compatibility():
                     input_dict = {
                         k: v for k, v in input_dict.items() if k != _PROVENANCE
                     }
-                    if len(args) > 1:
-                        args = (args[0], input_dict, *args[2:])
-                    else:
-                        kwargs = {**kwargs, "input_dict": input_dict}
-            outermost = not _initial_social_security_ingress.get()
+                if outermost:
+                    input_dict = preserve_sc_oss_inputs(
+                        input_dict, first.default_period
+                    )
+                if len(args) > 1:
+                    args = (args[0], input_dict, *args[2:])
+                else:
+                    kwargs = {**kwargs, "input_dict": input_dict}
             token = _initial_social_security_ingress.set(True)
             writes = _initial_social_security_writes.get()
             if writes is None:

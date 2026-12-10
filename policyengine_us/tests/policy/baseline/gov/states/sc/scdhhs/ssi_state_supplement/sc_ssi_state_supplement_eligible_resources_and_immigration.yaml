@@ -1,0 +1,294 @@
+- name: Exactly 2000 dollars in countable resources
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: {2026: SC}
+    is_in_residential_care_facility: true
+    bank_account_assets: {2026: 2_000}
+    pension_income: {2026: 18_000}
+    ssi: 0
+  output:
+    # MPPM 403.06 includes $2,000 at the limit.
+    # Countable income is $18,000 / 12 - $20 = $1,480.
+    # The supplement is $1,804 - $1,480 = $324.
+    sc_ssi_state_supplement_eligible: true
+    sc_ssi_state_supplement: 324
+
+- name: One dollar over the countable resource ceiling
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: {2026: SC}
+    is_in_residential_care_facility: true
+    bank_account_assets: {2026: 2_001}
+    pension_income: {2026: 18_000}
+    ssi: 0
+  output:
+    # Countable income is $18,000 / 12 - $20 = $1,480.
+    # $2,001 exceeds the $2,000 limit, so the supplement is $0.
+    sc_ssi_state_supplement_eligible: false
+    sc_ssi_state_supplement: 0
+
+- name: Undocumented resident in a community residential care facility
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: {2026: SC}
+    immigration_status: {2026: UNDOCUMENTED}
+    is_in_residential_care_facility: true
+    pension_income: {2026: 17_925.60}
+    ssi: 0
+  output:
+    # Countable income is $17,925.60 / 12 - $20 = $1,473.80.
+    # The applicant fails the citizenship or immigration test, so the supplement is $0.
+    sc_ssi_state_supplement_eligible: false
+    sc_ssi_state_supplement: 0
+
+- name: Exactly 2000 dollars split across liquid assets
+  period: 2026-01
+  input:
+    <<: &adult
+      age: {2026: 70}
+      state_code: {2026: SC}
+      is_in_residential_care_facility: true
+      pension_income: {2026: 18_000}
+      ssi: 0
+    bank_account_assets: {2026: 1.01}
+    stock_assets: {2026: 1_875.81}
+    bond_assets: {2026: 123.18}
+  output:
+    # $1.01 + $1,875.81 + $123.18 = $2,000.00.
+    # $1,804 - ($18,000 / 12 - $20) = $324 and the other-income PNA is $105.
+    <<: &eligible
+      sc_ssi_state_supplement_eligible: true
+      sc_ssi_state_supplement: 324
+    sc_ssi_state_supplement_pna: 105
+
+- name: One cent over the resource ceiling
+  period: 2026-01
+  input: {<<: *adult, bank_account_assets: {2026: 2_000.01}}
+  output:
+    # $2,000.01 > $2,000.00, so OSS is $0.
+    <<: &ineligible
+      sc_ssi_state_supplement_eligible: false
+      sc_ssi_state_supplement: 0
+
+- name: First-of-month balances determine each month's eligibility
+  period: 2026-01
+  input:
+    <<: *adult
+    bank_account_assets: {2026-01: 2_000, 2026-02: 2_001}
+    is_in_residential_care_facility: {2026-01: true, 2026-02: true}
+    ssi: {2026-01: 0, 2026-02: 0}
+  output:
+    # January's $2,000 passes and pays $1,804 - $1,480 = $324.
+    # February's $2,001 exceeds $2,000 and pays $0.
+    sc_ssi_state_supplement_eligible: {2026-01: true, 2026-02: false}
+    sc_ssi_state_supplement: {2026-01: 324, 2026-02: 0}
+
+- name: Checking overdraft leaves unrelated stock countable
+  period: 2026-01
+  input:
+    <<: *adult
+    bank_account_assets: {2026: -100}
+    stock_assets: {2026: 2_050}
+  # $0 of checking plus $2,050 of stock exceeds $2,000.
+  output: *ineligible
+
+- name: Saleable unencumbered second home counts
+  period: 2026-01
+  input: {<<: *adult, second_residence_value: {2026: 2_500}}
+  # $2,500 - $0 of secured debt exceeds $2,000.
+  output: *ineligible
+
+- name: Secured debt reduces second home equity
+  period: 2026-01
+  input:
+    <<: *adult
+    second_residence_value: {2026: 2_500}
+    second_home_mortgage_balance: {2026: 500}
+  # $2,500 - $500 = $2,000, so OSS is $1,804 - $1,480 = $324.
+  output: *eligible
+
+- name: Only one co-resident spouse applies
+  period: 2026-01
+  input:
+    people:
+      a: &resident
+        age: {2026: 70}
+        is_in_residential_care_facility: true
+        bank_account_assets: {2026: 2_000}
+        ssi_countable_income_monthly: 1_480
+        ssi: 0
+      b:
+        <<: *resident
+        bank_account_assets: {2026: 1_500}
+        sc_ssi_state_supplement_applies: false
+    households: &couple_household
+      h: {members: [a, b], state_code: {2026: SC}}
+    marital_units: &couple_marriage
+      m: {members: [a, b]}
+  output:
+    # $2,000 + $1,500 = $3,500 > $3,000. Only a applies and neither is paid.
+    sc_ssi_state_supplement_eligible: [false, false]
+    sc_ssi_state_supplement: [0, 0]
+
+- name: One applicant can qualify at the deemed couple ceiling
+  period: 2026-01
+  input:
+    people:
+      a: *resident
+      b:
+        <<: *resident
+        is_in_residential_care_facility: false
+        bank_account_assets: {2026: 1_000}
+    households: *couple_household
+    marital_units: *couple_marriage
+  output:
+    # $2,000 + $1,000 = $3,000, so a receives $1,804 - $1,480 = $324.
+    sc_ssi_state_supplement_eligible: [true, false]
+    sc_ssi_state_supplement: [324, 0]
+
+- name: Both spouses apply and each owns 2000 dollars separately
+  period: 2026-01
+  input:
+    people: {a: *resident, b: *resident}
+    households: *couple_household
+    marital_units: *couple_marriage
+  output:
+    # Each has $2,000 against an individual $2,000 limit and receives $324.
+    sc_ssi_state_supplement_eligible: [true, true]
+    sc_ssi_state_supplement: [324, 324]
+
+- name: Five-year bar blocks LPR with 40 quarters after two years
+  period: 2026-01
+  input:
+    <<: *adult
+    immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    years_since_us_entry: {2026: 2}
+    ssi_qualifying_quarters_earnings: {2026: 40}
+  # 2 < 5 years, so 40 quarters cannot establish SSI eligibility and OSS is $0.
+  output: *ineligible
+
+- name: LPR at five years qualifies with exactly 40 credited quarters
+  period: 2026-01
+  input:
+    <<: *adult
+    immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    years_since_us_entry: {2026: 5}
+    ssi_qualifying_quarters_earnings: {2026: 40}
+  # 5 >= 5 years and 40 >= 40 quarters, so OSS is $1,804 - $1,480 = $324.
+  output: *eligible
+
+- name: LPR after five years with 39 credited quarters
+  period: 2026-01
+  input:
+    <<: *adult
+    immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    years_since_us_entry: {2026: 10}
+    ssi_qualifying_quarters_earnings: {2026: 39}
+  # 39 < 40 quarters, so OSS is $0.
+  output: *ineligible
+
+- name: Omitted quarters are distinct from credited quarters in a couple
+  period: 2026-01
+  input:
+    people:
+      a: &lpr_resident
+        <<: *resident
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 10}
+      b:
+        <<: *lpr_resident
+        ssi_qualifying_quarters_earnings: {2026: 40}
+    households: *couple_household
+    marital_units: *couple_marriage
+  output:
+    # Only b establishes 40 qualifying quarters. b receives $1,804 - $1,480.
+    sc_ssi_state_supplement_eligible: [false, true]
+    sc_ssi_state_supplement: [0, 324]
+
+- name: Refugee admitted six years ago qualifies within the seven-year window
+  period: 2026-01
+  input:
+    <<: *adult
+    immigration_status: {2026: REFUGEE}
+    years_since_us_entry: {2026: 6}
+  # 6 < 7 years, so OSS is $1,804 - $1,480 = $324.
+  output: *eligible
+
+- name: Refugee admitted eight years ago exceeds the seven-year window
+  period: 2026-01
+  input:
+    <<: *adult
+    immigration_status: {2026: REFUGEE}
+    years_since_us_entry: {2026: 8}
+  # 8 > 7 years with no other exception, so OSS is $0.
+  output: *ineligible
+
+- name: Ordinary parolee has no separate path to SSI eligibility
+  period: 2026-01
+  input: {<<: *adult, immigration_status: {2026: PAROLED_ONE_YEAR}}
+  # One year of parole confers qualified status alone, so OSS is $0.
+  output: *ineligible
+
+- name: LPR with qualifying military service and 39 credited quarters
+  period: 2026-01
+  input:
+    <<: *adult
+    immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    years_since_us_entry: {2026: 10}
+    ssi_qualifying_quarters_earnings: {2026: 39}
+    is_veteran: {2026: true}
+  # Honorable qualifying service exempts the resident from the 40-quarter test.
+  # OSS is $1,804 - $1,480 = $324.
+  output: *eligible
+
+- name: January ignores a new February balance and keeps a spouse's annual balance
+  period: 2026-01
+  input:
+    people:
+      a:
+        <<: *resident
+        bank_account_assets: {2026-02: 1_600}
+        is_in_residential_care_facility: {2026-01: true, 2026-02: true}
+        ssi_countable_income_monthly: {2026-01: 1_480, 2026-02: 1_480}
+        ssi: {2026-01: 0, 2026-02: 0}
+      b:
+        <<: *resident
+        is_in_residential_care_facility: false
+        bank_account_assets: {2026: 1_500}
+    households: *couple_household
+    marital_units: *couple_marriage
+  output:
+    # January has $0 + $1,500, so a receives $324. February has $1,600 + $1,500.
+    # $3,100 exceeds $3,000 and neither is paid in February.
+    sc_ssi_state_supplement_eligible: {2026-01: [true, false], 2026-02: [false, false]}
+    sc_ssi_state_supplement: {2026-01: [324, 0], 2026-02: [0, 0]}
+
+- name: Institutional exemption excludes a non-applicant spouse's resources
+  period: 2026-01
+  input:
+    people:
+      a:
+        <<: *resident
+        sc_ssi_state_supplement_spousal_deeming_exempt: true
+      b:
+        <<: *resident
+        is_in_residential_care_facility: false
+        bank_account_assets: {2026: 1_500}
+    households: *couple_household
+    marital_units: *couple_marriage
+  output:
+    # a's own $2,000 passes the individual limit, so a receives $324.
+    sc_ssi_state_supplement_eligible: [true, false]
+    sc_ssi_state_supplement: [324, 0]
+
+- name: LPR with no supplied qualifying quarters
+  period: 2026-01
+  input:
+    <<: *adult
+    immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    years_since_us_entry: {2026: 10}
+  # No credited quarters are established, so OSS is $0.
+  output: *ineligible
