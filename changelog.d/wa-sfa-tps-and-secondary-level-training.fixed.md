@@ -1,0 +1,1 @@
+Corrected Washington State Family Assistance for temporary protected status, mixed TANF/SFA units, and qualifying secondary or special education, and excluded full-time higher education students from Refugee Cash Assistance.

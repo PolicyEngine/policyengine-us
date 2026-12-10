@@ -9,6 +9,7 @@ class wa_tanf_immigration_status_eligible(Variable):
     defined_for = StateCode.WA
     reference = (
         "https://www.law.cornell.edu/uscode/text/8/1613",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-424-0001",
         # WAC 388-424-0006: bar-exempt qualified alien categories.
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-424-0006",
         # WAC 388-424-0010: five-year bar applicability.
@@ -34,4 +35,13 @@ class wa_tanf_immigration_status_eligible(Variable):
         years_in_us = person("years_since_us_entry", period.this_year)
         past_bar = years_in_us >= p.five_year_bar_years
 
-        return is_citizen | is_bar_exempt | (is_qualified & past_bar)
+        is_tps = status == status.possible_values.TPS
+        has_qualifying_parole = person(
+            "wa_tps_has_qualifying_humanitarian_parole", period
+        )
+        return (
+            is_citizen
+            | is_bar_exempt
+            | (is_qualified & past_bar)
+            | (is_tps & has_qualifying_parole)
+        )
