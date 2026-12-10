@@ -86,6 +86,7 @@
         members: [person1]
         state_code: IN
   output:
+    in_ssp_living_arrangement: NONE
     in_ssp_rcap_eligible: false
 
 - name: Case 7, adult exactly at age threshold.
@@ -137,3 +138,112 @@
         state_code: IN
   output:
     in_ssp_rcap_eligible: true
+
+- name: Indiana RCAP accepts each gross income ceiling and denies one cent more.
+  period: 2026-01
+  input:
+    people:
+      licensed_at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        employment_income: {2026: 18_012.72}
+        ssi: {2026-01: 0}
+        in_resides_in_licensed_residential_facility: true
+      county_at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        employment_income: {2026: 13_504.92}
+        ssi: {2026-01: 0}
+        in_resides_in_unlicensed_residential_facility: true
+      licensed_over_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        employment_income: {2026: 18_012.84}
+        ssi: {2026-01: 0}
+        in_resides_in_licensed_residential_facility: true
+      county_over_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        employment_income: {2026: 13_505.04}
+        ssi: {2026-01: 0}
+        in_resides_in_unlicensed_residential_facility: true
+    households:
+      licensed_at: {members: [licensed_at_limit], state_code: IN}
+      county_at: {members: [county_at_limit], state_code: IN}
+      licensed_over: {members: [licensed_over_limit], state_code: IN}
+      county_over: {members: [county_over_limit], state_code: IN}
+  output:
+    in_ssp_living_arrangement:
+      - LICENSED_RESIDENTIAL
+      - UNLICENSED_RESIDENTIAL
+      - LICENSED_RESIDENTIAL
+      - UNLICENSED_RESIDENTIAL
+    # Annual wages / 12 give $1,501.06, $1,125.41, $1,501.07 and $1,125.42.
+    # The first two meet their ceilings. The other two exceed them by $0.01.
+    in_ssp_rcap_eligible: [true, true, false, false]
+
+- name: Indiana RCAP requires less than $2,000 in individual countable resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_999}
+        in_resides_in_licensed_residential_facility: true
+      at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 2_000}
+        in_resides_in_licensed_residential_facility: true
+      above_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 2_001}
+        in_resides_in_licensed_residential_facility: true
+    households:
+      below: {members: [below_limit], state_code: IN}
+      at: {members: [at_limit], state_code: IN}
+      above: {members: [above_limit], state_code: IN}
+  output:
+    # Bank assets are the only resources. Only $1,999 is less than $2,000.
+    # $49.35 x 365 / 12 - $994 SSI = $507.06 for the eligible resident.
+    ssi: [994, 994, 0]
+    in_ssp_rcap_eligible: [true, false, false]
+    in_ssp: [507.06, 0, 0]
+
+- name: Indiana RCAP combines countable resources of spouses who live together.
+  period: 2026-01
+  input:
+    people:
+      below_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_500}
+        in_resides_in_licensed_residential_facility: true
+      below_limit_spouse:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_499.99}
+        in_resides_in_licensed_residential_facility: true
+      at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_500.01}
+        in_resides_in_licensed_residential_facility: true
+      at_limit_spouse:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_499.99}
+        in_resides_in_licensed_residential_facility: true
+    marital_units:
+      below: {members: [below_limit, below_limit_spouse]}
+      at: {members: [at_limit, at_limit_spouse]}
+    households:
+      below: {members: [below_limit, below_limit_spouse], state_code: IN}
+      at: {members: [at_limit, at_limit_spouse], state_code: IN}
+  output:
+    # $1,500 + $1,499.99 = $2,999.99, which passes the $3,000 test.
+    # $1,500.01 + $1,499.99 = $3,000, which fails.
+    in_ssp_rcap_eligible: [true, true, false, false]

@@ -143,3 +143,39 @@
     # supplement = $1,501.06
     # person2 gets $0 (ineligible)
     in_ssp_rcap: [1_501.06, 0]
+
+- name: Indiana RCAP pays zero above the licensed facility gross income ceiling.
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2026: 70}
+        employment_income: {2026: 18_024}
+        medicaid_enrolled: {2026: false}
+        in_resides_in_licensed_residential_facility: true
+    households:
+      household: {members: [resident], state_code: IN}
+  output:
+    # $18,024 / 12 = $1,502 exceeds $1,501.06, so the supplement is zero.
+    # Federal SSI remains $994 - ($1,502 - $85) / 2 = $285.50.
+    ssi: 285.50
+    in_ssp_rcap_eligible: false
+    in_ssp_rcap: 0
+
+- name: Indiana RCAP pays zero above the county home gross income ceiling.
+  period: 2026-10
+  input:
+    people:
+      resident:
+        age: {2026: 70}
+        employment_income: {2026: 13_512}
+        medicaid_enrolled: {2026: false}
+        in_resides_in_unlicensed_residential_facility: true
+    households:
+      household: {members: [resident], state_code: {2026: IN}}
+  output:
+    # $13,512 / 12 = $1,126 exceeds $1,125.41, so the supplement is zero.
+    # Federal SSI remains $994 - ($1,126 - $85) / 2 = $473.50.
+    ssi: 473.50
+    in_ssp_rcap_eligible: false
+    in_ssp_rcap: 0
