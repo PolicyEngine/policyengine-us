@@ -1,0 +1,16 @@
+description: Indiana uses this share of the prior average weekly wage to determine the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2012-07-01: 0.47
+
+metadata:
+  unit: /1
+  period: week
+  label: Indiana UI weekly wage replacement rate
+  reference:
+    - title: Indiana Code § 22-4-12-2, 2025 compilation
+      href: https://iga.in.gov/ic/2025/Title_22/Article_4/Chapter_12.pdf#page=1
+    - title: Indiana Code § 22-4-12-2, 2026 compilation
+      href: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_12.pdf#page=2
+    - title: Indiana DWD Unemployment Insurance Claimant Handbook
+      href: https://www.in.gov/dwd/files/Claimant_Handbook%20early%20July%202026.pdf#page=19

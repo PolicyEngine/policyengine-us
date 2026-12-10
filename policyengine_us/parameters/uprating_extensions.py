@@ -702,6 +702,24 @@ def set_ut_taxpayer_credit_cpi(parameters: ParameterNode, end_year: int) -> None
     _set_annual_index(index, values, end_year)
 
 
+def set_mt_tuition_subtraction_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the Montana tuition subtraction index, MCA 15-30-2120(11).
+
+    For tax year Y, the CPI-U (MCA 15-30-2101(1)) for June of Y - 1; the 2025
+    value, the base for the statutory amounts, is the June 2024 index. So
+    index(Y) / index(2025) is the inflation factor that (11) applies to the
+    15-30-2120(5)(a) caps. An unobserved June is interpolated toward CBO's
+    projections (``get_projected_cpi_u_for_month``).
+    """
+    index = parameters.gov.states.mt.tax.income.subtractions.tuition.cpi
+    cpi_u = parameters.gov.bls.cpi.cpi_u
+    values = {
+        year: get_projected_cpi_u_for_month(cpi_u, instant(f"{year - 1}-06-01"))
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
@@ -797,6 +815,36 @@ def extend_ri_property_tax_relief(parameters: ParameterNode, end_year: int) -> N
             parameter.update(start=date, value=int(rounded) + offset)
         prior_date = date
         prior_cpi = current_cpi
+
+
+def extend_mi_homestead_credit(parameters: ParameterNode, end_year: int) -> None:
+    """Project the thresholds in MCL 206.520(1), (8), and (15)."""
+    credit = parameters.gov.states.mi.tax.income.credits.homestead_property_tax
+    # The index holds the preceding calendar year's average CPI-U at each
+    # tax year. Apply its annual change to the prior year's rounded amount.
+    cpi = parameters.gov.hhs.fpg_uprating
+    for parameter in (credit.property_value_limit, credit.reduction.start, credit.cap):
+        last_year = int(parameter.values_list[0].instant_str[:4])
+        amount = Decimal(str(parameter(f"{last_year}-01-01")))
+        for year in range(last_year + 1, end_year + 1):
+            date = f"{year}-01-01"
+            prior_cpi = Decimal(str(cpi(f"{year - 1}-01-01")))
+            adjusted = amount * Decimal(str(cpi(date))) / prior_cpi
+            amount = 100 * (adjusted / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+            parameter.update(start=instant(date), value=int(amount))
+
+    # Table B's resource limit is the upper end of the last band with a
+    # positive credit under the phase-out in MCL 206.520(8).
+    limit = credit.household_resources_limit
+    last_year = int(limit.values_list[0].instant_str[:4])
+    for year in range(last_year + 1, end_year + 1):
+        date = f"{year}-01-01"
+        rate = Decimal(str(credit.reduction.rate(date)))
+        last_positive_step = math.ceil(1 / rate) - 1
+        value = credit.reduction.start(
+            date
+        ) + last_positive_step * credit.reduction.increment(date)
+        limit.update(start=instant(date), value=value)
 
 
 def get_vt_cpi(parameters: ParameterNode, tax_year: int) -> float:
@@ -1236,9 +1284,12 @@ def get_cms_spousal_impoverishment_multiplier(
 
     The statutory CSRA and MMMNA bases are adjusted by CPI-U growth from
     September 1988 to September before the eligibility year. CMS's annual
-    bulletins round this cumulative percentage to one decimal place before
-    applying it: the 2026 increase is 171.1%, giving a multiplier of 2.711.
-    This cumulative calculation avoids compounding rounded annual increases.
+    bulletins state this cumulative percentage to one decimal place: the 2026
+    increase is 171.1%, giving a multiplier of 2.711. This function serves only
+    the years after the last published standard, and rounds the percentage
+    only when federal.indexing.percentage_rounding_interval is positive (it is
+    0). This cumulative calculation avoids compounding rounded annual
+    increases.
 
     Published not-seasonally-adjusted Septembers take precedence. Beyond the
     last publication, the model's projected CPI-U growth is applied to that
@@ -2799,12 +2850,24 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_month=1,
         period_day=1,
     )
+    extend_mi_homestead_credit(parameters, end_year=END_YEAR)
 
     # CPI-U (February values, last projection year 2036). Each February
     # instant holds CBO's February 2026 calendar-year average for that year,
     # so CBO's last point, calendar 2036, sits at the 2036 instant.
     extend_parameter_values(
         parameters.gov.bls.cpi.cpi_u,
+        last_projected_year=2036,
+        end_year=END_YEAR,
+        period_month=2,
+        period_day=1,
+    )
+
+    # CPI-U less food and energy (February values, last projection year
+    # 2036), as for CPI-U. Non-food, non-energy expense inputs such as rent,
+    # child care and tuition use this as their uprater.
+    extend_parameter_values(
+        parameters.gov.bls.cpi.cpi_u_less_food_and_energy,
         last_projected_year=2036,
         end_year=END_YEAR,
         period_month=2,
@@ -3133,5 +3196,11 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # the tax-year CPI projection extension above so projected windows are
     # available.
     set_ut_taxpayer_credit_cpi(parameters, end_year=END_YEAR)
+
+    # The Montana tuition subtraction index under MCA 15-30-2120(11) (CPI-U
+    # for June of the previous tax year over June 2024), which the caps follow
+    # from their 2025 amounts in base mode. Must run after the CPI-U extension
+    # above so projected Junes are available.
+    set_mt_tuition_subtraction_cpi(parameters, end_year=END_YEAR)
 
     return parameters

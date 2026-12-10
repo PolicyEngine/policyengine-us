@@ -65,26 +65,40 @@ class tax_unit_itemizes(Variable):
             )
             itemized_deductions = tax_unit("itemized_taxable_income_deductions", period)
         if parameters(period).gov.simulation.branch_to_determine_itemization:
-            # determine federal itemization behavior by comparing tax liability
-            tax_liability_if_itemizing = tax_unit("tax_liability_if_itemizing", period)
-            tax_liability_if_not_itemizing = tax_unit(
-                "tax_liability_if_not_itemizing", period
-            )
+            itemizing_tax = tax_unit("tax_liability_if_itemizing", period)
+            standard_tax = tax_unit("tax_liability_if_not_itemizing", period)
+            if period.start.year >= 2022:
+                # C.R.S. 39-22-104(4)(m)(I) gives the Colorado charitable
+                # subtraction only to filers who claim the federal basic
+                # standard deduction, so the election changes Colorado tax.
+                # Colorado's guidance also bars dependents. The 2021 return
+                # barred filers who deducted gifts federally, so start in 2022.
+                colorado = (
+                    (tax_unit.household("state_code", period) == StateCode.CO)
+                    & (tax_unit("basic_standard_deduction", period) > 0)
+                    & ~tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+                )
+                if colorado.any():
+                    co_itemizing_tax = get_itemization_branch(
+                        tax_unit, period, itemizes=True
+                    ).calculate("co_income_tax", period)
+                    co_standard_tax = get_itemization_branch(
+                        tax_unit, period, itemizes=False
+                    ).calculate("co_income_tax", period)
+                    itemizing_tax = itemizing_tax + where(colorado, co_itemizing_tax, 0)
+                    standard_tax = standard_tax + where(colorado, co_standard_tax, 0)
             # Use a small tolerance for floating-point comparison due to floating point imprecision
             TOLERANCE = 0.01
-            federal_tax_equal = (
-                np.abs(tax_liability_if_itemizing - tax_liability_if_not_itemizing)
-                <= TOLERANCE
-            )
-            # When federal tax liabilities tie (typical at low/moderate income where
+            tax_is_tied = np.abs(itemizing_tax - standard_tax) <= TOLERANCE
+            # When tax liabilities tie (typical at low/moderate income where
             # refundable credits absorb the tax), fall back to the federal-level
             # deduction comparison. This matches the non-branching path below and
             # the IRS / TaxAct / TAXSIM-comparison default of itemizing whenever
             # itemized deductions exceed the standard deduction.
             return where(
-                federal_tax_equal,
+                tax_is_tied,
                 itemized_deductions > standard_deduction,
-                tax_liability_if_itemizing < tax_liability_if_not_itemizing,
+                itemizing_tax < standard_tax,
             )
         # determine federal itemization behavior by comparing deductions
         return itemized_deductions > standard_deduction

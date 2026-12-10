@@ -804,15 +804,11 @@ class Backend:
             get_stored_input=namespace["get_stored_input"],
             to_period=as_period,
             NpEncoder=core_simulation.NpEncoder,
-            ETERNITY="eternity",
         )
         self.stack.enter_context(
             patch.dict(sys.modules, {hook_module.__name__: hook_module})
         )
         hook_namespace = hook_module.__dict__
-        execute(
-            ROOT / "tools/period_branch.py", ("delete_input_values",), hook_namespace
-        )
         # Keep every assignment, class and function from the real hook module;
         # execute anew for each example so all mutable state stays private.
         exec(compiled_hooks(hook_source), hook_namespace)
