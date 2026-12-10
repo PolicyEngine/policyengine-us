@@ -1,0 +1,12 @@
+description: Massachusetts uses this many weeks for an ordinary benefit year under the Unemployment Insurance program.
+values:
+  2026-01-01: 52
+metadata:
+  label: Massachusetts UI ordinary benefit-year length
+  unit: week
+  period: year
+  reference:
+    - title: Massachusetts General Laws, Chapter 151A, Section 1(c)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+    - title: Massachusetts DUA, How unemployment insurance benefits are determined
+      href: https://www.mass.gov/info-details/how-unemployment-insurance-benefits-are-determined

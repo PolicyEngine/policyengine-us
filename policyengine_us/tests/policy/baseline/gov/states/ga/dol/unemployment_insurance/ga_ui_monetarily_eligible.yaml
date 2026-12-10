@@ -1,0 +1,86 @@
+# O.C.G.A. § 34-8-193(a)-(c).
+
+# A single paid quarter fails the two-quarter test.
+- name: One quarter with insured wages
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 10_000
+    ga_ui_base_period_wages: 10_000
+    ga_ui_quarters_with_wages: 1
+  output:
+    ga_ui_monetarily_eligible: false
+
+# At two quarters and exactly 1.5 * $4,000 = $6,000, the standard test passes.
+- name: Two quarters and exactly 150 percent of the high quarter
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 4_000
+    ga_ui_second_high_quarter_wages: 2_000
+    ga_ui_base_period_wages: 6_000
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_monetarily_eligible: true
+
+# $5,999.99 < 1.5 * $4,000; the fallback requires 40 * floor($4,000 / 21)
+# = $7,600, which also fails.
+- name: One cent below the standard wage ratio
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 4_000
+    ga_ui_second_high_quarter_wages: 1_999.99
+    ga_ui_base_period_wages: 5_999.99
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_monetarily_eligible: false
+
+# floor($1,133.99 / 42) = $26, which fails the more-than-$26 test.
+- name: One cent below qualifying top-two-quarter wages
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 600
+    ga_ui_second_high_quarter_wages: 533.99
+    ga_ui_base_period_wages: 1_133.99
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_monetarily_eligible: false
+
+# floor($1,134 / 42) = $27 and $1,134 >= 1.5 * $600.
+- name: Exactly the qualifying top-two-quarter wages
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 600
+    ga_ui_second_high_quarter_wages: 534
+    ga_ui_base_period_wages: 1_134
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_monetarily_eligible: true
+
+# $14,600 < $15,000; floor($10,000 / 21) = $476, capped at $365.
+# The three quarters total exactly 40 * $365 = $14,600.
+- name: Exactly 40 times the capped alternate weekly amount across three quarters
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 10_000
+    ga_ui_second_high_quarter_wages: 4_000
+    ga_ui_base_period_wages: 14_600
+    ga_ui_quarters_with_wages: 3
+  output:
+    ga_ui_monetarily_eligible: true
+
+# $14,599.99 is below both $15,000 and 40 * $365 = $14,600.
+- name: One cent below 40 times the capped alternate weekly amount
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 10_000
+    ga_ui_second_high_quarter_wages: 4_599.99
+    ga_ui_base_period_wages: 14_599.99
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_monetarily_eligible: false
