@@ -2792,6 +2792,17 @@ programs:
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
 
+  - id: az_ui
+    name: Arizona Unemployment Insurance
+    full_name: Arizona Unemployment Insurance
+    category: Benefits
+    agency: Arizona Department of Economic Security
+    status: complete
+    coverage: AZ
+    variable: az_ui
+    parameter_prefix: gov.states.az.des.unemployment_insurance
+    verified_years: "2026"
+
   - id: ar_ui
     name: Arkansas Unemployment Insurance
     full_name: Arkansas Unemployment Insurance
@@ -2836,6 +2847,17 @@ programs:
     parameter_prefix: gov.states.dc.does.unemployment_insurance
     verified_years: "2026"
 
+  - id: fl_ui
+    name: Florida Unemployment Insurance
+    full_name: Florida Unemployment Insurance
+    category: Benefits
+    agency: Florida Department of Commerce
+    status: complete
+    coverage: FL
+    variable: fl_ui
+    parameter_prefix: gov.states.fl.commerce.unemployment_insurance
+    verified_years: "2026"
+
   - id: ga_ui
     name: Georgia Unemployment Insurance
     full_name: Georgia Unemployment Insurance
@@ -2845,6 +2867,17 @@ programs:
     coverage: GA
     variable: ga_ui
     parameter_prefix: gov.states.ga.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: il_ui
+    name: Illinois Unemployment Insurance
+    full_name: Illinois Unemployment Insurance
+    category: Benefits
+    agency: Illinois Department of Employment Security
+    status: complete
+    coverage: IL
+    variable: il_ui
+    parameter_prefix: gov.states.il.ides.unemployment_insurance
     verified_years: "2026"
 
   - id: ks_ui
@@ -2911,6 +2944,17 @@ programs:
     coverage: MN
     variable: mn_ui
     parameter_prefix: gov.states.mn.deed.unemployment_insurance
+    verified_years: "2026"
+
+  - id: mo_ui
+    name: Missouri Unemployment Insurance
+    full_name: Missouri Unemployment Insurance
+    category: Benefits
+    agency: Missouri Department of Labor and Industrial Relations
+    status: complete
+    coverage: MO
+    variable: mo_ui
+    parameter_prefix: gov.states.mo.dolir.unemployment_insurance
     verified_years: "2026"
 
   - id: nc_ui
@@ -3001,6 +3045,17 @@ programs:
     parameter_prefix: gov.states.tx.twc.unemployment_insurance
     verified_years: "2026"
 
+  - id: va_ui
+    name: Virginia Unemployment Insurance
+    full_name: Virginia Unemployment Insurance
+    category: Benefits
+    agency: Virginia Employment Commission
+    status: complete
+    coverage: VA
+    variable: va_ui
+    parameter_prefix: gov.states.va.vec.unemployment_insurance
+    verified_years: "2026"
+
   - id: wa_ui
     name: Washington Unemployment Insurance
     full_name: Washington Unemployment Insurance
@@ -3021,6 +3076,17 @@ programs:
     coverage: WI
     variable: wi_ui
     parameter_prefix: gov.states.wi.dwd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wy_ui
+    name: Wyoming Unemployment Insurance
+    full_name: Wyoming Unemployment Insurance
+    category: Benefits
+    agency: Wyoming Department of Workforce Services
+    status: complete
+    coverage: WY
+    variable: wy_ui
+    parameter_prefix: gov.states.wy.dws.unemployment_insurance
     verified_years: "2026"
 
   - id: tx_fpp_benefit

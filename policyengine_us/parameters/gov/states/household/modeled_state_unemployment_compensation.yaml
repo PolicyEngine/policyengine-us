@@ -23,16 +23,20 @@ values:
   2026-01-01:
     - al_ui
     - ar_ui
+    - az_ui
     - ca_ui
     - co_ui
     - dc_ui
+    - fl_ui
     - ga_ui
+    - il_ui
     - ks_ui
     - la_ui
     - ma_ui
     - md_ui
     - mi_ui
     - mn_ui
+    - mo_ui
     - nc_ui
     - nd_ui
     - nj_unemployment_insurance
@@ -46,8 +50,10 @@ values:
     - tn_ui
     - tx_ui
     - ut_ui
+    - va_ui
     - wa_ui
     - wi_ui
+    - wy_ui
 metadata:
   unit: list
   period: year
