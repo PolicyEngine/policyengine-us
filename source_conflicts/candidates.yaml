@@ -25087,3 +25087,56 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-tx:ui-benefit-rounding
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Texas round a claimant's fractional weekly benefit, partial benefit and maximum benefit amount up to the next dollar, or to the nearest dollar?
+  sources:
+  - kind: statute
+    citation: Tex. Labor Code § 207.006
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.006
+  - kind: manual
+    citation: TWC, Unemployment Benefits Handbook, page 11
+    url: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11
+  - kind: calculator
+    citation: TWC public benefit estimate calculator script
+    url: https://efte.twc.texas.gov/cbtax.js
+  readings:
+    statute: A benefit rate or benefit payable that is not a multiple of $1 "is increased to the next multiple of $1."
+    other: The handbook tells claimants to divide high-quarter wages by 25 and round to the nearest dollar, and the calculator rounds the weekly and partial benefit estimates to the nearest dollar.
+  example: High-quarter wages of $2,505 give $100.20, which the statute raises to a $101 weekly benefit and the handbook rounds to $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
+  state: ruled
+- id: us-tx:ui-partial-earnings-reported-in-dollars
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Texas subtract a partially unemployed claimant's earnings with cents, or the earnings rounded down to whole dollars?
+  sources:
+  - kind: statute
+    citation: Tex. Labor Code § 207.003(b)(2)
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.003
+  - kind: instructions
+    citation: TWC, How to Calculate and Report Earnings, page 6
+    url: https://www.twc.texas.gov/files/jobseekers/calculate-report-earnings-twc.pdf#page=6
+  readings:
+    statute: Subtract "the amount of the wages earned by the individual during the benefit period", cents included.
+    other: Claimants report gross earnings in whole dollars, rounded down.
+  example: With a $75 weekly benefit and $93.80 in earnings, the statute leaves nothing payable, while $93 reported earnings leave a $1 payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
+  state: ruled
