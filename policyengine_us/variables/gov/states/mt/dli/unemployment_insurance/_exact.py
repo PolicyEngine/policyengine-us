@@ -7,8 +7,9 @@ import numpy as np
 # float32 cannot always distinguish adjacent cents: it stores both $150,000.23
 # and $150,000.24 as $150,000.234375. The Montana UI variables therefore read
 # each wage input as a range of whole cents: the cents float32 stores as that
-# amount or, for an amount between two cents such as $31,000.004, the cents
-# on either side. A wage record fails a consistency check only when no amounts
+# amount or, when float32 stores no whole cent as the amount (as for
+# $31,000.004, which only happens below $131,072), the cents on either side.
+# A wage record fails a consistency check only when no amounts
 # in those ranges pass it, and each statutory test, the weekly benefit amount
 # and the weeks of benefits take the amounts in those ranges that favor the
 # claimant. For a whole-cent amount below $131,072 the range holds one amount,
