@@ -1,0 +1,20 @@
+description: The Affordable Care Act Marketplace excludes Deferred Action for Childhood Arrivals recipients in these states under the Kansas v. United States injunction until the nationwide exclusion takes effect.
+values:
+  2014-01-01: []
+  2024-12-09:
+    [AL, AR, FL, ID, IN, IA, KS, KY, MO, MT, NE, NH, ND, OH, SC, SD, TN, TX, VA]
+  # The Eighth Circuit temporarily stayed the injunction on December 16.
+  2024-12-16: []
+  2024-12-23:
+    [AL, AR, FL, ID, IN, IA, KS, KY, MO, MT, NE, NH, ND, OH, SC, SD, TN, TX, VA]
+  # The nationwide exclusion supersedes the state-specific restriction.
+  2025-08-25: []
+metadata:
+  unit: list
+  period: year
+  label: States with an additional DACA Marketplace exclusion
+  reference:
+    - title: "Kansas v. United States, No. 24-3521 (8th Cir. Dec. 23, 2024) #page 2-3"
+      href: https://ecf.ca8.uscourts.gov/opndir/24/12/243521P.pdf#page=2
+    - title: Marketplace Integrity and Affordability Final Rule, footnote 270
+      href: https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=120
