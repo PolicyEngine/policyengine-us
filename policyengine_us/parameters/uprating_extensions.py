@@ -1,5 +1,7 @@
 """Unified script to extend all uprating factors through 2100."""
 
+import bisect
+import datetime
 import math
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
@@ -84,6 +86,15 @@ ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH = MappingProxyType(
         - 1,
     }
 )
+
+# Medicaid post-PHE continuous-enrollment unwinding disproportionately shed
+# lower-cost children and adults in 2024 and 2025, lifting CMS NHE Table 17
+# aggregate Medicaid spending per enrollee by +16.6% (2024) and +12.6% (2025).
+# Transitions into these years bridge per-enrollee medical-cost growth with
+# CMS NHE Table 1 overall per capita National Health Expenditures (+6.1% in
+# 2024, +6.5% in 2025) so unwinding composition shifts are not double-counted
+# on top of matched state baselines.
+MEDICAID_UNWINDING_BRIDGE_YEARS = frozenset({2024, 2025})
 
 # The Trustees' Medicare cost growth rates exclude the effects of the aging of
 # the population and of changes in the sex and time-to-death mix of
@@ -436,18 +447,24 @@ HSA_CONTRIBUTION_LIMIT_BASE_YEAR = 1997
 def get_hsa_cola_denominator(parameters: ParameterNode) -> float:
     """Denominator of the 26 U.S.C. 223(g)(1) cost-of-living adjustment.
 
-    The CPI for 1997, the base year 223(g)(1)(B)(i) substitutes for calendar
-    year 2016, averaged over the 12 months ending March 31 as 223(g)(1)
-    applies 1(f)(4), times the 1(f)(3)(B) ratio of the C-CPI-U to the CPI for
-    calendar year 2016. That ratio keeps its 12 months ending August 31, as
-    for every other 1(f)(3) amount; see ``get_hsa_cola``.
+    Multiply the 1997 CPI by the 1(f)(3)(B) ratio of the 2016 C-CPI-U to the
+    2016 CPI. Section 223(g)(1) substitutes March 31 in 1(f)(4), so both
+    ordinary CPI windows end in March. Section 1(f)(6)(B) separately sets
+    an August window for C-CPI-U. Section 223(g)(1)'s June 1 deadline
+    supports using the March window for the recurring prior-year C-CPI-U.
+    The fixed August 2016 data were already available when chained indexing
+    took effect. For that conversion, the model uses the same March window
+    for both 2016 series to compare their levels over the same months.
+
+    Section 1(f)(6)(A) separately sets the vintage as of the initial August
+    release. That preceding-year release comes after the HSA deadline. The
+    model uses the vintages in its input series and interpolates forecasts
+    for missing future months. See ``get_hsa_cola`` for the historical fit.
     """
     cpi = parameters.gov.bls.cpi
-    ratio_2016 = get_average_for_12_months_ending_august(
-        cpi.c_cpi_u, 2016, cpi.tax_year_projection.c_cpi_u
-    ) / get_average_for_12_months_ending_august(
-        cpi.cpi_u, 2016, cpi.tax_year_projection.cpi_u
-    )
+    ratio_2016 = get_average_for_12_months_ending_march(
+        cpi.c_cpi_u, 2016
+    ) / get_average_for_12_months_ending_march(cpi.cpi_u, 2016)
     return (
         get_average_for_12_months_ending_march(
             cpi.cpi_u, HSA_CONTRIBUTION_LIMIT_BASE_YEAR
@@ -467,13 +484,15 @@ def get_hsa_cola(
     1(f)(4) applied by substituting March 31 for August 31: the percentage
     (if any) by which the C-CPI-U for the calendar year before ``tax_year``,
     averaged over the 12 months ending March 31, exceeds
-    ``get_hsa_cola_denominator``. These windows reproduce every self-only and
-    family limit the IRS published for 2019 through 2027, and Rev. Proc.
-    2018-18's limits for 2018, from the BLS series in ``gov.bls.cpi``
-    (``tests/core/test_hsa_contribution_limits.py``). Taking the 2016 ratio
-    over the 12 months ending March 31 as well misses 3 of the 18 values for
-    2019 to 2027. ``denominator`` lets a caller computing many years pass it
-    once.
+    ``get_hsa_cola_denominator``. The March recipe fits 15 of the 18 limits
+    the IRS published for 2019 through 2027. The 2019 and 2023 family limits
+    and the 2025 self-only limit come out $50 lower. An August window for
+    both 2016 series fits all 18. Both recipes reconstruct Rev. Proc.
+    2018-18's revised 2018 limits, including $6,850 for family coverage,
+    using the BLS data in ``gov.bls.cpi``. The model encodes the originally
+    published $6,900 family amount as permitted by Rev. Proc. 2018-27.
+    The model uses published amounts for published years. ``denominator``
+    lets a caller computing many years pass it once.
     """
     if denominator is None:
         denominator = get_hsa_cola_denominator(parameters)
@@ -691,6 +710,24 @@ def set_ut_taxpayer_credit_cpi(parameters: ParameterNode, end_year: int) -> None
     _set_annual_index(index, values, end_year)
 
 
+def set_mt_tuition_subtraction_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the Montana tuition subtraction index, MCA 15-30-2120(11).
+
+    For tax year Y, the CPI-U (MCA 15-30-2101(1)) for June of Y - 1; the 2025
+    value, the base for the statutory amounts, is the June 2024 index. So
+    index(Y) / index(2025) is the inflation factor that (11) applies to the
+    15-30-2120(5)(a) caps. An unobserved June is interpolated toward CBO's
+    projections (``get_projected_cpi_u_for_month``).
+    """
+    index = parameters.gov.states.mt.tax.income.subtractions.tuition.cpi
+    cpi_u = parameters.gov.bls.cpi.cpi_u
+    values = {
+        year: get_projected_cpi_u_for_month(cpi_u, instant(f"{year - 1}-06-01"))
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
@@ -753,6 +790,36 @@ def extend_nsa_cpi_u_projections(parameters: ParameterNode) -> None:
         date = instant(value.instant_str)
         if date > last_observation and value.instant_str.endswith("-02-01"):
             nsa.update(start=date, value=value.value)
+
+
+def extend_mi_homestead_credit(parameters: ParameterNode, end_year: int) -> None:
+    """Project the thresholds in MCL 206.520(1), (8), and (15)."""
+    credit = parameters.gov.states.mi.tax.income.credits.homestead_property_tax
+    # The index holds the preceding calendar year's average CPI-U at each
+    # tax year. Apply its annual change to the prior year's rounded amount.
+    cpi = parameters.gov.hhs.fpg_uprating
+    for parameter in (credit.property_value_limit, credit.reduction.start, credit.cap):
+        last_year = int(parameter.values_list[0].instant_str[:4])
+        amount = Decimal(str(parameter(f"{last_year}-01-01")))
+        for year in range(last_year + 1, end_year + 1):
+            date = f"{year}-01-01"
+            prior_cpi = Decimal(str(cpi(f"{year - 1}-01-01")))
+            adjusted = amount * Decimal(str(cpi(date))) / prior_cpi
+            amount = 100 * (adjusted / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+            parameter.update(start=instant(date), value=int(amount))
+
+    # Table B's resource limit is the upper end of the last band with a
+    # positive credit under the phase-out in MCL 206.520(8).
+    limit = credit.household_resources_limit
+    last_year = int(limit.values_list[0].instant_str[:4])
+    for year in range(last_year + 1, end_year + 1):
+        date = f"{year}-01-01"
+        rate = Decimal(str(credit.reduction.rate(date)))
+        last_positive_step = math.ceil(1 / rate) - 1
+        value = credit.reduction.start(
+            date
+        ) + last_positive_step * credit.reduction.increment(date)
+        limit.update(start=instant(date), value=value)
 
 
 def get_vt_cpi(parameters: ParameterNode, tax_year: int) -> float:
@@ -1192,9 +1259,12 @@ def get_cms_spousal_impoverishment_multiplier(
 
     The statutory CSRA and MMMNA bases are adjusted by CPI-U growth from
     September 1988 to September before the eligibility year. CMS's annual
-    bulletins round this cumulative percentage to one decimal place before
-    applying it: the 2026 increase is 171.1%, giving a multiplier of 2.711.
-    This cumulative calculation avoids compounding rounded annual increases.
+    bulletins state this cumulative percentage to one decimal place: the 2026
+    increase is 171.1%, giving a multiplier of 2.711. This function serves only
+    the years after the last published standard, and rounds the percentage
+    only when federal.indexing.percentage_rounding_interval is positive (it is
+    0). This cumulative calculation avoids compounding rounded annual
+    increases.
 
     Published not-seasonally-adjusted Septembers take precedence. Beyond the
     last publication, the model's projected CPI-U growth is applied to that
@@ -2129,6 +2199,531 @@ def extend_aca_required_contribution_percentage(
         )
 
 
+def extend_medicaid_totals(parameters: ParameterNode, end_year: int = 2100) -> None:
+    """Project aggregate state Medicaid spending and enrollment totals through ``end_year``.
+
+    Maintains ``calibration.gov.hhs.medicaid.totals`` (used for aggregate
+    benchmarks and legacy ``medicaid_slcsp_state_denominator`` compatibility)
+    on the same unwinding-bridged medical-cost path used by
+    ``extend_medicaid_per_enrollee`` (which anchors ``medicaid_cost_if_enrolled``
+    by state and cost group). Scaling ``totals.enrollment`` by national
+    population growth and ``totals.spending`` by
+    ``per_enrollee_growth * population_growth`` keeps implied statewide
+    per-enrollee spending aligned with the bridged medical-cost path.
+
+    Per-enrollee medical-cost growth uses:
+
+    - Transitions into unwinding years (``MEDICAID_UNWINDING_BRIDGE_YEARS``,
+      2024 and 2025): CMS NHE Table 1 per capita National Health Expenditures
+      growth (``nhe_per_capita``), avoiding double-counting the post-PHE
+      enrollment composition jump in Table 17 Medicaid $/enrollee.
+    - All other years (2026-2034 CMS NHE Table 17 projections and the
+      2035-2100 Medicare Trustees long-range health spending glide):
+      ``medicaid_spending_per_enrollee`` growth.
+
+    All existing dated entries (including any future or mid-year overrides)
+    are preserved untouched; uncovered Januarys after each state's earliest
+    authored year through ``end_year`` are projected from the latest active
+    value preceding that January, stopping the day before any mid-year entry
+    in the same calendar year. Years after ``end_year`` hold ``end_year``'s
+    value unless a later authored entry exists. All inputs, computed state
+    totals, and spending/enrollment pairings are validated before mutating
+    either parameter tree. Callers must extend
+    ``medicaid_spending_per_enrollee`` (and ``nhe_per_capita`` if bridging
+    past 2034) through ``end_year`` first.
+    """
+    medicaid_totals = parameters.calibration.gov.hhs.medicaid.totals
+    spending_node = medicaid_totals.spending
+    enrollment_node = medicaid_totals.enrollment
+    cms = parameters.calibration.gov.hhs.cms
+    medicaid_pe = cms.medicaid_spending_per_enrollee
+    nhe_pc = cms.nhe_per_capita
+    population = parameters.calibration.gov.census.populations.total
+
+    def explicit_january_values(parameter: Parameter) -> Dict[int, float]:
+        return {
+            int(value.instant_str[:4]): value.value
+            for value in parameter.values_list
+            if value.instant_str.endswith("-01-01")
+        }
+
+    def validate_positive(name: str, period: str, raw: object) -> float:
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw <= 0
+        ):
+            raise ValueError(
+                f"{name} on {period} must be positive and finite; got {raw!r}."
+            )
+        return float(raw)
+
+    def validate_non_negative(name: str, period: str, raw: object) -> float:
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw < 0
+        ):
+            raise ValueError(
+                f"{name} on {period} must be non-negative and finite; got {raw!r}."
+            )
+        return float(raw)
+
+    def parse_entries(parameter: Parameter):
+        if not parameter.values_list:
+            raise ValueError(f"{parameter.name} holds no dated values.")
+        entries = sorted(
+            (value.instant_str, value.value) for value in parameter.values_list
+        )
+        validated = []
+        for instant_str, raw in entries:
+            val = validate_non_negative(parameter.name, instant_str, raw)
+            validated.append((instant_str, val))
+        return validated
+
+    spending_states = {
+        name: child
+        for name, child in spending_node.children.items()
+        if isinstance(child, Parameter)
+    }
+    enrollment_states = {
+        name: child
+        for name, child in enrollment_node.children.items()
+        if isinstance(child, Parameter)
+    }
+    if not spending_states or set(spending_states) != set(enrollment_states):
+        raise ValueError(
+            "Medicaid totals.spending and totals.enrollment must define the "
+            "same non-empty set of state parameters."
+        )
+
+    state_names = sorted(spending_states)
+    spending_entries = {s: parse_entries(spending_states[s]) for s in state_names}
+    enrollment_entries = {s: parse_entries(enrollment_states[s]) for s in state_names}
+
+    def missing_january_years(entries) -> list[int]:
+        first_year = int(entries[0][0][:4])
+        existing_jan = {int(d[:4]) for d, _ in entries if d.endswith("-01-01")}
+        return [
+            year
+            for year in range(first_year + 1, end_year + 1)
+            if year not in existing_jan
+        ]
+
+    spending_missing = {
+        s: missing_january_years(spending_entries[s]) for s in state_names
+    }
+    enrollment_missing = {
+        s: missing_january_years(enrollment_entries[s]) for s in state_names
+    }
+
+    any_spending_missing = any(spending_missing.values())
+    any_enrollment_missing = any(enrollment_missing.values())
+
+    pop_by_year: Dict[int, float] = {}
+    per_enrollee_index: Dict[int, float] = {}
+    if any_spending_missing or any_enrollment_missing:
+        needed_years = [
+            min(missing) - 1
+            for missing in (*spending_missing.values(), *enrollment_missing.values())
+            if missing
+        ]
+        min_year = min(needed_years)
+        for year in range(min_year, end_year + 1):
+            period = f"{year}-01-01"
+            pop_by_year[year] = validate_positive(
+                population.name, period, population(period)
+            )
+
+    if any_spending_missing:
+        min_sp_year = min(
+            min(missing) - 1 for missing in spending_missing.values() if missing
+        )
+        medicaid_pe_jan = explicit_january_values(medicaid_pe)
+        nhe_pc_jan = explicit_january_values(nhe_pc)
+        per_enrollee_index[min_sp_year] = 1.0
+        for year in range(min_sp_year + 1, end_year + 1):
+            if year in MEDICAID_UNWINDING_BRIDGE_YEARS:
+                prev_val = validate_positive(
+                    nhe_pc.name, f"{year - 1}-01-01", nhe_pc_jan.get(year - 1)
+                )
+                curr_val = validate_positive(
+                    nhe_pc.name, f"{year}-01-01", nhe_pc_jan.get(year)
+                )
+            else:
+                prev_val = validate_positive(
+                    medicaid_pe.name,
+                    f"{year - 1}-01-01",
+                    medicaid_pe_jan.get(year - 1),
+                )
+                curr_val = validate_positive(
+                    medicaid_pe.name, f"{year}-01-01", medicaid_pe_jan.get(year)
+                )
+            next_index = per_enrollee_index[year - 1] * (curr_val / prev_val)
+            if not math.isfinite(next_index) or next_index <= 0:
+                raise ValueError(
+                    f"Computed Medicaid per-enrollee index overflowed in {year}: "
+                    f"{next_index!r}."
+                )
+            per_enrollee_index[year] = next_index
+
+    def plan_state_series(
+        param: Parameter,
+        entries,
+        missing_years: list[int],
+        with_per_enrollee: bool,
+    ):
+        first_year = int(entries[0][0][:4])
+        by_year: Dict[int, list[tuple[str, float]]] = {}
+        for d_str, val in entries:
+            by_year.setdefault(int(d_str[:4]), []).append((d_str, val))
+
+        missing_set = set(missing_years)
+        future_entries = [d for d, _ in entries if d > f"{end_year}-12-31"]
+        writes = []
+        timeline: list[tuple[str, float]] = list(entries)
+        anchor_year = first_year
+        anchor_val = by_year[first_year][-1][1]
+
+        for year in range(first_year + 1, end_year + 1):
+            year_entries = by_year.get(year, [])
+            jan_str = f"{year}-01-01"
+            mid_year_entries = [(d, v) for d, v in year_entries if d != jan_str]
+
+            if year in missing_set:
+                factor = pop_by_year[year] / pop_by_year[anchor_year]
+                if with_per_enrollee:
+                    factor *= per_enrollee_index[year] / per_enrollee_index[anchor_year]
+                projected = anchor_val * factor
+                if not math.isfinite(projected) or projected < 0:
+                    raise ValueError(
+                        f"Projected {param.name} on {jan_str} must be finite and "
+                        f"non-negative; got {projected!r}."
+                    )
+                if mid_year_entries:
+                    first_mid = datetime.date.fromisoformat(mid_year_entries[0][0])
+                    stop_str: Optional[str] = (
+                        first_mid - datetime.timedelta(days=1)
+                    ).isoformat()
+                elif year == end_year:
+                    if future_entries:
+                        next_future = datetime.date.fromisoformat(future_entries[0])
+                        stop_str = (
+                            next_future - datetime.timedelta(days=1)
+                        ).isoformat()
+                    else:
+                        stop_str = None
+                else:
+                    stop_str = f"{year}-12-31"
+                writes.append((param, jan_str, stop_str, projected))
+                timeline.append((jan_str, projected))
+            else:
+                jan_val = next(v for d, v in year_entries if d == jan_str)
+                anchor_year = year
+                anchor_val = jan_val
+
+            if mid_year_entries:
+                anchor_year = year
+                anchor_val = mid_year_entries[-1][1]
+
+        timeline.sort(key=lambda item: item[0])
+        return writes, timeline
+
+    def value_at(timeline: list[tuple[str, float]], date_str: str) -> Optional[float]:
+        dates = [d for d, _ in timeline]
+        idx = bisect.bisect_right(dates, date_str) - 1
+        return timeline[idx][1] if idx >= 0 else None
+
+    planned_writes = []
+    end_cutoff = f"{end_year}-12-31"
+
+    for state in state_names:
+        sp_param = spending_states[state]
+        en_param = enrollment_states[state]
+        sp_writes, sp_timeline = plan_state_series(
+            sp_param, spending_entries[state], spending_missing[state], True
+        )
+        en_writes, en_timeline = plan_state_series(
+            en_param, enrollment_entries[state], enrollment_missing[state], False
+        )
+
+        # Validate effective spending/enrollment pair at every change date
+        # through end_year (including temporary mid-year zero enrollment).
+        check_dates = sorted(
+            {d for d, _ in (*sp_timeline, *en_timeline) if d <= end_cutoff}
+        )
+        for d_str in check_dates:
+            sp_val = value_at(sp_timeline, d_str)
+            en_val = value_at(en_timeline, d_str)
+            if sp_val is not None and en_val is not None and sp_val > 0 and en_val == 0:
+                raise ValueError(
+                    f"Positive Medicaid spending cannot pair with zero enrollment "
+                    f"for {state} on {d_str}."
+                )
+
+        planned_writes.extend(en_writes)
+        planned_writes.extend(sp_writes)
+
+    # All states and change dates validated; commit writes atomically.
+    for param, start_str, stop_str, val in planned_writes:
+        if stop_str is None:
+            param.update(start=instant(start_str), value=val)
+        else:
+            param.update(start=instant(start_str), stop=instant(stop_str), value=val)
+
+
+def extend_medicaid_per_enrollee(
+    parameters: ParameterNode,
+    start_year: int = 2013,
+    end_year: int = 2100,
+) -> None:
+    """Project MACPAC/MedPAC per-enrollee Medicaid benchmarks across ``start_year..end_year``.
+
+    Scales the FY 2023 MACPAC Exhibit 22 state and national full-benefit FYE
+    benchmarks, the non-LTSS Medicare dual wraparound parameters, and the
+    institutional LTSS benchmark across every calendar year from ``start_year``
+    through ``end_year`` using the same unwinding-bridged CMS NHE medical-cost
+    path as :func:`extend_medicaid_totals`:
+
+    - Historical years through 2023 and post-PHE unwinding bridge years
+      (``MEDICAID_UNWINDING_BRIDGE_YEARS``, 2024 and 2025): CMS NHE Table 1
+      per capita National Health Expenditures growth (``nhe_per_capita``),
+      avoiding composition distortions from PHE continuous enrollment
+      (2020-2022) and unwinding (2024-2025).
+    - Post-unwinding years (2026-2034 CMS NHE Table 17 projections and the
+      2035-2100 Medicare Trustees long-range health spending glide):
+      ``medicaid_spending_per_enrollee`` growth.
+
+    Dimensionless ratio parameters (``aged_non_institutional_factor``,
+    ``disabled_non_institutional_factor``) are
+    left unchanged. All existing authored entries (including future or mid-year
+    overrides) are preserved untouched, and all inputs and projected values are
+    validated before mutating any parameter. Callers must extend
+    ``medicaid_spending_per_enrollee`` (and ``nhe_per_capita`` if bridging past
+    2034) through ``max(end_year, earliest_authored_year)`` across all extended
+    per-enrollee parameters first (backfilling before a future-dated anchor
+    reads growth through that anchor's year).
+    """
+    if start_year > end_year:
+        raise ValueError(
+            f"start_year ({start_year}) cannot exceed end_year ({end_year})."
+        )
+
+    per_enrollee = parameters.calibration.gov.hhs.medicaid.per_enrollee
+    cms = parameters.calibration.gov.hhs.cms
+    medicaid_pe = cms.medicaid_spending_per_enrollee
+    nhe_pc = cms.nhe_per_capita
+
+    def explicit_january_values(parameter: Parameter) -> Dict[int, float]:
+        return {
+            int(value.instant_str[:4]): value.value
+            for value in parameter.values_list
+            if value.instant_str.endswith("-01-01")
+        }
+
+    def validate_positive(name: str, period: str, raw: object) -> float:
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw <= 0
+        ):
+            raise ValueError(
+                f"{name} on {period} must be positive and finite; got {raw!r}."
+            )
+        return float(raw)
+
+    def validate_non_negative(name: str, period: str, raw: object) -> float:
+        if (
+            raw is None
+            or isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(raw)
+            or raw < 0
+        ):
+            raise ValueError(
+                f"{name} on {period} must be non-negative and finite; got {raw!r}."
+            )
+        return float(raw)
+
+    def parse_entries(parameter: Parameter):
+        if not parameter.values_list:
+            raise ValueError(f"{parameter.name} holds no dated values.")
+        entries = sorted(
+            (value.instant_str, value.value) for value in parameter.values_list
+        )
+        return [
+            (instant_str, validate_non_negative(parameter.name, instant_str, raw))
+            for instant_str, raw in entries
+        ]
+
+    state_group_names = (
+        "child",
+        "other_adult",
+        "new_adult",
+        "disabled",
+        "aged",
+        "total",
+    )
+    state_tables = {
+        group_name: {
+            state: child
+            for state, child in getattr(per_enrollee, group_name).children.items()
+            if isinstance(child, Parameter)
+        }
+        for group_name in state_group_names
+    }
+    reference_states = set(state_tables["total"])
+    if not reference_states or any(
+        set(table) != reference_states for table in state_tables.values()
+    ):
+        raise ValueError(
+            "Medicaid per_enrollee state tables (child, other_adult, new_adult, "
+            "disabled, aged, total) must define the same non-empty set of states."
+        )
+
+    dollar_params: list[Parameter] = []
+    for group_name in state_group_names:
+        for state in sorted(reference_states):
+            dollar_params.append(state_tables[group_name][state])
+    for group_name in state_group_names:
+        dollar_params.append(getattr(per_enrollee.national, group_name))
+    dollar_params.append(per_enrollee.medicare_dual_non_ltss.medicare_premiums)
+    dollar_params.append(per_enrollee.medicare_dual_non_ltss.acute_wraparound)
+    dollar_params.append(per_enrollee.institutional_ltss)
+    dollar_params.append(per_enrollee.hcbs_ltss)
+
+    parsed_entries = [(param, parse_entries(param)) for param in dollar_params]
+
+    min_index_year = min(
+        start_year,
+        *(int(entries[0][0][:4]) for _, entries in parsed_entries),
+    )
+    max_index_year = max(
+        end_year,
+        *(int(entries[0][0][:4]) for _, entries in parsed_entries),
+    )
+
+    medicaid_pe_jan = explicit_january_values(medicaid_pe)
+    nhe_pc_jan = explicit_january_values(nhe_pc)
+    per_enrollee_index: Dict[int, float] = {min_index_year: 1.0}
+    for year in range(min_index_year + 1, max_index_year + 1):
+        if year <= 2023 or year in MEDICAID_UNWINDING_BRIDGE_YEARS:
+            prev_val = validate_positive(
+                nhe_pc.name, f"{year - 1}-01-01", nhe_pc_jan.get(year - 1)
+            )
+            curr_val = validate_positive(
+                nhe_pc.name, f"{year}-01-01", nhe_pc_jan.get(year)
+            )
+        else:
+            prev_val = validate_positive(
+                medicaid_pe.name,
+                f"{year - 1}-01-01",
+                medicaid_pe_jan.get(year - 1),
+            )
+            curr_val = validate_positive(
+                medicaid_pe.name, f"{year}-01-01", medicaid_pe_jan.get(year)
+            )
+        next_index = per_enrollee_index[year - 1] * (curr_val / prev_val)
+        if not math.isfinite(next_index) or next_index <= 0:
+            raise ValueError(
+                f"Computed Medicaid per-enrollee index overflowed in {year}: "
+                f"{next_index!r}."
+            )
+        per_enrollee_index[year] = next_index
+
+    planned_writes = []
+    for param, entries in parsed_entries:
+        first_date_str, first_val = entries[0]
+        first_year = int(first_date_str[:4])
+        by_year: Dict[int, list[tuple[str, float]]] = {}
+        for d_str, val in entries:
+            by_year.setdefault(int(d_str[:4]), []).append((d_str, val))
+        existing_jan = {int(d[:4]) for d, _ in entries if d.endswith("-01-01")}
+        future_entries = [d for d, _ in entries if d > f"{end_year}-12-31"]
+
+        # Back-fill years strictly before the earliest authored year.
+        for year in range(start_year, min(first_year, end_year + 1)):
+            projected = first_val * (
+                per_enrollee_index[year] / per_enrollee_index[first_year]
+            )
+            if not math.isfinite(projected) or projected < 0:
+                raise ValueError(
+                    f"Projected {param.name} on {year}-01-01 must be finite and "
+                    f"non-negative; got {projected!r}."
+                )
+            if year == end_year:
+                # first_year > end_year: hold the final projected year up to the
+                # day before the earliest authored entry so no None gap is
+                # inserted before a mid-year future entry.
+                first_date = datetime.date.fromisoformat(first_date_str)
+                backfill_stop = (first_date - datetime.timedelta(days=1)).isoformat()
+            else:
+                backfill_stop = f"{year}-12-31"
+            planned_writes.append((param, f"{year}-01-01", backfill_stop, projected))
+
+        # If the earliest authored entry is mid-year and within [start_year, end_year],
+        # populate its January 1st through the day before the mid-year entry.
+        if start_year <= first_year <= end_year and first_year not in existing_jan:
+            first_mid = datetime.date.fromisoformat(first_date_str)
+            stop_str = (first_mid - datetime.timedelta(days=1)).isoformat()
+            planned_writes.append((param, f"{first_year}-01-01", stop_str, first_val))
+
+        anchor_year = first_year
+        anchor_val = by_year[first_year][-1][1]
+        for year in range(first_year + 1, end_year + 1):
+            year_entries = by_year.get(year, [])
+            jan_str = f"{year}-01-01"
+            mid_year_entries = [(d, v) for d, v in year_entries if d != jan_str]
+
+            if year not in existing_jan:
+                if year >= start_year:
+                    projected = anchor_val * (
+                        per_enrollee_index[year] / per_enrollee_index[anchor_year]
+                    )
+                    if not math.isfinite(projected) or projected < 0:
+                        raise ValueError(
+                            f"Projected {param.name} on {jan_str} must be finite and "
+                            f"non-negative; got {projected!r}."
+                        )
+                    if mid_year_entries:
+                        first_mid = datetime.date.fromisoformat(mid_year_entries[0][0])
+                        stop_str: Optional[str] = (
+                            first_mid - datetime.timedelta(days=1)
+                        ).isoformat()
+                    elif year == end_year:
+                        if future_entries:
+                            next_future = datetime.date.fromisoformat(future_entries[0])
+                            stop_str = (
+                                next_future - datetime.timedelta(days=1)
+                            ).isoformat()
+                        else:
+                            stop_str = None
+                    else:
+                        stop_str = f"{year}-12-31"
+                    planned_writes.append((param, jan_str, stop_str, projected))
+            else:
+                jan_val = next(v for d, v in year_entries if d == jan_str)
+                anchor_year = year
+                anchor_val = jan_val
+
+            if mid_year_entries:
+                anchor_year = year
+                anchor_val = mid_year_entries[-1][1]
+
+    # All parameters and projected values validated; commit atomically.
+    for param, start_str, stop_str, val in planned_writes:
+        if stop_str is None:
+            param.update(start=instant(start_str), value=val)
+        else:
+            param.update(start=instant(start_str), stop=instant(stop_str), value=val)
+
+
 def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     """
     Extend all uprating parameters through 2100.
@@ -2230,12 +2825,24 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_month=1,
         period_day=1,
     )
+    extend_mi_homestead_credit(parameters, end_year=END_YEAR)
 
     # CPI-U (February values, last projection year 2036). Each February
     # instant holds CBO's February 2026 calendar-year average for that year,
     # so CBO's last point, calendar 2036, sits at the 2036 instant.
     extend_parameter_values(
         parameters.gov.bls.cpi.cpi_u,
+        last_projected_year=2036,
+        end_year=END_YEAR,
+        period_month=2,
+        period_day=1,
+    )
+
+    # CPI-U less food and energy (February values, last projection year
+    # 2036), as for CPI-U. Non-food, non-energy expense inputs such as rent,
+    # child care and tuition use this as their uprater.
+    extend_parameter_values(
+        parameters.gov.bls.cpi.cpi_u_less_food_and_energy,
         last_projected_year=2036,
         end_year=END_YEAR,
         period_month=2,
@@ -2335,6 +2942,48 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_day=1,
         long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     )
+
+    # CMS per capita National Health Expenditures (January values, last
+    # projection year 2034). Bridges 2024-2025 Medicaid medical-cost growth
+    # across post-PHE unwinding without double-counting enrollment composition
+    # shifts. Growth glides from CMS's 2033-2034 rate to the Medicare Trustees'
+    # long-range per capita health spending rates, and later years hold the
+    # 2100 value.
+    extend_parameter_values(
+        parameters.calibration.gov.hhs.cms.nhe_per_capita,
+        last_projected_year=2034,
+        end_year=END_YEAR,
+        period_month=1,
+        period_day=1,
+        long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    )
+
+    # CMS Medicaid spending per enrollee (January values, last projection year
+    # 2034). Drives post-unwinding Medicaid medical-cost uprating from 2026
+    # onward. Growth glides from CMS's 2033-2034 rate (4.6%) to the Medicare
+    # Trustees' long-range per capita health spending rates (4.3% in 2050,
+    # 4.1% in 2100), and later years hold the 2100 value.
+    extend_parameter_values(
+        parameters.calibration.gov.hhs.cms.medicaid_spending_per_enrollee,
+        last_projected_year=2034,
+        end_year=END_YEAR,
+        period_month=1,
+        period_day=1,
+        long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    )
+
+    # State Medicaid spending and enrollment totals (authored through FY2024).
+    # Extend post-2024 enrollment with CBO population growth and spending with
+    # unwinding-bridged CMS NHE per-enrollee growth times population growth so
+    # both single-household and dataset per-enrollee Medicaid costs grow at the
+    # same medical-cost path through 2100.
+    extend_medicaid_totals(parameters, end_year=END_YEAR)
+
+    # State and national MACPAC FY 2023 per-enrollee Medicaid benchmarks and
+    # MedPAC-MACPAC non-LTSS dual wraparound / institutional LTSS anchors.
+    # Projected across 2013-2100 using the same unwinding-bridged CMS NHE
+    # per-enrollee medical-cost path.
+    extend_medicaid_per_enrollee(parameters, start_year=2013, end_year=END_YEAR)
 
     # ACA applicable percentage tables (26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc.
     # 2014-37 sections 3-4, 90 FR 27074, Rev. Proc. 2026-26 section 2). Years
@@ -2521,5 +3170,11 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # the tax-year CPI projection extension above so projected windows are
     # available.
     set_ut_taxpayer_credit_cpi(parameters, end_year=END_YEAR)
+
+    # The Montana tuition subtraction index under MCA 15-30-2120(11) (CPI-U
+    # for June of the previous tax year over June 2024), which the caps follow
+    # from their 2025 amounts in base mode. Must run after the CPI-U extension
+    # above so projected Junes are available.
+    set_mt_tuition_subtraction_cpi(parameters, end_year=END_YEAR)
 
     return parameters

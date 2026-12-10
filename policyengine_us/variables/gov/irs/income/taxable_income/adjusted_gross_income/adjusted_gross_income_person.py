@@ -26,12 +26,5 @@ class adjusted_gross_income_person(Variable):
         deductions = person("above_the_line_deductions_person", period)
         agi = gross_income - not_dependent * deductions
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            basic_income = person.tax_unit("basic_income", period)
-            # split basic income evenly between head and spouse
-            is_head = person("is_tax_unit_head", period)
-            is_spouse = person("is_tax_unit_spouse", period)
-            fstatus = person.tax_unit("filing_status", period)
-            frac = where(fstatus == fstatus.possible_values.JOINT, 0.5, 1.0)
-            basic_income_shared = (is_head | is_spouse) * basic_income * frac
-            agi += basic_income_shared
+            agi += not_dependent * person("basic_income_person", period)
         return agi

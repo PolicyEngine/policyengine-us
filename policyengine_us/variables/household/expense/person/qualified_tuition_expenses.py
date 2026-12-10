@@ -16,4 +16,4 @@ class qualified_tuition_expenses(Variable):
     unit = USD
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/uscode/text/26/25A#f_1"
-    uprating = "gov.bls.cpi.cpi_u"
+    uprating = "gov.bls.cpi.cpi_u_less_food_and_energy"

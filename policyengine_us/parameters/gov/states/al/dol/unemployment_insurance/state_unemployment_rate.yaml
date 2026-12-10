@@ -1,11 +1,20 @@
 description: Alabama sets this seasonally-adjusted statewide average unemployment rate under the Unemployment Compensation program.
-# The statutory measure (§ 25-4-74(d)) is the seasonally-adjusted statewide
-# average unemployment rate for the three months of the most recently completed
-# calendar quarter ending before the benefit year; this parameter approximates it
-# with the benefit year's January value. Values past the end of the FRED series
-# are carried forward by PolicyEngine.
+# Monthly seasonally adjusted statewide rates. § 25-4-74(d) uses the most
+# recently published third-quarter rate and does not state the date as of
+# which it is read. As a model convention, al_ui_state_average_unemployment_rate
+# reads it on January 1: the July-September average of the year before the
+# simulated year. The rate sets the 14 to 20 multiple of the weekly benefit
+# amount in the dollar maximum benefit amount. Reading it as of each claim's
+# filing date is an interpretation; in 2026 both readings give 14 weeks.
+# Values past the end of the series carry forward.
 
 values:
+  2019-07-01: 0.030
+  2019-08-01: 0.030
+  2019-09-01: 0.030
+  2019-10-01: 0.030
+  2019-11-01: 0.030
+  2019-12-01: 0.031
   2020-01-01: 0.032
   2020-02-01: 0.033
   2020-03-01: 0.034
@@ -84,6 +93,9 @@ values:
   2026-04-01: 0.028
   2026-05-01: 0.030
   2026-06-01: 0.032
+  2026-07-01: 0.034
+  2026-08-01: 0.034
+  2026-09-01: 0.035
 
 metadata:
   unit: /1
@@ -94,3 +106,5 @@ metadata:
       href: https://fred.stlouisfed.org/series/ALUR
     - title: U.S. Bureau of Labor Statistics — Local Area Unemployment Statistics (LAUS)
       href: https://www.bls.gov/lau/
+    - title: BLS LAUS series LASST010000000000003, Alabama unemployment rate, seasonally adjusted (2019 and July-September 2026 values), retrieved 2026-12-10
+      href: https://data.bls.gov/timeseries/LASST010000000000003

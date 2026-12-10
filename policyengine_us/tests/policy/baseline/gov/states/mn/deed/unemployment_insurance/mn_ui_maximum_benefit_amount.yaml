@@ -1,0 +1,58 @@
+# Minn. Stat. §§ 268.034 and 268.07, subd. 2a.
+
+# WBA = max(floor(15,599 / 104), 5,200 / 26) = $200.
+# MBA = min(floor(15,599 / 3), 26 * 200) = min(5,199, 5,200) = $5,199.
+- name: Minnesota UI wage share binds just below the weekly multiplier
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 15_599
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_maximum_benefit_amount: 5_199
+
+# WBA = max(15,600 / 104, 5,200 / 26) = $200.
+# MBA = min(15,600 / 3, 26 * 200) = min(5,200, 5,200) = $5,200.
+- name: Minnesota UI wage share equals the weekly multiplier
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 15_600
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_maximum_benefit_amount: 5_200
+
+# WBA = max(floor(15,603 / 104), 5,200 / 26) = $200.
+# MBA = min(15,603 / 3, 26 * 200) = min(5,201, 5,200) = $5,200.
+- name: Minnesota UI weekly multiplier caps the wage share
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 15_603
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_maximum_benefit_amount: 5_200

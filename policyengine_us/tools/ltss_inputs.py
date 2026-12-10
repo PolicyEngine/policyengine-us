@@ -451,7 +451,11 @@ def install_ltss_input_sync():
                         np.asarray(array, dtype=prev_arr.dtype), prev_arr.shape
                     ).copy()
         result = orig_holder_set_input(holder, period, orig_arg, branch_name)
-        if init_unchanged or _IN_SYNC.get():
+        if (
+            init_unchanged
+            or _IN_SYNC.get()
+            or getattr(holder.variable, "is_neutralized", False)
+        ):
             return result
         if sim is None or not _ltss_enabled(sim):
             return result
@@ -1167,14 +1171,13 @@ def install_ltss_input_sync():
                                             # Core's cross-period derived dependency
                                             # so later prior-period inputs invalidate
                                             # warm cached months.
-                                            if hasattr(self, "_get_store_history"):
-                                                from policyengine_core.data_storage.store_history import (
-                                                    next_sequence_number,
-                                                )
+                                            from policyengine_core.data_storage.store_history import (
+                                                next_sequence_number,
+                                            )
 
-                                                self._get_store_history().record_derived(
-                                                    var_name, next_sequence_number()
-                                                )
+                                            self._get_store_history().record_derived(
+                                                var_name, next_sequence_number()
+                                            )
                                             up_factor = (
                                                 float(v_cur) / float(v_last)
                                                 if v_last
@@ -1219,14 +1222,13 @@ def install_ltss_input_sync():
                                             last_in, branch_name=bn_ns
                                         )
                                         if carried is not None:
-                                            if hasattr(self, "_get_store_history"):
-                                                from policyengine_core.data_storage.store_history import (
-                                                    next_sequence_number,
-                                                )
+                                            from policyengine_core.data_storage.store_history import (
+                                                next_sequence_number,
+                                            )
 
-                                                self._get_store_history().record_derived(
-                                                    var_name, next_sequence_number()
-                                                )
+                                            self._get_store_history().record_derived(
+                                                var_name, next_sequence_number()
+                                            )
                                             carried_f32 = np.broadcast_to(
                                                 np.asarray(carried, dtype=np.float32),
                                                 (population.count,),

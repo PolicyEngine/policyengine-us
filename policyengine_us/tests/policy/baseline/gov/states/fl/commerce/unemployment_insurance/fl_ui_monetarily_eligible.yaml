@@ -1,0 +1,65 @@
+# Fla. Stat. § 443.111(2) and § 443.091(1)(g).
+
+# $3,399 < $3,400, even though $3,399 >= 1.5 * $2,000 = $3,000.
+- name: Base period wages one dollar below minimum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 2_000
+    fl_ui_base_period_wages: 3_399
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: false
+
+# Two quarters, $3,400 >= $3,400 and $3,400 >= 1.5 * $2,000 = $3,000.
+- name: Base period wages at minimum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 2_000
+    fl_ui_base_period_wages: 3_400
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: true
+
+# $5,999 < 1.5 * $4,000 = $6,000, despite $5,999 >= $3,400.
+- name: Base period wages one dollar below high quarter multiplier
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 4_000
+    fl_ui_base_period_wages: 5_999
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: false
+
+# $6,000 = 1.5 * $4,000 and exceeds $3,400, with two quarters of wages.
+- name: Base period wages exactly 1.5 times high quarter wages
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 4_000
+    fl_ui_base_period_wages: 6_000
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: true
+
+# One quarter < two required; all wages in the high quarter also fail
+# the multiplier test ($4,000 < 1.5 * $4,000 = $6,000).
+- name: Wages in only one quarter
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 4_000
+    fl_ui_base_period_wages: 4_000
+    fl_ui_quarters_with_wages: 1
+  output:
+    fl_ui_monetarily_eligible: false
+
+# Default zero base period wages and zero quarters fail the statutory minima.
+- name: No covered wages supplied
+  period: 2026
+  input:
+    state_code: FL
+  output:
+    fl_ui_monetarily_eligible: false

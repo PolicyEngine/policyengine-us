@@ -1,0 +1,9 @@
+description: Rhode Island applies this value to the maximum benefit amount under the Unemployment Insurance program.
+values:
+  2012-07-01: 0.33
+metadata:
+  unit: /1
+  label: Rhode Island UI base-period wage share
+  reference:
+    - title: R.I. Gen. Laws § 28-44-9
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-9.htm

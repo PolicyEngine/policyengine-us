@@ -1,0 +1,34 @@
+# $100 from the first week, with no waiting week; min(1 * $100, $1,400) = $100.
+- name: The first eligible week is paid
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_base_period_wages: 6_000
+    weeks_unemployed: 1
+  output:
+    ga_ui: 100
+
+# $100 - ($100 - $50) = $50; 20 * $50 = $1,000 within the $1,400 balance.
+- name: Partial payments draw from the benefit-year dollar balance
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_base_period_wages: 6_000
+    ga_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 20
+  output:
+    ga_ui: 1_000
+
+# $100 - ($100 - $50) = $50; min(30 * $50, 14 * $100) = $1,400.
+- name: Partial payments stop when the benefit-year balance is exhausted
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_base_period_wages: 6_000
+    ga_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 30
+  output:
+    ga_ui: 1_400

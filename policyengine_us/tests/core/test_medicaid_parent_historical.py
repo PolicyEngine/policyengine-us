@@ -38,7 +38,8 @@ TN_MONTHLY = (
     4557,
     4693,
 )
-# Utah DAR 43706, R414-303-4, Table 1.
+# Utah DAR 43706, R414-303-4(3); Utah Medicaid Manual Table VII (2026).
+# Section 440-5(C)(1)(b) excludes PCR from the five-point disregard.
 UT_MONTHLY = (
     438,
     544,
@@ -270,6 +271,13 @@ MS_FPG = {
     2026: (15_960, 5_680),
 }
 
+# NC DHHS MA-3321 MAF-C/N row: sizes 1-10 and each additional person.
+# Monthly standards before the five-point MAGI disregard.
+NC_MONTHLY = (434, 569, 667, 744, 824, 901, 975, 1036, 1096, 1169)
+NC_ADDITIONAL = 78
+# ARSD 67:46:12:08: family sizes 1-10, before five percent of the guidelines.
+SD_MONTHLY = (563, 703, 796, 885, 977, 1070, 1160, 1249, 1340, 1431)
+
 # Wyoming Medicaid SFY2018 report p95 and SFY2025 report p103.
 # Family Care monthly standards before the five-point MAGI disregard.
 WY_MONTHLY = (529, 737, 873, 999)
@@ -315,6 +323,7 @@ def expected_limit(year, state, size, group):
         if year < 2020:
             return 0.60
         monthly = UT_MONTHLY[min(size, 16) - 1] + max(size - 16, 0) * 62
+        return monthly * 12 / guideline
     else:
         table = VA_MONTHLY[year][GROUPS.index(group)]
         monthly = table[min(size, 8) - 1] + max(size - 8, 0) * table[8]
@@ -363,8 +372,9 @@ def test_historical_limits_bound_income_and_preserve_size_schedules(year, size, 
     first, additional = FPG[year]
     guideline = first + (size - 1) * additional
     next_guideline = guideline + additional
-    current_allowance = (actual[::3] - 0.05) * guideline
-    next_allowance = (actual[2::3] - 0.05) * next_guideline
+    disregards = np.array([0.05, 0 if year == 2020 else 0.05, 0.05, 0.05, 0.05])
+    current_allowance = (actual[::3] - disregards) * guideline
+    next_allowance = (actual[2::3] - disregards) * next_guideline
     # Allow five cents when converting the computed FPG ratios back to dollars.
     assert np.all(next_allowance + 0.05 >= current_allowance)
     current_effective = np.ceil(np.round(actual[::3] * guideline / 12, 2)) * 12
@@ -410,9 +420,37 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional
         expected[states.index("WY")] = WY_MONTHLY[size - 1] * 12 / guideline + 0.05
+    if 2021 <= year <= 2024:
+        # TN-21-0010 kept the TN-14-0005 schedule from October 1, 2021, and the
+        # 100% FPL standard began June 1, 2024. The annual variable reads the
+        # January 1 value, so Tennessee stays on the dollar schedule through
+        # 2024. The schedule adds nothing above size 20.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = TN_MONTHLY[min(size, 20) - 1]
+        expected[states.index("TN")] = monthly * 12 / guideline + 0.05
+    if 2021 <= year <= 2023:
+        # North Carolina's MAF-C/N route runs from 2021 until expansion on
+        # December 1, 2023.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = NC_MONTHLY[min(size, 10) - 1] + max(size - 10, 0) * NC_ADDITIONAL
+        expected[states.index("NC")] = monthly * 12 / guideline + 0.05
+    if year >= 2021 and size <= 10:
+        # South Dakota's rule lists family sizes 1-10; larger families keep
+        # the national entry.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        expected[states.index("SD")] = SD_MONTHLY[size - 1] * 12 / guideline + 0.05
     if year < 2018:
         # Keep Utah's existing 0.49 input before the historical correction.
         expected[states.index("UT")] = 0.49
+    elif year >= 2021:
+        # Utah's fixed PCR standards continue in agency Table VII.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = UT_MONTHLY[min(size, 16) - 1] + max(size - 16, 0) * 62
+        expected[states.index("UT")] = monthly * 12 / guideline
     mo_limit = simulation.calculate("mo_mhf_parent_income_limit", year)
     for index, state in enumerate(states):
         if state == "MO":

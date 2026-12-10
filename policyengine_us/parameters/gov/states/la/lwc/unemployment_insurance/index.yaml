@@ -1,0 +1,9 @@
+metadata:
+  propagate_metadata_to_children: true
+  economy: false
+  household: true
+  reference:
+    - title: Louisiana Employment Security Law
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83605
+    - title: Louisiana Works, Unemployment Benefits Rights and Information (Rev. 08/2026)
+      href: https://www.laworks.net/Downloads/UI/UIBenefitRightsInformation.pdf

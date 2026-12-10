@@ -1,0 +1,16 @@
+description: District of Columbia requires at least this amount of high quarter wages for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  1993-09-24: 1300
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: District of Columbia UI minimum high quarter wages
+  reference:
+    - title: D.C. Code § 51-107
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: D.C. Law 10-15 § 104(b)(1), effective September 24, 1993
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/10-15.pdf#page=15
+    - title: District of Columbia Department of Employment Services, Information for Claimants
+      href: https://unemployment.dc.gov/node/1544711
