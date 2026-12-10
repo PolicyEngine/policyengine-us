@@ -251,6 +251,49 @@
     itemized_medical_expenses: 3_000
     id_qualified_health_insurance_premiums: 3_000
 
+- name: Idaho keeps a filer's long-term care deduction off the spouse's medical premiums
+  # Form 7206 lines 1-2: https://www.irs.gov/pub/irs-prior/f7206--2025.pdf#page=1
+  # Form 39R worksheet, lines 1-9:
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # The head deducts $1,800 eligible LTC and no medical premiums on Schedule 1.
+  # Worksheet line 1 = $3,000 spouse premiums, line 2 = $1,800 - $1,800 = $0.
+  # Schedule A subtotal: $3,000 + $0 + $9,000 bills = $12,000.
+  # Line 6: $12,000 - 7.5% of $100,000 = $4,500.
+  # Available premiums: $3,000; line 8: min($3,000, $4,500) = $3,000.
+  # Idaho itemizes because $40,000 > $31,500 + $3,000;
+  # the subtraction is $3,000 - $3,000 = $0.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 55
+        is_tax_unit_head: true
+        is_self_employed: true
+        self_employment_income: 50_000
+        long_term_health_insurance_premiums: 1_800
+        other_medical_expenses: 9_000
+      spouse:
+        age: 55
+        is_tax_unit_spouse: true
+        employment_income: 50_000
+        health_insurance_premiums: 3_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        adjusted_gross_income: 100_000
+        standard_deduction: 31_500
+        id_itemized_deductions: 40_000
+    households:
+      home: {members: [head, spouse], state_code: ID}
+  output:
+    self_employed_health_insurance_ald_long_term_care_part: [1_800, 0]
+    itemized_medical_expenses: 12_000
+    id_qualified_health_insurance_premiums: 3_000
+    id_health_insurance_premiums_medical_deduction: 4_500
+    id_health_insurance_premiums_itemized_overlap: 3_000
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 0
+
 - name: Dependent-paid premiums cannot reduce the parent's itemized subtraction
   # Idaho Code 63-3022P; 2025 Form 39R worksheet, PDF page 49,
   # lines 1-6 and 8: $3,000 claimant costs - $2,250 floor = $750 overlap.
