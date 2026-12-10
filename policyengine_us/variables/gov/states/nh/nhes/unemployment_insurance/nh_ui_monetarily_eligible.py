@@ -17,10 +17,10 @@ class nh_ui_monetarily_eligible(Variable):
         base_wages = person("nh_ui_base_period_wages", period)
         high_quarter = person("nh_ui_high_quarter_wages", period)
         second_quarter = person("nh_ui_second_high_quarter_wages", period)
-        quarters = person("nh_ui_quarters_with_wages", period)
+        # RSA 282-A:25 I requires at least $1,400 in each of 2 calendar
+        # quarters; the high and second-high quarter tests cover that.
         return (
             (base_wages >= p.minimum_base_period_wages)
             & (high_quarter >= p.minimum_quarter_wages)
             & (second_quarter >= p.minimum_quarter_wages)
-            & (quarters >= p.minimum_qualifying_quarters)
         )

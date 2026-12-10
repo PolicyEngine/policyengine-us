@@ -16,7 +16,10 @@ class nh_ui_weekly_payable(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nh.nhes.unemployment_insurance.partial
         wba = person("nh_ui_weekly_benefit_amount", period)
-        earnings = max_(person("nh_ui_gross_weekly_earnings", period), 0)
+        # RSA 282-A:14 II computes weekly wages to the nearest dollar and counts
+        # a week as partial unemployment only when they fail to equal the WBA.
+        earnings = np.round(max_(person("nh_ui_gross_weekly_earnings", period), 0))
+        partially_unemployed = earnings < wba
         # RSA 282-A:14 III(a) rounds 30 percent of WBA to the nearest dollar.
         # NHES 0177 supplies the tie convention for every scheduled WBA whose
         # 30% disregard ends in $0.50: ties round down except the $405 WBA.
@@ -29,4 +32,4 @@ class nh_ui_weekly_payable(Variable):
         )
         disregard = where(is_half_dollar, tied_disregard, np.round(unrounded_disregard))
         reduction = max_(earnings - disregard, 0)
-        return max_(wba - reduction, 0)
+        return where(partially_unemployed, max_(wba - reduction, 0), 0)

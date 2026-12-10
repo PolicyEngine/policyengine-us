@@ -10,7 +10,7 @@ class nh_ui_maximum_benefit_amount(Variable):
     defined_for = StateCode.NH
     reference = (
         "https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-25.htm",
-        "https://mm.nh.gov/files/uploads/nhes/documents/nhes0188.pdf#page=14",
+        "https://mm.nh.gov/files/uploads/nhes/documents/nhes0188.pdf#page=15",
     )
 
     def formula(person, period, parameters):
