@@ -1,0 +1,22 @@
+description: Minnesota limits the weekly benefit amount calculated from high quarter wages to this amount under the Unemployment Insurance program.
+
+values:
+  # 43% of the $1,422.88 state average weekly wage, rounded down.
+  2025-10-26: 611
+  # The $983 published overall cap implies a state average weekly wage from
+  # $1,474.50 to below $1,476. The entire range gives $634 at 43%, rounded down.
+  2026-10-25: 634
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Minnesota UI maximum weekly benefit based on high quarter wages
+  reference:
+    - title: Minnesota Statutes § 268.07, subd. 2a
+      href: https://www.revisor.mn.gov/statutes/2026/cite/268.07#stat.268.07.2a
+    - title: Minnesota Statutes § 268.035, subd. 23
+      href: https://www.revisor.mn.gov/statutes/2026/cite/268.035#stat.268.035.23
+    - title: Minnesota DEED Paid Leave Small Employer Premium Rate Designation
+      href: https://mn.gov/deed/assets/paid-leave-small-employer-premium-rate-designation-acc_tcm1045-716947.pdf#page=2
+    - title: "Minnesota DEED Information Handbook (October 2026 edition) #page 1,10"
+      href: https://mn.gov/uimn/assets/22c_tcm1068-193111.pdf#page=1

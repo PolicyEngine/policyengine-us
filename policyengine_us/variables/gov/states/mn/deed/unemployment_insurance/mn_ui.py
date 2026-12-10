@@ -1,0 +1,44 @@
+from policyengine_us.model_api import *
+
+
+class mn_ui(Variable):
+    """Annual Minnesota regular Unemployment Insurance benefit for one account.
+
+    Not modeled: selection of the base period, including alternate and extended
+    base periods; non-monetary eligibility (including the 32-hour work limit);
+    disqualifications and requalification after disqualification; special
+    wage-credit restrictions (including business owners and school employees);
+    subsequent-account filing and timing restrictions;
+    offsets (including pensions, severance and workers' compensation); the
+    federal disaster assistance exception to the waiting week; Extended
+    Benefits and training extensions; and work sharing.
+
+    A single representative weekly earnings amount applies to all claimed
+    weeks. Claimants supply the total weeks on the account, including the
+    waiting week. Splitting payments across calendar years is not modeled.
+    The indexed amounts are sourced for accounts effective from October 26,
+    2025, through October 30, 2027.
+
+    Microsimulation limitation: the wage inputs default to 0 and are not
+    imputed in the national dataset, so the program is inert in dataset runs.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Minnesota Unemployment Insurance"
+    unit = USD
+    definition_period = YEAR
+    defined_for = "mn_ui_monetarily_eligible"
+    reference = (
+        "https://www.revisor.mn.gov/statutes/2026/cite/268.07",
+        "https://www.revisor.mn.gov/statutes/2026/cite/268.085",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.mn.deed.unemployment_insurance.duration
+        weeks_unemployed = person("weeks_unemployed", period)
+        max_weeks = person("mn_ui_max_weeks", period)
+        weeks_paid = clip(weeks_unemployed - p.waiting_weeks, 0, max_weeks)
+        weekly_payable = person("mn_ui_weekly_payable", period)
+        maximum_benefit_amount = person("mn_ui_maximum_benefit_amount", period)
+        return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
