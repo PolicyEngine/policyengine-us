@@ -1,3 +1,10 @@
+## [2.217.1] - 2026-12-10
+
+### Fixed
+
+- Set the Medicaid parent group's dependent child age limit to 19 in Hawaii, Minnesota and Montana, following each state's own rule.
+
+
 ## [2.217.0] - 2026-12-10
 
 ### Added
