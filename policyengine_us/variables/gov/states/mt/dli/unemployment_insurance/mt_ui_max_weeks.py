@@ -27,9 +27,8 @@ class mt_ui_max_weeks(Variable):
         # A float32 ratio can fall just below a line: $6,000.84 / $2,000.28 is
         # exactly 3. In float64 a ratio of whole cents lands exactly on each
         # quarter-step line it reaches and never rounds up onto one. Each wage
-        # is the range of cents float32 cannot tell apart (see _exact); the
-        # ratio takes the most base period wages over the least high quarter
-        # wages, the claimant's favor.
+        # is a range of whole cents (see _exact); the ratio takes the most base
+        # period wages over the least high quarter wages, the claimant's favor.
         _, base_high = cent_range(base_period_wages)
         high_low, _ = cent_range(high_quarter_wages)
         base_cents = base_high.astype(np.float64)

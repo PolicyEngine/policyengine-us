@@ -32,7 +32,7 @@ class mt_ui_monetarily_eligible(Variable):
         # Compare whole cents against exact decimal fractions, so each test is
         # an exact integer cross-product; a float32 product can miss a boundary
         # by a fraction of a cent ($4,500.03 against 1.5 x $3,000.02). Each
-        # wage is the range of cents float32 cannot tell apart (see _exact).
+        # wage is a range of whole cents (see _exact).
         base_low, base_high = cent_range(base_period_wages)
         high_low, high_high = cent_range(high_quarter_wages)
         multiplier = decimal_fraction(p.eligibility.bpw_to_hqw_multiplier)

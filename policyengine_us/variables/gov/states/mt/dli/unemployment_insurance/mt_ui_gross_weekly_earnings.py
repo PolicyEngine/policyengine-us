@@ -6,16 +6,17 @@ class mt_ui_gross_weekly_earnings(Variable):
     unemployment, used for the partial payment under MCA 39-51-2202 and the
     earnings limit under 39-51-2101(1)(b)(ii). Enter gross pay (before taxes)
     for the week, as DLI tells claimants to report it, including pay for hours
-    worked, paid time off, vacation or sick leave used, holiday pay for the
-    week of the holiday, tips, and the value of room, board or other non-cash
-    pay. DLI has claimants report commissions, bonuses and cash-outs of accrued
-    leave in the week the employer issues them instead; the model does not
-    allocate such payments to weeks. Leave out earnings from jury duty and
-    National Guard weekend drill pay, which DLI says "do not have to be
-    reported", and the employee expense reimbursements or allowances that
-    39-51-201(25)(b)(ii) excludes from wages "as set forth in department
-    rules". At a $400 weekly benefit amount, $80 of covered wages plus $100 of
-    drill pay should be entered as $80 (payment $400), not $180 (payment $360).
+    worked, paid time off, vacation or sick leave used, payments for attending
+    training, holiday pay for the week of the holiday, tips, and the value of
+    room, board or other non-cash pay. DLI has claimants report commissions,
+    bonuses and cash-outs of accrued leave in the week the employer issues
+    them instead; the model does not allocate such payments to weeks. Leave
+    out earnings from jury duty and National Guard weekend drill pay, which
+    DLI says "do not have to be reported", and the employee expense
+    reimbursements or allowances that 39-51-201(25)(b)(ii) excludes from wages
+    "as set forth in department rules". At a $400 weekly benefit amount, $80
+    of covered wages plus $100 of drill pay should be entered as $80 (payment
+    $400), not $180 (payment $360).
 
     Stored at the annual definition period but holds a single WEEKLY figure,
     applied to every payable week. With uneven weekly earnings one average

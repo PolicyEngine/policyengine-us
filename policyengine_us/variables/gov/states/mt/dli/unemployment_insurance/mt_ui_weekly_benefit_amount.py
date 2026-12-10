@@ -41,8 +41,8 @@ class mt_ui_weekly_benefit_amount(Variable):
         # Floating-point sums and products can land on either side of a whole
         # dollar: 1.9% x ($9,000 + $8,315.79) is $329.00001, but float32
         # inputs floor it to $328. Whole cents times exact decimal rates give
-        # the exact amount. Each wage is the range of cents float32 cannot
-        # tell apart (see _exact); the amount uses the top of each range.
+        # the exact amount. Each wage is a range of whole cents (see _exact);
+        # the amount uses the top of each range.
         base_low, base_high = cent_range(base_period_wages)
         high_low, high_high = cent_range(high_quarter_wages)
         second_low, second_high = cent_range(second_high_quarter_wages)

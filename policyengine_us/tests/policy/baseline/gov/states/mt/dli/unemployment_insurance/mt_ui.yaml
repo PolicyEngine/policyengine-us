@@ -268,3 +268,85 @@
     mt_ui_max_weeks: 22
     mt_ui_maximum_benefit_amount: 8_360
     mt_ui: 8_360
+
+# One quarter of $31,000.004, an amount between two cents: HQW = BPW =
+# $31,000.004, second HQW $0. The model reads each wage as $31,000.00 or
+# $31,000.01. The ratio test fails ($31,000.004 < 1.5 x $31,000.004); the 50%
+# test passes ($31,000.004 >= 50% x $59,106.64 = $29,553.32). WBA max(1% x
+# $31,000.004 = $310.00004, 1.9% x $31,000.004 = $589.000076) -> $589. Ratio
+# 1.00 -> 8 weeks; MBA $589 x 8 = $4,712. 9 - 1 = 8 paid weeks x $589 =
+# $4,712.
+- name: Case 13, a wage between two cents keeps the award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 31_000.004
+        mt_ui_second_high_quarter_wages: 0
+        mt_ui_base_period_wages: 31_000.004
+        weeks_unemployed: 9
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 589
+    mt_ui_max_weeks: 8
+    mt_ui_maximum_benefit_amount: 4_712
+    mt_ui: 4_712
+
+# Two quarters of $10,000.005 and BPW $20,000.01: ratio exactly 2.00 -> 16
+# weeks. Eligible ($20,000.01 >= 1.5 x $10,000.005 = $15,000.0075 and >=
+# $4,137.4648). WBA max(1% x $20,000.01 = $200.0001, 1.9% x $20,000.01 =
+# $380.00019) -> $380; MBA $380 x 16 = $6,080. 17 - 1 = 16 paid weeks x $380
+# = $6,080.
+- name: Case 14, half-cent quarters with a ratio of exactly 2.00 give 16 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000.005
+        mt_ui_second_high_quarter_wages: 10_000.005
+        mt_ui_base_period_wages: 20_000.01
+        weeks_unemployed: 17
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 380
+    mt_ui_max_weeks: 16
+    mt_ui_maximum_benefit_amount: 6_080
+    mt_ui: 6_080
+
+# Four quarters of $10,000.004 and BPW $40,000.016, exactly 4 x $10,000.004.
+# Rounding each wage to its nearest cent ($10,000.00 and $40,000.02) would put
+# BPW above 4 x HQW; the model reads each wage as either neighboring cent and
+# keeps the record. Eligible ($40,000.016 >= 1.5 x $10,000.004 = $15,000.006
+# and >= $4,137.4648). WBA max(1% x $40,000.016 = $400.00016, 1.9% x
+# $20,000.008 = $380.000152) -> $400. Ratio 4.00 -> 24 weeks; MBA $400 x 24 =
+# $9,600. 25 - 1 = 24 paid weeks x $400 = $9,600.
+- name: Case 15, sub-cent quarters that total the base period stay consistent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000.004
+        mt_ui_second_high_quarter_wages: 10_000.004
+        mt_ui_base_period_wages: 40_000.016
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 400
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 9_600
+    mt_ui: 9_600
