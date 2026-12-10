@@ -25089,7 +25089,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/nh/nhes/unemployment_insurance/nh_ui_weekly_payable.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12135
   state: unreviewed
   note: NHES 0177 does not state in words that wages above the WBA still count as partial unemployment; the conflict
     rests on reading its "PARTIAL EARNINGS" column as an eligibility limit. NHES 0188 (file page 5,
@@ -25127,7 +25128,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/nh/nhes/unemployment_insurance/nh_ui_weekly_payable.py
     - policyengine_us/parameters/gov/states/nh/nhes/unemployment_insurance/partial/half_dollar_round_up_wba.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12135
   state: unreviewed
   note: The two readings differ only at the eight weekly benefit amounts where the table rounds down, by up to $1 a
     week. The $405 row is the table's only tie that rounds up, and the code reproduces it through
