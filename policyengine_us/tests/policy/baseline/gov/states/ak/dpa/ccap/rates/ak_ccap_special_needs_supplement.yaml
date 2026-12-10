@@ -2,7 +2,7 @@
 # Alaska IN! supplemental rate per 7 AAC 41.060(b). Up to 2x standard rate
 # (combined cap); the supplement above the standard rate is
 # (multiplier - 1) * base = 1 * base.
-# Applies only when is_disabled AND ak_ccap_child_eligible.
+# Applies to eligible children under 13 who are disabled.
 
 - name: Case 1, non-disabled eligible child receives no supplement.
   period: 2022-01
@@ -141,4 +141,29 @@
         county_str: ANCHORAGE_MUNICIPALITY_AK
   output:
     # Not ak_ccap_child_eligible (immigration) -> no supplement
+    ak_ccap_special_needs_supplement: 0
+
+- name: A developmental disability qualifies a 14-year-old for December 2026 CCAP with a zero Alaska IN! supplement.
+  period: 2026-12
+  input:
+    people:
+      child:
+        age: {2026: 14}
+        immigration_status: {2026: CITIZEN}
+        ak_ccap_has_developmental_disability: true
+        is_disabled: {2026: true}
+        ak_ccap_provider_type: APPROVED_RELATIVE_IN_HOME
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      spm_unit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: {2026: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_child_eligible: true
+    ak_ccap_max_provider_rate_per_child: 430
+    # 7 AAC 41.060(a) limits the supplement to children under 13.
     ak_ccap_special_needs_supplement: 0

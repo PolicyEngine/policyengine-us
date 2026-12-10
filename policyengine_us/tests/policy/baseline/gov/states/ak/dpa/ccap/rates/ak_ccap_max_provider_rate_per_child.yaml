@@ -209,6 +209,35 @@
   output:
     ak_ccap_max_provider_rate_per_child: 521
 
+- name: December 2026 Anchorage approved relative full-month caps for three eligible children.
+  period: 2026-12
+  input:
+    people:
+      at_15_months:
+        age: {2026: 1.25}
+        ak_ccap_provider_type: APPROVED_RELATIVE_IN_HOME
+        ak_ccap_care_schedule: FT_MONTH
+      at_5_years:
+        age: {2026: 5}
+        ak_ccap_provider_type: APPROVED_RELATIVE_IN_HOME
+        ak_ccap_care_schedule: FT_MONTH
+      at_14_years:
+        age: {2026: 14}
+        ak_ccap_has_developmental_disability: true
+        ak_ccap_provider_type: APPROVED_RELATIVE_IN_HOME
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      spm_unit:
+        members: [at_15_months, at_5_years, at_14_years]
+    households:
+      household:
+        members: [at_15_months, at_5_years, at_14_years]
+        state_code: {2026: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Infant, preschool and school-age caps from the adopted July 2026 schedule, page 1.
+    ak_ccap_max_provider_rate_per_child: [521, 440, 430]
+
 - name: Case 7, licensed group home Anchorage preschool returns zero (Anchorage exception).
   period: 2022-01
   absolute_error_margin: 0.01
