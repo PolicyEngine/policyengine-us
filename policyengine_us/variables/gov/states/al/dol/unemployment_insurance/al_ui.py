@@ -5,54 +5,68 @@ class al_ui(Variable):
     value_type = float
     entity = Person
     label = "Alabama Unemployment Insurance"
+    documentation = (
+        "Annual Alabama regular unemployment compensation for one claim. "
+        "Scope: the inputs describe one claim whose benefit year the simulated "
+        "year covers, either a first claim or one that has already met the "
+        "requalification requirement of Code of Ala. § 25-4-77(a)(6). Weekly "
+        "earnings stay the same in every payable week, the claim starts from "
+        "the full maximum benefit amount, and its first week of unemployment "
+        "is the unpaid waiting week of § 25-4-73(c). A remaining balance, "
+        "prior payments or a served waiting week carried across January 1 "
+        "from a claim that began the year before is not modeled. "
+        "Inputs: the wage-history inputs (al_ui_high_quarter_wages, "
+        "al_ui_second_high_quarter_wages, al_ui_base_period_wages and "
+        "al_ui_quarters_with_wages) default to zero, so a claimant without a "
+        "supplied wage history fails monetary eligibility. "
+        "al_ui_weekly_earnings defaults to zero, which pays the full weekly "
+        "benefit amount. Callers supply the claim's weeks of unemployment "
+        "through weeks_unemployed, counting the otherwise compensable waiting "
+        "week. The national dataset imputes none of the wage-history inputs, "
+        "so the program pays nothing in dataset runs. "
+        "Unemployment rate: § 25-4-74(d) uses the most recently published "
+        "third-quarter statewide unemployment rate and does not state the date "
+        "as of which it is read. As a model convention, the model reads it on "
+        "January 1, which gives the prior year's July-September average. "
+        "Reading it as of each claim's filing date is an interpretation; under "
+        "it, a claim filed after Alabama publishes September data (December 5 "
+        "in 2025, October 16 in 2026) uses the current year's quarter. The "
+        "rate sets the 14 to 20 multiple of the weekly benefit amount in the "
+        "dollar maximum benefit amount; in 2026 both quarters give 14 weeks. "
+        "Not modeled: the § 25-4-77(a)(6) requalification test, under which a "
+        "claimant who received benefits in a preceding benefit year must, after "
+        "that year began, earn wages in insured work of at least eight times "
+        "its weekly benefit amount before drawing benefits in a succeeding "
+        "benefit year. For example, a claimant paid $275 a week in a 2025 "
+        "benefit year files again in 2026 with $3,000 earned before that "
+        "benefit year began and $1,500 earned after it, in two base-period "
+        "quarters, and no other wages since. With no current earnings and 20 "
+        "weeks of unemployment the model pays $1,125; Alabama pays nothing, "
+        "because $1,500 is less than 8 x $275 = $2,200. Also not modeled: the "
+        "5 additional weeks during approved training (§ 25-4-74(f)); the "
+        "maritime-worker rule of § 25-4-76(c), which sets the weekly benefit "
+        "amount from average quarterly earnings; non-monetary eligibility "
+        "(able and available for work, active work search and separation); "
+        "COVID-era waivers, such as the 2020 waivers of the waiting week and "
+        "the work-search requirement; interstate and combined-wage claims, "
+        "since the model uses the state of residence as the proxy for the "
+        "liable state; extended benefits and other programs outside regular "
+        "state unemployment compensation; and employer experience rating."
+    )
     unit = USD
     definition_period = YEAR
     reference = (
         "https://alaleg.gov/files/pdf/SearchableInstruments/2021RS/PrintFiles/HB169-Enr.pdf#page=10",
+        # PDF pages 2-3
         "https://alaleg.gov/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=2",
-        "https://alaleg.gov/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=3",
+        # PDF pages 5-6
         "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5",
+        # PDF pages 6-7
         "https://alaleg.gov/files/pdf/SearchableInstruments/2022RS/PrintFiles/SB224-Enr.pdf#page=6",
         "https://labor.alabama.gov/docs/guides/uc_brr.pdf#page=9",
         "https://workforce.alabama.gov/faqs/can-i-receive-benefits-during-all-of-my-benefit-year/",
     )
     defined_for = "al_ui_monetarily_eligible"
-
-    # Scope: each set of inputs describes one claim within the simulated year,
-    # with the same weekly earnings in every payable week. The claim starts
-    # from the full maximum benefit amount and charges the one-week waiting
-    # week of Code of Ala. § 25-4-73(c). A remaining balance, prior payments or
-    # a served waiting week carried across January 1 from a claim that began
-    # the year before is not modeled.
-    #
-    # Not modeled: the 5 additional weeks of benefits available during approved
-    # training (§ 25-4-74(f)); the § 25-4-77(a)(6) requalification test, under
-    # which a claimant who received benefits in a preceding benefit year must,
-    # after that year began, have earned wages in insured work of at least
-    # eight times its weekly benefit amount before drawing benefits in a
-    # succeeding benefit year; the maritime-worker rule of § 25-4-76(c), which
-    # sets the weekly benefit amount from average quarterly earnings;
-    # non-monetary eligibility conditions (able and available for work, active
-    # work search, and separation qualification); employer experience rating;
-    # and combined-wage claims (wages earned in other states). Only monetary
-    # eligibility and the regular benefit amount are captured here.
-    #
-    # Unemployment rate quarter: al_ui_max_weeks uses the prior calendar
-    # year's July-September average. Section 25-4-74(d) uses the most recent
-    # third quarter "as published", which is the prior year's for claims
-    # filed before the state publishes September data in mid-October
-    # (October 16 in 2026). Claims filed after that publication use the
-    # current year's third quarter, which an annual model does not
-    # distinguish.
-    #
-    # Inputs: the five Alabama inputs (al_ui_high_quarter_wages,
-    # al_ui_second_high_quarter_wages, al_ui_base_period_wages,
-    # al_ui_quarters_with_wages and al_ui_weekly_earnings) default to 0 and
-    # are not imputed in the national dataset. At those defaults the claimant
-    # fails monetary eligibility, so the program is inert in dataset runs and
-    # produces nonzero benefits only when those inputs are supplied through
-    # the household calculator. The shared person input weeks_unemployed sets
-    # the weeks of unemployment in the year; the first is the waiting week.
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance

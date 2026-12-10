@@ -32,4 +32,5 @@ class al_ui_maximum_benefit_amount(Variable):
         # $1 "shall be computed to the nearest multiple of one dollar ($1)".
         # np.round breaks an exact .50 tie to the even dollar; the statute
         # does not say how to break a tie.
+        # Candidate: us-al:ui-maximum-benefit-amount
         return np.round(min_(weeks_cap, bpw_cap))

@@ -8,9 +8,11 @@ class al_ui_max_weeks(Variable):
     unit = "week"
     definition_period = YEAR
     reference = (
+        # PDF pages 5-6
         "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5",
-        "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=6",
         "https://workforce.alabama.gov/faqs/can-i-receive-benefits-during-all-of-my-benefit-year/",
+        "https://workforce.alabama.gov/news/2025/12/alabamas-unemployment-rate-drops-in-september-over-the-year-22000-jobs-added/",
+        "https://workforce.alabama.gov/news/2026/10/alabamas-prime-age-labor-force-participation-rate-increases/",
     )
     defined_for = StateCode.AL
 
@@ -20,12 +22,14 @@ class al_ui_max_weeks(Variable):
     # paid: a partially unemployed claimant keeps drawing reduced payments
     # until that dollar balance is used up or the benefit year ends.
     #
-    # The rate is the prior calendar year's July-September average
-    # (al_ui_state_average_unemployment_rate). Section 25-4-74(d) uses the
-    # most recent third quarter "as published": the prior year's for claims
-    # filed before the state publishes September data in mid-October
-    # (October 16 in 2026), and the current year's for claims filed after
-    # that publication. An annual model does not distinguish the two.
+    # Section 25-4-74(d) sets the multiple from the most recently published
+    # third-quarter statewide unemployment rate and does not state the date
+    # as of which it is read. As a model convention,
+    # al_ui_state_average_unemployment_rate reads it on January 1, which
+    # gives the prior year's July-September average. Reading it as of each
+    # claim's filing date is an interpretation; under it, a claim filed after
+    # Alabama publishes September data (December 5 in 2025, October 16 in
+    # 2026) uses the current year's quarter. In 2026 both quarters give 14 weeks.
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance

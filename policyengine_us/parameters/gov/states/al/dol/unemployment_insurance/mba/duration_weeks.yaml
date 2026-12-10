@@ -37,9 +37,7 @@ metadata:
   period: year
   label: Alabama UI full benefit weeks by unemployment rate
   reference:
-    - title: Code of Alabama § 25-4-74(a), as amended by SB 193 (2019)
+    - title: "Code of Alabama § 25-4-74(a) and (d) (state's average unemployment rate), as amended by SB 193 (2019) #page 5-6"
       href: https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5
-    - title: Code of Alabama § 25-4-74(d) (state's average unemployment rate), as amended by SB 193 (2019)
-      href: https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=6
     - title: Workforce Alabama, Can I receive benefits during all of my benefit year?
       href: https://workforce.alabama.gov/faqs/can-i-receive-benefits-during-all-of-my-benefit-year/
