@@ -22,14 +22,12 @@ class snap_min_allotment(Variable):
         # The federal minimum applies to one- and two-person SNAP units.
         size = spm_unit("snap_unit_size", period)
         eligible = (size > 0) & (size <= min_allotment.maximum_household_size)
-        # 7 U.S.C. 2017(a): 8 percent of the one-person thrifty food plan
-        # cost, rounded to the nearest whole dollar. USDA rounds 8 percent
-        # of the unrounded cost, which can land a dollar above 8 percent of
-        # the rounded-down one-person maximum (FY2027: $25, not $24); the
-        # published adjustment reconciles the two in years USDA published.
+        # The published adjustment reconciles the rounded maximum with the
+        # minimum that USDA publishes under 7 U.S.C. 2017(a).
         relevant_max_allotment = snap.max_allotment.main[snap_region][
             str(min_allotment.relevant_max_allotment_household_size)
         ]
+        # Candidate: us:snap-minimum-allotment-rounding-base
         federal_minimum = (
             np.round(min_allotment.rate * relevant_max_allotment)
             + min_allotment.published_adjustment[snap_region]

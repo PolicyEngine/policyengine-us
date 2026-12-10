@@ -17680,21 +17680,25 @@ candidates:
   sources:
   - kind: statute
     citation: 7 U.S.C. 2017(a)
-    url: https://www.law.cornell.edu/uscode/text/7/2017#a
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title7/pdf/USCODE-2024-title7-chap51-sec2017.pdf#page=1
   - kind: regulation
     citation: 7 CFR 273.10(e)(2)(ii)(C)
     url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8
   - kind: guidance
-    citation: USDA FY2026 SNAP COLA memorandum, p. 5
-    url: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf#page=5
+    citation: USDA SNAP FY2025 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/media/file/FY2025-Minimum-Allotments.pdf#page=1
   - kind: guidance
-    citation: USDA FY2027 SNAP COLA memorandum (Aug 21, 2026), p. 5
-    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf
+    citation: USDA SNAP FY2026 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy26MinimumAllotments.pdf#page=1
+  - kind: guidance
+    citation: USDA SNAP FY2027 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy27MinimumAllotments.pdf#page=1
   readings:
-    statute: Both bases have been attributed to section 2017(a), so the statutory reading is unresolved.
-    other: The regulation uses the one-person maximum; the described USDA practice uses unrounded thrifty food plan
-      cost.
+    statute: Section 2017(a) applies 8 percent to the one-person Thrifty Food Plan cost as determined by the
+      Secretary, then rounds the minimum to the nearest dollar. USDA publishes the resulting minimum separately.
+    other: The regulation applies 8 percent to the one-person maximum allotment, then rounds to the nearest dollar.
   example: FY2023 gives $22 from the rounded maximum versus USDA's $23; FY2027 gives $24 versus USDA's $25.
+    In FY2025, 8% of $481 in Alaska Rural 1 and $431 in Guam rounds to $38 and $34, while USDA publishes $39 and $35.
     In Hawaii for FY2026, 8% of $506 rounds to $40 and USDA publishes $41.
   pe_us:
     follows: unknown
@@ -17704,9 +17708,11 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9162
     - https://github.com/PolicyEngine/policyengine-us/pull/9623
+    - https://github.com/PolicyEngine/policyengine-us/pull/11339
   state: unreviewed
-  note: PE-US rounds 8% of the published one-person maximum and applies a $1 adjustment in Hawaii for FY2026
-    and in the 48 states and DC for FY2027. The statutory rounding base remains unresolved.
+  note: PE-US uses the USDA-published minimum where rounding from the published maximum gives a dollar less.
+    It uses a $1 adjustment in Alaska Rural 1 and Guam for FY2025, Hawaii for FY2026, and the 48 states and DC
+    for FY2027. The adjustments represent the Secretary's published determination for those years.
 - id: us:snap-waiting-period-age-based-ssi
   program: snap
   years:

@@ -128,7 +128,7 @@
           2025: HI
   output:
     snap_unit_size: 2
-    # USDA's FY 2026 memo, p. 5, sets the one- and two-person minimum at $41.
+    # USDA's FY2026 Minimum Allotments, p. 1, sets the minimum at $41.
     # 8% of the $506 one-person maximum is $40.48, which rounds to $40.
     # The $1 published adjustment brings the minimum to $41.
     snap_min_allotment: 41
@@ -154,7 +154,7 @@
     # gives $1,625 net, above the regular $1,500 limit. Hawaii BBCE
     # uses 200% of the poverty guideline and waives the net income test.
     # The 30% contribution rounds up to $488. $506 - $488 = $18,
-    # so the USDA ongoing minimum of $41 applies (memo p. 5).
+    # so the USDA ongoing minimum of $41 applies (Minimum Allotments, p. 1).
     snap_net_income: 1625
     meets_snap_net_income_test: false
     meets_tanf_non_cash_net_income_test: true
@@ -175,3 +175,43 @@
     is_snap_eligible: false
     snap: 0
     snap_min_allotment: 0
+
+- name: Alaska Rural 1 two-person minimum across the FY2026 cutover
+  period: 2025
+  input:
+    state_code: AK
+    snap_region_str: AK_RURAL_1
+    snap_unit_size: 2
+  output:
+    # USDA's FY2025 and FY2026 minimum tables, p. 1, both publish $39.
+    # FY2025: round(0.08 x $481) = round($38.48) = $38; add $1.
+    # FY2026: round(0.08 x $491) = round($39.28) = $39; add $0.
+    snap_min_allotment:
+      2025-09: 39
+      2025-10: 39
+
+- name: Guam one-person minimum across the FY2026 cutover
+  period: 2025
+  input:
+    state_code: GU
+    snap_unit_size: 1
+  output:
+    # USDA's FY2025 and FY2026 minimum tables, p. 1, both publish $35.
+    # FY2025: round(0.08 x $431) = round($34.48) = $34; add $1.
+    # FY2026: round(0.08 x $439) = round($35.12) = $35; add $0.
+    snap_min_allotment:
+      2025-09: 35
+      2025-10: 35
+
+- name: Hawaii two-person minimum across the FY2027 cutover
+  period: 2026
+  input:
+    state_code: HI
+    snap_unit_size: 2
+  output:
+    # USDA's FY2026 and FY2027 minimum tables, p. 1, publish $41 and $40.
+    # FY2026: round(0.08 x $506) = round($40.48) = $40; add $1.
+    # FY2027: round(0.08 x $496) = round($39.68) = $40; add $0.
+    snap_min_allotment:
+      2026-09: 41
+      2026-10: 40
