@@ -676,3 +676,44 @@
     wa_eceap_income_eligible: [false, false, false, false]
     wa_eceap_eligible: [false, false, false, false]
     wa_eceap: [0, 0, 0, 0]
+
+- name: A separately filing aunt's adult dependent child uses her resident child count.
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 30
+        person_id: 101
+        employment_income: 30_000
+        own_children_in_household: 1
+      applicant:
+        age: 4
+        person_id: 102
+      aunt:
+        age: 45
+        person_id: 103
+        tax_unit_role_input: HEAD
+        social_security: 45_000
+        own_children_in_household: 1
+      cousin:
+        age: 18
+        person_id: 104
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      first:
+        members: [mother, applicant]
+      second:
+        members: [aunt, cousin]
+    spm_units:
+      family:
+        members: [mother, applicant, aunt, cousin]
+        tanf: 0
+    households:
+      home:
+        members: [mother, applicant, aunt, cousin]
+        state_code: WA
+  output:
+    wa_eceap_is_parent_or_guardian: [true, false, false, false]
+    wa_eceap_family_income: 30_000
+    wa_eceap_eligible: [false, true, false, false]
+    wa_eceap: [0, 15_638, 0, 0]

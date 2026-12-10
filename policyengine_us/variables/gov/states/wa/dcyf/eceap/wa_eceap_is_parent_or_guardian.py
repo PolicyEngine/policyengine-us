@@ -20,7 +20,8 @@ class wa_eceap_is_parent_or_guardian(Variable):
         "the tax unit head and spouse for children without parent IDs. A "
         "separately filing co-resident parent in the same SPM unit also counts "
         "when their household child count exceeds the sum of their linked "
-        "children and the presumed child dependents they claim. "
+        "children and the dependents they claim who could be their children: "
+        "younger than them, without parent IDs and not their identified parents. "
         "Supply parent IDs or this input directly for ambiguous families."
     )
     reference = (
@@ -54,11 +55,9 @@ class wa_eceap_is_parent_or_guardian(Variable):
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         other_applicant = np.zeros(person.count, dtype=bool)
         other_child_dependents = np.zeros(person.count, dtype=int)
-        unlinked_child_dependent = (
-            person("is_child", period)
-            & ~applicant_age
-            & without_ids
-            & person("is_tax_unit_dependent", period)
+        age = person("age", period)
+        unlinked_dependent = (
+            ~applicant_age & without_ids & person("is_tax_unit_dependent", period)
         )
         for member in household_member_indices(person):
             co_resident = member >= 0
@@ -69,11 +68,14 @@ class wa_eceap_is_parent_or_guardian(Variable):
                 & ~same_tax_unit
                 & applicant_without_ids[member]
             )
+            # A resident child can be an adult dependent. A dependent older
+            # than the filer, or the filer's identified parent, is not their child.
             is_own_parent = (member == first_parent) | (member == second_parent)
             other_child_dependents += (
                 co_resident
                 & same_tax_unit
-                & unlinked_child_dependent[member]
+                & unlinked_dependent[member]
+                & (age[member] < age)
                 & ~is_own_parent
             )
 
