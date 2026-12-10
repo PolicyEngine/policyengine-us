@@ -187,3 +187,20 @@
     # Comparing income as supplied puts 74_563.01 in level 3.
     ma_liheap_fpg: [59_650, 59_650]
     ma_liheap_benefit_level: [2, 3]
+
+- name: Case 18, FY2026 SSI and the state supplement count toward the benefit band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 67
+    # 2026 federal benefit rate: 12 * 994.
+    ssi: 11_928
+    # Aged individual, full cost of living: 12 * 128.82.
+    ma_state_supplement: 1_545.84
+    ma_eaedc: 0
+  output:
+    # 11_928 + 1_545.84 = 13_473.84, at or below the one-person guideline
+    # of 15_650, so level 1.
+    ma_liheap_income: 13_473.84
+    ma_liheap_benefit_level: 1
