@@ -1,0 +1,19 @@
+# 40 O.S. 2-102, 2-104: floor(high-quarter taxable wages / 23), bounded $16-$649.
+- name: Minimum applies
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 100}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 16}
+- name: Handbook example follows statute rather than stale maximum sentence
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 14_000}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 608}
+- name: Maximum applies
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 20_000}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 649}

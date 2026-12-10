@@ -156,8 +156,8 @@
 # total_unemployment_compensation uses modeled Oklahoma UI (40 O.S. 2-104, 2-106, 2-207; 2026 parameters).
 # Monetary test: 28,200 >= 1,500 and 36,000 >= 1.5 x 9,936 = 14,904 -> eligible. Weekly benefit floor(9,936 / 23) = 432
 # (DOL's Oklahoma average weekly benefit, July 2024-June 2025, is 432.08). Maximum min(min(432 x 16 = 6,912, 10,384),
-# 0.475 x 36,000 = 17,100) = 6,912. ok_ui = min(432 x 15 = 6,480, 6,912) = 6,480.
-# Countable = gross = net = 6,480 (540/mo <= 1,696, no deductions): band 2, size 1-3, ordinary -> 265 (365 without UI).
+# 0.475 x 36,000 = 17,100) = 6,912. one waiting week leaves 14 paid weeks; ok_ui = min(432 x 14 = 6,048, 6,912) = 6,048.
+# Countable = gross = net = 6,048 (504/mo <= 1,696, no deductions): band 2, size 1-3, ordinary -> 265 (365 without UI).
 - name: Case 5, modeled Oklahoma unemployment insurance counts as unearned income.
   period: 2026
   absolute_error_margin: 0.01
@@ -168,9 +168,9 @@
         immigration_status: CITIZEN
         ssi: 0
         ok_ui_base_period_taxable_wages: 28_200
-        ok_ui_base_period_total_wages: 36_000
+        ok_ui_base_period_wages: 36_000
         ok_ui_high_quarter_taxable_wages: 9_936
-        ok_ui_high_quarter_total_wages: 9_936
+        ok_ui_high_quarter_wages: 9_936
         ok_ui_gross_weekly_earnings: 0
         weeks_unemployed: 15
     spm_units:
@@ -186,9 +186,9 @@
         members: [person1]
         state_code: OK
   output:
-    ok_ui: 6_480
-    total_unemployment_compensation: 6_480
-    ok_liheap_countable_income: 6_480
-    ok_liheap_gross_income: 6_480
-    ok_liheap_net_income: 6_480
+    ok_ui: 6_048
+    total_unemployment_compensation: 6_048
+    ok_liheap_countable_income: 6_048
+    ok_liheap_gross_income: 6_048
+    ok_liheap_net_income: 6_048
     ok_liheap: 265

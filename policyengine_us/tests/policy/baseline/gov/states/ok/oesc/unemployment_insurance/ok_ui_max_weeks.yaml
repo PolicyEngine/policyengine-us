@@ -1,0 +1,12 @@
+- name: Published 2026 maximum benefit amount implies 16 weeks
+  period: 2026
+  input:
+    people: {person: {}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_max_weeks: 16}
+- name: Published 2027 maximum benefit amount implies 16 weeks
+  period: 2027
+  input:
+    people: {person: {}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_max_weeks: 16}

@@ -2779,7 +2779,7 @@ programs:
     coverage: OK
     variable: ok_ui
     parameter_prefix: gov.states.ok.oesc.unemployment_insurance
-    verified_years: "2022-2026"
+    verified_years: "2026-2027"
 
   - id: ut_ui
     name: Utah UI

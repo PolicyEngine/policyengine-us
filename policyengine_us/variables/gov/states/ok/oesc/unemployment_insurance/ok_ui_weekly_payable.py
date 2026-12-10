@@ -8,16 +8,18 @@ class ok_ui_weekly_payable(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "ok_ui_monetarily_eligible"
-    reference = (
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=51",
-    )
+    reference = "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf"
 
     def formula(person, period, parameters):
-        # § 2-105: weekly payable amount = WBR minus the portion of weekly
-        # earnings that exceeds the statutory earnings disregard, floored at
-        # zero.
         p = parameters(period).gov.states.ok.oesc.unemployment_insurance.partial
-        weekly_benefit_rate = person("ok_ui_weekly_benefit_rate", period)
-        gross_weekly_earnings = person("ok_ui_gross_weekly_earnings", period)
-        earnings_reduction = max_(gross_weekly_earnings - p.disregard, 0)
-        return max_(weekly_benefit_rate - earnings_reduction, 0)
+        wba_cents = np.round(
+            person("ok_ui_weekly_benefit_amount", period) * 100
+        ).astype(int)
+        earnings_cents = np.round(
+            person("ok_ui_gross_weekly_earnings", period) * 100
+        ).astype(int)
+        disregard_cents = int(p.disregard * 100)
+        reduction = max_(earnings_cents - disregard_cents, 0)
+        payable_cents = max_(wba_cents - reduction, 0)
+        # 40 O.S. 2-102 rounds a payment down to the next lower dollar.
+        return (payable_cents // 100) * (earnings_cents < wba_cents + disregard_cents)

@@ -1,0 +1,15 @@
+description: Oklahoma uses this annual taxable wage amount in its alternative Unemployment Insurance monetary eligibility test.
+values:
+  2026-01-01: 25_000
+  2027-01-01: 24_400
+metadata:
+  unit: currency-USD
+  period: year
+  label: Oklahoma UI taxable wage base
+  reference:
+    - title: Oklahoma Statutes, Title 40, §§ 1-223 and 2-207(B)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
+    - title: OESC, Important Numbers for 2026
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+    - title: OESC, Important Numbers for 2027
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1

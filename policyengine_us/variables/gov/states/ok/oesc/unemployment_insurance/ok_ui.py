@@ -2,49 +2,48 @@ from policyengine_us.model_api import *
 
 
 class ok_ui(Variable):
-    """Annual Oklahoma Unemployment Insurance benefit. Implements the
-    monetary eligibility tests (§ 2-207), weekly benefit rate (§ 2-104),
-    partial benefit subtraction (§ 2-105), and benefit duration cap
-    (§ 2-106 / § 1-231).
+    """Annual Oklahoma regular Unemployment Insurance benefit.
 
-    Not modeled: § 1-202.1 alternative and extended base periods; § 2-104(B)
-    max-WBA percentage derivation by fund condition (only the resulting
-    maximum dollar amount is parameterized); § 2-106(2) statutory
-    %-of-average-annual-wage benefit-year cap (OESC-published proxy used
-    instead); § 1-217(B)(2) 15% wage/hour-loss unemployment prong; § 1-231
-    16-to-26-week claim-volume duration escalation above the 16-week floor;
-    § 2-107 portion-of-a-week proration; § 2-108 approved training waiver;
-    § 2-202 / § 2-205.1 able-available-seeking-work; § 2-206 one-week waiting
-    period; § 2-208 alien-status rules; § 2-109 10x WBA requalification; all
-    § 2-404 through § 2-422 disqualifications.
+    Implements 40 O.S. 2-207 monetary eligibility, 2-104 weekly benefits,
+    2-105 partial benefits, 2-106 maximum benefits, and the unpaid waiting
+    week in 2-206. Section 2-106 limits the "total amount of benefits" rather
+    than the number of reduced payments, so partial claimants may claim more
+    weeks than ok_ui_max_weeks until the dollar maximum or benefit year ends.
+
+    One claim per year: inputs describe one claim whose benefit year the
+    simulated year covers. Nothing carries across January 1, so a crossing
+    claim is treated as a new claim and receives another waiting week and
+    maximum. Parameters are read on January 1. The published 2027 amounts
+    therefore apply in 2027; no modeled parameter changes during 2026.
+
+    Not modeled: alternative and extended base periods; the live 40,000-claim
+    emergency duration trigger and unavailable 13-week continued-claims
+    average; the 15% initial-claim hours-or-income-loss test; prior-benefit-
+    year requalification; weeks with differing earnings; non-monetary
+    eligibility; disqualifications; pension, severance, workers' compensation
+    and other offsets; combined-wage and interstate claims; Extended Benefits,
+    training extensions, work sharing, and benefit-year dates within a year.
+    Oklahoma law supplies no dependents' allowance.
+
+    Microsimulation limitation: wage and weekly-earnings inputs default to 0
+    and are not imputed, so this program is inert in dataset runs.
     """
 
     value_type = float
     entity = Person
-    label = "Oklahoma unemployment insurance"
-    documentation = (
-        "Annual Oklahoma Unemployment Insurance benefit. Not modeled: the "
-        "§ 2-106(2) statutory percentage-of-average-annual-wage benefit-year "
-        "cap (an OESC-published proxy is used); the § 1-231 claim-volume "
-        "duration escalation above the 16-week floor (up to 20 or 26 weeks); "
-        "the § 1-217(B)(2) 15% wage/hour-loss partial-unemployment prong; the "
-        "§ 2-206 one-week waiting period; the § 1-202.1 alternative and "
-        "extended base periods; and the § 2-404 through "
-        "§ 2-422 nonmonetary disqualifications, waiting week, and "
-        "able-available-seeking-work requirements."
-    )
+    label = "Oklahoma Unemployment Insurance"
     unit = USD
     definition_period = YEAR
     defined_for = "ok_ui_monetarily_eligible"
     reference = (
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=50",
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=51",
+        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf",
+        "https://oklahoma.gov/oesc/individuals/unemployment.html",
     )
 
     def formula(person, period, parameters):
-        weekly_payable = person("ok_ui_weekly_payable", period)
-        maximum_benefit_amount = person("ok_ui_maximum_benefit_amount", period)
-        # Guard against negative weeks so the benefit cannot go below zero.
-        weeks_unemployed = max_(person("weeks_unemployed", period), 0)
-        annual_benefit = weekly_payable * weeks_unemployed
-        return min_(annual_benefit, maximum_benefit_amount)
+        p = parameters(period).gov.states.ok.oesc.unemployment_insurance
+        paid_weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
+        return min_(
+            person("ok_ui_weekly_payable", period) * paid_weeks,
+            person("ok_ui_maximum_benefit_amount", period),
+        )

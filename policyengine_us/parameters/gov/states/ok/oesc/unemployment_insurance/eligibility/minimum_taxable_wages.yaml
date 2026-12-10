@@ -1,0 +1,10 @@
+description: Oklahoma requires at least this amount of taxable base-period wages under the standard Unemployment Insurance monetary eligibility test.
+values:
+  1980-01-01: 1_500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Oklahoma UI minimum taxable base-period wages
+  reference:
+    - title: Oklahoma Statutes, Title 40, § 2-207(A)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf

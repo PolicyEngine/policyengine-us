@@ -1,0 +1,10 @@
+description: Oklahoma requires this many unpaid waiting weeks before Unemployment Insurance benefits are payable.
+values:
+  1980-01-01: 1
+metadata:
+  unit: week
+  period: year
+  label: Oklahoma UI unpaid waiting weeks
+  reference:
+    - title: Oklahoma Statutes, Title 40, § 2-206
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf

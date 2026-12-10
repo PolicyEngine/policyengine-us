@@ -1,0 +1,15 @@
+description: Oklahoma limits total Unemployment Insurance benefits to this percentage of insured base-period wages.
+values:
+  2026-01-01: 0.475
+  2027-01-01: 0.5
+metadata:
+  unit: /1
+  period: year
+  label: Oklahoma UI base-period wage benefit percentage
+  reference:
+    - title: Oklahoma Statutes, Title 40, § 2-106(3)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
+    - title: OESC, Important Numbers for 2026
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+    - title: OESC, Important Numbers for 2027
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1

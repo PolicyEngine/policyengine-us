@@ -1,0 +1,15 @@
+description: Oklahoma limits total Unemployment Insurance benefits to this conditional percentage of the state's average annual wage, rounded to the nearest hundred dollars.
+values:
+  2026-01-01: 14_000
+  2027-01-01: 15_200
+metadata:
+  unit: currency-USD
+  period: year
+  label: Oklahoma UI average annual wage benefit cap
+  reference:
+    - title: Oklahoma Statutes, Title 40, § 2-106(2)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
+    - title: OESC, Important Numbers for 2026
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+    - title: OESC, Important Numbers for 2027
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1

@@ -1,0 +1,10 @@
+description: Oklahoma requires total base-period wages to equal at least this multiple of high-quarter total wages under the standard Unemployment Insurance monetary eligibility test.
+values:
+  1980-01-01: 1.5
+metadata:
+  unit: /1
+  period: year
+  label: Oklahoma UI high-quarter wage multiple
+  reference:
+    - title: Oklahoma Statutes, Title 40, § 2-207(A)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf

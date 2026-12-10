@@ -28002,3 +28002,28 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ok:ui-2026-handbook-example-maximum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does a $14,000 highest taxable-wage quarter produce the statutory $608 weekly benefit, although the 2026 handbook says $608.70 exceeds the maximum?
+  sources:
+  - kind: statute
+    citation: 40 O.S. §§ 2-102 and 2-104(A)
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
+  - kind: manual
+    citation: OESC Claimant Handbook OES-339 (Rev. 06-3-2026), page 4
+    url: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4
+  readings:
+    statute: One twenty-third of $14,000 is $608.70, § 2-102 rounds it down to $608, and $608 is below the published 2026 maximum of $649.
+    other: The handbook example says $608.70 exceeds the maximum and would be adjusted to the maximum.
+  example: A claimant with $14,000 in the highest taxable-wage quarter receives $608 under the statute, not the $649 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_weekly_benefit_amount.py
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the current statute and OESC's separately published $649 maximum for 2026.

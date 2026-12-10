@@ -1,14 +1,10 @@
-description: Oklahoma disregards this amount of weekly earnings before reducing the partial weekly benefit under the Unemployment Insurance program.
-
+description: Oklahoma disregards this amount of weekly earnings before reducing the weekly benefit amount under the Unemployment Insurance program.
 values:
-  1994-07-01: 100
-
+  1994-07-02: 100
 metadata:
   unit: currency-USD
   period: week
-  label: Oklahoma UI partial benefit earnings disregard
+  label: Oklahoma UI partial-benefit earnings disregard
   reference:
-    - title: 40 O.S. §2-105
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=51
-    - title: 40 O.S. §2-105
-      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=77165
+    - title: Oklahoma Statutes, Title 40, § 2-105
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.rtf
