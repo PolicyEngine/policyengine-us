@@ -39,8 +39,8 @@ class nd_renters_refund_income(Variable):
         "including family coverage regardless of whom it covers. Under "
         "NDCC 57-02-08.1(5)(c), the formula restores the applicant's "
         "dependents' payments to a derived subtotal or a supplied subtotal "
-        "marked with itemized_medical_expenses_is_schedule_a. A supplied "
-        "subtotal defaults to gross paid costs. The "
+        "identified by itemized_medical_expenses_is_schedule_a or a positive "
+        "applied exclusion. A supplied subtotal defaults to gross paid costs. The "
         "itemized_medical_expenses_filer_only input restores dependent-paid "
         "health premiums when a supplied subtotal excludes those premiums."
     )
@@ -116,13 +116,11 @@ class nd_renters_refund_income(Variable):
         net_losses = max_(-filers_net_gain, 0) + dependents_net_losses
         # Restore premiums excluded from the federal subtotal (computed, or
         # supplied with a caller's subtotal).
-        medical_expenses = add(
-            tax_unit,
-            period,
-            [
-                "itemized_medical_expenses",
-                "itemized_medical_expenses_applied_exclusion",
-            ],
+        applied_exclusion = tax_unit(
+            "itemized_medical_expenses_applied_exclusion", period
+        )
+        medical_expenses = (
+            tax_unit("itemized_medical_expenses", period) + applied_exclusion
         )
         # NDCC 57-02-08.1(5)(c) includes costs paid by the applicant or their
         # dependents. Restore only payments omitted from the subtotal.
@@ -139,7 +137,10 @@ class nd_renters_refund_income(Variable):
         if has_input_for_period(
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
-            schedule_a = tax_unit("itemized_medical_expenses_is_schedule_a", period)
+            # A reported positive exclusion also identifies a net subtotal.
+            schedule_a = tax_unit(
+                "itemized_medical_expenses_is_schedule_a", period
+            ) | (applied_exclusion > 0)
             filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
             dependent_premiums = where(
                 schedule_a | filer_only, dependent_premiums, 0

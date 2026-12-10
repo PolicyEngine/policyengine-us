@@ -1100,6 +1100,29 @@
     # 30,000 - (500 + the student's 1,200) = 28,300.
     nd_renters_refund_income: 28_300
 
+- name: North Dakota restores dependent premiums with a reported Schedule A exclusion
+  # https://ndlegis.gov/cencode/t57c02.pdf#page=16
+  # The applicant paid $10,000 + $6,400 excluded federal premiums. The
+  # dependent paid $1,200. Refund income is $30,000 - $17,600 = $12,400.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 30_000}
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 1_200
+    tax_units:
+      unit:
+        members: [parent, student]
+        itemized_medical_expenses: 10_000
+        itemized_medical_expenses_applied_exclusion: 6_400
+    households:
+      home: {members: [parent, student], state_code: ND}
+  output:
+    nd_renters_refund_income: 12_400
+
 - name: North Dakota counts dependent premiums once in a supplied gross subtotal
   period: 2025
   input:
