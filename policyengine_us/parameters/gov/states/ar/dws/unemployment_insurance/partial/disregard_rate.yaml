@@ -1,6 +1,6 @@
 description: Arkansas disregards this share of the weekly benefit amount before reducing partial unemployment benefits under the Unemployment Insurance program.
 values:
-  2026-01-01: 0.4
+  2024-01-01: 0.4
 metadata:
   unit: /1
   period: year
@@ -8,3 +8,5 @@ metadata:
   reference:
     - title: Ark. Code § 11-10-503(a)
       href: https://getpocketlaw.com/law/state_arkansas/section-11-10-503-weekly-benefits-for-partial-unemployment_d56b00187a03
+    - title: US DOL, Significant Provisions of State UI Laws, January 2024, Arkansas
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=1
