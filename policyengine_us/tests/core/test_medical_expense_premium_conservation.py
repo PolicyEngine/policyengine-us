@@ -300,26 +300,16 @@ def _nj_simulation(members, reference_system):
     ]
 )
 @given(members=nj_units)
-def test_nj_counts_the_filers_premiums_and_each_dependents_own_deduction(
-    reference_system, members
-):
+def test_nj_counts_the_filers_paid_costs(reference_system, members):
     simulation = _nj_simulation(members, reference_system)
     parent_paid = np.array([parent_premiums for parent_premiums, _ in members])
     other = np.array([sum(person["other"] for person in unit) for _, unit in members])
-    deductions = np.array(
-        [sum(person["deduction"] for person in unit) for _, unit in members]
-    )
     nj_deduction = simulation.calculate("nj_medical_expense_deduction", PERIOD)
 
-    # Worksheet F line 1 counts expenses the filers paid for themselves and
-    # their dependents: the parent's premiums and every member's other costs.
-    # A dependent's own premiums never enter it, whatever that dependent
-    # deducted, so no deduction can consume another person's premiums. Line 5
-    # keeps each dependent's separate SE deduction, since New Jersey counts
-    # the dependent's income (C.54A:3-3(c)(3); 2025 NJ-1040 instructions,
-    # line 31).
-    # https://pub.njleg.gov/bills/9899/PL99/222_.HTM
-    np.testing.assert_array_equal(nj_deduction, parent_paid + other + deductions)
+    # Worksheet F line 1 counts the parent's premiums and the other bills
+    # assumed paid by the parent. The parent has zero on lines 2 and 5.
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    np.testing.assert_array_equal(nj_deduction, parent_paid + other)
 
 
 # Flat strategies keep generation small while varying independent caller

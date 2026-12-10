@@ -60,7 +60,7 @@
   output:
     nj_medical_expense_deduction: 2_600
 
-- name: A dependent's self-employed health insurance counts where New Jersey counts the dependent's income
+- name: A dependent's self-employed premiums stay off the filer's New Jersey deduction
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -80,10 +80,12 @@
         members: [parent, child]
         state_code: NJ
   output:
-    # New Jersey AGI includes the child's 10,000 of Schedule C income, so the
-    # child's 1,000 of self-employed health insurance is deducted too.
+    # The model's AGI is 40,000 + 10,000. The child's separate deduction is
+    # min(10,000, 1,000) = 1,000. The filer's Worksheet F deduction is
+    # max(0, 0 - 0.02 * 50,000) + 0 = 0.
     nj_agi: 50_000
-    nj_medical_expense_deduction: 1_000
+    dependents_self_employed_health_insurance_ald: 1_000
+    nj_medical_expense_deduction: 0
 
 - name: New Jersey allows after-tax premiums above two percent of gross income
   period: 2025
@@ -175,10 +177,10 @@
   output:
     nj_agi: 40_000
     dependents_self_employed_health_insurance_ald: 1_000
-    # Only the 500 of other expenses remains subject to the 800 floor.
-    nj_medical_expense_deduction: 1_000
+    # The filer's deduction is max(0, 500 - 0.02 * 40,000) + 0 = 0.
+    nj_medical_expense_deduction: 0
 
-- name: New Jersey keeps a dependent's separate deduction but not another dependent's own premiums
+- name: New Jersey excludes both dependents' own premiums from the filer's deduction
   period: 2025
   input:
     people:
@@ -203,13 +205,13 @@
         state_code: NJ
   output:
     dependents_self_employed_health_insurance_ald: 1_000
-    # Dependent B's own 1,000 is not an expense the parent paid, so line 1
-    # is 0 and nothing remains for dependent A's deduction to consume.
+    # Dependent A has min(10,000, 1,000) = 1,000 on their own return.
+    # Dependent B paid their own 1,000. The parent paid 0 in premiums.
     itemized_medical_expenses: 0
-    # Separate SE deduction 1,000, which New Jersey counts with dependent A's
-    # income.
-    # https://pub.njleg.gov/bills/9899/PL99/222_.HTM
-    nj_medical_expense_deduction: 1_000
+    # The parent's Worksheet F lines 3 and 5 are max(0, 0 - 0.02 * 0)
+    # and 0, so line 6 is 0.
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    nj_medical_expense_deduction: 0
 
 - name: New Jersey combines pretax premiums with separately deducted SE premiums
   period: 2025

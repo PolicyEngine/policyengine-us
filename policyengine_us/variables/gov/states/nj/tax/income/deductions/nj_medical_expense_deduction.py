@@ -9,7 +9,7 @@ class nj_medical_expense_deduction(Variable):
     definition_period = YEAR
     defined_for = StateCode.NJ
     documentation = (
-        "New Jersey's separate self-employed health insurance deduction plus "
+        "The filers' separate self-employed health insurance deduction plus "
         "medical expenses above the state floor, excluding premiums already "
         "deducted separately. Worksheet F counts medical expenses the filers "
         "paid for themselves and their dependents. Premium inputs follow payer "
@@ -22,20 +22,14 @@ class nj_medical_expense_deduction(Variable):
         "https://pub.njleg.gov/bills/9899/PL99/222_.HTM",
         "https://www.nj.gov/treasury/taxation/njit13.shtml",
         "https://www.nj.gov/treasury/taxation/pdf/pubs/tb/tb39r.pdf#page=1",
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=25",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25",
     )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.deductions.medical_expenses
-        # nj_agi counts every member's income, dependents included, so the
-        # dependents' self-employed health insurance deductions count too.
-        self_employed_medical_expense_deduction = add(
-            tax_unit,
-            period,
-            [
-                "self_employed_health_insurance_ald",
-                "dependents_self_employed_health_insurance_ald",
-            ],
+        # Worksheet F line 5 belongs to the self-employed filer under C.54A:3-5.
+        self_employed_medical_expense_deduction = tax_unit(
+            "self_employed_health_insurance_ald", period
         )
         # Worksheet F line 1 takes medical expenses the filers paid for
         # themselves and their dependents. The federal base counts the
