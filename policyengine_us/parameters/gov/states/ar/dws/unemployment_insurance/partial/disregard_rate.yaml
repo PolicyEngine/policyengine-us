@@ -1,0 +1,10 @@
+description: Arkansas disregards this share of the weekly benefit amount before reducing partial unemployment benefits under the Unemployment Insurance program.
+values:
+  2026-01-01: 0.4
+metadata:
+  unit: /1
+  period: year
+  label: Arkansas UI partial earnings disregard rate
+  reference:
+    - title: Ark. Code § 11-10-503(a)
+      href: https://getpocketlaw.com/law/state_arkansas/section-11-10-503-weekly-benefits-for-partial-unemployment_d56b00187a03
