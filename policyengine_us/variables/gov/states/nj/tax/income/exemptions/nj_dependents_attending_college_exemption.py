@@ -26,8 +26,9 @@ class nj_dependents_attending_college_exemption(Variable):
         # Get members in the tax unit
         person = tax_unit.members
 
-        # Get person under 22
-        is_qualifying_age = person("age", period) <= p.age_threshold
+        # N.J.S.A. 54A:3-1.1: a dependent "under the age of 22 years"
+        # (NJ-1040 line 12: under age 22 on the last day of the tax year).
+        is_qualifying_age = person("age", period) < p.age_threshold
 
         # Get dependents in the members. The student "must be claimed as a
         # dependent on line 10 or 11" (NJ-1040 line 12), and a return on which

@@ -1,0 +1,86 @@
+- name: 2026 single veteran with $50,000 of wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # $1,000 regular exemption (line 6) + $6,000 veteran exemption (line 9).
+    nj_total_exemptions: 7_000
+    nj_taxable_income: 43_000
+    # 1.4% x 20,000 + 1.75% x 15,000 + 3.5% x 5,000 + 5.525% x 3,000
+    # = 280 + 262.50 + 175 + 165.75.
+    nj_main_income_tax: 883.25
+
+- name: 2026 single non-veteran with $50,000 of wages, for comparison.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        is_veteran: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_total_exemptions: 1_000
+    nj_taxable_income: 49_000
+    # 280 + 262.50 + 175 + 5.525% x 9,000 (497.25); $331.50 more than the
+    # veteran (5.525% x 6,000).
+    nj_main_income_tax: 1_214.75
+
+- name: 2026 joint return with every exemption type.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 66
+        is_tax_unit_head: true
+        is_veteran: true
+        is_blind: true
+      person2:
+        age: 64
+        is_tax_unit_spouse: true
+        is_veteran: true
+        # disabled_spouse reads is_ssi_disabled.
+        is_ssi_disabled: true
+      person3:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+      person4:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: NJ
+  output:
+    nj_regular_exemption: 2_000
+    nj_senior_exemption: 1_000
+    nj_blind_or_disabled_exemption: 2_000
+    nj_dependents_exemption: 3_000
+    nj_dependents_attending_college_exemption: 1_000
+    nj_veteran_exemption: 12_000
+    nj_total_exemptions: 21_000

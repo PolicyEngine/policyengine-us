@@ -1,0 +1,25 @@
+description: New Jersey provides this exemption amount per honorably discharged veteran filer or spouse.
+metadata:
+  period: year
+  unit: currency-USD
+  label: New Jersey veteran exemption amount
+  reference:
+    - title: N.J.S.A. 54A:3-1(b)(7)
+      href: https://law.justia.com/codes/new-jersey/title-54a/section-54a-3-1/
+    - title: P.L.2016, c.57, sections 8 and 20 (creates the $3,000 exemption for taxable years beginning on or after January 1, 2017)
+      href: https://pub.njleg.gov/bills/2016/PL16/57_.HTM
+    - title: P.L.2019, c.146 (raises the exemption to $6,000 for taxable years beginning on or after January 1, 2019)
+      href: https://pub.njleg.gov/bills/2018/PL19/146_.HTM
+    - title: 2017 NJ-1040 Instructions (Line 11)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2017/1040i.pdf#page=19
+    - title: 2018 NJ-1040 Instructions (Line 9)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2018/1040i.pdf#page=9
+    - title: 2019 NJ-1040 Instructions (Line 9)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2019/1040i.pdf#page=8
+    - title: 2025 NJ-1040 Instructions (Line 9)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=8
+    - title: 2026 NJ-1040 Instructions (Line 9)
+      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=8
+values:
+  2017-01-01: 3_000
+  2019-01-01: 6_000
