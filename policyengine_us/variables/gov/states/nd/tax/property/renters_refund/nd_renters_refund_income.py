@@ -141,13 +141,9 @@ class nd_renters_refund_income(Variable):
             # A reported exclusion does not establish whether dependent
             # payments were omitted. Only the actual Schedule A marker
             # identifies a supplied subtotal that omits all such payments.
-            schedule_a = tax_unit(
-                "itemized_medical_expenses_is_schedule_a", period
-            )
+            schedule_a = tax_unit("itemized_medical_expenses_is_schedule_a", period)
             filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
-            dependent_premiums = where(
-                schedule_a | filer_only, dependent_premiums, 0
-            )
+            dependent_premiums = where(schedule_a | filer_only, dependent_premiums, 0)
             dependent_other_expenses = where(schedule_a, dependent_other_expenses, 0)
         medical_expenses = (
             medical_expenses + dependent_premiums + dependent_other_expenses
