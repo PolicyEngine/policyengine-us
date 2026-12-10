@@ -1,0 +1,129 @@
+# CUIC §§ 1252(a)(2), 1279(a)-(b): payable = ceiling of nonnegative WBA
+# less earnings above the greater of $25 or 25% of weekly earnings.
+# WBA and monetary eligibility are supplied to isolate the partial benefit.
+
+# $24 is below the $25 disregard; WBA remains $100.
+- name: Earnings below the fixed disregard
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 100
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 24
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 100
+
+# $25 equals the disregard; WBA remains $100.
+- name: Earnings exactly at the fixed disregard
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 100
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 25
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 100
+
+# $26 - $25 = $1 deductible earnings; $100 - $1 = $99.
+- name: Earnings one dollar over the fixed disregard
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 100
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 26
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 99
+
+# $25.99 - $25 = $0.99; round $100 - $0.99 = $99.01 up to $100.
+- name: Round partial benefit up to the next dollar
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 100
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 25.99
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 100
+
+# At $100 of earnings both disregards are $25; $200 - ($100 - $25) = $125.
+- name: Crossover of fixed and percentage disregard
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 200
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 100
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 125
+
+# 25% x $101 = $25.25; ceiling($200 - $75.75) = $125.
+- name: Earnings one dollar above disregard crossover
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 200
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 101
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 125
+
+# EDD For Your Benefit (DE 2320, file page 9) Example 1:
+# https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=9
+# $50 - ($30 - $25) = $45.
+- name: EDD handbook example 1
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 50
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 30
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 45
+
+# EDD For Your Benefit (DE 2320, file page 9) Example 2:
+# https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=9
+# $400 - ($200 - $50) = $250.
+- name: EDD handbook example 2
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 400
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 200
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 250
+
+# Gross earnings $199 exceed WBA $150, but deductible earnings $149.25
+# are below WBA; ceiling($150 - $149.25) = $1.
+- name: Deductible earnings just below benefit despite gross earnings above it
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 150
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 199
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 1
+
+# $200 - 25% x $200 = $150, equal to the WBA, so no benefit.
+- name: Deductible earnings equal to weekly benefit
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 150
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 200
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 0
+
+# $201 - 25% x $201 = $150.75 > $150, so no benefit.
+- name: Deductible earnings exceed weekly benefit
+  period: 2026
+  input:
+    ca_ui_weekly_benefit_amount: 150
+    ca_ui_monetarily_eligible: true
+    ca_ui_gross_weekly_earnings: 201
+    state_code: CA
+  output:
+    ca_ui_weekly_payable: 0
