@@ -12,6 +12,6 @@ class wa_ui_base_period_includes_pre_claim_wages(Variable):
     entity = Person
     label = "Washington UI base period includes wages before the prior benefit year"
     definition_period = YEAR
-    default_value = 0
+    default_value = False
     defined_for = StateCode.WA
     reference = "https://app.leg.wa.gov/RCW/default.aspx?cite=50.04.030"
