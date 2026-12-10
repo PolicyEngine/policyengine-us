@@ -1,0 +1,12 @@
+description: Delaware issues a Temporary Assistance for Needy Families grant only if it is at least this amount.
+
+values:
+  2002-10-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Delaware TANF minimum benefit
+  reference:
+    - title: 16 Del. Admin. Code 4000-4007, Standards of Need/Payment Standard
+      href: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=10
