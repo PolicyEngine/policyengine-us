@@ -662,6 +662,7 @@
     age: 40
     dc_liheap_countable_income: 100_000
     heating_expense_person: 2_000
+    snap: 0
   output:
     # The eligibility mask zeroes the payment despite the level 10 matrix row.
     dc_liheap_income_level: 10
@@ -675,6 +676,7 @@
     age: [40, 40]
     dc_liheap_countable_income: [100_000, 0]
     heating_expense_person: [2_000, 2_000]
+    snap: [0, 0]
   output:
     # Neither household qualifies for DC LIHEAP, so both payments remain zero.
     dc_liheap_income_level: [10, 0]

@@ -1,6 +1,7 @@
 # FY2026 and FY2027 state plans, sections 1.8 and 1.9: gross income, with the
-# ticked rows counted. Social Security counts net of the Medicare Part B
-# premium ("Excluding MediCare deduction").
+# ticked rows counted. From FY2026 Social Security counts net of the Medicare
+# Part B premium ("Excluding MediCare deduction"); the FY2025 plan ticks
+# "Including MediCare deduction".
 
 - name: Case 1, wages and self-employment income count before deductions.
   period: 2026
@@ -183,9 +184,10 @@
     ordinary_dividend_income: 13_000
     veterans_benefits: 14_000
     survivor_benefits: 15_000
+    estate_royalty_income: 16_000
   output:
-    # 1,000 + 2,000 + ... + 15,000 = 120,000
-    dc_liheap_countable_income: 120_000
+    # 1,000 + 2,000 + ... + 16,000 = 136,000
+    dc_liheap_countable_income: 136_000
 
 - name: Case 11, income types with no ticked plan row are not counted.
   period: 2026
@@ -212,3 +214,17 @@
     employment_income: 24_000
   output:
     dc_liheap_countable_income: 0
+
+- name: Case 13, FY2025 counts Social Security before the Medicare Part B premium.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 67
+    ssi: 0
+    social_security_retirement: 24_000
+    # 2025 standard premium: 12 * 185.
+    medicare_part_b_premium: 2_220
+  output:
+    # The FY2025 plan ticks "Including MediCare deduction".
+    dc_liheap_countable_income: 24_000

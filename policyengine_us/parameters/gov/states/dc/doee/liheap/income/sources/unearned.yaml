@@ -25,20 +25,24 @@ values:
     # "Alimony" and "Child support".
     - alimony_income
     - child_support_received
-    # "Interest, dividends, or royalties". Royalties have no separate input.
+    # "Interest, dividends, or royalties". Estate and trust royalties are the
+    # only royalties with an input. They are part of estate_income, which is
+    # not counted, so they count once.
     - interest_income
     - ordinary_dividend_income
+    - estate_royalty_income
     # "Veterans Administration (VA) benefits".
     - veterans_benefits
 
-# Social Security is added in the formula, net of the Medicare Part B premium.
+# Social Security is added in the formula, net of the Medicare Part B premium
+# from FY2026.
 # The plan leaves these rows empty, so they are not counted: both insurance
 # payment rows (disability_benefits and workers_compensation), cash gifts,
 # one-time lump-sum payments (gambling_winnings), legal settlements,
 # commissions, jury duty compensation, loans, savings account balances and
 # income tax refunds. Commissions reported inside wages cannot be separated.
-# The plan has no row for capital gains, estate and trust income or other
-# reported income (miscellaneous_income).
+# The plan has no row for capital gains, estate and trust income other than
+# royalties or other reported income (miscellaneous_income).
 # The plan also ticks mortgage or sales contract payments, senior companion
 # stipends, foster care payments and AmeriCorps payments, which have no input.
 metadata:
