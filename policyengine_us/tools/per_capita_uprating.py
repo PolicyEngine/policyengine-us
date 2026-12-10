@@ -20,6 +20,7 @@ parameter uprating runs. Income thresholds projected this way keep pace with
 the incomes they are compared against.
 """
 
+import copyreg
 import math
 
 from policyengine_core.parameters import Parameter
@@ -410,9 +411,11 @@ class DerivedSeriesWriteError(ValueError):
         )
 
     def __reduce__(self):
-        # ``args`` holds the message, not the series, so pickle and ``copy``
-        # must rebuild the error from ``written``.
-        return type(self), (self.written,), self.__dict__
+        # Rebuild without ``__init__``, from the ``args`` and attributes the
+        # error holds now: ``args`` holds the message and ``__dict__`` the
+        # series in ``written``, so pickle and ``copy`` keep both as they are,
+        # even after either was changed.
+        return copyreg.__newobj__, (type(self), *self.args), self.__dict__
 
 
 def marked_per_capita_series(parameters) -> dict[str, str]:

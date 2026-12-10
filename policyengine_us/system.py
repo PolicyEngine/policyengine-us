@@ -100,6 +100,7 @@ from typing import Annotated
 from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
     SHARED_TREE_MARK,
+    ForeignParameterTreeError,
     SharedParameterPolicy,
     SPMSimulationMixin,
     bind_private_entities,
@@ -3577,10 +3578,12 @@ def _written_series(policy, tree, before) -> dict[str, str]:
     """The derived series the reform just applied to ``policy`` wrote.
 
     ``tree`` is the tree ``policy`` held before the reform; ``before`` a copy
-    of its series, or None when the reform could reach ``tree`` only through a
-    copy. Series are compared by value, which catches writes that mark
-    nothing (an assignment to ``values_list``, a modifier that returns
-    another tree) as well as ``Parameter.update``. A path that held a series
+    of its series, or None when ``tree`` is shared and the reform reaches it
+    through a copy-on-write clone. A reform that reads the clone and then
+    puts ``tree`` back writes to ``tree`` unseen: it is not compared here
+    (``refuse_unowned_tree``). Series are compared by value, which catches
+    writes that mark nothing (an assignment to ``values_list``, a modifier
+    that returns another tree) as well as ``Parameter.update``. A path that held a series
     and now holds a node without its ``derived_from`` mark, whether the reform
     removed the mark or put another node there, counts as written
     (``displaced_per_capita_series``). Nothing rebuilds a series
@@ -3593,7 +3596,8 @@ def _written_series(policy, tree, before) -> dict[str, str]:
     """
     after = _tree_without_detaching(policy)
     if before is None and after is tree:
-        # A shared tree is reached only through a copy.
+        # A shared tree is reached through a copy. One a reform put back
+        # after that copy is not compared (``refuse_unowned_tree``).
         return {}
     earlier = before if before is not None else derived_per_capita_series(tree)
     copied_from = []
@@ -3646,7 +3650,10 @@ def apply_refusing_series_writes(policy, reform, apply):
     (``refuse_tree_after_failure``). While a system is being built,
     ``refresh_per_capita_series_after_reform`` does nothing (construction
     builds the series last), so nothing is rebuilt or refused here and the
-    reform's own error is raised; construction then returns no system.
+    reform's own error is raised; construction then returns no system. The
+    same holds here for a policy whose series were never built (one core
+    built); ``PerCapitaReformMixin.apply_reform`` checks such a policy's
+    tree after a failure itself.
     """
     tree = _tree_without_detaching(policy)
     refuse_series_keys(tree, reform)
@@ -3696,15 +3703,17 @@ def _drop_parameter_views(policy, tree) -> None:
 
     A view keeps a child's value once it has read it, so a view read before
     the reform wrote in place would still give the old value. A policy that
-    borrowed a shared tree (``tree``) reached it only through a private copy,
-    so its views of ``tree`` still hold, and they can be its lender's own
+    borrowed a shared tree (``tree``) reached it through a private copy, so
+    its views of ``tree`` still hold, and they can be its lender's own
     (``share_spm_policy`` and a branch share the cache with the tree). If it
-    still holds ``tree``, they are kept. If the reform put another tree in
-    place, the policy already caches views in a cache of its own: taking the
-    copy, setting ``parameters`` to another tree and core's
-    ``modify_parameters`` each give it an empty one, so the lender's holds
-    no view of that tree. The policy gets another empty cache here, and the
-    lender's is left as it is.
+    still holds ``tree``, they are kept. A reform that read the copy and then
+    put ``tree`` back can have written to ``tree`` itself; its views, and the
+    lender's, are kept then too (a known limit: ``refuse_unowned_tree``). If the
+    reform put another tree in place, the policy already caches views in a
+    cache of its own: taking the copy, setting ``parameters`` to another
+    tree and core's ``modify_parameters`` each give it an empty one, so the
+    lender's holds no view of that tree. The policy gets another empty cache
+    here, and the lender's is left as it is.
     """
     if isinstance(policy, SharedParameterPolicy) and tree_is_shared(tree):
         if _tree_without_detaching(policy) is not tree:
@@ -3745,8 +3754,10 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
     that still holds the shared tree it held before the reform
     (``tree_before``) read none, so changed none, and is left alone: reading
     the tree to check would take the copy, which every structural reform a
-    simulation re-applies would then pay for. A tree put in place of
-    ``tree_before`` that this system did not put in place itself (a
+    simulation re-applies would then pay for. (A reform that read the copy
+    and then put ``tree_before`` back also holds it again, and its writes to
+    it after that are not seen here: ``refuse_unowned_tree``.) A tree put in
+    place of ``tree_before`` that this system did not put in place itself (a
     copy-on-write clone, or a tree a ``modify_parameters`` call vetted) was
     assigned by the reform, and may be another system's: it is refused before
     any series is rebuilt (``refuse_unowned_tree``). The routes that apply a
@@ -4636,7 +4647,10 @@ class PerCapitaReformMixin:
     and the simulation calculates under the policy it keeps rather than
     return results computed before the reform. That is no reason to keep
     using it, and a simulation refused for a tree its system did not build
-    (``ForeignParameterTreeError``) still holds that tree: discard it.
+    (``ForeignParameterTreeError``) still holds that tree: discard it. A
+    reform that put such a tree in place and then failed for its own reason
+    is refused for it too, with its own error as the cause, whether or not
+    the system's series are built.
     """
 
     def apply_reform(self, reform):
@@ -4677,7 +4691,7 @@ class PerCapitaReformMixin:
 
         try:
             apply_refusing_series_writes(policy, reform, apply_once)
-        except Exception:
+        except Exception as error:
             if applied:
                 self._bind_to_tax_benefit_system()
                 self._invalidate_all_caches()
@@ -4689,6 +4703,18 @@ class PerCapitaReformMixin:
                 rebind_holders = getattr(self, "_rebind_holders", None)
                 if rebind_holders is not None:
                     rebind_holders()
+                if (
+                    not within_reform
+                    and not isinstance(error, ForeignParameterTreeError)
+                    and not getattr(policy, "_per_capita_uprating_built", False)
+                ):
+                    # The failure steps of ``apply_refusing_series_writes``
+                    # check the tree in place only where they rebuild series,
+                    # on a system whose series are built. A policy without
+                    # them (one core built, with this package's variables and
+                    # parameters) is checked here instead, as ``apply_once``
+                    # checks it after a reform that returns.
+                    refuse_tree_after_failure(error, refuse_unowned_tree, policy, tree)
             raise
         if not within_reform:
             # Core calls the reform's ``apply`` on this simulation's system
@@ -6768,9 +6794,13 @@ class Microsimulation(
         reform makes an uprating index zero in that year and nonzero later,
         storage continues through the first later year in which every such
         index is nonzero, at most ten years on, so later years uprate from a
-        nonzero year; the added years store the dataset's columns, formula
-        variables included. This option applies only to the default dataset,
-        entity-level HDFStore paths, and USSingleYearDataset instances.
+        nonzero year. The added years store only the columns on such an
+        index that core reads as data (an input, or a column the constructor
+        moves onto one), so every other variable there is computed as it
+        would be if storage ended at ``dataset_end_year``, a formula variable
+        such as ``rent`` by its formula. This option applies only to the
+        default dataset, entity-level HDFStore paths, and USSingleYearDataset
+        instances.
     """
 
     default_tax_benefit_system = CountryTaxBenefitSystem

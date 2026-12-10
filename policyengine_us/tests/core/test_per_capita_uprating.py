@@ -43,6 +43,7 @@ from policyengine_us.spm import (
     with_parameter_barrier,
 )
 from policyengine_us.system import (
+    PerCapitaReformMixin,
     _open_series_checks,
     _refuse_series_written_in_core_replay,
     _series_before_core_replay,
@@ -3582,7 +3583,8 @@ def test_a_parameter_reform_on_a_shared_tree_keeps_its_copy():
     assert _value(CBO_AGI, 2027, root) == total
     simulation.apply_reform({"gov.ssa.uprating": {"2027-01-01": 500.0}})
     tree = simulation.tax_benefit_system.parameters
-    assert tree is not root
+    assert tree is copied
+    assert _value("gov.ssa.uprating", 2027, tree) == 500.0
     assert stale_per_capita_series(tree) == []
     assert get_parameter(tree, STANDARD_DEDUCTION)("2026-01-01") == 2_000.0
     assert _value(CBO_AGI, 2027, tree) == 2 * total
@@ -3936,23 +3938,145 @@ def test_a_traced_simulation_does_not_prime_a_tree_a_refused_reform_left(how, me
 
 
 def test_the_refusals_survive_pickle_and_copy():
-    """Both refusals rebuild from what they hold, not from their message,
-    so pickle (a process pool hands errors back this way) and ``copy`` give
-    the same error, with its message, its series and any note."""
-    foreign = ForeignParameterTreeError()
-    written = DerivedSeriesWriteError({per_capita_path(CBO_AGI): CBO_AGI})
+    """Both refusals rebuild from what they hold now, not through their
+    constructors, so pickle (a process pool hands errors back this way) and
+    ``copy`` give the same error: its current ``args`` and message, its
+    notes, and the series a ``DerivedSeriesWriteError`` holds now, also
+    after ``args`` was reassigned or ``written`` cleared."""
+    series = {per_capita_path(CBO_AGI): CBO_AGI}
+    noted = ForeignParameterTreeError()
+    noted.add_note("a note on the refusal")
+    renamed = ForeignParameterTreeError()
+    renamed.args = ("a message the caller set",)
+    written = DerivedSeriesWriteError(series)
     written.add_note("a note the caller added")
-    for error in (foreign, written):
+    cleared = DerivedSeriesWriteError(series)
+    cleared.written.clear()
+    reworded = DerivedSeriesWriteError(series)
+    reworded.args = ("a message the caller set",)
+    assert str(renamed) == str(reworded) == "a message the caller set"
+    assert cleared.written == {}
+    assert per_capita_path(CBO_AGI) in str(cleared)
+    for error, notes in (
+        (noted, ["a note on the refusal"]),
+        (renamed, None),
+        (written, ["a note the caller added"]),
+        (cleared, None),
+        (reworded, None),
+    ):
         for copied in (
-            pickle.loads(pickle.dumps(error)),
+            *(
+                pickle.loads(pickle.dumps(error, protocol))
+                for protocol in range(pickle.HIGHEST_PROTOCOL + 1)
+            ),
             copy.copy(error),
             copy.deepcopy(error),
         ):
             assert type(copied) is type(error)
             assert copied.args == error.args
             assert str(copied) == str(error)
-            assert getattr(copied, "__notes__", None) == getattr(
-                error, "__notes__", None
-            )
-    assert pickle.loads(pickle.dumps(written)).written == written.written
-    assert copy.deepcopy(written).written == written.written
+            assert getattr(copied, "__notes__", None) == notes
+            if isinstance(error, DerivedSeriesWriteError):
+                assert copied.written == error.written
+
+
+class _HashFailsAfterAssignment(_ToyCoreInstance):
+    """A core ``Reform`` instance whose own ``__hash__`` fails once a reform
+    has assigned its tree."""
+
+    assigned = False
+
+    def __hash__(self):
+        if self.assigned:
+            raise RuntimeError("the system's own hash failed")
+        return id(self)
+
+
+def test_a_core_instance_passes_a_refusal_on_unchanged():
+    """A core ``Reform`` instance's ``apply_reform_set`` passes on a
+    ``ForeignParameterTreeError`` a reform raised as it is, with its cause
+    and context, and looks nothing up for it. Looking up the system's own
+    tree hashes the system, and this one's ``__hash__`` fails once the
+    reform has assigned another tree, which would replace the refusal."""
+    policy = with_parameter_barrier(_HashFailsAfterAssignment())
+    foreign = _toy_tree()
+    cause = RuntimeError("the reform's own failure")
+    refusal = ForeignParameterTreeError()
+
+    class AssignsThenRaisesARefusal:
+        def apply(self, system):
+            system.parameters = foreign
+            system.assigned = True
+            try:
+                raise cause
+            except RuntimeError as error:
+                raise refusal from error
+
+    with pytest.raises(ForeignParameterTreeError) as refused:
+        policy.apply_reform_set(AssignsThenRaisesARefusal())
+    assert refused.value is refusal
+    assert refusal.__cause__ is cause
+    assert refusal.__context__ is cause
+    assert policy.__dict__["shared_parameters"] is foreign
+    with pytest.raises(RuntimeError, match="own hash"):
+        hash(policy)
+
+
+class _CoreLikeSimulation:
+    """What ``PerCapitaReformMixin.apply_reform`` needs from core's
+    ``Simulation``: it applies a reform to its system, and binds the system
+    and empties its caches after a failure."""
+
+    def __init__(self, policy):
+        self.tax_benefit_system = policy
+        self.steps = []
+
+    def apply_reform(self, reform):
+        reform(self.tax_benefit_system)
+
+    def _bind_to_tax_benefit_system(self):
+        self.steps.append("bind")
+
+    def _invalidate_all_caches(self):
+        self.steps.append("invalidate")
+
+
+class _SimulationOnACorePolicy(PerCapitaReformMixin, _CoreLikeSimulation):
+    pass
+
+
+def test_a_failed_reform_on_a_policy_without_built_series_is_refused_for_its_tree():
+    """A simulation can run on a policy core built, with this package's
+    variables and parameters, whose per-capita series were never built, so
+    the rebuild after a failed reform does nothing. A reform that assigns
+    another tree and then fails for its own reason is still refused for
+    that tree, with its own error as the cause, as on a system whose series
+    are built; one that fails without assigning raises its own error. Both
+    run the failure steps, and the borrowed tree keeps its values."""
+    tree = mark_tree_shared(_toy_tree())
+    expected = _toy_history(tree)
+    policy = with_parameter_barrier(_ToyPolicy(tree))
+    assert not getattr(policy, "_per_capita_uprating_built", False)
+    simulation = _SimulationOnACorePolicy(policy)
+
+    def fails(_):
+        raise RuntimeError("the reform's own failure")
+
+    with pytest.raises(RuntimeError, match="own failure"):
+        simulation.apply_reform(fails)
+    assert simulation.steps == ["bind", "invalidate"]
+    assert policy.__dict__["shared_parameters"] is tree
+
+    foreign = _toy_tree()
+
+    def assigns_then_fails(system):
+        system.parameters = foreign
+        raise RuntimeError("the reform's own failure")
+
+    with pytest.raises(ForeignParameterTreeError) as refused:
+        simulation.apply_reform(assigns_then_fails)
+    assert isinstance(refused.value.__cause__, RuntimeError)
+    assert str(refused.value.__cause__) == "the reform's own failure"
+    assert simulation.steps == ["bind", "invalidate"] * 2
+    assert policy.__dict__["shared_parameters"] is foreign
+    assert _toy_history(tree) == expected

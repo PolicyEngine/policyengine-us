@@ -5,6 +5,7 @@ input handling and policy resources. Geography is never inferred from a missing
 county: callers must explicitly select national or a particular metropolitan area.
 """
 
+import copyreg
 import re
 import weakref
 from collections.abc import Mapping
@@ -404,7 +405,9 @@ class ForeignParameterTreeError(ValueError):
     series; the reform's own writes have already reached it. On a built
     system, a reform or ``modify_parameters`` modifier that left such a tree
     in place and then failed for its own reason raises this error, with its
-    own error as the cause (``refuse_tree_after_failure``). While a system is
+    own error as the cause (``refuse_tree_after_failure``); so does a reform
+    applied to a simulation whose policy's series were never built (one core
+    built, ``PerCapitaReformMixin.apply_reform``). While a system is
     being built with a reform (``CountryTaxBenefitSystem(reform=...)``,
     ``derive_reform_system``), the reform's own error is raised instead, and
     no system is returned.
@@ -423,9 +426,10 @@ class ForeignParameterTreeError(ValueError):
         )
 
     def __reduce__(self):
-        # ``__init__`` takes no argument, so pickle and ``copy`` must rebuild
-        # the error through it rather than from the message in ``args``.
-        return type(self), (), self.__dict__
+        # Rebuild without ``__init__``, which takes no argument, from the
+        # ``args`` and attributes the error holds now, so pickle and ``copy``
+        # keep its message and notes even after ``args`` was reassigned.
+        return copyreg.__newobj__, (type(self), *self.args), self.__dict__
 
 
 def refuse_unowned_tree(system, tree_before) -> None:
@@ -457,6 +461,18 @@ def refuse_unowned_tree(system, tree_before) -> None:
     barrier is armed, and a nested ``apply_reform_set`` arms it again, so
     its reform's first read does. That copy is recorded as the system's own
     and passes, and the assigned tree keeps any write made before it.
+
+    One marked tree is accepted after that copy although nothing copies it:
+    ``tree_before`` itself. A reform that reads ``self.parameters``, which
+    takes the copy, and then puts back the shared tree it started with holds
+    that tree again, so it passes here by identity. Its writes through
+    ``self.parameters`` after that reach that tree, and every system that
+    reads it (the module ``system``, a lender, a parent), unless a later
+    call copies it first, as above. Nothing compares or rebuilds its series
+    (``_written_series``, ``refresh_per_capita_series_after_reform``), and
+    nothing empties the lender's cached views of it, after a failure either
+    (``_drop_parameter_views``). The copy-on-write barrier has always
+    allowed this sequence; it is a known limit, not detected here.
 
     The refused system keeps the assigned tree (nothing is rolled back). Its
     cache of parameter views is its own: setting ``parameters`` to another
@@ -502,6 +518,14 @@ def refuse_tree_after_failure(error, check, *args) -> None:
     So a modifier that assigned the copy core handed it, through a closure,
     and then raised is refused for that copy, though a modifier that returns
     the copy has it adopted as the system's own.
+
+    The two sites on a core ``Reform`` instance's system
+    (``SharedParameterPolicy.apply_reform_set`` and ``modify_parameters``)
+    re-raise a ``ForeignParameterTreeError`` without calling this. There the
+    check only looks up the system's own tree (``holds_own_tree``), which
+    hashes the system, and a ``Reform`` subclass's own ``__hash__`` could
+    raise in place of the refusal. The rebuild after a failed reform
+    (``apply_refusing_series_writes``) still runs on a refusal.
     """
     try:
         check(*args)
@@ -675,8 +699,11 @@ class SharedParameterPolicy:
         except Exception as error:
             # A reform that put a tree in place and then failed for its own
             # reason is refused for that tree too, with its own error as the
-            # cause, so the caller learns to discard this system.
-            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
+            # cause, so the caller learns to discard this system. A refusal
+            # already raised (a member's, say) goes on unchanged, with its own
+            # cause, and nothing is looked up for it.
+            if not isinstance(error, ForeignParameterTreeError):
+                refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
             raise
         refuse_unowned_tree(self, tree)
         return result
@@ -700,7 +727,8 @@ class SharedParameterPolicy:
             # modifier can have assigned this system's ``parameters`` through
             # a closure first: refuse that tree as ``apply_reform_set`` does,
             # even the copy core handed it (``refuse_tree_after_failure``).
-            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
+            if not isinstance(error, ForeignParameterTreeError):
+                refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
             raise
         own_installed_tree(self, tree, handed)
         return result

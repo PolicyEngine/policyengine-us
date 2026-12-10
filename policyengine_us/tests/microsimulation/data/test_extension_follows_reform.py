@@ -505,9 +505,14 @@ def test_a_zero_in_the_last_stored_year_recovers_after_it():
     one and keeps the stored value where the index is zero there, so the
     extension stores through the first year the index is nonzero again, aged
     from the last nonzero year, and core grows the years after it from
-    there."""
+    there. That year stores only the columns on the index. ``rent``, a
+    formula variable the dataset stores, is computed by its formula there,
+    as when storage ends in 2026: with housing assistance covering the whole
+    pre-subsidy rent, it is zero, not the stored rent aged a year."""
+    dataset = _dataset()
+    dataset.person["pre_subsidy_rent"] = [0.0, 0.0, 12_000.0]
     sim = Microsimulation(
-        dataset=_dataset(),
+        dataset=dataset,
         dataset_end_year=2026,
         reform={SSA_UPRATING: {"2026-01-01.2026-12-31": 0}},
     )
@@ -520,6 +525,16 @@ def test_a_zero_in_the_last_stored_year_recovers_after_it():
         assert sim.calculate("veterans_benefits", year).values[0] == pytest.approx(
             expected, rel=1e-6
         ), year
+    added = sim.dataset[2027].person
+    assert "rent" not in added
+    # Identifiers that are inputs are kept; ``person_id`` has a formula.
+    assert "person_household_id" in added
+    assert "person_id" not in added
+    # The renter is the only member of the second SPM unit.
+    sim.set_input("housing_assistance", 2027, np.array([0.0, 1_000_000.0]))
+    assert sim.calculate("rent", 2026).values[2] > 0
+    assert sim.calculate("pre_subsidy_rent", 2027).values[2] > 0
+    assert not sim.calculate("rent", 2027).values.any()
 
 
 def test_with_no_zero_the_stored_years_end_where_asked():

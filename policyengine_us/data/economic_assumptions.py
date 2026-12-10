@@ -1,6 +1,8 @@
+import pandas as pd
 import yaml
 
 from policyengine_us.data.dataset_schema import (
+    US_ENTITIES,
     USSingleYearDataset,
     USMultiYearDataset,
 )
@@ -18,7 +20,7 @@ from policyengine_us.tools.per_capita_uprating import (
 # extend to match — no hardcoded year constant to maintain.
 CPI_U_PARAM_PATH = "gov.bls.cpi.cpi_u"
 # Storage continues at most this many years past the requested end year to
-# reach the end of a zero in an uprating index (see ``_storage_end_year``).
+# reach the end of a zero in an uprating index (see ``_storage_plan``).
 _MAX_YEARS_PAST_END = 10
 DEFAULT_MICRODATA_UPRATING = (
     "calibration.gov.cbo.income_by_source.adjusted_gross_income"
@@ -39,6 +41,12 @@ _EXACT_YEAR_COLA_OVERRIDES = (
 # enrollment and weighting, so generated future years drop them to force
 # recomputation rather than silently carrying base-year values forward.
 _EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
+
+# Entity identifiers and memberships. A year added past the one asked for
+# keeps those that are inputs (``_storage_plan``).
+_IDENTIFIERS = tuple(f"{entity}_id" for entity in US_ENTITIES) + tuple(
+    f"person_{group}_id" for group in US_ENTITIES if group != "person"
+)
 
 MICRODATA_UPRATING_OVERRIDES = {
     "american_opportunity_credit": DEFAULT_MICRODATA_UPRATING,
@@ -130,7 +138,8 @@ def extend_single_year_dataset(
     If ``end_year`` is not provided, it defaults to the latest year
     covered by the shipped CPI-U parameter file (gov.bls.cpi.cpi_u). Years
     past ``end_year`` are stored when an uprating index is zero in
-    ``end_year`` and nonzero later (``_storage_end_year``).
+    ``end_year`` and nonzero later, and they hold only the columns that age
+    on such an index and that core reads as data (``_storage_plan``).
 
     Variables without an uprating parameter are carried forward unchanged,
     except the four component COLA overrides and ``ss_calculator_cola_override``
@@ -153,14 +162,21 @@ def extend_single_year_dataset(
         raise ValueError(
             f"end_year ({end_year}) must be >= dataset base year ({start_year})."
         )
-    end_year = _storage_end_year(dataset, end_year, system)
+    last_year, recovering = _storage_plan(dataset, end_year, system)
     # Copy the base year too, so the returned multi-year dataset never
     # holds the caller's DataFrames directly. ``deep=False`` shares
     # base-year buffers under pandas copy-on-write; uprating's whole-column
     # assignments then materialize only the columns they replace.
     datasets = [dataset.copy(deep=False)]
-    for year in range(start_year + 1, end_year + 1):
-        next_year = dataset.copy(deep=False)
+    for year in range(start_year + 1, last_year + 1):
+        if year > end_year:
+            # A year past ``end_year`` stores only the columns
+            # ``_storage_plan`` names. Core computes every other variable
+            # there as it would if storage ended at ``end_year``: a formula
+            # variable by its formula, an input from its latest stored year.
+            next_year = _only_columns(dataset, recovering)
+        else:
+            next_year = dataset.copy(deep=False)
         next_year.time_period = str(year)
         for name in _EXACT_YEAR_COLA_OVERRIDES:
             if name in next_year.person:
@@ -228,8 +244,9 @@ def _apply_single_year_uprating(current, previous, system, history=None):
     every earlier year. It defaults to ``previous`` alone, so a caller that
     chains years itself must pass it for a zero to recover. Core ages the
     years after the stored ones, so ``extend_single_year_dataset`` stores
-    through the end of a zero that reaches its last year
-    (``_storage_end_year``).
+    the columns on an index whose zero reaches its last year through the
+    end of that zero (``_storage_plan``). Only the columns ``current``
+    holds are aged.
     """
     history = (previous,) if history is None else history
     current_year = int(current.time_period)
@@ -304,37 +321,56 @@ def _uprating_parameter(column, system):
     return _resolve_uprating_parameter(system.parameters, uprating_path)
 
 
-def _storage_end_year(dataset, end_year, system):
-    """The last year to store: ``end_year``, or a later year that ends a
-    zero in an uprating index.
+def _storage_plan(dataset, end_year, system):
+    """The last year to store, and the columns stored in the years after
+    ``end_year``.
 
     Core uprates an input variable in a year after the stored ones from the
     latest stored year, by its index's growth since then, and keeps the
-    stored value where the index is zero in that stored year (a formula
-    variable, as the ``MICRODATA_UPRATING_OVERRIDES`` columns are, is
-    computed by its formula there instead). A column whose index is zero in
-    ``end_year`` would then keep its ``end_year`` value in every later year,
-    however the index recovers. So storage continues through the first
-    later year at which every such index is nonzero: the extension ages
-    those years from the last year each index was nonzero, as within the
-    stored years, and core uprates the years after them from there. Each
-    added year is checked again, since another column's index can be zero
-    there.
+    stored value where the index is zero in that stored year. A column whose
+    index is zero in ``end_year`` would then keep its ``end_year`` value in
+    every later year, however the index recovers. So such a column is stored
+    past ``end_year``, through the first later year at which each such index
+    is nonzero: the extension ages those years from the last year each index
+    was nonzero, as within the stored years, and core uprates the years
+    after them from there. Each added year is checked again, since one of
+    these indices can be zero again there.
+
+    The added years store only those columns, and only where core reads the
+    stored value as data (``_read_as_data``): a stored value of a variable
+    with a formula would replace the formula there. Core computes every
+    other variable in those years as it would if storage ended at
+    ``end_year``: a formula variable by its formula, an input uprated or
+    carried from its latest stored year. So an index that is nonzero in
+    ``end_year``, or that only formula variables age on, neither adds a year
+    nor stops one being added, whatever it does later: core uprates or
+    computes its columns as when no year is added. The added years also
+    keep each table's identifier and membership columns that are inputs
+    (``_IDENTIFIERS``), which hold the values core would carry into them
+    anyway, so each table keeps its rows and the dataset saves and loads
+    whole. ``person_id`` has a formula, which numbers the people where no
+    identifier is stored, so it is not kept.
 
     An index that is zero for good (through its last listed value, from
     which it never changes) needs no added year, wherever its zero starts:
-    its column is zero in every later year either way. A zero in
+    its columns are zero in every later year either way. A zero in
     ``end_year`` that reaches an undefined value first, or still lasts
     ``_MAX_YEARS_PAST_END`` years after ``end_year``, is treated the same
     way. The extension stores through ``end_year`` only, as when no index is
-    zero, when ``end_year`` or a year it would add holds an undefined index
-    (aging into ``end_year`` would raise for it already, unless nothing is
-    aged), ends more than
-    ``_MAX_YEARS_PAST_END`` years after ``end_year``, or starts a zero that
-    is not for good and does not end within that bound: storing that year
-    would hold a column at zero after its index recovers.
+    zero, when one of the indices it searches is undefined in a year it
+    would add, a year it would add ends more than ``_MAX_YEARS_PAST_END``
+    years after ``end_year``, or one of those indices starts in an added
+    year a zero that is not for good and does not end within that bound:
+    storing that year would hold its columns at zero after the index
+    recovers.
+
+    Returns ``(last_year, columns)``, the columns the added years keep, with
+    none when ``last_year`` is ``end_year``.
     """
+    names = {column for table in dataset.tables for column in table.columns}
+    at_end = f"{end_year}-01-01"
     params = {}
+    columns = {}
     for table in dataset.tables:
         for column in table.columns:
             if column in _EXACT_YEAR_DERIVED_COLUMNS:
@@ -346,20 +382,23 @@ def _storage_end_year(dataset, end_year, system):
                 # A column whose index cannot be resolved fails when it is
                 # aged, with the reason; the search need not say it first.
                 continue
-            if param is not None:
-                params[id(param)] = param
-    params = list(params.values())
-    settled = {
-        id(param)
-        for param in params
-        if param(f"{end_year}-01-01") == 0
-        and _first_nonzero_year_after(param, end_year) is None
-    }
+            if param is None or param(at_end) != 0:
+                continue
+            if not _read_as_data(column, system.variables[column], names):
+                continue
+            params[id(param)] = param
+            columns.setdefault(id(param), []).append(column)
+    recovering = [
+        param
+        for param in params.values()
+        if _first_nonzero_year_after(param, end_year) is not None
+    ]
     limit = end_year + _MAX_YEARS_PAST_END
+    settled = set()
     last = end_year
     while True:
         ends = []
-        for param in params:
+        for param in recovering:
             if id(param) in settled or param(f"{last}-01-01") != 0:
                 continue
             end = _first_nonzero_year_after(param, last)
@@ -368,17 +407,67 @@ def _storage_end_year(dataset, end_year, system):
             elif _zero_for_good(param, last):
                 settled.add(id(param))
             else:
-                return end_year
+                return end_year, frozenset()
         if not ends:
-            return last
+            break
         later = max(ends)
         if later > limit or any(
             param(f"{year}-01-01") is None
-            for param in params
+            for param in recovering
             for year in range(last, later + 1)
         ):
-            return end_year
+            return end_year, frozenset()
         last = later
+    if last == end_year:
+        return end_year, frozenset()
+    identifiers = {
+        column
+        for column in names & set(_IDENTIFIERS)
+        if column in system.variables and system.variables[column].is_input_variable()
+    }
+    return last, frozenset(
+        identifiers.union(
+            *(columns[id(param)] for param in recovering),
+        )
+    )
+
+
+def _read_as_data(column, variable, names):
+    """Whether core reads a stored value of ``column`` as data, rather than
+    in place of its variable's formula.
+
+    It does for an input variable (no formula, ``adds`` or ``subtracts``),
+    and for a column ``Microsimulation`` moves onto an input before it
+    calculates anything: a pre-response aggregate (``PRE_RESPONSE_INPUTS``)
+    moves to its pre-response variable, and a Social Security component to
+    its reported source, unless ``names`` (the dataset's columns) also holds
+    the component's ``_reported`` twin, which leaves the stored component as
+    a final override. A stored value of any other variable replaces its
+    formula in that year.
+    """
+    if variable.is_input_variable():
+        return True
+    from policyengine_us.tools.social_security_inputs import (
+        SOCIAL_SECURITY_COMPONENTS,
+    )
+    from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (  # noqa: E501
+        PRE_RESPONSE_INPUTS,
+    )
+
+    if column in PRE_RESPONSE_INPUTS:
+        return True
+    return column in SOCIAL_SECURITY_COMPONENTS and f"{column}_reported" not in names
+
+
+def _only_columns(dataset, columns):
+    """A copy of ``dataset`` that holds only ``columns``, each table with
+    its rows. A table that holds none of them is left empty, so saving the
+    dataset skips it."""
+    tables = {}
+    for name, table in zip(dataset.table_names, dataset.tables):
+        kept = [column for column in table.columns if column in columns]
+        tables[name] = table[kept] if kept else pd.DataFrame()
+    return USSingleYearDataset(**tables, time_period=int(dataset.time_period))
 
 
 def _zero_for_good(param, year):
