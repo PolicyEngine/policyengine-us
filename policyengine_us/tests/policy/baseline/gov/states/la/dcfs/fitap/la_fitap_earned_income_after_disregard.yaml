@@ -46,3 +46,45 @@
     # Person 2: $1,500 → max(1500-120, 0)=1380 → max(1380-900, 0) = $480
     # Person 3: $3,000 → max(3000-120, 0)=2880 → max(2880-900, 0) = $1,980
     # Person 4: $800 → max(800-120, 0)=680 → max(680-900, 0) = $0
+
+- name: The FITAP earnings disregard ends after six months of use
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 28
+        employment_income_before_lsr:
+          2026: 14_400
+        la_fitap_earned_income_disregard_months_used:
+          2026-06: 5
+          2026-07: 6
+      child:
+        age:
+          2026: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: LA
+  output:
+    # June: $14,400 / 12 - $120 - $900 = $180. Grant: $376 - $180 = $196.
+    # July: $14,400 / 12 - $120 = $1,080. That exceeds the $376 limit.
+    la_fitap_earned_income_after_disregard:
+      2026-06: [180, 0]
+      2026-07: [1_080, 0]
+    la_fitap_countable_income:
+      2026-06: 180
+      2026-07: 1_080
+    la_fitap_income_eligible:
+      2026-06: true
+      2026-07: false
+    la_fitap:
+      2026-06: 196
+      2026-07: 0
