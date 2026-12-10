@@ -1,6 +1,8 @@
 # Tests for il_scretd_deferral_amount variable
-# Deferral = min(real_estate_taxes, $7,500) when eligible, $0 when not
-# Source: 320 ILCS 30/3, PIO-64
+# Deferral is limited by taxes, the annual dollar cap and 80% of home equity.
+# Source: 320 ILCS 30/3(1), PIO-64, IL-1017 Worksheet B (PDF page 2).
+# Assume no prior deferrals or outstanding deferral-related interest or fees.
+# The existing tax and dollar cap cases have nonbinding equity of $100,000.
 
 - name: Eligible senior with property taxes above cap.
   period: 2024
@@ -10,6 +12,7 @@
         age: 70
         employment_income: 50_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -17,6 +20,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Eligible, property taxes $10,000 > $7,500 cap
     # Deferral = min(10,000, 7,500) = 7,500
@@ -30,6 +34,7 @@
         age: 70
         employment_income: 50_000
         real_estate_taxes: 5_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -37,6 +42,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Eligible, property taxes $5,000 < $7,500 cap
     # Deferral = min(5,000, 7,500) = 5,000
@@ -50,6 +56,7 @@
         age: 60
         employment_income: 50_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -57,6 +64,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Age 60 < 65, not eligible
     il_scretd_deferral_amount: 0
@@ -69,6 +77,7 @@
         age: 70
         employment_income: 80_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -76,6 +85,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Income $80,000 > $65,000 limit, not eligible
     il_scretd_deferral_amount: 0
@@ -88,6 +98,7 @@
         age: 70
         employment_income: 50_000
         real_estate_taxes: 0
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -95,6 +106,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Eligible but no property taxes to defer
     # Deferral = min(0, 7,500) = 0
@@ -108,6 +120,7 @@
         age: 65
         employment_income: 65_000
         real_estate_taxes: 7_500
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -115,6 +128,96 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Deferral = min(7,500, 7,500) = 7,500
     il_scretd_deferral_amount: 7_500
+
+- name: Low home equity limits the deferral for an otherwise eligible owner.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    il_scretd_eligible: true
+    # min(10,000, 7,500, 1,000 * 0.8) = 800
+    il_scretd_deferral_amount: 800
+
+- name: Joint home equity supports exactly the annual maximum deferral.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 40_000
+        real_estate_taxes: 10_000
+        home_equity: 5_000
+      person2:
+        age: 68
+        employment_income: 10_000
+        home_equity: 4_375
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # 0.8 * (5,000 + 4,375) = 7,500, which equals the annual cap.
+    il_scretd_deferral_amount: 7_500
+
+- name: An owner with zero home equity cannot defer any property tax.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    il_scretd_eligible: true
+    il_scretd_deferral_amount: 0
+
+- name: Negative home equity cannot produce a negative deferral.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 50_000
+        real_estate_taxes: 10_000
+        home_equity: -1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # No positive equity is available to secure a deferral.
+    il_scretd_deferral_amount: 0
