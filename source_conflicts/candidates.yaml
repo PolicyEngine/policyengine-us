@@ -3850,7 +3850,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ga/dol/unemployment_insurance/duration/weeks.yaml
     - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_max_weeks.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
   state: ruled
   note: The scale's 0.10 threshold starts the 26-week bracket, and ga_ui_max_weeks moves the rate down one
     representable step so each statutory upper endpoint stays in the lower band. Georgia's rates for 2026 are 3.4 and
@@ -3892,7 +3893,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_max_weeks.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
   state: ruled
   note: The model takes only the claim filing month. It applies the April rate to claims filed in July through December
     and the October rate to claims filed in January through June, and an omitted month defaults to the first half. The
@@ -3939,7 +3941,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_maximum_benefit_amount.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
   state: ruled
   note: The claimant handbook lists the $1,134 two-quarter minimum and the $55 weekly minimum. The six-week figure
     matches the $44 minimum weekly amount for benefit years from July 1, 2007 to June 30, 2019, when $283.50 / $44 =
@@ -3978,7 +3981,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ga/dol/unemployment_insurance/wba/min_amount.yaml
     - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_weekly_benefit_amount.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
   state: ruled
   note: Subsection (b) sets $42 for benefit years from July 1, 2005, $44 from July 1, 2007 and $55 from July 1, 2019; it
     never sets $45. GDOL's claimant materials agree with the statute, so the employer handbook PDF (created December
@@ -4016,7 +4020,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_weekly_benefit_amount.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12094
   state: ruled
   note: The model applies the 40-times test to the weekly amount after the $365 cap, as the employer handbook
     describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
