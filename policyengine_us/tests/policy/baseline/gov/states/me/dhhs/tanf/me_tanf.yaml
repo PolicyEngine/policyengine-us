@@ -62,3 +62,31 @@
   output:
     # min($425, $489 - $488.5) = min($425, $0.5) = $0.5
     me_tanf: 0.5
+
+- name: A pregnancy-only applicant receives the one-person grant.
+  period: 2025-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2025-04-01"
+      other_adult: {age: 30}
+      parent:
+        age: 30
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2025-04-01"
+      child: {age: 8}
+    spm_units:
+      pregnancy_only: {members: [applicant, other_adult]}
+      family_with_child: {members: [parent, child]}
+    households:
+      pregnancy_only: {members: [applicant, other_adult], state_code: ME}
+      family_with_child: {members: [parent, child], state_code: ME}
+  output:
+    # Both due dates are 90 days away. Only the first unit uses the one-person schedule.
+    me_tanf_eligible: [true, true]
+    me_tanf_standard_of_need: [489, 769]
+    me_tanf_maximum_benefit: [425, 669]
+    # At zero income: min($489, $425) = $425 and min($769, $669) = $669.
+    me_tanf: [425, 669]

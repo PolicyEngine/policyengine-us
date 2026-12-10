@@ -17,7 +17,7 @@ class me_tanf_standard_of_need(Variable):
         # Per 10-144 C.M.R. Chapter 331, Appendix Charts (Table 2)
         p = parameters(period).gov.states.me.dhhs.tanf
 
-        unit_size = spm_unit("spm_unit_size", period.this_year)
+        unit_size = spm_unit("me_tanf_assistance_unit_size", period)
 
         # Cap at max unit size, then add incremental for larger households
         max_size = p.max_unit_size
