@@ -1,4 +1,4 @@
-description: Maryland limits its senior tax credit to filers with adjusted gross income threshold below this amount, based on filing status. 
+description: Maryland limits its senior tax credit to filers whose federal adjusted gross income does not exceed this amount, based on filing status.
 metadata:
   propagate_metadata_to_children: true
   reference:
@@ -10,8 +10,10 @@ metadata:
       href: https://www.marylandtaxes.gov/forms/23_forms/Resident-Booklet.pdf#page=22 
     - title: 2022 State & Local Tax Forms & Instructions Maryland
       href: https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2022.pdf#page=21
-    - title: Md. Code, Tax-Gen. § 10-754 (b)
+    - title: Md. Code, Tax-Gen. § 10-754(b)(1)–(2)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-754&enactments=false
+    - title: 2022 Laws of Maryland, Chapter 4
+      href: https://mgaleg.maryland.gov/2022RS/chapters_noln/Ch_4_sb0405E.pdf#page=7
   label: Maryland Senior Tax Credit income threshold
   unit: currency-USD
   period: year

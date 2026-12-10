@@ -1,0 +1,11 @@
+description: Maine limits regular unemployment benefits to this multiple of the weekly benefit amount.
+values:
+  1976-01-01: 26
+metadata:
+  unit: week
+  label: Maine UI maximum benefit weeks multiplier
+  reference:
+    - title: 26 MRSA §1191(4)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+    - title: Maine DOL Unemployment Claims FAQ
+      href: https://www.maine.gov/unemployment/claimsfaq/

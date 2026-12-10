@@ -1,12 +1,14 @@
-description: Percent of long-term capital gains on collectibles that is deductible from Part A (interest, dividends and short-term capital gains) gross income, after loss deductions.
+description: Massachusetts deducts this share of long-term capital gains on collectibles remaining after capital losses.
 values:
   2001-01-01: 0.5
 metadata:
   unit: /1
   label: MA Long-term capital gains on collectibles deduction rate
   reference:
-    - title: Mass. General Laws c.62 § 2(b)(3)(c)
-      href: https://www.mass.gov/info-details/mass-general-laws-c62-ss-2
+    - title: M.G.L. c. 62, § 2(c)(3)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section2
+    - title: 2025 Massachusetts Form 1 instructions, Schedule B line 27
+      href: https://www.mass.gov/doc/2025-form-1-instructions/download#page=26
     - title: Form 1 2022 Massachusetts Resident Income Tax (line 27)
       href: https://web.archive.org/web/20230616200742/https://www.mass.gov/doc/2022-form-1-instructions/download#page=25
     - title: Form 1 2023 Massachusetts Resident Income Tax (line 27)

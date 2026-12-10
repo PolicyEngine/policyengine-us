@@ -1,9 +1,6 @@
 description: >-
-  New Mexico provides the following main 2021 income tax rebate amount, based on filing
-  status. PolicyEngine attributes this rebate to eligibility tax year 2021, determined
-  from the 2021 return. The value can persist in later standalone calculations;
-  inclusion in the dated refundable-credit total determines whether it affects income
-  tax.
+  New Mexico provides this income tax rebate for tax year 2021 only, based on
+  filing status.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
@@ -11,24 +8,30 @@ metadata:
   breakdown:
     - filing_status
   label: New Mexico main 2021 income tax rebate amount
-  reference: 
+  reference:
     - title: New Mexico Statutes, Chapter 7 - Taxation, 7-2-7.6. 2021 income tax rebate.
       href: https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503708/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgDsPABwBKADTJspQhACKiQrgCe0AOSapEQmFwJlqjdt37DIAMp5SAIQ0AlAKIAZZwDUAggDkAws5SpGAARtCk7BISQA
-    - title: New Mexico Session Laws, Laws 2022, Second Session, Fifty-Fifth Legislature, Chapter 47 Section 4 Laws 2022
-      href: https://nmonesource.com/nmos/nmsl/en/item/18453/index.do#!fragment/undefined/BQCwhgziBcwMYgK4DsDWsBGB7LqC2YATqgJIAm0cALAOwRUCUANMlgC4CmEAioh4QE9oAcmFMIHIgl78ho8ZMIIAylkJsAQkIBKAUQAyugGoBBAHIBhXUzZgM0NljgMGQA
+    - title: 2022 HB 163, Section 4(A)–(B), NMSA 7-2-7.6
+      href: https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf#page=13
 
+# NMSA 7-2-7.6(B) applies the rebate to tax year 2021 liability.
 JOINT:
   2020-01-01: 0
   2021-01-01: 500
+  2022-01-01: 0
 HEAD_OF_HOUSEHOLD:
   2020-01-01: 0
   2021-01-01: 500
+  2022-01-01: 0
 SURVIVING_SPOUSE:
   2020-01-01: 0
   2021-01-01: 500
+  2022-01-01: 0
 SINGLE:
   2020-01-01: 0
   2021-01-01: 250
+  2022-01-01: 0
 SEPARATE:
   2020-01-01: 0
   2021-01-01: 250
+  2022-01-01: 0

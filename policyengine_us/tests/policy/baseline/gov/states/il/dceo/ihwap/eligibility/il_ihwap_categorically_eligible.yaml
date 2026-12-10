@@ -1,5 +1,5 @@
 # Unit tests for il_ihwap_categorically_eligible
-# Categorical eligibility: Receiving IL LIHEAP, SSI, IL TANF, IL AABD, or housing_assistance
+# Categorical eligibility includes qualifying HUD and USDA housing assistance.
 
 - name: Case 1, IL LIHEAP recipient is categorically eligible.
   period: 2026
@@ -74,3 +74,91 @@
     housing_assistance: 0
   output:
     il_ihwap_categorically_eligible: true
+
+# DCEO's PY2026 plan, V.1.1, recognizes means-tested HUD assistance including CDBG.
+# https://dceo.illinois.gov/content/dam/soi/en/web/dceo/communityservices/homeweatherization/documents/2025-doe-state-of-il-weatherization-plan.pdf#page=14
+- name: Case 9, current CDBG housing rehabilitation assistance qualifies above the income limit.
+  period: 2026
+  input:
+    state_code: IL
+    irs_gross_income: 35_000
+    il_liheap: 0
+    ssi: 0
+    receives_ssi: false
+    il_tanf: 0
+    il_aabd: 0
+    housing_assistance: 0
+    il_ihwap_receives_qualifying_hud_assistance: true
+  output:
+    # 200% of the 2025 one-person guideline ($15,650) is $31,300.
+    # https://public-inspection.federalregister.gov/2025-01377.pdf#page=3
+    il_ihwap_income_eligible: false
+    il_ihwap_categorically_eligible: true
+    il_ihwap_eligible: true
+
+# DCEO recognizes public housing and HUD vouchers at application.
+# https://dceo.illinois.gov/communityservices/homeweatherization.html
+- name: Case 10, a public housing resident qualifies with a zero modeled housing payment.
+  period: 2026
+  input:
+    state_code: IL
+    is_in_public_housing: true
+    il_liheap: 0
+    ssi: 0
+    receives_ssi: false
+    il_tanf: 0
+    il_aabd: 0
+    housing_assistance: 0
+  output:
+    il_ihwap_categorically_eligible: true
+
+- name: Case 11, reported HUD voucher receipt qualifies with a zero modeled housing payment.
+  period: 2026
+  input:
+    state_code: IL
+    receives_housing_assistance: true
+    il_liheap: 0
+    ssi: 0
+    receives_ssi: false
+    il_tanf: 0
+    il_aabd: 0
+    housing_assistance: 0
+  output:
+    il_ihwap_categorically_eligible: true
+
+# The PY2026 plan lists HUD assistance. The PY2027 guidance also lists USDA Section 502.
+# https://dceo.illinois.gov/communityservices/homeweatherization.html
+- name: Case 12, USDA Section 502 assistance alone does not qualify in Illinois PY2026.
+  period: 2026
+  input:
+    state_code: IL
+    irs_gross_income: 35_000
+    il_liheap: 0
+    ssi: 0
+    receives_ssi: false
+    il_tanf: 0
+    il_aabd: 0
+    housing_assistance: 0
+    il_ihwap_receives_qualifying_usda_assistance: true
+  output:
+    il_ihwap_income_eligible: false
+    il_ihwap_categorically_eligible: false
+    il_ihwap_eligible: false
+
+- name: Case 13, current USDA Section 502 assistance qualifies above the PY2027 income limit.
+  period: 2027
+  input:
+    state_code: IL
+    irs_gross_income: 35_000
+    il_liheap: 0
+    ssi: 0
+    receives_ssi: false
+    il_tanf: 0
+    il_aabd: 0
+    housing_assistance: 0
+    il_ihwap_receives_qualifying_usda_assistance: true
+  output:
+    # DCEO's PY2027 one-person income limit is $31,920.
+    il_ihwap_income_eligible: false
+    il_ihwap_categorically_eligible: true
+    il_ihwap_eligible: true

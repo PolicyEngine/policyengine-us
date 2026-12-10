@@ -63,7 +63,7 @@
     ma_tafdc_payment_standard: 8_841 # 688*3 + 753*9 (FY25 raise effective 2025-04-01)
     ma_tafdc_eligible_dependent: [False, True]
     ma_tafdc_dependent_care_deduction: 0
-    ma_tafdc: 7_541 # 579.67*3 + 644.67*9
+    ma_tafdc: 7_541 # 8,841 - 1,800 + 500 in September
     ma_eaedc_eligible: false
     ma_eaedc_immigration_status_eligible: true
     # financial_eligible / income_eligible flip true after FY25 raise (standard_assistance > net_income)
@@ -76,3 +76,35 @@
     ma_eaedc_net_income: 6_087.6
     # ma_eaedc_living_arrangement: E
     ma_eaedc: 0
+
+- name: A two-person TAFDC household receives its clothing allowance in September
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        rent: 12_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MA
+  output:
+    # DTA's regular payment standard for two with rent is $753.
+    # https://www.mass.gov/info-details/while-getting-tafdc
+    # The September 2026 supplement adds $500 for one eligible child.
+    # https://www.mass.gov/lists/transitional-aid-to-families-with-dependent-children-tafdc-table-of-need-and-payment-standards-704410-704420
+    ma_tafdc:
+      2026-01: 753
+      2026-08: 753
+      2026-09: 1_253
+      2026-10: 753
+      2026: 9_536 # 12 × $753 + $500
