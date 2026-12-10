@@ -45,10 +45,17 @@ class itemized_medical_expenses(Variable):
         "from the head's and spouse's medical insurance premiums first, as this "
         "formula does. Report any long-term care premiums still inside the "
         "supplied value, by that same split, in "
-        "itemized_medical_expenses_long_term_care_premiums. For North Dakota "
-        "renter refunds and Montana's 2021–2023 joint deduction, set "
+        "itemized_medical_expenses_long_term_care_premiums. Federal Schedule A "
+        "and New Mexico use the supplied subtotal as given (New Mexico's "
+        "senior benefits also restore the supplied exclusion). North Dakota, "
+        "New Jersey and Montana's 2017–2023 joint deduction instead retain "
+        "the legacy state adjustments by default, treating a supplied "
+        "subtotal as including dependent-paid health premiums. Set "
         "itemized_medical_expenses_filer_only when the supplied subtotal "
-        "excludes dependent-paid health premiums."
+        "excludes dependent-paid health premiums. North Dakota and New "
+        "Jersey also recognize itemized_medical_expenses_is_schedule_a for "
+        "a supplied Schedule A subtotal. For Montana, use the filer-only "
+        "flag. These flags do not change the supplied federal value."
     )
 
     def formula(tax_unit, period, parameters):

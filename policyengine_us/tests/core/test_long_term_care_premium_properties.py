@@ -21,19 +21,22 @@ every tax unit:
 2. The self-employed exclusion takes medical insurance premiums first:
    medical part = min(filers' medical premiums, deduction); long-term care
    part = min(filers' eligible premiums, deduction - medical part); together
-   they equal min(filers' medical + eligible premiums, deduction), and the
-   computed subtotal's applied exclusion also includes the medical parts of
-   dependents' own deductions.
-3. Accounting: the subtotal is members' medical premiums - medical part +
-   members' eligible premiums - long-term care part - dependents' own
-   medical and long-term care parts + other expenses. A person's own
+   they equal min(filers' medical + eligible premiums, deduction), which is
+   also the computed subtotal's applied exclusion. Dependents' own ordinary
+   medical premiums are absent from the computed subtotal, whether or not
+   the dependents deducted them.
+3. Accounting: the subtotal is filers' medical premiums - medical part +
+   all members' eligible long-term care premiums - long-term care part -
+   dependents' own long-term care parts + all members' other expenses.
+   A person's own
    long-term care part is what that person's deduction leaves after their
    medical premiums, limited to their eligible premiums. The long-term care premiums
    inside it lie between what the dependents' own deductions left of their
    eligible premiums and all members' eligible premiums.
-4. Conservation (derived deduction): every eligible premium is deducted once,
-   on Schedule A, as the return's self-employed deduction or as a
-   dependent's own, never twice.
+4. Conservation (derived deduction): every filer-paid medical premium and
+   every eligible long-term care premium is accounted for once, on Schedule
+   A, in the return's self-employed deduction or in a dependent's own
+   long-term care deduction, never twice.
 5. The derived person deduction is min(earned income limit, health premiums
    + eligible long-term care premiums) for the self-employed, else 0. The
    limit (Form 7206 line 13: net profit less the deductible part of
@@ -43,8 +46,8 @@ every tax unit:
    and raises it by at most the rise in eligible premiums; for units where
    neither the return nor a dependent has a deduction it raises it by
    exactly that amount.
-7. A supplied subtotal holds no computed long-term care premiums and no
-   applied exclusion.
+7. A supplied subtotal without accompanying inputs holds no computed
+   long-term care premiums and no applied exclusion.
 8. Years after the last published table: every amount is its 1997 amount in
    213(d)(10)(A) plus a multiple of $10, as 213(d)(10)(B) rounds the
    increase, amounts rise with age, and no amount falls from one year to the

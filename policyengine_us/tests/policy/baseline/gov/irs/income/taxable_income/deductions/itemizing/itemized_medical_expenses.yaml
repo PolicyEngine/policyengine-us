@@ -550,3 +550,21 @@
     # 0 in premiums + 4,000 in other costs = 4,000. The same input applies
     # whether the parent or the child paid, since it records the recipient.
     itemized_medical_expenses: 4_000
+
+- name: Eligible long-term care premiums alone contribute to the computed subtotal
+  period: 2025
+  input:
+    age: 45
+    medicare_enrolled: false
+    health_insurance_premiums: 0
+    long_term_health_insurance_premiums: 100
+    other_medical_expenses: 0
+    self_employed_health_insurance_ald: 0
+  output:
+    # IRC 213(d)(10), Rev. Proc. 2024-40 section 3.28 (PDF page 15):
+    # https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=15
+    # Eligible premiums: min(100, 900) = 100. None are deducted elsewhere.
+    # Schedule A line 1: 0 ordinary + 100 eligible LTC + 0 other = 100.
+    eligible_long_term_care_premiums: 100
+    itemized_medical_expenses_long_term_care_premiums: 100
+    itemized_medical_expenses: 100

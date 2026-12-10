@@ -1,15 +1,19 @@
-"""Schedule A counts the premiums the filers paid, not a dependent's own.
+"""Schedule A counts the ordinary premiums the filers paid, not a dependent's own.
 
 IRC 213(a) allows medical expenses the taxpayer paid for the taxpayer, the
-spouse and dependents. Premium inputs sit on the person who paid them, so a
+spouse and dependents. Ordinary premium inputs sit on the person who paid them, so a
 parent-paid policy covering a dependent is the parent's input, and a
 dependent's premium input is the dependent's own payment. Other medical
 expenses record the person cared for. The subtotal includes every member's
 reported costs because the input does not identify who paid.
 
 Hypothesis draws batches of single and joint returns with one or two
-dependents, premiums and other medical expenses on every member, and a
-supplied self-employed health insurance deduction. For each return it builds
+dependents, ordinary premiums and other medical expenses on every member,
+and a supplied self-employed health insurance deduction. It does not
+generate long-term care premiums or Medicare enrollment. Long-term care
+premiums are recorded on the insured person and can interact with a
+dependent's self-employed deduction, so the ordinary-only invariants below
+are not unconditional for that domain. For each return the test builds
 these variants in one vectorized simulation per year:
 
 - the drawn return;
@@ -26,8 +30,8 @@ Invariants, for every drawn return:
 2. Dependent invariance: the filers' subtotal, federal medical deduction,
    New Mexico's medical care expense deduction (PIT-1 line 16) and senior
    medical credit and exemption, New Jersey's medical expense deduction and
-   Montana's 2021-2023 joint medical deduction do not depend on a
-   dependent's own premiums.
+   Montana's 2017-2023 joint medical deduction do not depend on a
+   dependent's own ordinary premiums within this input domain.
 3. Payer move: moving premiums from a filer to a dependent never raises any of
    those amounts. The moved-back row has the drawn inputs, so it checks only
    that each return's result depends on its own inputs (determinism, no
@@ -55,7 +59,7 @@ from policyengine_us.system import system
 CENT = 0.01
 # Variables read on the filers' return, by the year in which they apply.
 FILER_AMOUNTS = {
-    # Montana's itemized schedule applies 2021-2023.
+    # Montana's itemized schedule applies 2017-2023.
     2022: ["mt_medical_expense_deduction_joint"],
     # New Mexico's medical care expense deduction ends after 2024.
     2024: [
@@ -106,7 +110,7 @@ def _variant(case, variant):
         premiums[case["filers"] :] = [0] * (len(premiums) - case["filers"])
     elif variant == "swapped" and case["joint"]:
         head, spouse = 1, 0
-    # "moved_back" undoes "moved": its inputs are the drawn ones.
+    # "moved_back" repeats the drawn inputs in a separate simulation row.
     return premiums, head, spouse
 
 

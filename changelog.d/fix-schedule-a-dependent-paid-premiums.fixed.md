@@ -1,1 +1,1 @@
-Count filer-paid health insurance premiums in Schedule A and New Jersey medical expenses, and preserve supplied medical subtotals in North Dakota and Montana.
+Count only filer-paid ordinary health insurance premiums in computed Schedule A and New Jersey medical expenses; preserve legacy supplied subtotals and recognize explicit filer-only subtotals in New Jersey, North Dakota and Montana, including Medicare Part B in North Dakota paid costs.

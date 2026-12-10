@@ -200,3 +200,53 @@
     # input pattern, which gives the same 0.
     itemized_medical_expenses: 0
     medical_expense_deduction: 0
+
+- name: Separate returns apply the federal floor independently of two dependents' premiums
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        health_insurance_premiums: 1_250
+        other_medical_expenses: 250
+      spouse:
+        age: 40
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        health_insurance_premiums: 1_501
+      child_a:
+        age: 10
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        health_insurance_premiums: 800
+      child_b:
+        age: 12
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        health_insurance_premiums: 700
+    tax_units:
+      filer_return:
+        members: [filer, child_a, child_b]
+        filing_status: SEPARATE
+        adjusted_gross_income: 20_000
+        self_employed_health_insurance_ald: -100
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 20_000
+        self_employed_health_insurance_ald: 0
+    households:
+      home:
+        members: [filer, spouse, child_a, child_b]
+        state_code: NJ
+  output:
+    # IRC 213(a) and 162(l)(3); 2025 Schedule A instructions, PDF page 2:
+    # https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=2
+    # Filer 1: 1,250 + 250 - max(0, -100) = 1,500; the children's
+    # 800 + 700 own premiums are not the filer's payment.
+    # Filer 2: 1,501 - 0 = 1,501. Each floor is 7.5% x 20,000 = 1,500.
+    itemized_medical_expenses: [1_500, 1_501]
+    medical_expense_deduction: [0, 1]

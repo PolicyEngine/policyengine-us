@@ -1087,3 +1087,106 @@
   output:
     # 30,000 - 1,700 = 28,300. The 1,700 already includes the child's 1,200.
     nd_renters_refund_income: 28300
+
+- name: North Dakota deducts unreimbursed Medicare Part B paid directly
+  period: 2025
+  input:
+    age: 67
+    state_code: ND
+    employment_income: 30_000
+    social_security_retirement: 0
+    health_insurance_premiums: 0
+    health_insurance_premiums_without_medicare_part_b: 0
+    medicare_enrolled: true
+    medicare_part_b_enrolled: true
+    medicare_part_b_premium: 1_200
+    other_medical_expenses: 0
+  output:
+    # NDCC 57-02-08.1(5)(c)-(d), guideline item 13, and Pub. 502 p. 8
+    # count the directly paid 1,200 of Part B despite SFN 24777 line 10.
+    medical_expense_health_insurance_premiums: 1_200
+    itemized_medical_expenses: 1_200
+    # 30,000 - 1,200 = 28,800; the literal form would give 30,000.
+    nd_renters_refund_income: 28_800
+
+- name: North Dakota deducts Medicare Part B withheld from gross Social Security once
+  period: 2025
+  input:
+    age: 67
+    state_code: ND
+    social_security_retirement: 30_000
+    health_insurance_premiums: 0
+    health_insurance_premiums_without_medicare_part_b: 0
+    medicare_enrolled: true
+    medicare_part_b_enrolled: true
+    medicare_part_b_premium: 1_200
+    other_medical_expenses: 0
+  output:
+    # NDCC 57-02-08.1(5)(c)-(d): gross benefits 30,000 less Part B 1,200
+    # equals 28,800, the same as an application line 4 net of Medicare.
+    nd_renters_refund_income: 28_800
+
+- name: North Dakota restores dependent Part B to a supplied subtotal only when marked
+  period: 2025
+  input:
+    people:
+      a_parent: {age: 50, employment_income: 30_000}
+      a_relative:
+        age: 30
+        is_tax_unit_dependent: true
+        medicare_enrolled: true
+        medicare_part_b_enrolled: true
+        medicare_part_b_premium: 1_200
+      b_parent: {age: 50, employment_income: 30_000}
+      b_relative:
+        age: 30
+        is_tax_unit_dependent: true
+        medicare_enrolled: true
+        medicare_part_b_enrolled: true
+        medicare_part_b_premium: 1_200
+      c_parent: {age: 50, employment_income: 30_000}
+      c_relative:
+        age: 30
+        is_tax_unit_dependent: true
+        medicare_enrolled: true
+        medicare_part_b_enrolled: true
+        medicare_part_b_premium: 1_200
+      d_parent: {age: 50, employment_income: 30_000}
+      d_relative:
+        age: 30
+        is_tax_unit_dependent: true
+        medicare_enrolled: true
+        medicare_part_b_enrolled: true
+        medicare_part_b_premium: 1_200
+    tax_units:
+      a:
+        members: [a_parent, a_relative]
+        itemized_medical_expenses: 500
+        itemized_medical_expenses_is_schedule_a: true
+      b:
+        members: [b_parent, b_relative]
+        itemized_medical_expenses: 500
+        itemized_medical_expenses_filer_only: true
+      c:
+        members: [c_parent, c_relative]
+        itemized_medical_expenses: 500
+      d:
+        members: [d_parent, d_relative]
+        itemized_medical_expenses: 1_700
+    spm_units:
+      a: {members: [a_parent, a_relative], tanf: 0}
+      b: {members: [b_parent, b_relative], tanf: 0}
+      c: {members: [c_parent, c_relative], tanf: 0}
+      d: {members: [d_parent, d_relative], tanf: 0}
+    households:
+      a: {members: [a_parent, a_relative], state_code: ND}
+      b: {members: [b_parent, b_relative], state_code: ND}
+      c: {members: [c_parent, c_relative], state_code: ND}
+      d: {members: [d_parent, d_relative], state_code: ND}
+  output:
+    # NDCC 57-02-08.1(5)(c)-(d), guideline item 13, and Pub. 502 p. 8:
+    # The dependent's unreimbursed Part B is deductible. Both markers
+    # restore omitted premiums: 30,000 - (500 + 1,200) = 28,300.
+    # Unmarked totals are used as reported: 30,000 - 500 = 29,500,
+    # or 30,000 - 1,700 = 28,300 when the sum already includes Part B.
+    nd_renters_refund_income: [28_300, 28_300, 29_500, 28_300]
