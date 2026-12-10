@@ -72,3 +72,30 @@
     weeks_unemployed: 26
   output:
     sc_ui: 2_500
+
+# DEW waived the waiting week from the claim week ending March 21, 2020;
+# the annual model applies the waiver to all of 2020.
+# WBA = $5,200 / 26 = $200; MBA = min(20 * $200, floor($16,000 / 3)) = $4,000.
+# max(2 - 0, 0) = 2 paid weeks; 2 * $200 = $400.
+- name: Pandemic waiver pays the first week in 2020
+  period: 2020
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    weeks_unemployed: 2
+  output:
+    sc_ui: 400
+
+# DEW restored the waiting week from the claim week ending June 19, 2021;
+# the annual model applies it to all of 2021.
+# WBA = $200; max(2 - 1, 0) = 1 paid week; 1 * $200 = $200.
+- name: Waiting week restored in 2021
+  period: 2021
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_200
+    sc_ui_base_period_wages: 16_000
+    weeks_unemployed: 2
+  output:
+    sc_ui: 200

@@ -2,7 +2,10 @@ description: South Carolina limits regular unemployment benefits to this number 
 
 values:
   1983-05-26: 26
-  2011-06-14: 20
+  # 2011 Act No. 63, Section 17, cut the limit to 20 weeks effective
+  # June 14, 2011. The annual model reads January 1 values, so 2011 uses
+  # the 20-week limit that governed most of the year (about 29 of 52 weeks).
+  2011-01-01: 20
 
 metadata:
   unit: week

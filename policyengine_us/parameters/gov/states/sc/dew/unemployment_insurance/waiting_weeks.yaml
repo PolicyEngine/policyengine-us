@@ -3,10 +3,14 @@ description: South Carolina requires this number of unpaid waiting weeks before 
 values:
   # Waiting requirement restated in Act 146 of 2010.
   2010-03-30: 1
-  # Temporary pandemic waiver, claim weeks starting March 15, 2020.
-  2020-03-15: 0
-  # Restored for the claim week ending June 19, 2021.
-  2021-06-13: 1
+  # DEW waived the waiting week from the claim week ending March 21, 2020
+  # (weeks starting March 15, 2020) and restored it from the claim week
+  # ending June 19, 2021 (weeks starting June 13, 2021). The annual model
+  # reads January 1 values, so each year uses the rule that governed most
+  # of its weeks: the waiver in 2020 (about 42 of 52 weeks) and the
+  # waiting week in 2021 (about 29 of 52 weeks).
+  2020-01-01: 0
+  2021-01-01: 1
 
 metadata:
   unit: week

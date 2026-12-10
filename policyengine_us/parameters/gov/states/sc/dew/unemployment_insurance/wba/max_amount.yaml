@@ -4,7 +4,10 @@ values:
   # DEW sets the maximum within the statutory range under § 41-35-40.
   # Historical baseline starts with the current eligibility thresholds.
   2011-01-01: 326
-  2025-02-02: 350
+  # DEW applies $350 to new claims effective on or after February 2, 2025.
+  # The annual model reads January 1 values, so 2025 uses the amount that
+  # governed nearly all 2025 claims (about 48 of 52 weeks).
+  2025-01-01: 350
 
 metadata:
   unit: currency-USD
