@@ -6314,6 +6314,8 @@ candidates:
     - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/high_quarter_minimum.yaml
     - policyengine_us/parameters/gov/states/ky/elc/unemployment_insurance/eligibility/outside_high_quarter_minimum.yaml
     - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12133
   state: unreviewed
   note: PE-US uses the unadjusted $1,500 for both minimums, as the guide, calculator and Department of Labor summary
     do, and ky_ui.py records the statute's biennial CPI-U adjustment as not modeled. None of these sources publishes
@@ -6347,6 +6349,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12133
   state: ruled
   note: PE-US withholds the waiting week unless the weekly payable amount times weeks claimed reaches the maximum
     benefit amount, and then pays the maximum. The guide read is the edition that lists the $746 maximum weekly
