@@ -42,7 +42,7 @@
 
 # 30 − 1 = 29 payable weeks × $320 = $9,280.
 # The award is min(24 × $320, $24,000 ÷ 3) = min($7,680, $8,000) = $7,680,
-# so the weekly-benefit cap binds.
+# so the 24-week award binds.
 - name: Full weekly benefits stop at the 24 week award
   period: 2026
   input:
@@ -75,7 +75,7 @@
         age: 35
         az_ui_high_quarter_wages: 8000
         az_ui_base_period_wages: 30000
-        az_ui_quarters_with_wages: 2
+        az_ui_quarters_with_wages: 4
         az_ui_gross_weekly_earnings: 200
         weeks_unemployed: 30
     households:
@@ -97,7 +97,7 @@
         age: 35
         az_ui_high_quarter_wages: 8000
         az_ui_base_period_wages: 30000
-        az_ui_quarters_with_wages: 2
+        az_ui_quarters_with_wages: 4
         az_ui_gross_weekly_earnings: 200
         weeks_unemployed: 27
     households:
