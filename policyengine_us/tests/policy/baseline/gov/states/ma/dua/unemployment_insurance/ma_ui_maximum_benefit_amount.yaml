@@ -1,0 +1,34 @@
+# § 30(a): min(36% × $13,001, 30 × $400) = $4,680.36; floor to $4,680.
+- name: The base-period wage share binds and is rounded down
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_base_period_wages: 13_001
+    ma_ui_weekly_benefit_amount: 400
+  output:
+    ma_ui_maximum_benefit_amount: 4_680
+
+# DUA reimbursable employer example, PDF page 2:
+# https://www.mass.gov/doc/financing-unemployment-insurance-options-for-non-profit-or-governmental-employers/download#page=2
+# min(36% × $15,000, 30 × $144) + 30 × $25 = $4,320 + $750.
+- name: The benefit-rate multiple binds and one child's allowance is added
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_base_period_wages: 15_000
+    ma_ui_weekly_benefit_amount: 144
+    ma_ui_dependent_allowance: 25
+  output:
+    ma_ui_maximum_benefit_amount: 5_070
+
+# min(36% × $13,001, 30 × $400) = $4,680.36. The 12th week has
+# a remaining base benefit, so add 12 × $25 and floor the result to $4,980.
+- name: The final partial week can carry a dependency allowance
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_base_period_wages: 13_001
+    ma_ui_weekly_benefit_amount: 400
+    ma_ui_dependent_allowance: 25
+  output:
+    ma_ui_maximum_benefit_amount: 4_980

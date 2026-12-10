@@ -1,0 +1,50 @@
+# max(1 - 1, 0) × $300 = $0. The waiting week is unpaid under § 23(a).
+- name: The first eligible claim week is unpaid
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_weekly_payable: 300
+    ma_ui_maximum_benefit_amount: 9_000
+    weeks_unemployed: 1
+  output:
+    ma_ui: 0
+
+# (2 - 1) × $300 = $300, below the $9,000 benefit credit.
+- name: The second eligible claim week is paid
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_weekly_payable: 300
+    ma_ui_maximum_benefit_amount: 9_000
+    weeks_unemployed: 2
+  output:
+    ma_ui: 300
+
+# 30 × $400 = $12,000, limited by 36% × $13,001, or $4,680 rounded down.
+- name: Annual payment stops at the benefit credit
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 10_400
+    ma_ui_second_high_quarter_wages: 2_601
+    ma_ui_base_period_wages: 13_001
+    ma_ui_quarters_with_wages: 2
+    weeks_unemployed: 31
+  output:
+    ma_ui: 4_680
+
+# $5,460 / 13 / 2 = $210; $6,300 equals 30 × $210. The 36% wage
+# limit is $2,268, which pays ten full weeks plus a $168 final week.
+- name: The monetary thresholds imply ten full weeks and a partial final week
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 5_460
+    ma_ui_second_high_quarter_wages: 840
+    ma_ui_base_period_wages: 6_300
+    ma_ui_quarters_with_wages: 2
+    weeks_unemployed: 31
+  output:
+    ma_ui: 2_268

@@ -1,0 +1,89 @@
+# Three qualifying children at $25 each = $75.
+# A child at age 18 must meet an additional test; a student at age 24 is too old.
+- name: Minor, full-time student and adult unable to earn wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 55
+        person_id: 10
+        ma_ui_monetarily_eligible: true
+        ma_ui_base_period_wages: 6_300
+      minor:
+        age: 17
+        person_id: 11
+        parent_1_id: 10
+      adult:
+        age: 18
+        person_id: 12
+        parent_1_id: 10
+        is_full_time_student: false
+      student:
+        age: 23
+        person_id: 13
+        parent_1_id: 10
+        is_full_time_student: true
+      older_student:
+        age: 24
+        person_id: 14
+        parent_1_id: 10
+        is_full_time_student: true
+      disabled_adult:
+        age: 30
+        person_id: 15
+        parent_1_id: 10
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      claimant_unit:
+        members: [claimant, minor]
+      adult_unit:
+        members: [adult]
+      student_unit:
+        members: [student]
+      older_student_unit:
+        members: [older_student]
+      disability_unit:
+        members: [disabled_adult]
+    households:
+      household:
+        members: [claimant, minor, adult, student, older_student, disabled_adult]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_dependent_allowance: 75
+
+# One shared child × $25 = $25 to the main supporter, the higher earner.
+- name: Two eligible spouses cannot both claim a shared child
+  period: 2026
+  input:
+    people:
+      head:
+        age: 37
+        ma_ui_monetarily_eligible: true
+        ma_ui_base_period_wages: 8_000
+      spouse:
+        age: 36
+        ma_ui_monetarily_eligible: true
+        ma_ui_base_period_wages: 16_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      spouses:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MA
+  output:
+    people:
+      head:
+        ma_ui_dependent_allowance: 0
+      spouse:
+        ma_ui_dependent_allowance: 25
