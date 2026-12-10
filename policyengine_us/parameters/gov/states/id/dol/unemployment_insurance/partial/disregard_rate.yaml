@@ -1,0 +1,10 @@
+description: Idaho disregards this share of the weekly benefit amount from weekly earnings under the Unemployment Insurance program.
+metadata:
+  unit: /1
+  period: year
+  label: Idaho UI weekly earnings disregard rate
+  reference:
+    - title: Idaho Code § 72-1367
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1367/
+values:
+  2025-01-01: 0.5

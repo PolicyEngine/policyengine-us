@@ -1,0 +1,11 @@
+description: Colorado divides the highest consecutive two quarters of wages by this number to determine average weekly wages under the Unemployment Insurance program.
+values:
+  1984-01-01: 26
+metadata:
+  unit: /1
+  label: Colorado UI standard weekly benefit wage divisor
+  reference:
+    - title: C.R.S. § 8-73-102(1)(a)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1319
+    - title: CDLE Unemployment Insurance Benefits Estimator
+      href: https://uibestimator.coworkforce.com/

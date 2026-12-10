@@ -1,0 +1,69 @@
+# K.S.A. 44-705(e): BPW >= 30 * WBA and wages in more than one quarter.
+- name: one dollar below wage threshold
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 10000
+        ks_ui_base_period_wages: 12749
+        ks_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_monetarily_eligible: false
+- name: at wage threshold
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 10000
+        ks_ui_base_period_wages: 12750
+        ks_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_monetarily_eligible: true
+- name: only one quarter
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 10000
+        ks_ui_base_period_wages: 30000
+        ks_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_monetarily_eligible: false
+- name: two quarters
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 10000
+        ks_ui_base_period_wages: 30000
+        ks_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_monetarily_eligible: true

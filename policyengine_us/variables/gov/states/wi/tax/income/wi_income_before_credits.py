@@ -3,7 +3,8 @@ from policyengine_us.model_api import *
 
 def wi_tax_from_taxable_income(taxable_income, filing_status, rates):
     statuses = filing_status.possible_values
-    # Wis. Stat. 71.01(5m) includes qualifying surviving spouses in head of household.
+    # Wis. Stat. 71.01(5m) includes qualifying surviving spouses in head of
+    # household.
     return select(
         [
             filing_status == statuses.SINGLE,
@@ -29,7 +30,6 @@ class wi_income_tax_before_credits(Variable):
     definition_period = YEAR
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/01/5m",
-        "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/06",
         "https://www.revenue.wi.gov/TaxForms2021/2021-Form1f.pdf",
         "https://www.revenue.wi.gov/TaxForms2021/2021-Form1-Inst.pdf",
         "https://www.revenue.wi.gov/TaxForms2022/2022-Form1f.pdf",

@@ -1,10 +1,10 @@
-description: Income-Related Monthly Adjustment Amount (IRMAA) surcharges for Medicare Part B for married filing separately, based on modified adjusted gross income (MAGI) from two years prior.
+description: Medicare Part B income-related monthly adjustment amounts for married separate filers who lived with their spouse at any time during the tax year used for IRMAA.
 metadata:
   threshold_unit: currency-USD
   amount_unit: currency-USD
   period: month
   type: single_amount
-  label: Medicare Part B income brackets for married filing separately
+  label: Medicare Part B income brackets for separate filers who lived with their spouse
   # After the last announced year, each income-related adjustment amount
   # follows the Medicare Trustees' projected standard Part B premium: 42
   # U.S.C. 1395r(i)(3)(A) makes each a fixed multiple of the same
@@ -12,8 +12,8 @@ metadata:
   # 1395r(i)(5); see extend_medicare_irmaa_thresholds in
   # uprating_extensions.py.
   reference:
-    - title: 42 U.S.C. § 1395r(i)
-      href: https://www.law.cornell.edu/uscode/text/42/1395r#i
+    - title: 42 U.S.C. § 1395r(i)(3)(C)(iii)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVIII-partB-sec1395r.htm
     - title: Medicare Part B premium rates beginning January 1, 2015 (79 FR 61314, 61316)
       href: https://www.govinfo.gov/content/pkg/FR-2014-10-10/pdf/2014-24248.pdf#page=3
     - title: Medicare Part B premium rates beginning January 1, 2016 (80 FR 70811, 70814)

@@ -1,0 +1,14 @@
+description: Alaska provides this weekly allowance for each qualifying dependent under Unemployment Insurance.
+values:
+  2008-01-01: 24
+metadata:
+  unit: currency-USD
+  label: Alaska UI allowance per dependent
+  period: week
+  reference:
+    - title: Alaska Statutes § 23.20.350(f)(1)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.350
+    - title: Alaska DOLWD UI Benefits Calculator
+      href: https://labor.alaska.gov/unemployment/calculator/index-2026-2027.html
+    - title: Alaska Statutes § 23.20.350(f)(1), text current through December 2007; 2008-01-01 is the earliest verified date, not the enactment date
+      href: https://web.archive.org/web/20231002182142/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section350.htm

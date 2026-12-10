@@ -39,3 +39,32 @@
     investment_in_529_plan: 0
   output:
     mi_529_deduction: 0
+
+- name: Qualifying widow or widower uses the single cap in 2021.
+  period: 2021
+  input:
+    state_code: MI
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 8_000
+  output:
+    mi_529_deduction: 5_000
+
+- name: Qualifying surviving spouse subtracts at most the single cap in 2025.
+  period: 2025
+  input:
+    state_code: MI
+    surviving_spouse_eligible: true
+    investment_in_529_plan: 8_000
+  output:
+    filing_status: SURVIVING_SPOUSE
+    mi_529_deduction: 5_000
+    mi_subtractions: 5_000
+
+- name: Qualifying surviving spouse deducts the full contribution below the cap.
+  period: 2026
+  input:
+    state_code: MI
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 4_999
+  output:
+    mi_529_deduction: 4_999

@@ -117,20 +117,15 @@
         members: [person1, person2]
         state_code: WI
   output:
-    # Each spouse's modeled 2025 Medicare Part B premium, $185 x 12 = $2,220,
-    # is subtracted on Schedule SB line 6: WI income (line 7) = $120,000 -
-    # $4,440 = $115,560; Line 16 exclusion = min($48k, $120k) = $48k.
-    # Standard deduction at $115,560 = $25,110 - 0.19778 * ($115,560 -
-    # $28,210) = $7,833.92; at ($115,560 - $48k) = $67,560 it is $17,327.36
-    # — $9,493.44 larger (the phaseout is 0.19778 * $48k). Exclusion taxable
-    # income = $67,560 - $17,327.36 - $1,900 exemption = $48,332.64; joint
-    # tax = 19,580*0.035 + (48,332.64-19,580)*0.044 = $685.30 + $1,265.12
-    # = $1,950.42. Each spouse's premium is the standard one: joint income
-    # is under the first $212,000 IRMAA tier. Before the fix the phaseout
-    # stayed keyed to the full income, over-taxing the couple.
+    # Line 7 is 120,000 - 2 x (185 x 12) in Part B premiums = 115,560.
+    # Line 16 reduces income by 48,000 to 67,560. The 2025 table midpoints
+    # are 115,750 and 67,750. Round 25,110 - 19.778% x (midpoint - 28,210)
+    # half up to get 7,796 and 17,290, respectively.
+    # Exclusion taxable income is 67,560 - 17,290 - 1,900 = 48,370.
+    # Joint tax is 19,580 x 3.5% + (48,370 - 19,580) x 4.4% = 1,952.06.
     wi_medical_care_insurance_subtraction: 4_440
     wi_retirement_income_exclusion_amount: 48_000
-    wi_retirement_income_exclusion_tax: 1_950.42
+    wi_retirement_income_exclusion_tax: 1_952.06
 
 # --- Boundary tests for the #8817 standard-deduction-phaseout ordering fix ---
 
@@ -149,9 +144,9 @@
     wi_taxable_income: 20_000
     wi_retirement_income_subtraction: 0
   output:
-    # wi_agi = 15,000 < 19,550 -> SD at max ($13,560) for full and reduced; extra_SD = 0.
-    # line16 = min(24,000, 15,000) = 15,000. exclusion_taxinc = 20,000 - 15,000 = 5,000.
-    # tax = 5,000 * 0.035 = 175.
+    # Line 7 is 15,000 - 2,220 in Part B premiums = 12,780. The table gives
+    # the full 13,560 deduction before and after the 15,000 Line 16 exclusion.
+    # Taxable income is 20,000 - 15,000 = 5,000. Tax is 5,000 x 3.5% = 175.
     wi_retirement_income_exclusion_tax: 175
 
 # Fully phased-out top end (age 85, very high income): SD = $0 for both full and
@@ -168,14 +163,13 @@
     wi_taxable_income: 34_000
     wi_retirement_income_subtraction: 0
   output:
-    # wi_agi = 200,000 and reduced = 176,000 are both past the single full-phaseout
-    # point ($132,550) -> SD = 0 for both; extra_SD = 0. line16 = 24,000.
-    # exclusion_taxinc = 34,000 - 24,000 = 10,000. tax = 10,000 * 0.035 = 350.
+    # Line 7 is 200,000 - 5,770.80 in Part B premiums = 194,229.20.
+    # Both that and 170,229.20 after the 24,000 exclusion give a zero deduction.
+    # Taxable income is 34,000 - 24,000 = 10,000. Tax is 10,000 x 3.5% = 350.
     wi_retirement_income_exclusion_tax: 350
 
-# Partial-unlock boundary: full income ($140k) is past the single full-phaseout
-# point (SD_full = 0) while reduced income ($116k) lands INSIDE the phaseout, so
-# the fix unlocks a positive partial deduction.
+# The Line 16 exclusion brings Wisconsin income below the phaseout endpoint
+# and restores part of the standard deduction.
 - name: Exclusion path - partial unlock (full income past phaseout end, reduced income inside it)
   absolute_error_margin: 0.01
   period: 2025
@@ -188,19 +182,15 @@
     wi_taxable_income: 40_000
     wi_retirement_income_subtraction: 0
   output:
-    # The modeled Medicare Part B premium with its income-related
-    # adjustment is subtracted on Schedule SB line 6. The 140,000 of income,
-    # deflated to two years prior (about 122,903), falls in the 2025 single
-    # 106,001-133,000 tier: (185 + 74) x 12 = 3,108. So WI income is
-    # 140,000 - 3,108 = 136,892.
-    # SD_full(136,892) = 0 (past the 132,550 end of the single phaseout);
-    # line16 = 24,000; reduced = 112,892.
-    # SD_reduced(112,892) = 13,560 - 0.12*(112,892-19,550) = 2,358.96; extra_SD = 2,358.96.
-    # exclusion_taxinc = 40,000 - 24,000 - 2,358.96 = 13,641.04.
-    # tax = 13,641.04 * 0.035 = 477.4364 -> 477.44.
-    # (Without the fix extra_SD would be 0 -> 16,000 -> ~571.88.)
+    # Two-year-prior income of about 122,903 puts the filer in the Part B
+    # tier with a 74 monthly surcharge. Premiums are (185 + 74) x 12 = 3,108.
+    # Line 7 is 140,000 - 3,108 = 136,892, where the deduction is zero.
+    # Line 16 reduces income by 24,000 to 112,892 (row midpoint 112,750).
+    # The deduction is 13,560 - 12% x (112,750 - 19,550) = 2,376.
+    # Taxable income is 40,000 - 24,000 - 2,376 = 13,624.
+    # Tax is 13,624 x 3.5% = 476.84.
     wi_medical_care_insurance_subtraction: 3_108
-    wi_retirement_income_exclusion_tax: 477.44
+    wi_retirement_income_exclusion_tax: 476.84
 
 # Joint with only ONE spouse age 67+: the exclusion uses the per-person single
 # cap ($24,000), NOT the $48,000 both-eligible joint pool.
@@ -227,17 +217,15 @@
         members: [person1, person2]
         state_code: WI
   output:
-    # Only person1 (68) is eligible -> line16 = min(24,000, 24,000) = 24,000 (single
-    # per-person cap), not the $48k joint pool. wi_agi = 24,000 < 28,210 joint
-    # phaseout start -> extra_SD = 0. exclusion_taxinc = 30,000 - 24,000 = 6,000.
-    # tax = 6,000 * 0.035 = 210.
+    # Only the 68-year-old qualifies, so Line 16 subtracts 24,000.
+    # Line 7 is 24,000 - 2,220 in Part B premiums = 21,780. Both paths give
+    # the full joint deduction. Taxable income is 30,000 - 24,000 = 6,000.
+    # Tax is 6,000 x 3.5% = 210.
     wi_retirement_income_exclusion_amount: 24_000
     wi_retirement_income_exclusion_tax: 210
 
-# $34,000 WI income - $24,000 exclusion - $4,450 dependent deduction
-# - $250 exemption = $5,300, taxed at 3.5% = $185.50. Pension and IRA both
-# qualify. The exemption is the age-65 $250 under Wis. Stat. 71.05(23)(b)3,
-# which tests only age; the $700 personal exemption stays at $0 as built.
+# Pension and IRA income qualify for Line 16. Wis. Stat. 71.05(23)(b)3
+# gives the dependent filer the $250 age exemption.
 
 - name: 2025 claimable but unclaimed retiree uses the dependent deduction on the positive retirement exclusion
     path
@@ -259,11 +247,89 @@
     wi_exemption: 250
     # The modeled 2025 Medicare Part B premium, 185 x 12 = 2,220, is
     # subtracted on Schedule SB line 6: WI income 34,000 - 2,220 = 31,780.
-    # The dependent limit (4,000 + 450) caps the deduction on both paths.
+    # The 2025 table gives 12,096 at midpoint 31,750 and 13,560 at 7,780
+    # after the exclusion. The dependent limit (4,000 + 450) caps both.
     # Exclusion taxable income 31,780 - 4,450 - 250 - 24,000 = 3,080;
     # 3,080 x 3.5% = 107.80.
     wi_medical_care_insurance_subtraction: 2_220
     wi_retirement_income_exclusion_tax: 107.80
+
+# The line 16 exclusion reduces line 7 to 155,168.50, which rounds to 155,169
+# (2025 Form 1 instructions, p. 13), the zero row of the joint column
+# (p. 37). The deduction is zero before and after the exclusion, so
+# exclusion taxable income is 177,268.50 - 24,000 = 153,268.50. Joint tax is
+# 19,580 x 3.5% + (67,300 - 19,580) x 4.4% + (153,268.50 - 67,300) x 5.3%
+# = 7,341.31.
+- name: Exclusion path - reduced line 7 with cents rounds onto the zero row
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: JOINT
+    wi_agi: 179_168.50
+    wi_taxable_income: 177_268.50
+    wi_retirement_income_exclusion_amount: 24_000
+    wi_retirement_income_exclusion_line17_offset: 0
+  output:
+    wi_retirement_income_exclusion_tax: 7_341.31
+
+# One cent less: line 5 rounds to 179,168, so line 7 after the exclusion is
+# 155,168, in the last finite joint row ($17, p. 37). The deduction before
+# the exclusion stays zero, so exclusion taxable income is
+# 177,268.49 - 24,000 - 17 = 153,251.49, and joint tax is
+# 19,580 x 3.5% + 47,720 x 4.4% + (153,251.49 - 67,300) x 5.3% = 7,340.41.
+- name: Exclusion path - reduced line 7 one cent lower stays in the last finite row
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: JOINT
+    wi_agi: 179_168.49
+    wi_taxable_income: 177_268.49
+    wi_retirement_income_exclusion_amount: 24_000
+    wi_retirement_income_exclusion_line17_offset: 0
+  output:
+    wi_retirement_income_exclusion_tax: 7_340.41
+
+# Line 5 of 53,998.50 enters as 53,999 and line 6 of 23,999.25 as 23,999,
+# so line 7 after the exclusion is 30,000: the $30,000 to under $30,500
+# single row ($12,276, p. 35). Rounding the 29,999.25 difference instead
+# gives 29,999 and the $12,336 row. Before the exclusion, line 7 is 53,999,
+# in the $53,500 to under $54,000 row ($9,456, p. 35). Exclusion taxable
+# income is 43,842.50 - 23,999.25 - (12,276 - 9,456) = 17,023.25, and single
+# tax is 14,680 x 3.5% + (17,023.25 - 14,680) x 4.4% = 616.90.
+- name: Exclusion path - lines 5 and 6 with cents round before subtracting
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    wi_agi: 53_998.50
+    wi_taxable_income: 43_842.50
+    wi_retirement_income_exclusion_amount: 23_999.25
+    wi_retirement_income_exclusion_line17_offset: 0
+  output:
+    wi_retirement_income_exclusion_tax: 616.90
+
+# Line 5 is 53,497.75 + 500.75 = 53,998.50, entered as 53,999. Before the
+# exclusion, line 6 of 500.75 enters as 501, so line 7 is 53,498 ($9,516,
+# p. 35). After it, line 6 is 500.75 + 23,999 - 500.50 = 23,999.25, entered
+# as 23,999, so line 7 is 30,000 ($12,276). Exclusion taxable income is
+# 43,031.75 - 23,999 + 500.50 - (12,276 - 9,516) = 16,773.25, and single tax
+# is 14,680 x 3.5% + (16,773.25 - 14,680) x 4.4% = 605.90.
+- name: Exclusion path - line 17 offset with cents rounds in the line 6 total
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    wi_agi: 53_497.75
+    wi_income_subtractions: 500.75
+    wi_taxable_income: 43_031.75
+    wi_retirement_income_exclusion_amount: 23_999
+    wi_retirement_income_exclusion_line17_offset: 500.50
+  output:
+    wi_retirement_income_exclusion_tax: 605.90
 
 - name: WI 2026 qualifying surviving spouse uses head-of-household schedules after the retirement exclusion
   period: 2026
@@ -279,8 +345,8 @@
     wi_retirement_income_subtraction: 0
   output:
     wi_retirement_income_exclusion_amount: 24_000
-    # Reduced income is $120,000. Above the $58,827 crossover, the 2026
-    # Form 1-ES schedule on page 2 gives a deduction of $1,974.40.
-    # Taxable income is $120,000 - $1,974.40 - $1,650 = $116,375.60.
-    # Schedule A on page 3 gives $2,149.81 plus 5.3% over $51,950.
-    wi_retirement_income_exclusion_tax: 5_564.37
+    # Reduced income is $120,000, whose row midpoint is $120,250. The single
+    # formula above the crossover is $13,960 - ($120,250 - $20,120) * 12%
+    # = $1,944.40, rounded to $1,944. Taxable income is $116,406, and Schedule
+    # A tax is $2,149.81 + ($116,406 - $51,950) * 5.3% = $5,565.978.
+    wi_retirement_income_exclusion_tax: 5_565.98

@@ -40,12 +40,19 @@ class wi_retirement_income_exclusion_tax(Variable):
         # the phaseout from staying keyed to the pre-subtraction income.
         fstatus = tax_unit("filing_status", period)
         wi_agi = tax_unit("wi_agi", period)
+        subtractions = tax_unit("wi_income_subtractions", period)
         standard_deduction_full = tax_unit("wi_standard_deduction", period)
+        # Line 16, less line 17's overlap, adds to the Schedule SB total on
+        # Form 1 line 6. Line 5 (wi_agi plus the subtractions) is unchanged.
         # The dependent limit (71.05(22)(f)) caps the deduction on this path
         # too; it depends on earned income, which line 16 does not change.
         standard_deduction_reduced = min_(
             wi_standard_deduction_for_income(
-                max_(0, wi_agi - line16 + line17_offset), fstatus, parameters, period
+                wi_agi + subtractions,
+                subtractions + line16 - line17_offset,
+                fstatus,
+                parameters,
+                period,
             ),
             wi_dependent_standard_deduction_limit(tax_unit, period, parameters),
         )

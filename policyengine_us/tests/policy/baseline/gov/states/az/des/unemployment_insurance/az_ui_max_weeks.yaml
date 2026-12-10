@@ -1,0 +1,109 @@
+# (4.1% + 4.1% + 4.2%) ÷ 3 = 4.1333…%, below 5%, so 24 weeks.
+# October 2025 was unavailable, so the latest complete quarter was July–September.
+- name: Latest complete quarter on January 1
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_max_weeks: 24
+
+# April 30 is day 120. (4.5% + 4.6% + 4.7%) ÷ 3 = 4.6%, below 5%, so 24 weeks.
+- name: First quarter rate at the April 30 publication
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_benefit_determination_day: 120
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_max_weeks: 24
+
+# July 16 is day 197. (4.7% + 4.8% + 4.9%) ÷ 3 = 4.8%, below 5%, so 24 weeks.
+- name: Second quarter rate at the July 16 publication
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_benefit_determination_day: 197
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_max_weeks: 24
+
+# October 15 is day 288. (4.9% + 4.9% + 4.9%) ÷ 3 = 4.9%, below 5%, so 24 weeks.
+- name: Third quarter rate at the October 15 publication
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_benefit_determination_day: 288
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_max_weeks: 24
+
+# Set a test threshold of 4.7% to distinguish publication vintages.
+# July 15, day 196, still uses 4.6%, giving 24 weeks.
+# July 16, day 197, uses the newly published 4.8%, giving 26 weeks.
+- name: Latest quarter changes on its publication date
+  period: 2026
+  input:
+    gov.states.az.des.unemployment_insurance.duration.weeks[1].threshold: 0.047
+    people:
+      before_publication:
+        age: 35
+        az_ui_benefit_determination_day: 196
+      on_publication:
+        age: 35
+        az_ui_benefit_determination_day: 197
+    households:
+      household:
+        members: [before_publication, on_publication]
+        state_code: AZ
+  output:
+    people:
+      before_publication:
+        az_ui_max_weeks: 24
+      on_publication:
+        az_ui_max_weeks: 26
+
+# 5% meets the higher tier, so the award uses 26 full-benefit weeks.
+- name: Exactly the 5 percent threshold
+  period: 2026
+  input:
+    gov.states.az.des.unemployment_insurance.duration.state_unemployment_rate: 0.05
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_max_weeks: 26
