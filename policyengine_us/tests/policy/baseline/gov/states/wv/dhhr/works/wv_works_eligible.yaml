@@ -68,3 +68,53 @@
     is_citizen_or_legal_immigrant: false
   output:
     wv_works_eligible: false
+
+- name: A child's earnings exclusion can pass gross while net income exceeds the payment standard.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, pension_income: 6_000}
+      child: {age: 17, employment_income_before_lsr: 9_600}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WV}
+  output:
+    # Exclude $9,600 / 12 = $800. Gross $500 <= $786.
+    # Net $6,000 / 12 = $500 exceeds $480, so the unit is ineligible.
+    wv_works_income_eligible: true
+    wv_works_countable_earned_income: 0
+    wv_works_countable_income: 500
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: Countable income exactly at the payment standard passes eligibility with a zero grant.
+  period: 2026-01
+  input:
+    state_code: WV
+    spm_unit_size: 2
+    is_demographic_tanf_eligible: true
+    tanf_gross_unearned_income: 480
+    wv_works_countable_income: 480
+  output:
+    # Gross $480 <= $786. Net $480 <= $480. Grant = $480 - $480 = $0.
+    wv_works_income_eligible: true
+    wv_works_eligible: true
+    wv_works: 0
+
+- name: The net screen uses the backdated payment standard in January 2017.
+  period: 2017-01
+  input:
+    state_code: WV
+    spm_unit_size: 2
+    is_demographic_tanf_eligible: true
+    wv_works_resources_eligible: true
+    is_citizen_or_legal_immigrant: true
+    tanf_gross_unearned_income: 700
+  output:
+    # Gross $700 <= $786. Net $700 exceeds the backdated $301 payment standard.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 700
+    wv_works_eligible: false

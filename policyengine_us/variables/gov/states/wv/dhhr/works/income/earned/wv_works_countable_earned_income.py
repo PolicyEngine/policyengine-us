@@ -13,7 +13,10 @@ class wv_works_countable_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wv.dhhr.works.income
         # Step 1: Add together the countable gross earned income
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        person = spm_unit.members
+        exempt = person("wv_works_earned_income_exempt", period)
+        earnings = person("tanf_gross_earned_income", period)
+        gross_earned = spm_unit.sum(where(exempt, 0, earnings))
         # Step 2: Subtract 40% (Earned Income Disregard)
         after_disregard = gross_earned * (1 - p.earned_income_disregard.rate)
         # Step 3: Subtract Dependent Care Deduction (no maximum, per Section

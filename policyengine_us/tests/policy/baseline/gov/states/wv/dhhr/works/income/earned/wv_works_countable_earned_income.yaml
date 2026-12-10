@@ -107,3 +107,64 @@
     # per Section 4.5.2.A.2)
     # Countable = 600 - 100 = $500
     wv_works_countable_earned_income: 500
+
+- name: West Virginia WORKS counts the adult's earnings and excludes the student's.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 4_800
+      student:
+        age: 17
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 9_600
+    spm_units:
+      family:
+        members: [parent, student]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      family:
+        members: [parent, student]
+        state_code: WV
+  output:
+    # Gross earnings are $4,800 / 12 = $400 after excluding $9,600 / 12 = $800.
+    # $400 <= $786, $400 * 60% = $240, and $480 - $240 = $240.
+    wv_works_countable_earned_income: 240
+    wv_works_income_eligible: true
+    wv_works_eligible: true
+    wv_works: 240
+
+- name: West Virginia WORKS excludes earnings of a minor parent in secondary school.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        is_parent: true
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income_before_lsr: 4_800
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # Exclude $4,800 / 12 = $400. $0 <= $786 and $480 - $0 = $480.
+    wv_works_countable_earned_income: 0
+    wv_works_income_eligible: true
+    wv_works_eligible: true
+    wv_works: 480
