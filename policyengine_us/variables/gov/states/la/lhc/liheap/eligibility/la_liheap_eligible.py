@@ -37,7 +37,7 @@ class la_liheap_eligible(Variable):
         # energy cost (Section 3.6 E.1) and must show an energy burden
         # (Section 4.1 C.1).
         # Heat included in unsubsidized rent qualifies without a separately
-        # billed cost; the landlord-stated heating cost has no input.
+        # billed cost; la_liheap_energy_cost_included_in_rent sets its burden.
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
         )

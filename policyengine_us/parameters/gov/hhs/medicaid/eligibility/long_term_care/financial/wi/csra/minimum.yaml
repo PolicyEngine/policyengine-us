@@ -1,0 +1,11 @@
+description: Wisconsin state-elected Community Spouse Asset Share (CSRA) minimum floor ($50,000) under Wis. Stat. § 49.455(6)(b) and MEH Section 18.4.3.
+values:
+  2026-01-01: 50000
+metadata:
+  unit: currency-USD
+  label: Wisconsin Medicaid LTSS minimum CSRA floor
+  reference:
+    - title: Wisconsin Statutes § 49.455(6)(b)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/455
+    - title: Wisconsin Medicaid Eligibility Handbook, Section 18.4.3 (Calculate the Community Spouse Asset Share)
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/18/18.4.htm

@@ -1,0 +1,15 @@
+description: North Carolina disregards earnings up to this share of the weekly benefit amount when calculating partial benefits under the Unemployment Insurance program.
+
+values:
+  2013-07-01: 0.20
+
+metadata:
+  unit: /1
+  label: North Carolina UI partial benefit earnings disregard rate
+  reference:
+    - title: N.C. Gen. Stat. § 96-14.2(b)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.2.html
+    - title: North Carolina DES Benefit Rights and Responsibilities
+      href: https://www.des.nc.gov/documents/downloads/benefit-rights-and-responsibilities/open#page=1
+    - title: North Carolina S.L. 2013-2 §§ 5 and 11
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2013-2014/SL2013-2.html

@@ -1,0 +1,16 @@
+description: Maryland limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2010-10-03: 430
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Maryland UI maximum weekly benefit amount
+  reference:
+    - title: Md. Code, Labor and Employment § 8-803(b), line 381
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=18
+    - title: "Maryland Department of Labor, Unemployment Insurance in Maryland: A Guide to Reemployment"
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=17
+    - title: "2009 Md. Laws ch. 288, §§ 2 and 4 #page 20-21"
+      href: https://mgaleg.maryland.gov/2009rs/chapters_noln/Ch_288_hb0740T.pdf#page=20

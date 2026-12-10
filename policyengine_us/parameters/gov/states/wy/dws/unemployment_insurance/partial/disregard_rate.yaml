@@ -1,0 +1,15 @@
+description: Wyoming disregards this share of the weekly benefit amount from weekly earnings under the Unemployment Insurance program.
+values:
+  # Placeholder start date before the modeled years: W.S. 27-3-303(b) shows
+  # that Laws 1985, ch. 175 amended this section, and no public source found
+  # dates this rate.
+  1985-01-01: 0.5
+metadata:
+  unit: /1
+  period: week
+  label: Wyoming UI partial benefit earnings disregard rate
+  reference:
+    - title: W.S. 27-3-303(c)
+      href: https://wyoleg.gov/statutes/compress/title27.pdf#page=37
+    - title: Wyoming DWS Unemployment Insurance claimant FAQ
+      href: https://dws.wyo.gov/dws-division/unemployment-insurance/claimants/faq2/

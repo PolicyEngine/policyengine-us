@@ -906,8 +906,7 @@
         members: [head, child]
   output:
     wi_itemized_deduction_credit_income_adjustment: 0
-    # 10,000.05 + 20,000 is above the 25,000 base amount. Neither side rounds
-    # differently when nothing is added to it.
+    # A zero direct difference returns exactly zero even if rounding differs.
     wi_itemized_deduction_credit_social_security_adjustment: 0
 
 - name: Wisconsin's contribution base is not negative
@@ -932,3 +931,34 @@
     adjusted_gross_income: -40_000
     wi_itemized_deduction_credit_contribution_base: 0
     wi_itemized_deduction_credit_charitable_deduction: 0
+
+- name: The itemized deduction credit leaves out premiums subtracted on Schedule SB line 6
+  # Wis. Stat. 71.07(5)(a)15; 2025 Form 1 instructions, pages 16-17.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 40_000
+    health_insurance_premiums: 6_000
+    other_medical_expenses: 14_000
+  output:
+    # Worksheet lines 1-2: 6,000 of premiums in 20,000 of medical expenses.
+    itemized_medical_expenses: 20_000
+    # Line 4: 20,000 - 7.5% x 40,000 = 17,000.
+    medical_expense_deduction: 17_000
+    # Line 11: all 6,000 is subtracted on Schedule SB line 6.
+    wi_medical_care_insurance_subtraction: 6_000
+    # Line 3: 6,000 / 20,000 = 0.3. Line 5: 17,000 x 0.3 = 5,100.
+    # Line 10: 17,000 - 5,100 = 11,900. Line 12: 5,100 - 6,000 < 0, so 0.
+    # Line 15: 11,900 + 0 = 11,900.
+    wi_itemized_deduction_credit_medical_expense_deduction: 11_900
+    # Wisconsin income is 40,000 - 6,000 = 34,000. The 2025 row midpoint
+    # gives 13,560 - 12% x (34,250 - 19,550) = 11,796.
+    wi_standard_deduction: 11_796
+    # (11,900 - 11,796) x 5% = 5.20.
+    wi_itemized_deduction_credit_potential: 5.2
+    wi_itemized_deduction_credit: 5.2
+    # Taxable income is 34,000 - 11,796 - 700 = 21,504.
+    # Tax is 14,680 x 3.5% + (21,504 - 14,680) x 4.4% - 5.20 = 808.856.
+    wi_income_tax: 808.856

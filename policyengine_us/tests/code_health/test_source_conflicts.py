@@ -169,7 +169,6 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/exemption_rate.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/threshold.yaml": 1,
     "policyengine_us/parameters/gov/usda/snap/eligibility/waiting_period/subject_immigration_statuses.yaml": 1,
-    "policyengine_us/reforms/states/az/dependent_credit/az_dependent_credit_reform.py": 1,
     "policyengine_us/reforms/states/mn/walz/mn_walz_hf1938.py": 1,
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,

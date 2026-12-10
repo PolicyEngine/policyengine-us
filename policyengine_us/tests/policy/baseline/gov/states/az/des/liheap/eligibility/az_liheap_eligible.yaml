@@ -243,3 +243,117 @@
     # Policy p. 5: portable fuel (propane) is an Energy Utility.
     az_liheap_energy_cost: 1_500
     az_liheap_eligible: true
+
+# Subsidized-housing reimbursement condition, FY2027 plan items 2.3 and 3.3
+# (https://liheapch.acf.gov/docs/2027/state-plans/AZ_Plan_2027.pdf#page=9,
+# page 11): renters in subsidized housing who receive a utility reimbursement
+# are not eligible if the reimbursement exceeds their monthly utility bill.
+# FY2027 size-1 limit 2,936 x 12 = 35,232; income 30,576 is under it. The
+# electricity bill is 1,200 a year (100 a month) in each case.
+
+- name: Case 11, public housing reimbursement above the bill is not eligible.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_576
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_200
+        hud_ttp: 600
+        snap: 0
+        az_tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+        is_in_public_housing: true
+        hud_utility_allowance: 2_400
+  output:
+    # Reimbursement 2,400 - 600 = 1,800 (150 a month) > bill 1,200 (100 a month).
+    hud_utility_reimbursement: 1_800
+    az_liheap_eligible: false
+
+- name: Case 12, reimbursement equal to the bill is eligible (boundary).
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_576
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_200
+        hud_ttp: 600
+        snap: 0
+        az_tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+        is_in_public_housing: true
+        hud_utility_allowance: 1_800
+  output:
+    # Reimbursement 1,800 - 600 = 1,200 (100 a month) does not exceed the bill.
+    hud_utility_reimbursement: 1_200
+    az_liheap_eligible: true
+
+- name: Case 13, reimbursement one dollar a month above the bill is not eligible.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_576
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_200
+        hud_ttp: 600
+        snap: 0
+        az_tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+        is_in_public_housing: true
+        hud_utility_allowance: 1_812
+  output:
+    # Reimbursement 1,812 - 600 = 1,212 (101 a month) > 1,200 (100 a month).
+    hud_utility_reimbursement: 1_212
+    az_liheap_eligible: false
+
+- name: Case 14, voucher reimbursement below the bill is eligible.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_576
+        pre_subsidy_rent: 8_400
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_200
+        receives_housing_assistance: true
+        hud_hap: 9_000
+        snap: 0
+        az_tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # Reimbursement 9,000 - 8,400 = 600 (50 a month) < 1,200 (100 a month).
+    hud_utility_reimbursement: 600
+    az_liheap_eligible: true
+    # Points: income 30,576 / 35,232 = 0.87 -> 1; burden 1,200 / 30,576 =
+    # 3.9% -> 0; no vulnerable member -> 0. Total 1 point -> $160.
+    az_liheap: 160

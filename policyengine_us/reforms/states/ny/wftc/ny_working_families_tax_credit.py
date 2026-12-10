@@ -521,15 +521,11 @@ def create_ny_working_families_tax_credit() -> Reform:
 def create_ny_working_families_tax_credit_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.states.ny.wftc.in_effect"
+    ):
         return create_ny_working_families_tax_credit()
-
-    p = parameters(period).gov.contrib.states.ny.wftc
-
-    if p.in_effect:
-        return create_ny_working_families_tax_credit()
-    else:
-        return None
+    return None
 
 
 ny_working_families_tax_credit = create_ny_working_families_tax_credit_reform(
