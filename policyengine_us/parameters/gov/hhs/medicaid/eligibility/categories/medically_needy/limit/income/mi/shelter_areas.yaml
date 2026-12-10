@@ -1,0 +1,176 @@
+description: Michigan Medicaid Group 2 shelter areas and their published monthly protected income levels for individuals and couples.
+metadata:
+  propagate_metadata_to_children: true
+  reference:
+    - title: "MDHHS RFT 200 - MA Shelter Areas #page 1-3"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/200.pdf#page=1
+    - title: MDHHS RFT 240 - MA Monthly Protected Income Levels
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/240.pdf#page=1
+    - title: Michigan Compiled Laws 400.106(1)(b)(iii)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-400-106
+    - title: MDHHS RFT 210 - FIP Monthly Assistance Payment Standard
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf#page=1
+
+# The model applies this schedule from the December 2024 FIP increase.
+# RFT 240 amounts precede application of the statutory FIP floor.
+I:
+  counties:
+    metadata: {unit: list}
+    values:
+      2024-12-01:
+        - ALGER_COUNTY_MI
+        - BARAGA_COUNTY_MI
+        - GOGEBIC_COUNTY_MI
+        - HURON_COUNTY_MI
+        - IRON_COUNTY_MI
+        - KEWEENAW_COUNTY_MI
+        - LUCE_COUNTY_MI
+        - MECOSTA_COUNTY_MI
+        - MENOMINEE_COUNTY_MI
+        - PRESQUE_ISLE_COUNTY_MI
+        - SCHOOLCRAFT_COUNTY_MI
+  individual:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 341
+  couple:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 458
+II:
+  counties:
+    metadata: {unit: list}
+    values:
+      2024-12-01:
+        - ARENAC_COUNTY_MI
+        - CHIPPEWA_COUNTY_MI
+        - DELTA_COUNTY_MI
+        - HOUGHTON_COUNTY_MI
+        - IOSCO_COUNTY_MI
+        - LAKE_COUNTY_MI
+        - MANISTEE_COUNTY_MI
+        - OCEANA_COUNTY_MI
+        - ONTONAGON_COUNTY_MI
+        - OSCEOLA_COUNTY_MI
+        - OSCODA_COUNTY_MI
+  individual:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 341
+  couple:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 466
+III:
+  counties:
+    metadata: {unit: list}
+    values:
+      2024-12-01:
+        - ALCONA_COUNTY_MI
+        - BENZIE_COUNTY_MI
+        - CHEBOYGAN_COUNTY_MI
+        - CRAWFORD_COUNTY_MI
+        - DICKINSON_COUNTY_MI
+        - GLADWIN_COUNTY_MI
+        - HILLSDALE_COUNTY_MI
+        - JACKSON_COUNTY_MI
+        - KALKASKA_COUNTY_MI
+        - MACKINAC_COUNTY_MI
+        - MASON_COUNTY_MI
+        - MISSAUKEE_COUNTY_MI
+        - MONTCALM_COUNTY_MI
+        - MUSKEGON_COUNTY_MI
+        - NEWAYGO_COUNTY_MI
+        - OGEMAW_COUNTY_MI
+        - SANILAC_COUNTY_MI
+        - WEXFORD_COUNTY_MI
+  individual:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 350
+  couple:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 475
+IV:
+  counties:
+    metadata: {unit: list}
+    values:
+      2024-12-01:
+        - ALLEGAN_COUNTY_MI
+        - ALPENA_COUNTY_MI
+        - ANTRIM_COUNTY_MI
+        - BERRIEN_COUNTY_MI
+        - BRANCH_COUNTY_MI
+        - CALHOUN_COUNTY_MI
+        - CASS_COUNTY_MI
+        - CHARLEVOIX_COUNTY_MI
+        - CLARE_COUNTY_MI
+        - EMMET_COUNTY_MI
+        - GRATIOT_COUNTY_MI
+        - IONIA_COUNTY_MI
+        - ISABELLA_COUNTY_MI
+        - MARQUETTE_COUNTY_MI
+        - MONTMORENCY_COUNTY_MI
+        - ROSCOMMON_COUNTY_MI
+        - ST_JOSEPH_COUNTY_MI
+        - SHIAWASSEE_COUNTY_MI
+        - TUSCOLA_COUNTY_MI
+        - WAYNE_COUNTY_MI
+  individual:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 375
+  couple:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 500
+V:
+  counties:
+    metadata: {unit: list}
+    values:
+      2024-12-01:
+        - BARRY_COUNTY_MI
+        - BAY_COUNTY_MI
+        - CLINTON_COUNTY_MI
+        - EATON_COUNTY_MI
+        - GRAND_TRAVERSE_COUNTY_MI
+        - KALAMAZOO_COUNTY_MI
+        - KENT_COUNTY_MI
+        - LAPEER_COUNTY_MI
+        - LEELANAU_COUNTY_MI
+        - LENAWEE_COUNTY_MI
+        - MIDLAND_COUNTY_MI
+        - OTSEGO_COUNTY_MI
+        - OTTAWA_COUNTY_MI
+        - SAGINAW_COUNTY_MI
+        - VAN_BUREN_COUNTY_MI
+  individual:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 391
+  couple:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 516
+VI:
+  counties:
+    metadata: {unit: list}
+    values:
+      2024-12-01:
+        - GENESEE_COUNTY_MI
+        - INGHAM_COUNTY_MI
+        - LIVINGSTON_COUNTY_MI
+        - MACOMB_COUNTY_MI
+        - MONROE_COUNTY_MI
+        - OAKLAND_COUNTY_MI
+        - ST_CLAIR_COUNTY_MI
+        - WASHTENAW_COUNTY_MI
+  individual:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 408
+  couple:
+    metadata: {unit: currency-USD, period: month}
+    values:
+      2024-12-01: 541

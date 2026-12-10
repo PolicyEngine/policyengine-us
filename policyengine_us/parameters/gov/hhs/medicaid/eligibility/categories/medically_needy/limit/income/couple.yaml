@@ -147,6 +147,7 @@ MD:
 ME:
   2018-01-01: 341
 MI:
+  # The income limit formula uses the shelter-area schedule from December 2024.
   2018-01-01: 1_372
 MO:
   2018-01-01: -.inf

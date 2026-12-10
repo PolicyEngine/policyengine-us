@@ -1,0 +1,13 @@
+description: Michigan applies county shelter-area protected income levels and the Family Independence Program payment standard floor under this rule.
+
+values:
+  0000-01-01: false
+  2024-12-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Michigan Medicaid medically needy shelter-area income limit rule in effect
+  reference:
+    - title: MDHHS RFT 210 - FIP Monthly Assistance Payment Standard
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf#page=1

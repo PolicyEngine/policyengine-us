@@ -602,3 +602,99 @@
       2022: [18_312, 18_312, 13_596]
       2024: [20_436, 20_436, 15_060]
       2025: [21_144, 21_144, 15_648]
+
+- name: Michigan individual spend-down uses each county's shelter area and the statutory floor.
+  period: 2026
+  input:
+    people:
+      area_i: {age: 70}
+      area_ii: {age: 70}
+      area_iii: {age: 70}
+      area_iv: {age: 70}
+      area_v: {age: 70}
+      area_vi: {age: 70}
+      county_unknown: {age: 70}
+      out_of_state: {age: 70}
+    households:
+      alger:
+        members: [area_i]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: ALGER_COUNTY_MI, 2026: ALGER_COUNTY_MI}
+      arenac:
+        members: [area_ii]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: ARENAC_COUNTY_MI, 2026: ARENAC_COUNTY_MI}
+      alcona:
+        members: [area_iii]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: ALCONA_COUNTY_MI, 2026: ALCONA_COUNTY_MI}
+      wayne:
+        members: [area_iv]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: WAYNE_COUNTY_MI, 2026: WAYNE_COUNTY_MI}
+      kent:
+        members: [area_v]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: KENT_COUNTY_MI, 2026: KENT_COUNTY_MI}
+      oakland:
+        members: [area_vi]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: OAKLAND_COUNTY_MI, 2026: OAKLAND_COUNTY_MI}
+      no_county:
+        members: [county_unknown]
+        state_code: {2025: MI, 2026: MI}
+        county: {2025: UNKNOWN, 2026: UNKNOWN}
+      rhode_island:
+        members: [out_of_state]
+        state_code: {2025: RI, 2026: RI}
+  output:
+    # RFT 200 assigns areas I-VI. Multiply the RFT 240 monthly levels by
+    # 12 after applying the $363 minimum from MCL 400.106 and RFT 210.
+    # Rhode Island is a control using its existing individual limit.
+    medicaid_medically_needy_income_limit:
+      2025: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_004]
+      2026: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_400]
+
+- name: Michigan annual limit applies the December 2024 rule starting in 2025.
+  period: 2025
+  input:
+    people:
+      person: {age: 70}
+    households:
+      household:
+        members: [person]
+        state_code: {2024: MI, 2025: MI}
+        county: {2024: ALGER_COUNTY_MI, 2025: ALGER_COUNTY_MI}
+  output:
+    # The annual variable reads parameters on January 1 without proration.
+    # Thus 2024 uses $1,012 monthly, while 2025 uses the $363 FIP floor.
+    medicaid_medically_needy_income_limit:
+      2024: 12_144
+      2025: 4_356
+
+- name: Michigan married applicants use the two-person shelter-area limit and FIP floor.
+  period: 2026
+  input:
+    people:
+      alger_head: {age: 70}
+      alger_spouse: {age: 68}
+      oakland_head: {age: 70}
+      oakland_spouse: {age: 68}
+    marital_units:
+      alger_couple: {members: [alger_head, alger_spouse]}
+      oakland_couple: {members: [oakland_head, oakland_spouse]}
+    tax_units:
+      alger_couple: {members: [alger_head, alger_spouse]}
+      oakland_couple: {members: [oakland_head, oakland_spouse]}
+    households:
+      alger:
+        members: [alger_head, alger_spouse]
+        state_code: MI
+        county: ALGER_COUNTY_MI
+      oakland:
+        members: [oakland_head, oakland_spouse]
+        state_code: MI
+        county: OAKLAND_COUNTY_MI
+  output:
+    # Area I: $478 FIP floor times 12. Area VI: $541 from RFT 240 times 12.
+    medicaid_medically_needy_income_limit: [5_736, 5_736, 6_492, 6_492]
