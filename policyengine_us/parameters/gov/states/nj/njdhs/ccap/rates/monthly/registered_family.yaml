@@ -1,0 +1,153 @@
+description: New Jersey provides these monthly reimbursement rates for registered family child care homes under the Child Care Assistance Program.
+metadata:
+  period: month
+  unit: currency-USD
+  label: New Jersey CCAP registered family child care monthly rates
+  breakdown:
+    - nj_ccap_time_category
+    - nj_ccap_grow_nj_kids_rating
+    - nj_ccap_age_group
+  reference:
+    - title: CC-230 (02/25) Maximum Child Care Payment Rates, Registered Family Child Care Homes, effective March 1, 2025
+      href: https://bergencountynj.gov/wp-content/uploads/2025/03/CC-230-March-2025-Rate-Chart.pdf#page=2
+    - title: CC-230 (03/26) Maximum Child Care Payment Rates, Registered Family Child Care Homes, effective April 1, 2026
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Max_CC_Payment_Rates.pdf#page=2
+
+FULL_TIME:
+  NONE:
+    INFANT:
+      2025-03-01: 1217.56
+    INFANT_SN:
+      2025-03-01: 1367.88
+    TODDLER:
+      2025-03-01: 1217.56
+    TODDLER_SN:
+      2025-03-01: 1367.88
+    PRESCHOOL:
+      2025-03-01: 1067.23
+    PRESCHOOL_SN:
+      2025-03-01: 1217.56
+    SCHOOL_AGE:
+      2025-03-01: 1061.95
+    SCHOOL_AGE_SN:
+      2025-03-01: 1211.53
+  STAR_3:
+    INFANT:
+      2025-03-01: 1400.25
+    INFANT_SN:
+      2025-03-01: 1420.16
+    TODDLER:
+      2025-03-01: 1322.13
+    TODDLER_SN:
+      2025-03-01: 1374.41
+    PRESCHOOL:
+      2025-03-01: 1269.84
+    PRESCHOOL_SN:
+      2025-03-01: 1322.13
+    SCHOOL_AGE:
+      2025-03-01: 1061.95
+    SCHOOL_AGE_SN:
+      2025-03-01: 1211.53
+  STAR_4:
+    INFANT:
+      2025-03-01: 1452.54
+    INFANT_SN:
+      2025-03-01: 1472.44
+    TODDLER:
+      2025-03-01: 1374.11
+    TODDLER_SN:
+      2025-03-01: 1426.69
+    PRESCHOOL:
+      2025-03-01: 1321.83
+    PRESCHOOL_SN:
+      2025-03-01: 1374.11
+    SCHOOL_AGE:
+      2025-03-01: 1061.95
+    SCHOOL_AGE_SN:
+      2025-03-01: 1211.53
+  STAR_5:
+    INFANT:
+      2025-03-01: 1514.23
+    INFANT_SN:
+      2025-03-01: 1524.73
+    TODDLER:
+      2025-03-01: 1435.80
+    TODDLER_SN:
+      2025-03-01: 1488.38
+    PRESCHOOL:
+      2025-03-01: 1383.52
+    PRESCHOOL_SN:
+      2025-03-01: 1435.80
+    SCHOOL_AGE:
+      2025-03-01: 1061.95
+    SCHOOL_AGE_SN:
+      2025-03-01: 1211.53
+PART_TIME:
+  NONE:
+    INFANT:
+      2025-03-01: 608.78
+    INFANT_SN:
+      2025-03-01: 683.94
+    TODDLER:
+      2025-03-01: 608.78
+    TODDLER_SN:
+      2025-03-01: 683.94
+    PRESCHOOL:
+      2025-03-01: 533.62
+    PRESCHOOL_SN:
+      2025-03-01: 608.78
+    SCHOOL_AGE:
+      2025-03-01: 530.98
+    SCHOOL_AGE_SN:
+      2025-03-01: 605.77
+  STAR_3:
+    INFANT:
+      2025-03-01: 700.13
+    INFANT_SN:
+      2025-03-01: 710.08
+    TODDLER:
+      2025-03-01: 661.07
+    TODDLER_SN:
+      2025-03-01: 687.21
+    PRESCHOOL:
+      2025-03-01: 634.92
+    PRESCHOOL_SN:
+      2025-03-01: 661.07
+    SCHOOL_AGE:
+      2025-03-01: 530.98
+    SCHOOL_AGE_SN:
+      2025-03-01: 605.77
+  STAR_4:
+    INFANT:
+      2025-03-01: 726.27
+    INFANT_SN:
+      2025-03-01: 736.22
+    TODDLER:
+      2025-03-01: 687.06
+    TODDLER_SN:
+      2025-03-01: 713.35
+    PRESCHOOL:
+      2025-03-01: 660.92
+    PRESCHOOL_SN:
+      2025-03-01: 687.06
+    SCHOOL_AGE:
+      2025-03-01: 530.98
+    SCHOOL_AGE_SN:
+      2025-03-01: 605.77
+  STAR_5:
+    INFANT:
+      2025-03-01: 757.12
+    INFANT_SN:
+      2025-03-01: 762.37
+    TODDLER:
+      2025-03-01: 717.90
+    TODDLER_SN:
+      2025-03-01: 744.19
+    PRESCHOOL:
+      2025-03-01: 691.76
+    PRESCHOOL_SN:
+      2025-03-01: 717.90
+    SCHOOL_AGE:
+      2025-03-01: 530.98
+    SCHOOL_AGE_SN:
+      2025-03-01: 605.77
