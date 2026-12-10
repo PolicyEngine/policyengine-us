@@ -1,0 +1,231 @@
+# Tests for the annual Connecticut UI benefit.
+# ct_ui = min(weekly payable x weeks claimed, 26 x rate)
+#         + dependency allowance x weeks in which a benefit is payable.
+# No waiting week: chapter 567 has none, so every week claimed is payable.
+# § 31-231b caps the dollar total ("in excess of twenty-six times his or her
+# total unemployment benefit rate"), not the number of weeks paid. § 31-234
+# pays the allowance "in addition to the unemployment benefits otherwise
+# payable" for each week in which a benefit is payable.
+# Unless noted, the claimant has a $500 rate: ($13,000 + $13,000) / 2 / 26 =
+# $500; base-period wages $30,000 >= $20,000; maximum benefit $500 x 26 =
+# $13,000.
+
+- name: Case 1, one week claimed is paid in full with no waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # No waiting week: 1 payable week x $500 = $500.
+    ct_ui: 500
+
+- name: Case 2, ten weeks of total unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # min($500 x 10, $13,000) = $5,000.
+    ct_ui: 5_000
+
+- name: Case 3, total unemployment beyond 26 weeks is capped at the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # min($500 x 30 = $15,000, $13,000) = $13,000.
+    ct_ui: 13_000
+
+- name: Case 4, partial claimant is paid for 40 weeks, more than 26.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 40
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Weekly: $500 - 2/3 x $300 = $500 - $200 = $300.
+    # Annual: min($300 x 40 = $12,000, $13,000) = $12,000. All 40 weeks are
+    # paid: § 31-231b limits the dollar total, not the week count (CT DOL: a
+    # partial claimant "may receive benefits for more than 26 weeks").
+    ct_ui_weekly_payable: 300
+    ct_ui: 12_000
+
+- name: Case 5, partial claimant over 52 weeks reaches the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 52
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # min($300 x 52 = $15,600, $13,000) = $13,000.
+    ct_ui: 13_000
+
+- name: Case 6, dependency allowance is added for each of 26 payable weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 30
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Allowance: 2 children x $15 = $30.
+        ct_ui_dependent_allowance: 30
+        # Benefits: min($500 x 30, $13,000) = $13,000, used up after
+        # ceil($13,000 / $500) = 26 weeks.
+        # Allowance: $30 x min(30, 26) = $780. Total: $13,000 + $780 = $13,780.
+        ct_ui: 13_780
+
+- name: Case 7, partial claimant with dependents through benefit exhaustion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 52
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Weekly payable $300; allowance $30.
+        # Benefits: min($300 x 52 = $15,600, $13,000) = $13,000, used up in
+        # week ceil($13,000 / $300) = ceil(43.33) = 44 (the 44th week pays the
+        # $100 balance).
+        # Allowance: $30 x min(52, 44) = $1,320. Total: $13,000 + $1,320 = $14,320.
+        ct_ui: 14_320
+
+- name: Case 8, earnings at the partial limit pay neither benefit nor allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 750
+        weeks_unemployed: 10
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Weekly allowance rate: 1 child x $15 = $15.
+        # $750 is not less than ceil(1.5 x $500) = $750 -> weekly payable $0.
+        # § 31-234 pays no allowance for a week without a payable benefit, so
+        # ct_ui = min($0 x 10, $13,000) + $15 x 0 weeks = $0.
+        ct_ui_dependent_allowance: 15
+        ct_ui_weekly_payable: 0
+        ct_ui: 0
+
+- name: Case 9, monetarily ineligible claimant receives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 759
+        ct_ui_base_period_wages: 1_759
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $1,759 < 40 x $44 = $1,760 -> not eligible -> $0.
+    ct_ui_monetarily_eligible: false
+    ct_ui: 0

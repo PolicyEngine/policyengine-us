@@ -1,0 +1,18 @@
+description: Connecticut limits total benefits in a benefit year to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-231b: no individual shall receive benefits during a benefit year
+  # commencing after September 30, 1967 "in excess of twenty-six times his or
+  # her total unemployment benefit rate". Later amendments changed only cross
+  # references.
+  1967-10-01: 26
+
+metadata:
+  unit: /1
+  period: year
+  label: Connecticut UI maximum benefit amount multiple of weekly benefit amount
+  reference:
+    - title: Conn. Gen. Stat. § 31-231b
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231b
+    - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Appendix C
+      href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut

@@ -1,0 +1,18 @@
+description: Connecticut requires base period wages of at least this multiple of the weekly benefit amount for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-235(a)(3): wages paid in the base period "at least equal to forty
+  # times the individual's benefit rate for total unemployment". Forty times
+  # since P.A. 73-106 and P.A. 73-671; shown from 1994-07-01, when the current
+  # two-quarter benefit rate formula took effect.
+  1994-07-01: 40
+
+metadata:
+  unit: /1
+  period: year
+  label: Connecticut UI base period wages multiple of weekly benefit amount
+  reference:
+    - title: Conn. Gen. Stat. § 31-235(a)(3)
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-235
+    - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Appendix C
+      href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut

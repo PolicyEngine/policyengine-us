@@ -1,0 +1,17 @@
+description: Connecticut pays the dependency allowance for at most this many dependents under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-234: allowances shall not "be paid with respect to more than five
+  # dependents" (limit added by P.A. 80-373). Shown from October 3, 1999, the
+  # effective date of the current allowance amount.
+  1999-10-03: 5
+
+metadata:
+  unit: person
+  period: year
+  label: Connecticut UI maximum dependents for dependency allowance
+  reference:
+    - title: Conn. Gen. Stat. § 31-234
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+    - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Dependency Allowance
+      href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut

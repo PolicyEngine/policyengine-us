@@ -1,0 +1,17 @@
+description: Connecticut counts a dependent child in full-time school or job training under this age for the dependency allowance under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-234: children or stepchildren "under twenty-one years of age and in
+  # full-time attendance in a secondary school, a technical school, a college,
+  # or state accredited job training program" (added by P.A. 75-135).
+  1999-10-03: 21
+
+metadata:
+  unit: year
+  period: year
+  label: Connecticut UI dependent student age limit
+  reference:
+    - title: Conn. Gen. Stat. § 31-234
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+    - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Dependency Allowance
+      href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut

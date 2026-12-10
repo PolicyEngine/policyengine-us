@@ -1,0 +1,25 @@
+description: Connecticut limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-231a(b)(4)(A): at most 50% (rounded down) of the average wage of
+  # all workers in the state, rising by no more than $18 a year, with each
+  # increase effective the first Sunday in October; no increase for benefit
+  # years beginning from the first Sunday in October 2024 until the first
+  # Sunday in October 2028. CT DOL raised the maximum from $703 to $721 for
+  # claims effective on or after October 1, 2023 (the first Sunday in October
+  # 2023). Because the maximum changes only on the first Sunday in October,
+  # $703 is dated from the prior adjustment date, October 2, 2022.
+  2022-10-02: 703
+  2023-10-01: 721
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Connecticut UI maximum weekly benefit amount
+  reference:
+    - title: Conn. Gen. Stat. § 31-231a(a)(4), (b)(4)
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231a
+    - title: CT DOL press release, Unemployment Benefit Maximum Rate Goes Up (September 28, 2023)
+      href: https://portal.ct.gov/dol/communications/press-room/2023/ct-dept-of-labor-unemployment-benefit-maximum-rate-goes-up
+    - title: CT DOL, Employer's Guide to Unemployment Compensation (April 2026)
+      href: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=28
