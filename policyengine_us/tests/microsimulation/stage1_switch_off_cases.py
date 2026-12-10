@@ -7,10 +7,12 @@ policyengine.py's loading order, a household situation) with six policies
 (baseline; a COLA reform; a PIA-formula reform the PIA-ratio lever applies
 to reported records; a Core reform that requires the PIA-ratio factor to
 follow the joint COLA factor; the retirement base abolished; the base
-neutralized) and five requests (a calendar year, one month, two years, year
-9999, and two years from 9999). Each loader can add the inputs only the
-projection reads: the three data-year inputs, the reweighting marker and a
-stored projection output.
+neutralized) and six requests (a calendar year, one month, two years, year
+9999, two years from 9999, and two days from December 31, 9999). In the
+household situation the first person also stores the public amount and its
+reported twin for the two years from 9999, which pays as a final override.
+Each loader can add the inputs only the projection reads: the three
+data-year inputs, the reweighting marker and a stored projection output.
 
 test_ss_stage1_switch_off.py runs them under a tripwire. Run as a script,
 this module runs them without the new inputs and dumps each result, and
@@ -41,6 +43,7 @@ REQUESTS = (
     f"year:{SCORING_YEAR}:2",
     "9999",
     "year:9999:2",
+    "day:9999-12-31:2",
 )
 TARGETS = (
     "social_security_retirement",
@@ -187,6 +190,10 @@ def _situation(reform, new, system):
         }
         for i, age in enumerate(AGES)
     }
+    # A public amount stored beside its reported twin pays as a final
+    # override, here for a period that reaches past 9999.
+    for name in ("social_security_retirement", "social_security_retirement_reported"):
+        people["p0"].setdefault(name, {})["year:9999:2"] = 40_000.0
     households = {
         f"h{i}": {
             "members": [f"p{i}"],
