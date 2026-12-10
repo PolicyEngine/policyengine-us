@@ -1,0 +1,70 @@
+# 40 O.S. 2-102 and 2-104: one twenty-third of the high quarter's taxable
+# wages, rounded down to the dollar, at least $16 and at most $649 in 2026
+# ($703 in 2027).
+
+# 100 / 23 = 4.35, rounded down to 4, raised to the $16 minimum.
+- name: Minimum applies
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 100}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 16}
+
+# 367.99 / 23 = 15.9996, rounded down to 15, raised to the $16 minimum.
+- name: One cent below the minimum line is raised to the minimum
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 367.99}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 16}
+
+# 391 / 23 = 17 exactly.
+- name: First whole dollar above the minimum
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 391}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 17}
+
+# OESC Claimant Handbook OES-339 (Rev. 06-3-2026), page 4: $14,000 / 23 =
+# $608.70. Section 2-102 rounds it down to $608, below the $649 maximum, so
+# the handbook's statement that it exceeds the maximum does not apply in 2026
+# (source-conflict candidate us-ok:ui-2026-handbook-example-maximum).
+- name: Handbook example follows statute rather than stale maximum sentence
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 14_000}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 608}
+
+# 14,926.99 / 23 = 648.9996, rounded down to 648.
+- name: One cent below the maximum line
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 14_926.99}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 648}
+
+# 14,927 / 23 = 649 exactly, the maximum.
+- name: Exactly at the maximum line
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 14_927}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 649}
+
+# 20,000 / 23 = 869.57, rounded down to 869, capped at $649.
+- name: Maximum applies
+  period: 2026
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 20_000}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 649}
+
+# 2027: 869 capped at the $703 maximum.
+- name: 2027 maximum applies
+  period: 2027
+  input:
+    people: {person: {ok_ui_high_quarter_taxable_wages: 20_000}}
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_benefit_amount: 703}

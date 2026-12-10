@@ -2,29 +2,66 @@ description: Modeled state unemployment insurance programs summed into modeled u
 values:
   # Each block sets a program's START year only (first verified_years year in
   # programs.yaml). Lists carry forward, so no end year is enforced. Before its
-  # start year a program's variable does not feed
+  # start year a program's variable still computes but does not feed
   # total_unemployment_compensation. The empty base keeps earlier years from
   # reaching state UI parameters that start later.
   0000-01-01: []
-  2022-01-01:
-    - ok_ui
+  2022-01-01: []
   2024-01-01:
     - al_ui
-    - nj_unemployment_insurance
-    - ok_ui
   2025-01-01:
     - al_ui
-    - nj_unemployment_insurance
-    - ny_ui
-    - ok_ui
-    - pa_uc
   2026-01-01:
+    - ak_ui
     - al_ui
-    - nj_unemployment_insurance
+    - ar_ui
+    - az_ui
+    - ca_ui
+    - co_ui
+    - ct_ui
+    - dc_ui
+    - de_ui
+    - fl_ui
+    - ga_ui
+    - hi_ui
+    - ia_ui
+    - id_ui
+    - il_ui
+    - in_ui
+    - ks_ui
+    - ky_ui
+    - la_ui
+    - ma_ui
+    - md_ui
+    - me_ui
+    - mi_ui
+    - mn_ui
+    - mo_ui
+    - ms_ui
+    - nc_ui
+    - nd_ui
+    - ne_ui
+    - nh_ui
+    - nj_ui
+    - nm_ui
+    - nv_ui
     - ny_ui
+    - oh_ui
     - ok_ui
-    - pa_uc
+    - or_ui
+    - pa_ui
+    - ri_ui
+    - sc_ui
+    - sd_ui
+    - tn_ui
+    - tx_ui
     - ut_ui
+    - va_ui
+    - vt_ui
+    - wa_ui
+    - wi_ui
+    - wv_ui
+    - wy_ui
 metadata:
   unit: list
   period: year
